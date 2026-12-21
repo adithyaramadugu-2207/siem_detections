@@ -1,0 +1,32 @@
+rule byovd_edr_killer_driver_load_user_path {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects kernel driver (.sys) loads or service creations from user-writable paths typical of BYOVD EDR-killer kits."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Defense Evasion, Privilege Escalation, Execution"
+    mitre_attack_technique = "T1562, T1068, T1569"
+
+  events:
+    $e.principal.hostname = $host
+    (
+      ($e.metadata.event_type = /DRIVER_LOAD|FILE_CREATION/ and
+       $e.target.file.full_path = /\\(Users|Temp|ProgramData|AppData)\\.*\.sys$/ nocase) or
+      ($e.metadata.event_type = "PROCESS_LAUNCH" and
+       $e.target.process.file.full_path = /sc\.exe$/ nocase and
+       $e.target.process.command_line = /(create|config).*type=.*kernel.*\\(Users|Temp|ProgramData)\\/ nocase)
+    )
+
+  match:
+    $host over 10m
+
+  outcome:
+    $risk_score = 95
+    $driver_paths = array_distinct($e.target.file.full_path)
+    $cmds = array_distinct($e.target.process.command_line)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

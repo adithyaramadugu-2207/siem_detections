@@ -23,7 +23,7 @@ Each technology folder is subdivided by category:
 - **CrowdStrike CQL:** Includes `cid` in output tables for multi-tenant Falcon visibility.
 - **SentinelOne Deep Visibility:** Uses standard Deep Visibility query syntax.
 
-## Rule Index (18 Detections × 3 Platforms)
+## Rule Index (24 Detections × 3 Platforms)
 
 | Threat / Rule | Category | Google SecOps | CrowdStrike Falcon | SentinelOne |
 | :--- | :--- | :--- | :--- | :--- |
@@ -45,3 +45,9 @@ Each technology folder is subdivided by category:
 | Ping Identity PingAM Disallowed Inputs (CVE-2026-133146) | `identity-saas` | [YARA-L](google-secops-yaral/identity-saas/ping_identity_pingam_disallowed_inputs.yaral) | [CQL](crowdstrike-cql/identity-saas/ping_identity_pingam_disallowed_inputs.cql) | [S1](sentinelone-dv/identity-saas/ping_identity_pingam_disallowed_inputs.s1ql) |
 | SonicWall SMA 1000 REST API Auth Bypass (CVE-2026-152654) | `edge-vpn` | [YARA-L](google-secops-yaral/edge-vpn/sonicwall_sma1000_rest_api_auth_bypass.yaral) | [CQL](crowdstrike-cql/edge-vpn/sonicwall_sma1000_rest_api_auth_bypass.cql) | [S1](sentinelone-dv/edge-vpn/sonicwall_sma1000_rest_api_auth_bypass.s1ql) |
 | Mitel MiCollab & MiVoice Business SVI Multi-Flaw Exploitation (CVE-2026-146857 et al.) | `edge-vpn` | [YARA-L](google-secops-yaral/edge-vpn/mitel_micollab_mivb_exploit.yaral) | [CQL](crowdstrike-cql/edge-vpn/mitel_micollab_mivb_exploit.cql) | [S1](sentinelone-dv/edge-vpn/mitel_micollab_mivb_exploit.s1ql) |
+| Infostealers & Browser Session-Cookie / Credential Harvesting | `windows-endpoint` | [YARA-L](google-secops-yaral/windows-endpoint/infostealer_browser_cookie_cred_access.yaral) | [CQL](crowdstrike-cql/windows-endpoint/infostealer_browser_cookie_cred_access.cql) | [S1](sentinelone-dv/windows-endpoint/infostealer_browser_cookie_cred_access.s1ql) |
+| ClickFix / Fake CAPTCHA Social-Engineering Initial Access | `windows-endpoint` | [YARA-L](google-secops-yaral/windows-endpoint/clickfix_fake_captcha_shell_execution.yaral) | [CQL](crowdstrike-cql/windows-endpoint/clickfix_fake_captcha_shell_execution.cql) | [S1](sentinelone-dv/windows-endpoint/clickfix_fake_captcha_shell_execution.s1ql) |
+| BYOVD & Commercialized "EDR Killer" Drivers | `windows-endpoint` | [YARA-L](google-secops-yaral/windows-endpoint/byovd_edr_killer_driver_load_user_path.yaral) | [CQL](crowdstrike-cql/windows-endpoint/byovd_edr_killer_driver_load_user_path.cql) | [S1](sentinelone-dv/windows-endpoint/byovd_edr_killer_driver_load_user_path.s1ql) |
+| Ransomware Recovery Denial, Shadow Copy Deletion & Kerberos Lateral Movement | `windows-endpoint` | [YARA-L](google-secops-yaral/windows-endpoint/ransomware_recovery_denial_or_kerberoasting.yaral) | [CQL](crowdstrike-cql/windows-endpoint/ransomware_recovery_denial_or_kerberoasting.cql) | [S1](sentinelone-dv/windows-endpoint/ransomware_recovery_denial_or_kerberoasting.s1ql) |
+| Legitimate RMM Tool Abuse for Stealthy Persistence | `windows-endpoint` | [YARA-L](google-secops-yaral/windows-endpoint/rmm_tool_user_path_execution.yaral) | [CQL](crowdstrike-cql/windows-endpoint/rmm_tool_user_path_execution.cql) | [S1](sentinelone-dv/windows-endpoint/rmm_tool_user_path_execution.s1ql) |
+| CI/CD & Open-Source Supply Chain Compromise | `enterprise-apps` | [YARA-L](google-secops-yaral/enterprise-apps/cicd_package_manager_spawning_shell_or_exfil.yaral) | [CQL](crowdstrike-cql/enterprise-apps/cicd_package_manager_spawning_shell_or_exfil.cql) | [S1](sentinelone-dv/enterprise-apps/cicd_package_manager_spawning_shell_or_exfil.s1ql) |

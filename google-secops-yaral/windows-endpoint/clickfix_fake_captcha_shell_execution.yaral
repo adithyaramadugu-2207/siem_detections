@@ -1,0 +1,29 @@
+rule clickfix_fake_captcha_shell_execution {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects explorer.exe (Win+R) or browsers spawning shells with remote-fetch or obfuscated arguments typical of ClickFix lures."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Initial Access, Execution"
+    mitre_attack_technique = "T1566, T1204, T1059"
+
+  events:
+    $e.principal.hostname = $host
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.process.file.full_path = /(explorer|msedge|chrome|firefox|brave)\.exe$/ nocase
+    $e.target.process.file.full_path = /(powershell|pwsh|cmd|mshta|wscript|cscript)\.exe$/ nocase
+    $e.target.process.command_line = /(http|https|irm|iex|-enc|-e\s|frombase64|curl|bitsadmin)/ nocase
+
+  match:
+    $host over 10m
+
+  outcome:
+    $risk_score = 92
+    $parents = array_distinct($e.principal.process.file.full_path)
+    $cmds = array_distinct($e.target.process.command_line)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,31 @@
+rule infostealer_browser_cookie_cred_access {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects non-browser processes accessing Chromium/Edge credential or cookie databases (Lumma, RedLine, StealC, Vidar 2.0, Acreed)."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Credential Access, Defense Evasion"
+    mitre_attack_technique = "T1555, T1539, T1550"
+
+  events:
+    $e.principal.hostname = $host
+    $e.metadata.event_type = /FILE_READ|FILE_OPEN|PROCESS_LAUNCH/
+    $e.principal.process.file.full_path != /(chrome|msedge|firefox|brave|opera|Code)\.exe$/ nocase
+    (
+      $e.target.file.full_path = /\\(Google\\Chrome|Microsoft\\Edge|BraveSoftware)\\User Data\\.*(Login Data|Cookies|Local State|Web Data)$/ nocase or
+      $e.target.process.command_line = /(Login Data|Local State|\\User Data\\.*Cookies)/ nocase
+    )
+
+  match:
+    $host over 10m
+
+  outcome:
+    $risk_score = 92
+    $actors = array_distinct($e.principal.process.file.full_path)
+    $targets = array_distinct($e.target.file.full_path)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

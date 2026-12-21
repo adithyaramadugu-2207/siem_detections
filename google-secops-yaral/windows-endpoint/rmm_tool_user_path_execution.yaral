@@ -1,0 +1,27 @@
+rule rmm_tool_user_path_execution {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects RMM utilities executed from user-writable or temporary directories for stealthy persistence."
+    severity = "HIGH"
+    mitre_attack_tactic = "Command and Control, Persistence, Defense Evasion"
+    mitre_attack_technique = "T1219, T1133, T1036"
+
+  events:
+    $e.principal.hostname = $host
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.file.full_path = /\\(Users|Downloads|Temp|AppData|ProgramData)\\.*(anydesk|screenconnect|gotoassist|rustdesk|syncro|client32).*\.exe$/ nocase
+
+  match:
+    $host over 10m
+
+  outcome:
+    $risk_score = 85
+    $rmm_paths = array_distinct($e.target.process.file.full_path)
+    $cmds = array_distinct($e.target.process.command_line)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 1h
+}

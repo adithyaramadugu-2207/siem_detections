@@ -1,0 +1,32 @@
+rule ransomware_recovery_denial_or_kerberoasting {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects shadow copy / recovery inhibition commands or bursts of RC4 (0x17) Kerberos TGS requests."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Impact, Credential Access, Lateral Movement"
+    mitre_attack_technique = "T1490, T1486, T1558, T1550"
+
+  events:
+    $rec.principal.hostname = $host
+    $rec.metadata.event_type = "PROCESS_LAUNCH"
+    $rec.target.process.command_line = /(vssadmin.*delete.*shadows|wmic.*shadowcopy.*delete|wbadmin.*delete.*catalog|bcdedit.*recoveryenabled.*no)/ nocase
+
+    $krb.principal.hostname = $host
+    $krb.metadata.product_event_type = "4769"
+    $krb.metadata.description = /0x17/
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 95
+    $recovery_cmds = array_distinct($rec.target.process.command_line)
+    $krb_count = count($krb.metadata.id)
+
+  condition:
+    $rec or #krb >= 15
+
+  options:
+    allow_zero_values = true
+    suppression_window = 30m
+}
