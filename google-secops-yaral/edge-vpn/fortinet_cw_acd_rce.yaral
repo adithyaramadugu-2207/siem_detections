@@ -1,0 +1,34 @@
+rule fortinet_cw_acd_crash_outbound_c2 {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects Fortinet cw_acd crash/restart followed by outbound connection from appliance (CVE-2025-25249)."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Initial Access, Execution, Command and Control"
+    mitre_attack_technique = "T1190, T1059, T1071"
+    reference = "CVE-2025-25249, FG-IR-25-084"
+
+  events:
+    $crash.metadata.vendor_name = "Fortinet"
+    $crash.metadata.description = /cw_acd.*(crash|segmentation|signal|restart|terminated)/ nocase
+    $crash.principal.ip = $fw_ip
+
+    $net.metadata.event_type = "NETWORK_CONNECTION"
+    $net.principal.ip = $fw_ip
+    $net.network.direction = "OUTBOUND"
+    $net.target.port != 53
+    $net.target.port != 123
+
+  match:
+    $fw_ip over 30m
+
+  outcome:
+    $risk_score = 95
+    $dest_ips = array_distinct($net.target.ip)
+    $dest_ports = array_distinct($net.target.port)
+
+  condition:
+    $crash and $net
+
+  options:
+    suppression_window = 1h
+}

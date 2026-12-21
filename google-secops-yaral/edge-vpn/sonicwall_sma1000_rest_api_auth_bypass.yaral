@@ -1,0 +1,33 @@
+rule sonicwall_sma1000_rest_api_auth_bypass {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects SonicWall SMA 1000 REST API requests followed by config or account modifications (CVE-2026-152654)."
+    severity = "HIGH"
+    mitre_attack_tactic = "Initial Access, Persistence"
+    mitre_attack_technique = "T1190, T1133, T1098"
+    reference = "CVE-2026-152654"
+
+  events:
+    $api.metadata.vendor_name = "SonicWall"
+    $api.metadata.product_name = /SMA|1000/ nocase
+    $api.target.hostname = $sma_host
+    $api.target.url = /\/api\/|\/rest\// nocase
+
+    $cfg.metadata.vendor_name = "SonicWall"
+    $cfg.target.hostname = $sma_host
+    $cfg.metadata.event_type = /SETTING_MODIFICATION|USER_CREATION|USER_RESOURCE_UPDATE_CONTENT/
+
+  match:
+    $sma_host over 20m
+
+  outcome:
+    $risk_score = 88
+    $src_ips = array_distinct($api.principal.ip)
+    $urls = array_distinct($api.target.url)
+
+  condition:
+    $api and $cfg
+
+  options:
+    suppression_window = 1h
+}

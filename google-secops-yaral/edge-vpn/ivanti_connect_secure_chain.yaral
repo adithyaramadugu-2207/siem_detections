@@ -1,0 +1,35 @@
+rule ivanti_auth_bypass_unexpected_egress {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects anomalous Ivanti Connect Secure auth/admin events correlated with unexpected outbound traffic from the appliance (CVE-2026-104935, CVE-2026-111357, CVE-2026-118527)."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Initial Access, Credential Access, Exfiltration"
+    mitre_attack_technique = "T1190, T1552, T1041"
+    reference = "CVE-2026-104935, CVE-2026-111357, CVE-2026-118527"
+
+  events:
+    $ivanti.metadata.vendor_name = /Ivanti|Pulse Secure/ nocase
+    $ivanti.metadata.event_type = /USER_LOGIN|STATUS_UPDATE|GENERIC_EVENT/
+    $ivanti.principal.ip = $gw_ip
+
+    $egress.metadata.event_type = "NETWORK_CONNECTION"
+    $egress.principal.ip = $gw_ip
+    $egress.network.direction = "OUTBOUND"
+    $egress.target.port != 53
+    $egress.target.port != 123
+    $egress.target.port != 514
+
+  match:
+    $gw_ip over 20m
+
+  outcome:
+    $risk_score = 95
+    $dest_ips = array_distinct($egress.target.ip)
+    $dest_ports = array_distinct($egress.target.port)
+
+  condition:
+    $ivanti and $egress
+
+  options:
+    suppression_window = 1h
+}

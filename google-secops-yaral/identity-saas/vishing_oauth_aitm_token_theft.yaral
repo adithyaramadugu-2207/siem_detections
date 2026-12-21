@@ -1,0 +1,36 @@
+rule vishing_mfa_reset_anomalous_session {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects IdP MFA reset, rogue device registration, or device-code auth followed by sign-in from a different IP (UNC6661/UNC6671/UNC6240/Mutant Spider)."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Initial Access, Persistence, Defense Evasion"
+    mitre_attack_technique = "T1566, T1098, T1550"
+
+  events:
+    $idp_chg.metadata.product_name = /Entra|Okta|Azure AD/ nocase
+    $idp_chg.metadata.event_type = /USER_RESOURCE_UPDATE_CONTENT|USER_LOGIN/
+    $idp_chg.metadata.description = /(MFA|device.?code|Register device|authenticator)/ nocase
+    $idp_chg.target.user.userid = $user
+    $idp_chg.principal.ip = $chg_ip
+
+    $sess.metadata.product_name = /Entra|Okta|Office 365|M365/ nocase
+    $sess.metadata.event_type = "USER_LOGIN"
+    $sess.security_result.action = "ALLOW"
+    $sess.principal.user.userid = $user
+    $sess.principal.ip = $sess_ip
+    $sess_ip != $chg_ip
+
+  match:
+    $user over 30m
+
+  outcome:
+    $risk_score = 90
+    $change_ips = array_distinct($chg_ip)
+    $session_ips = array_distinct($sess_ip)
+
+  condition:
+    $idp_chg and $sess
+
+  options:
+    suppression_window = 1h
+}

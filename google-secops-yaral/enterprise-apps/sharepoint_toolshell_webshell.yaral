@@ -1,0 +1,32 @@
+rule sharepoint_w3wp_shell_or_webshell_drop {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects IIS w3wp.exe spawning command interpreters or writing web/script files (ToolShell chain)."
+    severity = "HIGH"
+    mitre_attack_tactic = "Initial Access, Persistence, Impact"
+    mitre_attack_technique = "T1190, T1505, T1486"
+    reference = "CVE-2025-49704, CVE-2025-49706, CVE-2025-53770, CVE-2025-53771"
+
+  events:
+    $proc.metadata.event_type = /PROCESS_LAUNCH|FILE_CREATION/
+    $proc.principal.hostname = $host
+    $proc.principal.process.file.full_path = /w3wp\.exe$/ nocase
+    (
+      $proc.target.process.file.full_path = /(cmd|powershell|pwsh|wscript|cscript|certutil|rundll32)\.exe$/ nocase or
+      $proc.target.file.full_path = /(_layouts|inetpub|WebServerExtensions).*\.(aspx|ashx|asmx|dll|ps1)$/ nocase
+    )
+
+  match:
+    $host over 10m
+
+  outcome:
+    $risk_score = 90
+    $child_procs = array_distinct($proc.target.process.command_line)
+    $written_files = array_distinct($proc.target.file.full_path)
+
+  condition:
+    $proc
+
+  options:
+    suppression_window = 30m
+}
