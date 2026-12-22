@@ -1,0 +1,25 @@
+rule win_sam_system_ntds_hive_dump {
+  meta:
+    author = "Detection Engineering"
+    description = "SAM / SYSTEM / NTDS.dit Credential Hive Extraction"
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Credential Access"
+    mitre_attack_technique = "T1003.002, T1003.003"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.command_line = /(reg\s+save\s+hklm\\(sam|system|security)|ntdsutil.*ifm|esenutl.*ntds\.dit)/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

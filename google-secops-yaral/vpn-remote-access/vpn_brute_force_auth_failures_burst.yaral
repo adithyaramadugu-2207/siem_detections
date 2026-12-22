@@ -1,0 +1,26 @@
+rule vpn_brute_force_auth_failures_burst {
+  meta:
+    author = "Detection Engineering"
+    description = "VPN Gateway Password Spray / Brute-Force Burst"
+    severity = "HIGH"
+    mitre_attack_tactic = "Credential Access"
+    mitre_attack_technique = "T1110"
+
+  events:
+    $e.metadata.product_name = /GlobalProtect|NetScaler|AnyConnect|FortiGate|Ivanti/ nocase
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.security_result.action = "BLOCK"
+    $e.principal.ip = $src_ip
+
+  match:
+    $src_ip over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

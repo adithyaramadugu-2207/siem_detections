@@ -1,0 +1,25 @@
+rule cloud_kms_key_scheduled_deletion_or_disable {
+  meta:
+    author = "Detection Engineering"
+    description = "Cloud KMS Encryption Key Disabled or Scheduled for Deletion"
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Impact"
+    mitre_attack_technique = "T1485, T1486"
+
+  events:
+    $e.metadata.vendor_name = /Amazon|Microsoft|Google/ nocase
+    $e.metadata.product_event_type = /(ScheduleKeyDeletion|DisableKey|KeyDelete|DestroyCryptoKeyVersion)/ nocase
+    $e.principal.user.userid = $actor
+
+  match:
+    $actor over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

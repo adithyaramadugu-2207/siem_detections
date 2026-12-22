@@ -1,0 +1,24 @@
+rule email_mailbox_delegation_granted {
+  meta:
+    author = "Detection Engineering"
+    description = "Mailbox FullAccess / SendAs Delegation Granted"
+    severity = "HIGH"
+    mitre_attack_tactic = "Persistence, Collection"
+    mitre_attack_technique = "T1098, T1114"
+
+  events:
+    $e.metadata.product_name = /Office 365|M365|Exchange/ nocase
+    $e.metadata.product_event_type = /(Add-MailboxPermission|Add-RecipientPermission)/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

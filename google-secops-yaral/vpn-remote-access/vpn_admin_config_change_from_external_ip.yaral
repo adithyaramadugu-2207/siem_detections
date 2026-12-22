@@ -1,0 +1,25 @@
+rule vpn_admin_config_change_from_external_ip {
+  meta:
+    author = "Detection Engineering"
+    description = "VPN Gateway Admin Config Change From External IP"
+    severity = "HIGH"
+    mitre_attack_tactic = "Persistence"
+    mitre_attack_technique = "T1098"
+
+  events:
+    $e.metadata.product_name = /GlobalProtect|NetScaler|ASA|FortiOS|Ivanti|SMA/ nocase
+    $e.metadata.event_type = /SETTING_MODIFICATION|USER_CREATION/
+    $e.principal.ip = $src_ip
+
+  match:
+    $src_ip over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

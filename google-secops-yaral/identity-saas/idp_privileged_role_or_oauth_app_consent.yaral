@@ -1,28 +1,25 @@
 rule idp_privileged_role_or_oauth_app_consent {
   meta:
     author = "Detection Engineering"
-    description = "Detects assignment of privileged directory roles or OAuth application consent grants in IdP audit logs."
+    description = "Privileged Role Assignment or OAuth App Consent"
     severity = "HIGH"
     mitre_attack_tactic = "Persistence, Privilege Escalation"
     mitre_attack_technique = "T1098.003, T1550.001"
 
   events:
     $e.metadata.product_name = /Entra|Azure AD|Okta|Google Workspace/ nocase
-    $e.metadata.event_type = /USER_RESOURCE_UPDATE_CONTENT|GROUP_MODIFICATION|SETTING_MODIFICATION/
     $e.metadata.description = /(Global Administrator|Privileged Role|Add member to role|Consent to application|OAuth2PermissionGrant)/ nocase
     $e.principal.user.userid = $actor
 
   match:
-    $actor over 10m
+    $actor over 15m
 
   outcome:
-    $risk_score = 85
-    $actions = array_distinct($e.metadata.description)
-    $targets = array_distinct($e.target.user.userid)
+    $risk_score = 80
 
   condition:
     $e
 
   options:
-    suppression_window = 1h
+    suppression_window = 30m
 }

@@ -1,0 +1,25 @@
+rule cloud_public_storage_bucket_or_snapshot_exposure {
+  meta:
+    author = "Detection Engineering"
+    description = "Cloud Storage Bucket or Snapshot Exposed Publicly"
+    severity = "HIGH"
+    mitre_attack_tactic = "Exfiltration, Collection"
+    mitre_attack_technique = "T1530, T1537"
+
+  events:
+    $e.metadata.vendor_name = /Amazon|Microsoft|Google/ nocase
+    $e.metadata.product_event_type = /(PutBucketAcl|PutBucketPolicy|DeletePublicAccessBlock|ModifySnapshotAttribute|storage\.setIamPolicy)/ nocase
+    $e.metadata.description = /(AllUsers|allAuthenticatedUsers|PublicAccess|all)/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,25 @@
+rule proxy_access_to_pastebin_or_anonymous_file_share {
+  meta:
+    author = "Detection Engineering"
+    description = "Access to Paste Sites or Anonymous File-Sharing Domains"
+    severity = "MEDIUM"
+    mitre_attack_tactic = "Exfiltration, Command and Control"
+    mitre_attack_technique = "T1102, T1567"
+
+  events:
+    $e.metadata.event_type = "NETWORK_HTTP"
+    $e.principal.ip = $src_ip
+    $e.target.hostname = /(pastebin\.com|hastebin\.com|anonfiles|transfer\.sh|mega\.nz)/ nocase
+
+  match:
+    $src_ip over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

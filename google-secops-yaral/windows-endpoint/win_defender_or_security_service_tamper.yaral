@@ -1,0 +1,25 @@
+rule win_defender_or_security_service_tamper {
+  meta:
+    author = "Detection Engineering"
+    description = "Windows Defender or Security Tool Tampering"
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1562.001"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.command_line = /(Set-MpPreference.*DisableRealtimeMonitoring|Add-MpPreference.*ExclusionPath|sc\s+(stop|delete)\s+(WinDefend|Sense|CSFalconService))/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

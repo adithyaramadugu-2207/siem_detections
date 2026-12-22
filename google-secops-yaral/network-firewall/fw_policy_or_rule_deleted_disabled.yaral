@@ -1,0 +1,25 @@
+rule fw_policy_or_rule_deleted_disabled {
+  meta:
+    author = "Detection Engineering"
+    description = "Firewall Security Policy Disabled or Deleted"
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1562.004"
+
+  events:
+    $e.metadata.event_type = /SETTING_MODIFICATION|SYSTEM_AUDIT_LOG_WIPE/
+    $e.metadata.description = /(policy.*delete|rule.*disable|any-any.*allow|nat.*modify)/ nocase
+    $e.principal.user.userid = $actor
+
+  match:
+    $actor over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

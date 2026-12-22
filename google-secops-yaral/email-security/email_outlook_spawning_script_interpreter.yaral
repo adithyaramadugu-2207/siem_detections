@@ -1,0 +1,26 @@
+rule email_outlook_spawning_script_interpreter {
+  meta:
+    author = "Detection Engineering"
+    description = "Email Client (Outlook/Thunderbird) Spawning Shell or Script"
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Execution"
+    mitre_attack_technique = "T1204.002, T1059"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.principal.process.file.full_path = /(outlook|thunderbird)\.exe$/ nocase
+    $e.target.process.file.full_path = /(powershell|cmd|wscript|cscript|mshta|rundll32)\.exe$/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

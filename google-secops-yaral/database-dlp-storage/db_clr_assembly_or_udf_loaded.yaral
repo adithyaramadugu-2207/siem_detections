@@ -1,0 +1,24 @@
+rule db_clr_assembly_or_udf_loaded {
+  meta:
+    author = "Detection Engineering"
+    description = "Database Malicious CLR Assembly or Custom UDF Loaded"
+    severity = "HIGH"
+    mitre_attack_tactic = "Persistence, Execution"
+    mitre_attack_technique = "T1505.001"
+
+  events:
+    $e.metadata.product_name = /SQL Server|MySQL|PostgreSQL/ nocase
+    $e.metadata.description = /(CREATE ASSEMBLY|CREATE FUNCTION.*SONAME)/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,25 @@
+rule storage_ransomware_mass_file_rename_extension {
+  meta:
+    author = "Detection Engineering"
+    description = "Mass File Modification / Ransomware Extension Append"
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Impact"
+    mitre_attack_technique = "T1486"
+
+  events:
+    $e.metadata.event_type = /FILE_MODIFICATION|FILE_RENAME/
+    $e.principal.hostname = $host
+    $e.target.file.full_path = /\.(locked|encrypted|enc|ransom|crypt)$/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

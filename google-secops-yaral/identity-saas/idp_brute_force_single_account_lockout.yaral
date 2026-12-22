@@ -1,0 +1,25 @@
+rule idp_brute_force_single_account_lockout {
+  meta:
+    author = "Detection Engineering"
+    description = "Single Account Brute Force / Repeated Lockout"
+    severity = "MEDIUM"
+    mitre_attack_tactic = "Credential Access"
+    mitre_attack_technique = "T1110.001"
+
+  events:
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.security_result.action = "BLOCK"
+    $e.target.user.userid = $user
+
+  match:
+    $user over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

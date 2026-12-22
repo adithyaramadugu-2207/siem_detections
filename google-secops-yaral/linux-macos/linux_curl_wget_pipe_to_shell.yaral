@@ -1,0 +1,25 @@
+rule linux_curl_wget_pipe_to_shell {
+  meta:
+    author = "Detection Engineering"
+    description = "Remote Script Downloaded and Piped to Shell (curl/wget | sh)"
+    severity = "HIGH"
+    mitre_attack_tactic = "Execution"
+    mitre_attack_technique = "T1059.004, T1105"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.command_line = /(curl|wget).*\|\s*(sh|bash|python|perl)/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

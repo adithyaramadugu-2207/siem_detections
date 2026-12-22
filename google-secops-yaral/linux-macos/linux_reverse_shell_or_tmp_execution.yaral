@@ -1,7 +1,7 @@
 rule linux_reverse_shell_or_tmp_execution {
   meta:
     author = "Detection Engineering"
-    description = "Detects interactive reverse shell patterns or binary execution from /tmp or /dev/shm."
+    description = "Linux/macOS Reverse Shell or /tmp Execution"
     severity = "HIGH"
     mitre_attack_tactic = "Execution, Command and Control"
     mitre_attack_technique = "T1059.004"
@@ -9,17 +9,13 @@ rule linux_reverse_shell_or_tmp_execution {
   events:
     $e.metadata.event_type = "PROCESS_LAUNCH"
     $e.principal.hostname = $host
-    (
-      $e.target.process.file.full_path = /^\/(tmp|dev\/shm|var\/tmp)\// nocase or
-      $e.target.process.command_line = /(bash\s+-i|\/dev\/tcp\/|nc\s+-e|mkfifo.*nc|python.*pty\.spawn)/ nocase
-    )
+    ($e.target.process.file.full_path = /^\/(tmp|dev\/shm|var\/tmp)\// nocase or $e.target.process.command_line = /(bash\s+-i|\/dev\/tcp\/|nc\s+-e|python.*pty\.spawn)/ nocase)
 
   match:
-    $host over 10m
+    $host over 15m
 
   outcome:
-    $risk_score = 88
-    $cmds = array_distinct($e.target.process.command_line)
+    $risk_score = 80
 
   condition:
     $e

@@ -1,0 +1,25 @@
+rule dlp_sensitive_data_upload_to_personal_cloud {
+  meta:
+    author = "Detection Engineering"
+    description = "DLP: Sensitive Data Upload to Personal Cloud / AI Tool"
+    severity = "HIGH"
+    mitre_attack_tactic = "Exfiltration"
+    mitre_attack_technique = "T1567.002"
+
+  events:
+    $e.metadata.product_name = /DLP|Netskope|Zscaler|Purview/ nocase
+    $e.metadata.description = /(SSN|Credit Card|Confidential|Source Code)/ nocase
+    $e.metadata.product_event_type = /(Upload|FileUploaded)/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

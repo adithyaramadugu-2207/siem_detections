@@ -1,0 +1,25 @@
+rule vpn_ssh_tunnel_or_port_forward_utility {
+  meta:
+    author = "Detection Engineering"
+    description = "SSH Local/Remote Port Forwarding Tunnel (ssh -L/-R/-D)"
+    severity = "MEDIUM"
+    mitre_attack_tactic = "Command and Control"
+    mitre_attack_technique = "T1572"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.command_line = /ssh.*\s-[LRD]\s+/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,25 @@
+rule idp_mfa_method_removed_or_disabled {
+  meta:
+    author = "Detection Engineering"
+    description = "MFA Method Removed or Disabled for User Account"
+    severity = "HIGH"
+    mitre_attack_tactic = "Persistence, Defense Evasion"
+    mitre_attack_technique = "T1556.006"
+
+  events:
+    $e.metadata.product_name = /Entra|Azure AD|Okta|Duo/ nocase
+    $e.metadata.description = /(Disable.*MFA|Delete.*authentication method|Remove.*factor|MFA disabled)/ nocase
+    $e.target.user.userid = $user
+
+  match:
+    $user over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

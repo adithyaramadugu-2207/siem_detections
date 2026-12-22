@@ -1,0 +1,26 @@
+rule win_mshta_rundll32_regsvr32_proxy_exec {
+  meta:
+    author = "Detection Engineering"
+    description = "Signed Binary Proxy Execution (mshta/rundll32/regsvr32)"
+    severity = "HIGH"
+    mitre_attack_tactic = "Defense Evasion, Execution"
+    mitre_attack_technique = "T1218.005, T1218.010, T1218.011"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(mshta|rundll32|regsvr32)\.exe$/ nocase
+    $e.target.process.command_line = /(http|javascript:|vbscript:|scrobj\.dll|\.sct)/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

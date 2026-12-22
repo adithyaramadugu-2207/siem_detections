@@ -1,0 +1,25 @@
+rule cloud_root_account_console_login {
+  meta:
+    author = "Detection Engineering"
+    description = "Cloud Root / Break-Glass Account Console Login"
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Privilege Escalation, Initial Access"
+    mitre_attack_technique = "T1078.004"
+
+  events:
+    $e.metadata.vendor_name = /Amazon|Microsoft|Google/ nocase
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.principal.user.userid = /(root|breakglass)/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

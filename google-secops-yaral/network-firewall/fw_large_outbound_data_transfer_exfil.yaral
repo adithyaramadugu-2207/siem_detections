@@ -1,0 +1,26 @@
+rule fw_large_outbound_data_transfer_exfil {
+  meta:
+    author = "Detection Engineering"
+    description = "Large Outbound Data Transfer (>500MB Single Session)"
+    severity = "HIGH"
+    mitre_attack_tactic = "Exfiltration"
+    mitre_attack_technique = "T1048"
+
+  events:
+    $e.metadata.event_type = "NETWORK_CONNECTION"
+    $e.network.direction = "OUTBOUND"
+    $e.network.sent_bytes > 524288000
+    $e.principal.ip = $src_ip
+
+  match:
+    $src_ip over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

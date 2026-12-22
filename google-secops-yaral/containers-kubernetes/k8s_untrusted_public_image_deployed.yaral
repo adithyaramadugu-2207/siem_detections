@@ -1,0 +1,24 @@
+rule k8s_untrusted_public_image_deployed {
+  meta:
+    author = "Detection Engineering"
+    description = "Container Deployed From Public/Unapproved Registry"
+    severity = "MEDIUM"
+    mitre_attack_tactic = "Execution"
+    mitre_attack_technique = "T1204.003"
+
+  events:
+    $e.metadata.product_name = /Kubernetes|Docker|EKS|GKE|AKS/ nocase
+    $e.metadata.description = /(xmrig|alpine:latest|ubuntu:latest)/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

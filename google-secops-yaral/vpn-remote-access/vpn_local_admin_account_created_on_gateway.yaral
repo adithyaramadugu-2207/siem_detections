@@ -1,0 +1,25 @@
+rule vpn_local_admin_account_created_on_gateway {
+  meta:
+    author = "Detection Engineering"
+    description = "Local Admin Account Created on VPN/Edge Appliance"
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Persistence"
+    mitre_attack_technique = "T1136"
+
+  events:
+    $e.metadata.product_name = /GlobalProtect|NetScaler|ASA|FortiOS|Ivanti|FMC/ nocase
+    $e.metadata.event_type = "USER_CREATION"
+    $e.target.hostname = $gw_host
+
+  match:
+    $gw_host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

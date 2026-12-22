@@ -1,0 +1,24 @@
+rule db_mssql_xp_cmdshell_enabled_or_exec {
+  meta:
+    author = "Detection Engineering"
+    description = "MS SQL Server xp_cmdshell Enabled or Executed"
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Execution"
+    mitre_attack_technique = "T1059, T1505.001"
+
+  events:
+    $e.metadata.product_name = /SQL Server|MSSQL|PostgreSQL|Oracle/ nocase
+    $e.metadata.description = /(xp_cmdshell|sp_configure.*xp_cmdshell)/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

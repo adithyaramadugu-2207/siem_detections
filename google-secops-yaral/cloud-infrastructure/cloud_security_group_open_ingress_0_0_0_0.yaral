@@ -1,0 +1,25 @@
+rule cloud_security_group_open_ingress_0_0_0_0 {
+  meta:
+    author = "Detection Engineering"
+    description = "Cloud Security Group / Firewall Opened to 0.0.0.0/0 on Sensitive Port"
+    severity = "HIGH"
+    mitre_attack_tactic = "Defense Evasion, Initial Access"
+    mitre_attack_technique = "T1562.007"
+
+  events:
+    $e.metadata.vendor_name = /Amazon|Microsoft|Google/ nocase
+    $e.metadata.product_event_type = /(AuthorizeSecurityGroupIngress|CreateOrUpdateSecurityRules|compute\.firewalls\.insert)/ nocase
+    $e.metadata.description = /0\.0\.0\.0\/0/
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

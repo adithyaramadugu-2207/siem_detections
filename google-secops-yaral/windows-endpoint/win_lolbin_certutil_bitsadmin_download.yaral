@@ -1,0 +1,26 @@
+rule win_lolbin_certutil_bitsadmin_download {
+  meta:
+    author = "Detection Engineering"
+    description = "LOLBin Remote Download via Certutil or Bitsadmin"
+    severity = "HIGH"
+    mitre_attack_tactic = "Command and Control, Defense Evasion"
+    mitre_attack_technique = "T1105, T1140"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(certutil|bitsadmin)\.exe$/ nocase
+    $e.target.process.command_line = /(-urlcache|-decode|\/transfer|http)/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

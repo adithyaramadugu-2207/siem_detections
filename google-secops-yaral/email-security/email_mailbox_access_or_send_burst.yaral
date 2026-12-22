@@ -1,0 +1,25 @@
+rule email_mailbox_access_or_send_burst {
+  meta:
+    author = "Detection Engineering"
+    description = "Anomalous Mailbox Read/Send Burst (BEC / XSS Abuse)"
+    severity = "HIGH"
+    mitre_attack_tactic = "Collection"
+    mitre_attack_technique = "T1114"
+
+  events:
+    $e.metadata.product_name = /Exchange|OWA|Office 365|M365/ nocase
+    $e.principal.user.userid = $user
+    $e.metadata.product_event_type = /(MailItemsAccessed|Send)/ nocase
+
+  match:
+    $user over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

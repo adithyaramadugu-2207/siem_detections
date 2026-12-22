@@ -1,0 +1,25 @@
+rule proxy_script_or_archive_download_from_cloud_storage {
+  meta:
+    author = "Detection Engineering"
+    description = "Executable/Archive Download From Public Cloud Buckets"
+    severity = "MEDIUM"
+    mitre_attack_tactic = "Initial Access"
+    mitre_attack_technique = "T1105"
+
+  events:
+    $e.metadata.event_type = "NETWORK_HTTP"
+    $e.principal.ip = $src_ip
+    $e.target.url = /(s3\.amazonaws\.com|blob\.core\.windows\.net|storage\.googleapis\.com).*\.(exe|msi|zip|iso|ps1)$/ nocase
+
+  match:
+    $src_ip over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

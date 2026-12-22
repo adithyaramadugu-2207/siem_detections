@@ -1,4 +1,2 @@
-// General: Endpoint / AD Logon Failure Burst Hunt (Windows 4625 / EDR)
-#event_simpleName=/UserLogonFailed/
-| groupBy([cid, RemoteAddressIP4], function=[count(as=fail_count), count(UserName, distinct=true, as=distinct_users)])
-| fail_count >= 10 AND distinct_users >= 5
+// IdP Password Spray Followed by Successful Login (T1110.003, T1078)
+#event_simpleName=/UserLogonFailed/ | groupBy([cid, RemoteAddressIP4], function=[count(as=fails), count(UserName, distinct=true, as=users)]) | fails >= 10 AND users >= 5

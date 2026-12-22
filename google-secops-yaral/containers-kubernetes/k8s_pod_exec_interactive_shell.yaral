@@ -1,0 +1,25 @@
+rule k8s_pod_exec_interactive_shell {
+  meta:
+    author = "Detection Engineering"
+    description = "Interactive Shell Executed Inside Running Container (kubectl exec)"
+    severity = "MEDIUM"
+    mitre_attack_tactic = "Execution"
+    mitre_attack_technique = "T1609"
+
+  events:
+    $e.metadata.product_name = /Kubernetes|EKS|GKE|AKS/ nocase
+    $e.metadata.product_event_type = "pods/exec"
+    $e.metadata.description = /(\/bin\/sh|\/bin\/bash)/
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

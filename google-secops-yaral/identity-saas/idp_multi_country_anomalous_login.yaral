@@ -1,0 +1,27 @@
+rule idp_multi_country_anomalous_login {
+  meta:
+    author = "Detection Engineering"
+    description = "IdP Logins From Multiple Distinct Countries in 30m"
+    severity = "MEDIUM"
+    mitre_attack_tactic = "Initial Access"
+    mitre_attack_technique = "T1078"
+
+  events:
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.security_result.action = "ALLOW"
+    $e.principal.user.userid = $user
+    $e.principal.location.country_or_region = $country
+    $country != ""
+
+  match:
+    $user over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

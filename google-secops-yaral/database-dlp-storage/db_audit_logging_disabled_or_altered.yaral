@@ -1,0 +1,24 @@
+rule db_audit_logging_disabled_or_altered {
+  meta:
+    author = "Detection Engineering"
+    description = "Database Audit Policy Disabled or Dropped"
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1562.001"
+
+  events:
+    $e.metadata.product_name = /SQL Server|Oracle|PostgreSQL|Snowflake/ nocase
+    $e.metadata.description = /(ALTER SERVER AUDIT.*STATE\s*=\s*OFF|DROP SERVER AUDIT|NOAUDIT)/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

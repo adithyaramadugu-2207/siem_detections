@@ -1,0 +1,25 @@
+rule cloud_ec2_vm_compute_instance_mass_launch {
+  meta:
+    author = "Detection Engineering"
+    description = "Unusual Burst of Cloud Compute / GPU Instances Launched (Cryptojacking)"
+    severity = "HIGH"
+    mitre_attack_tactic = "Impact"
+    mitre_attack_technique = "T1496"
+
+  events:
+    $e.metadata.vendor_name = /Amazon|Microsoft|Google/ nocase
+    $e.metadata.product_event_type = /(RunInstances|CreateOrUpdateVirtualMachine|compute\.instances\.insert)/ nocase
+    $e.principal.user.userid = $actor
+
+  match:
+    $actor over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

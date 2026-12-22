@@ -1,0 +1,25 @@
+rule linux_ld_preload_hijacking {
+  meta:
+    author = "Detection Engineering"
+    description = "LD_PRELOAD / /etc/ld.so.preload Hijacking"
+    severity = "HIGH"
+    mitre_attack_tactic = "Persistence, Privilege Escalation"
+    mitre_attack_technique = "T1574.006"
+
+  events:
+    $e.metadata.event_type = /PROCESS_LAUNCH|FILE_MODIFICATION/
+    $e.principal.hostname = $host
+    ($e.target.process.command_line = /LD_PRELOAD=/ or $e.target.file.full_path = /^\/etc\/ld\.so\.preload$/)
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

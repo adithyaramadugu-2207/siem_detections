@@ -1,0 +1,25 @@
+rule linux_cron_persistence_modification {
+  meta:
+    author = "Detection Engineering"
+    description = "Linux Cron Job / Systemd Timer Persistence"
+    severity = "MEDIUM"
+    mitre_attack_tactic = "Persistence"
+    mitre_attack_technique = "T1053.003"
+
+  events:
+    $e.metadata.event_type = /FILE_MODIFICATION|PROCESS_LAUNCH/
+    $e.principal.hostname = $host
+    ($e.target.file.full_path = /^(\/etc\/cron|\/var\/spool\/cron)/ nocase or $e.target.process.command_line = /crontab\s+-[el]/ nocase)
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

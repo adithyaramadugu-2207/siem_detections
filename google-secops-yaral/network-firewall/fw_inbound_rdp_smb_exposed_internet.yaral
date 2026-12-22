@@ -1,0 +1,27 @@
+rule fw_inbound_rdp_smb_exposed_internet {
+  meta:
+    author = "Detection Engineering"
+    description = "Inbound Internet Connection Allowed to RDP/SMB/WinRM"
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Initial Access"
+    mitre_attack_technique = "T1133"
+
+  events:
+    $e.metadata.event_type = "NETWORK_CONNECTION"
+    $e.network.direction = "INBOUND"
+    $e.security_result.action = "ALLOW"
+    $e.target.port in (445, 3389, 5985, 5986)
+    $e.target.ip = $dst_ip
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

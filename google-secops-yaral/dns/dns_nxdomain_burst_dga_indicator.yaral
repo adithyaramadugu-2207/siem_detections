@@ -1,0 +1,25 @@
+rule dns_nxdomain_burst_dga_indicator {
+  meta:
+    author = "Detection Engineering"
+    description = "High-Volume NXDOMAIN Responses (DGA Beacon)"
+    severity = "HIGH"
+    mitre_attack_tactic = "Command and Control"
+    mitre_attack_technique = "T1568.002"
+
+  events:
+    $dns.metadata.event_type = "NETWORK_DNS"
+    $dns.network.dns.response_code = 3
+    $dns.principal.ip = $src_ip
+
+  match:
+    $src_ip over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    #dns >= 25
+
+  options:
+    suppression_window = 30m
+}

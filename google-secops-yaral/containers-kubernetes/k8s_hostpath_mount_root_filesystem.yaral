@@ -1,0 +1,24 @@
+rule k8s_hostpath_mount_root_filesystem {
+  meta:
+    author = "Detection Engineering"
+    description = "Pod Created Mounting Sensitive HostPath (/etc, /var/run/docker.sock)"
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Privilege Escalation"
+    mitre_attack_technique = "T1611"
+
+  events:
+    $e.metadata.product_name = /Kubernetes|EKS|GKE|AKS/ nocase
+    $e.metadata.description = /(hostPath|docker\.sock|containerd\.sock)/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

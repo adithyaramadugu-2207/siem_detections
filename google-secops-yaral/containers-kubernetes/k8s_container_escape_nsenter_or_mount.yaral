@@ -1,0 +1,25 @@
+rule k8s_container_escape_nsenter_or_mount {
+  meta:
+    author = "Detection Engineering"
+    description = "Container Escape Attempt via nsenter or chroot"
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Privilege Escalation"
+    mitre_attack_technique = "T1611"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.file.full_path = /\/(nsenter|chroot)$/ nocase
+    $e.target.process.command_line = /(--mount|--pid|--target\s+1)/
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

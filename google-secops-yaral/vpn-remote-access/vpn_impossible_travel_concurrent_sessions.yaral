@@ -1,0 +1,28 @@
+rule vpn_impossible_travel_concurrent_sessions {
+  meta:
+    author = "Detection Engineering"
+    description = "Concurrent VPN Sessions From Distinct Countries"
+    severity = "HIGH"
+    mitre_attack_tactic = "Initial Access"
+    mitre_attack_technique = "T1078, T1133"
+
+  events:
+    $e.metadata.product_name = /GlobalProtect|NetScaler|AnyConnect|FortiGate|Ivanti/ nocase
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.security_result.action = "ALLOW"
+    $e.principal.user.userid = $user
+    $e.principal.location.country_or_region = $country
+    $country != ""
+
+  match:
+    $user over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

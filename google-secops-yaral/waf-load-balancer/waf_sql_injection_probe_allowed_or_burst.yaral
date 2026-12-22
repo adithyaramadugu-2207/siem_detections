@@ -1,0 +1,25 @@
+rule waf_sql_injection_probe_allowed_or_burst {
+  meta:
+    author = "Detection Engineering"
+    description = "WAF SQL Injection Probe Burst or Unblocked Payload"
+    severity = "HIGH"
+    mitre_attack_tactic = "Initial Access"
+    mitre_attack_technique = "T1190"
+
+  events:
+    $e.metadata.product_name = /WAF|Cloudflare|Imperva|BIG-IP|FortiWeb|AWS WAF/ nocase
+    $e.metadata.event_type = "NETWORK_HTTP"
+    $e.target.url = /(union.*select|information_schema|sleep\(\d+\)|benchmark\()/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

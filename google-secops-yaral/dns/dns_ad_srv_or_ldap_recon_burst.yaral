@@ -1,0 +1,25 @@
+rule dns_ad_srv_or_ldap_recon_burst {
+  meta:
+    author = "Detection Engineering"
+    description = "Internal AD SRV / _ldap / _kerberos DNS Enumeration Burst"
+    severity = "MEDIUM"
+    mitre_attack_tactic = "Discovery"
+    mitre_attack_technique = "T1018"
+
+  events:
+    $dns.metadata.event_type = "NETWORK_DNS"
+    $dns.principal.ip = $src_ip
+    $dns.network.dns.questions.name = /(_ldap\._tcp|_kerberos\._tcp|_gc\._tcp)/ nocase
+
+  match:
+    $src_ip over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    #dns >= 25
+
+  options:
+    suppression_window = 30m
+}

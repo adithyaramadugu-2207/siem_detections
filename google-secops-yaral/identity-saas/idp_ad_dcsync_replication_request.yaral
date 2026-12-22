@@ -1,0 +1,25 @@
+rule idp_ad_dcsync_replication_request {
+  meta:
+    author = "Detection Engineering"
+    description = "Active Directory DCSync Directory Replication Abuse"
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Credential Access"
+    mitre_attack_technique = "T1003.006"
+
+  events:
+    $e.metadata.product_event_type = "4662"
+    $e.metadata.description = /(1131f6aa-9c07-11d1-f79f-00c04fc2dcd2|1131f6ad-9c07-11d1-f79f-00c04fc2dcd2)/ nocase
+    $e.principal.user.userid = $user
+
+  match:
+    $user over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

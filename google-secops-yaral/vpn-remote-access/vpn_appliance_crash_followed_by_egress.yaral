@@ -1,0 +1,28 @@
+rule vpn_appliance_crash_followed_by_egress {
+  meta:
+    author = "Detection Engineering"
+    description = "VPN Appliance Daemon Crash Followed by Outbound Egress"
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Initial Access, Execution"
+    mitre_attack_technique = "T1190, T1059"
+
+  events:
+    $crash.metadata.product_name = /GlobalProtect|NetScaler|ASA|FTD|FortiOS|Ivanti/ nocase
+    $crash.metadata.description = /(crash|traceback|segmentation|core dump|reload)/ nocase
+    $crash.principal.ip = $gw_ip
+    $net.metadata.event_type = "NETWORK_CONNECTION"
+    $net.principal.ip = $gw_ip
+    $net.network.direction = "OUTBOUND"
+
+  match:
+    $gw_ip over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $crash and $net
+
+  options:
+    suppression_window = 30m
+}

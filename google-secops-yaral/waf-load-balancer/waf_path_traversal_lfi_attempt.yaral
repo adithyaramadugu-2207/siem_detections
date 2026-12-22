@@ -1,0 +1,25 @@
+rule waf_path_traversal_lfi_attempt {
+  meta:
+    author = "Detection Engineering"
+    description = "WAF Path Traversal / Local File Inclusion Attempt"
+    severity = "HIGH"
+    mitre_attack_tactic = "Initial Access"
+    mitre_attack_technique = "T1190"
+
+  events:
+    $e.metadata.product_name = /WAF|Cloudflare|Imperva|BIG-IP|FortiWeb/ nocase
+    $e.metadata.event_type = "NETWORK_HTTP"
+    $e.target.url = /(\.\.|%2e%2e|\/etc\/passwd|web\.config|win\.ini)/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

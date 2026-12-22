@@ -1,0 +1,26 @@
+rule fw_icmp_tunneling_high_byte_volume {
+  meta:
+    author = "Detection Engineering"
+    description = "High-Volume Outbound ICMP Traffic (ICMP Tunneling)"
+    severity = "MEDIUM"
+    mitre_attack_tactic = "Command and Control, Exfiltration"
+    mitre_attack_technique = "T1095"
+
+  events:
+    $e.metadata.event_type = "NETWORK_CONNECTION"
+    $e.network.ip_protocol = "ICMP"
+    $e.network.direction = "OUTBOUND"
+    $e.principal.ip = $src_ip
+
+  match:
+    $src_ip over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

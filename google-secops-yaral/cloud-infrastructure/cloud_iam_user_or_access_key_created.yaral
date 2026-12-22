@@ -1,0 +1,25 @@
+rule cloud_iam_user_or_access_key_created {
+  meta:
+    author = "Detection Engineering"
+    description = "New Cloud IAM User or Programmatic Access Key Created"
+    severity = "HIGH"
+    mitre_attack_tactic = "Persistence"
+    mitre_attack_technique = "T1136.003, T1098.001"
+
+  events:
+    $e.metadata.vendor_name = /Amazon|Microsoft|Google/ nocase
+    $e.metadata.product_event_type = /(CreateUser|CreateAccessKey|AddServicePrincipalCredentials|CreateServiceAccountKey)/ nocase
+    $e.principal.user.userid = $actor
+
+  match:
+    $actor over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

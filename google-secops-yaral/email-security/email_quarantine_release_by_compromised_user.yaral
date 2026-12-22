@@ -1,0 +1,25 @@
+rule email_quarantine_release_by_compromised_user {
+  meta:
+    author = "Detection Engineering"
+    description = "Suspicious Quarantine Message Release or URL Click"
+    severity = "MEDIUM"
+    mitre_attack_tactic = "Initial Access"
+    mitre_attack_technique = "T1566.002"
+
+  events:
+    $e.metadata.product_name = /Proofpoint|Mimecast|Defender for Office/ nocase
+    $e.metadata.product_event_type = /(ReleaseMessage|QuarantineRelease|UrlClick)/ nocase
+    $e.principal.user.userid = $user
+
+  match:
+    $user over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

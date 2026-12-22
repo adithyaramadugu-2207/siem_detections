@@ -1,0 +1,24 @@
+rule waf_http_smuggling_or_cl_te_anomaly {
+  meta:
+    author = "Detection Engineering"
+    description = "HTTP Request Smuggling / Malformed Header Anomaly"
+    severity = "HIGH"
+    mitre_attack_tactic = "Initial Access"
+    mitre_attack_technique = "T1190"
+
+  events:
+    $e.metadata.event_type = "NETWORK_HTTP"
+    $e.security_result.description = /(request_smuggling|invalid_content_length|transfer_encoding_conflict)/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,25 @@
+rule win_wmi_event_subscription_persistence {
+  meta:
+    author = "Detection Engineering"
+    description = "WMI Event Subscription Persistence"
+    severity = "HIGH"
+    mitre_attack_tactic = "Persistence"
+    mitre_attack_technique = "T1546.003"
+
+  events:
+    $e.metadata.event_type = /PROCESS_LAUNCH|WMI_EVENT/
+    $e.principal.hostname = $host
+    ($e.target.process.command_line = /(CommandLineEventConsumer|__EventFilter|__FilterToConsumerBinding)/ nocase or $e.principal.process.file.full_path = /wmiprvse\.exe$/ nocase)
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

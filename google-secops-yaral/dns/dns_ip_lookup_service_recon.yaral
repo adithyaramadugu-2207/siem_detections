@@ -1,0 +1,25 @@
+rule dns_ip_lookup_service_recon {
+  meta:
+    author = "Detection Engineering"
+    description = "External IP Discovery via DNS/HTTP Check Services"
+    severity = "LOW"
+    mitre_attack_tactic = "Discovery"
+    mitre_attack_technique = "T1016"
+
+  events:
+    $dns.metadata.event_type = "NETWORK_DNS"
+    $dns.principal.ip = $src_ip
+    $dns.network.dns.questions.name = /(icanhazip\.com|ifconfig\.me|api\.ipify\.org|checkip\.amazonaws\.com|myip\.opendns\.com)/ nocase
+
+  match:
+    $src_ip over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $dns
+
+  options:
+    suppression_window = 30m
+}

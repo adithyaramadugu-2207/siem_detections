@@ -1,0 +1,25 @@
+rule macos_launchagent_launchdaemon_persistence {
+  meta:
+    author = "Detection Engineering"
+    description = "macOS LaunchAgent or LaunchDaemon Creation"
+    severity = "MEDIUM"
+    mitre_attack_tactic = "Persistence"
+    mitre_attack_technique = "T1543.001, T1543.004"
+
+  events:
+    $e.metadata.event_type = /FILE_CREATION|FILE_MODIFICATION/
+    $e.principal.hostname = $host
+    $e.target.file.full_path = /\/Library\/(LaunchAgents|LaunchDaemons)\/.*\.plist$/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,30 @@
+rule vpn_login_without_correlated_idp_mfa {
+  meta:
+    author = "Detection Engineering"
+    description = "VPN Session Login Lacking Correlated IdP MFA/SSO"
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Initial Access, Defense Evasion"
+    mitre_attack_technique = "T1190, T1133, T1550"
+
+  events:
+    $vpn.metadata.product_name = /GlobalProtect|NetScaler|AnyConnect|FortiGate|Ivanti|SMA/ nocase
+    $vpn.metadata.event_type = "USER_LOGIN"
+    $vpn.security_result.action = "ALLOW"
+    $vpn.principal.user.userid = $user
+    $idp.metadata.product_name = /Entra|Okta|Azure AD/ nocase
+    $idp.metadata.event_type = "USER_LOGIN"
+    $idp.principal.user.userid = $user
+
+  match:
+    $user over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $vpn and !$idp
+
+  options:
+    allow_zero_values = true
+    suppression_window = 30m
+}

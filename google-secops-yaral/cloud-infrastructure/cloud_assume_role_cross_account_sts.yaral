@@ -1,0 +1,25 @@
+rule cloud_assume_role_cross_account_sts {
+  meta:
+    author = "Detection Engineering"
+    description = "Cross-Account Role Assumption or Impersonation (AssumeRole)"
+    severity = "MEDIUM"
+    mitre_attack_tactic = "Lateral Movement, Privilege Escalation"
+    mitre_attack_technique = "T1550.001"
+
+  events:
+    $e.metadata.vendor_name = /Amazon|Microsoft|Google/ nocase
+    $e.metadata.product_event_type = /(AssumeRole|GenerateAccessToken|Impersonate)/ nocase
+    $e.principal.ip = $src_ip
+
+  match:
+    $src_ip over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,25 @@
+rule idp_new_federation_or_sso_provider_added {
+  meta:
+    author = "Detection Engineering"
+    description = "Rogue Identity Federation / SAML IdP Added"
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Persistence, Defense Evasion"
+    mitre_attack_technique = "T1484.002"
+
+  events:
+    $e.metadata.product_name = /Entra|Azure AD|Okta/ nocase
+    $e.metadata.description = /(Add.*federated domain|Set-MsolDomainAuthentication|Create.*Identity Provider)/ nocase
+    $e.principal.user.userid = $actor
+
+  match:
+    $actor over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

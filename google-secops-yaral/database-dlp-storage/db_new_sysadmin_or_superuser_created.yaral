@@ -1,0 +1,24 @@
+rule db_new_sysadmin_or_superuser_created {
+  meta:
+    author = "Detection Engineering"
+    description = "Database Sysadmin / Superuser Account Created"
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Persistence, Privilege Escalation"
+    mitre_attack_technique = "T1136, T1098"
+
+  events:
+    $e.metadata.product_name = /SQL Server|Oracle|PostgreSQL|MySQL/ nocase
+    $e.metadata.description = /(CREATE LOGIN|ALTER ROLE.*sysadmin|GRANT ALL PRIVILEGES|CREATE ROLE.*SUPERUSER)/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

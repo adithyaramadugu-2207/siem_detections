@@ -1,7 +1,7 @@
 rule win_scheduled_task_or_service_persistence {
   meta:
     author = "Detection Engineering"
-    description = "Detects scheduled task or Windows service creation pointing to binaries in user-writable paths."
+    description = "Scheduled Task or Service Persistence in User Path"
     severity = "HIGH"
     mitre_attack_tactic = "Persistence, Privilege Escalation"
     mitre_attack_technique = "T1053.005, T1543.003"
@@ -10,15 +10,13 @@ rule win_scheduled_task_or_service_persistence {
     $e.metadata.event_type = /PROCESS_LAUNCH|SCHEDULED_TASK_CREATION|SERVICE_CREATION/
     $e.principal.hostname = $host
     $e.target.process.file.full_path = /(schtasks|sc)\.exe$/ nocase
-    $e.target.process.command_line = /(\/create|create\s+)/ nocase
-    $e.target.process.command_line = /\\(Users|Temp|ProgramData|AppData|Public)\\/ nocase
+    $e.target.process.command_line = /(\/create|create\s+).*\\(Users|Temp|ProgramData|AppData)\\/ nocase
 
   match:
-    $host over 10m
+    $host over 15m
 
   outcome:
-    $risk_score = 82
-    $cmds = array_distinct($e.target.process.command_line)
+    $risk_score = 80
 
   condition:
     $e

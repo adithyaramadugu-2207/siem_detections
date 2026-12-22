@@ -1,0 +1,24 @@
+rule cloud_guardduty_or_security_center_disabled {
+  meta:
+    author = "Detection Engineering"
+    description = "Cloud Threat Detection Service (GuardDuty/Defender/SCC) Disabled"
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1562.001"
+
+  events:
+    $e.metadata.vendor_name = /Amazon|Microsoft|Google/ nocase
+    $e.metadata.product_event_type = /(DeleteDetector|UpdateDetector|DisassociateFromMasterAccount|SecurityCenterDisable)/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

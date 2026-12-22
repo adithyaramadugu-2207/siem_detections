@@ -1,7 +1,7 @@
 rule win_suspicious_encoded_powershell {
   meta:
     author = "Detection Engineering"
-    description = "Detects PowerShell execution using encoded commands, hidden windows, or bypass flags."
+    description = "Encoded or Hidden PowerShell Execution"
     severity = "MEDIUM"
     mitre_attack_tactic = "Execution, Defense Evasion"
     mitre_attack_technique = "T1059.001, T1027"
@@ -10,14 +10,13 @@ rule win_suspicious_encoded_powershell {
     $e.metadata.event_type = "PROCESS_LAUNCH"
     $e.principal.hostname = $host
     $e.target.process.file.full_path = /(powershell|pwsh)\.exe$/ nocase
-    $e.target.process.command_line = /(-enc|-encodedcommand|-e\s+[A-Za-z0-9+\/=]{20,}|-w\s+hidden|-windowstyle\s+hidden|-ep\s+bypass)/ nocase
+    $e.target.process.command_line = /(-enc|-encodedcommand|-w\s+hidden|-ep\s+bypass)/ nocase
 
   match:
-    $host over 10m
+    $host over 15m
 
   outcome:
-    $risk_score = 70
-    $cmds = array_distinct($e.target.process.command_line)
+    $risk_score = 80
 
   condition:
     $e

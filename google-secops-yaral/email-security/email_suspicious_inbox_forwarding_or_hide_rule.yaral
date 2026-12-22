@@ -1,0 +1,25 @@
+rule email_suspicious_inbox_forwarding_or_hide_rule {
+  meta:
+    author = "Detection Engineering"
+    description = "External Email Auto-Forwarding or Hide Inbox Rule"
+    severity = "HIGH"
+    mitre_attack_tactic = "Collection, Persistence"
+    mitre_attack_technique = "T1114.003, T1564.008"
+
+  events:
+    $e.metadata.product_name = /Office 365|M365|Exchange|Google Workspace|Gmail/ nocase
+    $e.metadata.product_event_type = /(New-InboxRule|Set-InboxRule|Set-Mailbox|create_filter)/ nocase
+    $e.metadata.description = /(ForwardTo|RedirectTo|DeleteMessage|RSS)/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

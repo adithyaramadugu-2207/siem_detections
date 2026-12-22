@@ -1,0 +1,25 @@
+rule win_audit_log_cleared_wevtutil {
+  meta:
+    author = "Detection Engineering"
+    description = "Windows Security/System Event Log Cleared"
+    severity = "HIGH"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1070.001"
+
+  events:
+    $e.metadata.event_type = /PROCESS_LAUNCH|SYSTEM_AUDIT_LOG_WIPE/
+    $e.principal.hostname = $host
+    ($e.target.process.command_line = /(wevtutil\s+cl|Clear-EventLog|Remove-EventLog)/ nocase or $e.metadata.product_event_type = "1102")
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

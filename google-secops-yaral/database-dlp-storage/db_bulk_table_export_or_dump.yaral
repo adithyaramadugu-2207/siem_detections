@@ -1,0 +1,24 @@
+rule db_bulk_table_export_or_dump {
+  meta:
+    author = "Detection Engineering"
+    description = "Database Bulk Data Export / Dump (mysqldump/pg_dump/bcp)"
+    severity = "HIGH"
+    mitre_attack_tactic = "Collection, Exfiltration"
+    mitre_attack_technique = "T1005, T1048"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.file.full_path = /(mysqldump|pg_dump|bcp|sqlcmd)(\.exe)?$/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

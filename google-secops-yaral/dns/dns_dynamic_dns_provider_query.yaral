@@ -1,0 +1,25 @@
+rule dns_dynamic_dns_provider_query {
+  meta:
+    author = "Detection Engineering"
+    description = "DNS Queries to Dynamic DNS (DDNS) Providers"
+    severity = "MEDIUM"
+    mitre_attack_tactic = "Command and Control"
+    mitre_attack_technique = "T1568.001"
+
+  events:
+    $dns.metadata.event_type = "NETWORK_DNS"
+    $dns.principal.ip = $src_ip
+    $dns.network.dns.questions.name = /(duckdns\.org|no-ip\.com|dyndns\.org|ddns\.net|ngrok\.io)/ nocase
+
+  match:
+    $src_ip over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $dns
+
+  options:
+    suppression_window = 30m
+}
