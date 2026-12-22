@@ -9,6 +9,7 @@ rule db_bulk_table_export_or_dump {
   events:
     $e.metadata.event_type = "PROCESS_LAUNCH"
     $e.target.process.file.full_path = /(mysqldump|pg_dump|bcp|sqlcmd)(\.exe)?$/ nocase
+    $e.principal.hostname = $host
 
   match:
     $host over 15m

@@ -9,9 +9,10 @@ rule waf_ssrf_cloud_metadata_169_254_probe {
   events:
     $e.metadata.event_type = "NETWORK_HTTP"
     $e.target.url = /169\.254\.169\.254|metadata\.google\.internal/ nocase
+    $e.principal.ip = $src_ip
 
   match:
-    $host over 15m
+    $src_ip over 15m
 
   outcome:
     $risk_score = 80

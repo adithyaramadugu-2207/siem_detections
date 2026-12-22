@@ -9,15 +9,16 @@ rule waf_scanner_user_agent_burst {
   events:
     $e.metadata.event_type = "NETWORK_HTTP"
     $e.network.http.user_agent = /(nuclei|nikto|gobuster|ffuf|dirbuster|masscan)/ nocase
+    $e.principal.ip = $src_ip
 
   match:
-    $host over 15m
+    $src_ip over 15m
 
   outcome:
     $risk_score = 80
 
   condition:
-    $e
+    #e >= 10
 
   options:
     suppression_window = 30m

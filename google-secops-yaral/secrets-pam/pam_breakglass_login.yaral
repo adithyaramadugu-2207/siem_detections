@@ -1,0 +1,23 @@
+rule pam_breakglass_login {
+  meta:
+    author = "Detection Engineering"
+    description = "pam breakglass login"
+    severity = "HIGH"
+
+  events:
+    $e.metadata.log_type = "CYBERARK_PAM"
+    $e.metadata.description = /(logon|login).*break.?glass|break.?glass.*logged on/ nocase
+    $e.metadata.id = $event_id
+
+  match:
+    $event_id over 5m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

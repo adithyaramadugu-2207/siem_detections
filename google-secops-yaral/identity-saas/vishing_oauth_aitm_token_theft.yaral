@@ -1,4 +1,4 @@
-rule vishing_mfa_reset_anomalous_session {
+rule vishing_oauth_aitm_token_theft {
   meta:
     author = "Detection Engineering"
     description = "Detects IdP MFA reset, rogue device registration, or device-code auth followed by sign-in from a different IP (UNC6661/UNC6671/UNC6240/Mutant Spider)."
@@ -8,7 +8,7 @@ rule vishing_mfa_reset_anomalous_session {
 
   events:
     $idp_chg.metadata.product_name = /Entra|Okta|Azure AD/ nocase
-    $idp_chg.metadata.event_type = /USER_RESOURCE_UPDATE_CONTENT|USER_LOGIN/
+    ($idp_chg.metadata.event_type = "USER_RESOURCE_UPDATE_CONTENT" or $idp_chg.metadata.event_type = "USER_LOGIN")
     $idp_chg.metadata.description = /(MFA|device.?code|Register device|authenticator)/ nocase
     $idp_chg.target.user.userid = $user
     $idp_chg.principal.ip = $chg_ip

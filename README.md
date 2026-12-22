@@ -1,174 +1,235 @@
-# Detection Rules Repository
+# Detection rules
 
-Multi-platform threat detection rules organized by **technology** and **feasibility**:
-- **Google SecOps SIEM (`google-secops-yaral/`):** 151 YARA-L 2.0 rules across all log source categories (network, proxy, DNS, cloud, IdP, WAF, email, K8s, DB/DLP, and endpoint).
-- **CrowdStrike Falcon (`crowdstrike-cql/`) & SentinelOne (`sentinelone-dv/`):** 39 EDR queries each, scoped strictly to host/endpoint-observable behaviors (process, file, registry, driver, local network).
+197 Google SecOps rules across 17 categories. **157 SIEM Only** rules use centralized logs or vendor verdicts. **40 SIEM + EDR** rules have host searches for both Falcon LogScale and SentinelOne legacy Deep Visibility. Validate with representative positive and negative events before enabling alerts.
 
-## Directory Structure
+| Log source | SIEM Only | SIEM + EDR | Total |
+|---|---:|---:|---:|
+| cloud-infrastructure | 12 | 0 | 12 |
+| containers-kubernetes | 8 | 2 | 10 |
+| database-dlp-storage | 7 | 4 | 11 |
+| dns | 10 | 0 | 10 |
+| email-security | 10 | 1 | 11 |
+| endpoint-alerts | 10 | 0 | 10 |
+| identity-saas | 12 | 0 | 12 |
+| linux-macos | 0 | 12 | 12 |
+| network-firewall | 10 | 0 | 10 |
+| secrets-pam | 10 | 0 | 10 |
+| source-control | 10 | 0 | 10 |
+| threat-intel | 10 | 0 | 10 |
+| virtualization | 11 | 0 | 11 |
+| vpn-remote-access | 16 | 3 | 19 |
+| waf-load-balancer | 10 | 0 | 10 |
+| web-proxy | 11 | 0 | 11 |
+| windows-endpoint | 0 | 18 | 18 |
 
-```text
-detection-rules-repo/
-├── google-secops-yaral/   # 151 Google SecOps YARA-L 2.0 rules (.yaral)
-├── crowdstrike-cql/       # 39 CrowdStrike Falcon CQL queries (.cql)
-└── sentinelone-dv/        # 39 SentinelOne Deep Visibility queries (.s1ql)
-```
+## Changes and deployment notes
 
-## Conventions
-- **Google SecOps YARA-L 2.0:**
-- **Feasibility-First Placement:** Cloud control-plane, firewall/proxy/DNS, WAF, IdP, and email-gateway rules live in SIEM only; host/endpoint rules live in both SIEM and EDR.
+- Merged overlapping cloud, email, edge, network and application folders. Consolidated seven redundant variants covering audit tampering, public storage, mailbox forwarding, country changes, long DNS names, lateral scans and raw IP downloads. The network scan counts distinct private IPv4 destinations. Private range exclusions alone do not establish Internet origin.
+- Repaired match bindings, enum comparisons, numeric alternatives, file move events and missing thresholds. Added country, destination, account and byte aggregation. Negated IdP matches require nonempty identities and complete IdP ingestion. Correlation windows indicate co-occurrence unless an explicit ordering constraint exists. Treat appliance names as investigation hypotheses. Removed CVE attributions.
+- Kept RC4 ticket bursts in AD audit logs and recovery inhibition in endpoint telemetry. Split SQL audit from SQL Server child shells. Added token-read process searches, mailbox audit disablement and successful outbound requests for exposed repository secrets.
+- Added ten rules each for GitHub JSON audit actions, vCenter events, CyberArk PAM English audit messages, Defender threat verdicts and local IOC lists. The existing vCenter correlation also moved to virtualization. These are selected source categories from the [Google parser catalog](https://docs.cloud.google.com/chronicle/docs/ingestion/parser-list/supported-default-parsers). Confirm mappings for [GitHub](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/github), [vCenter](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/vmware-vcenter), [CyberArk](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/cyberark-pam) and [Defender](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/microsoft-defender-endpoint). Review planned maintenance and approved admins before alerting on changes.
+- Populate exact-match SecOps STRING lists named malicious_domains, malicious_ips, malicious_urls, malicious_senders, malicious_sha256, malicious_agents, anonymizer_ips, unapproved_resolvers and workstation_ips. Normalize values to match ingested UDM fields and expire stale intelligence. No sample indicators are bundled.
+- Falcon searches use cid and process image fields. File coverage varies by sensor and path normalization. Legacy S1 queries use literal Windows separators and forward slashes for Unix. EDR searches can represent one observable stage, such as IIS child execution, driver service creation, browser store command lines or a BLF write. For secondary drives and ransomware extensions use 50 and 10 events respectively per host in 15 minutes. Apply the interval in Falcon and aggregate S1 results separately. Drive letters alone cannot identify USB devices.
+- Run python check_rules.py from this directory with Python 3.10+. It checks structure, binding, regex compatibility with Python, paired paths, counts and links. It does not compile vendor syntax, verify live field population or measure false positives.
 
-## Complete Rule Index
+## Complete rule index
 
-| Rule Slug | Log Source Category | Deployment | Google SecOps | CrowdStrike Falcon | SentinelOne |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `azure_apim_secret_access` | `cloud` | SIEM Only | [YARA-L](google-secops-yaral/cloud/azure_apim_secret_access.yaral) | — | — |
-| `cloud_audit_logging_disabled_or_tampered` | `cloud` | SIEM Only | [YARA-L](google-secops-yaral/cloud/cloud_audit_logging_disabled_or_tampered.yaral) | — | — |
-| `cloud_nhi_anomalous_auth_discovery` | `cloud` | SIEM Only | [YARA-L](google-secops-yaral/cloud/cloud_nhi_anomalous_auth_discovery.yaral) | — | — |
-| `cloud_public_storage_bucket_or_snapshot_exposure` | `cloud` | SIEM Only | [YARA-L](google-secops-yaral/cloud/cloud_public_storage_bucket_or_snapshot_exposure.yaral) | — | — |
-| `vmware_vcenter_vmdir_auth_bypass` | `cloud` | SIEM Only | [YARA-L](google-secops-yaral/cloud/vmware_vcenter_vmdir_auth_bypass.yaral) | — | — |
-| `cloud_assume_role_cross_account_sts` | `cloud-infrastructure` | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/cloud_assume_role_cross_account_sts.yaral) | — | — |
-| `cloud_audit_logging_disabled_or_tampered` | `cloud-infrastructure` | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/cloud_audit_logging_disabled_or_tampered.yaral) | — | — |
-| `cloud_ec2_vm_compute_instance_mass_launch` | `cloud-infrastructure` | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/cloud_ec2_vm_compute_instance_mass_launch.yaral) | — | — |
-| `cloud_guardduty_or_security_center_disabled` | `cloud-infrastructure` | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/cloud_guardduty_or_security_center_disabled.yaral) | — | — |
-| `cloud_iam_user_or_access_key_created` | `cloud-infrastructure` | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/cloud_iam_user_or_access_key_created.yaral) | — | — |
-| `cloud_kms_key_scheduled_deletion_or_disable` | `cloud-infrastructure` | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/cloud_kms_key_scheduled_deletion_or_disable.yaral) | — | — |
-| `cloud_public_storage_bucket_or_snapshot_exposure` | `cloud-infrastructure` | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/cloud_public_storage_bucket_or_snapshot_exposure.yaral) | — | — |
-| `cloud_root_account_console_login` | `cloud-infrastructure` | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/cloud_root_account_console_login.yaral) | — | — |
-| `cloud_secrets_manager_or_keyvault_bulk_read` | `cloud-infrastructure` | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/cloud_secrets_manager_or_keyvault_bulk_read.yaral) | — | — |
-| `cloud_security_group_open_ingress_0_0_0_0` | `cloud-infrastructure` | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/cloud_security_group_open_ingress_0_0_0_0.yaral) | — | — |
-| `k8s_anonymous_api_access_allowed` | `containers-kubernetes` | SIEM Only | [YARA-L](google-secops-yaral/containers-kubernetes/k8s_anonymous_api_access_allowed.yaral) | — | — |
-| `k8s_cluster_admin_rolebinding_created` | `containers-kubernetes` | SIEM Only | [YARA-L](google-secops-yaral/containers-kubernetes/k8s_cluster_admin_rolebinding_created.yaral) | — | — |
-| `k8s_container_escape_nsenter_or_mount` | `containers-kubernetes` | SIEM + EDR | [YARA-L](google-secops-yaral/containers-kubernetes/k8s_container_escape_nsenter_or_mount.yaral) | [CQL](crowdstrike-cql/containers-kubernetes/k8s_container_escape_nsenter_or_mount.cql) | [S1](sentinelone-dv/containers-kubernetes/k8s_container_escape_nsenter_or_mount.s1ql) |
-| `k8s_daemonset_created_for_persistence` | `containers-kubernetes` | SIEM Only | [YARA-L](google-secops-yaral/containers-kubernetes/k8s_daemonset_created_for_persistence.yaral) | — | — |
-| `k8s_hostpath_mount_root_filesystem` | `containers-kubernetes` | SIEM Only | [YARA-L](google-secops-yaral/containers-kubernetes/k8s_hostpath_mount_root_filesystem.yaral) | — | — |
-| `k8s_pod_exec_interactive_shell` | `containers-kubernetes` | SIEM Only | [YARA-L](google-secops-yaral/containers-kubernetes/k8s_pod_exec_interactive_shell.yaral) | — | — |
-| `k8s_privileged_pod_created` | `containers-kubernetes` | SIEM Only | [YARA-L](google-secops-yaral/containers-kubernetes/k8s_privileged_pod_created.yaral) | — | — |
-| `k8s_secrets_list_or_get_burst` | `containers-kubernetes` | SIEM Only | [YARA-L](google-secops-yaral/containers-kubernetes/k8s_secrets_list_or_get_burst.yaral) | — | — |
-| `k8s_service_account_token_access_in_pod` | `containers-kubernetes` | SIEM Only | [YARA-L](google-secops-yaral/containers-kubernetes/k8s_service_account_token_access_in_pod.yaral) | — | — |
-| `k8s_untrusted_public_image_deployed` | `containers-kubernetes` | SIEM Only | [YARA-L](google-secops-yaral/containers-kubernetes/k8s_untrusted_public_image_deployed.yaral) | — | — |
-| `db_audit_logging_disabled_or_altered` | `database-dlp-storage` | SIEM Only | [YARA-L](google-secops-yaral/database-dlp-storage/db_audit_logging_disabled_or_altered.yaral) | — | — |
-| `db_bulk_table_export_or_dump` | `database-dlp-storage` | SIEM + EDR | [YARA-L](google-secops-yaral/database-dlp-storage/db_bulk_table_export_or_dump.yaral) | [CQL](crowdstrike-cql/database-dlp-storage/db_bulk_table_export_or_dump.cql) | [S1](sentinelone-dv/database-dlp-storage/db_bulk_table_export_or_dump.s1ql) |
-| `db_clr_assembly_or_udf_loaded` | `database-dlp-storage` | SIEM Only | [YARA-L](google-secops-yaral/database-dlp-storage/db_clr_assembly_or_udf_loaded.yaral) | — | — |
-| `db_mssql_xp_cmdshell_enabled_or_exec` | `database-dlp-storage` | SIEM + EDR | [YARA-L](google-secops-yaral/database-dlp-storage/db_mssql_xp_cmdshell_enabled_or_exec.yaral) | [CQL](crowdstrike-cql/database-dlp-storage/db_mssql_xp_cmdshell_enabled_or_exec.cql) | [S1](sentinelone-dv/database-dlp-storage/db_mssql_xp_cmdshell_enabled_or_exec.s1ql) |
-| `db_new_sysadmin_or_superuser_created` | `database-dlp-storage` | SIEM Only | [YARA-L](google-secops-yaral/database-dlp-storage/db_new_sysadmin_or_superuser_created.yaral) | — | — |
-| `db_unusual_external_ip_db_port_connection` | `database-dlp-storage` | SIEM Only | [YARA-L](google-secops-yaral/database-dlp-storage/db_unusual_external_ip_db_port_connection.yaral) | — | — |
-| `dlp_mass_file_download_from_sharepoint_gdrive` | `database-dlp-storage` | SIEM Only | [YARA-L](google-secops-yaral/database-dlp-storage/dlp_mass_file_download_from_sharepoint_gdrive.yaral) | — | — |
-| `dlp_sensitive_data_upload_to_personal_cloud` | `database-dlp-storage` | SIEM Only | [YARA-L](google-secops-yaral/database-dlp-storage/dlp_sensitive_data_upload_to_personal_cloud.yaral) | — | — |
-| `dlp_usb_removable_media_mass_copy` | `database-dlp-storage` | SIEM + EDR | [YARA-L](google-secops-yaral/database-dlp-storage/dlp_usb_removable_media_mass_copy.yaral) | [CQL](crowdstrike-cql/database-dlp-storage/dlp_usb_removable_media_mass_copy.cql) | [S1](sentinelone-dv/database-dlp-storage/dlp_usb_removable_media_mass_copy.s1ql) |
-| `storage_ransomware_mass_file_rename_extension` | `database-dlp-storage` | SIEM + EDR | [YARA-L](google-secops-yaral/database-dlp-storage/storage_ransomware_mass_file_rename_extension.yaral) | [CQL](crowdstrike-cql/database-dlp-storage/storage_ransomware_mass_file_rename_extension.cql) | [S1](sentinelone-dv/database-dlp-storage/storage_ransomware_mass_file_rename_extension.s1ql) |
-| `dns_ad_srv_or_ldap_recon_burst` | `dns` | SIEM Only | [YARA-L](google-secops-yaral/dns/dns_ad_srv_or_ldap_recon_burst.yaral) | — | — |
-| `dns_direct_outbound_port_53_bypass` | `dns` | SIEM Only | [YARA-L](google-secops-yaral/dns/dns_direct_outbound_port_53_bypass.yaral) | — | — |
-| `dns_dynamic_dns_provider_query` | `dns` | SIEM Only | [YARA-L](google-secops-yaral/dns/dns_dynamic_dns_provider_query.yaral) | — | — |
-| `dns_external_doh_resolver_bypass` | `dns` | SIEM Only | [YARA-L](google-secops-yaral/dns/dns_external_doh_resolver_bypass.yaral) | — | — |
-| `dns_ip_lookup_service_recon` | `dns` | SIEM Only | [YARA-L](google-secops-yaral/dns/dns_ip_lookup_service_recon.yaral) | — | — |
-| `dns_null_or_mx_record_tunnel_anomaly` | `dns` | SIEM Only | [YARA-L](google-secops-yaral/dns/dns_null_or_mx_record_tunnel_anomaly.yaral) | — | — |
-| `dns_nxdomain_burst_dga_indicator` | `dns` | SIEM Only | [YARA-L](google-secops-yaral/dns/dns_nxdomain_burst_dga_indicator.yaral) | — | — |
-| `dns_punycode_xn_domain_phishing` | `dns` | SIEM Only | [YARA-L](google-secops-yaral/dns/dns_punycode_xn_domain_phishing.yaral) | — | — |
-| `dns_tunneling_long_subdomain_burst` | `dns` | SIEM Only | [YARA-L](google-secops-yaral/dns/dns_tunneling_long_subdomain_burst.yaral) | — | — |
-| `dns_txt_record_query_spike` | `dns` | SIEM Only | [YARA-L](google-secops-yaral/dns/dns_txt_record_query_spike.yaral) | — | — |
-| `barracuda_esg_cmd_injection` | `edge-vpn` | SIEM Only | [YARA-L](google-secops-yaral/edge-vpn/barracuda_esg_cmd_injection.yaral) | — | — |
-| `cisco_fmc_auth_bypass_rce` | `edge-vpn` | SIEM Only | [YARA-L](google-secops-yaral/edge-vpn/cisco_fmc_auth_bypass_rce.yaral) | — | — |
-| `citrix_netscaler_auth_bypass` | `edge-vpn` | SIEM Only | [YARA-L](google-secops-yaral/edge-vpn/citrix_netscaler_auth_bypass.yaral) | — | — |
-| `f5_bigip_privileged_api_abuse` | `edge-vpn` | SIEM Only | [YARA-L](google-secops-yaral/edge-vpn/f5_bigip_privileged_api_abuse.yaral) | — | — |
-| `fortinet_cw_acd_rce` | `edge-vpn` | SIEM Only | [YARA-L](google-secops-yaral/edge-vpn/fortinet_cw_acd_rce.yaral) | — | — |
-| `ivanti_connect_secure_chain` | `edge-vpn` | SIEM Only | [YARA-L](google-secops-yaral/edge-vpn/ivanti_connect_secure_chain.yaral) | — | — |
-| `mitel_micollab_mivb_exploit` | `edge-vpn` | SIEM Only | [YARA-L](google-secops-yaral/edge-vpn/mitel_micollab_mivb_exploit.yaral) | — | — |
-| `panos_globalprotect_auth_bypass` | `edge-vpn` | SIEM Only | [YARA-L](google-secops-yaral/edge-vpn/panos_globalprotect_auth_bypass.yaral) | — | — |
-| `sonicwall_sma1000_rest_api_auth_bypass` | `edge-vpn` | SIEM Only | [YARA-L](google-secops-yaral/edge-vpn/sonicwall_sma1000_rest_api_auth_bypass.yaral) | — | — |
-| `email_suspicious_inbox_forwarding_or_hide_rule` | `email-collaboration` | SIEM Only | [YARA-L](google-secops-yaral/email-collaboration/email_suspicious_inbox_forwarding_or_hide_rule.yaral) | — | — |
-| `email_dmarc_spf_dkim_spoofing_delivered` | `email-security` | SIEM Only | [YARA-L](google-secops-yaral/email-security/email_dmarc_spf_dkim_spoofing_delivered.yaral) | — | — |
-| `email_gateway_attachment_macro_or_iso_delivered` | `email-security` | SIEM Only | [YARA-L](google-secops-yaral/email-security/email_gateway_attachment_macro_or_iso_delivered.yaral) | — | — |
-| `email_mailbox_access_or_send_burst` | `email-security` | SIEM Only | [YARA-L](google-secops-yaral/email-security/email_mailbox_access_or_send_burst.yaral) | — | — |
-| `email_mailbox_delegation_granted` | `email-security` | SIEM Only | [YARA-L](google-secops-yaral/email-security/email_mailbox_delegation_granted.yaral) | — | — |
-| `email_mass_internal_phishing_send_spike` | `email-security` | SIEM Only | [YARA-L](google-secops-yaral/email-security/email_mass_internal_phishing_send_spike.yaral) | — | — |
-| `email_oauth_mail_read_app_authorized` | `email-security` | SIEM Only | [YARA-L](google-secops-yaral/email-security/email_oauth_mail_read_app_authorized.yaral) | — | — |
-| `email_outlook_spawning_script_interpreter` | `email-security` | SIEM + EDR | [YARA-L](google-secops-yaral/email-security/email_outlook_spawning_script_interpreter.yaral) | [CQL](crowdstrike-cql/email-security/email_outlook_spawning_script_interpreter.cql) | [S1](sentinelone-dv/email-security/email_outlook_spawning_script_interpreter.s1ql) |
-| `email_quarantine_release_by_compromised_user` | `email-security` | SIEM Only | [YARA-L](google-secops-yaral/email-security/email_quarantine_release_by_compromised_user.yaral) | — | — |
-| `email_suspicious_inbox_forwarding_or_hide_rule` | `email-security` | SIEM Only | [YARA-L](google-secops-yaral/email-security/email_suspicious_inbox_forwarding_or_hide_rule.yaral) | — | — |
-| `email_transport_rule_bypass_spam_filter` | `email-security` | SIEM Only | [YARA-L](google-secops-yaral/email-security/email_transport_rule_bypass_spam_filter.yaral) | — | — |
-| `cicd_package_manager_spawning_shell_or_exfil` | `enterprise-apps` | SIEM + EDR | [YARA-L](google-secops-yaral/enterprise-apps/cicd_package_manager_spawning_shell_or_exfil.yaral) | [CQL](crowdstrike-cql/enterprise-apps/cicd_package_manager_spawning_shell_or_exfil.cql) | [S1](sentinelone-dv/enterprise-apps/cicd_package_manager_spawning_shell_or_exfil.s1ql) |
-| `sap_netweaver_signature_bypass` | `enterprise-apps` | SIEM + EDR | [YARA-L](google-secops-yaral/enterprise-apps/sap_netweaver_signature_bypass.yaral) | [CQL](crowdstrike-cql/enterprise-apps/sap_netweaver_signature_bypass.cql) | [S1](sentinelone-dv/enterprise-apps/sap_netweaver_signature_bypass.s1ql) |
-| `sharepoint_toolshell_webshell` | `enterprise-apps` | SIEM + EDR | [YARA-L](google-secops-yaral/enterprise-apps/sharepoint_toolshell_webshell.yaral) | [CQL](crowdstrike-cql/enterprise-apps/sharepoint_toolshell_webshell.cql) | [S1](sentinelone-dv/enterprise-apps/sharepoint_toolshell_webshell.s1ql) |
-| `veeam_spc_auth_bypass` | `enterprise-apps` | SIEM + EDR | [YARA-L](google-secops-yaral/enterprise-apps/veeam_spc_auth_bypass.yaral) | [CQL](crowdstrike-cql/enterprise-apps/veeam_spc_auth_bypass.cql) | [S1](sentinelone-dv/enterprise-apps/veeam_spc_auth_bypass.s1ql) |
-| `idp_ad_dcsync_replication_request` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/idp_ad_dcsync_replication_request.yaral) | — | — |
-| `idp_ad_domain_admin_group_addition` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/idp_ad_domain_admin_group_addition.yaral) | — | — |
-| `idp_ad_kerberoasting_rc4_tgs_burst` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/idp_ad_kerberoasting_rc4_tgs_burst.yaral) | — | — |
-| `idp_brute_force_single_account_lockout` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/idp_brute_force_single_account_lockout.yaral) | — | — |
-| `idp_conditional_access_policy_modified` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/idp_conditional_access_policy_modified.yaral) | — | — |
-| `idp_impossible_travel_or_anomalous_asn` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/idp_impossible_travel_or_anomalous_asn.yaral) | — | — |
-| `idp_mfa_method_removed_or_disabled` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/idp_mfa_method_removed_or_disabled.yaral) | — | — |
-| `idp_multi_country_anomalous_login` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/idp_multi_country_anomalous_login.yaral) | — | — |
-| `idp_new_federation_or_sso_provider_added` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/idp_new_federation_or_sso_provider_added.yaral) | — | — |
-| `idp_password_spray_followed_by_success` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/idp_password_spray_followed_by_success.yaral) | — | — |
-| `idp_privileged_role_or_oauth_app_consent` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/idp_privileged_role_or_oauth_app_consent.yaral) | — | — |
-| `ping_identity_pingam_disallowed_inputs` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/ping_identity_pingam_disallowed_inputs.yaral) | — | — |
-| `vishing_oauth_aitm_token_theft` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/vishing_oauth_aitm_token_theft.yaral) | — | — |
-| `linux_auditd_or_history_log_tamper` | `linux-macos` | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/linux_auditd_or_history_log_tamper.yaral) | [CQL](crowdstrike-cql/linux-macos/linux_auditd_or_history_log_tamper.cql) | [S1](sentinelone-dv/linux-macos/linux_auditd_or_history_log_tamper.s1ql) |
-| `linux_cron_persistence_modification` | `linux-macos` | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/linux_cron_persistence_modification.yaral) | [CQL](crowdstrike-cql/linux-macos/linux_cron_persistence_modification.cql) | [S1](sentinelone-dv/linux-macos/linux_cron_persistence_modification.s1ql) |
-| `linux_curl_wget_pipe_to_shell` | `linux-macos` | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/linux_curl_wget_pipe_to_shell.yaral) | [CQL](crowdstrike-cql/linux-macos/linux_curl_wget_pipe_to_shell.cql) | [S1](sentinelone-dv/linux-macos/linux_curl_wget_pipe_to_shell.s1ql) |
-| `linux_kernel_module_load_insmod` | `linux-macos` | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/linux_kernel_module_load_insmod.yaral) | [CQL](crowdstrike-cql/linux-macos/linux_kernel_module_load_insmod.cql) | [S1](sentinelone-dv/linux-macos/linux_kernel_module_load_insmod.s1ql) |
-| `linux_ld_preload_hijacking` | `linux-macos` | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/linux_ld_preload_hijacking.yaral) | [CQL](crowdstrike-cql/linux-macos/linux_ld_preload_hijacking.cql) | [S1](sentinelone-dv/linux-macos/linux_ld_preload_hijacking.s1ql) |
-| `linux_passwd_shadow_credential_access` | `linux-macos` | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/linux_passwd_shadow_credential_access.yaral) | [CQL](crowdstrike-cql/linux-macos/linux_passwd_shadow_credential_access.cql) | [S1](sentinelone-dv/linux-macos/linux_passwd_shadow_credential_access.s1ql) |
-| `linux_reverse_shell_or_tmp_execution` | `linux-macos` | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/linux_reverse_shell_or_tmp_execution.yaral) | [CQL](crowdstrike-cql/linux-macos/linux_reverse_shell_or_tmp_execution.cql) | [S1](sentinelone-dv/linux-macos/linux_reverse_shell_or_tmp_execution.s1ql) |
-| `linux_ssh_authorized_keys_tamper` | `linux-macos` | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/linux_ssh_authorized_keys_tamper.yaral) | [CQL](crowdstrike-cql/linux-macos/linux_ssh_authorized_keys_tamper.cql) | [S1](sentinelone-dv/linux-macos/linux_ssh_authorized_keys_tamper.s1ql) |
-| `linux_sudo_suid_privilege_escalation` | `linux-macos` | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/linux_sudo_suid_privilege_escalation.yaral) | [CQL](crowdstrike-cql/linux-macos/linux_sudo_suid_privilege_escalation.cql) | [S1](sentinelone-dv/linux-macos/linux_sudo_suid_privilege_escalation.s1ql) |
-| `macos_launchagent_launchdaemon_persistence` | `linux-macos` | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/macos_launchagent_launchdaemon_persistence.yaral) | [CQL](crowdstrike-cql/linux-macos/macos_launchagent_launchdaemon_persistence.cql) | [S1](sentinelone-dv/linux-macos/macos_launchagent_launchdaemon_persistence.s1ql) |
-| `dns_tunneling_or_high_entropy_dga` | `network-dns-proxy` | SIEM Only | [YARA-L](google-secops-yaral/network-dns-proxy/dns_tunneling_or_high_entropy_dga.yaral) | — | — |
-| `firewall_internal_lateral_scan_smb_rdp_winrm` | `network-dns-proxy` | SIEM Only | [YARA-L](google-secops-yaral/network-dns-proxy/firewall_internal_lateral_scan_smb_rdp_winrm.yaral) | — | — |
-| `proxy_executable_download_raw_ip_or_uncommon_tld` | `network-dns-proxy` | SIEM Only | [YARA-L](google-secops-yaral/network-dns-proxy/proxy_executable_download_raw_ip_or_uncommon_tld.yaral) | — | — |
-| `fw_icmp_tunneling_high_byte_volume` | `network-firewall` | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/fw_icmp_tunneling_high_byte_volume.yaral) | — | — |
-| `fw_inbound_rdp_smb_exposed_internet` | `network-firewall` | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/fw_inbound_rdp_smb_exposed_internet.yaral) | — | — |
-| `fw_internal_lateral_scan_smb_rdp_winrm` | `network-firewall` | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/fw_internal_lateral_scan_smb_rdp_winrm.yaral) | — | — |
-| `fw_large_outbound_data_transfer_exfil` | `network-firewall` | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/fw_large_outbound_data_transfer_exfil.yaral) | — | — |
-| `fw_outbound_irc_or_telnet_legacy_c2` | `network-firewall` | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/fw_outbound_irc_or_telnet_legacy_c2.yaral) | — | — |
-| `fw_outbound_nonstandard_port_c2` | `network-firewall` | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/fw_outbound_nonstandard_port_c2.yaral) | — | — |
-| `fw_outbound_ssh_scp_from_workstation` | `network-firewall` | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/fw_outbound_ssh_scp_from_workstation.yaral) | — | — |
-| `fw_outbound_tor_or_anonymizer_port` | `network-firewall` | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/fw_outbound_tor_or_anonymizer_port.yaral) | — | — |
-| `fw_periodic_beaconing_outbound_ip` | `network-firewall` | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/fw_periodic_beaconing_outbound_ip.yaral) | — | — |
-| `fw_policy_or_rule_deleted_disabled` | `network-firewall` | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/fw_policy_or_rule_deleted_disabled.yaral) | — | — |
-| `vpn_admin_config_change_from_external_ip` | `vpn-remote-access` | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/vpn_admin_config_change_from_external_ip.yaral) | — | — |
-| `vpn_appliance_crash_followed_by_egress` | `vpn-remote-access` | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/vpn_appliance_crash_followed_by_egress.yaral) | — | — |
-| `vpn_brute_force_auth_failures_burst` | `vpn-remote-access` | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/vpn_brute_force_auth_failures_burst.yaral) | — | — |
-| `vpn_impossible_travel_concurrent_sessions` | `vpn-remote-access` | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/vpn_impossible_travel_concurrent_sessions.yaral) | — | — |
-| `vpn_local_admin_account_created_on_gateway` | `vpn-remote-access` | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/vpn_local_admin_account_created_on_gateway.yaral) | — | — |
-| `vpn_login_without_correlated_idp_mfa` | `vpn-remote-access` | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/vpn_login_without_correlated_idp_mfa.yaral) | — | — |
-| `vpn_rdp_tunneling_chisel_ligolo_plink` | `vpn-remote-access` | SIEM + EDR | [YARA-L](google-secops-yaral/vpn-remote-access/vpn_rdp_tunneling_chisel_ligolo_plink.yaral) | [CQL](crowdstrike-cql/vpn-remote-access/vpn_rdp_tunneling_chisel_ligolo_plink.cql) | [S1](sentinelone-dv/vpn-remote-access/vpn_rdp_tunneling_chisel_ligolo_plink.s1ql) |
-| `vpn_session_from_hosting_or_tor_asn` | `vpn-remote-access` | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/vpn_session_from_hosting_or_tor_asn.yaral) | — | — |
-| `vpn_ssh_tunnel_or_port_forward_utility` | `vpn-remote-access` | SIEM + EDR | [YARA-L](google-secops-yaral/vpn-remote-access/vpn_ssh_tunnel_or_port_forward_utility.yaral) | [CQL](crowdstrike-cql/vpn-remote-access/vpn_ssh_tunnel_or_port_forward_utility.cql) | [S1](sentinelone-dv/vpn-remote-access/vpn_ssh_tunnel_or_port_forward_utility.s1ql) |
-| `vpn_unapproved_rmm_post_vpn_lateral` | `vpn-remote-access` | SIEM + EDR | [YARA-L](google-secops-yaral/vpn-remote-access/vpn_unapproved_rmm_post_vpn_lateral.yaral) | [CQL](crowdstrike-cql/vpn-remote-access/vpn_unapproved_rmm_post_vpn_lateral.cql) | [S1](sentinelone-dv/vpn-remote-access/vpn_unapproved_rmm_post_vpn_lateral.s1ql) |
-| `waf_admin_endpoint_external_scan` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/waf_admin_endpoint_external_scan.yaral) | — | — |
-| `waf_api_rate_limit_or_403_spike` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/waf_api_rate_limit_or_403_spike.yaral) | — | — |
-| `waf_http_smuggling_or_cl_te_anomaly` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/waf_http_smuggling_or_cl_te_anomaly.yaral) | — | — |
-| `waf_path_traversal_lfi_attempt` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/waf_path_traversal_lfi_attempt.yaral) | — | — |
-| `waf_policy_mode_changed_to_detect_only` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/waf_policy_mode_changed_to_detect_only.yaral) | — | — |
-| `waf_rce_jndi_or_ssti_payload` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/waf_rce_jndi_or_ssti_payload.yaral) | — | — |
-| `waf_scanner_user_agent_burst` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/waf_scanner_user_agent_burst.yaral) | — | — |
-| `waf_sql_injection_probe_allowed_or_burst` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/waf_sql_injection_probe_allowed_or_burst.yaral) | — | — |
-| `waf_ssrf_cloud_metadata_169_254_probe` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/waf_ssrf_cloud_metadata_169_254_probe.yaral) | — | — |
-| `waf_webshell_access_pattern` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/waf_webshell_access_pattern.yaral) | — | — |
-| `proxy_access_to_pastebin_or_anonymous_file_share` | `web-proxy` | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/proxy_access_to_pastebin_or_anonymous_file_share.yaral) | — | — |
-| `proxy_cryptomining_pool_domain_access` | `web-proxy` | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/proxy_cryptomining_pool_domain_access.yaral) | — | — |
-| `proxy_executable_download_raw_ip` | `web-proxy` | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/proxy_executable_download_raw_ip.yaral) | — | — |
-| `proxy_high_volume_http_post_exfil` | `web-proxy` | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/proxy_high_volume_http_post_exfil.yaral) | — | — |
-| `proxy_http_connect_tunneling_nonstandard_port` | `web-proxy` | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/proxy_http_connect_tunneling_nonstandard_port.yaral) | — | — |
-| `proxy_script_or_archive_download_from_cloud_storage` | `web-proxy` | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/proxy_script_or_archive_download_from_cloud_storage.yaral) | — | — |
-| `proxy_ssl_tls_inspection_bypass_or_self_signed` | `web-proxy` | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/proxy_ssl_tls_inspection_bypass_or_self_signed.yaral) | — | — |
-| `proxy_suspicious_user_agent_curl_python_powershell` | `web-proxy` | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/proxy_suspicious_user_agent_curl_python_powershell.yaral) | — | — |
-| `proxy_telegram_or_discord_webhook_c2` | `web-proxy` | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/proxy_telegram_or_discord_webhook_c2.yaral) | — | — |
-| `proxy_uncommon_risky_tld_access` | `web-proxy` | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/proxy_uncommon_risky_tld_access.yaral) | — | — |
-| `byovd_edr_killer_driver_load_user_path` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/byovd_edr_killer_driver_load_user_path.yaral) | [CQL](crowdstrike-cql/windows-endpoint/byovd_edr_killer_driver_load_user_path.cql) | [S1](sentinelone-dv/windows-endpoint/byovd_edr_killer_driver_load_user_path.s1ql) |
-| `clickfix_fake_captcha_shell_execution` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/clickfix_fake_captcha_shell_execution.yaral) | [CQL](crowdstrike-cql/windows-endpoint/clickfix_fake_captcha_shell_execution.cql) | [S1](sentinelone-dv/windows-endpoint/clickfix_fake_captcha_shell_execution.s1ql) |
-| `infostealer_browser_cookie_cred_access` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/infostealer_browser_cookie_cred_access.yaral) | [CQL](crowdstrike-cql/windows-endpoint/infostealer_browser_cookie_cred_access.cql) | [S1](sentinelone-dv/windows-endpoint/infostealer_browser_cookie_cred_access.s1ql) |
-| `ransomware_recovery_denial_or_kerberoasting` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/ransomware_recovery_denial_or_kerberoasting.yaral) | [CQL](crowdstrike-cql/windows-endpoint/ransomware_recovery_denial_or_kerberoasting.cql) | [S1](sentinelone-dv/windows-endpoint/ransomware_recovery_denial_or_kerberoasting.s1ql) |
-| `rmm_tool_user_path_execution` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/rmm_tool_user_path_execution.yaral) | [CQL](crowdstrike-cql/windows-endpoint/rmm_tool_user_path_execution.cql) | [S1](sentinelone-dv/windows-endpoint/rmm_tool_user_path_execution.s1ql) |
-| `win_audit_log_cleared_wevtutil` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/win_audit_log_cleared_wevtutil.yaral) | [CQL](crowdstrike-cql/windows-endpoint/win_audit_log_cleared_wevtutil.cql) | [S1](sentinelone-dv/windows-endpoint/win_audit_log_cleared_wevtutil.s1ql) |
-| `win_defender_or_security_service_tamper` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/win_defender_or_security_service_tamper.yaral) | [CQL](crowdstrike-cql/windows-endpoint/win_defender_or_security_service_tamper.cql) | [S1](sentinelone-dv/windows-endpoint/win_defender_or_security_service_tamper.s1ql) |
-| `win_lolbin_certutil_bitsadmin_download` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/win_lolbin_certutil_bitsadmin_download.yaral) | [CQL](crowdstrike-cql/windows-endpoint/win_lolbin_certutil_bitsadmin_download.cql) | [S1](sentinelone-dv/windows-endpoint/win_lolbin_certutil_bitsadmin_download.s1ql) |
-| `win_lsass_credential_dump_access` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/win_lsass_credential_dump_access.yaral) | [CQL](crowdstrike-cql/windows-endpoint/win_lsass_credential_dump_access.cql) | [S1](sentinelone-dv/windows-endpoint/win_lsass_credential_dump_access.s1ql) |
-| `win_mshta_rundll32_regsvr32_proxy_exec` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/win_mshta_rundll32_regsvr32_proxy_exec.yaral) | [CQL](crowdstrike-cql/windows-endpoint/win_mshta_rundll32_regsvr32_proxy_exec.cql) | [S1](sentinelone-dv/windows-endpoint/win_mshta_rundll32_regsvr32_proxy_exec.s1ql) |
-| `win_registry_run_key_modification` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/win_registry_run_key_modification.yaral) | [CQL](crowdstrike-cql/windows-endpoint/win_registry_run_key_modification.cql) | [S1](sentinelone-dv/windows-endpoint/win_registry_run_key_modification.s1ql) |
-| `win_sam_system_ntds_hive_dump` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/win_sam_system_ntds_hive_dump.yaral) | [CQL](crowdstrike-cql/windows-endpoint/win_sam_system_ntds_hive_dump.cql) | [S1](sentinelone-dv/windows-endpoint/win_sam_system_ntds_hive_dump.s1ql) |
-| `win_scheduled_task_or_service_persistence` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/win_scheduled_task_or_service_persistence.yaral) | [CQL](crowdstrike-cql/windows-endpoint/win_scheduled_task_or_service_persistence.cql) | [S1](sentinelone-dv/windows-endpoint/win_scheduled_task_or_service_persistence.s1ql) |
-| `win_suspicious_encoded_powershell` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/win_suspicious_encoded_powershell.yaral) | [CQL](crowdstrike-cql/windows-endpoint/win_suspicious_encoded_powershell.cql) | [S1](sentinelone-dv/windows-endpoint/win_suspicious_encoded_powershell.s1ql) |
-| `win_wmi_event_subscription_persistence` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/win_wmi_event_subscription_persistence.yaral) | [CQL](crowdstrike-cql/windows-endpoint/win_wmi_event_subscription_persistence.cql) | [S1](sentinelone-dv/windows-endpoint/win_wmi_event_subscription_persistence.s1ql) |
-| `windows_clfs_blf_lpe` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/windows_clfs_blf_lpe.yaral) | [CQL](crowdstrike-cql/windows-endpoint/windows_clfs_blf_lpe.cql) | [S1](sentinelone-dv/windows-endpoint/windows_clfs_blf_lpe.s1ql) |
+| Category | Rule | Deployment | Google SecOps | Falcon | SentinelOne |
+|---|---|---|---|---|---|
+| cloud-infrastructure | azure_apim_secret_access | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/azure_apim_secret_access.yaral) | — | — |
+| cloud-infrastructure | cloud_assume_role_cross_account_sts | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/cloud_assume_role_cross_account_sts.yaral) | — | — |
+| cloud-infrastructure | cloud_audit_logging_disabled_or_tampered | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/cloud_audit_logging_disabled_or_tampered.yaral) | — | — |
+| cloud-infrastructure | cloud_ec2_vm_compute_instance_mass_launch | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/cloud_ec2_vm_compute_instance_mass_launch.yaral) | — | — |
+| cloud-infrastructure | cloud_guardduty_or_security_center_disabled | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/cloud_guardduty_or_security_center_disabled.yaral) | — | — |
+| cloud-infrastructure | cloud_iam_user_or_access_key_created | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/cloud_iam_user_or_access_key_created.yaral) | — | — |
+| cloud-infrastructure | cloud_kms_key_scheduled_deletion_or_disable | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/cloud_kms_key_scheduled_deletion_or_disable.yaral) | — | — |
+| cloud-infrastructure | cloud_nhi_anomalous_auth_discovery | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/cloud_nhi_anomalous_auth_discovery.yaral) | — | — |
+| cloud-infrastructure | cloud_public_storage_bucket_or_snapshot_exposure | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/cloud_public_storage_bucket_or_snapshot_exposure.yaral) | — | — |
+| cloud-infrastructure | cloud_root_account_console_login | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/cloud_root_account_console_login.yaral) | — | — |
+| cloud-infrastructure | cloud_secrets_manager_or_keyvault_bulk_read | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/cloud_secrets_manager_or_keyvault_bulk_read.yaral) | — | — |
+| cloud-infrastructure | cloud_security_group_open_ingress_0_0_0_0 | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/cloud_security_group_open_ingress_0_0_0_0.yaral) | — | — |
+| containers-kubernetes | k8s_anonymous_api_access_allowed | SIEM Only | [YARA-L](google-secops-yaral/containers-kubernetes/k8s_anonymous_api_access_allowed.yaral) | — | — |
+| containers-kubernetes | k8s_cluster_admin_rolebinding_created | SIEM Only | [YARA-L](google-secops-yaral/containers-kubernetes/k8s_cluster_admin_rolebinding_created.yaral) | — | — |
+| containers-kubernetes | k8s_container_escape_nsenter_or_mount | SIEM + EDR | [YARA-L](google-secops-yaral/containers-kubernetes/k8s_container_escape_nsenter_or_mount.yaral) | [CQL](crowdstrike-cql/containers-kubernetes/k8s_container_escape_nsenter_or_mount.cql) | [S1](sentinelone-dv/containers-kubernetes/k8s_container_escape_nsenter_or_mount.s1ql) |
+| containers-kubernetes | k8s_daemonset_created_for_persistence | SIEM Only | [YARA-L](google-secops-yaral/containers-kubernetes/k8s_daemonset_created_for_persistence.yaral) | — | — |
+| containers-kubernetes | k8s_hostpath_mount_root_filesystem | SIEM Only | [YARA-L](google-secops-yaral/containers-kubernetes/k8s_hostpath_mount_root_filesystem.yaral) | — | — |
+| containers-kubernetes | k8s_pod_exec_interactive_shell | SIEM Only | [YARA-L](google-secops-yaral/containers-kubernetes/k8s_pod_exec_interactive_shell.yaral) | — | — |
+| containers-kubernetes | k8s_privileged_pod_created | SIEM Only | [YARA-L](google-secops-yaral/containers-kubernetes/k8s_privileged_pod_created.yaral) | — | — |
+| containers-kubernetes | k8s_secrets_list_or_get_burst | SIEM Only | [YARA-L](google-secops-yaral/containers-kubernetes/k8s_secrets_list_or_get_burst.yaral) | — | — |
+| containers-kubernetes | k8s_service_token_read_command | SIEM + EDR | [YARA-L](google-secops-yaral/containers-kubernetes/k8s_service_token_read_command.yaral) | [CQL](crowdstrike-cql/containers-kubernetes/k8s_service_token_read_command.cql) | [S1](sentinelone-dv/containers-kubernetes/k8s_service_token_read_command.s1ql) |
+| containers-kubernetes | k8s_untrusted_public_image_deployed | SIEM Only | [YARA-L](google-secops-yaral/containers-kubernetes/k8s_untrusted_public_image_deployed.yaral) | — | — |
+| database-dlp-storage | db_audit_logging_disabled_or_altered | SIEM Only | [YARA-L](google-secops-yaral/database-dlp-storage/db_audit_logging_disabled_or_altered.yaral) | — | — |
+| database-dlp-storage | db_bulk_table_export_or_dump | SIEM + EDR | [YARA-L](google-secops-yaral/database-dlp-storage/db_bulk_table_export_or_dump.yaral) | [CQL](crowdstrike-cql/database-dlp-storage/db_bulk_table_export_or_dump.cql) | [S1](sentinelone-dv/database-dlp-storage/db_bulk_table_export_or_dump.s1ql) |
+| database-dlp-storage | db_clr_assembly_or_udf_loaded | SIEM Only | [YARA-L](google-secops-yaral/database-dlp-storage/db_clr_assembly_or_udf_loaded.yaral) | — | — |
+| database-dlp-storage | db_mssql_xp_cmdshell_enabled_or_exec | SIEM Only | [YARA-L](google-secops-yaral/database-dlp-storage/db_mssql_xp_cmdshell_enabled_or_exec.yaral) | — | — |
+| database-dlp-storage | db_new_sysadmin_or_superuser_created | SIEM Only | [YARA-L](google-secops-yaral/database-dlp-storage/db_new_sysadmin_or_superuser_created.yaral) | — | — |
+| database-dlp-storage | db_sql_server_shell_child | SIEM + EDR | [YARA-L](google-secops-yaral/database-dlp-storage/db_sql_server_shell_child.yaral) | [CQL](crowdstrike-cql/database-dlp-storage/db_sql_server_shell_child.cql) | [S1](sentinelone-dv/database-dlp-storage/db_sql_server_shell_child.s1ql) |
+| database-dlp-storage | db_unusual_external_ip_db_port_connection | SIEM Only | [YARA-L](google-secops-yaral/database-dlp-storage/db_unusual_external_ip_db_port_connection.yaral) | — | — |
+| database-dlp-storage | dlp_mass_file_download_from_sharepoint_gdrive | SIEM Only | [YARA-L](google-secops-yaral/database-dlp-storage/dlp_mass_file_download_from_sharepoint_gdrive.yaral) | — | — |
+| database-dlp-storage | dlp_sensitive_data_upload_to_personal_cloud | SIEM Only | [YARA-L](google-secops-yaral/database-dlp-storage/dlp_sensitive_data_upload_to_personal_cloud.yaral) | — | — |
+| database-dlp-storage | storage_mass_writes_secondary_drive | SIEM + EDR | [YARA-L](google-secops-yaral/database-dlp-storage/storage_mass_writes_secondary_drive.yaral) | [CQL](crowdstrike-cql/database-dlp-storage/storage_mass_writes_secondary_drive.cql) | [S1](sentinelone-dv/database-dlp-storage/storage_mass_writes_secondary_drive.s1ql) |
+| database-dlp-storage | storage_ransomware_mass_file_rename_extension | SIEM + EDR | [YARA-L](google-secops-yaral/database-dlp-storage/storage_ransomware_mass_file_rename_extension.yaral) | [CQL](crowdstrike-cql/database-dlp-storage/storage_ransomware_mass_file_rename_extension.cql) | [S1](sentinelone-dv/database-dlp-storage/storage_ransomware_mass_file_rename_extension.s1ql) |
+| dns | dns_ad_srv_or_ldap_recon_burst | SIEM Only | [YARA-L](google-secops-yaral/dns/dns_ad_srv_or_ldap_recon_burst.yaral) | — | — |
+| dns | dns_direct_outbound_port_53_bypass | SIEM Only | [YARA-L](google-secops-yaral/dns/dns_direct_outbound_port_53_bypass.yaral) | — | — |
+| dns | dns_dynamic_dns_provider_query | SIEM Only | [YARA-L](google-secops-yaral/dns/dns_dynamic_dns_provider_query.yaral) | — | — |
+| dns | dns_external_doh_resolver_bypass | SIEM Only | [YARA-L](google-secops-yaral/dns/dns_external_doh_resolver_bypass.yaral) | — | — |
+| dns | dns_ip_lookup_service_recon | SIEM Only | [YARA-L](google-secops-yaral/dns/dns_ip_lookup_service_recon.yaral) | — | — |
+| dns | dns_null_or_mx_record_tunnel_anomaly | SIEM Only | [YARA-L](google-secops-yaral/dns/dns_null_or_mx_record_tunnel_anomaly.yaral) | — | — |
+| dns | dns_nxdomain_burst_dga_indicator | SIEM Only | [YARA-L](google-secops-yaral/dns/dns_nxdomain_burst_dga_indicator.yaral) | — | — |
+| dns | dns_punycode_xn_domain_phishing | SIEM Only | [YARA-L](google-secops-yaral/dns/dns_punycode_xn_domain_phishing.yaral) | — | — |
+| dns | dns_tunneling_long_subdomain_burst | SIEM Only | [YARA-L](google-secops-yaral/dns/dns_tunneling_long_subdomain_burst.yaral) | — | — |
+| dns | dns_txt_record_query_spike | SIEM Only | [YARA-L](google-secops-yaral/dns/dns_txt_record_query_spike.yaral) | — | — |
+| email-security | email_dmarc_spf_dkim_spoofing_delivered | SIEM Only | [YARA-L](google-secops-yaral/email-security/email_dmarc_spf_dkim_spoofing_delivered.yaral) | — | — |
+| email-security | email_gateway_attachment_macro_or_iso_delivered | SIEM Only | [YARA-L](google-secops-yaral/email-security/email_gateway_attachment_macro_or_iso_delivered.yaral) | — | — |
+| email-security | email_mailbox_access_or_send_burst | SIEM Only | [YARA-L](google-secops-yaral/email-security/email_mailbox_access_or_send_burst.yaral) | — | — |
+| email-security | email_mailbox_auditing_disabled | SIEM Only | [YARA-L](google-secops-yaral/email-security/email_mailbox_auditing_disabled.yaral) | — | — |
+| email-security | email_mailbox_delegation_granted | SIEM Only | [YARA-L](google-secops-yaral/email-security/email_mailbox_delegation_granted.yaral) | — | — |
+| email-security | email_mass_internal_phishing_send_spike | SIEM Only | [YARA-L](google-secops-yaral/email-security/email_mass_internal_phishing_send_spike.yaral) | — | — |
+| email-security | email_oauth_mail_read_app_authorized | SIEM Only | [YARA-L](google-secops-yaral/email-security/email_oauth_mail_read_app_authorized.yaral) | — | — |
+| email-security | email_outlook_spawning_script_interpreter | SIEM + EDR | [YARA-L](google-secops-yaral/email-security/email_outlook_spawning_script_interpreter.yaral) | [CQL](crowdstrike-cql/email-security/email_outlook_spawning_script_interpreter.cql) | [S1](sentinelone-dv/email-security/email_outlook_spawning_script_interpreter.s1ql) |
+| email-security | email_quarantine_release_by_compromised_user | SIEM Only | [YARA-L](google-secops-yaral/email-security/email_quarantine_release_by_compromised_user.yaral) | — | — |
+| email-security | email_suspicious_inbox_forwarding_or_hide_rule | SIEM Only | [YARA-L](google-secops-yaral/email-security/email_suspicious_inbox_forwarding_or_hide_rule.yaral) | — | — |
+| email-security | email_transport_rule_bypass_spam_filter | SIEM Only | [YARA-L](google-secops-yaral/email-security/email_transport_rule_bypass_spam_filter.yaral) | — | — |
+| endpoint-alerts | defender_backdoor_verdict | SIEM Only | [YARA-L](google-secops-yaral/endpoint-alerts/defender_backdoor_verdict.yaral) | — | — |
+| endpoint-alerts | defender_bootkit_verdict | SIEM Only | [YARA-L](google-secops-yaral/endpoint-alerts/defender_bootkit_verdict.yaral) | — | — |
+| endpoint-alerts | defender_coinminer_verdict | SIEM Only | [YARA-L](google-secops-yaral/endpoint-alerts/defender_coinminer_verdict.yaral) | — | — |
+| endpoint-alerts | defender_credential_theft_verdict | SIEM Only | [YARA-L](google-secops-yaral/endpoint-alerts/defender_credential_theft_verdict.yaral) | — | — |
+| endpoint-alerts | defender_exploit_verdict | SIEM Only | [YARA-L](google-secops-yaral/endpoint-alerts/defender_exploit_verdict.yaral) | — | — |
+| endpoint-alerts | defender_ransomware_verdict | SIEM Only | [YARA-L](google-secops-yaral/endpoint-alerts/defender_ransomware_verdict.yaral) | — | — |
+| endpoint-alerts | defender_remote_access_trojan | SIEM Only | [YARA-L](google-secops-yaral/endpoint-alerts/defender_remote_access_trojan.yaral) | — | — |
+| endpoint-alerts | defender_rootkit_verdict | SIEM Only | [YARA-L](google-secops-yaral/endpoint-alerts/defender_rootkit_verdict.yaral) | — | — |
+| endpoint-alerts | defender_webshell_verdict | SIEM Only | [YARA-L](google-secops-yaral/endpoint-alerts/defender_webshell_verdict.yaral) | — | — |
+| endpoint-alerts | defender_wiper_verdict | SIEM Only | [YARA-L](google-secops-yaral/endpoint-alerts/defender_wiper_verdict.yaral) | — | — |
+| identity-saas | idp_ad_dcsync_replication_request | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/idp_ad_dcsync_replication_request.yaral) | — | — |
+| identity-saas | idp_ad_domain_admin_group_addition | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/idp_ad_domain_admin_group_addition.yaral) | — | — |
+| identity-saas | idp_ad_kerberoasting_rc4_tgs_burst | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/idp_ad_kerberoasting_rc4_tgs_burst.yaral) | — | — |
+| identity-saas | idp_brute_force_single_account_lockout | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/idp_brute_force_single_account_lockout.yaral) | — | — |
+| identity-saas | idp_conditional_access_policy_modified | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/idp_conditional_access_policy_modified.yaral) | — | — |
+| identity-saas | idp_mfa_method_removed_or_disabled | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/idp_mfa_method_removed_or_disabled.yaral) | — | — |
+| identity-saas | idp_multi_country_login | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/idp_multi_country_login.yaral) | — | — |
+| identity-saas | idp_new_federation_or_sso_provider_added | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/idp_new_federation_or_sso_provider_added.yaral) | — | — |
+| identity-saas | idp_password_spray_followed_by_success | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/idp_password_spray_followed_by_success.yaral) | — | — |
+| identity-saas | idp_privileged_role_or_oauth_app_consent | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/idp_privileged_role_or_oauth_app_consent.yaral) | — | — |
+| identity-saas | ping_identity_pingam_disallowed_inputs | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/ping_identity_pingam_disallowed_inputs.yaral) | — | — |
+| identity-saas | vishing_oauth_aitm_token_theft | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/vishing_oauth_aitm_token_theft.yaral) | — | — |
+| linux-macos | cicd_package_manager_spawning_shell_or_exfil | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/cicd_package_manager_spawning_shell_or_exfil.yaral) | [CQL](crowdstrike-cql/linux-macos/cicd_package_manager_spawning_shell_or_exfil.cql) | [S1](sentinelone-dv/linux-macos/cicd_package_manager_spawning_shell_or_exfil.s1ql) |
+| linux-macos | linux_auditd_or_history_log_tamper | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/linux_auditd_or_history_log_tamper.yaral) | [CQL](crowdstrike-cql/linux-macos/linux_auditd_or_history_log_tamper.cql) | [S1](sentinelone-dv/linux-macos/linux_auditd_or_history_log_tamper.s1ql) |
+| linux-macos | linux_cron_persistence_modification | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/linux_cron_persistence_modification.yaral) | [CQL](crowdstrike-cql/linux-macos/linux_cron_persistence_modification.cql) | [S1](sentinelone-dv/linux-macos/linux_cron_persistence_modification.s1ql) |
+| linux-macos | linux_curl_wget_pipe_to_shell | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/linux_curl_wget_pipe_to_shell.yaral) | [CQL](crowdstrike-cql/linux-macos/linux_curl_wget_pipe_to_shell.cql) | [S1](sentinelone-dv/linux-macos/linux_curl_wget_pipe_to_shell.s1ql) |
+| linux-macos | linux_kernel_module_load_insmod | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/linux_kernel_module_load_insmod.yaral) | [CQL](crowdstrike-cql/linux-macos/linux_kernel_module_load_insmod.cql) | [S1](sentinelone-dv/linux-macos/linux_kernel_module_load_insmod.s1ql) |
+| linux-macos | linux_ld_preload_hijacking | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/linux_ld_preload_hijacking.yaral) | [CQL](crowdstrike-cql/linux-macos/linux_ld_preload_hijacking.cql) | [S1](sentinelone-dv/linux-macos/linux_ld_preload_hijacking.s1ql) |
+| linux-macos | linux_passwd_shadow_credential_access | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/linux_passwd_shadow_credential_access.yaral) | [CQL](crowdstrike-cql/linux-macos/linux_passwd_shadow_credential_access.cql) | [S1](sentinelone-dv/linux-macos/linux_passwd_shadow_credential_access.s1ql) |
+| linux-macos | linux_reverse_shell_or_tmp_execution | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/linux_reverse_shell_or_tmp_execution.yaral) | [CQL](crowdstrike-cql/linux-macos/linux_reverse_shell_or_tmp_execution.cql) | [S1](sentinelone-dv/linux-macos/linux_reverse_shell_or_tmp_execution.s1ql) |
+| linux-macos | linux_ssh_authorized_keys_tamper | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/linux_ssh_authorized_keys_tamper.yaral) | [CQL](crowdstrike-cql/linux-macos/linux_ssh_authorized_keys_tamper.cql) | [S1](sentinelone-dv/linux-macos/linux_ssh_authorized_keys_tamper.s1ql) |
+| linux-macos | linux_sudo_suid_privilege_escalation | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/linux_sudo_suid_privilege_escalation.yaral) | [CQL](crowdstrike-cql/linux-macos/linux_sudo_suid_privilege_escalation.cql) | [S1](sentinelone-dv/linux-macos/linux_sudo_suid_privilege_escalation.s1ql) |
+| linux-macos | macos_launchagent_launchdaemon_persistence | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/macos_launchagent_launchdaemon_persistence.yaral) | [CQL](crowdstrike-cql/linux-macos/macos_launchagent_launchdaemon_persistence.cql) | [S1](sentinelone-dv/linux-macos/macos_launchagent_launchdaemon_persistence.s1ql) |
+| linux-macos | sap_service_shell_child | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/sap_service_shell_child.yaral) | [CQL](crowdstrike-cql/linux-macos/sap_service_shell_child.cql) | [S1](sentinelone-dv/linux-macos/sap_service_shell_child.s1ql) |
+| network-firewall | firewall_internal_lateral_scan_smb_rdp_winrm | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/firewall_internal_lateral_scan_smb_rdp_winrm.yaral) | — | — |
+| network-firewall | fw_icmp_tunneling_high_byte_volume | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/fw_icmp_tunneling_high_byte_volume.yaral) | — | — |
+| network-firewall | fw_inbound_rdp_smb_exposed_internet | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/fw_inbound_rdp_smb_exposed_internet.yaral) | — | — |
+| network-firewall | fw_large_outbound_data_transfer_exfil | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/fw_large_outbound_data_transfer_exfil.yaral) | — | — |
+| network-firewall | fw_outbound_irc_or_telnet_legacy_c2 | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/fw_outbound_irc_or_telnet_legacy_c2.yaral) | — | — |
+| network-firewall | fw_outbound_nonstandard_port_c2 | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/fw_outbound_nonstandard_port_c2.yaral) | — | — |
+| network-firewall | fw_outbound_ssh_scp_from_workstation | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/fw_outbound_ssh_scp_from_workstation.yaral) | — | — |
+| network-firewall | fw_outbound_tor_or_anonymizer_port | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/fw_outbound_tor_or_anonymizer_port.yaral) | — | — |
+| network-firewall | fw_policy_or_rule_deleted_disabled | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/fw_policy_or_rule_deleted_disabled.yaral) | — | — |
+| network-firewall | fw_repeated_outbound_destination | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/fw_repeated_outbound_destination.yaral) | — | — |
+| secrets-pam | pam_audit_purge | SIEM Only | [YARA-L](google-secops-yaral/secrets-pam/pam_audit_purge.yaral) | — | — |
+| secrets-pam | pam_breakglass_login | SIEM Only | [YARA-L](google-secops-yaral/secrets-pam/pam_breakglass_login.yaral) | — | — |
+| secrets-pam | pam_dual_control_disabled | SIEM Only | [YARA-L](google-secops-yaral/secrets-pam/pam_dual_control_disabled.yaral) | — | — |
+| secrets-pam | pam_emergency_retrieval | SIEM Only | [YARA-L](google-secops-yaral/secrets-pam/pam_emergency_retrieval.yaral) | — | — |
+| secrets-pam | pam_password_rotation_disabled | SIEM Only | [YARA-L](google-secops-yaral/secrets-pam/pam_password_rotation_disabled.yaral) | — | — |
+| secrets-pam | pam_recording_disabled | SIEM Only | [YARA-L](google-secops-yaral/secrets-pam/pam_recording_disabled.yaral) | — | — |
+| secrets-pam | pam_safe_deleted | SIEM Only | [YARA-L](google-secops-yaral/secrets-pam/pam_safe_deleted.yaral) | — | — |
+| secrets-pam | pam_safe_owner_added | SIEM Only | [YARA-L](google-secops-yaral/secrets-pam/pam_safe_owner_added.yaral) | — | — |
+| secrets-pam | pam_vault_admin_added | SIEM Only | [YARA-L](google-secops-yaral/secrets-pam/pam_vault_admin_added.yaral) | — | — |
+| secrets-pam | pam_vault_stopped | SIEM Only | [YARA-L](google-secops-yaral/secrets-pam/pam_vault_stopped.yaral) | — | — |
+| source-control | github_audit_stream_deleted | SIEM Only | [YARA-L](google-secops-yaral/source-control/github_audit_stream_deleted.yaral) | — | — |
+| source-control | github_branch_policy_override | SIEM Only | [YARA-L](google-secops-yaral/source-control/github_branch_policy_override.yaral) | — | — |
+| source-control | github_branch_protection_removed | SIEM Only | [YARA-L](google-secops-yaral/source-control/github_branch_protection_removed.yaral) | — | — |
+| source-control | github_org_deleted | SIEM Only | [YARA-L](google-secops-yaral/source-control/github_org_deleted.yaral) | — | — |
+| source-control | github_org_mfa_requirement_removed | SIEM Only | [YARA-L](google-secops-yaral/source-control/github_org_mfa_requirement_removed.yaral) | — | — |
+| source-control | github_org_saml_disabled | SIEM Only | [YARA-L](google-secops-yaral/source-control/github_org_saml_disabled.yaral) | — | — |
+| source-control | github_push_protection_disabled | SIEM Only | [YARA-L](google-secops-yaral/source-control/github_push_protection_disabled.yaral) | — | — |
+| source-control | github_repository_destroyed | SIEM Only | [YARA-L](google-secops-yaral/source-control/github_repository_destroyed.yaral) | — | — |
+| source-control | github_secret_scanning_disabled | SIEM Only | [YARA-L](google-secops-yaral/source-control/github_secret_scanning_disabled.yaral) | — | — |
+| source-control | github_source_ip_disclosure_disabled | SIEM Only | [YARA-L](google-secops-yaral/source-control/github_source_ip_disclosure_disabled.yaral) | — | — |
+| threat-intel | ioc_dns_answer | SIEM Only | [YARA-L](google-secops-yaral/threat-intel/ioc_dns_answer.yaral) | — | — |
+| threat-intel | ioc_dns_query | SIEM Only | [YARA-L](google-secops-yaral/threat-intel/ioc_dns_query.yaral) | — | — |
+| threat-intel | ioc_email_attachment | SIEM Only | [YARA-L](google-secops-yaral/threat-intel/ioc_email_attachment.yaral) | — | — |
+| threat-intel | ioc_email_sender | SIEM Only | [YARA-L](google-secops-yaral/threat-intel/ioc_email_sender.yaral) | — | — |
+| threat-intel | ioc_hostile_user_agent | SIEM Only | [YARA-L](google-secops-yaral/threat-intel/ioc_hostile_user_agent.yaral) | — | — |
+| threat-intel | ioc_inbound_allowed | SIEM Only | [YARA-L](google-secops-yaral/threat-intel/ioc_inbound_allowed.yaral) | — | — |
+| threat-intel | ioc_login_success | SIEM Only | [YARA-L](google-secops-yaral/threat-intel/ioc_login_success.yaral) | — | — |
+| threat-intel | ioc_outbound_allowed | SIEM Only | [YARA-L](google-secops-yaral/threat-intel/ioc_outbound_allowed.yaral) | — | — |
+| threat-intel | ioc_proxy_host | SIEM Only | [YARA-L](google-secops-yaral/threat-intel/ioc_proxy_host.yaral) | — | — |
+| threat-intel | ioc_web_url | SIEM Only | [YARA-L](google-secops-yaral/threat-intel/ioc_web_url.yaral) | — | — |
+| virtualization | vcenter_alarm_removed | SIEM Only | [YARA-L](google-secops-yaral/virtualization/vcenter_alarm_removed.yaral) | — | — |
+| virtualization | vcenter_datastore_removed | SIEM Only | [YARA-L](google-secops-yaral/virtualization/vcenter_datastore_removed.yaral) | — | — |
+| virtualization | vcenter_host_connection_lost | SIEM Only | [YARA-L](google-secops-yaral/virtualization/vcenter_host_connection_lost.yaral) | — | — |
+| virtualization | vcenter_host_disconnected | SIEM Only | [YARA-L](google-secops-yaral/virtualization/vcenter_host_disconnected.yaral) | — | — |
+| virtualization | vcenter_host_removed | SIEM Only | [YARA-L](google-secops-yaral/virtualization/vcenter_host_removed.yaral) | — | — |
+| virtualization | vcenter_license_expired | SIEM Only | [YARA-L](google-secops-yaral/virtualization/vcenter_license_expired.yaral) | — | — |
+| virtualization | vcenter_login_and_admin_change | SIEM Only | [YARA-L](google-secops-yaral/virtualization/vcenter_login_and_admin_change.yaral) | — | — |
+| virtualization | vcenter_permission_removed | SIEM Only | [YARA-L](google-secops-yaral/virtualization/vcenter_permission_removed.yaral) | — | — |
+| virtualization | vcenter_role_removed | SIEM Only | [YARA-L](google-secops-yaral/virtualization/vcenter_role_removed.yaral) | — | — |
+| virtualization | vcenter_vm_removed | SIEM Only | [YARA-L](google-secops-yaral/virtualization/vcenter_vm_removed.yaral) | — | — |
+| virtualization | vcenter_vm_unregistered | SIEM Only | [YARA-L](google-secops-yaral/virtualization/vcenter_vm_unregistered.yaral) | — | — |
+| vpn-remote-access | barracuda_esg_cmd_injection | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/barracuda_esg_cmd_injection.yaral) | — | — |
+| vpn-remote-access | cisco_fmc_auth_bypass_rce | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/cisco_fmc_auth_bypass_rce.yaral) | — | — |
+| vpn-remote-access | citrix_netscaler_auth_bypass | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/citrix_netscaler_auth_bypass.yaral) | — | — |
+| vpn-remote-access | f5_bigip_privileged_api_abuse | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/f5_bigip_privileged_api_abuse.yaral) | — | — |
+| vpn-remote-access | fortinet_cw_acd_rce | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/fortinet_cw_acd_rce.yaral) | — | — |
+| vpn-remote-access | ivanti_connect_secure_chain | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/ivanti_connect_secure_chain.yaral) | — | — |
+| vpn-remote-access | mitel_micollab_mivb_exploit | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/mitel_micollab_mivb_exploit.yaral) | — | — |
+| vpn-remote-access | panos_globalprotect_auth_bypass | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/panos_globalprotect_auth_bypass.yaral) | — | — |
+| vpn-remote-access | sonicwall_sma1000_rest_api_auth_bypass | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/sonicwall_sma1000_rest_api_auth_bypass.yaral) | — | — |
+| vpn-remote-access | vpn_admin_config_change_from_external_ip | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/vpn_admin_config_change_from_external_ip.yaral) | — | — |
+| vpn-remote-access | vpn_appliance_crash_followed_by_egress | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/vpn_appliance_crash_followed_by_egress.yaral) | — | — |
+| vpn-remote-access | vpn_brute_force_auth_failures_burst | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/vpn_brute_force_auth_failures_burst.yaral) | — | — |
+| vpn-remote-access | vpn_impossible_travel_concurrent_sessions | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/vpn_impossible_travel_concurrent_sessions.yaral) | — | — |
+| vpn-remote-access | vpn_local_admin_account_created_on_gateway | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/vpn_local_admin_account_created_on_gateway.yaral) | — | — |
+| vpn-remote-access | vpn_login_listed_anonymizer_ip | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/vpn_login_listed_anonymizer_ip.yaral) | — | — |
+| vpn-remote-access | vpn_login_without_correlated_idp_mfa | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/vpn_login_without_correlated_idp_mfa.yaral) | — | — |
+| vpn-remote-access | vpn_rdp_tunneling_chisel_ligolo_plink | SIEM + EDR | [YARA-L](google-secops-yaral/vpn-remote-access/vpn_rdp_tunneling_chisel_ligolo_plink.yaral) | [CQL](crowdstrike-cql/vpn-remote-access/vpn_rdp_tunneling_chisel_ligolo_plink.cql) | [S1](sentinelone-dv/vpn-remote-access/vpn_rdp_tunneling_chisel_ligolo_plink.s1ql) |
+| vpn-remote-access | vpn_remote_support_tool_execution | SIEM + EDR | [YARA-L](google-secops-yaral/vpn-remote-access/vpn_remote_support_tool_execution.yaral) | [CQL](crowdstrike-cql/vpn-remote-access/vpn_remote_support_tool_execution.cql) | [S1](sentinelone-dv/vpn-remote-access/vpn_remote_support_tool_execution.s1ql) |
+| vpn-remote-access | vpn_ssh_tunnel_or_port_forward_utility | SIEM + EDR | [YARA-L](google-secops-yaral/vpn-remote-access/vpn_ssh_tunnel_or_port_forward_utility.yaral) | [CQL](crowdstrike-cql/vpn-remote-access/vpn_ssh_tunnel_or_port_forward_utility.cql) | [S1](sentinelone-dv/vpn-remote-access/vpn_ssh_tunnel_or_port_forward_utility.s1ql) |
+| waf-load-balancer | waf_admin_endpoint_external_scan | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/waf_admin_endpoint_external_scan.yaral) | — | — |
+| waf-load-balancer | waf_api_rate_limit_or_403_spike | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/waf_api_rate_limit_or_403_spike.yaral) | — | — |
+| waf-load-balancer | waf_http_smuggling_or_cl_te_anomaly | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/waf_http_smuggling_or_cl_te_anomaly.yaral) | — | — |
+| waf-load-balancer | waf_path_traversal_lfi_attempt | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/waf_path_traversal_lfi_attempt.yaral) | — | — |
+| waf-load-balancer | waf_policy_mode_changed_to_detect_only | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/waf_policy_mode_changed_to_detect_only.yaral) | — | — |
+| waf-load-balancer | waf_rce_jndi_or_ssti_payload | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/waf_rce_jndi_or_ssti_payload.yaral) | — | — |
+| waf-load-balancer | waf_scanner_user_agent_burst | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/waf_scanner_user_agent_burst.yaral) | — | — |
+| waf-load-balancer | waf_sql_injection_probe_allowed_or_burst | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/waf_sql_injection_probe_allowed_or_burst.yaral) | — | — |
+| waf-load-balancer | waf_ssrf_cloud_metadata_169_254_probe | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/waf_ssrf_cloud_metadata_169_254_probe.yaral) | — | — |
+| waf-load-balancer | waf_webshell_access_pattern | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/waf_webshell_access_pattern.yaral) | — | — |
+| web-proxy | proxy_access_to_pastebin_or_anonymous_file_share | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/proxy_access_to_pastebin_or_anonymous_file_share.yaral) | — | — |
+| web-proxy | proxy_cryptomining_pool_domain_access | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/proxy_cryptomining_pool_domain_access.yaral) | — | — |
+| web-proxy | proxy_executable_download_raw_ip | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/proxy_executable_download_raw_ip.yaral) | — | — |
+| web-proxy | proxy_high_volume_http_post_exfil | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/proxy_high_volume_http_post_exfil.yaral) | — | — |
+| web-proxy | proxy_http_connect_tunneling_nonstandard_port | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/proxy_http_connect_tunneling_nonstandard_port.yaral) | — | — |
+| web-proxy | proxy_script_or_archive_download_from_cloud_storage | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/proxy_script_or_archive_download_from_cloud_storage.yaral) | — | — |
+| web-proxy | proxy_sensitive_repository_file_success | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/proxy_sensitive_repository_file_success.yaral) | — | — |
+| web-proxy | proxy_ssl_tls_inspection_bypass_or_self_signed | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/proxy_ssl_tls_inspection_bypass_or_self_signed.yaral) | — | — |
+| web-proxy | proxy_suspicious_user_agent_curl_python_powershell | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/proxy_suspicious_user_agent_curl_python_powershell.yaral) | — | — |
+| web-proxy | proxy_telegram_or_discord_webhook_c2 | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/proxy_telegram_or_discord_webhook_c2.yaral) | — | — |
+| web-proxy | proxy_uncommon_risky_tld_access | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/proxy_uncommon_risky_tld_access.yaral) | — | — |
+| windows-endpoint | byovd_edr_killer_driver_load_user_path | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/byovd_edr_killer_driver_load_user_path.yaral) | [CQL](crowdstrike-cql/windows-endpoint/byovd_edr_killer_driver_load_user_path.cql) | [S1](sentinelone-dv/windows-endpoint/byovd_edr_killer_driver_load_user_path.s1ql) |
+| windows-endpoint | clickfix_fake_captcha_shell_execution | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/clickfix_fake_captcha_shell_execution.yaral) | [CQL](crowdstrike-cql/windows-endpoint/clickfix_fake_captcha_shell_execution.cql) | [S1](sentinelone-dv/windows-endpoint/clickfix_fake_captcha_shell_execution.s1ql) |
+| windows-endpoint | iis_shell_or_web_script_write | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/iis_shell_or_web_script_write.yaral) | [CQL](crowdstrike-cql/windows-endpoint/iis_shell_or_web_script_write.cql) | [S1](sentinelone-dv/windows-endpoint/iis_shell_or_web_script_write.s1ql) |
+| windows-endpoint | infostealer_browser_cookie_cred_access | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/infostealer_browser_cookie_cred_access.yaral) | [CQL](crowdstrike-cql/windows-endpoint/infostealer_browser_cookie_cred_access.cql) | [S1](sentinelone-dv/windows-endpoint/infostealer_browser_cookie_cred_access.s1ql) |
+| windows-endpoint | ransomware_recovery_denial | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/ransomware_recovery_denial.yaral) | [CQL](crowdstrike-cql/windows-endpoint/ransomware_recovery_denial.cql) | [S1](sentinelone-dv/windows-endpoint/ransomware_recovery_denial.s1ql) |
+| windows-endpoint | rmm_tool_user_path_execution | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/rmm_tool_user_path_execution.yaral) | [CQL](crowdstrike-cql/windows-endpoint/rmm_tool_user_path_execution.cql) | [S1](sentinelone-dv/windows-endpoint/rmm_tool_user_path_execution.s1ql) |
+| windows-endpoint | veeam_or_iis_shell_or_recovery_deletion | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/veeam_or_iis_shell_or_recovery_deletion.yaral) | [CQL](crowdstrike-cql/windows-endpoint/veeam_or_iis_shell_or_recovery_deletion.cql) | [S1](sentinelone-dv/windows-endpoint/veeam_or_iis_shell_or_recovery_deletion.s1ql) |
+| windows-endpoint | win_audit_log_cleared_wevtutil | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/win_audit_log_cleared_wevtutil.yaral) | [CQL](crowdstrike-cql/windows-endpoint/win_audit_log_cleared_wevtutil.cql) | [S1](sentinelone-dv/windows-endpoint/win_audit_log_cleared_wevtutil.s1ql) |
+| windows-endpoint | win_defender_or_security_service_tamper | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/win_defender_or_security_service_tamper.yaral) | [CQL](crowdstrike-cql/windows-endpoint/win_defender_or_security_service_tamper.cql) | [S1](sentinelone-dv/windows-endpoint/win_defender_or_security_service_tamper.s1ql) |
+| windows-endpoint | win_lolbin_certutil_bitsadmin_download | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/win_lolbin_certutil_bitsadmin_download.yaral) | [CQL](crowdstrike-cql/windows-endpoint/win_lolbin_certutil_bitsadmin_download.cql) | [S1](sentinelone-dv/windows-endpoint/win_lolbin_certutil_bitsadmin_download.s1ql) |
+| windows-endpoint | win_lsass_credential_dump_access | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/win_lsass_credential_dump_access.yaral) | [CQL](crowdstrike-cql/windows-endpoint/win_lsass_credential_dump_access.cql) | [S1](sentinelone-dv/windows-endpoint/win_lsass_credential_dump_access.s1ql) |
+| windows-endpoint | win_mshta_rundll32_regsvr32_proxy_exec | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/win_mshta_rundll32_regsvr32_proxy_exec.yaral) | [CQL](crowdstrike-cql/windows-endpoint/win_mshta_rundll32_regsvr32_proxy_exec.cql) | [S1](sentinelone-dv/windows-endpoint/win_mshta_rundll32_regsvr32_proxy_exec.s1ql) |
+| windows-endpoint | win_registry_run_key_modification | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/win_registry_run_key_modification.yaral) | [CQL](crowdstrike-cql/windows-endpoint/win_registry_run_key_modification.cql) | [S1](sentinelone-dv/windows-endpoint/win_registry_run_key_modification.s1ql) |
+| windows-endpoint | win_sam_system_ntds_hive_dump | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/win_sam_system_ntds_hive_dump.yaral) | [CQL](crowdstrike-cql/windows-endpoint/win_sam_system_ntds_hive_dump.cql) | [S1](sentinelone-dv/windows-endpoint/win_sam_system_ntds_hive_dump.s1ql) |
+| windows-endpoint | win_scheduled_task_or_service_persistence | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/win_scheduled_task_or_service_persistence.yaral) | [CQL](crowdstrike-cql/windows-endpoint/win_scheduled_task_or_service_persistence.cql) | [S1](sentinelone-dv/windows-endpoint/win_scheduled_task_or_service_persistence.s1ql) |
+| windows-endpoint | win_suspicious_encoded_powershell | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/win_suspicious_encoded_powershell.yaral) | [CQL](crowdstrike-cql/windows-endpoint/win_suspicious_encoded_powershell.cql) | [S1](sentinelone-dv/windows-endpoint/win_suspicious_encoded_powershell.s1ql) |
+| windows-endpoint | win_wmi_event_subscription_persistence | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/win_wmi_event_subscription_persistence.yaral) | [CQL](crowdstrike-cql/windows-endpoint/win_wmi_event_subscription_persistence.cql) | [S1](sentinelone-dv/windows-endpoint/win_wmi_event_subscription_persistence.s1ql) |
+| windows-endpoint | windows_blf_write_and_system_shell | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/windows_blf_write_and_system_shell.yaral) | [CQL](crowdstrike-cql/windows-endpoint/windows_blf_write_and_system_shell.cql) | [S1](sentinelone-dv/windows-endpoint/windows_blf_write_and_system_shell.s1ql) |

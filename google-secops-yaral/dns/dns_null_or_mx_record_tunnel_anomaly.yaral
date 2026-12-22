@@ -8,7 +8,7 @@ rule dns_null_or_mx_record_tunnel_anomaly {
 
   events:
     $dns.metadata.event_type = "NETWORK_DNS"
-    $dns.network.dns.questions.type in (10, 15)
+    ($dns.network.dns.questions.type = 10 or $dns.network.dns.questions.type = 15)
     $dns.principal.ip = $src_ip
 
   match:
@@ -18,7 +18,7 @@ rule dns_null_or_mx_record_tunnel_anomaly {
     $risk_score = 80
 
   condition:
-    $dns
+    #dns >= 25
 
   options:
     suppression_window = 30m

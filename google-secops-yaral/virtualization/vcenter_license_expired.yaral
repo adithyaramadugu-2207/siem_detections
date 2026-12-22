@@ -1,0 +1,23 @@
+rule vcenter_license_expired {
+  meta:
+    author = "Detection Engineering"
+    description = "vcenter license expired"
+    severity = "HIGH"
+
+  events:
+    $e.metadata.log_type = "VMWARE_VCENTER"
+    $e.metadata.product_event_type = /LicenseExpiredEvent/ nocase
+    $e.metadata.id = $event_id
+
+  match:
+    $event_id over 5m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

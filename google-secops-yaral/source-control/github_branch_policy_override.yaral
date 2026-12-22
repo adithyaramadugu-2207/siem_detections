@@ -1,0 +1,23 @@
+rule github_branch_policy_override {
+  meta:
+    author = "Detection Engineering"
+    description = "github branch policy override"
+    severity = "HIGH"
+
+  events:
+    $e.metadata.log_type = "GITHUB"
+    $e.metadata.product_event_type = /^protected_branch\.policy_override$/ nocase
+    $e.metadata.id = $event_id
+
+  match:
+    $event_id over 5m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

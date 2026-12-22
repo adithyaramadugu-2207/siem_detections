@@ -9,9 +9,10 @@ rule email_mailbox_delegation_granted {
   events:
     $e.metadata.product_name = /Office 365|M365|Exchange/ nocase
     $e.metadata.product_event_type = /(Add-MailboxPermission|Add-RecipientPermission)/ nocase
+    $e.metadata.id = $event_id
 
   match:
-    $host over 15m
+    $event_id over 15m
 
   outcome:
     $risk_score = 80

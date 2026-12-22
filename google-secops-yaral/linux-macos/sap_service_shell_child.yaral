@@ -1,0 +1,28 @@
+rule sap_service_shell_child {
+  meta:
+    author = "Detection Engineering"
+    description = "sap service shell child"
+    severity = "HIGH"
+    mitre_attack_tactic = "Initial Access, Defense Evasion"
+    mitre_attack_technique = "T1190, T1550"
+
+  events:
+    $e.principal.hostname = $host
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.process.file.full_path = /(sapstartsrv|disp\+work|icman)/ nocase
+    $e.target.process.file.full_path = /(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe)$/ nocase
+
+  match:
+    $host over 10m
+
+  outcome:
+    $risk_score = 88
+    $parent_procs = array_distinct($e.principal.process.file.full_path)
+    $child_cmds = array_distinct($e.target.process.command_line)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

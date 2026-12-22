@@ -10,6 +10,7 @@ rule k8s_container_escape_nsenter_or_mount {
     $e.metadata.event_type = "PROCESS_LAUNCH"
     $e.target.process.file.full_path = /\/(nsenter|chroot)$/ nocase
     $e.target.process.command_line = /(--mount|--pid|--target\s+1)/
+    $e.principal.hostname = $host
 
   match:
     $host over 15m

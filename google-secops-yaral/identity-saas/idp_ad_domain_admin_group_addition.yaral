@@ -9,9 +9,10 @@ rule idp_ad_domain_admin_group_addition {
   events:
     $e.metadata.product_event_type = /(4728|4732|4756)/
     $e.target.group.group_display_name = /(Domain Admins|Enterprise Admins|Schema Admins|Administrators)/ nocase
+    $e.metadata.id = $event_id
 
   match:
-    $host over 15m
+    $event_id over 15m
 
   outcome:
     $risk_score = 80

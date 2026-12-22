@@ -7,7 +7,7 @@ rule linux_sudo_suid_privilege_escalation {
     mitre_attack_technique = "T1548.001, T1548.003"
 
   events:
-    $e.metadata.event_type = /PROCESS_LAUNCH|FILE_MODIFICATION/
+    ($e.metadata.event_type = "PROCESS_LAUNCH" or $e.metadata.event_type = "FILE_MODIFICATION")
     $e.principal.hostname = $host
     (($e.target.process.file.full_path = /\/chmod$/ nocase and $e.target.process.command_line = /(\+s|u\+s|\s4[0-7]{3}\s)/) or $e.target.file.full_path = /^\/etc\/sudoers/ nocase)
 

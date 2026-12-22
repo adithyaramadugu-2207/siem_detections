@@ -1,0 +1,24 @@
+rule ioc_login_success {
+  meta:
+    author = "Detection Engineering"
+    description = "ioc login success"
+    severity = "HIGH"
+
+  events:
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.principal.ip in %malicious_ips
+    $e.security_result.action = "ALLOW"
+    $e.metadata.id = $event_id
+
+  match:
+    $event_id over 5m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

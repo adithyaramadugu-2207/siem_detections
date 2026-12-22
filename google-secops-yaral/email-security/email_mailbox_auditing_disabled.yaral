@@ -1,0 +1,24 @@
+rule email_mailbox_auditing_disabled {
+  meta:
+    author = "Detection Engineering"
+    description = "email mailbox auditing disabled"
+    severity = "HIGH"
+
+  events:
+    $e.metadata.product_name = /Exchange|Office 365|M365/ nocase
+    $e.metadata.product_event_type = /Set-Mailbox|Set-OrganizationConfig/ nocase
+    $e.metadata.description = /AuditEnabled.{0,20}false|AuditDisabled.{0,20}true/ nocase
+    $e.metadata.id = $event_id
+
+  match:
+    $event_id over 5m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,24 @@
+rule db_sql_server_shell_child {
+  meta:
+    author = "Detection Engineering"
+    description = "db sql server shell child"
+    severity = "HIGH"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.process.file.full_path = /sqlservr\.exe$/ nocase
+    $e.target.process.file.full_path = /(cmd|powershell|wscript)\.exe$/ nocase
+    $e.metadata.id = $event_id
+
+  match:
+    $event_id over 5m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

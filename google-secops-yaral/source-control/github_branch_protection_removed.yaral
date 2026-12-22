@@ -1,0 +1,23 @@
+rule github_branch_protection_removed {
+  meta:
+    author = "Detection Engineering"
+    description = "github branch protection removed"
+    severity = "HIGH"
+
+  events:
+    $e.metadata.log_type = "GITHUB"
+    $e.metadata.product_event_type = /^protected_branch\.destroy$/ nocase
+    $e.metadata.id = $event_id
+
+  match:
+    $event_id over 5m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

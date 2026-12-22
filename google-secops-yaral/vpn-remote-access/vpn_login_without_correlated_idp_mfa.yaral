@@ -14,6 +14,8 @@ rule vpn_login_without_correlated_idp_mfa {
     $idp.metadata.product_name = /Entra|Okta|Azure AD/ nocase
     $idp.metadata.event_type = "USER_LOGIN"
     $idp.principal.user.userid = $user
+    $user != ""
+    $idp.security_result.action = "ALLOW"
 
   match:
     $user over 15m

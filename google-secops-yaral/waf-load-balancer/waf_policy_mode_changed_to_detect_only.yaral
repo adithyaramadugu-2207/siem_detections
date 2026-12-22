@@ -9,9 +9,10 @@ rule waf_policy_mode_changed_to_detect_only {
   events:
     $e.metadata.product_name = /WAF|Cloudflare|Imperva|BIG-IP|FortiWeb/ nocase
     $e.metadata.description = /(DetectionOnly|mode.*simulate|waf.*disabled)/ nocase
+    $e.metadata.id = $event_id
 
   match:
-    $host over 15m
+    $event_id over 15m
 
   outcome:
     $risk_score = 80

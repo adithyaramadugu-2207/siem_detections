@@ -1,0 +1,23 @@
+rule vcenter_datastore_removed {
+  meta:
+    author = "Detection Engineering"
+    description = "vcenter datastore removed"
+    severity = "HIGH"
+
+  events:
+    $e.metadata.log_type = "VMWARE_VCENTER"
+    $e.metadata.product_event_type = /DatastoreRemovedEvent/ nocase
+    $e.metadata.id = $event_id
+
+  match:
+    $event_id over 5m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

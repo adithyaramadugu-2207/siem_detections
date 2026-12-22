@@ -1,0 +1,30 @@
+rule veeam_or_iis_shell_or_recovery_deletion {
+  meta:
+    author = "Detection Engineering"
+    description = "veeam or iis shell or recovery deletion"
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Initial Access, Impact"
+    mitre_attack_technique = "T1190, T1490"
+
+  events:
+    $e.principal.hostname = $host
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    (
+      ($e.principal.process.file.full_path = /(w3wp|Veeam)/ nocase and
+       $e.target.process.file.full_path = /(cmd|powershell|pwsh|vssadmin|wbadmin)\.exe$/ nocase) or
+      $e.target.process.command_line = /(vssadmin.*delete\s+shadows|wbadmin\s+delete\s+catalog|sc\s+stop\s+Veeam)/ nocase
+    )
+
+  match:
+    $host over 10m
+
+  outcome:
+    $risk_score = 95
+    $commands = array_distinct($e.target.process.command_line)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,23 @@
+rule defender_remote_access_trojan {
+  meta:
+    author = "Detection Engineering"
+    description = "defender remote access trojan"
+    severity = "HIGH"
+
+  events:
+    $e.metadata.log_type = "MICROSOFT_DEFENDER_ENDPOINT"
+    $e.security_result.threat_name = /remote.?access.?trojan|rat:(win|linux)/ nocase
+    $e.metadata.id = $event_id
+
+  match:
+    $event_id over 5m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

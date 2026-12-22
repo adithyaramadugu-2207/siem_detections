@@ -1,0 +1,26 @@
+rule vpn_remote_support_tool_execution {
+  meta:
+    author = "Detection Engineering"
+    description = "vpn remote support tool execution"
+    severity = "HIGH"
+    mitre_attack_tactic = "Command and Control"
+    mitre_attack_technique = "T1219"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(anydesk|teamviewer|screenconnect|rustdesk|syncro)\.exe$/ nocase
+    $e.target.process.file.full_path = /\\(Users|Temp|Downloads|AppData)\\/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -10,9 +10,10 @@ rule cloud_security_group_open_ingress_0_0_0_0 {
     $e.metadata.vendor_name = /Amazon|Microsoft|Google/ nocase
     $e.metadata.product_event_type = /(AuthorizeSecurityGroupIngress|CreateOrUpdateSecurityRules|compute\.firewalls\.insert)/ nocase
     $e.metadata.description = /0\.0\.0\.0\/0/
+    $e.metadata.id = $event_id
 
   match:
-    $host over 15m
+    $event_id over 15m
 
   outcome:
     $risk_score = 80

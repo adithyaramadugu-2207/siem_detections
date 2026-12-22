@@ -1,0 +1,32 @@
+rule f5_bigip_privileged_api_abuse {
+  meta:
+    author = "Detection Engineering"
+    description = "f5 bigip privileged api abuse"
+    severity = "HIGH"
+    mitre_attack_tactic = "Initial Access, Privilege Escalation"
+    mitre_attack_technique = "T1190, T1068"
+
+  events:
+    $api.metadata.vendor_name = "F5"
+    $api.metadata.product_name = /BIG-IP|TMOS/ nocase
+    $api.target.hostname = $f5_host
+    $api.target.url = /\/mgmt\/tm\// nocase
+
+    $post.target.hostname = $f5_host
+    (($post.metadata.event_type = "USER_CREATION" or $post.metadata.event_type = "SETTING_MODIFICATION") or
+     ($post.metadata.event_type = "NETWORK_CONNECTION" and $post.network.direction = "OUTBOUND"))
+
+  match:
+    $f5_host over 20m
+
+  outcome:
+    $risk_score = 88
+    $src_ips = array_distinct($api.principal.ip)
+    $urls = array_distinct($api.target.url)
+
+  condition:
+    $api and $post
+
+  options:
+    suppression_window = 1h
+}

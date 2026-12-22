@@ -1,0 +1,33 @@
+rule vcenter_login_and_admin_change {
+  meta:
+    author = "Detection Engineering"
+    description = "vcenter login and admin change"
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Initial Access, Persistence, Impact"
+    mitre_attack_technique = "T1190, T1136, T1490"
+
+  events:
+    $auth.metadata.vendor_name = /VMware|Broadcom/ nocase
+    $auth.metadata.product_name = /vCenter|vmdir|SSO/ nocase
+    ($auth.metadata.event_type = "USER_LOGIN" or $auth.metadata.event_type = "GENERIC_EVENT")
+    $auth.target.hostname = $vcenter_host
+
+    $adm.metadata.vendor_name = /VMware|Broadcom/ nocase
+    $adm.target.hostname = $vcenter_host
+    (($adm.metadata.event_type = "USER_CREATION" or $adm.metadata.event_type = "GROUP_MODIFICATION") or
+     $adm.metadata.description = /(Administrators|CAAdmins|vmdir.*add)/ nocase)
+
+  match:
+    $vcenter_host over 20m
+
+  outcome:
+    $risk_score = 95
+    $src_ips = array_distinct($auth.principal.ip)
+    $target_users = array_distinct($adm.target.user.userid)
+
+  condition:
+    $auth and $adm
+
+  options:
+    suppression_window = 1h
+}

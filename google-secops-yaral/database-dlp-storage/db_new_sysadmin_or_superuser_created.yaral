@@ -9,9 +9,10 @@ rule db_new_sysadmin_or_superuser_created {
   events:
     $e.metadata.product_name = /SQL Server|Oracle|PostgreSQL|MySQL/ nocase
     $e.metadata.description = /(CREATE LOGIN|ALTER ROLE.*sysadmin|GRANT ALL PRIVILEGES|CREATE ROLE.*SUPERUSER)/ nocase
+    $e.metadata.id = $event_id
 
   match:
-    $host over 15m
+    $event_id over 15m
 
   outcome:
     $risk_score = 80

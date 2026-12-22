@@ -1,0 +1,1 @@
+#event_simpleName=ProcessRollup2 | ParentBaseFileName=/^w3wp\.exe$/i | ImageFileName=/(cmd|powershell|pwsh|wscript|cscript|certutil|rundll32)\.exe$/i | table([@timestamp, cid, aid, ComputerName, ImageFileName, CommandLine])

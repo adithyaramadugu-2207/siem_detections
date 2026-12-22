@@ -13,13 +13,14 @@ rule proxy_high_volume_http_post_exfil {
     $e.target.hostname = $dst_host
 
   match:
-    $src_ip over 15m
+    $src_ip, $dst_host over 15m
 
   outcome:
     $risk_score = 80
+    $bytes = sum($e.network.sent_bytes)
 
   condition:
-    $e
+    $e and $bytes >= 104857600
 
   options:
     suppression_window = 30m

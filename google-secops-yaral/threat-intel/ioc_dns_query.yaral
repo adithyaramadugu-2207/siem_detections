@@ -1,0 +1,23 @@
+rule ioc_dns_query {
+  meta:
+    author = "Detection Engineering"
+    description = "ioc dns query"
+    severity = "HIGH"
+
+  events:
+    $e.metadata.event_type = "NETWORK_DNS"
+    $e.network.dns.questions.name in %malicious_domains
+    $e.metadata.id = $event_id
+
+  match:
+    $event_id over 5m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

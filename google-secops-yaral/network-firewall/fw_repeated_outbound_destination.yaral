@@ -1,0 +1,26 @@
+rule fw_repeated_outbound_destination {
+  meta:
+    author = "Detection Engineering"
+    description = "fw repeated outbound destination"
+    severity = "HIGH"
+    mitre_attack_tactic = "Command and Control"
+    mitre_attack_technique = "T1071"
+
+  events:
+    $e.metadata.event_type = "NETWORK_CONNECTION"
+    $e.network.direction = "OUTBOUND"
+    $e.principal.ip = $src_ip
+    $e.target.ip = $dst_ip
+
+  match:
+    $src_ip, $dst_ip over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    #e >= 40
+
+  options:
+    suppression_window = 30m
+}

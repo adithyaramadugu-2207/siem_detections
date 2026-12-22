@@ -1,2 +1,1 @@
--- Linux Cron Job / Systemd Timer Persistence (T1053.003)
-(ObjectType = "File" AND (TgtFilePath StartsWith "/etc/cron" OR TgtFilePath StartsWith "/var/spool/cron")) OR (ObjectType = "Process" AND TgtProcName = "crontab")
+(ObjectType = "File" AND EventType In ("File Creation", "File Modification") AND (TgtFilePath StartsWith "/etc/cron" OR TgtFilePath StartsWith "/var/spool/cron")) OR (ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "crontab" AND TgtProcCmdLine ContainsCIS "-e")

@@ -1,0 +1,23 @@
+rule github_source_ip_disclosure_disabled {
+  meta:
+    author = "Detection Engineering"
+    description = "github source ip disclosure disabled"
+    severity = "HIGH"
+
+  events:
+    $e.metadata.log_type = "GITHUB"
+    $e.metadata.product_event_type = /^org\.disable_source_ip_disclosure$/ nocase
+    $e.metadata.id = $event_id
+
+  match:
+    $event_id over 5m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

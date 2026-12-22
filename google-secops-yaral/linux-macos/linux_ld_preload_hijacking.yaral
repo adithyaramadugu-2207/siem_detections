@@ -7,7 +7,7 @@ rule linux_ld_preload_hijacking {
     mitre_attack_technique = "T1574.006"
 
   events:
-    $e.metadata.event_type = /PROCESS_LAUNCH|FILE_MODIFICATION/
+    ($e.metadata.event_type = "PROCESS_LAUNCH" or $e.metadata.event_type = "FILE_MODIFICATION")
     $e.principal.hostname = $host
     ($e.target.process.command_line = /LD_PRELOAD=/ or $e.target.file.full_path = /^\/etc\/ld\.so\.preload$/)
 

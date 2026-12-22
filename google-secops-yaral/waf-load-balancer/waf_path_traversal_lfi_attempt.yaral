@@ -10,9 +10,10 @@ rule waf_path_traversal_lfi_attempt {
     $e.metadata.product_name = /WAF|Cloudflare|Imperva|BIG-IP|FortiWeb/ nocase
     $e.metadata.event_type = "NETWORK_HTTP"
     $e.target.url = /(\.\.|%2e%2e|\/etc\/passwd|web\.config|win\.ini)/ nocase
+    $e.principal.ip = $src_ip
 
   match:
-    $host over 15m
+    $src_ip over 15m
 
   outcome:
     $risk_score = 80

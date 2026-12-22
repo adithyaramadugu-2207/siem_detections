@@ -1,0 +1,23 @@
+rule ioc_hostile_user_agent {
+  meta:
+    author = "Detection Engineering"
+    description = "ioc hostile user agent"
+    severity = "HIGH"
+
+  events:
+    $e.metadata.event_type = "NETWORK_HTTP"
+    $e.network.http.user_agent in %malicious_agents
+    $e.metadata.id = $event_id
+
+  match:
+    $event_id over 5m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

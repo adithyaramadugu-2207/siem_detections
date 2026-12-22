@@ -1,0 +1,1 @@
+#event_simpleName=ProcessRollup2 | ImageFileName=/(anydesk|teamviewer|screenconnect|rustdesk|syncro)\.exe$/i | ImageFileName=/\\(Users|Temp|Downloads|AppData)\\/i | table([@timestamp, cid, ComputerName, UserName, CommandLine])

@@ -7,7 +7,7 @@ rule storage_ransomware_mass_file_rename_extension {
     mitre_attack_technique = "T1486"
 
   events:
-    $e.metadata.event_type = /FILE_MODIFICATION|FILE_RENAME/
+    ($e.metadata.event_type = "FILE_MODIFICATION" or $e.metadata.event_type = "FILE_MOVE")
     $e.principal.hostname = $host
     $e.target.file.full_path = /\.(locked|encrypted|enc|ransom|crypt)$/ nocase
 
@@ -18,7 +18,7 @@ rule storage_ransomware_mass_file_rename_extension {
     $risk_score = 80
 
   condition:
-    $e
+    #e >= 10
 
   options:
     suppression_window = 30m

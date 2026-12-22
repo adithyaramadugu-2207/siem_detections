@@ -1,0 +1,23 @@
+rule github_audit_stream_deleted {
+  meta:
+    author = "Detection Engineering"
+    description = "github audit stream deleted"
+    severity = "HIGH"
+
+  events:
+    $e.metadata.log_type = "GITHUB"
+    $e.metadata.product_event_type = /^audit_log_streaming\.destroy$/ nocase
+    $e.metadata.id = $event_id
+
+  match:
+    $event_id over 5m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,23 @@
+rule github_org_saml_disabled {
+  meta:
+    author = "Detection Engineering"
+    description = "github org saml disabled"
+    severity = "HIGH"
+
+  events:
+    $e.metadata.log_type = "GITHUB"
+    $e.metadata.product_event_type = /^org\.disable_saml$/ nocase
+    $e.metadata.id = $event_id
+
+  match:
+    $event_id over 5m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

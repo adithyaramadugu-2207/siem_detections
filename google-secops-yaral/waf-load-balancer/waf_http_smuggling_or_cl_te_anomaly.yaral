@@ -9,9 +9,10 @@ rule waf_http_smuggling_or_cl_te_anomaly {
   events:
     $e.metadata.event_type = "NETWORK_HTTP"
     $e.security_result.description = /(request_smuggling|invalid_content_length|transfer_encoding_conflict)/ nocase
+    $e.principal.ip = $src_ip
 
   match:
-    $host over 15m
+    $src_ip over 15m
 
   outcome:
     $risk_score = 80

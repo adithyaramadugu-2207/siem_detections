@@ -10,6 +10,7 @@ rule linux_kernel_module_load_insmod {
     $e.metadata.event_type = "PROCESS_LAUNCH"
     $e.principal.hostname = $host
     $e.target.process.file.full_path = /\/(insmod|modprobe)$/ nocase
+    $e.target.process.command_line = /\/(tmp|var\/tmp|dev\/shm|home)\/.*\.ko/
 
   match:
     $host over 15m

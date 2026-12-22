@@ -1,0 +1,32 @@
+rule sonicwall_sma1000_rest_api_auth_bypass {
+  meta:
+    author = "Detection Engineering"
+    description = "sonicwall sma1000 rest api auth bypass"
+    severity = "HIGH"
+    mitre_attack_tactic = "Initial Access, Persistence"
+    mitre_attack_technique = "T1190, T1133, T1098"
+
+  events:
+    $api.metadata.vendor_name = "SonicWall"
+    $api.metadata.product_name = /SMA|1000/ nocase
+    $api.target.hostname = $sma_host
+    $api.target.url = /\/api\/|\/rest\// nocase
+
+    $cfg.metadata.vendor_name = "SonicWall"
+    $cfg.target.hostname = $sma_host
+    ($cfg.metadata.event_type = "SETTING_MODIFICATION" or $cfg.metadata.event_type = "USER_CREATION" or $cfg.metadata.event_type = "USER_RESOURCE_UPDATE_CONTENT")
+
+  match:
+    $sma_host over 20m
+
+  outcome:
+    $risk_score = 88
+    $src_ips = array_distinct($api.principal.ip)
+    $urls = array_distinct($api.target.url)
+
+  condition:
+    $api and $cfg
+
+  options:
+    suppression_window = 1h
+}

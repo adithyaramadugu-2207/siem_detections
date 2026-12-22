@@ -7,7 +7,7 @@ rule fw_policy_or_rule_deleted_disabled {
     mitre_attack_technique = "T1562.004"
 
   events:
-    $e.metadata.event_type = /SETTING_MODIFICATION|SYSTEM_AUDIT_LOG_WIPE/
+    ($e.metadata.event_type = "SETTING_MODIFICATION" or $e.metadata.event_type = "SYSTEM_AUDIT_LOG_WIPE")
     $e.metadata.description = /(policy.*delete|rule.*disable|any-any.*allow|nat.*modify)/ nocase
     $e.principal.user.userid = $actor
 

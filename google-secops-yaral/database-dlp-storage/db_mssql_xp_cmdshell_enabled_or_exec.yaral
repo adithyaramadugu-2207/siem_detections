@@ -9,9 +9,10 @@ rule db_mssql_xp_cmdshell_enabled_or_exec {
   events:
     $e.metadata.product_name = /SQL Server|MSSQL|PostgreSQL|Oracle/ nocase
     $e.metadata.description = /(xp_cmdshell|sp_configure.*xp_cmdshell)/ nocase
+    $e.metadata.id = $event_id
 
   match:
-    $host over 15m
+    $event_id over 15m
 
   outcome:
     $risk_score = 80

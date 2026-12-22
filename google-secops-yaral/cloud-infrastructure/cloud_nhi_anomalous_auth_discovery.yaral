@@ -1,0 +1,33 @@
+rule cloud_nhi_anomalous_auth_discovery {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects Non-Human Identity (service principal/service account/IAM role) auth followed by cloud discovery or IAM modification."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Initial Access, Privilege Escalation, Discovery"
+    mitre_attack_technique = "T1078, T1098, T1580"
+
+  events:
+    $auth.metadata.vendor_name = /Amazon|Microsoft|Google/ nocase
+    $auth.metadata.event_type = "USER_LOGIN"
+    $auth.principal.user.userid = $nhi
+    $auth.principal.ip = $src_ip
+    $auth.principal.user.userid = /(svc|service|sp|app|terraform|ci|cd|role|iam)/ nocase
+
+    $act.principal.user.userid = $nhi
+    $act.principal.ip = $src_ip
+    $act.metadata.product_event_type = /(AssumeRole|PassRole|ListBuckets|DescribeInstances|CreatePolicy|AddRole|SetIamPolicy)/ nocase
+
+  match:
+    $nhi, $src_ip over 15m
+
+  outcome:
+    $risk_score = 88
+    $actions = array_distinct($act.metadata.product_event_type)
+    $source_ips = array_distinct($src_ip)
+
+  condition:
+    $auth and #act >= 3
+
+  options:
+    suppression_window = 1h
+}

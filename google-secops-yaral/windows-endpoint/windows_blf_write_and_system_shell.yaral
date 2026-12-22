@@ -1,0 +1,33 @@
+rule windows_blf_write_and_system_shell {
+  meta:
+    author = "Detection Engineering"
+    description = "windows blf write and system shell"
+    severity = "HIGH"
+    mitre_attack_tactic = "Privilege Escalation"
+    mitre_attack_technique = "T1068"
+
+  events:
+    $blf.metadata.event_type = "FILE_CREATION"
+    $blf.principal.hostname = $host
+    $blf.target.file.full_path = /\\(Users|Temp|ProgramData)\\.*\.blf$/ nocase
+    $blf.principal.user.userid != /SYSTEM/ nocase
+
+    $sys.metadata.event_type = "PROCESS_LAUNCH"
+    $sys.principal.hostname = $host
+    $sys.principal.user.userid = /SYSTEM/ nocase
+    $sys.target.process.file.full_path = /(cmd|powershell|pwsh|rundll32|regsvr32)\.exe$/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $blf_paths = array_distinct($blf.target.file.full_path)
+    $sys_procs = array_distinct($sys.target.process.command_line)
+
+  condition:
+    $blf and $sys
+
+  options:
+    suppression_window = 30m
+}

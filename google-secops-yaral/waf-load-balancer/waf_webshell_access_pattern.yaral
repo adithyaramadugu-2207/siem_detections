@@ -9,9 +9,10 @@ rule waf_webshell_access_pattern {
   events:
     $e.metadata.event_type = "NETWORK_HTTP"
     $e.target.url = /\.(aspx|php|jsp)\?(cmd|exec|pass|shell)=/ nocase
+    $e.principal.ip = $src_ip
 
   match:
-    $host over 15m
+    $src_ip over 15m
 
   outcome:
     $risk_score = 80

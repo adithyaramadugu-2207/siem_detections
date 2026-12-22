@@ -10,9 +10,11 @@ rule cloud_root_account_console_login {
     $e.metadata.vendor_name = /Amazon|Microsoft|Google/ nocase
     $e.metadata.event_type = "USER_LOGIN"
     $e.principal.user.userid = /(root|breakglass)/ nocase
+    $e.metadata.id = $event_id
+    $e.security_result.action = "ALLOW"
 
   match:
-    $host over 15m
+    $event_id over 15m
 
   outcome:
     $risk_score = 80

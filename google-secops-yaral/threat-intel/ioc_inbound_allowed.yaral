@@ -1,0 +1,25 @@
+rule ioc_inbound_allowed {
+  meta:
+    author = "Detection Engineering"
+    description = "ioc inbound allowed"
+    severity = "HIGH"
+
+  events:
+    $e.metadata.event_type = "NETWORK_CONNECTION"
+    $e.principal.ip in %malicious_ips
+    $e.security_result.action = "ALLOW"
+    $e.network.direction = "INBOUND"
+    $e.metadata.id = $event_id
+
+  match:
+    $event_id over 5m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

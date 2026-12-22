@@ -7,9 +7,9 @@ rule linux_cron_persistence_modification {
     mitre_attack_technique = "T1053.003"
 
   events:
-    $e.metadata.event_type = /FILE_MODIFICATION|PROCESS_LAUNCH/
+    ($e.metadata.event_type = "FILE_MODIFICATION" or $e.metadata.event_type = "PROCESS_LAUNCH")
     $e.principal.hostname = $host
-    ($e.target.file.full_path = /^(\/etc\/cron|\/var\/spool\/cron)/ nocase or $e.target.process.command_line = /crontab\s+-[el]/ nocase)
+    ($e.target.file.full_path = /^(\/etc\/cron|\/var\/spool\/cron)/ nocase or $e.target.process.command_line = /crontab\s+-e/ nocase)
 
   match:
     $host over 15m

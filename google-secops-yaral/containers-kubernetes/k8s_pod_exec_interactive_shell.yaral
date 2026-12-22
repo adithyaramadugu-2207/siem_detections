@@ -10,9 +10,10 @@ rule k8s_pod_exec_interactive_shell {
     $e.metadata.product_name = /Kubernetes|EKS|GKE|AKS/ nocase
     $e.metadata.product_event_type = "pods/exec"
     $e.metadata.description = /(\/bin\/sh|\/bin\/bash)/
+    $e.metadata.id = $event_id
 
   match:
-    $host over 15m
+    $event_id over 15m
 
   outcome:
     $risk_score = 80

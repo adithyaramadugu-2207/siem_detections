@@ -1,0 +1,23 @@
+rule github_push_protection_disabled {
+  meta:
+    author = "Detection Engineering"
+    description = "github push protection disabled"
+    severity = "HIGH"
+
+  events:
+    $e.metadata.log_type = "GITHUB"
+    $e.metadata.product_event_type = /^repository_secret_scanning_push_protection\.disable$/ nocase
+    $e.metadata.id = $event_id
+
+  match:
+    $event_id over 5m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

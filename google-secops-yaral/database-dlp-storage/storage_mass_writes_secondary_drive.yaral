@@ -1,0 +1,25 @@
+rule storage_mass_writes_secondary_drive {
+  meta:
+    author = "Detection Engineering"
+    description = "storage mass writes secondary drive"
+    severity = "MEDIUM"
+    mitre_attack_tactic = "Exfiltration"
+    mitre_attack_technique = "T1052.001"
+
+  events:
+    $e.metadata.event_type = "FILE_CREATION"
+    $e.target.file.full_path = /^[E-Z]:\\/ nocase
+    $e.principal.hostname = $host
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    #e >= 50
+
+  options:
+    suppression_window = 30m
+}

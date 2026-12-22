@@ -9,9 +9,10 @@ rule db_audit_logging_disabled_or_altered {
   events:
     $e.metadata.product_name = /SQL Server|Oracle|PostgreSQL|Snowflake/ nocase
     $e.metadata.description = /(ALTER SERVER AUDIT.*STATE\s*=\s*OFF|DROP SERVER AUDIT|NOAUDIT)/ nocase
+    $e.metadata.id = $event_id
 
   match:
-    $host over 15m
+    $event_id over 15m
 
   outcome:
     $risk_score = 80

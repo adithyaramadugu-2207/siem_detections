@@ -7,9 +7,9 @@ rule win_wmi_event_subscription_persistence {
     mitre_attack_technique = "T1546.003"
 
   events:
-    $e.metadata.event_type = /PROCESS_LAUNCH|WMI_EVENT/
+    ($e.metadata.event_type = "PROCESS_LAUNCH")
     $e.principal.hostname = $host
-    ($e.target.process.command_line = /(CommandLineEventConsumer|__EventFilter|__FilterToConsumerBinding)/ nocase or $e.principal.process.file.full_path = /wmiprvse\.exe$/ nocase)
+    ($e.target.process.command_line = /(CommandLineEventConsumer|__EventFilter|__FilterToConsumerBinding)/ nocase or $e.principal.process.file.full_path = /wmiprvse\.exe$/ nocase and $e.target.process.file.full_path = /(cmd|powershell|mshta|wscript)\.exe$/ nocase)
 
   match:
     $host over 15m

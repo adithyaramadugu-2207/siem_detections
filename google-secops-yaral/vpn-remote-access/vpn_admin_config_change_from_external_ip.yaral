@@ -8,8 +8,10 @@ rule vpn_admin_config_change_from_external_ip {
 
   events:
     $e.metadata.product_name = /GlobalProtect|NetScaler|ASA|FortiOS|Ivanti|SMA/ nocase
-    $e.metadata.event_type = /SETTING_MODIFICATION|USER_CREATION/
+    ($e.metadata.event_type = "SETTING_MODIFICATION" or $e.metadata.event_type = "USER_CREATION")
     $e.principal.ip = $src_ip
+    $e.principal.ip != ""
+    not (net.ip_in_range_cidr($e.principal.ip, "10.0.0.0/8") or net.ip_in_range_cidr($e.principal.ip, "172.16.0.0/12") or net.ip_in_range_cidr($e.principal.ip, "192.168.0.0/16"))
 
   match:
     $src_ip over 15m

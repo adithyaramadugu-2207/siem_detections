@@ -10,6 +10,8 @@ rule proxy_access_to_pastebin_or_anonymous_file_share {
     $e.metadata.event_type = "NETWORK_HTTP"
     $e.principal.ip = $src_ip
     $e.target.hostname = /(pastebin\.com|hastebin\.com|anonfiles|transfer\.sh|mega\.nz)/ nocase
+    $e.network.http.method = /^(POST|PUT)$/
+    $e.network.sent_bytes > 1048576
 
   match:
     $src_ip over 15m

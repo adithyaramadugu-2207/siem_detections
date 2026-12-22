@@ -9,9 +9,10 @@ rule db_clr_assembly_or_udf_loaded {
   events:
     $e.metadata.product_name = /SQL Server|MySQL|PostgreSQL/ nocase
     $e.metadata.description = /(CREATE ASSEMBLY|CREATE FUNCTION.*SONAME)/ nocase
+    $e.metadata.id = $event_id
 
   match:
-    $host over 15m
+    $event_id over 15m
 
   outcome:
     $risk_score = 80

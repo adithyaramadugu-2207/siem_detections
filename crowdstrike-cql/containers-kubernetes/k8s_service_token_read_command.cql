@@ -1,0 +1,1 @@
+#event_simpleName=ProcessRollup2 | CommandLine=/\b(cat|cp|base64|head|tail)\s+.*\/var\/run\/secrets\/kubernetes\.io\/serviceaccount\/token/ | table([@timestamp, cid, aid, ComputerName, ImageFileName, CommandLine])

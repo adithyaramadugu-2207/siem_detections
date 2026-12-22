@@ -10,9 +10,10 @@ rule email_dmarc_spf_dkim_spoofing_delivered {
     $e.metadata.product_name = /Proofpoint|Mimecast|Barracuda|Exchange|Gmail/ nocase
     $e.security_result.action = "ALLOW"
     $e.metadata.description = /(dmarc=fail|spf=fail|dkim=fail)/ nocase
+    $e.metadata.id = $event_id
 
   match:
-    $host over 15m
+    $event_id over 15m
 
   outcome:
     $risk_score = 80

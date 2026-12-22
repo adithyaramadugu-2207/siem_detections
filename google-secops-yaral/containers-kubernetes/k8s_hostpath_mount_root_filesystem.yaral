@@ -9,9 +9,10 @@ rule k8s_hostpath_mount_root_filesystem {
   events:
     $e.metadata.product_name = /Kubernetes|EKS|GKE|AKS/ nocase
     $e.metadata.description = /(hostPath|docker\.sock|containerd\.sock)/ nocase
+    $e.metadata.id = $event_id
 
   match:
-    $host over 15m
+    $event_id over 15m
 
   outcome:
     $risk_score = 80

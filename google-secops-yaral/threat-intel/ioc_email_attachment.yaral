@@ -1,0 +1,23 @@
+rule ioc_email_attachment {
+  meta:
+    author = "Detection Engineering"
+    description = "ioc email attachment"
+    severity = "HIGH"
+
+  events:
+    $e.metadata.event_type = "EMAIL_TRANSACTION"
+    $e.target.file.sha256 in %malicious_sha256
+    $e.metadata.id = $event_id
+
+  match:
+    $event_id over 5m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

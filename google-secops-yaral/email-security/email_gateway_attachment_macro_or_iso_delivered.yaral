@@ -10,9 +10,10 @@ rule email_gateway_attachment_macro_or_iso_delivered {
     $e.metadata.product_name = /Proofpoint|Mimecast|Barracuda|Defender for Office|Exchange/ nocase
     $e.security_result.action = "ALLOW"
     $e.target.file.full_path = /\.(iso|img|lnk|hta|html|js|vbs|one)$/ nocase
+    $e.metadata.id = $event_id
 
   match:
-    $host over 15m
+    $event_id over 15m
 
   outcome:
     $risk_score = 80

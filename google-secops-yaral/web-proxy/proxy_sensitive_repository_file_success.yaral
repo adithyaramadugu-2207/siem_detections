@@ -1,0 +1,25 @@
+rule proxy_sensitive_repository_file_success {
+  meta:
+    author = "Detection Engineering"
+    description = "proxy sensitive repository file success"
+    severity = "HIGH"
+
+  events:
+    $e.metadata.event_type = "NETWORK_HTTP"
+    $e.network.direction = "OUTBOUND"
+    $e.network.http.response_code = 200
+    $e.target.url = /\/(\.git\/(config|credentials)|\.env\.production)(\?|$)/ nocase
+    $e.metadata.id = $event_id
+
+  match:
+    $event_id over 5m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

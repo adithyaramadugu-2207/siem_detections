@@ -10,9 +10,10 @@ rule email_transport_rule_bypass_spam_filter {
     $e.metadata.product_name = /Office 365|M365|Exchange/ nocase
     $e.metadata.product_event_type = /(New-TransportRule|Set-TransportRule)/ nocase
     $e.metadata.description = /(SetSCL.*-1|BypassSpam)/ nocase
+    $e.metadata.id = $event_id
 
   match:
-    $host over 15m
+    $event_id over 15m
 
   outcome:
     $risk_score = 80

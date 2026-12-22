@@ -10,15 +10,16 @@ rule waf_admin_endpoint_external_scan {
     $e.metadata.product_name = /WAF|Cloudflare|BIG-IP|FortiWeb/ nocase
     $e.metadata.event_type = "NETWORK_HTTP"
     $e.target.url = /(\/mgmt\/tm\/|\/wp-login\.php|\/phpmyadmin|\/actuator)/ nocase
+    $e.principal.ip = $src_ip
 
   match:
-    $host over 15m
+    $src_ip over 15m
 
   outcome:
     $risk_score = 80
 
   condition:
-    $e
+    #e >= 15
 
   options:
     suppression_window = 30m

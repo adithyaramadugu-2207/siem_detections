@@ -8,10 +8,11 @@ rule cloud_guardduty_or_security_center_disabled {
 
   events:
     $e.metadata.vendor_name = /Amazon|Microsoft|Google/ nocase
-    $e.metadata.product_event_type = /(DeleteDetector|UpdateDetector|DisassociateFromMasterAccount|SecurityCenterDisable)/ nocase
+    $e.metadata.product_event_type = /(DeleteDetector|DisableDetector|DisassociateFromMasterAccount|SecurityCenterDisable)/ nocase
+    $e.metadata.id = $event_id
 
   match:
-    $host over 15m
+    $event_id over 15m
 
   outcome:
     $risk_score = 80

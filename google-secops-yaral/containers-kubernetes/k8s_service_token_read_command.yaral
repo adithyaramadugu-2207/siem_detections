@@ -1,0 +1,25 @@
+rule k8s_service_token_read_command {
+  meta:
+    author = "Detection Engineering"
+    description = "k8s service token read command"
+    severity = "HIGH"
+    mitre_attack_tactic = "Credential Access"
+    mitre_attack_technique = "T1552.001"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.command_line = /\b(cat|cp|base64|head|tail)\s+.*\/var\/run\/secrets\/kubernetes\.io\/serviceaccount\/token/
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

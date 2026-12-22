@@ -10,9 +10,10 @@ rule dlp_sensitive_data_upload_to_personal_cloud {
     $e.metadata.product_name = /DLP|Netskope|Zscaler|Purview/ nocase
     $e.metadata.description = /(SSN|Credit Card|Confidential|Source Code)/ nocase
     $e.metadata.product_event_type = /(Upload|FileUploaded)/ nocase
+    $e.metadata.id = $event_id
 
   match:
-    $host over 15m
+    $event_id over 15m
 
   outcome:
     $risk_score = 80

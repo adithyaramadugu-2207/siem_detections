@@ -9,10 +9,11 @@ rule waf_rce_jndi_or_ssti_payload {
   events:
     $e.metadata.product_name = /WAF|Cloudflare|Imperva|BIG-IP|FortiWeb/ nocase
     $e.metadata.event_type = "NETWORK_HTTP"
-    $e.target.url = /(\$\{jndi:|\{\{.*7\*7|\%24\%7Bjndi)/ nocase
+    $e.target.url = /(\$\{jndi:|\{\{.*7\*7|%24%7Bjndi)/ nocase
+    $e.principal.ip = $src_ip
 
   match:
-    $host over 15m
+    $src_ip over 15m
 
   outcome:
     $risk_score = 80

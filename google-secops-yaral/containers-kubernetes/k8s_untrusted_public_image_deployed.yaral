@@ -8,10 +8,11 @@ rule k8s_untrusted_public_image_deployed {
 
   events:
     $e.metadata.product_name = /Kubernetes|Docker|EKS|GKE|AKS/ nocase
-    $e.metadata.description = /(xmrig|alpine:latest|ubuntu:latest)/ nocase
+    $e.metadata.description = /(xmrig|cryptominer|monero.miner)/ nocase
+    $e.metadata.id = $event_id
 
   match:
-    $host over 15m
+    $event_id over 15m
 
   outcome:
     $risk_score = 80

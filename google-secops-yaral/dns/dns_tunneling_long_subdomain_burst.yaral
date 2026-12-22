@@ -9,8 +9,8 @@ rule dns_tunneling_long_subdomain_burst {
   events:
     $dns.metadata.event_type = "NETWORK_DNS"
     $dns.principal.ip = $src_ip
-    $dns.network.dns.questions.name = $qname
-    strings.length($qname) > 65
+
+    $dns.network.dns.questions.name = /^.{66}/
 
   match:
     $src_ip over 15m

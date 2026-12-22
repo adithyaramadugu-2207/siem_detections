@@ -7,7 +7,7 @@ rule linux_ssh_authorized_keys_tamper {
     mitre_attack_technique = "T1098.004"
 
   events:
-    $e.metadata.event_type = /FILE_MODIFICATION|FILE_CREATION/
+    ($e.metadata.event_type = "FILE_MODIFICATION" or $e.metadata.event_type = "FILE_CREATION")
     $e.principal.hostname = $host
     $e.target.file.full_path = /\.ssh\/authorized_keys$/ nocase
 

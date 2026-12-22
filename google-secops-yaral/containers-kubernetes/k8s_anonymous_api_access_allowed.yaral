@@ -10,9 +10,10 @@ rule k8s_anonymous_api_access_allowed {
     $e.metadata.product_name = /Kubernetes|EKS|GKE|AKS/ nocase
     $e.principal.user.userid = "system:anonymous"
     $e.security_result.action = "ALLOW"
+    $e.metadata.id = $event_id
 
   match:
-    $host over 15m
+    $event_id over 15m
 
   outcome:
     $risk_score = 80

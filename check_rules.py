@@ -1,0 +1,58 @@
+"""Offline structural checks. Run from the repository root with Python 3.10+."""
+from pathlib import Path
+from collections import Counter
+import re
+
+roots = ['google-secops-yaral', 'crowdstrike-cql', 'sentinelone-dv']
+sets = []
+counts = Counter()
+for root, ext in zip(roots, ['yaral', 'cql', 's1ql']):
+    paths = list(Path(root).rglob('*.' + ext))
+    keys = {(p.parent.name, p.stem) for p in paths}
+    assert len({p.stem for p in paths}) == len(paths)
+    sets.append(keys)
+    for p in paths:
+        s = p.read_text(encoding='utf8')
+        clean = re.sub(r'\\.', '', s)
+        assert clean.count('(') == clean.count(')'), p
+        if ext == 'yaral':
+            counts[p.parent.name] += 1
+            assert s.startswith('rule ' + p.stem + ' {') and s.strip().endswith('}'), p
+            assert not re.search(r'mssp_|\$tenant\b|metadata.customer_id', s), p
+            meta, events, match, outcome, condition, options = re.split(
+                r'(?m)^  (?:events|match|outcome|condition|options):\s*', s)
+            assert '  meta:' in meta and all(x.strip() for x in (events, match, outcome, condition, options)), p
+            assert ' over ' in match and '$risk_score' in outcome, p
+            variables = lambda x: set(re.findall(r'[$#](\w+)', x))
+            actors = set(re.findall(r'\$(\w+)\.', events))
+            bound = set(re.findall(r'\.\w+\s*=\s*\$(\w+)', events))
+            outputs = set(re.findall(r'\$(\w+)\s*=', outcome))
+            assert variables(match) <= bound, p
+            assert variables(events + outcome) <= bound | actors | outputs, p
+            assert actors <= variables(condition) <= actors | outputs | bound, p
+            assert all(len(re.findall(r'\$'+v+r'\b', s)) > 1 for v in bound), p
+            assert '!$' not in condition or 'allow_zero_values = true' in options, p
+        elif ext == 'cql':
+            assert '#event_simpleName=' in s and re.search(r'(table|groupBy)\(\[[^]]*\bcid\b', s), p
+            assert len(re.findall(r'(?:^|[ (|])#?\w+!?=/', s)) == len(re.findall(r'(?:^|[ (|])#?\w+!?=/((?:\\.|[^/\\])*)/[i]?', s)), p
+        else:
+            assert 'ObjectType' in s and s.count('"') % 2 == 0 and '\\\\' not in s, p
+            assert not re.search(r'\\(?:etc|var|tmp|dev)\\', s), p
+        if ext != 's1ql':
+            for pattern in re.findall(r'=\s*/((?:\\.|[^/\\])*)/', s):
+                re.compile(pattern)
+assert sets[1] == sets[2] <= sets[0]
+assert min(counts.values()) >= 10
+readme = Path('README.md').read_text(encoding='utf8')
+for category, name in sets[0]:
+    deployment = 'SIEM + EDR' if (category, name) in sets[1] else 'SIEM Only'
+    assert f'| {category} | {name} | {deployment} |' in readme, name
+for path in re.findall(r'\]\(([^)]+\.(?:yaral|cql|s1ql))\)', readme):
+    assert Path(path).is_file(), path
+print(len(sets[0]), 'SIEM,', len(sets[1]), 'paired,', len(counts), 'categories')
+
+
+assert len(re.findall(r"^\| [\w-]+ \| \w+ \| SIEM", readme, re.M)) == len(sets[0])
+assert f"{len(sets[0])} Google SecOps rules" in readme
+assert f"{len(sets[0]-sets[1])} SIEM Only" in readme
+assert f"{len(sets[1])} SIEM + EDR" in readme

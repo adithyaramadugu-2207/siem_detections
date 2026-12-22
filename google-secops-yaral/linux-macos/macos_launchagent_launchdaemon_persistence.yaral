@@ -7,7 +7,7 @@ rule macos_launchagent_launchdaemon_persistence {
     mitre_attack_technique = "T1543.001, T1543.004"
 
   events:
-    $e.metadata.event_type = /FILE_CREATION|FILE_MODIFICATION/
+    ($e.metadata.event_type = "FILE_CREATION" or $e.metadata.event_type = "FILE_MODIFICATION")
     $e.principal.hostname = $host
     $e.target.file.full_path = /\/Library\/(LaunchAgents|LaunchDaemons)\/.*\.plist$/ nocase
 

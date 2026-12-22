@@ -8,7 +8,7 @@ rule infostealer_browser_cookie_cred_access {
 
   events:
     $e.principal.hostname = $host
-    $e.metadata.event_type = /FILE_READ|FILE_OPEN|PROCESS_LAUNCH/
+    ($e.metadata.event_type = "FILE_READ" or $e.metadata.event_type = "FILE_OPEN" or $e.metadata.event_type = "PROCESS_LAUNCH")
     $e.principal.process.file.full_path != /(chrome|msedge|firefox|brave|opera|Code)\.exe$/ nocase
     (
       $e.target.file.full_path = /\\(Google\\Chrome|Microsoft\\Edge|BraveSoftware)\\User Data\\.*(Login Data|Cookies|Local State|Web Data)$/ nocase or

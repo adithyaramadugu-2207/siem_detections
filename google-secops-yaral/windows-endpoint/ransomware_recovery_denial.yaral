@@ -1,0 +1,26 @@
+rule ransomware_recovery_denial {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "ransomware recovery denial"
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Impact"
+    mitre_attack_technique = "T1490"
+
+  events:
+    $rec.principal.hostname = $host
+    $rec.metadata.event_type = "PROCESS_LAUNCH"
+    $rec.target.process.command_line = /(vssadmin.*delete.*shadows|wmic.*shadowcopy.*delete|wbadmin.*delete.*catalog|bcdedit.*recoveryenabled.*no)/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 95
+    $recovery_cmds = array_distinct($rec.target.process.command_line)
+
+  condition:
+    $rec
+
+  options:
+    suppression_window = 30m
+}
