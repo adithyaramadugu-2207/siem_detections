@@ -1,0 +1,37 @@
+// Description: A gateway permits a model response containing a protected system instruction canary.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// OWASP LLM 2026: LLM08
+// MITRE ATLAS (related behavior): AML.T0085.003
+// Match window: 5m
+
+rule ai_hidden_context_canary_returned {
+  meta:
+    author = "Detection Engineering"
+    description = "A gateway permits a model response containing a protected system instruction canary."
+    severity = "HIGH"
+    owasp_llm = "LLM08:2026"
+    mitre_atlas = "AML.T0085.003"
+
+  events:
+    $e.metadata.product_name in %ai_gateway_products
+    $e.metadata.product_name = $product
+    $e.security_result.rule_name in %ai_context_canary_rules
+    $e.security_result.action = "ALLOW"
+    $e.metadata.id = $finding
+
+  match:
+    $product, $finding over 5m
+
+  outcome:
+    $risk_score = 85
+    $findings = count_distinct($e.metadata.id)
+    $policies = array_distinct($e.security_result.rule_name)
+    $actors = array_distinct($e.principal.user.userid)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

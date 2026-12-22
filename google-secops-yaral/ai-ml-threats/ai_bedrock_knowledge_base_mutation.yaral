@@ -1,0 +1,37 @@
+// Description: An actor outside the approved ingestion list requests direct ingestion or deletion of Bedrock knowledge base documents.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// OWASP LLM 2026: LLM05
+// MITRE ATLAS (related behavior): AML.T0070
+// Match window: 10m
+
+rule ai_bedrock_knowledge_base_mutation {
+  meta:
+    author = "Detection Engineering"
+    description = "An actor outside the approved ingestion list requests direct ingestion or deletion of Bedrock knowledge base documents."
+    severity = "HIGH"
+    owasp_llm = "LLM05:2026"
+    mitre_atlas = "AML.T0070"
+
+  events:
+    $e.metadata.log_type = "AWS_CLOUDTRAIL"
+    $e.target.application = "bedrock.amazonaws.com"
+    $e.metadata.product_event_type = /^(IngestKnowledgeBaseDocuments|DeleteKnowledgeBaseDocuments)$/
+    $e.principal.user.userid = $actor
+    not $e.principal.user.userid in %ai_knowledge_writers
+
+  match:
+    $actor over 10m
+
+  outcome:
+    $risk_score = 85
+    $operations = array_distinct($e.metadata.product_event_type)
+    $requests = count_distinct($e.metadata.id)
+    $sources = array_distinct($e.principal.ip)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,37 @@
+// Description: One user receives at least 30 HTTP 429 responses to inference requests on one listed AI host in five minutes.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// OWASP LLM 2026: LLM06
+// MITRE ATLAS (related behavior): AML.T0034.000
+// Match window: 5m
+
+rule ai_inference_throttle_burst {
+  meta:
+    author = "Detection Engineering"
+    description = "One user receives at least 30 HTTP 429 responses to inference requests on one listed AI host in five minutes."
+    severity = "MEDIUM"
+    owasp_llm = "LLM06:2026"
+    mitre_atlas = "AML.T0034.000"
+
+  events:
+    $e.metadata.event_type = "NETWORK_HTTP"
+    $e.principal.user.userid = $actor
+    $e.target.hostname = $destination
+    $e.target.hostname in %ai_llm_hosts nocase
+    $e.network.http.method = "POST"
+    $e.network.http.response_code = 429
+    $e.target.url = /^[^?#]*\/(v1\/(chat\/completions|responses|messages|completions)|[^\/?#]+:(streamGenerateContent|generateContent))\/?(\?|$)/ nocase
+
+  match:
+    $actor, $destination over 5m
+
+  outcome:
+    $risk_score = 65
+    $limited = count_distinct($e.metadata.id)
+
+  condition:
+    $e and $limited >= 30
+
+  options:
+    suppression_window = 30m
+}

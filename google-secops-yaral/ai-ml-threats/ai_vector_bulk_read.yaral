@@ -1,0 +1,37 @@
+// Description: An actor outside the approved vector readers makes at least 20 direct vector read or list requests in ten minutes.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// OWASP LLM 2026: LLM09
+// MITRE ATLAS (related behavior): AML.T0085.000
+// Match window: 10m
+
+rule ai_vector_bulk_read {
+  meta:
+    author = "Detection Engineering"
+    description = "An actor outside the approved vector readers makes at least 20 direct vector read or list requests in ten minutes."
+    severity = "HIGH"
+    owasp_llm = "LLM09:2026"
+    mitre_atlas = "AML.T0085.000"
+
+  events:
+    $e.metadata.log_type = "AWS_CLOUDTRAIL"
+    $e.target.application = "s3vectors.amazonaws.com"
+    $e.metadata.product_event_type = /^(GetVectors|ListVectors)$/
+    $e.principal.user.userid = $actor
+    not $e.principal.user.userid in %ai_vector_readers
+
+  match:
+    $actor over 10m
+
+  outcome:
+    $risk_score = 85
+    $operations = array_distinct($e.metadata.product_event_type)
+    $requests = count_distinct($e.metadata.id)
+    $sources = array_distinct($e.principal.ip)
+
+  condition:
+    $e and $requests >= 20
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,7 @@
+// Description: A vLLM serving process enables the built-in demo tool server with code execution capability.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// OWASP LLM 2026: LLM10
+// Related YARA-L rule: ai_vllm_demo_tools_enabled
+
+ObjectType = "Process" AND EventType = "Process Creation" AND (TgtProcName In ("vllm", "vllm.exe") OR (TgtProcName StartsWith "python" AND TgtProcCmdLine ContainsCIS "vllm")) AND TgtProcCmdLine ContainsCIS " serve " AND (TgtProcCmdLine ContainsCIS " --tool-server demo" OR TgtProcCmdLine ContainsCIS " --tool-server=demo")

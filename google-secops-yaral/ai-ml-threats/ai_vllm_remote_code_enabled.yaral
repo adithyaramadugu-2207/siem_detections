@@ -1,0 +1,35 @@
+// Description: A vLLM serving process explicitly trusts model repository code.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// OWASP LLM 2026: LLM04
+// MITRE ATLAS (related behavior): AML.T0010.003
+// Match window: 5m
+
+rule ai_vllm_remote_code_enabled {
+  meta:
+    author = "Detection Engineering"
+    description = "A vLLM serving process explicitly trusts model repository code."
+    severity = "MEDIUM"
+    owasp_llm = "LLM04:2026"
+    mitre_atlas = "AML.T0010.003"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])(vllm|python([23](\.[0-9]+)?)?)(\.exe)?$/ nocase
+    $e.target.process.command_line = /\bvllm(\.exe)?["\x27]?\s+serve\s+(.+\s)?--trust-remote-code(\s|$)/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $users = array_distinct($e.principal.user.userid)
+    $images = array_distinct($e.target.process.file.full_path)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

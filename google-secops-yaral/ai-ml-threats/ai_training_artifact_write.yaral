@@ -1,0 +1,38 @@
+// Description: An unapproved writer requests a write or deletion in protected S3 training storage.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// OWASP LLM 2026: LLM05
+// MITRE ATLAS (related behavior): AML.T0020
+// Match window: 10m
+
+rule ai_training_artifact_write {
+  meta:
+    author = "Detection Engineering"
+    description = "An unapproved writer requests a write or deletion in protected S3 training storage."
+    severity = "HIGH"
+    owasp_llm = "LLM05:2026"
+    mitre_atlas = "AML.T0020"
+
+  events:
+    $e.metadata.log_type = "AWS_CLOUDTRAIL"
+    $e.target.application = "s3.amazonaws.com"
+    $e.metadata.product_event_type = /^(PutObject|CopyObject|DeleteObject)$/
+    $e.principal.user.userid = $actor
+    not $e.principal.user.userid in %ai_training_writers
+    $e.target.resource.name in %ai_training_resources
+
+  match:
+    $actor over 10m
+
+  outcome:
+    $risk_score = 85
+    $operations = array_distinct($e.metadata.product_event_type)
+    $requests = count_distinct($e.metadata.id)
+    $sources = array_distinct($e.principal.ip)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

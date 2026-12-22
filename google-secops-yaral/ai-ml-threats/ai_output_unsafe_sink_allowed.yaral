@@ -1,0 +1,35 @@
+// Description: An application permits model output to reach an execution sink despite a failed validation check.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// OWASP LLM 2026: LLM10
+// Match window: 5m
+
+rule ai_output_unsafe_sink_allowed {
+  meta:
+    author = "Detection Engineering"
+    description = "An application permits model output to reach an execution sink despite a failed validation check."
+    severity = "HIGH"
+    owasp_llm = "LLM10:2026"
+
+  events:
+    $e.metadata.product_name in %ai_gateway_products
+    $e.metadata.product_name = $product
+    $e.security_result.rule_name in %ai_unsafe_sink_rules
+    $e.security_result.action = "ALLOW"
+    $e.metadata.id = $finding
+
+  match:
+    $product, $finding over 5m
+
+  outcome:
+    $risk_score = 85
+    $findings = count_distinct($e.metadata.id)
+    $policies = array_distinct($e.security_result.rule_name)
+    $actors = array_distinct($e.principal.user.userid)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

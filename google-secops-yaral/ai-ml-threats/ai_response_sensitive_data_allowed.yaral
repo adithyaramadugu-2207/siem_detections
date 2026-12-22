@@ -1,0 +1,37 @@
+// Description: An AI gateway permits a model response with a positive sensitive data finding.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// OWASP LLM 2026: LLM02
+// MITRE ATLAS (related behavior): AML.T0024
+// Match window: 5m
+
+rule ai_response_sensitive_data_allowed {
+  meta:
+    author = "Detection Engineering"
+    description = "An AI gateway permits a model response with a positive sensitive data finding."
+    severity = "HIGH"
+    owasp_llm = "LLM02:2026"
+    mitre_atlas = "AML.T0024"
+
+  events:
+    $e.metadata.product_name in %ai_gateway_products
+    $e.metadata.product_name = $product
+    $e.security_result.rule_name in %ai_response_dlp_rules
+    $e.security_result.action = "ALLOW"
+    $e.metadata.id = $finding
+
+  match:
+    $product, $finding over 5m
+
+  outcome:
+    $risk_score = 85
+    $findings = count_distinct($e.metadata.id)
+    $policies = array_distinct($e.security_result.rule_name)
+    $actors = array_distinct($e.principal.user.userid)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,37 @@
+// Description: An unapproved writer requests insertion or deletion of vectors in Amazon S3 Vectors.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// OWASP LLM 2026: LLM09
+// MITRE ATLAS (related behavior): AML.T0070
+// Match window: 10m
+
+rule ai_vector_index_mutation {
+  meta:
+    author = "Detection Engineering"
+    description = "An unapproved writer requests insertion or deletion of vectors in Amazon S3 Vectors."
+    severity = "HIGH"
+    owasp_llm = "LLM09:2026"
+    mitre_atlas = "AML.T0070"
+
+  events:
+    $e.metadata.log_type = "AWS_CLOUDTRAIL"
+    $e.target.application = "s3vectors.amazonaws.com"
+    $e.metadata.product_event_type = /^(PutVectors|DeleteVectors)$/
+    $e.principal.user.userid = $actor
+    not $e.principal.user.userid in %ai_vector_writers
+
+  match:
+    $actor over 10m
+
+  outcome:
+    $risk_score = 85
+    $operations = array_distinct($e.metadata.product_event_type)
+    $requests = count_distinct($e.metadata.id)
+    $sources = array_distinct($e.principal.ip)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

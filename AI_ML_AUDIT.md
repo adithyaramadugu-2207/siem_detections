@@ -1,6 +1,47 @@
 # AI and ML detection audit
 
-The 36 SecOps rules include 30 SIEM-only detections and six with endpoint hunts. Names of existing SecOps rules remain stable for deployments. Automation speed, authentication events and industrial activity cannot identify an AI operator. Treat generic rules as supporting evidence. A recorded API request can fail. Inspect the response, affected resource and authorization before declaring impact.
+The 48 SecOps rules include 40 SIEM-only detections and eight with endpoint hunts. Names of existing SecOps rules remain stable for deployments. Automation speed, authentication events and industrial activity cannot identify an AI operator. Treat generic rules as supporting evidence. A recorded API request can fail. Inspect the response, affected resource and authorization before declaring impact.
+
+## Framework review
+
+The [framework crosswalk](README.md#owasp-llm-and-mitre-atlas-coverage) covers all ten OWASP risk areas. The following 12 additions include two host hunts. The remaining ten need central decision, audit or proxy logs.
+
+### Gateway and application evidence
+
+Use one normalized finding per decision. Scope ai_gateway_products to trusted gateway or application product names. Match exact STRING values in security_result.rule_name using the four lists below. Require ALLOW to describe the final decision for that finding. If an event mixes blocked and allowed assessments, split it upstream. Do not use policy names logged on every evaluation. These rules require actual positive findings from the listed controls. They cannot infer outcomes from a generic inference API event.
+
+| Rule suffix | Required list and positive evidence |
+|---|---|
+| response_sensitive_data_allowed | ai_response_dlp_rules for sensitive output findings from the response path only. Exclude redacted answers and input DLP checks. |
+| hidden_context_canary_returned | ai_context_canary_rules for an output match against a unique, non-secret marker placed in protected system instructions. Exclude user input echoes. Rotate markers and keep their values out of alerts. |
+| response_grounding_failures | ai_grounding_failure_rules for an explicit failed grounding threshold. Populate target.application and emit one record per response. Deduplicate retries. Review five events in ten minutes. A relevance-only failure does not qualify. See [Bedrock contextual grounding fields](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_GuardrailContextualGroundingFilter.html). |
+| output_unsafe_sink_allowed | ai_unsafe_sink_rules for application traces that link generated output to an execution boundary where validation failed but processing continued. Prompt text or an unrelated shell launch is insufficient. |
+
+The existing ai_llm_hosts list scopes the new throttle rule. Verify decrypted proxy metadata includes user ID, hostname, URL path, POST method and HTTP status. The threshold is 30 distinct 429 events per user and host in five minutes. Check legitimate retries and shared quotas. Request counts do not measure cost.
+
+### Cloud change controls
+
+Use [CloudTrail mappings](https://docs.cloud.google.com/chronicle/docs/reference/aws-cloudtrail-field-map). Verify event source in target.application, event name in metadata.product_event_type and the actual normalized principal.user.userid. Use exact STRING lists scoped to the account and environment. Handle assumed-role session identifiers before matching. Empty approval lists can alert on every identified principal. A request may have failed. Review authorization, affected resource and change ticket before escalation.
+
+| Rules | Setup |
+|---|---|
+| Bedrock action group changes | ai_agent_publishers contains authorized [action group](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-action-edit.html) editors. Review the changed tool schema and executor. |
+| Bedrock direct ingestion or deletion | ai_knowledge_writers contains authorized [knowledge base publishers](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-direct-ingestion.html). Check coverage for both API events. Sync jobs are outside this rule. |
+| S3 training object changes | Enable S3 object data events. Populate ai_training_resources with exact protected target.resource.name values and ai_training_writers with approved principals. Confirm whether the parser emits an object or bucket ARN. Use dedicated training buckets if only the bucket is available. |
+| S3 Vectors reads and mutations | Enable [S3 Vectors data events](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-logging.html). Populate ai_vector_readers and ai_vector_writers separately. Read thresholds count requests, not vectors. Routine similarity queries are excluded. |
+
+### Endpoint visibility
+
+The two [vLLM serving](https://docs.vllm.ai/en/latest/cli/serve/) hunts inspect process launches for explicit trust of model repository code or the built-in demo tool server. Both require process image and command-line telemetry. They cover CLI launches, including common Python launchers. Library calls, hidden arguments, configuration-only flags and unmonitored containers may be missed. SentinelOne uses substring filters, so inspect arguments for exact flag boundaries. Confirm the model revision, deployment approval and sandbox policy. The queries do not project command lines containing potential credentials into SIEM outcomes or Falcon tables.
+
+### Replay checks
+
+- An allowed response with a canary finding should match. A blocked response or request-only finding should not.
+- Compare four and five unique grounding findings for one application. Split the five across two applications as a negative control.
+- Compare an approved writer and an unknown writer targeting the same protected resource. Verify that missing identity fields do not silently eliminate expected events.
+- Compare 19 and 20 vector read requests. A normal QueryVectors request should not contribute.
+- Compare 29 and 30 throttled inference calls. HTTP 200, unrelated paths and distinct users must not contribute to the same count.
+- Compare vLLM serving with either risky flag against a normal launch, an explicit negative flag and a different executable. Test the raw event in each vendor editor before scheduling.
 
 ## Prompt, tool and data protection coverage
 

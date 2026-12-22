@@ -1,0 +1,37 @@
+// Description: An actor outside the approved publisher list requests creation or modification of a Bedrock agent action group.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// OWASP LLM 2026: LLM03
+// MITRE ATLAS (related behavior): AML.T0081
+// Match window: 10m
+
+rule ai_bedrock_agent_tool_change {
+  meta:
+    author = "Detection Engineering"
+    description = "An actor outside the approved publisher list requests creation or modification of a Bedrock agent action group."
+    severity = "HIGH"
+    owasp_llm = "LLM03:2026"
+    mitre_atlas = "AML.T0081"
+
+  events:
+    $e.metadata.log_type = "AWS_CLOUDTRAIL"
+    $e.target.application = "bedrock.amazonaws.com"
+    $e.metadata.product_event_type = /^(CreateAgentActionGroup|UpdateAgentActionGroup)$/
+    $e.principal.user.userid = $actor
+    not $e.principal.user.userid in %ai_agent_publishers
+
+  match:
+    $actor over 10m
+
+  outcome:
+    $risk_score = 85
+    $operations = array_distinct($e.metadata.product_event_type)
+    $requests = count_distinct($e.metadata.id)
+    $sources = array_distinct($e.principal.ip)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

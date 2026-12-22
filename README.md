@@ -1,10 +1,10 @@
 # Detection rules
 
-233 Google SecOps rules across 18 categories. **187 SIEM Only** rules use centralized logs or vendor verdicts. **46 SIEM + EDR** rules have host searches for both Falcon LogScale and SentinelOne legacy Deep Visibility. Validate with representative positive and negative events before enabling alerts.
+245 Google SecOps rules across 18 categories. **197 SIEM Only** rules use centralized logs or vendor verdicts. **48 SIEM + EDR** rules have host searches for both Falcon LogScale and SentinelOne legacy Deep Visibility. Validate with representative positive and negative events before enabling alerts.
 
 | Log source | SIEM Only | SIEM + EDR | Total |
 |---|---:|---:|---:|
-| ai-ml-threats | 30 | 6 | 36 |
+| ai-ml-threats | 40 | 8 | 48 |
 | cloud-infrastructure | 12 | 0 | 12 |
 | containers-kubernetes | 8 | 2 | 10 |
 | database-dlp-storage | 7 | 4 | 11 |
@@ -35,6 +35,27 @@ See the [AI/ML audit and deployment guide](AI_ML_AUDIT.md) for required lists, p
 - Falcon searches use cid and process image fields. File coverage varies by sensor and path normalization. Legacy S1 queries use literal Windows separators and forward slashes for Unix. EDR searches can represent one observable stage, such as IIS child execution, driver service creation, browser store command lines or a BLF write. For secondary drives and ransomware extensions use 50 and 10 events respectively per host in 15 minutes. Apply the interval in Falcon and aggregate S1 results separately. Drive letters alone cannot identify USB devices.
 - Run python check_rules.py from this directory with Python 3.10+. It checks structure, binding, regex compatibility with Python, paired paths, counts and links. It does not compile vendor syntax, verify live field population or measure false positives.
 
+## OWASP LLM and MITRE ATLAS coverage
+
+The [48 AI/ML rules](google-secops-yaral/ai-ml-threats/) include 40 SIEM-only detections and eight paired endpoint hunts. The review added ten SIEM-only rules and two vLLM process hunts for all three platforms. Check the [deployment guide](AI_ML_AUDIT.md#framework-review) before enabling them.
+
+The table uses the [OWASP 2026 LLM Top 10](https://genai.owasp.org/top-10-for-llm-applications-2026/) with the closest 2025 category for migration. [MITRE ATLAS 2026.11](https://github.com/mitre-atlas/atlas-data/blob/main/dist/v6/ATLAS-2026.11.yaml) describes adversary behavior. The IDs below identify related techniques. A risk indicator alone cannot establish that an adversary used the technique.
+
+| 2026 | 2025 | Signal and remaining limit | Related ATLAS |
+|---|---|---|---|
+| LLM01 Prompt injection | 01 | Existing gateway verdict and subsequent sensitive tool call. Misses attacks the gateway does not classify. | AML.T0051, AML.T0053 |
+| LLM02 Sensitive information disclosure | 02 | New response DLP finding complements outbound uploads. Requires output inspection. | AML.T0024 |
+| LLM03 Excessive agency | 06 | New Bedrock action group changes outside approved publishers. Existing sensitive tool and key activity. Check effective permissions. | AML.T0081, AML.T0053 |
+| LLM04 Supply chain | 03 | New vLLM remote code trust setting shows exposure. Artifact integrity still requires provenance checks. | AML.T0010.003 |
+| LLM05 Data and model poisoning | 04 | New unapproved S3 training writes and Bedrock knowledge base changes. Content and weights need separate validation. | AML.T0020, AML.T0070 |
+| LLM06 Unbounded consumption | 10 | New inference throttling burst plus existing discovery and inference sequences. Slow cost abuse requires billing or token telemetry. | AML.T0034.000 |
+| LLM07 Misinformation | 09 | New repeated grounding failures on allowed responses. Grounding is a quality signal, not a fact check. | No direct attribution |
+| LLM08 Hidden context exposure | 07 | New protected system instruction canary in permitted output. Does not cover paraphrases or all memory exposure. | AML.T0085.003 |
+| LLM09 Vector and embedding weaknesses | 08 | New S3 Vectors reads and mutations outside approved identities. Tenant isolation and poisoned embeddings require retrieval evidence. | AML.T0085.000, AML.T0070 |
+| LLM10 Improper output handling | 05 | New failed validation at an allowed execution boundary and a vLLM demo tool exposure hunt. Neither proves execution. | No direct attribution |
+
+The review prioritizes production signals available to defenders. It does not claim full ATLAS coverage. Model extraction, training membership inference, malicious weights and agent memory manipulation need additional evidence. The complete index below links each implementation.
+
 ## Complete rule index
 
 | Category | Rule | Deployment | Google SecOps | Falcon | SentinelOne |
@@ -44,14 +65,18 @@ See the [AI/ML audit and deployment guide](AI_ML_AUDIT.md) for required lists, p
 | ai-ml-threats | ai_agent_secret_read_fanout | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_agent_secret_read_fanout.yaral) | — | — |
 | ai-ml-threats | ai_agent_secret_then_shadow_ai | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_agent_secret_then_shadow_ai.yaral) | — | — |
 | ai-ml-threats | ai_autonomous_adaptive_probing_loop | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_autonomous_adaptive_probing_loop.yaral) | — | — |
+| ai-ml-threats | ai_bedrock_agent_tool_change | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_bedrock_agent_tool_change.yaral) | — | — |
 | ai-ml-threats | ai_bedrock_discovery_then_inference | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_bedrock_discovery_then_inference.yaral) | — | — |
 | ai-ml-threats | ai_bedrock_guardrail_delete | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_bedrock_guardrail_delete.yaral) | — | — |
 | ai-ml-threats | ai_bedrock_invocation_logging_delete | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_bedrock_invocation_logging_delete.yaral) | — | — |
+| ai-ml-threats | ai_bedrock_knowledge_base_mutation | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_bedrock_knowledge_base_mutation.yaral) | — | — |
 | ai-ml-threats | ai_bedrock_logging_change_then_inference | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_bedrock_logging_change_then_inference.yaral) | — | — |
 | ai-ml-threats | ai_cli_bedrock_logging_or_guardrail_delete | SIEM + EDR | [YARA-L](google-secops-yaral/ai-ml-threats/ai_cli_bedrock_logging_or_guardrail_delete.yaral) | [CQL](crowdstrike-cql/ai-ml-threats/ai_cli_bedrock_logging_or_guardrail_delete.cql) | [S1](sentinelone-dv/ai-ml-threats/ai_cli_bedrock_logging_or_guardrail_delete.s1ql) |
 | ai-ml-threats | ai_cloud_agent_baseline_deviation | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_cloud_agent_baseline_deviation.yaral) | — | — |
 | ai-ml-threats | ai_coordinated_multi_plane_orchestration | SIEM + EDR | [YARA-L](google-secops-yaral/ai-ml-threats/ai_coordinated_multi_plane_orchestration.yaral) | [CQL](crowdstrike-cql/ai-ml-threats/ai_coordinated_multi_plane_orchestration.cql) | [S1](sentinelone-dv/ai-ml-threats/ai_coordinated_multi_plane_orchestration.s1ql) |
+| ai-ml-threats | ai_hidden_context_canary_returned | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_hidden_context_canary_returned.yaral) | — | — |
 | ai-ml-threats | ai_human_impossible_speed_interactive_automation | SIEM + EDR | [YARA-L](google-secops-yaral/ai-ml-threats/ai_human_impossible_speed_interactive_automation.yaral) | [CQL](crowdstrike-cql/ai-ml-threats/ai_human_impossible_speed_interactive_automation.cql) | [S1](sentinelone-dv/ai-ml-threats/ai_human_impossible_speed_interactive_automation.s1ql) |
+| ai-ml-threats | ai_inference_throttle_burst | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_inference_throttle_burst.yaral) | — | — |
 | ai-ml-threats | ai_iot_fleet_command_burst_synthetic_egress | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_iot_fleet_command_burst_synthetic_egress.yaral) | — | — |
 | ai-ml-threats | ai_llm_sensitive_upload_allowed | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_llm_sensitive_upload_allowed.yaral) | — | — |
 | ai-ml-threats | ai_llm_sensitive_upload_blocked | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_llm_sensitive_upload_blocked.yaral) | — | — |
@@ -66,15 +91,23 @@ See the [AI/ML audit and deployment guide](AI_ML_AUDIT.md) for required lists, p
 | ai-ml-threats | ai_openai_project_removal_burst | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_openai_project_removal_burst.yaral) | — | — |
 | ai-ml-threats | ai_openai_service_account_then_key | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_openai_service_account_then_key.yaral) | — | — |
 | ai-ml-threats | ai_ot_ics_algorithmic_control_loop_anomaly | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_ot_ics_algorithmic_control_loop_anomaly.yaral) | — | — |
+| ai-ml-threats | ai_output_unsafe_sink_allowed | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_output_unsafe_sink_allowed.yaral) | — | — |
 | ai-ml-threats | ai_prompt_injection_allowed | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_prompt_injection_allowed.yaral) | — | — |
 | ai-ml-threats | ai_prompt_injection_then_sensitive_tool | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_prompt_injection_then_sensitive_tool.yaral) | — | — |
+| ai-ml-threats | ai_response_grounding_failures | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_response_grounding_failures.yaral) | — | — |
+| ai-ml-threats | ai_response_sensitive_data_allowed | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_response_sensitive_data_allowed.yaral) | — | — |
 | ai-ml-threats | ai_shadow_ai_large_upload | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_shadow_ai_large_upload.yaral) | — | — |
 | ai-ml-threats | ai_shadow_ai_repeated_uploads | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_shadow_ai_repeated_uploads.yaral) | — | — |
 | ai-ml-threats | ai_synthetic_identity_rapid_sensitive_access | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_synthetic_identity_rapid_sensitive_access.yaral) | — | — |
+| ai-ml-threats | ai_training_artifact_write | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_training_artifact_write.yaral) | — | — |
+| ai-ml-threats | ai_vector_bulk_read | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_vector_bulk_read.yaral) | — | — |
+| ai-ml-threats | ai_vector_index_mutation | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_vector_index_mutation.yaral) | — | — |
 | ai-ml-threats | ai_vertex_discovery_then_inference | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_vertex_discovery_then_inference.yaral) | — | — |
 | ai-ml-threats | ai_vertex_model_export | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_vertex_model_export.yaral) | — | — |
 | ai-ml-threats | ai_vertex_undeploy_burst | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_vertex_undeploy_burst.yaral) | — | — |
 | ai-ml-threats | ai_vertex_upload_then_deploy | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_vertex_upload_then_deploy.yaral) | — | — |
+| ai-ml-threats | ai_vllm_demo_tools_enabled | SIEM + EDR | [YARA-L](google-secops-yaral/ai-ml-threats/ai_vllm_demo_tools_enabled.yaral) | [CQL](crowdstrike-cql/ai-ml-threats/ai_vllm_demo_tools_enabled.cql) | [S1](sentinelone-dv/ai-ml-threats/ai_vllm_demo_tools_enabled.s1ql) |
+| ai-ml-threats | ai_vllm_remote_code_enabled | SIEM + EDR | [YARA-L](google-secops-yaral/ai-ml-threats/ai_vllm_remote_code_enabled.yaral) | [CQL](crowdstrike-cql/ai-ml-threats/ai_vllm_remote_code_enabled.cql) | [S1](sentinelone-dv/ai-ml-threats/ai_vllm_remote_code_enabled.s1ql) |
 | cloud-infrastructure | azure_apim_secret_access | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/azure_apim_secret_access.yaral) | â€” | â€” |
 | cloud-infrastructure | cloud_assume_role_cross_account_sts | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/cloud_assume_role_cross_account_sts.yaral) | â€” | â€” |
 | cloud-infrastructure | cloud_audit_logging_disabled_or_tampered | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/cloud_audit_logging_disabled_or_tampered.yaral) | â€” | â€” |
