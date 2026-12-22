@@ -14,7 +14,7 @@ detection-rules-repo/
 ```
 
 ## Conventions
-- **Google SecOps YARA-L 2.0:** Rule names omit any `mssp_` prefix and omit `metadata.customer_id = $tenant`.
+- **Google SecOps YARA-L 2.0:**
 - **Feasibility-First Placement:** Cloud control-plane, firewall/proxy/DNS, WAF, IdP, and email-gateway rules live in SIEM only; host/endpoint rules live in both SIEM and EDR.
 
 ## Complete Rule Index
