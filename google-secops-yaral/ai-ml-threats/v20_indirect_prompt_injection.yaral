@@ -1,0 +1,37 @@
+// Description: A gateway allows a positive injection finding attributed to retrieved or external content.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An injected instruction reached the model input boundary.
+// Source: Gateway finding with separately verified injection origin and final disposition.
+// Tuning: Require source-specific positive findings and replace the generic allowed rule when fully covered.
+// MITRE ATT&CK: T1698
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule v20_indirect_prompt_injection {
+  meta:
+    author = "Detection Engineering"
+    description = "A gateway allows a positive injection finding attributed to retrieved or external content."
+    severity = "HIGH"
+    mitre_attack_technique = "T1698"
+    mitre_attack_tactic = "TA0002 Execution"
+
+  events:
+    $e.metadata.product_name in %ai_gateway_products
+    $e.security_result.rule_name in %ai_indirect_injection_verdicts
+    $e.security_result.action = "ALLOW"
+    $e.metadata.id = $finding
+
+  match:
+    $finding over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

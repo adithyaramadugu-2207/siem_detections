@@ -1,0 +1,37 @@
+// Description: DLP confirms a completed sensitive file upload to an unmanaged code repository.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A completed upload can expose confidential material to an unmanaged organization.
+// Source: DLP transaction with final ALLOW, external repository ownership and positive sensitive content classification.
+// Tuning: Validate approved publishing accounts and external collaboration exceptions.
+// MITRE ATT&CK: T1567.001
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule v20_external_repo_upload {
+  meta:
+    author = "Detection Engineering"
+    description = "DLP confirms a completed sensitive file upload to an unmanaged code repository."
+    severity = "HIGH"
+    mitre_attack_technique = "T1567.001"
+    mitre_attack_tactic = "TA0010 Exfiltration"
+
+  events:
+    $e.security_result.rule_name in %external_repo_sensitive_upload_rules
+    $e.security_result.action = "ALLOW"
+    $e.target.hostname = $destination
+    $e.principal.user.userid = $actor
+
+  match:
+    $actor, $destination over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

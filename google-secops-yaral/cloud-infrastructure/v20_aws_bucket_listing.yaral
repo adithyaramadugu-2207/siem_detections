@@ -1,0 +1,38 @@
+// Description: A caller requests object listings across ten S3 buckets.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Enumerating many buckets can precede data collection.
+// Source: CloudTrail S3 read data events with normalized bucket names.
+// Tuning: Tune inventory, compliance and backup jobs by principal.
+// MITRE ATT&CK: T1619
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule v20_aws_bucket_listing {
+  meta:
+    author = "Detection Engineering"
+    description = "A caller requests object listings across ten S3 buckets."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1619"
+    mitre_attack_tactic = "TA0007 Discovery"
+
+  events:
+    $e.metadata.log_type = "AWS_CLOUDTRAIL"
+    $e.target.application = "s3.amazonaws.com"
+    $e.metadata.product_event_type = /^(ListObjects|ListObjectsV2)$/
+    $e.principal.user.userid = $actor
+    $e.target.resource.name != ""
+
+  match:
+    $actor over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.target.resource.name)
+
+  condition:
+    $e and $observed >= 10
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,37 @@
+// Description: A network operator requests configurations on five devices in five minutes.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Configuration collection exposes network layout and sometimes credentials.
+// Source: Cisco AAA command accounting with network device mapped to target hostname.
+// Tuning: Exclude named configuration backup jobs after checking management source.
+// MITRE ATT&CK: T1602.002
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule v20_network_config_sweep {
+  meta:
+    author = "Detection Engineering"
+    description = "A network operator requests configurations on five devices in five minutes."
+    severity = "HIGH"
+    mitre_attack_technique = "T1602.002"
+    mitre_attack_tactic = "TA0009 Collection"
+
+  events:
+    $e.metadata.product_name = /Cisco IOS|NX-OS/ nocase
+    $e.metadata.description = /\bshow\s+(running-config|startup-config)\b/ nocase
+    $e.target.hostname != ""
+    $e.principal.user.userid = $actor
+
+  match:
+    $actor over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.target.hostname)
+
+  condition:
+    $e and $observed >= 5
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,37 @@
+// Description: Azure requests writes to five distinct snapshot resources within ten minutes.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Unplanned snapshots can expose many disks.
+// Source: Azure Activity with full snapshot resource ID mapped to target resource name.
+// Tuning: Review approved backup schedules and distinguish updates from creations.
+// MITRE ATT&CK: T1578.001
+// Enterprise visibility: Partial
+// Match window: 10m
+
+rule v20_azure_snapshot_fanout {
+  meta:
+    author = "Detection Engineering"
+    description = "Azure requests writes to five distinct snapshot resources within ten minutes."
+    severity = "HIGH"
+    mitre_attack_technique = "T1578.001"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+
+  events:
+    $e.metadata.log_type = "AZURE_ACTIVITY"
+    $e.metadata.product_event_type = /^Microsoft\.Compute\/snapshots\/write$/ nocase
+    $e.target.resource.name != ""
+    $e.principal.user.userid = $actor
+
+  match:
+    $actor over 10m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.target.resource.name)
+
+  condition:
+    $e and $observed >= 5
+
+  options:
+    suppression_window = 30m
+}

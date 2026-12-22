@@ -2,6 +2,8 @@
 // CVE: No specific CVE mapped
 // Severity: HIGH
 // Related YARA-L rule: ai_cli_bedrock_logging_or_guardrail_delete
+// MITRE ATT&CK: T1685, T1685.002
+// Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|[\\\/])aws(\.exe)?$/i

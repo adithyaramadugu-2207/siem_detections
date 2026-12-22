@@ -1,7 +1,8 @@
 // Description: Flags IIS worker processes launching interpreters or writing scripts and libraries to web paths.
 // CVE: No specific CVE mapped
-// MITRE ATT&CK: T1190, T1505, T1486
 // Severity: HIGH
 // Related YARA-L rule: iis_shell_or_web_script_write
+// MITRE ATT&CK: T1505.003
+// Enterprise visibility: Partial
 
 (ObjectType = "Process" AND EventType = "Process Creation" AND SrcProcName = "w3wp.exe" AND TgtProcName In ("cmd.exe", "powershell.exe", "pwsh.exe", "wscript.exe", "cscript.exe", "certutil.exe", "rundll32.exe")) OR (ObjectType = "File" AND EventType = "File Creation" AND SrcProcName = "w3wp.exe" AND (TgtFilePath ContainsCIS "_layouts" OR TgtFilePath ContainsCIS "inetpub" OR TgtFilePath ContainsCIS "WebServerExtensions") AND (TgtFilePath EndsWithCIS ".aspx" OR TgtFilePath EndsWithCIS ".ashx" OR TgtFilePath EndsWithCIS ".asmx" OR TgtFilePath EndsWithCIS ".dll" OR TgtFilePath EndsWithCIS ".ps1"))

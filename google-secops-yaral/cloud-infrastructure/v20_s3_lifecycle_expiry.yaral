@@ -1,0 +1,38 @@
+// Description: S3 lifecycle configuration references one-day expiration.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Short expiry can place production objects at risk of deletion.
+// Source: CloudTrail PutBucketLifecycle with parsed expiration days normalized in description.
+// Tuning: Exclude temporary test buckets and check scope and version recovery.
+// MITRE ATT&CK: T1485.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule v20_s3_lifecycle_expiry {
+  meta:
+    author = "Detection Engineering"
+    description = "S3 lifecycle configuration references one-day expiration."
+    severity = "HIGH"
+    mitre_attack_technique = "T1485.001"
+    mitre_attack_tactic = "TA0040 Impact"
+
+  events:
+    $e.metadata.log_type = "AWS_CLOUDTRAIL"
+    $e.target.application = "s3.amazonaws.com"
+    $e.metadata.product_event_type = /^(PutBucketLifecycle|PutBucketLifecycleConfiguration)$/
+    $e.metadata.description = /\bExpirationDays\s*[:=]\s*1\b/ nocase
+    $e.metadata.id = $change
+
+  match:
+    $change over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

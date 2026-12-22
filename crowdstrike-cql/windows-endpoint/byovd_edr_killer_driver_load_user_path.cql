@@ -1,8 +1,9 @@
 // Description: Flags driver file creation or kernel service commands referencing user-writable paths.
 // CVE: No specific CVE mapped
-// MITRE ATT&CK: T1562, T1068, T1569
 // Severity: CRITICAL
 // Related YARA-L rule: byovd_edr_killer_driver_load_user_path
+// MITRE ATT&CK: T1543.003
+// Enterprise visibility: Partial
 
 (#event_simpleName=DriverLoad ImageFileName=/\\(Users|Temp|ProgramData|AppData)\\.*\.sys$/i)
 OR

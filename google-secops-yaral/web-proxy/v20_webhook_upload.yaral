@@ -1,0 +1,43 @@
+// Description: An allowed outbound Discord webhook POST sends at least one MiB and receives a success status.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Large successful webhook submissions may carry business data.
+// Source: Decrypted web proxy with host, URL path, HTTP method, disposition, status and request bytes.
+// Tuning: Verify integration owners and redact webhook tokens in the source.
+// MITRE ATT&CK: T1567.004
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule v20_webhook_upload {
+  meta:
+    author = "Detection Engineering"
+    description = "An allowed outbound Discord webhook POST sends at least one MiB and receives a success status."
+    severity = "HIGH"
+    mitre_attack_technique = "T1567.004"
+    mitre_attack_tactic = "TA0010 Exfiltration"
+
+  events:
+    $e.metadata.event_type = "NETWORK_HTTP"
+    $e.network.direction = "OUTBOUND"
+    $e.target.hostname = /^(discord|discordapp)\.com$/ nocase
+    $e.target.url = /^[^?#]*\/api\/(v[0-9]+\/)?webhooks\// nocase
+    $e.network.http.method = "POST"
+    $e.network.http.response_code >= 200
+    $e.network.http.response_code < 300
+    $e.security_result.action = "ALLOW"
+    $e.network.sent_bytes >= 1048576
+    $e.principal.ip = $src
+
+  match:
+    $src over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

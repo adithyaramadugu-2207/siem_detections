@@ -1,0 +1,38 @@
+// Description: A Group Policy object has a path or extension attribute modified.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Policy changes can affect entire sets of machines.
+// Source: DC 5136 with object class and AttributeLDAPDisplayName normalized into description.
+// Tuning: Verify approved Group Policy updates and directory change control.
+// MITRE ATT&CK: T1484.001
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule v20_gpo_extension_change {
+  meta:
+    author = "Detection Engineering"
+    description = "A Group Policy object has a path or extension attribute modified."
+    severity = "HIGH"
+    mitre_attack_technique = "T1484.001"
+    mitre_attack_tactic = "TA0004 Privilege Escalation, TA0112 Defense Impairment"
+
+  events:
+    $e.metadata.log_type = "WINEVTLOG"
+    $e.metadata.product_event_type = "5136"
+    $e.metadata.description = /\bgroupPolicyContainer\b/ nocase
+    $e.metadata.description = /\b(gPCFileSysPath|gPCMachineExtensionNames|gPCUserExtensionNames)\b/ nocase
+    $e.principal.user.userid = $actor
+
+  match:
+    $actor over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

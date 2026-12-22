@@ -1,0 +1,134 @@
+"""Rebuild the repository-wide ATT&CK exports using only the Python standard library."""
+import argparse
+import csv
+import io
+import json
+import re
+from collections import Counter, defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACK = ROOT / 'kill-chain'
+AUDIT = ROOT / 'attack'
+check = argparse.ArgumentParser()
+check.add_argument('--check', action='store_true')
+check = check.parse_args().check
+
+def emit(path, body):
+    if check:
+        if not path.exists() or path.read_text(encoding='utf8') != body:
+            raise SystemExit(f'Stale output: {path.name}')
+    else:
+        path.write_text(body, encoding='utf8', newline='\n')
+
+def table(path, rows):
+    data = io.StringIO()
+    csv.writer(data, lineterminator='\n').writerows(rows)
+    emit(path, data.getvalue())
+
+def read_rows(path):
+    with path.open(encoding='utf8') as f:
+        return list(csv.DictReader(f))
+
+# The frozen pack includes every active Enterprise v20.1 technique and its official tactics.
+catalog = {r['ATT&CK 20.1 ID']: r for r in read_rows(PACK / 'pack-coverage.csv')}
+assert len(catalog) == 706
+pack = {r['rule']: r for r in read_rows(PACK / 'inventory.csv')}
+roots = [('google-secops-yaral', 'yaral'), ('crowdstrike-cql', 'cql'), ('sentinelone-dv', 's1ql')]
+families = {}
+mapped = defaultdict(lambda: defaultdict(list))
+platform = defaultdict(lambda: defaultdict(set))
+manifest = [['Family','Category','Visibility','Enterprise IDs','Sigma','YARA-L','CQL','S1QL','Signal']]
+for folder, ext in roots:
+    for p in sorted((ROOT / folder).rglob('*.' + ext)):
+        name = p.stem
+        text = p.read_text(encoding='utf8')
+        head = text.split('\n\n',1)[0]
+        if name in pack:
+            info = pack[name]
+            ids = [re.match(r'T\d+(?:\.\d+)?', info['subtechnique'] if info['subtechnique'] != 'Parent only' else info['technique'])[0]]
+            status = info['visibility']
+            assert ids[0] in head and status in head, name
+        else:
+            label = re.search(r'^// MITRE ATT&CK: (.+)$', head, re.M)
+            grade = re.search(r'^// Enterprise visibility: (Direct|Partial|Context)$', head, re.M)
+            assert label and grade, p
+            status = grade[1]
+            ids = [] if label[1]=='Unmapped' else label[1].split(', ')
+            assert (status=='Context') == (not ids), p
+        assert set(ids) <= catalog.keys(), p
+        if ext == 'yaral':
+            assert name not in families, p
+            families[name] = [p.parent.name, status, ids, {}, head.splitlines()[0].removeprefix('// Description: ')]
+            meta = text.split('  events:')[0].split('  meta:')[1]
+            parsed = re.findall(r'mitre_attack_technique = "([^"]+)"',meta)
+            assert parsed == ([', '.join(ids)] if ids else []), name
+            expected = {item for k in ids for item in catalog[k]['Tactics'].split(', ')}
+            tags = re.findall(r'mitre_attack_tactic = "([^"]+)"',meta)
+            assert set(tags[0].split(', ') if tags else []) == expected, name
+            for k in ids:
+                mapped[k][status].append(name)
+        assert families[name][0] == p.parent.name, p
+        families[name][3][ext] = p.relative_to(ROOT).as_posix()
+        for k in ids:
+            platform[k][ext].add(name)
+assert set(pack) <= families.keys()
+for name,(category,status,ids,paths,signal) in sorted(families.items()):
+    assert ('cql' in paths)==('s1ql' in paths)
+    sigma = ''
+    if name in pack:
+        s = PACK / pack[name]['sigma']
+        assert 'attack.'+ids[0].lower() in s.read_text(encoding='utf8'), s
+        sigma = s.relative_to(ROOT).as_posix()
+        platform[ids[0]]['sigma'].add(name)
+    manifest.append([name,category,status,', '.join(ids),sigma,paths['yaral'],paths.get('cql',''),paths.get('s1ql',''),signal])
+table(AUDIT/'families.csv',manifest)
+
+matrix = [['ATT&CK 20.1 ID','Name','Tactics','Repository coverage','Direct families','Partial families','YARA-L','CQL','S1QL','Sigma','Pack coverage','Review']]
+layer = json.loads((PACK/'pack-navigator.json').read_text(encoding='utf8'))
+layer.update(name='Enterprise ATT&CK v20.1 | All detection families',
+             description='Exact IDs only. Green is direct observation, amber is partial evidence. No score is inherited from child techniques. Uncolored means no credited family.',
+             techniques=[])
+summary = Counter()
+by_tactic = defaultdict(Counter)
+priorities = {
+    'T1003.004': 'Need audited LSA secret access with trusted process and token context.',
+    'T1055': 'Need source and target process memory or thread events. Process launches alone are insufficient.',
+    'T1550.004': 'Correlate token or session reuse with independent device context.',
+    'T1566.004': 'Need help desk, identity verification and call evidence.',
+    'T1558.001': 'Need ticket validation and domain controller context beyond RC4 or preauthentication flags.',
+    'T1041': 'Need a transfer linked to an independently identified control channel.',
+    'T1587.001': 'Adversary development usually occurs outside enterprise sensors.',
+    'T1593.003': 'Public repository reads can be anonymous and external to organization audit.',
+    'T1195.003': 'Requires hardware provenance and inspection evidence.',
+    'T1021.006': 'Need attributed WinRM sessions. Port 5985 fan-out only shows discovery.',
+    'T1560.002': 'Need application or library tracing. Archive utility arguments cannot show in-process archiving.',
+    'T1600': 'Need verified cryptographic policy changes on monitored appliances.',
+}
+for k,info in sorted(catalog.items()):
+    direct = sorted(mapped[k]['Direct'])
+    partial = sorted(mapped[k]['Partial'])
+    state = 'Direct' if direct else 'Partial' if partial else 'None'
+    summary[state] += 1
+    for t in info['Tactics'].split(', '):
+        by_tactic[t][state] += 1
+    if state == 'None':
+        note = priorities.get(k, 'No exact evidence credited. Parent and child IDs are independent.')
+    else:
+        note = 'Confirm intent and outcome.' if direct else 'Investigate a proxy signal. No direct evidence credited.'
+        layer['techniques'].append(dict(techniqueID=k,enabled=True,
+            color='#49bd94' if direct else '#f4c365',
+            comment='Direct: '+(', '.join(direct) or 'none')+' | Partial: '+(', '.join(partial) or 'none')))
+    matrix.append([k,info['Name'],info['Tactics'],state,', '.join(direct),', '.join(partial),
+                   *[len(platform[k][e]) for e in ('yaral','cql','s1ql','sigma')],info['Pack coverage'],note])
+# Expand parent rows without assigning parents coverage for their children.
+parents = {t['techniqueID'].split('.')[0] for t in layer['techniques'] if '.' in t['techniqueID']}
+entries = {t['techniqueID']:t for t in layer['techniques']}
+for k in sorted(parents):
+    if k in entries:
+        entries[k]['showSubtechniques'] = True
+table(PACK/'coverage.csv',matrix)
+table(AUDIT/'tactics.csv',[['Tactic','Direct','Partial only','None','Active IDs']]+
+      [[t,c['Direct'],c['Partial'],c['None'],sum(c.values())] for t,c in sorted(by_tactic.items())])
+emit(PACK/'navigator.json',json.dumps(layer,indent=2)+'\n')
+print(len(families),'families',dict(Counter(v[1] for v in families.values())),dict(summary))

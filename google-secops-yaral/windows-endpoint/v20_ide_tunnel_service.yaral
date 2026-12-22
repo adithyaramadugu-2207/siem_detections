@@ -1,0 +1,39 @@
+// Description: VS Code CLI requests persistent remote tunnel service installation.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Remote development service installation provides a durable interactive channel.
+// Source: Process creation with complete executable path, host and arguments.
+// Tuning: Verify developer host inventory, owner and change ticket.
+// MITRE ATT&CK: T1219.001
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule v20_ide_tunnel_service {
+  meta:
+    author = "Detection Engineering"
+    description = "VS Code CLI requests persistent remote tunnel service installation."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1219.001"
+    mitre_attack_tactic = "TA0011 Command and Control"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])code\.exe$/ nocase
+    $e.target.process.command_line = /tunnel/ nocase
+    $e.target.process.command_line = /service/ nocase
+    $e.target.process.command_line = /install/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

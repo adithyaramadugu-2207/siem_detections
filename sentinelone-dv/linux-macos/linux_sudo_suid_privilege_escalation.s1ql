@@ -1,7 +1,8 @@
 // Description: Flags setuid mode changes or sudoers file modifications.
 // CVE: No specific CVE mapped
-// MITRE ATT&CK: T1548.001, T1548.003
 // Severity: HIGH
 // Related YARA-L rule: linux_sudo_suid_privilege_escalation
+// MITRE ATT&CK: T1548.001, T1548.003
+// Enterprise visibility: Partial
 
 (ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "chmod" AND (TgtProcCmdLine ContainsCIS "+s" OR TgtProcCmdLine ContainsCIS " 47")) OR (ObjectType = "File" AND EventType In ("File Creation", "File Modification") AND TgtFilePath StartsWith "/etc/sudoers")

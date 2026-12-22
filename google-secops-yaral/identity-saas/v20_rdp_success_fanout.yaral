@@ -1,0 +1,40 @@
+// Description: One account and IP establish remote interactive logons to four Windows hosts.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Rapid successful sessions across servers enable interactive lateral movement.
+// Source: Forwarded Windows 4624 records with normalized logon type 10, target user and destination hostname.
+// Tuning: Exclude approved jump hosts after checking the account and ticket.
+// MITRE ATT&CK: T1021.001
+// Enterprise visibility: Direct
+// Match window: 10m
+
+rule v20_rdp_success_fanout {
+  meta:
+    author = "Detection Engineering"
+    description = "One account and IP establish remote interactive logons to four Windows hosts."
+    severity = "HIGH"
+    mitre_attack_technique = "T1021.001"
+    mitre_attack_tactic = "TA0008 Lateral Movement"
+
+  events:
+    $e.metadata.log_type = "WINEVTLOG"
+    $e.metadata.product_event_type = "4624"
+    $e.metadata.description = /\bLogonType\s*[:=]\s*10\b/ nocase
+    $e.target.user.userid = $account
+    $e.principal.ip = $src
+    $e.principal.ip != "-"
+    $e.target.hostname != ""
+
+  match:
+    $account, $src over 10m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.target.hostname)
+
+  condition:
+    $e and $observed >= 4
+
+  options:
+    suppression_window = 30m
+}

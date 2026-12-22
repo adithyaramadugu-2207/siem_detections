@@ -1,0 +1,40 @@
+// Description: 7-Zip requests password protected archive creation involving Documents.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Protected staging may precede file transfer.
+// Source: Process creation with complete executable path, host and arguments.
+// Tuning: Check approved backup tools and avoid copying command lines with passwords.
+// MITRE ATT&CK: T1560.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule v20_archive_sensitive_files {
+  meta:
+    author = "Detection Engineering"
+    description = "7-Zip requests password protected archive creation involving Documents."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1560.001"
+    mitre_attack_tactic = "TA0009 Collection"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])7z\.exe$/ nocase
+    $e.target.process.command_line = / a / nocase
+    $e.target.process.command_line = / -p/ nocase
+    $e.target.process.command_line = /\.7z/ nocase
+    $e.target.process.command_line = /Documents/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

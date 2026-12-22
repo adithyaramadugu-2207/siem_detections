@@ -1,0 +1,37 @@
+// Description: One Exchange actor accesses five distinct mailboxes in fifteen minutes.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Cross-mailbox access can indicate broad collection.
+// Source: Microsoft 365 MailItemsAccessed audit with actor and MailboxOwnerUPN mapped separately.
+// Tuning: Exclude approved eDiscovery accounts and delegated mail support after tenant validation.
+// MITRE ATT&CK: T1114.002
+// Enterprise visibility: Direct
+// Match window: 15m
+
+rule v20_exchange_multi_mailbox {
+  meta:
+    author = "Detection Engineering"
+    description = "One Exchange actor accesses five distinct mailboxes in fifteen minutes."
+    severity = "HIGH"
+    mitre_attack_technique = "T1114.002"
+    mitre_attack_tactic = "TA0009 Collection"
+
+  events:
+    $e.metadata.log_type = "OFFICE_365"
+    $e.metadata.product_event_type = "MailItemsAccessed"
+    $e.principal.user.userid = $actor
+    $e.target.user.userid != ""
+
+  match:
+    $actor over 15m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.target.user.userid)
+
+  condition:
+    $e and $observed >= 5
+
+  options:
+    suppression_window = 30m
+}

@@ -2,6 +2,8 @@
 // CVE: No specific CVE mapped
 // Severity: MEDIUM
 // Related YARA-L rule: ai_human_impossible_speed_interactive_automation
+// MITRE ATT&CK: T1059.009
+// Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|[\\\/])(aws|gcloud|az)(\.exe|\.cmd)?$/i

@@ -1,0 +1,38 @@
+// Description: The macOS security utility requests a decrypted keychain dump.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Decrypted entries may expose multiple credentials.
+// Source: Process creation with complete executable path, host and arguments.
+// Tuning: Exclude supervised keychain migrations after reviewing parent identity.
+// MITRE ATT&CK: T1555.001
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule v20_keychain_dump {
+  meta:
+    author = "Detection Engineering"
+    description = "The macOS security utility requests a decrypted keychain dump."
+    severity = "HIGH"
+    mitre_attack_technique = "T1555.001"
+    mitre_attack_tactic = "TA0006 Credential Access"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])security$/ nocase
+    $e.target.process.command_line = /dump-keychain/ nocase
+    $e.target.process.command_line = / -d/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

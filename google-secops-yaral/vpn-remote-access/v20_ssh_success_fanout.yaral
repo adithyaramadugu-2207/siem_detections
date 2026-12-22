@@ -1,0 +1,39 @@
+// Description: One source and account log in successfully to six SSH servers in five minutes.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Rapid authenticated access across hosts is a lateral movement signal.
+// Source: Central OpenSSH authentication logs with original source, target account, service and receiving host.
+// Tuning: Exclude reviewed fleet orchestration identities and restrict to internal client networks.
+// MITRE ATT&CK: T1021.004
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule v20_ssh_success_fanout {
+  meta:
+    author = "Detection Engineering"
+    description = "One source and account log in successfully to six SSH servers in five minutes."
+    severity = "HIGH"
+    mitre_attack_technique = "T1021.004"
+    mitre_attack_tactic = "TA0008 Lateral Movement"
+
+  events:
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.target.application = /^(ssh|sshd|openssh)$/ nocase
+    $e.security_result.action = "ALLOW"
+    $e.principal.ip = $src
+    $e.target.user.userid = $account
+    $e.target.hostname != ""
+
+  match:
+    $account, $src over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.target.hostname)
+
+  condition:
+    $e and $observed >= 6
+
+  options:
+    suppression_window = 30m
+}

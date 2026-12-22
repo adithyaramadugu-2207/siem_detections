@@ -1,0 +1,37 @@
+// Description: One actor requests deletion of five distinct Compute Engine instances.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Rapid deletion can remove infrastructure and forensic evidence.
+// Source: GCP Admin Activity with instance resource names.
+// Tuning: Exclude approved autoscaling and teardown accounts after validating scope.
+// MITRE ATT&CK: T1578.003
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule v20_gcp_compute_delete {
+  meta:
+    author = "Detection Engineering"
+    description = "One actor requests deletion of five distinct Compute Engine instances."
+    severity = "HIGH"
+    mitre_attack_technique = "T1578.003"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+
+  events:
+    $e.metadata.log_type = "GCP_CLOUDAUDIT"
+    $e.metadata.product_event_type = /^(v1|beta)\.compute\.instances\.delete$/
+    $e.target.resource.name != ""
+    $e.principal.user.userid = $actor
+
+  match:
+    $actor over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.target.resource.name)
+
+  condition:
+    $e and $observed >= 5
+
+  options:
+    suppression_window = 30m
+}

@@ -2,7 +2,9 @@
 
 **Scope.** Windows, Linux, macOS, Active Directory, Entra ID, Okta, Microsoft 365, AWS, Azure, GCP, Kubernetes, SQL Server and database audit, CyberArk, GitHub and CI, VMware vCenter, SAP, OpenAI, Bedrock, Vertex AI, email and endpoint protection, threat intelligence, DNS, VPNs, proxies, firewalls and WAFs. Assumed platforms are Google SecOps, CrowdStrike Falcon LogScale and SentinelOne legacy Deep Visibility. Inventory is inferred from the repository. No customer log availability is assumed.
 
-**64 detection families** with 64 Sigma files, 64 YARA-L implementations and 19 paired Falcon and SentinelOne hunts. Each implementation covers the same family. Do not count translations or the input to a correlation as extra detections. [Analyst inventory](inventory.csv) · [ATT&CK coverage](coverage.csv) · [Navigator layer](navigator.json)
+**64 detection families** with 64 Sigma files, 64 YARA-L implementations and 19 paired Falcon and SentinelOne hunts. Each implementation covers the same family. Do not count translations or the input to a correlation as extra detections. [Analyst inventory](inventory.csv) · [ATT&CK coverage](pack-coverage.csv) · [Navigator layer](pack-navigator.json)
+
+The [repository-wide matrix](coverage.csv) and [repository-wide Navigator layer](navigator.json) include the other native families. See the [audit methodology](../attack/README.md). The pack-only exports above retain their original scope.
 
 ## Deploy in this order
 
@@ -615,7 +617,7 @@ Discovery, credential theft and lateral movement are enabling steps without sepa
 
 ## Coverage summary
 
-The 64 families map to **58 distinct exact ATT&CK IDs**. 29 have at least one direct observation and 29 have partial evidence only. The pack does not inherit parent or sibling coverage. [All active technique and sub-technique rows](coverage.csv) are scoped to this pack, excluding unrelated detections in the repository. The Navigator layer colors direct observations green and partial observations amber. Uncolored entries have no rule here.
+The 64 families map to **58 distinct exact ATT&CK IDs**. 29 have at least one direct observation and 29 have partial evidence only. The pack does not inherit parent or sibling coverage. [All active technique and sub-technique rows](pack-coverage.csv) are scoped to this pack, excluding unrelated detections in the repository. The Navigator layer colors direct observations green and partial observations amber. Uncolored entries have no rule here.
 
 ### At least one direct rule
 

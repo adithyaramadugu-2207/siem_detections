@@ -1,0 +1,38 @@
+// Description: MSBuild references a project under a temporary Windows path.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Build tasks can execute content from writable locations.
+// Source: Process creation with complete executable path, host and arguments.
+// Tuning: Exclude approved build agents and inspect the complete project path.
+// MITRE ATT&CK: T1127.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule v20_msbuild_temp_project {
+  meta:
+    author = "Detection Engineering"
+    description = "MSBuild references a project under a temporary Windows path."
+    severity = "HIGH"
+    mitre_attack_technique = "T1127.001"
+    mitre_attack_tactic = "TA0002 Execution, TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])MSBuild\.exe$/ nocase
+    $e.target.process.command_line = /\\Temp/ nocase
+    $e.target.process.command_line = /\.proj/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

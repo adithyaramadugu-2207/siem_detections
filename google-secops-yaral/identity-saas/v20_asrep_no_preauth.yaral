@@ -1,0 +1,39 @@
+// Description: One source requests successful Kerberos tickets without preauthentication for three accounts.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A cluster of preauthentication exemptions is unusual and puts credentials at risk.
+// Source: Windows DC event 4768 with target account and normalized PreAuthType in description.
+// Tuning: Exclude explicitly authorized legacy accounts and verify the DC source address.
+// MITRE ATT&CK: T1558.004
+// Enterprise visibility: Partial
+// Match window: 10m
+
+rule v20_asrep_no_preauth {
+  meta:
+    author = "Detection Engineering"
+    description = "One source requests successful Kerberos tickets without preauthentication for three accounts."
+    severity = "HIGH"
+    mitre_attack_technique = "T1558.004"
+    mitre_attack_tactic = "TA0006 Credential Access"
+
+  events:
+    $e.metadata.log_type = "WINEVTLOG"
+    $e.metadata.product_event_type = "4768"
+    $e.security_result.action = "ALLOW"
+    $e.metadata.description = /\bPreAuthType\s*[:=]\s*(0x)?0+\b/ nocase
+    $e.target.user.userid != ""
+    $e.principal.ip = $src
+
+  match:
+    $src over 10m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.target.user.userid)
+
+  condition:
+    $e and $observed >= 3
+
+  options:
+    suppression_window = 30m
+}

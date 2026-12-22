@@ -1,0 +1,39 @@
+// Description: Netsh requests disabling all Windows firewall profiles.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Host traffic filtering may be removed across every network profile.
+// Source: Process creation with complete executable path, host and arguments.
+// Tuning: Check troubleshooting approvals and verify immediate re-enablement.
+// MITRE ATT&CK: T1686.003
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule v20_firewall_all_off {
+  meta:
+    author = "Detection Engineering"
+    description = "Netsh requests disabling all Windows firewall profiles."
+    severity = "HIGH"
+    mitre_attack_technique = "T1686.003"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])netsh\.exe$/ nocase
+    $e.target.process.command_line = /advfirewall/ nocase
+    $e.target.process.command_line = /allprofiles/ nocase
+    $e.target.process.command_line = /state off/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

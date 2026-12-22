@@ -2,6 +2,8 @@
 // CVE: No specific CVE mapped
 // Severity: MEDIUM
 // Related YARA-L rule: ai_mcp_remote_server_registration
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|[\\\/])claude(\.exe)?$/i

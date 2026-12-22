@@ -1,0 +1,11 @@
+// Description: 7-Zip requests password protected archive creation involving Documents.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Protected staging may precede file transfer.
+// Source: Process creation with complete executable path, host and arguments.
+// Tuning: Check approved backup tools and avoid copying command lines with passwords.
+// MITRE ATT&CK: T1560.001
+// Enterprise visibility: Partial
+// Related YARA-L rule: v20_archive_sensitive_files
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "7z.exe" AND TgtProcCmdLine ContainsCIS " a " AND TgtProcCmdLine ContainsCIS " -p" AND TgtProcCmdLine ContainsCIS ".7z" AND TgtProcCmdLine ContainsCIS "Documents"

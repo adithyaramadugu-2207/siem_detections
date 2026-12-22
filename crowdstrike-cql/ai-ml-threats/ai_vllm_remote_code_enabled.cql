@@ -4,6 +4,8 @@
 // OWASP LLM 2026: LLM04
 // MITRE ATLAS (related behavior): AML.T0010.003
 // Related YARA-L rule: ai_vllm_remote_code_enabled
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|[\\\/])(vllm|python([23](\.[0-9]+)?)?)(\.exe)?$/i

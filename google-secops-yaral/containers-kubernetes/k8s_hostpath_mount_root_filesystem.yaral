@@ -1,16 +1,17 @@
 // Description: Flags Kubernetes audit records mentioning hostPath volumes or container runtime sockets.
 // CVE: No specific CVE mapped
-// MITRE ATT&CK: T1611
 // Severity: CRITICAL
 // Match window: 15m
+// MITRE ATT&CK: T1611
+// Enterprise visibility: Partial
 
 rule k8s_hostpath_mount_root_filesystem {
   meta:
     author = "Detection Engineering"
     description = "Pod Created Mounting Sensitive HostPath (/etc, /var/run/docker.sock)"
     severity = "CRITICAL"
-    mitre_attack_tactic = "Privilege Escalation"
     mitre_attack_technique = "T1611"
+    mitre_attack_tactic = "TA0004 Privilege Escalation"
 
   events:
     $e.metadata.product_name = /Kubernetes|EKS|GKE|AKS/ nocase
