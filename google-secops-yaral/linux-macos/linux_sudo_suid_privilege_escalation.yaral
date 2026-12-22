@@ -1,0 +1,30 @@
+rule linux_sudo_suid_privilege_escalation {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects SUID bit assignment (chmod +s / 4755) or /etc/sudoers modification."
+    severity = "HIGH"
+    mitre_attack_tactic = "Privilege Escalation, Persistence"
+    mitre_attack_technique = "T1548.001, T1548.003"
+
+  events:
+    $e.metadata.event_type = /PROCESS_LAUNCH|FILE_MODIFICATION/
+    $e.principal.hostname = $host
+    (
+      ($e.target.process.file.full_path = /\/chmod$/ nocase and $e.target.process.command_line = /(\+s|u\+s|\s4[0-7]{3}\s)/) or
+      $e.target.file.full_path = /^\/etc\/sudoers/ nocase
+    )
+
+  match:
+    $host over 10m
+
+  outcome:
+    $risk_score = 85
+    $cmds = array_distinct($e.target.process.command_line)
+    $files = array_distinct($e.target.file.full_path)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

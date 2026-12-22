@@ -1,0 +1,29 @@
+rule firewall_internal_lateral_scan_smb_rdp_winrm {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects a single internal host connecting to 10+ distinct internal targets on lateral-movement ports."
+    severity = "HIGH"
+    mitre_attack_tactic = "Discovery, Lateral Movement"
+    mitre_attack_technique = "T1046, T1021"
+
+  events:
+    $net.metadata.event_type = "NETWORK_CONNECTION"
+    $net.principal.ip = $src_ip
+    $net.target.ip = $dst_ip
+    $net.target.port in (22, 135, 445, 3389, 5985, 5986)
+    $net.network.direction = "INTERNAL"
+
+  match:
+    $src_ip over 10m
+
+  outcome:
+    $risk_score = 80
+    $target_count = count_distinct($dst_ip)
+    $ports = array_distinct($net.target.port)
+
+  condition:
+    $target_count >= 10
+
+  options:
+    suppression_window = 1h
+}

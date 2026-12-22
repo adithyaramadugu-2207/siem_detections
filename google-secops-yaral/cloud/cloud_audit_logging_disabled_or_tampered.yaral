@@ -1,0 +1,27 @@
+rule cloud_audit_logging_disabled_or_tampered {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects attempts to stop, delete, or disable CloudTrail, Azure Diagnostic Settings, or GCP Audit sinks."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1562.008"
+
+  events:
+    $e.metadata.vendor_name = /Amazon|Microsoft|Google/ nocase
+    $e.metadata.product_event_type = /(StopLogging|DeleteTrail|UpdateTrail|DeleteDiagnosticSetting|DeleteSink|UpdateSink)/ nocase
+    $e.principal.user.userid = $actor
+
+  match:
+    $actor over 15m
+
+  outcome:
+    $risk_score = 95
+    $events = array_distinct($e.metadata.product_event_type)
+    $src_ips = array_distinct($e.principal.ip)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 1h
+}
