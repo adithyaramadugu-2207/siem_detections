@@ -7,7 +7,7 @@ T1003,OS Credential Dumping,TA0006 Credential Access,Partial,,defender_credentia
 T1003.001,LSASS Memory,TA0006 Credential Access,Partial,,"ckc_lsass_dump, win_lsass_credential_dump_access",2,2,2,1,Partial,Investigate a proxy signal. No direct evidence credited.
 T1003.002,Security Account Manager,TA0006 Credential Access,Partial,,win_sam_system_ntds_hive_dump,1,1,1,0,None,Investigate a proxy signal. No direct evidence credited.
 T1003.003,NTDS,TA0006 Credential Access,Partial,,win_sam_system_ntds_hive_dump,1,1,1,0,None,Investigate a proxy signal. No direct evidence credited.
-T1003.004,LSA Secrets,TA0006 Credential Access,None,,,0,0,0,0,None,Need audited LSA secret access with trusted process and token context.
+T1003.004,LSA Secrets,TA0006 Credential Access,Direct,lsa_secrets_registry_query,,1,1,1,0,None,Explicit LSA Secrets registry query attempt. Verify read access and token context. Memory access remains blind.
 T1003.005,Cached Domain Credentials,TA0006 Credential Access,None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
 T1003.006,DCSync,TA0006 Credential Access,Partial,,"ckc_replication_rights, idp_ad_dcsync_replication_request",2,0,0,1,Partial,Investigate a proxy signal. No direct evidence credited.
 T1003.007,Proc Filesystem,TA0006 Credential Access,None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
@@ -262,7 +262,7 @@ T1205,Traffic Signaling,"TA0005 Stealth, TA0003 Persistence, TA0011 Command and 
 T1205.001,Port Knocking,"TA0005 Stealth, TA0003 Persistence, TA0011 Command and Control",None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
 T1205.002,Socket Filters,"TA0005 Stealth, TA0003 Persistence, TA0011 Command and Control",None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
 T1207,Rogue Domain Controller,TA0112 Defense Impairment,None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
-T1210,Exploitation of Remote Services,TA0008 Lateral Movement,None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
+T1210,Exploitation of Remote Services,TA0008 Lateral Movement,Partial,,internal_iis_exploit_then_shell,1,0,0,0,None,Allowed internal exploit signature followed by an IIS shell on the target. Confirm request attribution.
 T1211,Exploitation for Stealth,TA0005 Stealth,None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
 T1212,Exploitation for Credential Access,TA0006 Credential Access,None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
 T1213,Data from Information Repositories,TA0009 Collection,Partial,,dlp_mass_file_download_from_sharepoint_gdrive,1,0,0,0,None,Investigate a proxy signal. No direct evidence credited.
@@ -494,7 +494,7 @@ T1566,Phishing,TA0001 Initial Access,None,,,0,0,0,0,None,No exact evidence credi
 T1566.001,Spearphishing Attachment,TA0001 Initial Access,Partial,,"ckc_delivered_archive_lure, email_gateway_attachment_macro_or_iso_delivered, ioc_email_attachment",3,0,0,1,Partial,Investigate a proxy signal. No direct evidence credited.
 T1566.002,Spearphishing Link,TA0001 Initial Access,Partial,,ckc_delivered_credential_link,1,0,0,1,Partial,Investigate a proxy signal. No direct evidence credited.
 T1566.003,Spearphishing via Service,TA0001 Initial Access,None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
-T1566.004,Spearphishing Voice,TA0001 Initial Access,None,,,0,0,0,0,None,"Need help desk, identity verification and call evidence."
+T1566.004,Spearphishing Voice,TA0001 Initial Access,Partial,,suspicious_voice_call_then_quick_assist,1,0,0,0,None,Flagged external voice call followed by Quick Assist for the recipient. Confirm impersonation and session activity.
 T1567,Exfiltration Over Web Service,TA0010 Exfiltration,Partial,,"ai_llm_sensitive_upload_allowed, ai_llm_sensitive_upload_blocked, proxy_access_to_pastebin_or_anonymous_file_share",3,0,0,0,None,Investigate a proxy signal. No direct evidence credited.
 T1567.001,Exfiltration to Code Repository,TA0010 Exfiltration,Direct,v20_external_repo_upload,,1,0,0,0,None,Confirm intent and outcome.
 T1567.002,Exfiltration to Cloud Storage,TA0010 Exfiltration,Direct,ckc_storage_dlp,dlp_sensitive_data_upload_to_personal_cloud,2,0,0,1,Direct,Confirm intent and outcome.

@@ -1,6 +1,6 @@
 # Detection rules
 
-339 Google SecOps rules across 18 categories. **260 SIEM Only** rules use centralized logs or vendor verdicts. **79 SIEM + EDR** rules have host searches for both Falcon LogScale and SentinelOne legacy Deep Visibility. Validate with representative positive and negative events before enabling alerts.
+342 Google SecOps rules across 18 categories. **262 SIEM Only** rules use centralized logs or vendor verdicts. **80 SIEM + EDR** rules have host searches for both Falcon LogScale and SentinelOne legacy Deep Visibility. Validate with representative positive and negative events before enabling alerts.
 
 | Log source | SIEM Only | SIEM + EDR | Total |
 |---|---:|---:|---:|
@@ -11,9 +11,9 @@
 | dns | 11 | 0 | 11 |
 | email-security | 16 | 1 | 17 |
 | endpoint-alerts | 11 | 0 | 11 |
-| identity-saas | 25 | 0 | 25 |
+| identity-saas | 26 | 0 | 26 |
 | linux-macos | 0 | 22 | 22 |
-| network-firewall | 16 | 0 | 16 |
+| network-firewall | 17 | 0 | 17 |
 | secrets-pam | 11 | 0 | 11 |
 | source-control | 12 | 0 | 12 |
 | threat-intel | 12 | 0 | 12 |
@@ -21,13 +21,15 @@
 | vpn-remote-access | 18 | 4 | 22 |
 | waf-load-balancer | 13 | 0 | 13 |
 | web-proxy | 14 | 0 | 14 |
-| windows-endpoint | 0 | 38 | 38 |
+| windows-endpoint | 0 | 39 | 39 |
 
 ## Repository-wide Enterprise ATT&CK v20.1 coverage
 
 [Audit, gaps and rollout](attack/README.md) · [706-row matrix](kill-chain/coverage.csv) · [Navigator layer](kill-chain/navigator.json) · [Per-tactic totals](attack/tactics.csv) · [Rule inventory](attack/families.csv)
 
-The audit credits **158 of 706 exact IDs** from [MITRE Enterprise ATT&CK v20.1](https://github.com/mitre-attack/attack-stix-data/blob/master/enterprise-attack/enterprise-attack-20.1.json). There are **62 direct**, **96 partial-only** and **548 unmapped** IDs. Tactic totals overlap. Translations, sub-techniques and broad family labels do not earn additional parent credit. Green indicates a direct observation, amber indicates an investigative lead and uncolored IDs lack exact evidence. Visibility does not establish attack success or prevention.
+The audit credits **161 of 706 exact IDs** from [MITRE Enterprise ATT&CK v20.1](https://github.com/mitre-attack/attack-stix-data/blob/master/enterprise-attack/enterprise-attack-20.1.json). There are **63 direct**, **98 partial-only** and **545 unmapped** IDs. Tactic totals overlap. Translations, sub-techniques and broad family labels do not earn additional parent credit. Green indicates a direct observation, amber indicates an investigative lead and uncolored IDs lack exact evidence. Visibility does not establish attack success or prevention.
+
+The **LSA Secrets T1003.004** family detects registry read attempts in SecOps, Falcon and SentinelOne. Two SIEM-only correlations cover **Exploitation of Remote Services T1210** and **Spearphishing Voice T1566.004** with partial evidence. They require internal IDS or voice security feeds joined to endpoint events. Review the [reference lists and validation examples](attack/README.md#registry-reads-internal-exploitation-and-voice-phishing) before rollout.
 
 Five additional families cover **WinRM T1021.006** directly and provide partial evidence for **process injection T1055**, **Golden Ticket T1558.001**, **session cookie replay T1550.004** and **exfiltration over C2 T1041**. Only WinRM and remote thread creation have endpoint translations. Review the [sensor prerequisites and replay checks](attack/README.md#five-priority-techniques) before deployment. The cookie and C2 correlations require site-specific normalization and reference lists.
 
@@ -239,6 +241,7 @@ The review prioritizes production signals available to defenders. It does not cl
 | identity-saas | idp_privileged_role_or_oauth_app_consent | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/idp_privileged_role_or_oauth_app_consent.yaral) | â€” | â€” |
 | identity-saas | mdi_golden_ticket_anomaly | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/mdi_golden_ticket_anomaly.yaral) | — | — |
 | identity-saas | ping_identity_pingam_disallowed_inputs | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/ping_identity_pingam_disallowed_inputs.yaral) | â€” | â€” |
+| identity-saas | suspicious_voice_call_then_quick_assist | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/suspicious_voice_call_then_quick_assist.yaral) | — | — |
 | identity-saas | v20_asrep_no_preauth | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/v20_asrep_no_preauth.yaral) | — | — |
 | identity-saas | v20_gpo_extension_change | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/v20_gpo_extension_change.yaral) | — | — |
 | identity-saas | v20_mfa_push_denials | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/v20_mfa_push_denials.yaral) | — | — |
@@ -281,6 +284,7 @@ The review prioritizes production signals available to defenders. It does not cl
 | network-firewall | fw_outbound_tor_or_anonymizer_port | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/fw_outbound_tor_or_anonymizer_port.yaral) | â€” | â€” |
 | network-firewall | fw_policy_or_rule_deleted_disabled | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/fw_policy_or_rule_deleted_disabled.yaral) | â€” | â€” |
 | network-firewall | fw_repeated_outbound_destination | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/fw_repeated_outbound_destination.yaral) | â€” | â€” |
+| network-firewall | internal_iis_exploit_then_shell | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/internal_iis_exploit_then_shell.yaral) | — | — |
 | network-firewall | v20_network_config_sweep | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/v20_network_config_sweep.yaral) | — | — |
 | secrets-pam | ckc_vault_retrieval | SIEM Only | [YARA-L](google-secops-yaral/secrets-pam/ckc_vault_retrieval.yaral) | — | — |
 | secrets-pam | pam_audit_purge | SIEM Only | [YARA-L](google-secops-yaral/secrets-pam/pam_audit_purge.yaral) | â€” | â€” |
@@ -394,6 +398,7 @@ The review prioritizes production signals available to defenders. It does not cl
 | windows-endpoint | clickfix_fake_captcha_shell_execution | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/clickfix_fake_captcha_shell_execution.yaral) | [CQL](crowdstrike-cql/windows-endpoint/clickfix_fake_captcha_shell_execution.cql) | [S1](sentinelone-dv/windows-endpoint/clickfix_fake_captcha_shell_execution.s1ql) |
 | windows-endpoint | iis_shell_or_web_script_write | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/iis_shell_or_web_script_write.yaral) | [CQL](crowdstrike-cql/windows-endpoint/iis_shell_or_web_script_write.cql) | [S1](sentinelone-dv/windows-endpoint/iis_shell_or_web_script_write.s1ql) |
 | windows-endpoint | infostealer_browser_cookie_cred_access | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/infostealer_browser_cookie_cred_access.yaral) | [CQL](crowdstrike-cql/windows-endpoint/infostealer_browser_cookie_cred_access.cql) | [S1](sentinelone-dv/windows-endpoint/infostealer_browser_cookie_cred_access.s1ql) |
+| windows-endpoint | lsa_secrets_registry_query | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/lsa_secrets_registry_query.yaral) | [CQL](crowdstrike-cql/windows-endpoint/lsa_secrets_registry_query.cql) | [S1](sentinelone-dv/windows-endpoint/lsa_secrets_registry_query.s1ql) |
 | windows-endpoint | ransomware_recovery_denial | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/ransomware_recovery_denial.yaral) | [CQL](crowdstrike-cql/windows-endpoint/ransomware_recovery_denial.cql) | [S1](sentinelone-dv/windows-endpoint/ransomware_recovery_denial.s1ql) |
 | windows-endpoint | rmm_tool_user_path_execution | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/rmm_tool_user_path_execution.yaral) | [CQL](crowdstrike-cql/windows-endpoint/rmm_tool_user_path_execution.cql) | [S1](sentinelone-dv/windows-endpoint/rmm_tool_user_path_execution.s1ql) |
 | windows-endpoint | script_or_office_remote_thread | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/script_or_office_remote_thread.yaral) | [CQL](crowdstrike-cql/windows-endpoint/script_or_office_remote_thread.cql) | [S1](sentinelone-dv/windows-endpoint/script_or_office_remote_thread.s1ql) |

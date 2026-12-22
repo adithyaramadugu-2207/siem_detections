@@ -11,10 +11,11 @@ The review started from 309 native SIEM families, including the 64 Kill Chain Si
 | Original rules after evidence review | 45 | 85 | 576 | 130 |
 | With 25 additions | 61 | 92 | 553 | 153 |
 | With five priority families | 62 | 96 | 548 | 158 |
+| With registry, internal exploit and voice correlations | 63 | 98 | 545 | 161 |
 
 - **Direct** means the selection observes the named act or attempt. A command line indicates intent to execute. An API event can be a request. Neither guarantees success.
 - **Partial** means a proxy, a vendor verdict, an ambiguous condition or only one branch matches the technique. Review the raw event. A direct family takes precedence for an exact ID.
-- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 339 families include 89 direct, 195 partial and 55 context-only. No ATT&CK ID is inferred from a filename.
+- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 342 families include 90 direct, 197 partial and 55 context-only. No ATT&CK ID is inferred from a filename.
 - Each exact ID counts once. A child never credits its parent or siblings. Tactics overlap. Read the native rule and platform counts for each ID. EDR searches may see a subset of the original behavior. A translation cannot independently promote the SIEM family. [Pack-only counts](../kill-chain/pack-coverage.csv) and [pack layer](../kill-chain/pack-navigator.json) remain separate.
 
 ## Corrections and priorities
@@ -35,16 +36,29 @@ The two Windows families include Falcon LogScale and legacy SentinelOne Deep Vis
 
 Run python attack/test_priority.py for offline selection and export checks. Repeat the examples in each platform with sanitized events before enabling alerts.
 
+### Registry reads, internal exploitation and voice phishing
+
+**[LSA Secrets T1003.004](https://attack.mitre.org/techniques/T1003/004/) · Direct attempt**
+The [SecOps rule](../google-secops-yaral/windows-endpoint/lsa_secrets_registry_query.yaral) and both EDR searches look for [registry queries](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/reg-query) of current or old secret values or recursive enumeration of the Secrets root. Replay a recursive query event and a nearby nonrecursive root listing. Only the first should alert. Legacy DV uses substring filters and can overmatch longer switches or key names. Inspect the process token and audited key reads before declaring credential exposure. Native API reads, memory access and offline hive parsing are outside this selection.
+
+**[Remote services T1210](https://attack.mitre.org/techniques/T1210/) · Partial**
+The [internal IIS correlation](../google-secops-yaral/network-firewall/internal_iis_exploit_then_shell.yaral) requires an allowed IDS alert followed within five minutes by a direct shell child of the destination IIS worker. Populate STRING lists internal_ids_products with trusted sensors, iis_exploit_signatures with specific remote execution signatures for IIS-hosted services and managed_internal_hosts with canonical internal hostnames. Exclude scans and generic web alerts. Resolve both endpoints at event time, including the actual backend behind a proxy. Replay an allowed signature and matching process pair. Repeat with a blocked request, different server or reversed order. None of those controls should match. Validate causality with IIS request logs. Non-IIS services and in-process exploitation remain blind.
+
+**[Spearphishing Voice T1566.004](https://attack.mitre.org/techniques/T1566/004/) · Partial**
+The [call correlation](../google-secops-yaral/identity-saas/suspicious_voice_call_then_quick_assist.yaral) covers [support impersonation involving Quick Assist](https://www.microsoft.com/en-us/security/blog/2024/05/15/threat-actors-misusing-quick-assist-in-social-engineering-attacks-leading-to-ransomware/). Configure STRING lists voice_security_products for trusted providers, answered_external_voice_events for connected inbound external voice calls only and voice_impersonation_verdicts for specific impersonation findings. Normalize the answered timestamp, verdict and recipient onto one USER_COMMUNICATION record. Match the recipient and Windows actor using the same unique directory ID. No recording or phone number is needed. Replay a flagged call followed by Quick Assist within 15 minutes. A missed call, another user or an earlier launch should fail. Check session records and confirm the support request independently. Unmonitored calls and other remote tools remain blind.
+
+Both correlations require centralized feeds. A standalone shell or assistance tool launch lacks the preceding evidence. Scope lists and joins to one organization, synchronize clocks and leave either rule disabled until its fields are verified. Run python attack/test_priority.py offline and replay the controls in each applicable console.
+
 ### Remaining gaps
 
 | Priority | Gap | Next evidence required |
 |---|---|---|
-| High | LSA secrets T1003.004 | Audit secret reads with process and token context. |
-| High | Remote exploitation T1210 | Correlate exploit telemetry with remote execution on the target. |
-| Medium | Voice phishing T1566.004 | Join help desk call records, identity verification and subsequent account changes. |
+| High | LSA Secrets beyond registry queries | Audit protected object reads and memory operations with process and token context. |
+| High | Exploitation outside IIS | Correlate protocol-specific verdicts with service activity on the destination. |
+| Medium | Voice phishing outside Quick Assist | Link verified calls to help desk identity resets or other remote support sessions. |
 | Structural | External preparation T1587.001 and passive research T1593.003 | Enterprise sensors rarely observe adversary infrastructure. Use external reporting without assuming the absence of activity. |
 
-All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 135 uncredited IDs and lateral movement has 16. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
+All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 135 uncredited IDs and lateral movement has 15. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
 
 ## Deployment
 

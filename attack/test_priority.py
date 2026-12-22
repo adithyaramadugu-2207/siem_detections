@@ -13,7 +13,7 @@ entries = {t['techniqueID']: t for t in layer['techniques']}
 
 def rule(key, paired=False):
     row = matrix[key]
-    grade = 'Direct' if key == 'T1021.006' else 'Partial'
+    grade = 'Direct' if key in ('T1021.006', 'T1003.004') else 'Partial'
     assert row['Repository coverage'] == grade
     assert row['CQL'] == row['S1QL'] == str(int(paired))
     name = row[grade+' families']
@@ -54,4 +54,27 @@ for source in ('$c2', '$upload'):
 assert '$flow, $client, $server, $port over 15m' in flow and '$c2 and $upload' in flow
 assert '$upload.network.sent_bytes >= 10485760' in flow
 assert '$upload.security_result.action = "ALLOW"' in flow
-print('Five priority techniques passed offline checks')
+lsa = rule('T1003.004', True)
+key = r'HKLM\SECURITY\Policy\Secrets'
+assert matches(lsa, r'C:\Windows\System32\reg.exe', f'reg query "{key}" /s')
+assert matches(lsa, 'reg.exe', 'reg query '+key+r'\example\OldVal')
+assert not matches(lsa, 'reg.exe', 'reg query '+key)
+assert not matches(lsa, 'reg.exe', 'reg query '+key+'Backup /s')
+assert not matches(lsa, 'reg.exe', 'reg add '+key+' /s')
+
+iis = rule('T1210')
+assert matches(iis, 'w3wp.exe', 'cmd.exe')
+assert not matches(iis, 'explorer.exe', 'cmd.exe')
+assert not matches(iis, 'w3wp.exe', 'appcmd.exe')
+assert '$probe.target.hostname = $server' in iis and '$shell.principal.hostname = $server' in iis
+assert '$server over 5m after $probe' in iis and '$probe and $shell' in iis
+assert '$probe.security_result.action = "ALLOW"' in iis
+assert iis.count('in %managed_internal_hosts') == 2 and 'in %iis_exploit_signatures' in iis
+
+voice = rule('T1566.004')
+assert matches(voice, r'C:\Windows\System32\QuickAssist.exe')
+assert not matches(voice, 'fakeQuickAssist.exe')
+assert '$call.target.user.userid = $recipient' in voice and '$assist.principal.user.userid = $recipient' in voice
+assert '$recipient over 15m after $call' in voice and '$call and $assist' in voice
+assert 'in %answered_external_voice_events' in voice and 'in %voice_impersonation_verdicts' in voice
+print('Eight priority techniques passed offline checks')

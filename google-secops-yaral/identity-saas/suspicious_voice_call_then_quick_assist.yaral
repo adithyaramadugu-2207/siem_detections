@@ -1,0 +1,44 @@
+// Description: An employee launches Quick Assist shortly after answering an external voice call flagged for impersonation.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An impersonator may be persuading the recipient to grant interactive access.
+// Source: Voice security records with recipient identity and answered call status plus Windows process creation.
+// Tuning: Verify the support case using a trusted channel. Review contracted help desks and simulations.
+// MITRE ATT&CK: T1566.004
+// Enterprise visibility: Partial
+// Match window: 15m after $call
+
+rule suspicious_voice_call_then_quick_assist {
+  meta:
+    author = "Detection Engineering"
+    description = "An employee launches Quick Assist shortly after answering an external voice call flagged for impersonation."
+    severity = "HIGH"
+    mitre_attack_technique = "T1566.004"
+    mitre_attack_tactic = "TA0001 Initial Access"
+
+  events:
+    $call.metadata.event_type = "USER_COMMUNICATION"
+    $call.metadata.product_name in %voice_security_products
+    $call.metadata.product_event_type in %answered_external_voice_events
+    $call.security_result.rule_name in %voice_impersonation_verdicts
+    $call.target.user.userid = $recipient
+
+    $assist.metadata.event_type = "PROCESS_LAUNCH"
+    $assist.principal.user.userid = $recipient
+    $assist.principal.hostname != ""
+    $assist.target.process.file.full_path = /(^|[\\\/])quickassist\.exe$/ nocase
+
+  match:
+    $recipient over 15m after $call
+
+  outcome:
+    $risk_score = 85
+    $hosts = array_distinct($assist.principal.hostname)
+    $verdicts = array_distinct($call.security_result.rule_name)
+
+  condition:
+    $call and $assist
+
+  options:
+    suppression_window = 30m
+}

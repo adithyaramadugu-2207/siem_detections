@@ -92,6 +92,9 @@ layer.update(name='Enterprise ATT&CK v20.1 | All detection families',
 summary = Counter()
 by_tactic = defaultdict(Counter)
 evidence_notes = {
+    'T1003.004': 'Explicit LSA Secrets registry query attempt. Verify read access and token context. Memory access remains blind.',
+    'T1210': 'Allowed internal exploit signature followed by an IIS shell on the target. Confirm request attribution.',
+    'T1566.004': 'Flagged external voice call followed by Quick Assist for the recipient. Confirm impersonation and session activity.',
     'T1055': 'Remote thread between selected images. Inspect start address and memory to verify injection.',
     'T1550.004': 'Same cookie session on distinct devices and addresses. Exclude shared brokers.',
     'T1558.001': 'Defender for Identity anomaly. Verify the ticket against domain-wide issuance history.',
@@ -99,8 +102,6 @@ evidence_notes = {
     'T1021.006': 'WinRM provider launches encoded PowerShell. Verify host binary and remote origin.',
 }
 priorities = {
-    'T1003.004': 'Need audited LSA secret access with trusted process and token context.',
-    'T1566.004': 'Need help desk, identity verification and call evidence.',
     'T1587.001': 'Adversary development usually occurs outside enterprise sensors.',
     'T1593.003': 'Public repository reads can be anonymous and external to organization audit.',
     'T1195.003': 'Requires hardware provenance and inspection evidence.',
