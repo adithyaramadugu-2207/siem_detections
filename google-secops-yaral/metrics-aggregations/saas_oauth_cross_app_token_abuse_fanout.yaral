@@ -1,0 +1,33 @@
+rule saas_oauth_cross_app_token_abuse_fanout {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects stolen session/OAuth token replay where a user accesses >=4 distinct SaaS applications from >=2 distinct IPs within 20m."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0001 Initial Access, TA0009 Collection"
+    mitre_attack_technique = "T1550.001, T1528"
+
+  events:
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.security_result.action = "ALLOW"
+    $e.principal.user.userid = $user
+    $e.target.application = $app
+    $e.principal.ip = $src_ip
+    $user != ""
+    $app != ""
+    $src_ip != ""
+
+  match:
+    $user over 20m
+
+  outcome:
+    $risk_score = 86
+    $distinct_apps = count_distinct($app)
+    $distinct_ips = count_distinct($src_ip)
+    $apps = array_distinct($app)
+
+  condition:
+    $distinct_apps >= 4 and $distinct_ips >= 2
+
+  options:
+    suppression_window = 2h
+}

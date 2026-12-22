@@ -1,0 +1,33 @@
+rule c2_low_and_slow_periodic_beaconing_stddev {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects low-and-slow C2 beaconing using low standard deviation (stddev) in outbound byte sizes across repeated flows to a single external IP over 2h."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0011 Command and Control"
+    mitre_attack_technique = "T1071, T1573"
+
+  events:
+    $e.metadata.event_type = "NETWORK_CONNECTION"
+    $e.network.direction = "OUTBOUND"
+    $e.network.sent_bytes > 0
+    $e.network.sent_bytes < 4096
+    $e.principal.ip = $src_ip
+    $e.target.ip = $dst_ip
+    $src_ip != ""
+    $dst_ip != ""
+
+  match:
+    $src_ip, $dst_ip over 2h
+
+  outcome:
+    $risk_score = 84
+    $flow_count = count($e.metadata.id)
+    $avg_bytes = avg($e.network.sent_bytes)
+    $byte_stddev = stddev($e.network.sent_bytes)
+
+  condition:
+    $flow_count >= 24 and $byte_stddev < 50
+
+  options:
+    suppression_window = 4h
+}

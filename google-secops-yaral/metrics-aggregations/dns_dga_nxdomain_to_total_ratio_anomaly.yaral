@@ -1,0 +1,30 @@
+rule dns_dga_nxdomain_to_total_ratio_anomaly {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects Domain Generation Algorithm (DGA) malware families by identifying >=40 NXDOMAIN responses across >=30 distinct domains from one host in 15m."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0011 Command and Control"
+    mitre_attack_technique = "T1568.002"
+
+  events:
+    $e.metadata.event_type = "NETWORK_DNS"
+    $e.network.dns.response_code = 3
+    $e.principal.ip = $src_ip
+    $e.network.dns.questions.name = $qname
+    $src_ip != ""
+    $qname != ""
+
+  match:
+    $src_ip over 15m
+
+  outcome:
+    $risk_score = 86
+    $nxdomain_count = count($e.metadata.id)
+    $distinct_failed_domains = count_distinct($qname)
+
+  condition:
+    $nxdomain_count >= 40 and $distinct_failed_domains >= 30
+
+  options:
+    suppression_window = 1h
+}

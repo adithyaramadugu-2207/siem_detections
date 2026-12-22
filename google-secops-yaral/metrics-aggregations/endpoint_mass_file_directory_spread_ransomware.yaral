@@ -1,0 +1,32 @@
+rule endpoint_mass_file_directory_spread_ransomware {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects unpredictable ransomware/wiper encryption patterns via >=30 file modifications across >=5 distinct file paths by a single non-system process in 5m."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "TA0040 Impact"
+    mitre_attack_technique = "T1486, T1485"
+
+  events:
+    $e.metadata.event_type = /FILE_MODIFICATION|FILE_RENAME|FILE_DELETION/
+    $e.principal.hostname = $host
+    $e.principal.process.file.full_path = $proc
+    $e.target.file.full_path = $fpath
+    $e.principal.process.file.full_path != /(MsMpEng|tiworker|trustedinstaller|svchost|msiexec)\.exe$/ nocase
+    $host != ""
+    $proc != ""
+    $fpath != ""
+
+  match:
+    $host, $proc over 5m
+
+  outcome:
+    $risk_score = 94
+    $file_ops = count($e.metadata.id)
+    $distinct_files = count_distinct($fpath)
+
+  condition:
+    $file_ops >= 30 and $distinct_files >= 25
+
+  options:
+    suppression_window = 30m
+}

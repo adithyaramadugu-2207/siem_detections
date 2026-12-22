@@ -1,0 +1,30 @@
+rule email_internal_phishing_lateral_fanout {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects compromised internal accounts launching lateral phishing blasts (>=20 distinct internal recipients within 10m)."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0008 Lateral Movement, TA0001 Initial Access"
+    mitre_attack_technique = "T1534"
+
+  events:
+    $e.metadata.product_name = /Office 365|M365|Exchange|Google Workspace/ nocase
+    $e.metadata.product_event_type = "Send"
+    $e.principal.user.userid = $sender
+    $e.target.user.email_addresses = $recipient
+    $sender != ""
+    $recipient != ""
+
+  match:
+    $sender over 10m
+
+  outcome:
+    $risk_score = 85
+    $distinct_recipients = count_distinct($recipient)
+    $send_count = count($e.metadata.id)
+
+  condition:
+    $distinct_recipients >= 20
+
+  options:
+    suppression_window = 2h
+}

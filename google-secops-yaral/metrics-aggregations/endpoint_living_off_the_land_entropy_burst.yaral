@@ -1,0 +1,33 @@
+rule endpoint_living_off_the_land_entropy_burst {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects unpredictable multi-stage intrusions where >=5 distinct interpreters/LOLBins are launched by >=3 distinct parent processes on one host in 15m."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0002 Execution, TA0005 Defense Evasion"
+    mitre_attack_technique = "T1059, T1218"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.principal.process.file.full_path = $parent
+    $e.target.process.file.full_path = /\(powershell|pwsh|cmd|wscript|cscript|mshta|rundll32|regsvr32|certutil|bitsadmin|wmic)\.exe$/ nocase
+    $e.target.process.file.full_path = $child
+    $host != ""
+    $parent != ""
+    $child != ""
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 88
+    $distinct_children = count_distinct($child)
+    $distinct_parents = count_distinct($parent)
+    $total_runs = count($e.metadata.id)
+
+  condition:
+    $distinct_children >= 5 and $distinct_parents >= 3
+
+  options:
+    suppression_window = 1h
+}

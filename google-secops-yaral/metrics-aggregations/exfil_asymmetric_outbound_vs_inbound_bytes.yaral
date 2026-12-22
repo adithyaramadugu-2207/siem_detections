@@ -1,0 +1,33 @@
+rule exfil_asymmetric_outbound_vs_inbound_bytes {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects asymmetric data exfiltration (>250MB sent vs <10MB received) to a single external IP over 1h, independent of application protocol."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0010 Exfiltration"
+    mitre_attack_technique = "T1048"
+
+  events:
+    $e.metadata.event_type = "NETWORK_CONNECTION"
+    $e.network.direction = "OUTBOUND"
+    $e.network.sent_bytes > 0
+    $e.network.received_bytes >= 0
+    $e.principal.ip = $src_ip
+    $e.target.ip = $dst_ip
+    $src_ip != ""
+    $dst_ip != ""
+
+  match:
+    $src_ip, $dst_ip over 1h
+
+  outcome:
+    $risk_score = 88
+    $total_sent = sum($e.network.sent_bytes)
+    $total_recv = sum($e.network.received_bytes)
+    $flow_count = count($e.metadata.id)
+
+  condition:
+    $total_sent > 268435456 and $total_recv < 10485760
+
+  options:
+    suppression_window = 2h
+}

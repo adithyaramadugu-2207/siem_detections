@@ -1,0 +1,38 @@
+rule auth_high_failure_to_success_ratio_breakin {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects adaptive/distributed brute-force break-ins where >=20 failures from >=2 distinct IPs culminate in a successful login for the same user."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "TA0006 Credential Access, TA0001 Initial Access"
+    mitre_attack_technique = "T1110, T1078"
+
+  events:
+    $fail.metadata.event_type = "USER_LOGIN"
+    $fail.security_result.action = "BLOCK"
+    $fail.target.user.userid = $user
+    $fail.principal.ip = $fail_ip
+    $user != ""
+    $fail_ip != ""
+
+    $succ.metadata.event_type = "USER_LOGIN"
+    $succ.security_result.action = "ALLOW"
+    $succ.target.user.userid = $user
+    $succ.principal.ip = $succ_ip
+    $succ_ip != ""
+
+  match:
+    $user over 1h
+
+  outcome:
+    $risk_score = 92
+    $fail_count = count($fail.metadata.id)
+    $succ_count = count($succ.metadata.id)
+    $distinct_fail_ips = count_distinct($fail_ip)
+    $success_ips = array_distinct($succ_ip)
+
+  condition:
+    $fail_count >= 20 and $succ_count >= 1 and $distinct_fail_ips >= 2
+
+  options:
+    suppression_window = 2h
+}

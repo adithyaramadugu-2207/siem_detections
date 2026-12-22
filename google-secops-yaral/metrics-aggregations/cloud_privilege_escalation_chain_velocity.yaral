@@ -1,0 +1,31 @@
+rule cloud_privilege_escalation_chain_velocity {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects rapid chaining of >=3 distinct cloud IAM privilege-escalation or persistence APIs by one actor within 10m."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "TA0004 Privilege Escalation, TA0003 Persistence"
+    mitre_attack_technique = "T1098.001, T1098.003"
+
+  events:
+    $e.metadata.vendor_name = /Amazon|Microsoft|Google/ nocase
+    $e.metadata.product_event_type = /(CreateUser|CreateAccessKey|AttachUserPolicy|AttachRolePolicy|PutRolePolicy|AddRoleAssignment|SetIamPolicy|UpdateRole)/ nocase
+    $e.principal.user.userid = $actor
+    $e.metadata.product_event_type = $op
+    $actor != ""
+    $op != ""
+
+  match:
+    $actor over 10m
+
+  outcome:
+    $risk_score = 92
+    $distinct_ops = count_distinct($op)
+    $total_ops = count($e.metadata.id)
+    $ops = array_distinct($op)
+
+  condition:
+    $distinct_ops >= 3
+
+  options:
+    suppression_window = 1h
+}

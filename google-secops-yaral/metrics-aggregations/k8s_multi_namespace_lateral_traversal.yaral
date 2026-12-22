@@ -1,0 +1,31 @@
+rule k8s_multi_namespace_lateral_traversal {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects a Kubernetes principal accessing secrets or exec endpoints across >=3 distinct namespaces within 15m, indicating cluster-wide lateral traversal."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0008 Lateral Movement, TA0006 Credential Access"
+    mitre_attack_technique = "T1552.007, T1609"
+
+  events:
+    $e.metadata.product_name = /Kubernetes|EKS|GKE|AKS/ nocase
+    $e.metadata.product_event_type = /(secrets|pods\/exec|rolebindings)/ nocase
+    $e.principal.user.userid = $actor
+    $e.target.namespace = $ns
+    $actor != ""
+    $ns != ""
+
+  match:
+    $actor over 15m
+
+  outcome:
+    $risk_score = 88
+    $distinct_namespaces = count_distinct($ns)
+    $total_events = count($e.metadata.id)
+    $namespaces = array_distinct($ns)
+
+  condition:
+    $distinct_namespaces >= 3 and $total_events >= 6
+
+  options:
+    suppression_window = 1h
+}

@@ -1,0 +1,30 @@
+rule cloud_cross_region_api_spike_anomaly {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects a single cloud IAM principal executing API calls across >=4 distinct cloud regions within 30m, indicating automated multi-region recon or cryptomining."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0007 Discovery, TA0040 Impact"
+    mitre_attack_technique = "T1580, T1496"
+
+  events:
+    $e.metadata.vendor_name = /Amazon|Microsoft|Google/ nocase
+    $e.principal.user.userid = $actor
+    $e.principal.location.name = $region
+    $actor != ""
+    $region != ""
+
+  match:
+    $actor over 30m
+
+  outcome:
+    $risk_score = 84
+    $distinct_regions = count_distinct($region)
+    $api_calls = count($e.metadata.id)
+    $regions = array_distinct($region)
+
+  condition:
+    $distinct_regions >= 4 and $api_calls >= 20
+
+  options:
+    suppression_window = 2h
+}
