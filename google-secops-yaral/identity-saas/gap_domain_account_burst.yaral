@@ -1,0 +1,39 @@
+// Description: A single actor creates at least three domain users outside the provisioning workflow.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Rapid domain account creation may provide redundant access.
+// Source: Windows Security event 4720 on domain controllers with creator and created user IDs.
+// Tuning: Review bulk onboarding and migration jobs. Exclude local account events.
+// MITRE ATT&CK: T1136.002
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule gap_domain_account_burst {
+  meta:
+    author = "Detection Engineering"
+    description = "A single actor creates at least three domain users outside the provisioning workflow."
+    severity = "HIGH"
+    mitre_attack_technique = "T1136.002"
+    mitre_attack_tactic = "TA0003 Persistence"
+
+  events:
+    $e.metadata.log_type = "WINEVTLOG"
+    $e.metadata.product_event_type = "4720"
+    $e.principal.hostname in %domain_controllers
+    $e.principal.user.userid = $creator
+    not $e.principal.user.userid in %domain_provisioners
+    $e.target.user.userid != ""
+
+  match:
+    $creator over 5m
+
+  outcome:
+    $risk_score = 85
+    $accounts = count_distinct($e.target.user.userid)
+
+  condition:
+    $e and $accounts >= 3
+
+  options:
+    suppression_window = 30m
+}

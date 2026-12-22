@@ -1,0 +1,40 @@
+// Description: A non-deployer creates a scheduled workload in a Kubernetes system namespace.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Recurring execution in a system namespace can persist privileged access.
+// Source: Kubernetes audit with successful create, actor and request URI.
+// Tuning: Validate cluster add-ons and emergency operations. Inspect the pod spec and service account.
+// MITRE ATT&CK: T1053.007
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule gap_kubernetes_cronjob {
+  meta:
+    author = "Detection Engineering"
+    description = "A non-deployer creates a scheduled workload in a Kubernetes system namespace."
+    severity = "HIGH"
+    mitre_attack_technique = "T1053.007"
+    mitre_attack_tactic = "TA0002 Execution, TA0003 Persistence, TA0004 Privilege Escalation"
+
+  events:
+    $e.metadata.log_type = "KUBERNETES_AUDIT"
+    $e.metadata.product_event_type = "create"
+    $e.security_result.action = "ALLOW"
+    $e.target.url = /^\/apis\/batch\/v1\/namespaces\/kube-system\/cronjobs(\?|$)/
+    not $e.target.url = /[?&]dryRun=/
+    $e.principal.user.userid = $actor
+    not $e.principal.user.userid in %system_workload_deployers
+
+  match:
+    $actor over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

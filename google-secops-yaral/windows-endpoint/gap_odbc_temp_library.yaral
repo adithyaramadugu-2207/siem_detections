@@ -1,0 +1,39 @@
+// Description: ODBC configuration utility requests registration of a DLL from a temporary path.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: The trusted utility can load untrusted code.
+// Source: Windows process creation with host, full executable path and original arguments.
+// Tuning: Verify signed database client installers and staging folders.
+// MITRE ATT&CK: T1218.008
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule gap_odbc_temp_library {
+  meta:
+    author = "Detection Engineering"
+    description = "ODBC configuration utility requests registration of a DLL from a temporary path."
+    severity = "HIGH"
+    mitre_attack_technique = "T1218.008"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])odbcconf\.exe$/ nocase
+    $e.target.process.command_line = /REGSVR/ nocase
+    $e.target.process.command_line = /\\Temp\\/ nocase
+    $e.target.process.command_line = /\.dll\b/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

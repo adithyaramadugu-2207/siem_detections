@@ -1,0 +1,39 @@
+// Description: Event utility requests disabling the PowerShell Operational channel.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Loss of security audit events can conceal later activity.
+// Source: Windows process creation with host, full executable path and original arguments.
+// Tuning: Check maintenance windows and confirm the resulting channel state.
+// MITRE ATT&CK: T1685.001
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule gap_disable_powershell_log {
+  meta:
+    author = "Detection Engineering"
+    description = "Event utility requests disabling the PowerShell Operational channel."
+    severity = "HIGH"
+    mitre_attack_technique = "T1685.001"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])wevtutil\.exe$/ nocase
+    $e.target.process.command_line = /\s+sl\s+/ nocase
+    $e.target.process.command_line = /Microsoft-Windows-PowerShell\/Operational/ nocase
+    $e.target.process.command_line = /\/e:false/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,13 @@
+// Description: Application virtualization injector targets a running process with a DLL.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Explicit injection requests can transfer execution into another process.
+// Source: Windows process creation with host, full executable path and original arguments.
+// Tuning: Baseline App-V deployments and verify library provenance.
+// MITRE ATT&CK: T1218.013
+// Enterprise visibility: Direct
+// Related YARA-L rule: gap_mavinject_library
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "mavinject.exe"
+AND TgtProcCmdLine ContainsCIS "/INJECTRUNNING"
+AND TgtProcCmdLine ContainsCIS ".dll"

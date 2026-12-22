@@ -1,0 +1,15 @@
+// Description: Registry console configures a debugger for an image launch.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Debugger redirection can intercept future launches.
+// Source: Windows process creation with host, full executable path and original arguments.
+// Tuning: Exclude approved debugger assignments by image and development host.
+// MITRE ATT&CK: T1546.012
+// Enterprise visibility: Direct
+// Related YARA-L rule: gap_ifeo_debugger
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "reg.exe"
+AND TgtProcCmdLine ContainsCIS " add "
+AND TgtProcCmdLine ContainsCIS "\Image File Execution Options\"
+AND TgtProcCmdLine ContainsCIS "/v Debugger"
+AND TgtProcCmdLine ContainsCIS " /d "

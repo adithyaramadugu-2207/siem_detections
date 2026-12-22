@@ -12,15 +12,66 @@ The review started from 309 native SIEM families, including the 64 Kill Chain Si
 | With 25 additions | 61 | 92 | 553 | 153 |
 | With five priority families | 62 | 96 | 548 | 158 |
 | With registry, internal exploit and voice correlations | 63 | 98 | 545 | 161 |
+| After the 545-ID review | 81 | 101 | 524 | 182 |
 
 - **Direct** means the selection observes the named act or attempt. A command line indicates intent to execute. An API event can be a request. Neither guarantees success.
 - **Partial** means a proxy, a vendor verdict, an ambiguous condition or only one branch matches the technique. Review the raw event. A direct family takes precedence for an exact ID.
-- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 342 families include 90 direct, 197 partial and 55 context-only. No ATT&CK ID is inferred from a filename.
+- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 363 families include 108 direct, 200 partial and 55 context-only. No ATT&CK ID is inferred from a filename.
 - Each exact ID counts once. A child never credits its parent or siblings. Tactics overlap. Read the native rule and platform counts for each ID. EDR searches may see a subset of the original behavior. A translation cannot independently promote the SIEM family. [Pack-only counts](../kill-chain/pack-coverage.csv) and [pack layer](../kill-chain/pack-navigator.json) remain separate.
 
 ## Corrections and priorities
 
 The review revised technique sets on 151 of 245 non-pack families and aligned tactic metadata across active mappings. Examples include Windows log clearing T1685.005, cloud log impairment T1685.002, firewall changes T1686 and Linux audit impairment T1685.004. Use the [current Stealth](https://attack.mitre.org/tactics/TA0005/) and [Defense Impairment](https://attack.mitre.org/tactics/TA0112/) tactics. A lookup of a dynamic DNS service cannot establish fast flux. The generic AI gateway signal cannot distinguish T1698 from T1699. Unmapped family notes explain the excluded evidence.
+
+### Review of 545 unmapped IDs
+
+[Review register](gap-review.csv) preserves every unmapped ID at commit 30b20bd. The [live matrix](../kill-chain/coverage.csv) remains authoritative for current coverage. The review prioritizes specificity, available telemetry and operational impact. These priorities are engineering decisions, independent of alert severity.
+
+| Disposition | IDs | Decision |
+|---|---:|---|
+| Selected | 21 | A narrow behavior can be tested on the named platform. Eighteen direct attempts and three partial leads. |
+| P1 | 137 | Prioritize enabling missing signals for credentials, persistence, lateral movement and exfiltration. |
+| P2 | 230 | Require additional context, provenance or a baseline to separate routine activity. |
+| P3 | 72 | Collection typically happens outside the monitored estate. Seek external intelligence. |
+| Scope | 85 | Parent IDs need independent evidence. No credit inherited from children. |
+
+Start the next collection work with T1550.002 and T1550.003 on domain controllers and destination hosts, T1055.012 on sensors exposing memory operations, then T1537 where both account owners are known. See the register for evidence requirements. These remain unmapped.
+
+#### Enabling the new families
+
+Run in one organization at a time. For central rules, populate STRING lists from verified local values. Confirm these [UDM fields](https://docs.cloud.google.com/chronicle/docs/reference/udm-field-list) in sanitized samples. Some mappings require enrichment. Keep rules disabled if actor identity, success status or lists are missing. Use five-minute windows and review 30-minute suppression on busy systems.
+
+- **Windows, Linux and macOS** require full process launch arguments and executable paths. Verify mixed case and separators. Legacy DV uses literal substrings and can miss quoting or match longer switches. The tscon search there sees console redirects without validating a numeric ID. Check the original session owner. Confirm registry changes, DLL loads and log state separately. The profile rule requires inspection of what actually reached the file.
+- **AWS** requires [CloudTrail](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/aws-cloudtrail) management successes mapped to ALLOW, eventSource in target.application and stable account-qualified actors. Populate protected_ssm_instances from target instance IDs, authorized_ssm_operators and organization_movers from approved actor IDs. Enrich metadata.description with the standalone HttpTokens=optional marker only from the actual request field. Verify prior state before declaring a downgrade.
+- **Kubernetes** requires successful audit responses with verb in product_event_type and ALLOW. Use the original request URI including dryRun for creates. For lists use the canonical path without parameters and cluster ID in target.resource.name. Maintain system_workload_deployers and cluster_inventory_readers per cluster. Replay three distinct resource paths, then repeat one path or split the cluster. Only the first set qualifies.
+- **Active Directory** requires DC Security 4720 records with the emitting DC in principal.hostname, creator in principal.user.userid and new identity in target.user.userid. Maintain domain_controllers and domain_provisioners. Three different users qualify. Repeated events for one account do not.
+- **Email** requires inbound_delivery_gateways for final delivery products and one envelope recipient per record. Test 150 distinct messages from 50 senders to one recipient. Reject 149 messages or 49 senders. Check newsletters and forwarding before escalating.
+
+Run python attack/test_gaps.py from the root. Replay representative positive and negative records in vendor consoles before rollout. The offline tests cannot validate parser bindings or compile vendor queries.
+
+| ID | Observation | Signal | Deployment |
+|---|---|---|---|
+| [T1021.008](https://attack.mitre.org/techniques/T1021/008/) | Direct | [An unapproved principal opens a Systems Manager session to a protected instance.](../google-secops-yaral/cloud-infrastructure/gap_ssm_session.yaral) | SIEM Only |
+| [T1053.007](https://attack.mitre.org/techniques/T1053/007/) | Direct | [A non-deployer creates a scheduled workload in a Kubernetes system namespace.](../google-secops-yaral/containers-kubernetes/gap_kubernetes_cronjob.yaral) | SIEM Only |
+| [T1136.002](https://attack.mitre.org/techniques/T1136/002/) | Direct | [A single actor creates at least three domain users outside the provisioning workflow.](../google-secops-yaral/identity-saas/gap_domain_account_burst.yaral) | SIEM Only |
+| [T1197](https://attack.mitre.org/techniques/T1197/) | Direct | [BITS job notification configured to launch PowerShell.](../google-secops-yaral/windows-endpoint/gap_bits_shell_notify.yaral) | SIEM + EDR |
+| [T1218.008](https://attack.mitre.org/techniques/T1218/008/) | Direct | [ODBC configuration utility requests registration of a DLL from a temporary path.](../google-secops-yaral/windows-endpoint/gap_odbc_temp_library.yaral) | SIEM + EDR |
+| [T1218.013](https://attack.mitre.org/techniques/T1218/013/) | Direct | [Application virtualization injector targets a running process with a DLL.](../google-secops-yaral/windows-endpoint/gap_mavinject_library.yaral) | SIEM + EDR |
+| [T1546.004](https://attack.mitre.org/techniques/T1546/004/) | Partial | [Bash command references a remote download and appends to a Bash startup file.](../google-secops-yaral/linux-macos/gap_bashrc_fetch_append.yaral) | SIEM + EDR |
+| [T1546.010](https://attack.mitre.org/techniques/T1546/010/) | Direct | [Registry console sets an AppInit DLL path.](../google-secops-yaral/windows-endpoint/gap_appinit_library.yaral) | SIEM + EDR |
+| [T1546.012](https://attack.mitre.org/techniques/T1546/012/) | Direct | [Registry console configures a debugger for an image launch.](../google-secops-yaral/windows-endpoint/gap_ifeo_debugger.yaral) | SIEM + EDR |
+| [T1552.002](https://attack.mitre.org/techniques/T1552/002/) | Direct | [Registry console requests the Winlogon default password value.](../google-secops-yaral/windows-endpoint/gap_winlogon_password_query.yaral) | SIEM + EDR |
+| [T1552.003](https://attack.mitre.org/techniques/T1552/003/) | Direct | [Search utility looks for password references in Bash history.](../google-secops-yaral/linux-macos/gap_history_password_search.yaral) | SIEM + EDR |
+| [T1553.001](https://attack.mitre.org/techniques/T1553/001/) | Direct | [Extended attribute utility removes quarantine from a downloaded application.](../google-secops-yaral/linux-macos/gap_mac_quarantine_removal.yaral) | SIEM + EDR |
+| [T1553.004](https://attack.mitre.org/techniques/T1553/004/) | Direct | [Certificate utility adds a temporary CER file to a root trust store.](../google-secops-yaral/windows-endpoint/gap_temp_root_certificate.yaral) | SIEM + EDR |
+| [T1563.002](https://attack.mitre.org/techniques/T1563/002/) | Partial | [A numbered terminal session is redirected to the console.](../google-secops-yaral/windows-endpoint/gap_rdp_console_redirect.yaral) | SIEM + EDR |
+| [T1578.005](https://attack.mitre.org/techniques/T1578/005/) | Direct | [An EC2 instance metadata configuration request permits tokenless access.](../google-secops-yaral/cloud-infrastructure/gap_instance_token_downgrade.yaral) | SIEM Only |
+| [T1613](https://attack.mitre.org/techniques/T1613/) | Direct | [One unexpected principal lists pods, nodes and namespaces across a cluster in five minutes.](../google-secops-yaral/containers-kubernetes/gap_cluster_inventory.yaral) | SIEM Only |
+| [T1666](https://attack.mitre.org/techniques/T1666/) | Direct | [An unexpected AWS principal moves an account between organizational units.](../google-secops-yaral/cloud-infrastructure/gap_organization_move.yaral) | SIEM Only |
+| [T1667](https://attack.mitre.org/techniques/T1667/) | Partial | [A mailbox receives at least 150 distinct inbound messages from 50 senders in five minutes.](../google-secops-yaral/email-security/gap_inbound_mail_flood.yaral) | SIEM Only |
+| [T1685.001](https://attack.mitre.org/techniques/T1685/001/) | Direct | [Event utility requests disabling the PowerShell Operational channel.](../google-secops-yaral/windows-endpoint/gap_disable_powershell_log.yaral) | SIEM + EDR |
+| [T1685.006](https://attack.mitre.org/techniques/T1685/006/) | Direct | [File utility requests zero length for the active authentication log.](../google-secops-yaral/linux-macos/gap_truncate_auth_log.yaral) | SIEM + EDR |
+| [T1690](https://attack.mitre.org/techniques/T1690/) | Direct | [Environment utility starts interactive Bash with history directed to the null device.](../google-secops-yaral/linux-macos/gap_shell_null_history.yaral) | SIEM + EDR |
 
 ### Five priority techniques
 
@@ -58,7 +109,7 @@ Both correlations require centralized feeds. A standalone shell or assistance to
 | Medium | Voice phishing outside Quick Assist | Link verified calls to help desk identity resets or other remote support sessions. |
 | Structural | External preparation T1587.001 and passive research T1593.003 | Enterprise sensors rarely observe adversary infrastructure. Use external reporting without assuming the absence of activity. |
 
-All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 135 uncredited IDs and lateral movement has 15. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
+All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 132 uncredited IDs and lateral movement has 13. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
 
 ## Deployment
 

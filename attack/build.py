@@ -101,13 +101,21 @@ evidence_notes = {
     'T1041': 'Large outbound transfer on a flagged flow. Verify the content and destination.',
     'T1021.006': 'WinRM provider launches encoded PowerShell. Verify host binary and remote origin.',
 }
-priorities = {
+# Preserve the baseline review while deriving current coverage from live rules.
+review = {r['ID']: r for r in read_rows(AUDIT/'gap-review.csv')}
+assert len(review) == 545 and review.keys() <= catalog.keys()
+for k, row in review.items():
+    if row['Family'] in families and k in families[row['Family']][2]:
+        evidence_notes[k] = families[row['Family']][4]
+priorities = {k: row['Priority']+' - '+row['Decision or next evidence']
+              for k, row in review.items() if not row['Family']}
+priorities.update({
     'T1587.001': 'Adversary development usually occurs outside enterprise sensors.',
     'T1593.003': 'Public repository reads can be anonymous and external to organization audit.',
     'T1195.003': 'Requires hardware provenance and inspection evidence.',
     'T1560.002': 'Need application or library tracing. Archive utility arguments cannot show in-process archiving.',
     'T1600': 'Need verified cryptographic policy changes on monitored appliances.',
-}
+})
 for k,info in sorted(catalog.items()):
     direct = sorted(mapped[k]['Direct'])
     partial = sorted(mapped[k]['Partial'])

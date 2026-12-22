@@ -1,0 +1,14 @@
+// Description: Environment utility starts interactive Bash with history directed to the null device.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Interactive commands may leave no persistent shell history.
+// Source: Unix process creation with host, full executable path and original arguments.
+// Tuning: Exclude ephemeral lab shells and documented privacy controls.
+// MITRE ATT&CK: T1690
+// Enterprise visibility: Direct
+// Related YARA-L rule: gap_shell_null_history
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "env"
+AND TgtProcCmdLine ContainsCIS "HISTFILE=/dev/null"
+AND TgtProcCmdLine ContainsCIS "bash"
+AND TgtProcCmdLine ContainsCIS "-i"

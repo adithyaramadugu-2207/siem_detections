@@ -1,0 +1,16 @@
+// Description: Registry console sets an AppInit DLL path.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: This registration can load code in many GUI processes.
+// Source: Windows process creation with host, full executable path and original arguments.
+// Tuning: Check legacy hooks and verify the load setting and Secure Boot state.
+// MITRE ATT&CK: T1546.010
+// Enterprise visibility: Direct
+// Related YARA-L rule: gap_appinit_library
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "reg.exe"
+AND TgtProcCmdLine ContainsCIS " add "
+AND TgtProcCmdLine ContainsCIS "\Windows NT\CurrentVersion\Windows"
+AND TgtProcCmdLine ContainsCIS "/v AppInit_DLLs"
+AND TgtProcCmdLine ContainsCIS " /d "
+AND TgtProcCmdLine ContainsCIS ".dll"

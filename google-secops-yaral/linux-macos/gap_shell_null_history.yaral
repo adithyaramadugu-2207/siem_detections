@@ -1,0 +1,39 @@
+// Description: Environment utility starts interactive Bash with history directed to the null device.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Interactive commands may leave no persistent shell history.
+// Source: Unix process creation with host, full executable path and original arguments.
+// Tuning: Exclude ephemeral lab shells and documented privacy controls.
+// MITRE ATT&CK: T1690
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule gap_shell_null_history {
+  meta:
+    author = "Detection Engineering"
+    description = "Environment utility starts interactive Bash with history directed to the null device."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1690"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])env$/ nocase
+    $e.target.process.command_line = /HISTFILE=\/dev\/null/ nocase
+    $e.target.process.command_line = /(\s|\/)bash\s/ nocase
+    $e.target.process.command_line = /\s-i(\s|$)/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

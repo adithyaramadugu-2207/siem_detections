@@ -1,0 +1,40 @@
+// Description: One unexpected principal lists pods, nodes and namespaces across a cluster in five minutes.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Cluster inventory reveals workload placement and administrative boundaries.
+// Source: Kubernetes audit with cluster ID, user, canonical path and successful list operation.
+// Tuning: Baseline monitoring and inventory controllers by service account.
+// MITRE ATT&CK: T1613
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule gap_cluster_inventory {
+  meta:
+    author = "Detection Engineering"
+    description = "One unexpected principal lists pods, nodes and namespaces across a cluster in five minutes."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1613"
+    mitre_attack_tactic = "TA0007 Discovery"
+
+  events:
+    $e.metadata.log_type = "KUBERNETES_AUDIT"
+    $e.metadata.product_event_type = "list"
+    $e.security_result.action = "ALLOW"
+    $e.target.url = /^\/api\/v1\/(nodes|pods|namespaces)$/
+    $e.principal.user.userid = $actor
+    $e.target.resource.name = $cluster
+    not $e.principal.user.userid in %cluster_inventory_readers
+
+  match:
+    $cluster, $actor over 5m
+
+  outcome:
+    $risk_score = 65
+    $resources = count_distinct($e.target.url)
+
+  condition:
+    $e and $resources = 3
+
+  options:
+    suppression_window = 30m
+}

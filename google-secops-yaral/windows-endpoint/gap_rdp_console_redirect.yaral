@@ -1,0 +1,38 @@
+// Description: A numbered terminal session is redirected to the console.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: A session switch can expose another user desktop.
+// Source: Windows process creation with host, full executable path and original arguments.
+// Tuning: Compare caller and session owner. Exclude approved kiosk recovery.
+// MITRE ATT&CK: T1563.002
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule gap_rdp_console_redirect {
+  meta:
+    author = "Detection Engineering"
+    description = "A numbered terminal session is redirected to the console."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1563.002"
+    mitre_attack_tactic = "TA0008 Lateral Movement"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])tscon\.exe$/ nocase
+    $e.target.process.command_line = /\/dest:console/ nocase
+    $e.target.process.command_line = /\s[0-9]+\s/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

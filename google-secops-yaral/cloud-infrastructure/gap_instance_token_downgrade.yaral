@@ -1,0 +1,39 @@
+// Description: An EC2 instance metadata configuration request permits tokenless access.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Optional tokens can weaken workload credential safeguards.
+// Source: CloudTrail management events with actor and service. Normalize requestParameters.httpTokens into the documented description marker.
+// Tuning: Review legacy compatibility exceptions and confirm the previous settings.
+// MITRE ATT&CK: T1578.005
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule gap_instance_token_downgrade {
+  meta:
+    author = "Detection Engineering"
+    description = "An EC2 instance metadata configuration request permits tokenless access."
+    severity = "HIGH"
+    mitre_attack_technique = "T1578.005"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+
+  events:
+    $e.metadata.log_type = "AWS_CLOUDTRAIL"
+    $e.target.application = "ec2.amazonaws.com"
+    $e.metadata.product_event_type = "ModifyInstanceMetadataOptions"
+    $e.principal.user.userid = $actor
+    $e.security_result.action = "ALLOW"
+    $e.metadata.description = /(^|\s)HttpTokens=optional(\s|$)/ nocase
+
+  match:
+    $actor over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

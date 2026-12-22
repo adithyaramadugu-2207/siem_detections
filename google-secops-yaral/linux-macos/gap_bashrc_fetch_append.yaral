@@ -1,0 +1,41 @@
+// Description: Bash command references a remote download and appends to a Bash startup file.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A profile change can persist code across interactive sessions.
+// Source: Unix process creation with host, full executable path and original arguments.
+// Tuning: Inspect the resulting file and verify developer bootstrap scripts.
+// MITRE ATT&CK: T1546.004
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule gap_bashrc_fetch_append {
+  meta:
+    author = "Detection Engineering"
+    description = "Bash command references a remote download and appends to a Bash startup file."
+    severity = "HIGH"
+    mitre_attack_technique = "T1546.004"
+    mitre_attack_tactic = "TA0004 Privilege Escalation, TA0003 Persistence"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])bash$/ nocase
+    $e.target.process.command_line = /\s+-c\s+/ nocase
+    $e.target.process.command_line = /curl\s+/ nocase
+    $e.target.process.command_line = /https:\/\// nocase
+    $e.target.process.command_line = />>/ nocase
+    $e.target.process.command_line = /\.bashrc/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

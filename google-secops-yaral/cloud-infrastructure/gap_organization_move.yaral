@@ -1,0 +1,39 @@
+// Description: An unexpected AWS principal moves an account between organizational units.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Moving accounts can change inherited controls.
+// Source: CloudTrail management events with actor and service. Validate successful account moves.
+// Tuning: Check landing-zone migrations and delegated administration.
+// MITRE ATT&CK: T1666
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule gap_organization_move {
+  meta:
+    author = "Detection Engineering"
+    description = "An unexpected AWS principal moves an account between organizational units."
+    severity = "HIGH"
+    mitre_attack_technique = "T1666"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+
+  events:
+    $e.metadata.log_type = "AWS_CLOUDTRAIL"
+    $e.target.application = "organizations.amazonaws.com"
+    $e.metadata.product_event_type = "MoveAccount"
+    $e.principal.user.userid = $actor
+    $e.security_result.action = "ALLOW"
+    not $e.principal.user.userid in %organization_movers
+
+  match:
+    $actor over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

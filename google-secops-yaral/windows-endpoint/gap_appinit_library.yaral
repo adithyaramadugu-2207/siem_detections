@@ -1,0 +1,41 @@
+// Description: Registry console sets an AppInit DLL path.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: This registration can load code in many GUI processes.
+// Source: Windows process creation with host, full executable path and original arguments.
+// Tuning: Check legacy hooks and verify the load setting and Secure Boot state.
+// MITRE ATT&CK: T1546.010
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule gap_appinit_library {
+  meta:
+    author = "Detection Engineering"
+    description = "Registry console sets an AppInit DLL path."
+    severity = "HIGH"
+    mitre_attack_technique = "T1546.010"
+    mitre_attack_tactic = "TA0004 Privilege Escalation, TA0003 Persistence"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])reg\.exe$/ nocase
+    $e.target.process.command_line = /\s+add\s+/ nocase
+    $e.target.process.command_line = /\\Windows\s+NT\\CurrentVersion\\Windows/ nocase
+    $e.target.process.command_line = /\/v\s+AppInit_DLLs/ nocase
+    $e.target.process.command_line = /\s+\/d\s+/ nocase
+    $e.target.process.command_line = /\.dll\b/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

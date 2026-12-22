@@ -1,0 +1,38 @@
+// Description: BITS job notification configured to launch PowerShell.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A queued job can launch a shell independently of the original caller.
+// Source: Windows process creation with host, full executable path and original arguments.
+// Tuning: Validate software distribution jobs by owner and job ID.
+// MITRE ATT&CK: T1197
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule gap_bits_shell_notify {
+  meta:
+    author = "Detection Engineering"
+    description = "BITS job notification configured to launch PowerShell."
+    severity = "HIGH"
+    mitre_attack_technique = "T1197"
+    mitre_attack_tactic = "TA0005 Stealth, TA0003 Persistence, TA0002 Execution"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])bitsadmin\.exe$/ nocase
+    $e.target.process.command_line = /\/setnotifycmdline/ nocase
+    $e.target.process.command_line = /\bpowershell\.exe\b/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

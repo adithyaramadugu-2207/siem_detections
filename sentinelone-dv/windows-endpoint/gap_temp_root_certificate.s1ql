@@ -1,0 +1,15 @@
+// Description: Certificate utility adds a temporary CER file to a root trust store.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An unapproved root can enable trusted interception.
+// Source: Windows process creation with host, full executable path and original arguments.
+// Tuning: Verify enterprise PKI deployment and certificate fingerprint.
+// MITRE ATT&CK: T1553.004
+// Enterprise visibility: Direct
+// Related YARA-L rule: gap_temp_root_certificate
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "certutil.exe"
+AND TgtProcCmdLine ContainsCIS "-addstore"
+AND TgtProcCmdLine ContainsCIS "root"
+AND TgtProcCmdLine ContainsCIS "\Temp\"
+AND TgtProcCmdLine ContainsCIS ".cer"

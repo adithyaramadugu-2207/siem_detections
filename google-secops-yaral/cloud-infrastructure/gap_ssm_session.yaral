@@ -1,0 +1,40 @@
+// Description: An unapproved principal opens a Systems Manager session to a protected instance.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Managed sessions can reach private hosts without ordinary inbound login traffic.
+// Source: CloudTrail management events with actor and service. Map the instance ID to target.resource.name.
+// Tuning: Validate incident response access and map role sessions to stable principals.
+// MITRE ATT&CK: T1021.008
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule gap_ssm_session {
+  meta:
+    author = "Detection Engineering"
+    description = "An unapproved principal opens a Systems Manager session to a protected instance."
+    severity = "HIGH"
+    mitre_attack_technique = "T1021.008"
+    mitre_attack_tactic = "TA0008 Lateral Movement"
+
+  events:
+    $e.metadata.log_type = "AWS_CLOUDTRAIL"
+    $e.target.application = "ssm.amazonaws.com"
+    $e.metadata.product_event_type = "StartSession"
+    $e.principal.user.userid = $actor
+    $e.security_result.action = "ALLOW"
+    $e.target.resource.name in %protected_ssm_instances
+    not $e.principal.user.userid in %authorized_ssm_operators
+
+  match:
+    $actor over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

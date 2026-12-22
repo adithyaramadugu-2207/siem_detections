@@ -1,0 +1,13 @@
+// Description: File utility requests zero length for the active authentication log.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: This can destroy login history.
+// Source: Unix process creation with host, full executable path and original arguments.
+// Tuning: Check approved retention jobs and correlate file size changes.
+// MITRE ATT&CK: T1685.006
+// Enterprise visibility: Direct
+// Related YARA-L rule: gap_truncate_auth_log
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "truncate"
+AND TgtProcCmdLine ContainsCIS "-s"
+AND TgtProcCmdLine ContainsCIS "/var/log/auth.log"
