@@ -1,0 +1,31 @@
+rule linux_automated_discovery_privesc_burst {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects rapid execution of >=4 distinct Linux/macOS recon and privilege-escalation binaries within 10m. Addresses post-exploitation host enumeration and automated AI/scripted triage. Threshold (>=4 distinct tools and >=12 runs) avoids single admin checks. Assumes Linux/macOS EDR or auditd logs."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0007 Discovery, TA0004 Privilege Escalation"
+    mitre_attack_technique = "T1082, T1087.001"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /\/(id|whoami|uname|sudo|find|ss|netstat|ip|ps|env|cat)$/
+    $e.target.process.file.full_path = $bin_path
+    $host != ""
+    $bin_path != ""
+
+  match:
+    $host over 10m
+
+  outcome:
+    $risk_score = 80
+    $total_runs = count($e.metadata.id)
+    $distinct_bins = count_distinct($bin_path)
+    $bins = array_distinct($bin_path)
+
+  condition:
+    $distinct_bins >= 4 and $total_runs >= 12
+
+  options:
+    suppression_window = 30m
+}

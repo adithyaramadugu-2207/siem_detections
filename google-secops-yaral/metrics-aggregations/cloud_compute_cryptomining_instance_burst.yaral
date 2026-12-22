@@ -1,0 +1,28 @@
+rule cloud_compute_cryptomining_instance_burst {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects unusual bursts of cloud VM/compute instance creation by a single actor. Addresses cloud resource hijacking for cryptomining using compromised IAM credentials. Threshold (>=10 instance launches in 30m) flags abnormal manual/scripted provisioning. Assumes cloud control-plane audit logs."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0040 Impact"
+    mitre_attack_technique = "T1496"
+
+  events:
+    $e.metadata.vendor_name = /Amazon|Microsoft|Google/ nocase
+    $e.metadata.product_event_type = /(RunInstances|CreateOrUpdateVirtualMachine|compute\.instances\.insert)/ nocase
+    $e.principal.user.userid = $actor
+    $actor != ""
+
+  match:
+    $actor over 30m
+
+  outcome:
+    $risk_score = 86
+    $launch_count = count($e.metadata.id)
+    $src_ips = array_distinct($e.principal.ip)
+
+  condition:
+    $launch_count >= 10
+
+  options:
+    suppression_window = 1h
+}

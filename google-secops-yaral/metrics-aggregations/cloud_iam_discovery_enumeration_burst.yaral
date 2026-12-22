@@ -1,0 +1,31 @@
+rule cloud_iam_discovery_enumeration_burst {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects a burst of diverse cloud discovery/enumeration API calls by a single principal. Addresses Living-off-the-Cloud reconnaissance following leaked NHI/API keys. Threshold (>=6 distinct APIs and >=25 calls in 15m) filters single-service lookups. Assumes CloudTrail/Azure/GCP audit logs."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0007 Discovery"
+    mitre_attack_technique = "T1580, T1087.004"
+
+  events:
+    $e.metadata.vendor_name = /Amazon|Microsoft|Google/ nocase
+    $e.metadata.product_event_type = /^(List|Describe|Get|Enumerate)/ nocase
+    $e.principal.user.userid = $actor
+    $e.metadata.product_event_type = $api_op
+    $actor != ""
+    $api_op != ""
+
+  match:
+    $actor over 15m
+
+  outcome:
+    $risk_score = 82
+    $total_calls = count($e.metadata.id)
+    $distinct_apis = count_distinct($api_op)
+    $sample_apis = array_distinct($api_op)
+
+  condition:
+    $distinct_apis >= 6 and $total_calls >= 25
+
+  options:
+    suppression_window = 1h
+}

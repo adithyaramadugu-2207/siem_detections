@@ -1,0 +1,31 @@
+rule endpoint_ransomware_pre_encryption_staging {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects multiple recovery-inhibition or pre-encryption staging commands on a host within 10m. Addresses <30m ransomware breakout and recovery-denial playbooks. Threshold (>=3 events and >=2 distinct command lines in 10m) confirms chained tampering. Assumes Windows EDR/Sysmon process logs."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "TA0040 Impact"
+    mitre_attack_technique = "T1490"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.command_line = /(vssadmin.*delete\s+shadows|wmic.*shadowcopy\s+delete|wbadmin\s+delete\s+catalog|bcdedit.*recoveryenabled\s+no|cipher\s+\/w)/ nocase
+    $e.target.process.command_line = $cmd
+    $host != ""
+    $cmd != ""
+
+  match:
+    $host over 10m
+
+  outcome:
+    $risk_score = 96
+    $event_count = count($e.metadata.id)
+    $distinct_cmds = count_distinct($cmd)
+    $commands = array_distinct($cmd)
+
+  condition:
+    $event_count >= 3 and $distinct_cmds >= 2
+
+  options:
+    suppression_window = 30m
+}

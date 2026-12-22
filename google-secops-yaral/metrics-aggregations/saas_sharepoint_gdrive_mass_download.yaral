@@ -1,0 +1,30 @@
+rule saas_sharepoint_gdrive_mass_download {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects a user downloading an abnormally high number of distinct files from SharePoint/OneDrive/Google Drive. Addresses SaaS data exfiltration via stolen session tokens or insider threats. Threshold (>=50 distinct files and >=75 downloads in 30m) exceeds normal browsing. Assumes M365 or GWS audit logs."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0009 Collection, TA0010 Exfiltration"
+    mitre_attack_technique = "T1213, T1567"
+
+  events:
+    $e.metadata.product_name = /Office 365|M365|SharePoint|OneDrive|Google Workspace|Google Drive/ nocase
+    $e.metadata.product_event_type = /(FileDownloaded|FileSyncDownloadedFull|download)/ nocase
+    $e.principal.user.userid = $user
+    $e.target.file.full_path = $file_path
+    $user != ""
+    $file_path != ""
+
+  match:
+    $user over 30m
+
+  outcome:
+    $risk_score = 84
+    $download_count = count($e.metadata.id)
+    $distinct_files = count_distinct($file_path)
+
+  condition:
+    $distinct_files >= 50 and $download_count >= 75
+
+  options:
+    suppression_window = 2h
+}

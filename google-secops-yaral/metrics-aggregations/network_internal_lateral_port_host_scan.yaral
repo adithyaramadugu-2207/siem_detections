@@ -1,0 +1,33 @@
+rule network_internal_lateral_port_host_scan {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects an internal host probing >=15 distinct internal targets across >=3 lateral-movement ports within 10m. Addresses rapid internal discovery and lateral movement in <30m ransomware intrusions. Threshold separates normal file-server access from sweeps. Assumes internal firewall/NDR logs."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0007 Discovery, TA0008 Lateral Movement"
+    mitre_attack_technique = "T1046, T1021"
+
+  events:
+    $e.metadata.event_type = "NETWORK_CONNECTION"
+    $e.network.direction = "INTERNAL"
+    $e.principal.ip = $src_ip
+    $e.target.ip = $dst_ip
+    $e.target.port = $dst_port
+    $e.target.port in (22, 135, 139, 445, 3389, 5985, 5986)
+    $src_ip != ""
+    $dst_ip != ""
+
+  match:
+    $src_ip over 10m
+
+  outcome:
+    $risk_score = 82
+    $distinct_hosts = count_distinct($dst_ip)
+    $distinct_ports = count_distinct($dst_port)
+    $total_conns = count($e.metadata.id)
+
+  condition:
+    $distinct_hosts >= 15 and $distinct_ports >= 3
+
+  options:
+    suppression_window = 1h
+}

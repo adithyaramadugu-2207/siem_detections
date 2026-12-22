@@ -1,0 +1,33 @@
+rule network_outbound_bytes_exfiltration_volume {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects high cumulative outbound byte transfers (>500MB) with large average flow sizes (>10MB) to a single external IP. Addresses bulk exfiltration over C2 or cloud-sync channels. Thresholds filter normal web browsing. Assumes firewall/NetFlow logs with sent_bytes."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0010 Exfiltration"
+    mitre_attack_technique = "T1048"
+
+  events:
+    $e.metadata.event_type = "NETWORK_CONNECTION"
+    $e.network.direction = "OUTBOUND"
+    $e.network.sent_bytes > 0
+    $e.principal.ip = $src_ip
+    $e.target.ip = $dst_ip
+    $src_ip != ""
+    $dst_ip != ""
+
+  match:
+    $src_ip, $dst_ip over 1h
+
+  outcome:
+    $risk_score = 84
+    $total_bytes = sum($e.network.sent_bytes)
+    $avg_bytes = avg($e.network.sent_bytes)
+    $max_bytes = max($e.network.sent_bytes)
+    $flow_count = count($e.metadata.id)
+
+  condition:
+    $total_bytes > 536870912 and $avg_bytes > 10485760
+
+  options:
+    suppression_window = 2h
+}
