@@ -1,0 +1,33 @@
+// Description: Detects bulk listing/download or unexpected overwrite of ML training datasets, feature stores, or model registries.
+// CVE: No specific CVE mapped
+// MITRE ATT&CK: T1530, T1565
+// Severity: HIGH
+
+rule ai_ml_registry_training_data_bulk_access {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects bulk listing/download or unexpected overwrite of ML training datasets, feature stores, or model registries."
+    severity = "HIGH"
+    mitre_attack_tactic = "Collection, Impact"
+    mitre_attack_technique = "T1530, T1565"
+
+  events:
+    $e.principal.user.userid = $user
+    $e.principal.user.userid != /(ml-train|kubeflow|sagemaker-exec)/ nocase
+    $e.target.resource.name = /(model|registry|feature.?store|training|corpus|weights)/ nocase
+    $e.metadata.product_event_type = /(GetObject|ListObjects|DownloadModel|RegisterModel|PutObject)/ nocase
+
+  match:
+    $user over 10m
+
+  outcome:
+    $risk_score = 86
+    $access_count = count($e.metadata.id)
+    $resources = array_distinct($e.target.resource.name)
+
+  condition:
+    #e >= 15
+
+  options:
+    suppression_window = 1h
+}

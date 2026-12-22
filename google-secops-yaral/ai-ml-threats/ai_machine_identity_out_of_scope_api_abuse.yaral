@@ -1,0 +1,33 @@
+// Description: Detects service accounts or machine identities invoking sensitive secret/IAM APIs from external IPs.
+// CVE: No specific CVE mapped
+// MITRE ATT&CK: T1078, T1552
+// Severity: HIGH
+
+rule ai_machine_identity_out_of_scope_api_abuse {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects service accounts or machine identities invoking sensitive secret/IAM APIs from external IPs."
+    severity = "HIGH"
+    mitre_attack_tactic = "Initial Access, Credential Access"
+    mitre_attack_technique = "T1078, T1552"
+
+  events:
+    $e.principal.user.userid = $nhi
+    $nhi = /(svc|service|sp|app|api|bot|machine)/ nocase
+    $e.principal.ip = $src_ip
+    $e.metadata.product_event_type = /(GetSecretValue|SecretGet|AssumeRole|CreateAccessKey|GetServiceAccountKey)/ nocase
+
+  match:
+    $nhi, $src_ip over 15m
+
+  outcome:
+    $risk_score = 88
+    $ops = array_distinct($e.metadata.product_event_type)
+    $source_ips = array_distinct($src_ip)
+
+  condition:
+    #e >= 3
+
+  options:
+    suppression_window = 1h
+}

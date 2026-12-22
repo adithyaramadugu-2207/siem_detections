@@ -1,0 +1,35 @@
+// Description: Detects newly created identities performing immediate sensitive SaaS/cloud access or MFA changes.
+// CVE: No specific CVE mapped
+// MITRE ATT&CK: T1566, T1078, T1136
+// Severity: HIGH
+
+rule ai_synthetic_identity_rapid_sensitive_access {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects newly created identities performing immediate sensitive SaaS/cloud access or MFA changes."
+    severity = "HIGH"
+    mitre_attack_tactic = "Initial Access, Persistence"
+    mitre_attack_technique = "T1566, T1078, T1136"
+
+  events:
+    $create.metadata.event_type = "USER_CREATION"
+    $create.target.user.userid = $user
+
+    $act.metadata.event_type = /USER_LOGIN|USER_RESOURCE_UPDATE_CONTENT/
+    $act.principal.user.userid = $user
+    $act.security_result.action = "ALLOW"
+
+  match:
+    $user over 15m
+
+  outcome:
+    $risk_score = 82
+    $src_ips = array_distinct($act.principal.ip)
+    $apps = array_distinct($act.target.application)
+
+  condition:
+    $create and #act >= 3
+
+  options:
+    suppression_window = 1h
+}

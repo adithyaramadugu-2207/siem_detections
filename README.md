@@ -1,9 +1,10 @@
 # Detection rules
 
-197 Google SecOps rules across 17 categories. **157 SIEM Only** rules use centralized logs or vendor verdicts. **40 SIEM + EDR** rules have host searches for both Falcon LogScale and SentinelOne legacy Deep Visibility. Validate with representative positive and negative events before enabling alerts.
+207 Google SecOps rules across 18 categories. **164 SIEM Only** rules use centralized logs or vendor verdicts. **43 SIEM + EDR** rules have host searches for both Falcon LogScale and SentinelOne legacy Deep Visibility. Validate with representative positive and negative events before enabling alerts.
 
 | Log source | SIEM Only | SIEM + EDR | Total |
 |---|---:|---:|---:|
+| ai-ml-threats | 7 | 3 | 10 |
 | cloud-infrastructure | 12 | 0 | 12 |
 | containers-kubernetes | 8 | 2 | 10 |
 | database-dlp-storage | 7 | 4 | 11 |
@@ -25,7 +26,7 @@
 ## Changes and deployment notes
 
 - Merged overlapping cloud, email, edge, network and application folders. Consolidated seven redundant variants covering audit tampering, public storage, mailbox forwarding, country changes, long DNS names, lateral scans and raw IP downloads. The network scan counts distinct private IPv4 destinations. Private range exclusions alone do not establish Internet origin.
-- Repaired match bindings, enum comparisons, numeric alternatives, file move events and missing thresholds. Added country, destination, account and byte aggregation. Negated IdP matches require nonempty identities and complete IdP ingestion. Correlation windows indicate co-occurrence unless an explicit ordering constraint exists. Treat appliance names as investigation hypotheses. Removed CVE attributions.
+- Repaired match bindings, enum comparisons, numeric alternatives, file move events and missing thresholds. Added country, destination, account and byte aggregation. Negated IdP matches require nonempty identities and complete IdP ingestion. Correlation windows indicate co-occurrence unless an explicit ordering constraint exists. Treat appliance names as investigation hypotheses. Each rule starts with a description, CVE status, severity and any existing ATT&CK mapping. A linked CVE provides investigation context only. A match does not confirm exploitation. For legacy query editors that reject // comments, paste the query below the blank line.
 - Kept RC4 ticket bursts in AD audit logs and recovery inhibition in endpoint telemetry. Split SQL audit from SQL Server child shells. Added token-read process searches, mailbox audit disablement and successful outbound requests for exposed repository secrets.
 - Added ten rules each for GitHub JSON audit actions, vCenter events, CyberArk PAM English audit messages, Defender threat verdicts and local IOC lists. The existing vCenter correlation also moved to virtualization. These are selected source categories from the [Google parser catalog](https://docs.cloud.google.com/chronicle/docs/ingestion/parser-list/supported-default-parsers). Confirm mappings for [GitHub](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/github), [vCenter](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/vmware-vcenter), [CyberArk](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/cyberark-pam) and [Defender](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/microsoft-defender-endpoint). Review planned maintenance and approved admins before alerting on changes.
 - Populate exact-match SecOps STRING lists named malicious_domains, malicious_ips, malicious_urls, malicious_senders, malicious_sha256, malicious_agents, anonymizer_ips, unapproved_resolvers and workstation_ips. Normalize values to match ingested UDM fields and expire stale intelligence. No sample indicators are bundled.
@@ -36,6 +37,16 @@
 
 | Category | Rule | Deployment | Google SecOps | Falcon | SentinelOne |
 |---|---|---|---|---|---|
+| ai-ml-threats | ai_autonomous_adaptive_probing_loop | SIEM + EDR | [YARA-L](google-secops-yaral/ai-ml-threats/ai_autonomous_adaptive_probing_loop.yaral) | [CQL](crowdstrike-cql/ai-ml-threats/ai_autonomous_adaptive_probing_loop.cql) | [S1](sentinelone-dv/ai-ml-threats/ai_autonomous_adaptive_probing_loop.s1ql) |
+| ai-ml-threats | ai_cloud_agent_baseline_deviation | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_cloud_agent_baseline_deviation.yaral) | — | — |
+| ai-ml-threats | ai_coordinated_multi_plane_orchestration | SIEM + EDR | [YARA-L](google-secops-yaral/ai-ml-threats/ai_coordinated_multi_plane_orchestration.yaral) | [CQL](crowdstrike-cql/ai-ml-threats/ai_coordinated_multi_plane_orchestration.cql) | [S1](sentinelone-dv/ai-ml-threats/ai_coordinated_multi_plane_orchestration.s1ql) |
+| ai-ml-threats | ai_human_impossible_speed_interactive_automation | SIEM + EDR | [YARA-L](google-secops-yaral/ai-ml-threats/ai_human_impossible_speed_interactive_automation.yaral) | [CQL](crowdstrike-cql/ai-ml-threats/ai_human_impossible_speed_interactive_automation.cql) | [S1](sentinelone-dv/ai-ml-threats/ai_human_impossible_speed_interactive_automation.s1ql) |
+| ai-ml-threats | ai_iot_fleet_command_burst_synthetic_egress | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_iot_fleet_command_burst_synthetic_egress.yaral) | — | — |
+| ai-ml-threats | ai_machine_identity_out_of_scope_api_abuse | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_machine_identity_out_of_scope_api_abuse.yaral) | — | — |
+| ai-ml-threats | ai_ml_registry_training_data_bulk_access | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_ml_registry_training_data_bulk_access.yaral) | — | — |
+| ai-ml-threats | ai_model_manipulation_guardrail_probe_burst | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_model_manipulation_guardrail_probe_burst.yaral) | — | — |
+| ai-ml-threats | ai_ot_ics_algorithmic_control_loop_anomaly | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_ot_ics_algorithmic_control_loop_anomaly.yaral) | — | — |
+| ai-ml-threats | ai_synthetic_identity_rapid_sensitive_access | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_synthetic_identity_rapid_sensitive_access.yaral) | — | — |
 | cloud-infrastructure | azure_apim_secret_access | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/azure_apim_secret_access.yaral) | — | — |
 | cloud-infrastructure | cloud_assume_role_cross_account_sts | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/cloud_assume_role_cross_account_sts.yaral) | — | — |
 | cloud-infrastructure | cloud_audit_logging_disabled_or_tampered | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/cloud_audit_logging_disabled_or_tampered.yaral) | — | — |

@@ -1,1 +1,7 @@
+// Description: Flags cron file changes or interactive crontab editing.
+// CVE: No specific CVE mapped
+// MITRE ATT&CK: T1053.003
+// Severity: MEDIUM
+// Related YARA-L rule: linux_cron_persistence_modification
+
 (ObjectType = "File" AND EventType In ("File Creation", "File Modification") AND (TgtFilePath StartsWith "/etc/cron" OR TgtFilePath StartsWith "/var/spool/cron")) OR (ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "crontab" AND TgtProcCmdLine ContainsCIS "-e")

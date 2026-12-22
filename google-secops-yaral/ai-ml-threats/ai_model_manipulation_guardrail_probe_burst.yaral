@@ -1,0 +1,33 @@
+// Description: Detects sustained inference boundary probing, guardrail violations, or unauthorized prompt/training data writes.
+// CVE: No specific CVE mapped
+// MITRE ATT&CK: T1213, T1565
+// Severity: HIGH
+
+rule ai_model_manipulation_guardrail_probe_burst {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects sustained inference boundary probing, guardrail violations, or unauthorized prompt/training data writes."
+    severity = "HIGH"
+    mitre_attack_tactic = "Collection, Impact"
+    mitre_attack_technique = "T1213, T1565"
+
+  events:
+    $ml.principal.ip = $src_ip
+    $ml.metadata.product_name = /(Bedrock|Vertex|Azure AI|OpenAI|MLflow|SageMaker)/ nocase
+    ($ml.security_result.action = /BLOCK|DENY/ or
+     $ml.metadata.product_event_type = /(UpdatePrompt|PutObject|RegisterModel|ModifyModel)/ nocase)
+
+  match:
+    $src_ip over 10m
+
+  outcome:
+    $risk_score = 85
+    $event_count = count($ml.metadata.id)
+    $ops = array_distinct($ml.metadata.product_event_type)
+
+  condition:
+    #ml >= 25
+
+  options:
+    suppression_window = 1h
+}

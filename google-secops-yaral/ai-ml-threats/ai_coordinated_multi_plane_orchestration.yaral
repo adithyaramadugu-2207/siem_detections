@@ -1,0 +1,40 @@
+// Description: Detects synchronized state changes across Identity, Cloud control-plane, and Endpoint within 5m.
+// CVE: No specific CVE mapped
+// MITRE ATT&CK: T1098, T1059, T1078
+// Severity: CRITICAL
+
+rule ai_coordinated_multi_plane_orchestration {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects synchronized state changes across Identity, Cloud control-plane, and Endpoint within 5m."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Privilege Escalation, Execution, Defense Evasion"
+    mitre_attack_technique = "T1098, T1059, T1078"
+
+  events:
+    $idp.principal.user.userid = $user
+    $idp.metadata.product_name = /Entra|Okta|Ping/ nocase
+    $idp.metadata.event_type = /USER_RESOURCE_UPDATE_CONTENT|GROUP_MODIFICATION/
+
+    $cloud.principal.user.userid = $user
+    $cloud.metadata.vendor_name = /Amazon|Microsoft|Google/ nocase
+    $cloud.metadata.product_event_type = /(AssumeRole|AttachRolePolicy|AddRole|SetIamPolicy)/ nocase
+
+    $edr.principal.user.userid = $user
+    $edr.metadata.event_type = "PROCESS_LAUNCH"
+    $edr.target.process.file.full_path = /(powershell|pwsh|cmd|bash|sh)(\.exe)?$/ nocase
+
+  match:
+    $user over 5m
+
+  outcome:
+    $risk_score = 95
+    $hosts = array_distinct($edr.principal.hostname)
+    $cloud_ops = array_distinct($cloud.metadata.product_event_type)
+
+  condition:
+    $idp and $cloud and $edr
+
+  options:
+    suppression_window = 1h
+}

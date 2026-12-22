@@ -1,0 +1,35 @@
+// Description: Detects cloud-native AI agents/copilots invoking IAM escalation APIs or triggering consecutive access denials.
+// CVE: No specific CVE mapped
+// MITRE ATT&CK: T1059, T1098
+// Severity: HIGH
+
+rule ai_cloud_agent_baseline_deviation {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects cloud-native AI agents/copilots invoking IAM escalation APIs or triggering consecutive access denials."
+    severity = "HIGH"
+    mitre_attack_tactic = "Execution, Privilege Escalation"
+    mitre_attack_technique = "T1059, T1098"
+
+  events:
+    $agent.principal.user.userid = $agent_id
+    $agent_id = /(agent|copilot|bedrock|vertex|assistant)/ nocase
+    (
+      $agent.security_result.action = /BLOCK|DENY/ or
+      $agent.metadata.product_event_type = /(CreateRole|AttachPolicy|SetIamPolicy|PutBucketPolicy)/ nocase
+    )
+
+  match:
+    $agent_id over 10m
+
+  outcome:
+    $risk_score = 88
+    $event_count = count($agent.metadata.id)
+    $ops = array_distinct($agent.metadata.product_event_type)
+
+  condition:
+    #agent >= 3
+
+  options:
+    suppression_window = 1h
+}

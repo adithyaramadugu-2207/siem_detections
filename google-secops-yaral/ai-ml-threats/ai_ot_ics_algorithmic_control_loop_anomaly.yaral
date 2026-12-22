@@ -1,0 +1,33 @@
+// Description: Detects high-frequency OT/ICS write or setpoint modification bursts indicative of algorithmic control-loop manipulation.
+// CVE: No specific CVE mapped
+// MITRE ATT&CK: T0855, T0836
+// Severity: CRITICAL
+
+rule ai_ot_ics_algorithmic_control_loop_anomaly {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects high-frequency OT/ICS write or setpoint modification bursts indicative of algorithmic control-loop manipulation."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Impair Process Control"
+    mitre_attack_technique = "T0855, T0836"
+
+  events:
+    $ot.principal.ip = $src_ip
+    $ot.target.ip = $plc_ip
+    $ot.network.application_protocol = /(MODBUS|DNP3|S7COMM|OPCUA|ENIP)/ nocase
+    $ot.metadata.description = /(write|setpoint|coil|register|modify)/ nocase
+
+  match:
+    $src_ip, $plc_ip over 5m
+
+  outcome:
+    $risk_score = 94
+    $cmd_count = count($ot.metadata.id)
+    $protos = array_distinct($ot.network.application_protocol)
+
+  condition:
+    #ot >= 20
+
+  options:
+    suppression_window = 30m
+}

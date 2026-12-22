@@ -1,1 +1,7 @@
+// Description: Flags kernel module loaders referencing module files in temporary or home directories.
+// CVE: No specific CVE mapped
+// MITRE ATT&CK: T1547.006
+// Severity: HIGH
+// Related YARA-L rule: linux_kernel_module_load_insmod
+
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName In ("insmod", "modprobe") AND TgtProcCmdLine ContainsCIS ".ko" AND (TgtProcCmdLine ContainsCIS "/tmp/" OR TgtProcCmdLine ContainsCIS "/home/" OR TgtProcCmdLine ContainsCIS "/dev/shm/")

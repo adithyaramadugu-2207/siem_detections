@@ -1,0 +1,38 @@
+// Description: Detects coordinated IoT command bursts or novel external outbound connections from IoT devices.
+// CVE: No specific CVE mapped
+// MITRE ATT&CK: T1071, T1498
+// Severity: HIGH
+
+rule ai_iot_fleet_command_burst_synthetic_egress {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects coordinated IoT command bursts or novel external outbound connections from IoT devices."
+    severity = "HIGH"
+    mitre_attack_tactic = "Command and Control, Impact"
+    mitre_attack_technique = "T1071, T1498"
+
+  events:
+    $iot.principal.ip = $iot_ip
+    (
+      ($iot.network.application_protocol = /MQTT|COAP/ nocase and
+       $iot.metadata.description = /(publish|command|exec|ota)/ nocase) or
+      ($iot.metadata.event_type = "NETWORK_CONNECTION" and
+       $iot.network.direction = "OUTBOUND" and
+       $iot.target.port != 123 and
+       $iot.target.port != 53)
+    )
+
+  match:
+    $iot_ip over 5m
+
+  outcome:
+    $risk_score = 84
+    $burst_count = count($iot.metadata.id)
+    $dest_ips = array_distinct($iot.target.ip)
+
+  condition:
+    #iot >= 30
+
+  options:
+    suppression_window = 1h
+}

@@ -1,1 +1,7 @@
+// Description: Flags task or service creation commands referencing user-writable paths.
+// CVE: No specific CVE mapped
+// MITRE ATT&CK: T1053.005, T1543.003
+// Severity: HIGH
+// Related YARA-L rule: win_scheduled_task_or_service_persistence
+
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName In ("schtasks.exe", "sc.exe") AND TgtProcCmdLine ContainsCIS "create" AND (TgtProcCmdLine ContainsCIS "\Users" OR TgtProcCmdLine ContainsCIS "\Temp" OR TgtProcCmdLine ContainsCIS "\ProgramData")

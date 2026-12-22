@@ -1,0 +1,36 @@
+// Description: Detects rapid denied/error responses immediately followed by mutated discovery/access pivots within 2m.
+// CVE: No specific CVE mapped
+// MITRE ATT&CK: T1087, T1190, T1059
+// Severity: HIGH
+
+rule ai_autonomous_adaptive_probing_loop {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects rapid denied/error responses immediately followed by mutated discovery/access pivots within 2m."
+    severity = "HIGH"
+    mitre_attack_tactic = "Discovery, Initial Access, Execution"
+    mitre_attack_technique = "T1087, T1190, T1059"
+
+  events:
+    $err.principal.ip = $src_ip
+    $err.security_result.action = /BLOCK|FAIL|DENY/
+    $err.metadata.event_type = /NETWORK_HTTP|USER_LOGIN|GENERIC_EVENT/
+
+    $ok.principal.ip = $src_ip
+    $ok.security_result.action = "ALLOW"
+    $ok.metadata.product_event_type = /(List|Describe|Get|Enumerate|AssumeRole)/ nocase
+
+  match:
+    $src_ip over 2m
+
+  outcome:
+    $risk_score = 85
+    $err_count = count($err.metadata.id)
+    $ok_count = count($ok.metadata.id)
+
+  condition:
+    #err >= 5 and #ok >= 3
+
+  options:
+    suppression_window = 30m
+}

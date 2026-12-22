@@ -13,6 +13,12 @@ for root, ext in zip(roots, ['yaral', 'cql', 's1ql']):
     sets.append(keys)
     for p in paths:
         s = p.read_text(encoding='utf8')
+        header, separator, s = s.partition('\n\n')
+        assert separator and all(line.startswith('// ') for line in header.splitlines()), p
+        assert re.match(r'// Description: \S[^\n]+\n// CVE: (No specific CVE mapped|CVE-\d{4}-\d{4,}.*)\n', header), p
+        assert '// Severity: ' in header, p
+        if '// CVE: CVE-' in header:
+            assert '// Reference: https://' in header, p
         clean = re.sub(r'\\.', '', s)
         assert clean.count('(') == clean.count(')'), p
         if ext == 'yaral':
