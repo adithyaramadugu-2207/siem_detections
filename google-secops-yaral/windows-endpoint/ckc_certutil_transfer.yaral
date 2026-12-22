@@ -1,0 +1,41 @@
+// Description: Certificate utility references URL caching and an HTTPS source.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: The utility may transfer a second stage without a browser.
+// Kill chain: Command and control | Windows | Direct
+// MITRE ATT&CK: T1105 Ingress Tool Transfer | TA0011 Command and Control
+// Data: Windows process creation with full image, command line.
+// False positives: Certificate chain validation and administrative troubleshooting.
+// Tuning: Review destinations against approved certificate authorities and verify written files.
+// Match: One matching event
+
+rule ckc_certutil_transfer {
+  meta:
+    author = "Detection Engineering"
+    description = "Certificate utility references URL caching and an HTTPS source."
+    severity = "HIGH"
+    kill_chain_stage = "Command and control"
+    mitre_attack_tactic = "TA0011 Command and Control"
+    mitre_attack_technique = "T1105"
+    source = "Windows process creation with full image, command line"
+    visibility = "Direct"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.file.full_path = /(^|[\\\/])certutil\.exe$/ nocase
+    $e.target.process.command_line = /\-urlcache.*https:\/\// nocase
+    $e.principal.hostname = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

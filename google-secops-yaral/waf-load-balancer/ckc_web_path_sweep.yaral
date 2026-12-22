@@ -1,0 +1,43 @@
+// Description: One client hits 25 distinct missing administrative paths.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Broad failed probing often precedes exploitation but may be research.
+// Kill chain: Reconnaissance | Public WAF | Partial
+// MITRE ATT&CK: T1595.003 Wordlist Scanning | TA0043 Reconnaissance
+// Data: Internet-facing WAF HTTP requests with real client IP and status.
+// False positives: Authorized external scanning.
+// Tuning: Restore original client IP and exclude scanner ranges and repeated query strings.
+// Match: 25 distinct target.url values per principal.ip, target.hostname in 5m
+
+rule ckc_web_path_sweep {
+  meta:
+    author = "Detection Engineering"
+    description = "One client hits 25 distinct missing administrative paths."
+    severity = "MEDIUM"
+    kill_chain_stage = "Reconnaissance"
+    mitre_attack_tactic = "TA0043 Reconnaissance"
+    mitre_attack_technique = "T1595.003"
+    source = "Internet-facing WAF HTTP requests with real client IP and status"
+    visibility = "Partial"
+
+  events:
+    $e.metadata.event_type = "NETWORK_HTTP"
+    $e.network.http.response_code = 404
+    $e.target.url = /\/(admin|api|backup|config|debug|internal|manage|private|test|wp-)[^?]*$/ nocase
+    $e.principal.ip = $pivot1
+    $e.target.hostname = $pivot2
+    $e.target.url != ""
+
+  match:
+    $pivot1, $pivot2 over 5m
+
+  outcome:
+    $risk_score = 60
+    $observed = count_distinct($e.target.url)
+
+  condition:
+    $e and $observed >= 25
+
+  options:
+    suppression_window = 30m
+}

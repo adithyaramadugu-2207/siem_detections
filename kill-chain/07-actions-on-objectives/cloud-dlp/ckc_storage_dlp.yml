@@ -1,0 +1,29 @@
+title: A sensitive outbound file upload to personal cloud storage is allowed
+id: 2d62e27c-ad95-58ae-98aa-d1c50286c526
+status: test
+description: A sensitive outbound file upload to personal cloud storage is allowed. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1567/002/
+author: Detection Engineering
+tags:
+- attack.exfiltration
+- attack.t1567.002
+level: high
+falsepositives:
+- Approved legal exchanges and business partners
+kill_chain_stage: Actions on objectives
+technology: Cloud DLP
+attack_tactics: TA0010 Exfiltration
+attack_technique: T1567.002 Exfiltration to Cloud Storage
+visibility: Direct
+data_source: DLP file transfer record with confirmed personal tenant and sensitive content policy
+tuning: Require a final allowed upload and review recipient tenant exceptions
+severity_reason: An observed sensitive transfer outside managed storage can be a breach
+logsource:
+  product: enterprise_udm
+  definition: DLP file transfer record with confirmed personal tenant and sensitive content policy
+detection:
+  selection:
+    security_result.rule_name: sensitive_upload_personal_storage
+    security_result.action: ALLOW
+  condition: selection

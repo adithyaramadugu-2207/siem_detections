@@ -1,0 +1,32 @@
+title: Task Scheduler receives a task creation command referencing encoded PowerShell
+id: 575182af-037f-53f6-879e-35233e2c3187
+status: test
+description: Task Scheduler receives a task creation command referencing encoded PowerShell. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1053/005/
+author: Detection Engineering
+tags:
+- attack.execution
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1053.005
+level: high
+falsepositives:
+- Endpoint management jobs
+kill_chain_stage: Installation
+technology: Windows
+attack_tactics: TA0002 Execution, TA0003 Persistence, TA0004 Privilege Escalation
+attack_technique: T1053.005 Scheduled Task
+visibility: Direct
+data_source: Windows process creation with full image, command line
+tuning: Restrict exceptions to reviewed task names and signed management parents
+severity_reason: A recurring interpreter can restore access after reboot
+logsource:
+  product: enterprise_udm
+  definition: Windows process creation with full image, command line
+detection:
+  selection:
+    metadata.event_type: PROCESS_LAUNCH
+    target.process.file.full_path|re|i: (^|[\\/])schtasks\.exe$
+    target.process.command_line|re|i: /create.*powershell.* \-enc
+  condition: selection

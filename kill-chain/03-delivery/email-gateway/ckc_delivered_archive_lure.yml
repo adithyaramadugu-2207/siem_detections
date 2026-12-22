@@ -1,0 +1,30 @@
+title: Mail gateway permits an executable disguised with a document extension
+id: 551ae86e-b618-5b54-87ef-3ce53cd43e05
+status: test
+description: Mail gateway permits an executable disguised with a document extension. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1566/001/
+author: Detection Engineering
+tags:
+- attack.initial_access
+- attack.t1566.001
+level: high
+falsepositives:
+- Internal training mail and old software distribution
+kill_chain_stage: Delivery
+technology: Email gateway
+attack_tactics: TA0001 Initial Access
+attack_technique: T1566.001 Spearphishing Attachment
+visibility: Partial
+data_source: Inbound mail gateway delivery records with attachment path and final disposition
+tuning: Scope to external senders and allow known simulation message IDs
+severity_reason: A recipient can execute the disguised attachment
+logsource:
+  product: enterprise_udm
+  definition: Inbound mail gateway delivery records with attachment path and final disposition
+detection:
+  selection:
+    metadata.event_type: EMAIL_TRANSACTION
+    security_result.action: ALLOW
+    target.file.full_path|re|i: \.(pdf|docx|xlsx|jpg)\.(exe|scr|js|hta|lnk)$
+  condition: selection

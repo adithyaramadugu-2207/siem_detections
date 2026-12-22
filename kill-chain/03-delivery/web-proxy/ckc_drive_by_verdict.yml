@@ -1,0 +1,31 @@
+title: A proxy permits a response classified as a browser exploit landing page
+id: 91b85f53-37ca-5c4f-8a3d-66154d29574e
+status: test
+description: A proxy permits a response classified as a browser exploit landing page. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1189/
+author: Detection Engineering
+tags:
+- attack.initial_access
+- attack.t1189
+level: high
+falsepositives:
+- Security testing and sandbox egress
+kill_chain_stage: Delivery
+technology: Web proxy
+attack_tactics: TA0001 Initial Access
+attack_technique: T1189 Drive-by Compromise
+visibility: Partial
+data_source: Secure web gateway response verdict and transaction disposition
+tuning: Separate analyst browsing and verify final response was not replaced
+severity_reason: The response reached the browser but endpoint execution remains unknown
+logsource:
+  product: enterprise_udm
+  definition: Secure web gateway response verdict and transaction disposition
+detection:
+  selection:
+    metadata.event_type: NETWORK_HTTP
+    security_result.rule_name: browser_exploit_landing
+    security_result.action: ALLOW
+    network.http.response_code: 200
+  condition: selection

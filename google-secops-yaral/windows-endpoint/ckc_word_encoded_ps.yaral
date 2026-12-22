@@ -1,0 +1,42 @@
+// Description: Word launches PowerShell with an encoded command option.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Script execution from a document with obfuscated input is unusual.
+// Kill chain: Exploitation | Windows | Direct
+// MITRE ATT&CK: T1059.001 PowerShell | TA0002 Execution
+// Data: Windows process creation with full image, command line and parent image.
+// False positives: Signed document automation.
+// Tuning: Verify the parent signer and exclude only approved document workflows.
+// Match: One matching event
+
+rule ckc_word_encoded_ps {
+  meta:
+    author = "Detection Engineering"
+    description = "Word launches PowerShell with an encoded command option."
+    severity = "HIGH"
+    kill_chain_stage = "Exploitation"
+    mitre_attack_tactic = "TA0002 Execution"
+    mitre_attack_technique = "T1059.001"
+    source = "Windows process creation with full image, command line and parent image"
+    visibility = "Direct"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.principal.process.file.full_path = /(^|[\\\/])winword\.exe$/ nocase
+    $e.target.process.command_line = / \-enc/ nocase
+    $e.principal.hostname = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,40 @@
+// Description: A database statement exports rows to an external storage location.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Database-native extraction can bypass endpoint visibility.
+// Kill chain: Actions on objectives | Database audit | Partial
+// MITRE ATT&CK: T1213.006 Databases | TA0009 Collection
+// Data: SQL audit normalized statement description with actor identity.
+// False positives: Data warehouse exports and analytics pipelines.
+// Tuning: Exclude scheduled roles and validate destination ownership.
+// Match: One matching event
+
+rule ckc_sql_export {
+  meta:
+    author = "Detection Engineering"
+    description = "A database statement exports rows to an external storage location."
+    severity = "HIGH"
+    kill_chain_stage = "Actions on objectives"
+    mitre_attack_tactic = "TA0009 Collection"
+    mitre_attack_technique = "T1213.006"
+    source = "SQL audit normalized statement description with actor identity"
+    visibility = "Partial"
+
+  events:
+    $e.metadata.product_name = /(Snowflake|PostgreSQL|Redshift)/ nocase
+    $e.metadata.description = /(copy\s+into|unload\s*\().{0,500}(s3:\/\/|azure:\/\/|gcs:\/\/)/ nocase
+    $e.principal.user.userid = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

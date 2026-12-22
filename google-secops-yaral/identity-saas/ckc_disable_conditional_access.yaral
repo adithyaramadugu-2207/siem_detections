@@ -1,0 +1,41 @@
+// Description: An Entra policy update includes a new disabled state.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Disabling sign-in restrictions can expose a protected identity population.
+// Kill chain: Installation | Entra ID | Direct
+// MITRE ATT&CK: T1556.009 Conditional Access Policies | TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access
+// Data: Entra audit with changed properties normalized to newState in description.
+// False positives: Controlled replacement of a conditional access policy.
+// Tuning: Verify a replacement is enforcing the same population and controls.
+// Match: One matching event
+
+rule ckc_disable_conditional_access {
+  meta:
+    author = "Detection Engineering"
+    description = "An Entra policy update includes a new disabled state."
+    severity = "HIGH"
+    kill_chain_stage = "Installation"
+    mitre_attack_tactic = "TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access"
+    mitre_attack_technique = "T1556.009"
+    source = "Entra audit with changed properties normalized to newState in description"
+    visibility = "Direct"
+
+  events:
+    $e.metadata.product_name = /(Entra|Azure AD)/ nocase
+    $e.metadata.product_event_type = /update conditional access policy/ nocase
+    $e.metadata.description = /\bnewState\s*[:=]\s*disabled\b/ nocase
+    $e.metadata.id = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

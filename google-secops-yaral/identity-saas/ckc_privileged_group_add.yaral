@@ -1,0 +1,41 @@
+// Description: Windows logs a member addition to a privileged domain group.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Membership can establish durable administrative control.
+// Kill chain: Installation | Active Directory | Direct
+// MITRE ATT&CK: T1098.007 Additional Local or Domain Groups | TA0003 Persistence, TA0004 Privilege Escalation
+// Data: Domain controller security group management events with resolved target group.
+// False positives: Help desk elevation and approved just-in-time access.
+// Tuning: Scope by group SID where localized and verify the membership expires.
+// Match: One matching event
+
+rule ckc_privileged_group_add {
+  meta:
+    author = "Detection Engineering"
+    description = "Windows logs a member addition to a privileged domain group."
+    severity = "HIGH"
+    kill_chain_stage = "Installation"
+    mitre_attack_tactic = "TA0003 Persistence, TA0004 Privilege Escalation"
+    mitre_attack_technique = "T1098.007"
+    source = "Domain controller security group management events with resolved target group"
+    visibility = "Direct"
+
+  events:
+    $e.metadata.log_type = "WINEVTLOG"
+    $e.metadata.product_event_type = /^(4728|4756)$/ nocase
+    $e.target.group.group_display_name = /^(Domain Admins|Enterprise Admins|Schema Admins)$/ nocase
+    $e.metadata.id = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,42 @@
+// Description: A client requests 30 distinct long TXT names.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Rapid distinct long labels can carry tasking or encoded data.
+// Kill chain: Command and control | DNS resolvers | Partial
+// MITRE ATT&CK: T1071.004 DNS | TA0011 Command and Control
+// Data: Recursive resolver questions retaining the originating client IP.
+// False positives: DKIM lookups and device telemetry.
+// Tuning: Exclude mail relays and stable approved domains then inspect shared suffixes.
+// Match: 30 distinct network.dns.questions.name values per principal.ip in 5m
+
+rule ckc_dns_txt_fanout {
+  meta:
+    author = "Detection Engineering"
+    description = "A client requests 30 distinct long TXT names."
+    severity = "HIGH"
+    kill_chain_stage = "Command and control"
+    mitre_attack_tactic = "TA0011 Command and Control"
+    mitre_attack_technique = "T1071.004"
+    source = "Recursive resolver questions retaining the originating client IP"
+    visibility = "Partial"
+
+  events:
+    $e.metadata.event_type = "NETWORK_DNS"
+    $e.network.dns.questions.type = 16
+    $e.network.dns.questions.name = /^[a-z0-9_-]{42,63}\./ nocase
+    $e.principal.ip = $pivot1
+    $e.network.dns.questions.name != ""
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.network.dns.questions.name)
+
+  condition:
+    $e and $observed >= 30
+
+  options:
+    suppression_window = 30m
+}

@@ -1,6 +1,8 @@
 # AI and ML detection audit
 
-The 48 SecOps rules include 40 SIEM-only detections and eight with endpoint hunts. Names of existing SecOps rules remain stable for deployments. Automation speed, authentication events and industrial activity cannot identify an AI operator. Treat generic rules as supporting evidence. A recorded API request can fail. Inspect the response, affected resource and authorization before declaring impact.
+The 51 SecOps rules include 43 SIEM-only detections and eight with endpoint hunts. Names of existing SecOps rules remain stable for deployments. Automation speed, authentication events and industrial activity cannot identify an AI operator. Treat generic rules as supporting evidence. A recorded API request can fail. Inspect the response, affected resource and authorization before declaring impact.
+
+The [kill chain pack](kill-chain/README.md) adds three SIEM-only signals for OpenAI service account proliferation and high inference volume on Bedrock and Vertex AI. Review overlap with the discovery correlations before enabling them.
 
 ## Framework review
 

@@ -1,0 +1,40 @@
+// Description: One vault user generates ten password retrieval records.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Interactive password retrieval at scale can enable privileged takeover.
+// Kill chain: Actions on objectives | CyberArk | Partial
+// MITRE ATT&CK: T1555.005 Password Managers | TA0006 Credential Access
+// Data: CyberArk PAM English audit messages with operator identity.
+// False positives: Automated rotation and connection brokers.
+// Tuning: Exclude verified CPM and broker users and check unique account targets.
+// Match: 10 distinct metadata.id values per principal.user.userid in 5m
+
+rule ckc_vault_retrieval {
+  meta:
+    author = "Detection Engineering"
+    description = "One vault user generates ten password retrieval records."
+    severity = "HIGH"
+    kill_chain_stage = "Actions on objectives"
+    mitre_attack_tactic = "TA0006 Credential Access"
+    mitre_attack_technique = "T1555.005"
+    source = "CyberArk PAM English audit messages with operator identity"
+    visibility = "Partial"
+
+  events:
+    $e.metadata.log_type = "CYBERARK_PAM"
+    $e.metadata.description = /(retrieve|show|view)(d|ed)? (account )?password/ nocase
+    $e.principal.user.userid = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e and $observed >= 10
+
+  options:
+    suppression_window = 30m
+}

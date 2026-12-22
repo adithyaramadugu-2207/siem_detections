@@ -1,0 +1,65 @@
+title: One client hits 25 distinct missing administrative paths - Source events
+id: a5a03a6f-397e-5f35-b220-173529289d42
+status: test
+description: Input for the linked correlation only. One client hits 25 distinct missing administrative paths.
+references:
+- https://attack.mitre.org/techniques/T1595/003/
+author: Detection Engineering
+tags:
+- attack.reconnaissance
+- attack.t1595.003
+level: medium
+falsepositives:
+- Authorized external scanning
+kill_chain_stage: Reconnaissance
+technology: Public WAF
+attack_tactics: TA0043 Reconnaissance
+attack_technique: T1595.003 Wordlist Scanning
+visibility: Partial
+data_source: Internet-facing WAF HTTP requests with real client IP and status
+tuning: Restore original client IP and exclude scanner ranges and repeated query strings
+severity_reason: Broad failed probing often precedes exploitation but may be research
+logsource:
+  product: enterprise_udm
+  definition: Internet-facing WAF HTTP requests with real client IP and status
+detection:
+  selection:
+    metadata.event_type: NETWORK_HTTP
+    network.http.response_code: 404
+    target.url|re|i: /(admin|api|backup|config|debug|internal|manage|private|test|wp-)[^?]*$
+  condition: selection
+name: ckc_web_path_sweep_events
+---
+title: One client hits 25 distinct missing administrative paths
+id: 243b1a8e-21d4-5965-987a-d17d65d2fbfe
+status: test
+description: One client hits 25 distinct missing administrative paths. 25 distinct target.url values per principal.ip,
+  target.hostname in 5m.
+references:
+- https://attack.mitre.org/techniques/T1595/003/
+author: Detection Engineering
+tags:
+- attack.reconnaissance
+- attack.t1595.003
+level: medium
+falsepositives:
+- Authorized external scanning
+kill_chain_stage: Reconnaissance
+technology: Public WAF
+attack_tactics: TA0043 Reconnaissance
+attack_technique: T1595.003 Wordlist Scanning
+visibility: Partial
+data_source: Internet-facing WAF HTTP requests with real client IP and status
+tuning: Restore original client IP and exclude scanner ranges and repeated query strings
+severity_reason: Broad failed probing often precedes exploitation but may be research
+correlation:
+  type: value_count
+  rules:
+  - ckc_web_path_sweep_events
+  group-by:
+  - principal.ip
+  - target.hostname
+  timespan: 5m
+  condition:
+    field: target.url
+    gte: 25

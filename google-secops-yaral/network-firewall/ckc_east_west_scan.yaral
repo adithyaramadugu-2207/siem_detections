@@ -1,0 +1,43 @@
+// Description: A source reaches 25 distinct destinations on management port 5985.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Fan-out indicates discovery but does not show authentication.
+// Kill chain: Actions on objectives | Internal firewall | Partial
+// MITRE ATT&CK: T1046 Network Service Discovery | TA0007 Discovery
+// Data: Internal firewall with east-west label in description.
+// False positives: Patch orchestration and vulnerability management.
+// Tuning: Exclude verified management subnets and check direction at the sensor.
+// Match: 25 distinct target.ip values per principal.ip in 5m
+
+rule ckc_east_west_scan {
+  meta:
+    author = "Detection Engineering"
+    description = "A source reaches 25 distinct destinations on management port 5985."
+    severity = "MEDIUM"
+    kill_chain_stage = "Actions on objectives"
+    mitre_attack_tactic = "TA0007 Discovery"
+    mitre_attack_technique = "T1046"
+    source = "Internal firewall with east-west label in description"
+    visibility = "Partial"
+
+  events:
+    $e.metadata.event_type = "NETWORK_CONNECTION"
+    $e.target.port = 5985
+    $e.metadata.product_name = /(Firewall|FortiGate|PAN-OS)/ nocase
+    $e.metadata.description = /east[- ]west/ nocase
+    $e.principal.ip = $pivot1
+    $e.target.ip != ""
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 60
+    $observed = count_distinct($e.target.ip)
+
+  condition:
+    $e and $observed >= 25
+
+  options:
+    suppression_window = 30m
+}

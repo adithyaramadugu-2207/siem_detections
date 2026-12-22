@@ -1,0 +1,41 @@
+// Description: One operator powers off five distinct virtual machines.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Rapid shutdown can interrupt multiple dependent services.
+// Kill chain: Actions on objectives | VMware vCenter | Partial
+// MITRE ATT&CK: T1529 System Shutdown/Reboot | TA0040 Impact
+// Data: vCenter VmPoweredOffEvent with operator and unique VM name.
+// False positives: Cluster maintenance or disaster recovery.
+// Tuning: Correlate with approved change windows and distinguish HA failover.
+// Match: 5 distinct target.resource.name values per principal.user.userid in 10m
+
+rule ckc_mass_vm_shutdown {
+  meta:
+    author = "Detection Engineering"
+    description = "One operator powers off five distinct virtual machines."
+    severity = "HIGH"
+    kill_chain_stage = "Actions on objectives"
+    mitre_attack_tactic = "TA0040 Impact"
+    mitre_attack_technique = "T1529"
+    source = "vCenter VmPoweredOffEvent with operator and unique VM name"
+    visibility = "Partial"
+
+  events:
+    $e.metadata.log_type = "VMWARE_VCENTER"
+    $e.metadata.product_event_type = /(^|[.])VmPoweredOffEvent$/ nocase
+    $e.principal.user.userid = $pivot1
+    $e.target.resource.name != ""
+
+  match:
+    $pivot1 over 10m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.target.resource.name)
+
+  condition:
+    $e and $observed >= 5
+
+  options:
+    suppression_window = 30m
+}

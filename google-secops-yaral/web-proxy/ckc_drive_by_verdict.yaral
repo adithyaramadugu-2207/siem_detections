@@ -1,0 +1,43 @@
+// Description: A proxy permits a response classified as a browser exploit landing page.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: The response reached the browser but endpoint execution remains unknown.
+// Kill chain: Delivery | Web proxy | Partial
+// MITRE ATT&CK: T1189 Drive-by Compromise | TA0001 Initial Access
+// Data: Secure web gateway response verdict and transaction disposition.
+// False positives: Security testing and sandbox egress.
+// Tuning: Separate analyst browsing and verify final response was not replaced.
+// Match: One matching event
+
+rule ckc_drive_by_verdict {
+  meta:
+    author = "Detection Engineering"
+    description = "A proxy permits a response classified as a browser exploit landing page."
+    severity = "HIGH"
+    kill_chain_stage = "Delivery"
+    mitre_attack_tactic = "TA0001 Initial Access"
+    mitre_attack_technique = "T1189"
+    source = "Secure web gateway response verdict and transaction disposition"
+    visibility = "Partial"
+
+  events:
+    $e.metadata.event_type = "NETWORK_HTTP"
+    $e.security_result.rule_name = "browser_exploit_landing"
+    $e.security_result.action = "ALLOW"
+    $e.network.http.response_code = 200
+    $e.principal.ip = $pivot1
+    $e.target.hostname = $pivot2
+
+  match:
+    $pivot1, $pivot2 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,31 @@
+title: Launchctl bootstraps a per-user launch agent
+id: ec71abc5-8246-50a4-bcde-2e0fbbc8f4fe
+status: test
+description: Launchctl bootstraps a per-user launch agent. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1543/001/
+author: Detection Engineering
+tags:
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1543.001
+level: high
+falsepositives:
+- User application installation
+kill_chain_stage: Installation
+technology: macOS
+attack_tactics: TA0003 Persistence, TA0004 Privilege Escalation
+attack_technique: T1543.001 Launch Agent
+visibility: Direct
+data_source: macOS process creation with full image, command line
+tuning: Scope exclusions to signed applications and expected plist paths
+severity_reason: An agent can run again at user login
+logsource:
+  product: enterprise_udm
+  definition: macOS process creation with full image, command line
+detection:
+  selection:
+    metadata.event_type: PROCESS_LAUNCH
+    target.process.file.full_path|re|i: (^|[\\/])launchctl$
+    target.process.command_line|re|i: bootstrap.*/Library/LaunchAgents/
+  condition: selection

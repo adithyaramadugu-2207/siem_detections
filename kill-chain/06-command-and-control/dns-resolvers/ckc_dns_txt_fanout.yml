@@ -1,0 +1,64 @@
+title: A client requests 30 distinct long TXT names - Source events
+id: 747a51f5-732e-5960-ad2a-ce65ec38dfe4
+status: test
+description: Input for the linked correlation only. A client requests 30 distinct long TXT names.
+references:
+- https://attack.mitre.org/techniques/T1071/004/
+author: Detection Engineering
+tags:
+- attack.command_and_control
+- attack.t1071.004
+level: high
+falsepositives:
+- DKIM lookups and device telemetry
+kill_chain_stage: Command and control
+technology: DNS resolvers
+attack_tactics: TA0011 Command and Control
+attack_technique: T1071.004 DNS
+visibility: Partial
+data_source: Recursive resolver questions retaining the originating client IP
+tuning: Exclude mail relays and stable approved domains then inspect shared suffixes
+severity_reason: Rapid distinct long labels can carry tasking or encoded data
+logsource:
+  product: enterprise_udm
+  definition: Recursive resolver questions retaining the originating client IP
+detection:
+  selection:
+    metadata.event_type: NETWORK_DNS
+    network.dns.questions.type: 16
+    network.dns.questions.name|re|i: ^[a-z0-9_-]{42,63}\.
+  condition: selection
+name: ckc_dns_txt_fanout_events
+---
+title: A client requests 30 distinct long TXT names
+id: 37c440c8-9ed6-52c8-bec9-31396ba43d2a
+status: test
+description: A client requests 30 distinct long TXT names. 30 distinct network.dns.questions.name values per principal.ip
+  in 5m.
+references:
+- https://attack.mitre.org/techniques/T1071/004/
+author: Detection Engineering
+tags:
+- attack.command_and_control
+- attack.t1071.004
+level: high
+falsepositives:
+- DKIM lookups and device telemetry
+kill_chain_stage: Command and control
+technology: DNS resolvers
+attack_tactics: TA0011 Command and Control
+attack_technique: T1071.004 DNS
+visibility: Partial
+data_source: Recursive resolver questions retaining the originating client IP
+tuning: Exclude mail relays and stable approved domains then inspect shared suffixes
+severity_reason: Rapid distinct long labels can carry tasking or encoded data
+correlation:
+  type: value_count
+  rules:
+  - ckc_dns_txt_fanout_events
+  group-by:
+  - principal.ip
+  timespan: 5m
+  condition:
+    field: network.dns.questions.name
+    gte: 30

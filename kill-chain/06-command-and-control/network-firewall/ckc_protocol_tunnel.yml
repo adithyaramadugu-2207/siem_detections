@@ -1,0 +1,32 @@
+title: Application inspection permits SSH on an outbound TLS port
+id: 60f92ae7-46b9-58d2-bf4c-bcc425cb51c4
+status: test
+description: Application inspection permits SSH on an outbound TLS port. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1571/
+author: Detection Engineering
+tags:
+- attack.command_and_control
+- attack.t1571
+level: high
+falsepositives:
+- Authorized bastions and developer proxies
+kill_chain_stage: Command and control
+technology: Network firewall
+attack_tactics: TA0011 Command and Control
+attack_technique: T1571 Non-Standard Port
+visibility: Direct
+data_source: Application-aware firewall with protocol classification and ALLOW disposition
+tuning: Verify protocol fingerprint and exclude approved tunnel endpoints
+severity_reason: A protocol mismatch can bypass network egress policy
+logsource:
+  product: enterprise_udm
+  definition: Application-aware firewall with protocol classification and ALLOW disposition
+detection:
+  selection:
+    metadata.event_type: NETWORK_CONNECTION
+    network.direction: OUTBOUND
+    target.port: 443
+    security_result.action: ALLOW
+    target.application|re|i: ^ssh$
+  condition: selection

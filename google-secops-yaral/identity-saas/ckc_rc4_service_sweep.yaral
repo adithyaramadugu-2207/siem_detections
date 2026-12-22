@@ -1,0 +1,42 @@
+// Description: One client requests RC4 tickets for ten distinct service accounts.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Unusual ticket diversity can indicate collection for offline credential attacks.
+// Kill chain: Actions on objectives | Active Directory | Partial
+// MITRE ATT&CK: T1558.003 Kerberoasting | TA0006 Credential Access
+// Data: Domain controller 4769 with ServiceName mapped to target user and TicketEncryptionType in description.
+// False positives: Legacy application pools and RC4 compatibility.
+// Tuning: Exclude known legacy services and compare to the client baseline.
+// Match: 10 distinct target.user.userid values per principal.ip in 5m
+
+rule ckc_rc4_service_sweep {
+  meta:
+    author = "Detection Engineering"
+    description = "One client requests RC4 tickets for ten distinct service accounts."
+    severity = "HIGH"
+    kill_chain_stage = "Actions on objectives"
+    mitre_attack_tactic = "TA0006 Credential Access"
+    mitre_attack_technique = "T1558.003"
+    source = "Domain controller 4769 with ServiceName mapped to target user and TicketEncryptionType in description"
+    visibility = "Partial"
+
+  events:
+    $e.metadata.log_type = "WINEVTLOG"
+    $e.metadata.product_event_type = "4769"
+    $e.metadata.description = /TicketEncryptionType.{0,12}0x17\b/ nocase
+    $e.principal.ip = $pivot1
+    $e.target.user.userid != ""
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.target.user.userid)
+
+  condition:
+    $e and $observed >= 10
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,31 @@
+title: An IAM caller creates console credentials for an existing user
+id: 2f2679a0-5d86-5846-a205-2dc2fa0b5e38
+status: test
+description: An IAM caller creates console credentials for an existing user. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1098/001/
+author: Detection Engineering
+tags:
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098.001
+level: high
+falsepositives:
+- Initial user provisioning
+kill_chain_stage: Installation
+technology: AWS
+attack_tactics: TA0003 Persistence, TA0004 Privilege Escalation
+attack_technique: T1098.001 Additional Cloud Credentials
+visibility: Direct
+data_source: AWS CloudTrail IAM management events
+tuning: Correlate with the IAM lifecycle request and flag old API-only identities
+severity_reason: A new authentication path permits durable interactive access
+logsource:
+  product: enterprise_udm
+  definition: AWS CloudTrail IAM management events
+detection:
+  selection:
+    metadata.log_type: AWS_CLOUDTRAIL
+    target.application: iam.amazonaws.com
+    metadata.product_event_type: CreateLoginProfile
+  condition: selection

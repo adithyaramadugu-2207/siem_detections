@@ -1,0 +1,30 @@
+title: Windows backup utility requests catalog deletion
+id: 81a0892d-3d13-5898-9e33-c496f124a327
+status: test
+description: Windows backup utility requests catalog deletion. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1490/
+author: Detection Engineering
+tags:
+- attack.impact
+- attack.t1490
+level: high
+falsepositives:
+- Recovery troubleshooting
+kill_chain_stage: Actions on objectives
+technology: Windows
+attack_tactics: TA0040 Impact
+attack_technique: T1490 Inhibit System Recovery
+visibility: Direct
+data_source: Windows process creation with full image, command line
+tuning: Check backup operator and recovery ticket
+severity_reason: Catalog removal can frustrate recovery before destructive activity
+logsource:
+  product: enterprise_udm
+  definition: Windows process creation with full image, command line
+detection:
+  selection:
+    metadata.event_type: PROCESS_LAUNCH
+    target.process.file.full_path|re|i: (^|[\\/])wbadmin\.exe$
+    target.process.command_line|re|i: delete.*catalog
+  condition: selection

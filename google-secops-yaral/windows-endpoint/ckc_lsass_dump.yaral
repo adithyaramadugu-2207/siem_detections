@@ -1,0 +1,41 @@
+// Description: Rundll32 references the COM services library minidump export.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: The dump mechanism is consistent with credential access but the target must be confirmed.
+// Kill chain: Actions on objectives | Windows | Partial
+// MITRE ATT&CK: T1003.001 LSASS Memory | TA0006 Credential Access
+// Data: Windows process creation with full image, command line.
+// False positives: Approved crash diagnostics.
+// Tuning: Verify the target PID and require incident approval for LSASS access.
+// Match: One matching event
+
+rule ckc_lsass_dump {
+  meta:
+    author = "Detection Engineering"
+    description = "Rundll32 references the COM services library minidump export."
+    severity = "HIGH"
+    kill_chain_stage = "Actions on objectives"
+    mitre_attack_tactic = "TA0006 Credential Access"
+    mitre_attack_technique = "T1003.001"
+    source = "Windows process creation with full image, command line"
+    visibility = "Partial"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.file.full_path = /(^|[\\\/])rundll32\.exe$/ nocase
+    $e.target.process.command_line = /comsvcs\.dll.*MiniDump/ nocase
+    $e.principal.hostname = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,30 @@
+title: SSH requests reverse forwarding with failure enforcement
+id: dfa44598-6fab-596c-857f-1b8a033f2de9
+status: test
+description: SSH requests reverse forwarding with failure enforcement. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1572/
+author: Detection Engineering
+tags:
+- attack.command_and_control
+- attack.t1572
+level: high
+falsepositives:
+- Managed reverse tunnels
+kill_chain_stage: Command and control
+technology: Linux
+attack_tactics: TA0011 Command and Control
+attack_technique: T1572 Protocol Tunneling
+visibility: Direct
+data_source: Linux process creation with full image, command line
+tuning: Restrict to documented bastions and automation identities
+severity_reason: A persistent reverse tunnel may cross segmentation controls
+logsource:
+  product: enterprise_udm
+  definition: Linux process creation with full image, command line
+detection:
+  selection:
+    metadata.event_type: PROCESS_LAUNCH
+    target.process.file.full_path|re|i: (^|[\\/])ssh$
+    target.process.command_line|re|i: ExitOnForwardFailure=yes.* \-R
+  condition: selection

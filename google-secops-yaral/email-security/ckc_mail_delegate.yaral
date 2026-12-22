@@ -1,0 +1,40 @@
+// Description: Exchange adds recipient permissions for another principal.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Delegated access permits impersonation after password changes.
+// Kill chain: Installation | Microsoft 365 | Direct
+// MITRE ATT&CK: T1098.002 Additional Email Delegate Permissions | TA0003 Persistence, TA0004 Privilege Escalation
+// Data: Microsoft 365 unified audit Exchange admin records.
+// False positives: Shared mailbox provisioning.
+// Tuning: Verify the trustee and suppress approved service desk changes by mailbox.
+// Match: One matching event
+
+rule ckc_mail_delegate {
+  meta:
+    author = "Detection Engineering"
+    description = "Exchange adds recipient permissions for another principal."
+    severity = "HIGH"
+    kill_chain_stage = "Installation"
+    mitre_attack_tactic = "TA0003 Persistence, TA0004 Privilege Escalation"
+    mitre_attack_technique = "T1098.002"
+    source = "Microsoft 365 unified audit Exchange admin records"
+    visibility = "Direct"
+
+  events:
+    $e.metadata.log_type = "OFFICE_365"
+    $e.metadata.product_event_type = "Add-RecipientPermission"
+    $e.metadata.id = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

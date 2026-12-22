@@ -1,0 +1,29 @@
+title: Brand monitoring reports a newly registered impersonation domain
+id: 41f4d6f6-51e3-5cc7-b101-b7bbce64e00e
+status: test
+description: Brand monitoring reports a newly registered impersonation domain. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1583/001/
+author: Detection Engineering
+tags:
+- attack.resource_development
+- attack.t1583.001
+level: medium
+falsepositives:
+- Defensive registrations by brand counsel
+kill_chain_stage: Weaponization
+technology: Threat intelligence
+attack_tactics: TA0042 Resource Development
+attack_technique: T1583.001 Domains
+visibility: Partial
+data_source: Brand monitoring feed normalized with a confirmed new lookalike registration verdict and observed domain
+tuning: Exclude controlled domains and require verified registration time and similarity
+severity_reason: External staging warrants investigation but registration does not prove targeting
+logsource:
+  product: enterprise_udm
+  definition: Brand monitoring feed normalized with a confirmed new lookalike registration verdict and observed domain
+detection:
+  selection:
+    security_result.rule_name: brand_new_lookalike_registration
+    target.hostname|re|i: .+
+  condition: selection

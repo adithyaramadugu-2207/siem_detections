@@ -1,0 +1,41 @@
+// Description: Windows backup utility requests catalog deletion.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Catalog removal can frustrate recovery before destructive activity.
+// Kill chain: Actions on objectives | Windows | Direct
+// MITRE ATT&CK: T1490 Inhibit System Recovery | TA0040 Impact
+// Data: Windows process creation with full image, command line.
+// False positives: Recovery troubleshooting.
+// Tuning: Check backup operator and recovery ticket.
+// Match: One matching event
+
+rule ckc_delete_backup_catalog {
+  meta:
+    author = "Detection Engineering"
+    description = "Windows backup utility requests catalog deletion."
+    severity = "HIGH"
+    kill_chain_stage = "Actions on objectives"
+    mitre_attack_tactic = "TA0040 Impact"
+    mitre_attack_technique = "T1490"
+    source = "Windows process creation with full image, command line"
+    visibility = "Direct"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.file.full_path = /(^|[\\\/])wbadmin\.exe$/ nocase
+    $e.target.process.command_line = /delete.*catalog/ nocase
+    $e.principal.hostname = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

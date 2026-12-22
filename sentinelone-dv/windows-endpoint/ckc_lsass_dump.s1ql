@@ -1,0 +1,12 @@
+// Description: Rundll32 references the COM services library minidump export.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: The dump mechanism is consistent with credential access but the target must be confirmed.
+// Kill chain: Actions on objectives | Windows | Partial
+// MITRE ATT&CK: T1003.001 LSASS Memory | TA0006 Credential Access
+// Data: Windows process creation with full image, command line.
+// False positives: Approved crash diagnostics.
+// Tuning: Verify the target PID and require incident approval for LSASS access.
+// For process telemetry. Review arguments in the event details.
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "rundll32.exe" AND TgtProcCmdLine ContainsCIS "comsvcs.dll" AND TgtProcCmdLine ContainsCIS "MiniDump"

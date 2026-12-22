@@ -1,0 +1,31 @@
+title: An identity administrator assigns a privileged Entra role
+id: bb80e889-b003-58e9-878c-8eea0becf31e
+status: test
+description: An identity administrator assigns a privileged Entra role. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1098/003/
+author: Detection Engineering
+tags:
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098.003
+level: high
+falsepositives:
+- Privileged identity management activations
+kill_chain_stage: Installation
+technology: Entra ID
+attack_tactics: TA0003 Persistence, TA0004 Privilege Escalation
+attack_technique: T1098.003 Additional Cloud Roles
+visibility: Direct
+data_source: Entra directory audit operation with target role in object name
+tuning: Allow time-bound approved activations and verify role object mapping
+severity_reason: Administrative grants can persist after the original login ends
+logsource:
+  product: enterprise_udm
+  definition: Entra directory audit operation with target role in object name
+detection:
+  selection:
+    metadata.product_name|re|i: (Entra|Azure AD)
+    metadata.product_event_type|re|i: ^Add member to role
+    target.resource.name|re|i: ^(Global Administrator|Privileged Role Administrator)$
+  condition: selection

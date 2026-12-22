@@ -1,0 +1,65 @@
+title: One actor accesses administrative shares on five systems - Source events
+id: a1b10c86-5c4f-50f4-a371-a311a504f519
+status: test
+description: Input for the linked correlation only. One actor accesses administrative shares on five systems.
+references:
+- https://attack.mitre.org/techniques/T1021/002/
+author: Detection Engineering
+tags:
+- attack.lateral_movement
+- attack.t1021.002
+level: high
+falsepositives:
+- Help desk software and endpoint deployment
+kill_chain_stage: Actions on objectives
+technology: Windows security audit
+attack_tactics: TA0008 Lateral Movement
+attack_technique: T1021.002 SMB/Windows Admin Shares
+visibility: Partial
+data_source: Forwarded Windows 5140 share access with server mapped to target hostname and ShareName to description
+tuning: Exclude approved management servers and verify related logon events
+severity_reason: Rapid administrative share access may enable lateral movement
+logsource:
+  product: enterprise_udm
+  definition: Forwarded Windows 5140 share access with server mapped to target hostname and ShareName to description
+detection:
+  selection:
+    metadata.log_type: WINEVTLOG
+    metadata.product_event_type: '5140'
+    metadata.description|re|i: \\(ADMIN|C)\$
+  condition: selection
+name: ckc_remote_admin_share_events
+---
+title: One actor accesses administrative shares on five systems
+id: 462e0a72-8f20-58bb-8cff-226446cd98d0
+status: test
+description: One actor accesses administrative shares on five systems. 5 distinct target.hostname values per principal.user.userid,
+  principal.ip in 10m.
+references:
+- https://attack.mitre.org/techniques/T1021/002/
+author: Detection Engineering
+tags:
+- attack.lateral_movement
+- attack.t1021.002
+level: high
+falsepositives:
+- Help desk software and endpoint deployment
+kill_chain_stage: Actions on objectives
+technology: Windows security audit
+attack_tactics: TA0008 Lateral Movement
+attack_technique: T1021.002 SMB/Windows Admin Shares
+visibility: Partial
+data_source: Forwarded Windows 5140 share access with server mapped to target hostname and ShareName to description
+tuning: Exclude approved management servers and verify related logon events
+severity_reason: Rapid administrative share access may enable lateral movement
+correlation:
+  type: value_count
+  rules:
+  - ckc_remote_admin_share_events
+  group-by:
+  - principal.user.userid
+  - principal.ip
+  timespan: 10m
+  condition:
+    field: target.hostname
+    gte: 5

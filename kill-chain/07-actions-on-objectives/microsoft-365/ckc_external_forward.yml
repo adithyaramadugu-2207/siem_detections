@@ -1,0 +1,30 @@
+title: An Exchange inbox rule forwards mail to a recipient outside the organization
+id: fc1cad28-dcbf-5e22-ad3a-4e672db367e1
+status: test
+description: An Exchange inbox rule forwards mail to a recipient outside the organization. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1114/003/
+author: Detection Engineering
+tags:
+- attack.collection
+- attack.t1114.003
+level: high
+falsepositives:
+- Approved help desk and partner mail flows
+kill_chain_stage: Actions on objectives
+technology: Microsoft 365
+attack_tactics: TA0009 Collection
+attack_technique: T1114.003 Email Forwarding Rule
+visibility: Direct
+data_source: Exchange audit enriched with external recipient classification and forwarding operation
+tuning: Verify recipient domain ownership and scope exceptions to named mailboxes
+severity_reason: A persistent rule can silently copy future messages
+logsource:
+  product: enterprise_udm
+  definition: Exchange audit enriched with external recipient classification and forwarding operation
+detection:
+  selection:
+    metadata.log_type: OFFICE_365
+    metadata.product_event_type|re|i: ^(New|Set)-InboxRule$
+    security_result.rule_name: external_forward_recipient
+  condition: selection

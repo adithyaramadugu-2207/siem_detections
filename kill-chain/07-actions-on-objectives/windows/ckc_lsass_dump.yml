@@ -1,0 +1,30 @@
+title: Rundll32 references the COM services library minidump export
+id: e4bbbf0a-50bf-5997-9640-29b366ec6265
+status: test
+description: Rundll32 references the COM services library minidump export. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1003/001/
+author: Detection Engineering
+tags:
+- attack.credential_access
+- attack.t1003.001
+level: high
+falsepositives:
+- Approved crash diagnostics
+kill_chain_stage: Actions on objectives
+technology: Windows
+attack_tactics: TA0006 Credential Access
+attack_technique: T1003.001 LSASS Memory
+visibility: Partial
+data_source: Windows process creation with full image, command line
+tuning: Verify the target PID and require incident approval for LSASS access
+severity_reason: The dump mechanism is consistent with credential access but the target must be confirmed
+logsource:
+  product: enterprise_udm
+  definition: Windows process creation with full image, command line
+detection:
+  selection:
+    metadata.event_type: PROCESS_LAUNCH
+    target.process.file.full_path|re|i: (^|[\\/])rundll32\.exe$
+    target.process.command_line|re|i: comsvcs\.dll.*MiniDump
+  condition: selection

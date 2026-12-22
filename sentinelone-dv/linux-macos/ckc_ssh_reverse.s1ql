@@ -1,0 +1,12 @@
+// Description: SSH requests reverse forwarding with failure enforcement.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A persistent reverse tunnel may cross segmentation controls.
+// Kill chain: Command and control | Linux | Direct
+// MITRE ATT&CK: T1572 Protocol Tunneling | TA0011 Command and Control
+// Data: Linux process creation with full image, command line.
+// False positives: Managed reverse tunnels.
+// Tuning: Restrict to documented bastions and automation identities.
+// For process telemetry. Review arguments in the event details.
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "ssh" AND TgtProcCmdLine ContainsCIS "ExitOnForwardFailure=yes" AND TgtProcCmdLine ContainsCIS " -R"

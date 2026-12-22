@@ -1,0 +1,29 @@
+title: A production deployment admits an artifact whose provenance check failed
+id: b5ad9d50-f0e5-564a-8ae7-61ca13dd9e04
+status: test
+description: A production deployment admits an artifact whose provenance check failed. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1195/002/
+author: Detection Engineering
+tags:
+- attack.initial_access
+- attack.t1195.002
+level: high
+falsepositives:
+- Emergency builds and signing key rotation
+kill_chain_stage: Delivery
+technology: GitHub and CI
+attack_tactics: TA0001 Initial Access
+attack_technique: T1195.002 Compromise Software Supply Chain
+visibility: Partial
+data_source: CI admission decision joined to GitHub release metadata and repository name
+tuning: Require production scope in the mapped policy and match reviewed emergency releases
+severity_reason: A failed supply chain control permits delivery to downstream environments
+logsource:
+  product: enterprise_udm
+  definition: CI admission decision joined to GitHub release metadata and repository name
+detection:
+  selection:
+    security_result.rule_name: production_release_invalid_provenance
+    security_result.action: ALLOW
+  condition: selection

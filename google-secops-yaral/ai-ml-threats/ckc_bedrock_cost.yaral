@@ -1,0 +1,41 @@
+// Description: One CloudTrail principal issues 500 Bedrock inference requests.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: High call volume can indicate unauthorized paid inference but does not prove charges.
+// Kill chain: Actions on objectives | Amazon Bedrock | Partial
+// MITRE ATT&CK: T1496.004 Cloud Service Hijacking | TA0040 Impact
+// Data: Bedrock runtime CloudTrail inference records with normalized caller identity.
+// False positives: Load tests and production batch inference.
+// Tuning: Baseline by workload and check token usage, errors and actual cost.
+// Match: 500 distinct metadata.id values per principal.user.userid in 5m
+
+rule ckc_bedrock_cost {
+  meta:
+    author = "Detection Engineering"
+    description = "One CloudTrail principal issues 500 Bedrock inference requests."
+    severity = "HIGH"
+    kill_chain_stage = "Actions on objectives"
+    mitre_attack_tactic = "TA0040 Impact"
+    mitre_attack_technique = "T1496.004"
+    source = "Bedrock runtime CloudTrail inference records with normalized caller identity"
+    visibility = "Partial"
+
+  events:
+    $e.metadata.log_type = "AWS_CLOUDTRAIL"
+    $e.target.application = "bedrock.amazonaws.com"
+    $e.metadata.product_event_type = /^(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream)$/ nocase
+    $e.principal.user.userid = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e and $observed >= 500
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,64 @@
+title: One client requests RC4 tickets for ten distinct service accounts - Source events
+id: 7fd49d15-5d20-50d0-aa88-e7123cf0f951
+status: test
+description: Input for the linked correlation only. One client requests RC4 tickets for ten distinct service accounts.
+references:
+- https://attack.mitre.org/techniques/T1558/003/
+author: Detection Engineering
+tags:
+- attack.credential_access
+- attack.t1558.003
+level: high
+falsepositives:
+- Legacy application pools and RC4 compatibility
+kill_chain_stage: Actions on objectives
+technology: Active Directory
+attack_tactics: TA0006 Credential Access
+attack_technique: T1558.003 Kerberoasting
+visibility: Partial
+data_source: Domain controller 4769 with ServiceName mapped to target user and TicketEncryptionType in description
+tuning: Exclude known legacy services and compare to the client baseline
+severity_reason: Unusual ticket diversity can indicate collection for offline credential attacks
+logsource:
+  product: enterprise_udm
+  definition: Domain controller 4769 with ServiceName mapped to target user and TicketEncryptionType in description
+detection:
+  selection:
+    metadata.log_type: WINEVTLOG
+    metadata.product_event_type: '4769'
+    metadata.description|re|i: TicketEncryptionType.{0,12}0x17\b
+  condition: selection
+name: ckc_rc4_service_sweep_events
+---
+title: One client requests RC4 tickets for ten distinct service accounts
+id: 36703772-bf18-5bf4-b66a-8dc7f1543292
+status: test
+description: One client requests RC4 tickets for ten distinct service accounts. 10 distinct target.user.userid values
+  per principal.ip in 5m.
+references:
+- https://attack.mitre.org/techniques/T1558/003/
+author: Detection Engineering
+tags:
+- attack.credential_access
+- attack.t1558.003
+level: high
+falsepositives:
+- Legacy application pools and RC4 compatibility
+kill_chain_stage: Actions on objectives
+technology: Active Directory
+attack_tactics: TA0006 Credential Access
+attack_technique: T1558.003 Kerberoasting
+visibility: Partial
+data_source: Domain controller 4769 with ServiceName mapped to target user and TicketEncryptionType in description
+tuning: Exclude known legacy services and compare to the client baseline
+severity_reason: Unusual ticket diversity can indicate collection for offline credential attacks
+correlation:
+  type: value_count
+  rules:
+  - ckc_rc4_service_sweep_events
+  group-by:
+  - principal.ip
+  timespan: 5m
+  condition:
+    field: target.user.userid
+    gte: 10

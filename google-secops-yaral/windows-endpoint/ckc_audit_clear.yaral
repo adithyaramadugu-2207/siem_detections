@@ -1,0 +1,41 @@
+// Description: Windows event utility clears the Security log.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Loss of local evidence can conceal further activity.
+// Kill chain: Installation | Windows | Direct
+// MITRE ATT&CK: T1685.005 Clear Windows Event Logs | TA0112 Defense Impairment
+// Data: Windows process creation with full image, command line.
+// False positives: Forensic lab resets.
+// Tuning: Limit to documented maintenance and confirm Windows event 1102.
+// Match: One matching event
+
+rule ckc_audit_clear {
+  meta:
+    author = "Detection Engineering"
+    description = "Windows event utility clears the Security log."
+    severity = "HIGH"
+    kill_chain_stage = "Installation"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+    mitre_attack_technique = "T1685.005"
+    source = "Windows process creation with full image, command line"
+    visibility = "Direct"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.file.full_path = /(^|[\\\/])wevtutil\.exe$/ nocase
+    $e.target.process.command_line = / cl .*security/ nocase
+    $e.principal.hostname = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

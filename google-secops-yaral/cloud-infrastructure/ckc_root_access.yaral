@@ -1,0 +1,42 @@
+// Description: CloudTrail records successful root console access.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Root access bypasses ordinary delegated role boundaries.
+// Kill chain: Exploitation | AWS | Direct
+// MITRE ATT&CK: T1078.004 Cloud Accounts | TA0005 Stealth, TA0003 Persistence, TA0004 Privilege Escalation, TA0001 Initial Access
+// Data: AWS CloudTrail sign-in records with root ARN and ALLOW result.
+// False positives: Emergency account recovery.
+// Tuning: Require a corresponding approved incident and review root MFA.
+// Match: One matching event
+
+rule ckc_root_access {
+  meta:
+    author = "Detection Engineering"
+    description = "CloudTrail records successful root console access."
+    severity = "HIGH"
+    kill_chain_stage = "Exploitation"
+    mitre_attack_tactic = "TA0005 Stealth, TA0003 Persistence, TA0004 Privilege Escalation, TA0001 Initial Access"
+    mitre_attack_technique = "T1078.004"
+    source = "AWS CloudTrail sign-in records with root ARN and ALLOW result"
+    visibility = "Direct"
+
+  events:
+    $e.metadata.log_type = "AWS_CLOUDTRAIL"
+    $e.metadata.product_event_type = "ConsoleLogin"
+    $e.principal.user.userid = /^arn:[^:]+:iam::[0-9]{12}:root$/ nocase
+    $e.security_result.action = "ALLOW"
+    $e.principal.user.userid = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

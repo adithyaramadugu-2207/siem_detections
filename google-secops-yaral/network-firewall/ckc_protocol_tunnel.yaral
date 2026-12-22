@@ -1,0 +1,44 @@
+// Description: Application inspection permits SSH on an outbound TLS port.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A protocol mismatch can bypass network egress policy.
+// Kill chain: Command and control | Network firewall | Direct
+// MITRE ATT&CK: T1571 Non-Standard Port | TA0011 Command and Control
+// Data: Application-aware firewall with protocol classification and ALLOW disposition.
+// False positives: Authorized bastions and developer proxies.
+// Tuning: Verify protocol fingerprint and exclude approved tunnel endpoints.
+// Match: One matching event
+
+rule ckc_protocol_tunnel {
+  meta:
+    author = "Detection Engineering"
+    description = "Application inspection permits SSH on an outbound TLS port."
+    severity = "HIGH"
+    kill_chain_stage = "Command and control"
+    mitre_attack_tactic = "TA0011 Command and Control"
+    mitre_attack_technique = "T1571"
+    source = "Application-aware firewall with protocol classification and ALLOW disposition"
+    visibility = "Direct"
+
+  events:
+    $e.metadata.event_type = "NETWORK_CONNECTION"
+    $e.network.direction = "OUTBOUND"
+    $e.target.port = 443
+    $e.security_result.action = "ALLOW"
+    $e.target.application = /^ssh$/ nocase
+    $e.principal.ip = $pivot1
+    $e.target.ip = $pivot2
+
+  match:
+    $pivot1, $pivot2 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,40 @@
+// Description: A production deployment admits an artifact whose provenance check failed.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A failed supply chain control permits delivery to downstream environments.
+// Kill chain: Delivery | GitHub and CI | Partial
+// MITRE ATT&CK: T1195.002 Compromise Software Supply Chain | TA0001 Initial Access
+// Data: CI admission decision joined to GitHub release metadata and repository name.
+// False positives: Emergency builds and signing key rotation.
+// Tuning: Require production scope in the mapped policy and match reviewed emergency releases.
+// Match: One matching event
+
+rule ckc_unsigned_release {
+  meta:
+    author = "Detection Engineering"
+    description = "A production deployment admits an artifact whose provenance check failed."
+    severity = "HIGH"
+    kill_chain_stage = "Delivery"
+    mitre_attack_tactic = "TA0001 Initial Access"
+    mitre_attack_technique = "T1195.002"
+    source = "CI admission decision joined to GitHub release metadata and repository name"
+    visibility = "Partial"
+
+  events:
+    $e.security_result.rule_name = "production_release_invalid_provenance"
+    $e.security_result.action = "ALLOW"
+    $e.target.resource.name = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

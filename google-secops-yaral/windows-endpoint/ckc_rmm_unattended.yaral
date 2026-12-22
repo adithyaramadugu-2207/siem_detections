@@ -1,0 +1,41 @@
+// Description: AnyDesk installation requests automatic startup.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Unapproved unattended access can provide durable remote control.
+// Kill chain: Command and control | Windows | Partial
+// MITRE ATT&CK: T1219.002 Remote Desktop Software | TA0011 Command and Control
+// Data: Windows process creation with full image, command line.
+// False positives: Authorized remote support installation.
+// Tuning: Check deployment agent, signer and support ticket.
+// Match: One matching event
+
+rule ckc_rmm_unattended {
+  meta:
+    author = "Detection Engineering"
+    description = "AnyDesk installation requests automatic startup."
+    severity = "HIGH"
+    kill_chain_stage = "Command and control"
+    mitre_attack_tactic = "TA0011 Command and Control"
+    mitre_attack_technique = "T1219.002"
+    source = "Windows process creation with full image, command line"
+    visibility = "Partial"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.file.full_path = /(^|[\\\/])anydesk\.exe$/ nocase
+    $e.target.process.command_line = /\-\-install.*\-\-start\-with\-win/ nocase
+    $e.principal.hostname = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

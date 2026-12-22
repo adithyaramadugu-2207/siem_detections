@@ -1,0 +1,31 @@
+title: A Bash command appends to an SSH authorized keys file
+id: f992605e-27a1-5f5c-8de0-0f73efc28cce
+status: test
+description: A Bash command appends to an SSH authorized keys file. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1098/004/
+author: Detection Engineering
+tags:
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098.004
+level: high
+falsepositives:
+- Infrastructure provisioning
+kill_chain_stage: Installation
+technology: Linux
+attack_tactics: TA0003 Persistence, TA0004 Privilege Escalation
+attack_technique: T1098.004 SSH Authorized Keys
+visibility: Direct
+data_source: Linux process creation with full image, command line
+tuning: Verify key fingerprint and approved provisioning windows
+severity_reason: An added key may bypass account password rotation
+logsource:
+  product: enterprise_udm
+  definition: Linux process creation with full image, command line
+detection:
+  selection:
+    metadata.event_type: PROCESS_LAUNCH
+    target.process.file.full_path|re|i: (^|[\\/])bash$
+    target.process.command_line|re|i: '>>.*authorized_keys'
+  condition: selection

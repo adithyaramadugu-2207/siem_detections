@@ -1,0 +1,30 @@
+title: Windows event utility clears the Security log
+id: 13e18e19-0231-50bf-be19-ad52278ce15d
+status: test
+description: Windows event utility clears the Security log. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1685/005/
+author: Detection Engineering
+tags:
+- attack.defense_impairment
+- attack.t1685.005
+level: high
+falsepositives:
+- Forensic lab resets
+kill_chain_stage: Installation
+technology: Windows
+attack_tactics: TA0112 Defense Impairment
+attack_technique: T1685.005 Clear Windows Event Logs
+visibility: Direct
+data_source: Windows process creation with full image, command line
+tuning: Limit to documented maintenance and confirm Windows event 1102
+severity_reason: Loss of local evidence can conceal further activity
+logsource:
+  product: enterprise_udm
+  definition: Windows process creation with full image, command line
+detection:
+  selection:
+    metadata.event_type: PROCESS_LAUNCH
+    target.process.file.full_path|re|i: (^|[\\/])wevtutil\.exe$
+    target.process.command_line|re|i: ' cl .*security'
+  condition: selection

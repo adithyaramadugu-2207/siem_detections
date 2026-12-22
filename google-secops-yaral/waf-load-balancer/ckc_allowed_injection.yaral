@@ -1,0 +1,43 @@
+// Description: WAF permits an injection pattern on an externally served application.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A reachable request bypassed filtering but a 200 does not prove compromise.
+// Kill chain: Exploitation | Public WAF | Partial
+// MITRE ATT&CK: T1190 Exploit Public-Facing Application | TA0001 Initial Access
+// Data: WAF transactions with decoded URI and upstream response status.
+// False positives: Security validation and query demo applications.
+// Tuning: Exclude approved assessments and inspect server traces for execution.
+// Match: One matching event
+
+rule ckc_allowed_injection {
+  meta:
+    author = "Detection Engineering"
+    description = "WAF permits an injection pattern on an externally served application."
+    severity = "HIGH"
+    kill_chain_stage = "Exploitation"
+    mitre_attack_tactic = "TA0001 Initial Access"
+    mitre_attack_technique = "T1190"
+    source = "WAF transactions with decoded URI and upstream response status"
+    visibility = "Partial"
+
+  events:
+    $e.metadata.event_type = "NETWORK_HTTP"
+    $e.security_result.action = "ALLOW"
+    $e.network.http.response_code = 200
+    $e.target.url = /(union(\s|%20|\+)+select|%2e%2e%2f.*etc%2fpasswd)/ nocase
+    $e.principal.ip = $pivot1
+    $e.target.hostname = $pivot2
+
+  match:
+    $pivot1, $pivot2 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

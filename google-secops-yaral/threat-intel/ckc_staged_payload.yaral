@@ -1,0 +1,40 @@
+// Description: External monitoring confirms a malicious payload staged on a brand lure.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A functioning hosted payload creates a near-term delivery risk.
+// Kill chain: Weaponization | Threat intelligence | Partial
+// MITRE ATT&CK: T1608.001 Upload Malware | TA0042 Resource Development
+// Data: Digital risk feed with sandbox confirmation and a staging host.
+// False positives: Research sinkholes and approved simulation sites.
+// Tuning: Require a current payload verdict and validate ownership before blocking.
+// Match: One matching event
+
+rule ckc_staged_payload {
+  meta:
+    author = "Detection Engineering"
+    description = "External monitoring confirms a malicious payload staged on a brand lure."
+    severity = "HIGH"
+    kill_chain_stage = "Weaponization"
+    mitre_attack_tactic = "TA0042 Resource Development"
+    mitre_attack_technique = "T1608.001"
+    source = "Digital risk feed with sandbox confirmation and a staging host"
+    visibility = "Partial"
+
+  events:
+    $e.security_result.rule_name = "brand_lure_malware_hosted"
+    $e.target.hostname = /.+/ nocase
+    $e.target.hostname = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

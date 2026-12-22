@@ -1,0 +1,41 @@
+// Description: A Bash process explicitly references history clearing.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Loss of command evidence can mask follow-on collection.
+// Kill chain: Actions on objectives | Linux | Direct
+// MITRE ATT&CK: T1070.003 Clear Command History | TA0005 Stealth
+// Data: Linux process creation with full image, command line.
+// False positives: Disposable CI environments.
+// Tuning: Check interactive sessions and exclude only ephemeral build pools.
+// Match: One matching event
+
+rule ckc_history_clear {
+  meta:
+    author = "Detection Engineering"
+    description = "A Bash process explicitly references history clearing."
+    severity = "MEDIUM"
+    kill_chain_stage = "Actions on objectives"
+    mitre_attack_tactic = "TA0005 Stealth"
+    mitre_attack_technique = "T1070.003"
+    source = "Linux process creation with full image, command line"
+    visibility = "Direct"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.file.full_path = /(^|[\\\/])bash$/ nocase
+    $e.target.process.command_line = /history \-c/ nocase
+    $e.principal.hostname = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 60
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

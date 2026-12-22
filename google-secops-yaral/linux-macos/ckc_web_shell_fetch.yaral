@@ -1,0 +1,42 @@
+// Description: A web worker launches a shell that references a remote download.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An internet service spawning a download shell suggests server-side execution.
+// Kill chain: Exploitation | Linux | Direct
+// MITRE ATT&CK: T1059.004 Unix Shell | TA0002 Execution
+// Data: Linux process creation with full image, command line and parent image.
+// False positives: Application build hooks and approved health checks.
+// Tuning: Allow reviewed service paths and job schedules only.
+// Match: One matching event
+
+rule ckc_web_shell_fetch {
+  meta:
+    author = "Detection Engineering"
+    description = "A web worker launches a shell that references a remote download."
+    severity = "HIGH"
+    kill_chain_stage = "Exploitation"
+    mitre_attack_tactic = "TA0002 Execution"
+    mitre_attack_technique = "T1059.004"
+    source = "Linux process creation with full image, command line and parent image"
+    visibility = "Direct"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.file.full_path = /(^|[\\\/])sh$/ nocase
+    $e.principal.process.file.full_path = /(^|[\\\/])nginx$/ nocase
+    $e.target.process.command_line = /curl.*http/ nocase
+    $e.principal.hostname = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

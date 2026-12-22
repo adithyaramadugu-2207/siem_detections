@@ -1,0 +1,30 @@
+title: Exchange adds recipient permissions for another principal
+id: 04832e64-9275-5d49-bdc9-c53a98637887
+status: test
+description: Exchange adds recipient permissions for another principal. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1098/002/
+author: Detection Engineering
+tags:
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098.002
+level: high
+falsepositives:
+- Shared mailbox provisioning
+kill_chain_stage: Installation
+technology: Microsoft 365
+attack_tactics: TA0003 Persistence, TA0004 Privilege Escalation
+attack_technique: T1098.002 Additional Email Delegate Permissions
+visibility: Direct
+data_source: Microsoft 365 unified audit Exchange admin records
+tuning: Verify the trustee and suppress approved service desk changes by mailbox
+severity_reason: Delegated access permits impersonation after password changes
+logsource:
+  product: enterprise_udm
+  definition: Microsoft 365 unified audit Exchange admin records
+detection:
+  selection:
+    metadata.log_type: OFFICE_365
+    metadata.product_event_type: Add-RecipientPermission
+  condition: selection

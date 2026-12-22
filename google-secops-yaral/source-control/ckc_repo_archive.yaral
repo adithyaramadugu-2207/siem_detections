@@ -1,0 +1,41 @@
+// Description: One identity downloads archives of eight repositories.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Broad source code collection may expose secrets or IP.
+// Kill chain: Actions on objectives | GitHub | Partial
+// MITRE ATT&CK: T1213.003 Code Repositories | TA0009 Collection
+// Data: GitHub JSON enterprise audit with action and repository full name.
+// False positives: Scheduled repository backups.
+// Tuning: Exclude backup apps by verified identity and source.
+// Match: 8 distinct target.resource.name values per principal.user.userid in 15m
+
+rule ckc_repo_archive {
+  meta:
+    author = "Detection Engineering"
+    description = "One identity downloads archives of eight repositories."
+    severity = "HIGH"
+    kill_chain_stage = "Actions on objectives"
+    mitre_attack_tactic = "TA0009 Collection"
+    mitre_attack_technique = "T1213.003"
+    source = "GitHub JSON enterprise audit with action and repository full name"
+    visibility = "Partial"
+
+  events:
+    $e.metadata.log_type = "GITHUB"
+    $e.metadata.product_event_type = "repo.download_zip"
+    $e.principal.user.userid = $pivot1
+    $e.target.resource.name != ""
+
+  match:
+    $pivot1 over 15m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.target.resource.name)
+
+  condition:
+    $e and $observed >= 8
+
+  options:
+    suppression_window = 30m
+}

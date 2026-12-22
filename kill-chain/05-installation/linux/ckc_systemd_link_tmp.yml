@@ -1,0 +1,31 @@
+title: Systemd links a service unit from temporary storage
+id: b70f2b89-3bf5-5eda-820c-d0e71bb68592
+status: test
+description: Systemd links a service unit from temporary storage. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1543/002/
+author: Detection Engineering
+tags:
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1543.002
+level: high
+falsepositives:
+- Short-lived development sandboxes
+kill_chain_stage: Installation
+technology: Linux
+attack_tactics: TA0003 Persistence, TA0004 Privilege Escalation
+attack_technique: T1543.002 Systemd Service
+visibility: Direct
+data_source: Linux process creation with full image, command line
+tuning: Exclude disposable build hosts and inspect backing units
+severity_reason: Linked untrusted unit files can control later service execution
+logsource:
+  product: enterprise_udm
+  definition: Linux process creation with full image, command line
+detection:
+  selection:
+    metadata.event_type: PROCESS_LAUNCH
+    target.process.file.full_path|re|i: (^|[\\/])systemctl$
+    target.process.command_line|re|i: link .*/tmp/.*\.service
+  condition: selection

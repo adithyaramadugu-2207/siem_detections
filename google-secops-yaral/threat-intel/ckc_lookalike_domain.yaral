@@ -1,0 +1,40 @@
+// Description: Brand monitoring reports a newly registered impersonation domain.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: External staging warrants investigation but registration does not prove targeting.
+// Kill chain: Weaponization | Threat intelligence | Partial
+// MITRE ATT&CK: T1583.001 Domains | TA0042 Resource Development
+// Data: Brand monitoring feed normalized with a confirmed new lookalike registration verdict and observed domain.
+// False positives: Defensive registrations by brand counsel.
+// Tuning: Exclude controlled domains and require verified registration time and similarity.
+// Match: One matching event
+
+rule ckc_lookalike_domain {
+  meta:
+    author = "Detection Engineering"
+    description = "Brand monitoring reports a newly registered impersonation domain."
+    severity = "MEDIUM"
+    kill_chain_stage = "Weaponization"
+    mitre_attack_tactic = "TA0042 Resource Development"
+    mitre_attack_technique = "T1583.001"
+    source = "Brand monitoring feed normalized with a confirmed new lookalike registration verdict and observed domain"
+    visibility = "Partial"
+
+  events:
+    $e.security_result.rule_name = "brand_new_lookalike_registration"
+    $e.target.hostname = /.+/ nocase
+    $e.target.hostname = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 60
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

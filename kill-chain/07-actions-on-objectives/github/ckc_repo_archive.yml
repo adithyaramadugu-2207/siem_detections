@@ -1,0 +1,63 @@
+title: One identity downloads archives of eight repositories - Source events
+id: 547a812f-96bd-5c98-b121-2c5d3e613eb0
+status: test
+description: Input for the linked correlation only. One identity downloads archives of eight repositories.
+references:
+- https://attack.mitre.org/techniques/T1213/003/
+author: Detection Engineering
+tags:
+- attack.collection
+- attack.t1213.003
+level: high
+falsepositives:
+- Scheduled repository backups
+kill_chain_stage: Actions on objectives
+technology: GitHub
+attack_tactics: TA0009 Collection
+attack_technique: T1213.003 Code Repositories
+visibility: Partial
+data_source: GitHub JSON enterprise audit with action and repository full name
+tuning: Exclude backup apps by verified identity and source
+severity_reason: Broad source code collection may expose secrets or IP
+logsource:
+  product: enterprise_udm
+  definition: GitHub JSON enterprise audit with action and repository full name
+detection:
+  selection:
+    metadata.log_type: GITHUB
+    metadata.product_event_type: repo.download_zip
+  condition: selection
+name: ckc_repo_archive_events
+---
+title: One identity downloads archives of eight repositories
+id: e1c2bf4b-2e85-5082-b4df-8feb407f4e76
+status: test
+description: One identity downloads archives of eight repositories. 8 distinct target.resource.name values per principal.user.userid
+  in 15m.
+references:
+- https://attack.mitre.org/techniques/T1213/003/
+author: Detection Engineering
+tags:
+- attack.collection
+- attack.t1213.003
+level: high
+falsepositives:
+- Scheduled repository backups
+kill_chain_stage: Actions on objectives
+technology: GitHub
+attack_tactics: TA0009 Collection
+attack_technique: T1213.003 Code Repositories
+visibility: Partial
+data_source: GitHub JSON enterprise audit with action and repository full name
+tuning: Exclude backup apps by verified identity and source
+severity_reason: Broad source code collection may expose secrets or IP
+correlation:
+  type: value_count
+  rules:
+  - ckc_repo_archive_events
+  group-by:
+  - principal.user.userid
+  timespan: 15m
+  condition:
+    field: target.resource.name
+    gte: 8

@@ -1,0 +1,30 @@
+title: Certificate utility references URL caching and an HTTPS source
+id: c966512b-2249-5e2f-9121-0505f3ac88d1
+status: test
+description: Certificate utility references URL caching and an HTTPS source. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1105/
+author: Detection Engineering
+tags:
+- attack.command_and_control
+- attack.t1105
+level: high
+falsepositives:
+- Certificate chain validation and administrative troubleshooting
+kill_chain_stage: Command and control
+technology: Windows
+attack_tactics: TA0011 Command and Control
+attack_technique: T1105 Ingress Tool Transfer
+visibility: Direct
+data_source: Windows process creation with full image, command line
+tuning: Review destinations against approved certificate authorities and verify written files
+severity_reason: The utility may transfer a second stage without a browser
+logsource:
+  product: enterprise_udm
+  definition: Windows process creation with full image, command line
+detection:
+  selection:
+    metadata.event_type: PROCESS_LAUNCH
+    target.process.file.full_path|re|i: (^|[\\/])certutil\.exe$
+    target.process.command_line|re|i: \-urlcache.*https://
+  condition: selection

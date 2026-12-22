@@ -1,0 +1,30 @@
+title: A domain audit records use of the replicate directory changes all right
+id: aa628c2a-0a02-56ea-b31b-63884a5c0515
+status: test
+description: A domain audit records use of the replicate directory changes all right. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1003/006/
+author: Detection Engineering
+tags:
+- attack.credential_access
+- attack.t1003.006
+level: high
+falsepositives:
+- Domain controllers and approved directory synchronization
+kill_chain_stage: Actions on objectives
+technology: Active Directory
+attack_tactics: TA0006 Credential Access
+attack_technique: T1003.006 DCSync
+visibility: Partial
+data_source: Domain controller 4662 records with directory access SACL and Properties GUIDs in description
+tuning: Check subject SID and device against replication inventory and confirm domain root access
+severity_reason: Unexpected replication access can expose domain credentials
+logsource:
+  product: enterprise_udm
+  definition: Domain controller 4662 records with directory access SACL and Properties GUIDs in description
+detection:
+  selection:
+    metadata.log_type: WINEVTLOG
+    metadata.product_event_type: '4662'
+    metadata.description|re|i: 1131f6ad-9c07-11d1-f79f-00c04fc2dcd2
+  condition: selection

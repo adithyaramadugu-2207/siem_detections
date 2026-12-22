@@ -1,0 +1,43 @@
+// Description: One user downloads 60 distinct SharePoint objects.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Large collections can precede off-platform transfer.
+// Kill chain: Actions on objectives | Microsoft 365 | Partial
+// MITRE ATT&CK: T1213.002 Sharepoint | TA0009 Collection
+// Data: Microsoft 365 SharePoint FileDownloaded operations with object identifiers.
+// False positives: Library sync and site migration.
+// Tuning: Require distinct full object paths and separate migration accounts.
+// Match: 60 distinct target.resource.name values per principal.user.userid in 10m
+
+rule ckc_sharepoint_download {
+  meta:
+    author = "Detection Engineering"
+    description = "One user downloads 60 distinct SharePoint objects."
+    severity = "HIGH"
+    kill_chain_stage = "Actions on objectives"
+    mitre_attack_tactic = "TA0009 Collection"
+    mitre_attack_technique = "T1213.002"
+    source = "Microsoft 365 SharePoint FileDownloaded operations with object identifiers"
+    visibility = "Partial"
+
+  events:
+    $e.metadata.log_type = "OFFICE_365"
+    $e.metadata.product_event_type = "FileDownloaded"
+    $e.metadata.product_name = /(Office 365|Microsoft 365|SharePoint)/ nocase
+    $e.target.resource.name = /sharepoint[.]com\// nocase
+    $e.principal.user.userid = $pivot1
+    $e.target.resource.name != ""
+
+  match:
+    $pivot1 over 10m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.target.resource.name)
+
+  condition:
+    $e and $observed >= 60
+
+  options:
+    suppression_window = 30m
+}

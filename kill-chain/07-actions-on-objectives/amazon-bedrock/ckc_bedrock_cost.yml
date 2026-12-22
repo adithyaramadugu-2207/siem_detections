@@ -1,0 +1,64 @@
+title: One CloudTrail principal issues 500 Bedrock inference requests - Source events
+id: 9a8da915-db82-5dd0-958b-df19fffe49d2
+status: test
+description: Input for the linked correlation only. One CloudTrail principal issues 500 Bedrock inference requests.
+references:
+- https://attack.mitre.org/techniques/T1496/004/
+author: Detection Engineering
+tags:
+- attack.impact
+- attack.t1496.004
+level: high
+falsepositives:
+- Load tests and production batch inference
+kill_chain_stage: Actions on objectives
+technology: Amazon Bedrock
+attack_tactics: TA0040 Impact
+attack_technique: T1496.004 Cloud Service Hijacking
+visibility: Partial
+data_source: Bedrock runtime CloudTrail inference records with normalized caller identity
+tuning: Baseline by workload and check token usage, errors and actual cost
+severity_reason: High call volume can indicate unauthorized paid inference but does not prove charges
+logsource:
+  product: enterprise_udm
+  definition: Bedrock runtime CloudTrail inference records with normalized caller identity
+detection:
+  selection:
+    metadata.log_type: AWS_CLOUDTRAIL
+    target.application: bedrock.amazonaws.com
+    metadata.product_event_type|re|i: ^(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream)$
+  condition: selection
+name: ckc_bedrock_cost_events
+---
+title: One CloudTrail principal issues 500 Bedrock inference requests
+id: 21d5d0c0-104f-5b9a-9948-dc755ae54335
+status: test
+description: One CloudTrail principal issues 500 Bedrock inference requests. 500 distinct metadata.id values per principal.user.userid
+  in 5m.
+references:
+- https://attack.mitre.org/techniques/T1496/004/
+author: Detection Engineering
+tags:
+- attack.impact
+- attack.t1496.004
+level: high
+falsepositives:
+- Load tests and production batch inference
+kill_chain_stage: Actions on objectives
+technology: Amazon Bedrock
+attack_tactics: TA0040 Impact
+attack_technique: T1496.004 Cloud Service Hijacking
+visibility: Partial
+data_source: Bedrock runtime CloudTrail inference records with normalized caller identity
+tuning: Baseline by workload and check token usage, errors and actual cost
+severity_reason: High call volume can indicate unauthorized paid inference but does not prove charges
+correlation:
+  type: value_count
+  rules:
+  - ckc_bedrock_cost_events
+  group-by:
+  - principal.user.userid
+  timespan: 5m
+  condition:
+    field: metadata.id
+    gte: 500

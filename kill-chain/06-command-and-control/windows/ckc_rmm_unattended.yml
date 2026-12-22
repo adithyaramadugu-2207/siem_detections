@@ -1,0 +1,30 @@
+title: AnyDesk installation requests automatic startup
+id: b7b991fe-804e-57f5-9b1e-9306fd801994
+status: test
+description: AnyDesk installation requests automatic startup. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1219/002/
+author: Detection Engineering
+tags:
+- attack.command_and_control
+- attack.t1219.002
+level: high
+falsepositives:
+- Authorized remote support installation
+kill_chain_stage: Command and control
+technology: Windows
+attack_tactics: TA0011 Command and Control
+attack_technique: T1219.002 Remote Desktop Software
+visibility: Partial
+data_source: Windows process creation with full image, command line
+tuning: Check deployment agent, signer and support ticket
+severity_reason: Unapproved unattended access can provide durable remote control
+logsource:
+  product: enterprise_udm
+  definition: Windows process creation with full image, command line
+detection:
+  selection:
+    metadata.event_type: PROCESS_LAUNCH
+    target.process.file.full_path|re|i: (^|[\\/])anydesk\.exe$
+    target.process.command_line|re|i: \-\-install.*\-\-start\-with\-win
+  condition: selection

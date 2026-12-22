@@ -1,0 +1,29 @@
+title: A network administrator removes an access control list or detaches a packet filter
+id: 1041fb1f-bedb-503c-a224-8ec5cfdf85c4
+status: test
+description: A network administrator removes an access control list or detaches a packet filter. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1686/002/
+author: Detection Engineering
+tags:
+- attack.defense_impairment
+- attack.t1686.002
+level: high
+falsepositives:
+- Routing migrations and emergency policy corrections
+kill_chain_stage: Installation
+technology: Network appliances
+attack_tactics: TA0112 Defense Impairment
+attack_technique: T1686.002 Network Device Firewall
+visibility: Direct
+data_source: Cisco IOS or NX-OS AAA command accounting with normalized command text
+tuning: Constrain by management identity and match approved configuration change records
+severity_reason: Removing a filter changes reachability across trust boundaries
+logsource:
+  product: enterprise_udm
+  definition: Cisco IOS or NX-OS AAA command accounting with normalized command text
+detection:
+  selection:
+    metadata.product_name|re|i: (Cisco IOS|NX-OS)
+    metadata.description|re|i: \bno (ip|ipv6) (access-list|access-group|traffic-filter)\s+\S+
+  condition: selection

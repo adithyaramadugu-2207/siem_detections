@@ -1,0 +1,66 @@
+title: Inbound RDP traffic is blocked across 20 addresses on one port - Source events
+id: bf03d613-5294-593a-9ef9-b2306b2a24a5
+status: test
+description: Input for the linked correlation only. Inbound RDP traffic is blocked across 20 addresses on one port.
+references:
+- https://attack.mitre.org/techniques/T1595/001/
+author: Detection Engineering
+tags:
+- attack.reconnaissance
+- attack.t1595.001
+level: medium
+falsepositives:
+- Provider health probes and internet measurement
+kill_chain_stage: Reconnaissance
+technology: Edge firewall
+attack_tactics: TA0043 Reconnaissance
+attack_technique: T1595.001 Scanning IP Blocks
+visibility: Partial
+data_source: Per-flow perimeter firewall logs before destination NAT
+tuning: Restrict to owned public addresses and verified external sources
+severity_reason: A horizontal scan exposes targeting but the firewall denied access
+logsource:
+  product: enterprise_udm
+  definition: Per-flow perimeter firewall logs before destination NAT
+detection:
+  selection:
+    metadata.event_type: NETWORK_CONNECTION
+    network.direction: INBOUND
+    target.port: 3389
+    security_result.action: BLOCK
+  condition: selection
+name: ckc_blocked_ip_sweep_events
+---
+title: Inbound RDP traffic is blocked across 20 addresses on one port
+id: 2bdb867a-ad69-58eb-89b4-e2b9c46af3a9
+status: test
+description: Inbound RDP traffic is blocked across 20 addresses on one port. 20 distinct target.ip values per principal.ip,
+  target.port in 5m.
+references:
+- https://attack.mitre.org/techniques/T1595/001/
+author: Detection Engineering
+tags:
+- attack.reconnaissance
+- attack.t1595.001
+level: medium
+falsepositives:
+- Provider health probes and internet measurement
+kill_chain_stage: Reconnaissance
+technology: Edge firewall
+attack_tactics: TA0043 Reconnaissance
+attack_technique: T1595.001 Scanning IP Blocks
+visibility: Partial
+data_source: Per-flow perimeter firewall logs before destination NAT
+tuning: Restrict to owned public addresses and verified external sources
+severity_reason: A horizontal scan exposes targeting but the firewall denied access
+correlation:
+  type: value_count
+  rules:
+  - ckc_blocked_ip_sweep_events
+  group-by:
+  - principal.ip
+  - target.port
+  timespan: 5m
+  condition:
+    field: target.ip
+    gte: 20

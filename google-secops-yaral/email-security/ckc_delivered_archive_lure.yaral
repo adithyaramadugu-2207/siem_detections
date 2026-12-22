@@ -1,0 +1,41 @@
+// Description: Mail gateway permits an executable disguised with a document extension.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A recipient can execute the disguised attachment.
+// Kill chain: Delivery | Email gateway | Partial
+// MITRE ATT&CK: T1566.001 Spearphishing Attachment | TA0001 Initial Access
+// Data: Inbound mail gateway delivery records with attachment path and final disposition.
+// False positives: Internal training mail and old software distribution.
+// Tuning: Scope to external senders and allow known simulation message IDs.
+// Match: One matching event
+
+rule ckc_delivered_archive_lure {
+  meta:
+    author = "Detection Engineering"
+    description = "Mail gateway permits an executable disguised with a document extension."
+    severity = "HIGH"
+    kill_chain_stage = "Delivery"
+    mitre_attack_tactic = "TA0001 Initial Access"
+    mitre_attack_technique = "T1566.001"
+    source = "Inbound mail gateway delivery records with attachment path and final disposition"
+    visibility = "Partial"
+
+  events:
+    $e.metadata.event_type = "EMAIL_TRANSACTION"
+    $e.security_result.action = "ALLOW"
+    $e.target.file.full_path = /\.(pdf|docx|xlsx|jpg)\.(exe|scr|js|hta|lnk)$/ nocase
+    $e.metadata.id = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

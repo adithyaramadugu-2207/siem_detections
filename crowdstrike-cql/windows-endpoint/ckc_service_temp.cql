@@ -1,0 +1,15 @@
+// Description: Service Control creates a service referencing a temporary path.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A writable path can supply a privileged service executable.
+// Kill chain: Installation | Windows | Direct
+// MITRE ATT&CK: T1543.003 Windows Service | TA0003 Persistence, TA0004 Privilege Escalation
+// Data: Windows process creation with full image, command line.
+// False positives: Legacy update agents.
+// Tuning: Confirm signer and service binary ownership before tuning.
+// For process telemetry. Review arguments in the event details.
+
+#event_simpleName=ProcessRollup2
+| ImageFileName=/(^|[\\\/])sc\.exe$/i
+| CommandLine=/create .*binpath.*temp/i
+| table([@timestamp, cid, aid, ComputerName, UserName, ParentBaseFileName, ImageFileName, TargetProcessId])

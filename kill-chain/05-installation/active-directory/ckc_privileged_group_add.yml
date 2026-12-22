@@ -1,0 +1,31 @@
+title: Windows logs a member addition to a privileged domain group
+id: 00382a9f-8f09-546b-a3a0-90d627ff55c0
+status: test
+description: Windows logs a member addition to a privileged domain group. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1098/007/
+author: Detection Engineering
+tags:
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098.007
+level: high
+falsepositives:
+- Help desk elevation and approved just-in-time access
+kill_chain_stage: Installation
+technology: Active Directory
+attack_tactics: TA0003 Persistence, TA0004 Privilege Escalation
+attack_technique: T1098.007 Additional Local or Domain Groups
+visibility: Direct
+data_source: Domain controller security group management events with resolved target group
+tuning: Scope by group SID where localized and verify the membership expires
+severity_reason: Membership can establish durable administrative control
+logsource:
+  product: enterprise_udm
+  definition: Domain controller security group management events with resolved target group
+detection:
+  selection:
+    metadata.log_type: WINEVTLOG
+    metadata.product_event_type|re|i: ^(4728|4756)$
+    target.group.group_display_name|re|i: ^(Domain Admins|Enterprise Admins|Schema Admins)$
+  condition: selection

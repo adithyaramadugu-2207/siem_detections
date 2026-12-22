@@ -1,0 +1,30 @@
+title: A Bash process explicitly references history clearing
+id: 4c23e9aa-c6e8-5273-8163-bf243a1e0701
+status: test
+description: A Bash process explicitly references history clearing. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1070/003/
+author: Detection Engineering
+tags:
+- attack.stealth
+- attack.t1070.003
+level: medium
+falsepositives:
+- Disposable CI environments
+kill_chain_stage: Actions on objectives
+technology: Linux
+attack_tactics: TA0005 Stealth
+attack_technique: T1070.003 Clear Command History
+visibility: Direct
+data_source: Linux process creation with full image, command line
+tuning: Check interactive sessions and exclude only ephemeral build pools
+severity_reason: Loss of command evidence can mask follow-on collection
+logsource:
+  product: enterprise_udm
+  definition: Linux process creation with full image, command line
+detection:
+  selection:
+    metadata.event_type: PROCESS_LAUNCH
+    target.process.file.full_path|re|i: (^|[\\/])bash$
+    target.process.command_line|re|i: history \-c
+  condition: selection

@@ -1,0 +1,40 @@
+// Description: Kubernetes API receives an interactive shell exec request.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Direct workload shell access enables changes outside the delivery pipeline.
+// Kill chain: Exploitation | Kubernetes | Direct
+// MITRE ATT&CK: T1609 Container Administration Command | TA0002 Execution
+// Data: Kubernetes API audit request URI including command parameters.
+// False positives: On-call troubleshooting.
+// Tuning: Scope by namespace and link to approved support sessions.
+// Match: One matching event
+
+rule ckc_exec_shell {
+  meta:
+    author = "Detection Engineering"
+    description = "Kubernetes API receives an interactive shell exec request."
+    severity = "HIGH"
+    kill_chain_stage = "Exploitation"
+    mitre_attack_tactic = "TA0002 Execution"
+    mitre_attack_technique = "T1609"
+    source = "Kubernetes API audit request URI including command parameters"
+    visibility = "Direct"
+
+  events:
+    $e.metadata.log_type = "KUBERNETES_AUDIT"
+    $e.target.url = /\/pods\/[^\/?]+\/exec\?.*command=(%2f|\/)?(bin(%2f|\/))?(ba|a|z)?sh(&|$)/ nocase
+    $e.metadata.id = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

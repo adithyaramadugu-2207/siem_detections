@@ -1,0 +1,65 @@
+title: One user downloads 60 distinct SharePoint objects - Source events
+id: 1dd25887-c210-5ee3-aa61-33f89b9008cb
+status: test
+description: Input for the linked correlation only. One user downloads 60 distinct SharePoint objects.
+references:
+- https://attack.mitre.org/techniques/T1213/002/
+author: Detection Engineering
+tags:
+- attack.collection
+- attack.t1213.002
+level: high
+falsepositives:
+- Library sync and site migration
+kill_chain_stage: Actions on objectives
+technology: Microsoft 365
+attack_tactics: TA0009 Collection
+attack_technique: T1213.002 Sharepoint
+visibility: Partial
+data_source: Microsoft 365 SharePoint FileDownloaded operations with object identifiers
+tuning: Require distinct full object paths and separate migration accounts
+severity_reason: Large collections can precede off-platform transfer
+logsource:
+  product: enterprise_udm
+  definition: Microsoft 365 SharePoint FileDownloaded operations with object identifiers
+detection:
+  selection:
+    metadata.log_type: OFFICE_365
+    metadata.product_event_type: FileDownloaded
+    metadata.product_name|re|i: (Office 365|Microsoft 365|SharePoint)
+    target.resource.name|re|i: sharepoint[.]com/
+  condition: selection
+name: ckc_sharepoint_download_events
+---
+title: One user downloads 60 distinct SharePoint objects
+id: c4a3b285-a297-5bce-83b3-b473b2f9030a
+status: test
+description: One user downloads 60 distinct SharePoint objects. 60 distinct target.resource.name values per principal.user.userid
+  in 10m.
+references:
+- https://attack.mitre.org/techniques/T1213/002/
+author: Detection Engineering
+tags:
+- attack.collection
+- attack.t1213.002
+level: high
+falsepositives:
+- Library sync and site migration
+kill_chain_stage: Actions on objectives
+technology: Microsoft 365
+attack_tactics: TA0009 Collection
+attack_technique: T1213.002 Sharepoint
+visibility: Partial
+data_source: Microsoft 365 SharePoint FileDownloaded operations with object identifiers
+tuning: Require distinct full object paths and separate migration accounts
+severity_reason: Large collections can precede off-platform transfer
+correlation:
+  type: value_count
+  rules:
+  - ckc_sharepoint_download_events
+  group-by:
+  - principal.user.userid
+  timespan: 10m
+  condition:
+    field: target.resource.name
+    gte: 60

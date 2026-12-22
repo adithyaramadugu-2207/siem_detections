@@ -1,0 +1,43 @@
+// Description: VPN appliance accepts a session flagged by its authentication risk engine.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Remote access was granted from an unusual network.
+// Kill chain: Exploitation | VPN appliances | Partial
+// MITRE ATT&CK: T1133 External Remote Services | TA0003 Persistence, TA0001 Initial Access
+// Data: GlobalProtect, FortiGate or NetScaler VPN decision with anonymizer finding.
+// False positives: Travelers using legitimate privacy relays.
+// Tuning: Exclude sanctioned relays after confirming device assurance and MFA.
+// Match: One matching event
+
+rule ckc_vpn_anonymous_login {
+  meta:
+    author = "Detection Engineering"
+    description = "VPN appliance accepts a session flagged by its authentication risk engine."
+    severity = "HIGH"
+    kill_chain_stage = "Exploitation"
+    mitre_attack_tactic = "TA0003 Persistence, TA0001 Initial Access"
+    mitre_attack_technique = "T1133"
+    source = "GlobalProtect, FortiGate or NetScaler VPN decision with anonymizer finding"
+    visibility = "Partial"
+
+  events:
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.metadata.product_name = /(GlobalProtect|FortiGate|NetScaler)/ nocase
+    $e.security_result.rule_name = "anonymizer_source"
+    $e.security_result.action = "ALLOW"
+    $e.principal.user.userid = $pivot1
+    $e.principal.ip = $pivot2
+
+  match:
+    $pivot1, $pivot2 over 10m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,40 @@
+// Description: vCenter records a permission addition on a managed resource.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: A permission was added but the role and scope still need verification.
+// Kill chain: Installation | VMware vCenter | Partial
+// MITRE ATT&CK: T1098 Account Manipulation | TA0003 Persistence, TA0004 Privilege Escalation
+// Data: VMware vCenter event name and target object.
+// False positives: Virtualization team onboarding.
+// Tuning: Prioritize root inventory and propagated administrator grants.
+// Match: One matching event
+
+rule ckc_vcenter_permission {
+  meta:
+    author = "Detection Engineering"
+    description = "vCenter records a permission addition on a managed resource."
+    severity = "MEDIUM"
+    kill_chain_stage = "Installation"
+    mitre_attack_tactic = "TA0003 Persistence, TA0004 Privilege Escalation"
+    mitre_attack_technique = "T1098"
+    source = "VMware vCenter event name and target object"
+    visibility = "Partial"
+
+  events:
+    $e.metadata.log_type = "VMWARE_VCENTER"
+    $e.metadata.product_event_type = /(^|[.])PermissionAddedEvent$/ nocase
+    $e.metadata.id = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 60
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

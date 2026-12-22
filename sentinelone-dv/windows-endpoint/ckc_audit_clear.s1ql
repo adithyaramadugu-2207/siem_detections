@@ -1,0 +1,12 @@
+// Description: Windows event utility clears the Security log.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Loss of local evidence can conceal further activity.
+// Kill chain: Installation | Windows | Direct
+// MITRE ATT&CK: T1685.005 Clear Windows Event Logs | TA0112 Defense Impairment
+// Data: Windows process creation with full image, command line.
+// False positives: Forensic lab resets.
+// Tuning: Limit to documented maintenance and confirm Windows event 1102.
+// For process telemetry. Review arguments in the event details.
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "wevtutil.exe" AND TgtProcCmdLine ContainsCIS " cl " AND TgtProcCmdLine ContainsCIS "security"

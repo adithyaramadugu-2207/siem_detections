@@ -1,0 +1,40 @@
+// Description: Azure requests execution through VM Run Command.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Control-plane execution can bypass interactive host access.
+// Kill chain: Exploitation | Azure | Direct
+// MITRE ATT&CK: T1651 Cloud Administration Command | TA0002 Execution
+// Data: Azure Activity operation names for Compute virtual machines.
+// False positives: Fleet repair scripts and inventory jobs.
+// Tuning: Restrict by subscription and allow tightly scoped automation principals.
+// Match: One matching event
+
+rule ckc_vm_run_command {
+  meta:
+    author = "Detection Engineering"
+    description = "Azure requests execution through VM Run Command."
+    severity = "HIGH"
+    kill_chain_stage = "Exploitation"
+    mitre_attack_tactic = "TA0002 Execution"
+    mitre_attack_technique = "T1651"
+    source = "Azure Activity operation names for Compute virtual machines"
+    visibility = "Direct"
+
+  events:
+    $e.metadata.log_type = "AZURE_ACTIVITY"
+    $e.metadata.product_event_type = /^Microsoft\.Compute\/virtualMachines\/runCommand\/action$/ nocase
+    $e.metadata.id = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

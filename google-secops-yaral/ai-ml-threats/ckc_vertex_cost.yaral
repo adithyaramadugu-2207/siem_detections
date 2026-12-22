@@ -1,0 +1,40 @@
+// Description: One caller issues 500 Vertex generative inference requests.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Bursts can indicate quota abuse or hijacked credentials.
+// Kill chain: Actions on objectives | Google Vertex AI | Partial
+// MITRE ATT&CK: T1496.004 Cloud Service Hijacking | TA0040 Impact
+// Data: GCP Data Access audit PredictionService calls with per-request identity.
+// False positives: Planned batch evaluation.
+// Tuning: Tune by project and correlate with spend and service quotas.
+// Match: 500 distinct metadata.id values per principal.user.userid in 5m
+
+rule ckc_vertex_cost {
+  meta:
+    author = "Detection Engineering"
+    description = "One caller issues 500 Vertex generative inference requests."
+    severity = "HIGH"
+    kill_chain_stage = "Actions on objectives"
+    mitre_attack_tactic = "TA0040 Impact"
+    mitre_attack_technique = "T1496.004"
+    source = "GCP Data Access audit PredictionService calls with per-request identity"
+    visibility = "Partial"
+
+  events:
+    $e.metadata.log_type = "GCP_CLOUDAUDIT"
+    $e.metadata.product_event_type = /^google\.cloud\.aiplatform\.v1(beta1)?\.PredictionService\.(StreamGenerateContent|GenerateContent)$/ nocase
+    $e.principal.user.userid = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e and $observed >= 500
+
+  options:
+    suppression_window = 30m
+}

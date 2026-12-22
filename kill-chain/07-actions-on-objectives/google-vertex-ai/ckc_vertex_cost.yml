@@ -1,0 +1,63 @@
+title: One caller issues 500 Vertex generative inference requests - Source events
+id: f8d0c84b-931f-53c7-ac20-bf3f545ab4e5
+status: test
+description: Input for the linked correlation only. One caller issues 500 Vertex generative inference requests.
+references:
+- https://attack.mitre.org/techniques/T1496/004/
+author: Detection Engineering
+tags:
+- attack.impact
+- attack.t1496.004
+level: high
+falsepositives:
+- Planned batch evaluation
+kill_chain_stage: Actions on objectives
+technology: Google Vertex AI
+attack_tactics: TA0040 Impact
+attack_technique: T1496.004 Cloud Service Hijacking
+visibility: Partial
+data_source: GCP Data Access audit PredictionService calls with per-request identity
+tuning: Tune by project and correlate with spend and service quotas
+severity_reason: Bursts can indicate quota abuse or hijacked credentials
+logsource:
+  product: enterprise_udm
+  definition: GCP Data Access audit PredictionService calls with per-request identity
+detection:
+  selection:
+    metadata.log_type: GCP_CLOUDAUDIT
+    metadata.product_event_type|re|i: ^google\.cloud\.aiplatform\.v1(beta1)?\.PredictionService\.(StreamGenerateContent|GenerateContent)$
+  condition: selection
+name: ckc_vertex_cost_events
+---
+title: One caller issues 500 Vertex generative inference requests
+id: 32e91634-87d2-584c-9a1e-3a80ea1ff443
+status: test
+description: One caller issues 500 Vertex generative inference requests. 500 distinct metadata.id values per principal.user.userid
+  in 5m.
+references:
+- https://attack.mitre.org/techniques/T1496/004/
+author: Detection Engineering
+tags:
+- attack.impact
+- attack.t1496.004
+level: high
+falsepositives:
+- Planned batch evaluation
+kill_chain_stage: Actions on objectives
+technology: Google Vertex AI
+attack_tactics: TA0040 Impact
+attack_technique: T1496.004 Cloud Service Hijacking
+visibility: Partial
+data_source: GCP Data Access audit PredictionService calls with per-request identity
+tuning: Tune by project and correlate with spend and service quotas
+severity_reason: Bursts can indicate quota abuse or hijacked credentials
+correlation:
+  type: value_count
+  rules:
+  - ckc_vertex_cost_events
+  group-by:
+  - principal.user.userid
+  timespan: 5m
+  condition:
+    field: metadata.id
+    gte: 500

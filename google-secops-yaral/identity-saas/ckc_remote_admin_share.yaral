@@ -1,0 +1,43 @@
+// Description: One actor accesses administrative shares on five systems.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Rapid administrative share access may enable lateral movement.
+// Kill chain: Actions on objectives | Windows security audit | Partial
+// MITRE ATT&CK: T1021.002 SMB/Windows Admin Shares | TA0008 Lateral Movement
+// Data: Forwarded Windows 5140 share access with server mapped to target hostname and ShareName to description.
+// False positives: Help desk software and endpoint deployment.
+// Tuning: Exclude approved management servers and verify related logon events.
+// Match: 5 distinct target.hostname values per principal.user.userid, principal.ip in 10m
+
+rule ckc_remote_admin_share {
+  meta:
+    author = "Detection Engineering"
+    description = "One actor accesses administrative shares on five systems."
+    severity = "HIGH"
+    kill_chain_stage = "Actions on objectives"
+    mitre_attack_tactic = "TA0008 Lateral Movement"
+    mitre_attack_technique = "T1021.002"
+    source = "Forwarded Windows 5140 share access with server mapped to target hostname and ShareName to description"
+    visibility = "Partial"
+
+  events:
+    $e.metadata.log_type = "WINEVTLOG"
+    $e.metadata.product_event_type = "5140"
+    $e.metadata.description = /\\(ADMIN|C)\$/ nocase
+    $e.principal.user.userid = $pivot1
+    $e.principal.ip = $pivot2
+    $e.target.hostname != ""
+
+  match:
+    $pivot1, $pivot2 over 10m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.target.hostname)
+
+  condition:
+    $e and $observed >= 5
+
+  options:
+    suppression_window = 30m
+}

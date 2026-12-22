@@ -1,0 +1,41 @@
+// Description: MSHTA launches with an HTTPS argument.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A signed system utility can proxy execution of remote script content.
+// Kill chain: Exploitation | Windows | Direct
+// MITRE ATT&CK: T1218.005 Mshta | TA0005 Stealth
+// Data: Windows process creation with full image, command line.
+// False positives: Legacy intranet help applications.
+// Tuning: Allow verified internal application paths and trusted parents.
+// Match: One matching event
+
+rule ckc_mshta_remote {
+  meta:
+    author = "Detection Engineering"
+    description = "MSHTA launches with an HTTPS argument."
+    severity = "HIGH"
+    kill_chain_stage = "Exploitation"
+    mitre_attack_tactic = "TA0005 Stealth"
+    mitre_attack_technique = "T1218.005"
+    source = "Windows process creation with full image, command line"
+    visibility = "Direct"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.file.full_path = /(^|[\\\/])mshta\.exe$/ nocase
+    $e.target.process.command_line = /https:\/\// nocase
+    $e.principal.hostname = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

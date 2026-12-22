@@ -1,0 +1,40 @@
+// Description: A network administrator removes an access control list or detaches a packet filter.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Removing a filter changes reachability across trust boundaries.
+// Kill chain: Installation | Network appliances | Direct
+// MITRE ATT&CK: T1686.002 Network Device Firewall | TA0112 Defense Impairment
+// Data: Cisco IOS or NX-OS AAA command accounting with normalized command text.
+// False positives: Routing migrations and emergency policy corrections.
+// Tuning: Constrain by management identity and match approved configuration change records.
+// Match: One matching event
+
+rule ckc_edge_filter_removal {
+  meta:
+    author = "Detection Engineering"
+    description = "A network administrator removes an access control list or detaches a packet filter."
+    severity = "HIGH"
+    kill_chain_stage = "Installation"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+    mitre_attack_technique = "T1686.002"
+    source = "Cisco IOS or NX-OS AAA command accounting with normalized command text"
+    visibility = "Direct"
+
+  events:
+    $e.metadata.product_name = /(Cisco IOS|NX-OS)/ nocase
+    $e.metadata.description = /\bno (ip|ipv6) (access-list|access-group|traffic-filter)\s+\S+/ nocase
+    $e.principal.user.userid = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

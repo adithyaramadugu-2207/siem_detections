@@ -1,0 +1,44 @@
+// Description: Inbound RDP traffic is blocked across 20 addresses on one port.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: A horizontal scan exposes targeting but the firewall denied access.
+// Kill chain: Reconnaissance | Edge firewall | Partial
+// MITRE ATT&CK: T1595.001 Scanning IP Blocks | TA0043 Reconnaissance
+// Data: Per-flow perimeter firewall logs before destination NAT.
+// False positives: Provider health probes and internet measurement.
+// Tuning: Restrict to owned public addresses and verified external sources.
+// Match: 20 distinct target.ip values per principal.ip, target.port in 5m
+
+rule ckc_blocked_ip_sweep {
+  meta:
+    author = "Detection Engineering"
+    description = "Inbound RDP traffic is blocked across 20 addresses on one port."
+    severity = "MEDIUM"
+    kill_chain_stage = "Reconnaissance"
+    mitre_attack_tactic = "TA0043 Reconnaissance"
+    mitre_attack_technique = "T1595.001"
+    source = "Per-flow perimeter firewall logs before destination NAT"
+    visibility = "Partial"
+
+  events:
+    $e.metadata.event_type = "NETWORK_CONNECTION"
+    $e.network.direction = "INBOUND"
+    $e.target.port = 3389
+    $e.security_result.action = "BLOCK"
+    $e.principal.ip = $pivot1
+    $e.target.port = $pivot2
+    $e.target.ip != ""
+
+  match:
+    $pivot1, $pivot2 over 5m
+
+  outcome:
+    $risk_score = 60
+    $observed = count_distinct($e.target.ip)
+
+  condition:
+    $e and $observed >= 20
+
+  options:
+    suppression_window = 30m
+}

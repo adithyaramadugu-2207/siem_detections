@@ -1,0 +1,41 @@
+// Description: A sensitive outbound file upload to personal cloud storage is allowed.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An observed sensitive transfer outside managed storage can be a breach.
+// Kill chain: Actions on objectives | Cloud DLP | Direct
+// MITRE ATT&CK: T1567.002 Exfiltration to Cloud Storage | TA0010 Exfiltration
+// Data: DLP file transfer record with confirmed personal tenant and sensitive content policy.
+// False positives: Approved legal exchanges and business partners.
+// Tuning: Require a final allowed upload and review recipient tenant exceptions.
+// Match: One matching event
+
+rule ckc_storage_dlp {
+  meta:
+    author = "Detection Engineering"
+    description = "A sensitive outbound file upload to personal cloud storage is allowed."
+    severity = "HIGH"
+    kill_chain_stage = "Actions on objectives"
+    mitre_attack_tactic = "TA0010 Exfiltration"
+    mitre_attack_technique = "T1567.002"
+    source = "DLP file transfer record with confirmed personal tenant and sensitive content policy"
+    visibility = "Direct"
+
+  events:
+    $e.security_result.rule_name = "sensitive_upload_personal_storage"
+    $e.security_result.action = "ALLOW"
+    $e.principal.user.userid = $pivot1
+    $e.target.hostname = $pivot2
+
+  match:
+    $pivot1, $pivot2 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

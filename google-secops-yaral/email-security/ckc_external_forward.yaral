@@ -1,0 +1,41 @@
+// Description: An Exchange inbox rule forwards mail to a recipient outside the organization.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A persistent rule can silently copy future messages.
+// Kill chain: Actions on objectives | Microsoft 365 | Direct
+// MITRE ATT&CK: T1114.003 Email Forwarding Rule | TA0009 Collection
+// Data: Exchange audit enriched with external recipient classification and forwarding operation.
+// False positives: Approved help desk and partner mail flows.
+// Tuning: Verify recipient domain ownership and scope exceptions to named mailboxes.
+// Match: One matching event
+
+rule ckc_external_forward {
+  meta:
+    author = "Detection Engineering"
+    description = "An Exchange inbox rule forwards mail to a recipient outside the organization."
+    severity = "HIGH"
+    kill_chain_stage = "Actions on objectives"
+    mitre_attack_tactic = "TA0009 Collection"
+    mitre_attack_technique = "T1114.003"
+    source = "Exchange audit enriched with external recipient classification and forwarding operation"
+    visibility = "Direct"
+
+  events:
+    $e.metadata.log_type = "OFFICE_365"
+    $e.metadata.product_event_type = /^(New|Set)-InboxRule$/ nocase
+    $e.security_result.rule_name = "external_forward_recipient"
+    $e.principal.user.userid = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,64 @@
+title: A client repeatedly polls a messaging bot API - Source events
+id: 14f8cb8c-4c18-51e5-ab46-6469f84e1a45
+status: test
+description: Input for the linked correlation only. A client repeatedly polls a messaging bot API.
+references:
+- https://attack.mitre.org/techniques/T1071/001/
+author: Detection Engineering
+tags:
+- attack.command_and_control
+- attack.t1071.001
+level: high
+falsepositives:
+- Chat operations bots
+kill_chain_stage: Command and control
+technology: Web proxy
+attack_tactics: TA0011 Command and Control
+attack_technique: T1071.001 Web Protocols
+visibility: Partial
+data_source: Decrypted secure web proxy URL paths with user attribution removed from alerts
+tuning: Allow known integration hosts and redact tokens before storage
+severity_reason: Repeated bot update requests can receive remote instructions
+logsource:
+  product: enterprise_udm
+  definition: Decrypted secure web proxy URL paths with user attribution removed from alerts
+detection:
+  selection:
+    metadata.event_type: NETWORK_HTTP
+    target.hostname|re|i: ^api\.telegram\.org$
+    target.url|re|i: /getUpdates(\?|$)
+    network.http.response_code: 200
+  condition: selection
+name: ckc_bot_polling_events
+---
+title: A client repeatedly polls a messaging bot API
+id: 1a4243e2-6a1c-5ade-824d-b981148d2b90
+status: test
+description: A client repeatedly polls a messaging bot API. 12 distinct metadata.id values per principal.ip in 10m.
+references:
+- https://attack.mitre.org/techniques/T1071/001/
+author: Detection Engineering
+tags:
+- attack.command_and_control
+- attack.t1071.001
+level: high
+falsepositives:
+- Chat operations bots
+kill_chain_stage: Command and control
+technology: Web proxy
+attack_tactics: TA0011 Command and Control
+attack_technique: T1071.001 Web Protocols
+visibility: Partial
+data_source: Decrypted secure web proxy URL paths with user attribution removed from alerts
+tuning: Allow known integration hosts and redact tokens before storage
+severity_reason: Repeated bot update requests can receive remote instructions
+correlation:
+  type: value_count
+  rules:
+  - ckc_bot_polling_events
+  group-by:
+  - principal.ip
+  timespan: 10m
+  condition:
+    field: metadata.id
+    gte: 12

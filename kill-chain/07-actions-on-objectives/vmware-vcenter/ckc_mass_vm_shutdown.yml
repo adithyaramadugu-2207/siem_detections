@@ -1,0 +1,63 @@
+title: One operator powers off five distinct virtual machines - Source events
+id: 816cbc95-ef55-502f-8155-3fed114d4154
+status: test
+description: Input for the linked correlation only. One operator powers off five distinct virtual machines.
+references:
+- https://attack.mitre.org/techniques/T1529/
+author: Detection Engineering
+tags:
+- attack.impact
+- attack.t1529
+level: high
+falsepositives:
+- Cluster maintenance or disaster recovery
+kill_chain_stage: Actions on objectives
+technology: VMware vCenter
+attack_tactics: TA0040 Impact
+attack_technique: T1529 System Shutdown/Reboot
+visibility: Partial
+data_source: vCenter VmPoweredOffEvent with operator and unique VM name
+tuning: Correlate with approved change windows and distinguish HA failover
+severity_reason: Rapid shutdown can interrupt multiple dependent services
+logsource:
+  product: enterprise_udm
+  definition: vCenter VmPoweredOffEvent with operator and unique VM name
+detection:
+  selection:
+    metadata.log_type: VMWARE_VCENTER
+    metadata.product_event_type|re|i: (^|[.])VmPoweredOffEvent$
+  condition: selection
+name: ckc_mass_vm_shutdown_events
+---
+title: One operator powers off five distinct virtual machines
+id: 107c613b-94a9-57e7-af0f-fe5d6611f291
+status: test
+description: One operator powers off five distinct virtual machines. 5 distinct target.resource.name values per principal.user.userid
+  in 10m.
+references:
+- https://attack.mitre.org/techniques/T1529/
+author: Detection Engineering
+tags:
+- attack.impact
+- attack.t1529
+level: high
+falsepositives:
+- Cluster maintenance or disaster recovery
+kill_chain_stage: Actions on objectives
+technology: VMware vCenter
+attack_tactics: TA0040 Impact
+attack_technique: T1529 System Shutdown/Reboot
+visibility: Partial
+data_source: vCenter VmPoweredOffEvent with operator and unique VM name
+tuning: Correlate with approved change windows and distinguish HA failover
+severity_reason: Rapid shutdown can interrupt multiple dependent services
+correlation:
+  type: value_count
+  rules:
+  - ckc_mass_vm_shutdown_events
+  group-by:
+  - principal.user.userid
+  timespan: 10m
+  condition:
+    field: target.resource.name
+    gte: 5

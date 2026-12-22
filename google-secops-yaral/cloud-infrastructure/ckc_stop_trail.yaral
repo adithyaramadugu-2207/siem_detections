@@ -1,0 +1,41 @@
+// Description: A caller requests that CloudTrail logging stop.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Loss of audit continuity can hide persistence and follow-on actions.
+// Kill chain: Installation | AWS | Direct
+// MITRE ATT&CK: T1685.002 Disable or Modify Cloud Log | TA0112 Defense Impairment
+// Data: Organization CloudTrail management events forwarded separately.
+// False positives: Trail migration and decommissioning.
+// Tuning: Validate replacement trail health before excluding a maintenance event.
+// Match: One matching event
+
+rule ckc_stop_trail {
+  meta:
+    author = "Detection Engineering"
+    description = "A caller requests that CloudTrail logging stop."
+    severity = "HIGH"
+    kill_chain_stage = "Installation"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+    mitre_attack_technique = "T1685.002"
+    source = "Organization CloudTrail management events forwarded separately"
+    visibility = "Direct"
+
+  events:
+    $e.metadata.log_type = "AWS_CLOUDTRAIL"
+    $e.target.application = "cloudtrail.amazonaws.com"
+    $e.metadata.product_event_type = "StopLogging"
+    $e.metadata.id = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

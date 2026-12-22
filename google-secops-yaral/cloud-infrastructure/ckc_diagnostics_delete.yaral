@@ -1,0 +1,40 @@
+// Description: Azure deletes a diagnostic setting.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Audit export may stop before downstream controls can respond.
+// Kill chain: Installation | Azure | Direct
+// MITRE ATT&CK: T1685.002 Disable or Modify Cloud Log | TA0112 Defense Impairment
+// Data: Azure Activity administrative operations.
+// False positives: IaC redeployment.
+// Tuning: Verify diagnostics return on the same resource within the change window.
+// Match: One matching event
+
+rule ckc_diagnostics_delete {
+  meta:
+    author = "Detection Engineering"
+    description = "Azure deletes a diagnostic setting."
+    severity = "HIGH"
+    kill_chain_stage = "Installation"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+    mitre_attack_technique = "T1685.002"
+    source = "Azure Activity administrative operations"
+    visibility = "Direct"
+
+  events:
+    $e.metadata.log_type = "AZURE_ACTIVITY"
+    $e.metadata.product_event_type = /^Microsoft\.Insights\/diagnosticSettings\/delete$/ nocase
+    $e.metadata.id = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

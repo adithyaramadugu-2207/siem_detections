@@ -1,0 +1,41 @@
+// Description: An IAM caller creates console credentials for an existing user.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A new authentication path permits durable interactive access.
+// Kill chain: Installation | AWS | Direct
+// MITRE ATT&CK: T1098.001 Additional Cloud Credentials | TA0003 Persistence, TA0004 Privilege Escalation
+// Data: AWS CloudTrail IAM management events.
+// False positives: Initial user provisioning.
+// Tuning: Correlate with the IAM lifecycle request and flag old API-only identities.
+// Match: One matching event
+
+rule ckc_login_profile {
+  meta:
+    author = "Detection Engineering"
+    description = "An IAM caller creates console credentials for an existing user."
+    severity = "HIGH"
+    kill_chain_stage = "Installation"
+    mitre_attack_tactic = "TA0003 Persistence, TA0004 Privilege Escalation"
+    mitre_attack_technique = "T1098.001"
+    source = "AWS CloudTrail IAM management events"
+    visibility = "Direct"
+
+  events:
+    $e.metadata.log_type = "AWS_CLOUDTRAIL"
+    $e.target.application = "iam.amazonaws.com"
+    $e.metadata.product_event_type = "CreateLoginProfile"
+    $e.metadata.id = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,30 @@
+title: vCenter records a permission addition on a managed resource
+id: 20fe27ea-a3b1-5bb4-ad69-9dd4f7c5de0f
+status: test
+description: vCenter records a permission addition on a managed resource. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1098/
+author: Detection Engineering
+tags:
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098
+level: medium
+falsepositives:
+- Virtualization team onboarding
+kill_chain_stage: Installation
+technology: VMware vCenter
+attack_tactics: TA0003 Persistence, TA0004 Privilege Escalation
+attack_technique: T1098 Account Manipulation
+visibility: Partial
+data_source: VMware vCenter event name and target object
+tuning: Prioritize root inventory and propagated administrator grants
+severity_reason: A permission was added but the role and scope still need verification
+logsource:
+  product: enterprise_udm
+  definition: VMware vCenter event name and target object
+detection:
+  selection:
+    metadata.log_type: VMWARE_VCENTER
+    metadata.product_event_type|re|i: (^|[.])PermissionAddedEvent$
+  condition: selection

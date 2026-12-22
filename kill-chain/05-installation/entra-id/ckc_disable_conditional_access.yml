@@ -1,0 +1,32 @@
+title: An Entra policy update includes a new disabled state
+id: 671c861e-25e5-5ad9-9682-d61c35f41b85
+status: test
+description: An Entra policy update includes a new disabled state. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1556/009/
+author: Detection Engineering
+tags:
+- attack.defense_impairment
+- attack.persistence
+- attack.credential_access
+- attack.t1556.009
+level: high
+falsepositives:
+- Controlled replacement of a conditional access policy
+kill_chain_stage: Installation
+technology: Entra ID
+attack_tactics: TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access
+attack_technique: T1556.009 Conditional Access Policies
+visibility: Direct
+data_source: Entra audit with changed properties normalized to newState in description
+tuning: Verify a replacement is enforcing the same population and controls
+severity_reason: Disabling sign-in restrictions can expose a protected identity population
+logsource:
+  product: enterprise_udm
+  definition: Entra audit with changed properties normalized to newState in description
+detection:
+  selection:
+    metadata.product_name|re|i: (Entra|Azure AD)
+    metadata.product_event_type|re|i: update conditional access policy
+    metadata.description|re|i: \bnewState\s*[:=]\s*disabled\b
+  condition: selection

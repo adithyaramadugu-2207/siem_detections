@@ -1,0 +1,30 @@
+title: A caller requests that CloudTrail logging stop
+id: 10aab564-92aa-57f1-b216-84d6be3f0ad1
+status: test
+description: A caller requests that CloudTrail logging stop. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1685/002/
+author: Detection Engineering
+tags:
+- attack.defense_impairment
+- attack.t1685.002
+level: high
+falsepositives:
+- Trail migration and decommissioning
+kill_chain_stage: Installation
+technology: AWS
+attack_tactics: TA0112 Defense Impairment
+attack_technique: T1685.002 Disable or Modify Cloud Log
+visibility: Direct
+data_source: Organization CloudTrail management events forwarded separately
+tuning: Validate replacement trail health before excluding a maintenance event
+severity_reason: Loss of audit continuity can hide persistence and follow-on actions
+logsource:
+  product: enterprise_udm
+  definition: Organization CloudTrail management events forwarded separately
+detection:
+  selection:
+    metadata.log_type: AWS_CLOUDTRAIL
+    target.application: cloudtrail.amazonaws.com
+    metadata.product_event_type: StopLogging
+  condition: selection

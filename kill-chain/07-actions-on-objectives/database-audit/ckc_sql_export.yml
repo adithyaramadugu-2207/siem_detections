@@ -1,0 +1,29 @@
+title: A database statement exports rows to an external storage location
+id: f21d1331-3273-58cd-a860-64fac1d8c25a
+status: test
+description: A database statement exports rows to an external storage location. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1213/006/
+author: Detection Engineering
+tags:
+- attack.collection
+- attack.t1213.006
+level: high
+falsepositives:
+- Data warehouse exports and analytics pipelines
+kill_chain_stage: Actions on objectives
+technology: Database audit
+attack_tactics: TA0009 Collection
+attack_technique: T1213.006 Databases
+visibility: Partial
+data_source: SQL audit normalized statement description with actor identity
+tuning: Exclude scheduled roles and validate destination ownership
+severity_reason: Database-native extraction can bypass endpoint visibility
+logsource:
+  product: enterprise_udm
+  definition: SQL audit normalized statement description with actor identity
+detection:
+  selection:
+    metadata.product_name|re|i: (Snowflake|PostgreSQL|Redshift)
+    metadata.description|re|i: (copy\s+into|unload\s*\().{0,500}(s3://|azure://|gcs://)
+  condition: selection

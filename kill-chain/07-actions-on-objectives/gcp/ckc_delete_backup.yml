@@ -1,0 +1,63 @@
+title: Compute audit records a burst of snapshot deletion requests - Source events
+id: e49f9f08-2d60-588b-b803-0f673168e3d4
+status: test
+description: Input for the linked correlation only. Compute audit records a burst of snapshot deletion requests.
+references:
+- https://attack.mitre.org/techniques/T1490/
+author: Detection Engineering
+tags:
+- attack.impact
+- attack.t1490
+level: high
+falsepositives:
+- Automated retention and snapshot consolidation
+kill_chain_stage: Actions on objectives
+technology: GCP
+attack_tactics: TA0040 Impact
+attack_technique: T1490 Inhibit System Recovery
+visibility: Direct
+data_source: GCP Compute Admin Activity snapshot delete methods
+tuning: Validate resource names and permit only expected retention identities
+severity_reason: Deletion across snapshots may remove recovery options
+logsource:
+  product: enterprise_udm
+  definition: GCP Compute Admin Activity snapshot delete methods
+detection:
+  selection:
+    metadata.log_type: GCP_CLOUDAUDIT
+    metadata.product_event_type|re|i: (^|\.)compute\.snapshots\.delete$
+  condition: selection
+name: ckc_delete_backup_events
+---
+title: Compute audit records a burst of snapshot deletion requests
+id: dcbc0beb-4e69-51f4-ae13-9d70be05db66
+status: test
+description: Compute audit records a burst of snapshot deletion requests. 5 distinct target.resource.name values per
+  principal.user.userid in 10m.
+references:
+- https://attack.mitre.org/techniques/T1490/
+author: Detection Engineering
+tags:
+- attack.impact
+- attack.t1490
+level: high
+falsepositives:
+- Automated retention and snapshot consolidation
+kill_chain_stage: Actions on objectives
+technology: GCP
+attack_tactics: TA0040 Impact
+attack_technique: T1490 Inhibit System Recovery
+visibility: Direct
+data_source: GCP Compute Admin Activity snapshot delete methods
+tuning: Validate resource names and permit only expected retention identities
+severity_reason: Deletion across snapshots may remove recovery options
+correlation:
+  type: value_count
+  rules:
+  - ckc_delete_backup_events
+  group-by:
+  - principal.user.userid
+  timespan: 10m
+  condition:
+    field: target.resource.name
+    gte: 5

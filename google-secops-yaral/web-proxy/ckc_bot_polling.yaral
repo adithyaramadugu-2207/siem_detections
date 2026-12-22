@@ -1,0 +1,42 @@
+// Description: A client repeatedly polls a messaging bot API.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Repeated bot update requests can receive remote instructions.
+// Kill chain: Command and control | Web proxy | Partial
+// MITRE ATT&CK: T1071.001 Web Protocols | TA0011 Command and Control
+// Data: Decrypted secure web proxy URL paths with user attribution removed from alerts.
+// False positives: Chat operations bots.
+// Tuning: Allow known integration hosts and redact tokens before storage.
+// Match: 12 distinct metadata.id values per principal.ip in 10m
+
+rule ckc_bot_polling {
+  meta:
+    author = "Detection Engineering"
+    description = "A client repeatedly polls a messaging bot API."
+    severity = "HIGH"
+    kill_chain_stage = "Command and control"
+    mitre_attack_tactic = "TA0011 Command and Control"
+    mitre_attack_technique = "T1071.001"
+    source = "Decrypted secure web proxy URL paths with user attribution removed from alerts"
+    visibility = "Partial"
+
+  events:
+    $e.metadata.event_type = "NETWORK_HTTP"
+    $e.target.hostname = /^api\.telegram\.org$/ nocase
+    $e.target.url = /\/getUpdates(\?|$)/ nocase
+    $e.network.http.response_code = 200
+    $e.principal.ip = $pivot1
+
+  match:
+    $pivot1 over 10m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e and $observed >= 12
+
+  options:
+    suppression_window = 30m
+}

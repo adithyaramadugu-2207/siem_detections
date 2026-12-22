@@ -1,0 +1,41 @@
+// Description: A domain audit records use of the replicate directory changes all right.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Unexpected replication access can expose domain credentials.
+// Kill chain: Actions on objectives | Active Directory | Partial
+// MITRE ATT&CK: T1003.006 DCSync | TA0006 Credential Access
+// Data: Domain controller 4662 records with directory access SACL and Properties GUIDs in description.
+// False positives: Domain controllers and approved directory synchronization.
+// Tuning: Check subject SID and device against replication inventory and confirm domain root access.
+// Match: One matching event
+
+rule ckc_replication_rights {
+  meta:
+    author = "Detection Engineering"
+    description = "A domain audit records use of the replicate directory changes all right."
+    severity = "HIGH"
+    kill_chain_stage = "Actions on objectives"
+    mitre_attack_tactic = "TA0006 Credential Access"
+    mitre_attack_technique = "T1003.006"
+    source = "Domain controller 4662 records with directory access SACL and Properties GUIDs in description"
+    visibility = "Partial"
+
+  events:
+    $e.metadata.log_type = "WINEVTLOG"
+    $e.metadata.product_event_type = "4662"
+    $e.metadata.description = /1131f6ad-9c07-11d1-f79f-00c04fc2dcd2/ nocase
+    $e.principal.user.userid = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

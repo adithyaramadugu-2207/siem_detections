@@ -1,0 +1,41 @@
+// Description: Compute audit records a burst of snapshot deletion requests.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Deletion across snapshots may remove recovery options.
+// Kill chain: Actions on objectives | GCP | Direct
+// MITRE ATT&CK: T1490 Inhibit System Recovery | TA0040 Impact
+// Data: GCP Compute Admin Activity snapshot delete methods.
+// False positives: Automated retention and snapshot consolidation.
+// Tuning: Validate resource names and permit only expected retention identities.
+// Match: 5 distinct target.resource.name values per principal.user.userid in 10m
+
+rule ckc_delete_backup {
+  meta:
+    author = "Detection Engineering"
+    description = "Compute audit records a burst of snapshot deletion requests."
+    severity = "HIGH"
+    kill_chain_stage = "Actions on objectives"
+    mitre_attack_tactic = "TA0040 Impact"
+    mitre_attack_technique = "T1490"
+    source = "GCP Compute Admin Activity snapshot delete methods"
+    visibility = "Direct"
+
+  events:
+    $e.metadata.log_type = "GCP_CLOUDAUDIT"
+    $e.metadata.product_event_type = /(^|\.)compute\.snapshots\.delete$/ nocase
+    $e.principal.user.userid = $pivot1
+    $e.target.resource.name != ""
+
+  match:
+    $pivot1 over 10m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.target.resource.name)
+
+  condition:
+    $e and $observed >= 5
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,41 @@
+// Description: A Bash command appends to an SSH authorized keys file.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An added key may bypass account password rotation.
+// Kill chain: Installation | Linux | Direct
+// MITRE ATT&CK: T1098.004 SSH Authorized Keys | TA0003 Persistence, TA0004 Privilege Escalation
+// Data: Linux process creation with full image, command line.
+// False positives: Infrastructure provisioning.
+// Tuning: Verify key fingerprint and approved provisioning windows.
+// Match: One matching event
+
+rule ckc_ssh_key_append {
+  meta:
+    author = "Detection Engineering"
+    description = "A Bash command appends to an SSH authorized keys file."
+    severity = "HIGH"
+    kill_chain_stage = "Installation"
+    mitre_attack_tactic = "TA0003 Persistence, TA0004 Privilege Escalation"
+    mitre_attack_technique = "T1098.004"
+    source = "Linux process creation with full image, command line"
+    visibility = "Direct"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.file.full_path = /(^|[\\\/])bash$/ nocase
+    $e.target.process.command_line = />>.*authorized_keys/ nocase
+    $e.principal.hostname = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,35 @@
+title: Audit shows a newly created cluster binding to cluster-admin
+id: 7c2157fa-d344-57dd-a862-3f3788a88322
+status: test
+description: Audit shows a newly created cluster binding to cluster-admin. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1098/006/
+author: Detection Engineering
+tags:
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098.006
+level: high
+falsepositives:
+- Platform bootstrap and break-glass operations
+kill_chain_stage: Installation
+technology: Kubernetes
+attack_tactics: TA0003 Persistence, TA0004 Privilege Escalation
+attack_technique: T1098.006 Additional Container Cluster Roles
+visibility: Direct
+data_source: Kubernetes audit with verb mapped to operation, stage to description and requestBody.roleRef.name to target
+  group
+tuning: Exclude known cluster bootstrap identities after confirming binding subjects
+severity_reason: A cluster-wide admin binding can preserve unrestricted access
+logsource:
+  product: enterprise_udm
+  definition: Kubernetes audit with verb mapped to operation, stage to description and requestBody.roleRef.name to target
+    group
+detection:
+  selection:
+    metadata.log_type: KUBERNETES_AUDIT
+    target.url|re|i: /clusterrolebindings(\?|$)
+    metadata.description: ResponseComplete
+    target.group.group_display_name: cluster-admin
+    metadata.product_event_type: create
+  condition: selection

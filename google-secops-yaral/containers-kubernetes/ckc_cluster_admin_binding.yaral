@@ -1,0 +1,43 @@
+// Description: Audit shows a newly created cluster binding to cluster-admin.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A cluster-wide admin binding can preserve unrestricted access.
+// Kill chain: Installation | Kubernetes | Direct
+// MITRE ATT&CK: T1098.006 Additional Container Cluster Roles | TA0003 Persistence, TA0004 Privilege Escalation
+// Data: Kubernetes audit with verb mapped to operation, stage to description and requestBody.roleRef.name to target group.
+// False positives: Platform bootstrap and break-glass operations.
+// Tuning: Exclude known cluster bootstrap identities after confirming binding subjects.
+// Match: One matching event
+
+rule ckc_cluster_admin_binding {
+  meta:
+    author = "Detection Engineering"
+    description = "Audit shows a newly created cluster binding to cluster-admin."
+    severity = "HIGH"
+    kill_chain_stage = "Installation"
+    mitre_attack_tactic = "TA0003 Persistence, TA0004 Privilege Escalation"
+    mitre_attack_technique = "T1098.006"
+    source = "Kubernetes audit with verb mapped to operation, stage to description and requestBody.roleRef.name to target group"
+    visibility = "Direct"
+
+  events:
+    $e.metadata.log_type = "KUBERNETES_AUDIT"
+    $e.target.url = /\/clusterrolebindings(\?|$)/ nocase
+    $e.metadata.description = "ResponseComplete"
+    $e.target.group.group_display_name = "cluster-admin"
+    $e.metadata.product_event_type = "create"
+    $e.metadata.id = $pivot1
+
+  match:
+    $pivot1 over 5m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

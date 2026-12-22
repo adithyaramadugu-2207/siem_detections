@@ -1,0 +1,42 @@
+// Description: One IP generates rejected logins for 15 different users.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Multiple targeted accounts increase compromise likelihood even without known success.
+// Kill chain: Exploitation | Entra ID and Okta | Partial
+// MITRE ATT&CK: T1110.003 Password Spraying | TA0006 Credential Access
+// Data: Entra or Okta sign-in audit with failed target accounts.
+// False positives: Shared NAT addresses and broken enterprise SSO clients.
+// Tuning: Filter invalid-password failures upstream and separate proxy pools.
+// Match: 15 distinct target.user.userid values per principal.ip in 10m
+
+rule ckc_idp_spray {
+  meta:
+    author = "Detection Engineering"
+    description = "One IP generates rejected logins for 15 different users."
+    severity = "HIGH"
+    kill_chain_stage = "Exploitation"
+    mitre_attack_tactic = "TA0006 Credential Access"
+    mitre_attack_technique = "T1110.003"
+    source = "Entra or Okta sign-in audit with failed target accounts"
+    visibility = "Partial"
+
+  events:
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.metadata.product_name = /(Entra|Azure AD|Okta)/ nocase
+    $e.security_result.action = "BLOCK"
+    $e.principal.ip = $pivot1
+    $e.target.user.userid != ""
+
+  match:
+    $pivot1 over 10m
+
+  outcome:
+    $risk_score = 80
+    $observed = count_distinct($e.target.user.userid)
+
+  condition:
+    $e and $observed >= 15
+
+  options:
+    suppression_window = 30m
+}

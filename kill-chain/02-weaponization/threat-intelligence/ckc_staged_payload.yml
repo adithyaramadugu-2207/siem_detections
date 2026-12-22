@@ -1,0 +1,29 @@
+title: External monitoring confirms a malicious payload staged on a brand lure
+id: 61675782-e6c7-562e-9c93-7b5810d82fd8
+status: test
+description: External monitoring confirms a malicious payload staged on a brand lure. One matching event.
+references:
+- https://attack.mitre.org/techniques/T1608/001/
+author: Detection Engineering
+tags:
+- attack.resource_development
+- attack.t1608.001
+level: high
+falsepositives:
+- Research sinkholes and approved simulation sites
+kill_chain_stage: Weaponization
+technology: Threat intelligence
+attack_tactics: TA0042 Resource Development
+attack_technique: T1608.001 Upload Malware
+visibility: Partial
+data_source: Digital risk feed with sandbox confirmation and a staging host
+tuning: Require a current payload verdict and validate ownership before blocking
+severity_reason: A functioning hosted payload creates a near-term delivery risk
+logsource:
+  product: enterprise_udm
+  definition: Digital risk feed with sandbox confirmation and a staging host
+detection:
+  selection:
+    security_result.rule_name: brand_lure_malware_hosted
+    target.hostname|re|i: .+
+  condition: selection

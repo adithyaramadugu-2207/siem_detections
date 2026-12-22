@@ -1,0 +1,12 @@
+// Description: Systemd links a service unit from temporary storage.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Linked untrusted unit files can control later service execution.
+// Kill chain: Installation | Linux | Direct
+// MITRE ATT&CK: T1543.002 Systemd Service | TA0003 Persistence, TA0004 Privilege Escalation
+// Data: Linux process creation with full image, command line.
+// False positives: Short-lived development sandboxes.
+// Tuning: Exclude disposable build hosts and inspect backing units.
+// For process telemetry. Review arguments in the event details.
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "systemctl" AND TgtProcCmdLine ContainsCIS "link " AND TgtProcCmdLine ContainsCIS "/tmp/" AND TgtProcCmdLine ContainsCIS ".service"
