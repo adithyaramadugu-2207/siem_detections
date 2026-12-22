@@ -1,6 +1,6 @@
 # Detection rules
 
-363 Google SecOps rules across 18 categories. **269 SIEM Only** rules use centralized logs or vendor verdicts. **94 SIEM + EDR** rules have host searches for both Falcon LogScale and SentinelOne legacy Deep Visibility. Validate with representative positive and negative events before enabling alerts.
+368 Google SecOps rules across 18 categories. **271 SIEM Only** rules use centralized logs or vendor verdicts. **97 SIEM + EDR** rules have host searches for both Falcon LogScale and SentinelOne legacy Deep Visibility. Validate with representative positive and negative events before enabling alerts.
 
 | Log source | SIEM Only | SIEM + EDR | Total |
 |---|---:|---:|---:|
@@ -9,17 +9,17 @@
 | containers-kubernetes | 12 | 2 | 14 |
 | database-dlp-storage | 10 | 4 | 14 |
 | dns | 11 | 0 | 11 |
-| email-security | 17 | 1 | 18 |
+| email-security | 17 | 2 | 19 |
 | endpoint-alerts | 11 | 0 | 11 |
 | identity-saas | 27 | 0 | 27 |
-| linux-macos | 0 | 27 | 27 |
+| linux-macos | 0 | 29 | 29 |
 | network-firewall | 17 | 0 | 17 |
 | secrets-pam | 11 | 0 | 11 |
 | source-control | 12 | 0 | 12 |
 | threat-intel | 12 | 0 | 12 |
 | virtualization | 13 | 0 | 13 |
-| vpn-remote-access | 18 | 4 | 22 |
-| waf-load-balancer | 13 | 0 | 13 |
+| vpn-remote-access | 19 | 4 | 23 |
+| waf-load-balancer | 14 | 0 | 14 |
 | web-proxy | 14 | 0 | 14 |
 | windows-endpoint | 0 | 48 | 48 |
 
@@ -445,3 +445,8 @@ The review prioritizes production signals available to defenders. It does not cl
 | windows-endpoint | win_wmi_event_subscription_persistence | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/win_wmi_event_subscription_persistence.yaral) | [CQL](crowdstrike-cql/windows-endpoint/win_wmi_event_subscription_persistence.cql) | [S1](sentinelone-dv/windows-endpoint/win_wmi_event_subscription_persistence.s1ql) |
 | windows-endpoint | windows_blf_write_and_system_shell | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/windows_blf_write_and_system_shell.yaral) | [CQL](crowdstrike-cql/windows-endpoint/windows_blf_write_and_system_shell.cql) | [S1](sentinelone-dv/windows-endpoint/windows_blf_write_and_system_shell.s1ql) |
 | windows-endpoint | winrm_encoded_powershell_child | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/winrm_encoded_powershell_child.yaral) | [CQL](crowdstrike-cql/windows-endpoint/winrm_encoded_powershell_child.cql) | [S1](sentinelone-dv/windows-endpoint/winrm_encoded_powershell_child.s1ql) |
+| email-security | outlook_outbound_smb_external_webdav_ntlm_leak | SIEM + EDR | [YARA-L](google-secops-yaral/email-security/outlook_outbound_smb_external_webdav_ntlm_leak.yaral) | [CQL](crowdstrike-cql/email-security/outlook_outbound_smb_external_webdav_ntlm_leak.cql) | [S1](sentinelone-dv/email-security/outlook_outbound_smb_external_webdav_ntlm_leak.s1ql) |
+| linux-macos | acronis_cpanel_whm_cmd_injection_shell | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/acronis_cpanel_whm_cmd_injection_shell.yaral) | [CQL](crowdstrike-cql/linux-macos/acronis_cpanel_whm_cmd_injection_shell.cql) | [S1](sentinelone-dv/linux-macos/acronis_cpanel_whm_cmd_injection_shell.s1ql) |
+| linux-macos | linux_bpf_reuseport_lpe_root_shell | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/linux_bpf_reuseport_lpe_root_shell.yaral) | [CQL](crowdstrike-cql/linux-macos/linux_bpf_reuseport_lpe_root_shell.cql) | [S1](sentinelone-dv/linux-macos/linux_bpf_reuseport_lpe_root_shell.s1ql) |
+| vpn-remote-access | cisco_expressway_hardcoded_creds_rce_egress | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/cisco_expressway_hardcoded_creds_rce_egress.yaral) | — | — |
+| waf-load-balancer | drupal_core_missing_auth_privileged_change | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/drupal_core_missing_auth_privileged_change.yaral) | — | — |

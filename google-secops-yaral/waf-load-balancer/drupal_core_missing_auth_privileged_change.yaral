@@ -1,0 +1,39 @@
+// Description: Detects external access to privileged Drupal Core endpoints correlated with user/role or configuration changes (CVE-2026-154269).
+// CVE: CVE-2026-154269
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-154269
+// MITRE ATT&CK: T1190, T1068
+// Severity: HIGH
+
+rule drupal_core_missing_auth_privileged_change {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects external access to privileged Drupal Core endpoints correlated with user/role or configuration changes (CVE-2026-154269)."
+    severity = "HIGH"
+    mitre_attack_tactic = "Initial Access, Privilege Escalation"
+    mitre_attack_technique = "T1190, T1068"
+    reference = "CVE-2026-154269"
+
+  events:
+    $http.metadata.event_type = "NETWORK_HTTP"
+    $http.target.url = /(\/admin\/|\/jsonapi\/|\/system\/|\/user\/register)/ nocase
+    $http.network.http.response_code = 200
+    $http.principal.ip = $src_ip
+    $http.target.hostname = $web_host
+
+    $adm.target.hostname = $web_host
+    $adm.metadata.event_type = /USER_CREATION|GROUP_MODIFICATION|SETTING_MODIFICATION/
+
+  match:
+    $web_host, $src_ip over 15m
+
+  outcome:
+    $risk_score = 86
+    $urls = array_distinct($http.target.url)
+    $source_ips = array_distinct($src_ip)
+
+  condition:
+    $http and $adm
+
+  options:
+    suppression_window = 1h
+}

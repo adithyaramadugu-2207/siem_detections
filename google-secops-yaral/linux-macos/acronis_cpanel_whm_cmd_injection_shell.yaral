@@ -1,0 +1,36 @@
+// Description: Detects Acronis Backup or cPanel/WHM processes spawning shells or download utilities (CVE-2026-152070, CVE-2026-152079).
+// CVE: CVE-2026-152070, CVE-2026-152079
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-152070
+// MITRE ATT&CK: T1068, T1059
+// Severity: CRITICAL
+
+rule acronis_cpanel_whm_cmd_injection_shell {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects Acronis Backup or cPanel/WHM processes spawning shells or download utilities (CVE-2026-152070, CVE-2026-152079)."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Privilege Escalation, Execution"
+    mitre_attack_technique = "T1068, T1059"
+    reference = "CVE-2026-152070, CVE-2026-152079"
+
+  events:
+    $e.principal.hostname = $host
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.process.file.full_path = /(acronis|cpsrvd|whostmgr|cpanel)/ nocase
+    $e.target.process.file.full_path = /\/(sh|bash|python3?|perl|curl|wget)$/
+    $e.target.process.command_line = /(id|whoami|\/etc\/shadow|chmod|curl|wget|base64)/ nocase
+
+  match:
+    $host over 10m
+
+  outcome:
+    $risk_score = 92
+    $parents = array_distinct($e.principal.process.file.full_path)
+    $cmds = array_distinct($e.target.process.command_line)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}
