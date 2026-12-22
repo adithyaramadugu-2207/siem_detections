@@ -1,0 +1,36 @@
+// Description: Vertex discovery followed by 50 inference requests by the same principal and IP.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Match window: 10m
+
+rule ai_vertex_discovery_then_inference {
+  meta:
+    author = "Detection Engineering"
+    description = "Vertex discovery followed by 50 inference requests by the same principal and IP."
+    severity = "HIGH"
+
+  events:
+    $start.metadata.log_type = "GCP_CLOUDAUDIT"
+    $start.principal.user.userid = $actor
+    $start.principal.ip = $ip
+    $start.metadata.product_event_type = /^(google\.cloud\.aiplatform\.v1(beta1)?\.(ModelService\.ListModels|EndpointService\.ListEndpoints|PublisherModelService\.ListPublisherModels))$/
+    $next.metadata.log_type = "GCP_CLOUDAUDIT"
+    $next.principal.user.userid = $actor
+    $next.principal.ip = $ip
+    $next.metadata.product_event_type = /^(google\.cloud\.aiplatform\.v1(beta1)?\.PredictionService\.(GenerateContent|StreamGenerateContent|Predict))$/
+
+  match:
+    $actor, $ip over 10m after $start
+
+  outcome:
+    $risk_score = 80
+    $initial_ops = array_distinct($start.metadata.product_event_type)
+    $later_ops = array_distinct($next.metadata.product_event_type)
+    $subsequent = count_distinct($next.metadata.id)
+
+  condition:
+    $start and $next and $subsequent >= 50
+
+  options:
+    suppression_window = 1h
+}

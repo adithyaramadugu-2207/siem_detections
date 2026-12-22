@@ -1,6 +1,6 @@
-// Description: Detects interactive non-service user accounts executing high-velocity multi-step CLI/API actions.
+// Description: AI service CLI launches. Investigate 20 or more by one user on one host within a minute.
 // CVE: No specific CVE mapped
-// MITRE ATT&CK: T1059, T1078
-// Severity: HIGH
+// Severity: MEDIUM
+// Related YARA-L rule: ai_human_impossible_speed_interactive_automation
 
-ObjectType = "Process" AND EventType = "Process Creation" AND NOT SrcProcUser In ("NT AUTHORITY\SYSTEM", "LOCAL SERVICE", "NETWORK SERVICE") AND TgtProcName In ("powershell.exe", "cmd.exe", "python.exe", "bash", "sh")
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName In ("aws", "aws.exe", "gcloud", "gcloud.cmd", "az", "az.cmd") AND (TgtProcCmdLine ContainsCIS "bedrock" OR TgtProcCmdLine ContainsCIS "aiplatform" OR TgtProcCmdLine ContainsCIS "cognitiveservices")

@@ -1,0 +1,34 @@
+// Description: An OpenAI actor changes or removes a rate limit then creates an API key.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Match window: 15m
+
+rule ai_openai_limit_change_then_key {
+  meta:
+    author = "Detection Engineering"
+    description = "An OpenAI actor changes or removes a rate limit then creates an API key."
+    severity = "HIGH"
+
+  events:
+    $start.metadata.log_type = "OPENAI_AUDITLOG"
+    $start.principal.user.userid = $actor
+    $start.security_result.summary = /^(rate_limit\.(updated|deleted))$/
+    $next.metadata.log_type = "OPENAI_AUDITLOG"
+    $next.principal.user.userid = $actor
+    $next.security_result.summary = /^(api_key\.created)$/
+
+  match:
+    $actor over 15m after $start
+
+  outcome:
+    $risk_score = 80
+    $initial_ops = array_distinct($start.security_result.summary)
+    $later_ops = array_distinct($next.security_result.summary)
+    $subsequent = count_distinct($next.metadata.id)
+
+  condition:
+    $start and $next and $subsequent >= 1
+
+  options:
+    suppression_window = 1h
+}

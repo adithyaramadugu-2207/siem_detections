@@ -1,37 +1,35 @@
-// Description: Detects coordinated IoT command bursts or novel external outbound connections from IoT devices.
+// Description: A listed IoT device issues 30 command events and contacts three or more outbound destinations.
 // CVE: No specific CVE mapped
-// MITRE ATT&CK: T1071, T1498
-// Severity: HIGH
+// Severity: MEDIUM
+// Match window: 5m
 
 rule ai_iot_fleet_command_burst_synthetic_egress {
   meta:
-    author = "Detection Engineering (@author)"
-    description = "Detects coordinated IoT command bursts or novel external outbound connections from IoT devices."
-    severity = "HIGH"
-    mitre_attack_tactic = "Command and Control, Impact"
-    mitre_attack_technique = "T1071, T1498"
+    author = "Detection Engineering"
+    description = "A listed IoT device issues 30 command events and contacts three or more outbound destinations."
+    severity = "MEDIUM"
 
   events:
-    $iot.principal.ip = $iot_ip
-    (
-      ($iot.network.application_protocol = /MQTT|COAP/ nocase and
-       $iot.metadata.description = /(publish|command|exec|ota)/ nocase) or
-      ($iot.metadata.event_type = "NETWORK_CONNECTION" and
-       $iot.network.direction = "OUTBOUND" and
-       $iot.target.port != 123 and
-       $iot.target.port != 53)
-    )
+    $cmd.principal.ip = $device
+    $cmd.principal.ip in %ai_iot_device_ips
+    $cmd.metadata.description = /(mqtt|coap).*(command|execute|ota update)/ nocase
+    $net.metadata.event_type = "NETWORK_CONNECTION"
+    $net.network.direction = "OUTBOUND"
+    $net.principal.ip = $device
+    $net.target.ip != ""
+    $net.target.port != 123
+    $net.target.port != 53
 
   match:
-    $iot_ip over 5m
+    $device over 5m
 
   outcome:
-    $risk_score = 84
-    $burst_count = count($iot.metadata.id)
-    $dest_ips = array_distinct($iot.target.ip)
+    $risk_score = 60
+    $commands = count_distinct($cmd.metadata.id)
+    $destinations = count_distinct($net.target.ip)
 
   condition:
-    #iot >= 30
+    $cmd and $net and $commands >= 30 and $destinations >= 3
 
   options:
     suppression_window = 1h

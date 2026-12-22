@@ -1,36 +1,41 @@
-// Description: Detects rapid denied/error responses immediately followed by mutated discovery/access pivots within 2m.
+// Description: Five blocked Bedrock discovery calls and three allowed inference calls by the same identity and IP within two minutes.
 // CVE: No specific CVE mapped
-// MITRE ATT&CK: T1087, T1190, T1059
 // Severity: HIGH
+// Match window: 2m
+// MITRE ATT&CK: T1580
 
 rule ai_autonomous_adaptive_probing_loop {
   meta:
-    author = "Detection Engineering (@author)"
-    description = "Detects rapid denied/error responses immediately followed by mutated discovery/access pivots within 2m."
+    author = "Detection Engineering"
+    description = "Five blocked Bedrock discovery calls and three allowed inference calls by the same identity and IP within two minutes."
     severity = "HIGH"
-    mitre_attack_tactic = "Discovery, Initial Access, Execution"
-    mitre_attack_technique = "T1087, T1190, T1059"
+    mitre_attack_technique = "T1580"
 
   events:
-    $err.principal.ip = $src_ip
-    $err.security_result.action = /BLOCK|FAIL|DENY/
-    $err.metadata.event_type = /NETWORK_HTTP|USER_LOGIN|GENERIC_EVENT/
-
-    $ok.principal.ip = $src_ip
+    $err.metadata.log_type = "AWS_CLOUDTRAIL"
+    $err.principal.user.userid = $actor
+    $err.principal.ip = $ip
+    $err.target.application = "bedrock.amazonaws.com"
+    $err.metadata.product_event_type = /^(ListFoundationModels|ListInferenceProfiles|GetFoundationModelAvailability)$/
+    $err.security_result.action = "BLOCK"
+    $ok.metadata.log_type = "AWS_CLOUDTRAIL"
+    $ok.principal.user.userid = $actor
+    $ok.principal.ip = $ip
+    $ok.target.application = "bedrock.amazonaws.com"
+    $ok.metadata.product_event_type = /^(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream)$/
     $ok.security_result.action = "ALLOW"
-    $ok.metadata.product_event_type = /(List|Describe|Get|Enumerate|AssumeRole)/ nocase
 
   match:
-    $src_ip over 2m
+    $actor, $ip over 2m
 
   outcome:
-    $risk_score = 85
-    $err_count = count($err.metadata.id)
-    $ok_count = count($ok.metadata.id)
+    $risk_score = 80
+    $blocked = count_distinct($err.metadata.id)
+    $allowed = count_distinct($ok.metadata.id)
 
   condition:
     #err >= 5 and #ok >= 3
 
   options:
-    suppression_window = 30m
+    suppression_window = 1h
 }

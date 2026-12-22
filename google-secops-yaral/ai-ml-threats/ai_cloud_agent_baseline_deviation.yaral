@@ -1,34 +1,31 @@
-// Description: Detects cloud-native AI agents/copilots invoking IAM escalation APIs or triggering consecutive access denials.
+// Description: An inventoried AI agent attempts an IAM grant or trust policy change.
 // CVE: No specific CVE mapped
-// MITRE ATT&CK: T1059, T1098
 // Severity: HIGH
+// Match window: 10m
+// MITRE ATT&CK: T1098
 
 rule ai_cloud_agent_baseline_deviation {
   meta:
-    author = "Detection Engineering (@author)"
-    description = "Detects cloud-native AI agents/copilots invoking IAM escalation APIs or triggering consecutive access denials."
+    author = "Detection Engineering"
+    description = "An inventoried AI agent attempts an IAM grant or trust policy change."
     severity = "HIGH"
-    mitre_attack_tactic = "Execution, Privilege Escalation"
-    mitre_attack_technique = "T1059, T1098"
+    mitre_attack_technique = "T1098"
 
   events:
-    $agent.principal.user.userid = $agent_id
-    $agent_id = /(agent|copilot|bedrock|vertex|assistant)/ nocase
-    (
-      $agent.security_result.action = /BLOCK|DENY/ or
-      $agent.metadata.product_event_type = /(CreateRole|AttachPolicy|SetIamPolicy|PutBucketPolicy)/ nocase
-    )
+    $e.principal.user.userid = $actor
+    $e.principal.user.userid in %ai_agent_ids
+    ($e.metadata.log_type = "AWS_CLOUDTRAIL" or $e.metadata.log_type = "GCP_CLOUDAUDIT")
+    $e.metadata.product_event_type = /(^|\.)(AttachRolePolicy|PutRolePolicy|UpdateAssumeRolePolicy|CreatePolicyVersion|SetIamPolicy)$/ nocase
 
   match:
-    $agent_id over 10m
+    $actor over 10m
 
   outcome:
-    $risk_score = 88
-    $event_count = count($agent.metadata.id)
-    $ops = array_distinct($agent.metadata.product_event_type)
+    $risk_score = 80
+    $operations = array_distinct($e.metadata.product_event_type)
 
   condition:
-    #agent >= 3
+    $e
 
   options:
     suppression_window = 1h

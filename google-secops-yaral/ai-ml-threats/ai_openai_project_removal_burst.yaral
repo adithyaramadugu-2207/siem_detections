@@ -1,0 +1,30 @@
+// Description: An OpenAI actor generates at least three project archive or deletion events.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Match window: 10m
+
+rule ai_openai_project_removal_burst {
+  meta:
+    author = "Detection Engineering"
+    description = "An OpenAI actor generates at least three project archive or deletion events."
+    severity = "HIGH"
+
+  events:
+    $e.metadata.log_type = "OPENAI_AUDITLOG"
+    $e.principal.user.userid = $actor
+    $e.security_result.summary = /^(project\.(archived|deleted))$/
+
+  match:
+    $actor over 10m
+
+  outcome:
+    $risk_score = 80
+    $requests = count_distinct($e.metadata.id)
+    $sources = array_distinct($e.principal.ip)
+
+  condition:
+    $e and $requests >= 3
+
+  options:
+    suppression_window = 1h
+}

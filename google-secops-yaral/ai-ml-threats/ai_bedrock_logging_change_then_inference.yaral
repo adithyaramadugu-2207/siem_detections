@@ -1,0 +1,36 @@
+// Description: A principal changes or removes Bedrock logging configuration then requests inference.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Match window: 15m
+
+rule ai_bedrock_logging_change_then_inference {
+  meta:
+    author = "Detection Engineering"
+    description = "A principal changes or removes Bedrock logging configuration then requests inference."
+    severity = "HIGH"
+
+  events:
+    $start.metadata.log_type = "AWS_CLOUDTRAIL"
+    $start.principal.user.userid = $actor
+    $start.target.application = "bedrock.amazonaws.com"
+    $start.metadata.product_event_type = /^(PutModelInvocationLoggingConfiguration|DeleteModelInvocationLoggingConfiguration)$/
+    $next.metadata.log_type = "AWS_CLOUDTRAIL"
+    $next.principal.user.userid = $actor
+    $next.target.application = "bedrock.amazonaws.com"
+    $next.metadata.product_event_type = /^(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream)$/
+
+  match:
+    $actor over 15m after $start
+
+  outcome:
+    $risk_score = 80
+    $initial_ops = array_distinct($start.metadata.product_event_type)
+    $later_ops = array_distinct($next.metadata.product_event_type)
+    $subsequent = count_distinct($next.metadata.id)
+
+  condition:
+    $start and $next and $subsequent >= 1
+
+  options:
+    suppression_window = 1h
+}

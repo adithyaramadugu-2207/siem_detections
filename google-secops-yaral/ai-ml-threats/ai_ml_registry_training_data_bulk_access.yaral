@@ -1,32 +1,32 @@
-// Description: Detects bulk listing/download or unexpected overwrite of ML training datasets, feature stores, or model registries.
+// Description: An actor outside approved ML readers requests at least 15 distinct training or model artifacts.
 // CVE: No specific CVE mapped
-// MITRE ATT&CK: T1530, T1565
 // Severity: HIGH
+// Match window: 10m
+// MITRE ATT&CK: T1530
 
 rule ai_ml_registry_training_data_bulk_access {
   meta:
-    author = "Detection Engineering (@author)"
-    description = "Detects bulk listing/download or unexpected overwrite of ML training datasets, feature stores, or model registries."
+    author = "Detection Engineering"
+    description = "An actor outside approved ML readers requests at least 15 distinct training or model artifacts."
     severity = "HIGH"
-    mitre_attack_tactic = "Collection, Impact"
-    mitre_attack_technique = "T1530, T1565"
+    mitre_attack_technique = "T1530"
 
   events:
-    $e.principal.user.userid = $user
-    $e.principal.user.userid != /(ml-train|kubeflow|sagemaker-exec)/ nocase
-    $e.target.resource.name = /(model|registry|feature.?store|training|corpus|weights)/ nocase
-    $e.metadata.product_event_type = /(GetObject|ListObjects|DownloadModel|RegisterModel|PutObject)/ nocase
+    $e.principal.user.userid = $actor
+    not $e.principal.user.userid in %ai_approved_readers
+    $e.target.resource.name = /(^|[\/_-])(training|corpus|weights|checkpoints|feature.store|model.registry)([\/_.-]|$)/ nocase
+    $e.metadata.product_event_type = /^(GetObject|storage\.objects\.get|DownloadModel)$/
+    not $e.security_result.action = "BLOCK"
 
   match:
-    $user over 10m
+    $actor over 10m
 
   outcome:
-    $risk_score = 86
-    $access_count = count($e.metadata.id)
-    $resources = array_distinct($e.target.resource.name)
+    $risk_score = 80
+    $artifacts = count_distinct($e.target.resource.name)
 
   condition:
-    #e >= 15
+    $e and $artifacts >= 15
 
   options:
     suppression_window = 1h

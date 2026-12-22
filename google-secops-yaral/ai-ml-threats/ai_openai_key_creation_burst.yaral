@@ -1,0 +1,30 @@
+// Description: One OpenAI session identity creates at least five API keys.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Match window: 10m
+
+rule ai_openai_key_creation_burst {
+  meta:
+    author = "Detection Engineering"
+    description = "One OpenAI session identity creates at least five API keys."
+    severity = "HIGH"
+
+  events:
+    $e.metadata.log_type = "OPENAI_AUDITLOG"
+    $e.principal.user.userid = $actor
+    $e.security_result.summary = /^(api_key\.created)$/
+
+  match:
+    $actor over 10m
+
+  outcome:
+    $risk_score = 80
+    $requests = count_distinct($e.metadata.id)
+    $sources = array_distinct($e.principal.ip)
+
+  condition:
+    $e and $requests >= 5
+
+  options:
+    suppression_window = 1h
+}

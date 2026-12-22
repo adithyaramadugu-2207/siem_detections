@@ -1,0 +1,31 @@
+// Description: An AWS principal requests deletion of a Bedrock guardrail or version.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Match window: 10m
+
+rule ai_bedrock_guardrail_delete {
+  meta:
+    author = "Detection Engineering"
+    description = "An AWS principal requests deletion of a Bedrock guardrail or version."
+    severity = "HIGH"
+
+  events:
+    $e.metadata.log_type = "AWS_CLOUDTRAIL"
+    $e.principal.user.userid = $actor
+    $e.target.application = "bedrock.amazonaws.com"
+    $e.metadata.product_event_type = /^(DeleteGuardrail)$/
+
+  match:
+    $actor over 10m
+
+  outcome:
+    $risk_score = 80
+    $requests = count_distinct($e.metadata.id)
+    $sources = array_distinct($e.principal.ip)
+
+  condition:
+    $e and $requests >= 1
+
+  options:
+    suppression_window = 1h
+}

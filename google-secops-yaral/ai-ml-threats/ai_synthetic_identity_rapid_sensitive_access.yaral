@@ -1,34 +1,33 @@
-// Description: Detects newly created identities performing immediate sensitive SaaS/cloud access or MFA changes.
+// Description: A newly created user receives permission for a key, privilege or secret operation within 15 minutes of creation.
 // CVE: No specific CVE mapped
-// MITRE ATT&CK: T1566, T1078, T1136
 // Severity: HIGH
+// Match window: 15m
+// MITRE ATT&CK: T1136.003
 
 rule ai_synthetic_identity_rapid_sensitive_access {
   meta:
-    author = "Detection Engineering (@author)"
-    description = "Detects newly created identities performing immediate sensitive SaaS/cloud access or MFA changes."
+    author = "Detection Engineering"
+    description = "A newly created user receives permission for a key, privilege or secret operation within 15 minutes of creation."
     severity = "HIGH"
-    mitre_attack_tactic = "Initial Access, Persistence"
-    mitre_attack_technique = "T1566, T1078, T1136"
+    mitre_attack_technique = "T1136.003"
 
   events:
-    $create.metadata.event_type = "USER_CREATION"
-    $create.target.user.userid = $user
-
-    $act.metadata.event_type = /USER_LOGIN|USER_RESOURCE_UPDATE_CONTENT/
-    $act.principal.user.userid = $user
-    $act.security_result.action = "ALLOW"
+    $created.metadata.event_type = "USER_CREATION"
+    $created.target.user.userid = $actor
+    $use.principal.user.userid = $actor
+    $use.metadata.product_event_type = /(^|\.)(CreateAccessKey|CreateServiceAccountKey|AttachUserPolicy|GetSecretValue|AccessSecretVersion)$/
+    $use.security_result.action = "ALLOW"
 
   match:
-    $user over 15m
+    $actor over 15m after $created
 
   outcome:
-    $risk_score = 82
-    $src_ips = array_distinct($act.principal.ip)
-    $apps = array_distinct($act.target.application)
+    $risk_score = 80
+    $operations = array_distinct($use.metadata.product_event_type)
+    $sources = array_distinct($use.principal.ip)
 
   condition:
-    $create and #act >= 3
+    $created and $use
 
   options:
     suppression_window = 1h

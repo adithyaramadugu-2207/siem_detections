@@ -1,0 +1,32 @@
+// Description: AWS CLI command requests deletion of Bedrock invocation logging or a guardrail.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Match window: 5m
+// MITRE ATT&CK: T1059
+
+rule ai_cli_bedrock_logging_or_guardrail_delete {
+  meta:
+    author = "Detection Engineering"
+    description = "AWS CLI command requests deletion of Bedrock invocation logging or a guardrail."
+    severity = "HIGH"
+    mitre_attack_technique = "T1059"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])aws(\.exe)?$/ nocase
+    $e.target.process.command_line = /\bbedrock\s+delete-(model-invocation-logging-configuration|guardrail)\b/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 80
+    $users = array_distinct($e.principal.user.userid)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 1h
+}

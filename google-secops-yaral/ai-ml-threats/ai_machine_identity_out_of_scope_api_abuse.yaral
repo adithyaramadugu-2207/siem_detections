@@ -1,29 +1,30 @@
-// Description: Detects service accounts or machine identities invoking sensitive secret/IAM APIs from external IPs.
+// Description: A listed agent makes three sensitive API calls from an IP outside the approved egress list.
 // CVE: No specific CVE mapped
-// MITRE ATT&CK: T1078, T1552
 // Severity: HIGH
+// Match window: 15m
+// MITRE ATT&CK: T1078.004
 
 rule ai_machine_identity_out_of_scope_api_abuse {
   meta:
-    author = "Detection Engineering (@author)"
-    description = "Detects service accounts or machine identities invoking sensitive secret/IAM APIs from external IPs."
+    author = "Detection Engineering"
+    description = "A listed agent makes three sensitive API calls from an IP outside the approved egress list."
     severity = "HIGH"
-    mitre_attack_tactic = "Initial Access, Credential Access"
-    mitre_attack_technique = "T1078, T1552"
+    mitre_attack_technique = "T1078.004"
 
   events:
-    $e.principal.user.userid = $nhi
-    $nhi = /(svc|service|sp|app|api|bot|machine)/ nocase
-    $e.principal.ip = $src_ip
-    $e.metadata.product_event_type = /(GetSecretValue|SecretGet|AssumeRole|CreateAccessKey|GetServiceAccountKey)/ nocase
+    $e.principal.user.userid = $actor
+    $e.principal.user.userid in %ai_agent_ids
+    $e.principal.ip = $ip
+    not $e.principal.ip in %ai_trusted_egress_ips
+    ($e.metadata.log_type = "AWS_CLOUDTRAIL" or $e.metadata.log_type = "GCP_CLOUDAUDIT")
+    $e.metadata.product_event_type = /(^|\.)(GetSecretValue|AccessSecretVersion|AssumeRole|CreateAccessKey|CreateServiceAccountKey)$/
 
   match:
-    $nhi, $src_ip over 15m
+    $actor, $ip over 15m
 
   outcome:
-    $risk_score = 88
-    $ops = array_distinct($e.metadata.product_event_type)
-    $source_ips = array_distinct($src_ip)
+    $risk_score = 80
+    $operations = array_distinct($e.metadata.product_event_type)
 
   condition:
     #e >= 3

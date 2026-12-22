@@ -1,6 +1,6 @@
-// Description: Detects synchronized state changes across Identity, Cloud control-plane, and Endpoint within 5m.
+// Description: Shell executing an IAM command. Correlate identity and cloud changes in SecOps.
 // CVE: No specific CVE mapped
-// MITRE ATT&CK: T1098, T1059, T1078
-// Severity: CRITICAL
+// Severity: HIGH
+// Related YARA-L rule: ai_coordinated_multi_plane_orchestration
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName In ("powershell.exe", "pwsh.exe", "cmd.exe", "bash", "sh") AND (TgtProcCmdLine ContainsCIS "aws iam" OR TgtProcCmdLine ContainsCIS "az ad" OR TgtProcCmdLine ContainsCIS "gcloud iam" OR TgtProcCmdLine ContainsCIS "Connect-MgGraph")

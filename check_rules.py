@@ -33,7 +33,11 @@ for root, ext in zip(roots, ['yaral', 'cql', 's1ql']):
             actors = set(re.findall(r'\$(\w+)\.', events))
             bound = set(re.findall(r'\.\w+\s*=\s*\$(\w+)', events))
             outputs = set(re.findall(r'\$(\w+)\s*=', outcome))
-            assert variables(match) <= bound, p
+            # Sliding windows refer to an event after the grouping keys.
+            keys, window = match.split(' over ', 1)
+            assert variables(keys) <= bound, p
+            timing = re.fullmatch(r'\d+[smhd](?: (?:before|after) \$(\w+))?', window.strip())
+            assert timing and (not timing[1] or timing[1] in actors), p
             assert variables(events + outcome) <= bound | actors | outputs, p
             assert actors <= variables(condition) <= actors | outputs | bound, p
             assert all(len(re.findall(r'\$'+v+r'\b', s)) > 1 for v in bound), p

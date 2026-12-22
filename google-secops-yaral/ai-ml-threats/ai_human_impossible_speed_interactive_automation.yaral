@@ -1,32 +1,33 @@
-// Description: Detects interactive non-service user accounts executing high-velocity multi-step CLI/API actions.
+// Description: At least 20 AI service CLI launches by one user on one host in a minute.
 // CVE: No specific CVE mapped
-// MITRE ATT&CK: T1059, T1078
-// Severity: HIGH
+// Severity: MEDIUM
+// Match window: 1m
+// MITRE ATT&CK: T1059
 
 rule ai_human_impossible_speed_interactive_automation {
   meta:
-    author = "Detection Engineering (@author)"
-    description = "Detects interactive non-service user accounts executing high-velocity multi-step CLI/API actions."
-    severity = "HIGH"
-    mitre_attack_tactic = "Execution, Defense Evasion"
-    mitre_attack_technique = "T1059, T1078"
+    author = "Detection Engineering"
+    description = "At least 20 AI service CLI launches by one user on one host in a minute."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1059"
 
   events:
-    $e.principal.user.userid = $user
-    $e.principal.user.userid != /(svc|service|bot|rpa|terraform|ci)/ nocase
-    $e.metadata.event_type = /PROCESS_LAUNCH|USER_RESOURCE_ACCESS|SETTING_MODIFICATION/
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.user.userid = $actor
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])(aws|gcloud|az)(\.exe|\.cmd)?$/ nocase
+    $e.target.process.command_line = /\b(bedrock|bedrock-runtime|aiplatform|cognitiveservices)\b/ nocase
 
   match:
-    $user over 1m
+    $actor, $host over 1m
 
   outcome:
-    $risk_score = 85
-    $action_count = count($e.metadata.id)
-    $hosts = array_distinct($e.principal.hostname)
+    $risk_score = 60
+    $launches = count_distinct($e.metadata.id)
 
   condition:
     #e >= 20
 
   options:
-    suppression_window = 30m
+    suppression_window = 1h
 }

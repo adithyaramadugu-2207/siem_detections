@@ -1,0 +1,34 @@
+// Description: One principal uploads and deploys models in quick succession, check release approval.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Match window: 30m
+
+rule ai_vertex_upload_then_deploy {
+  meta:
+    author = "Detection Engineering"
+    description = "One principal uploads and deploys models in quick succession, check release approval."
+    severity = "HIGH"
+
+  events:
+    $start.metadata.log_type = "GCP_CLOUDAUDIT"
+    $start.principal.user.userid = $actor
+    $start.metadata.product_event_type = /^(google\.cloud\.aiplatform\.v1(beta1)?\.ModelService\.UploadModel)$/
+    $next.metadata.log_type = "GCP_CLOUDAUDIT"
+    $next.principal.user.userid = $actor
+    $next.metadata.product_event_type = /^(google\.cloud\.aiplatform\.v1(beta1)?\.EndpointService\.DeployModel)$/
+
+  match:
+    $actor over 30m after $start
+
+  outcome:
+    $risk_score = 80
+    $initial_ops = array_distinct($start.metadata.product_event_type)
+    $later_ops = array_distinct($next.metadata.product_event_type)
+    $subsequent = count_distinct($next.metadata.id)
+
+  condition:
+    $start and $next and $subsequent >= 1
+
+  options:
+    suppression_window = 1h
+}

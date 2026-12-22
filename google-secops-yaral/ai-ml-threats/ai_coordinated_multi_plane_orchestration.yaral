@@ -1,39 +1,38 @@
-// Description: Detects synchronized state changes across Identity, Cloud control-plane, and Endpoint within 5m.
+// Description: An identity group change, a cloud IAM change and a shell running IAM commands share an actor.
 // CVE: No specific CVE mapped
-// MITRE ATT&CK: T1098, T1059, T1078
-// Severity: CRITICAL
+// Severity: HIGH
+// Match window: 5m
+// MITRE ATT&CK: T1098, T1059
 
 rule ai_coordinated_multi_plane_orchestration {
   meta:
-    author = "Detection Engineering (@author)"
-    description = "Detects synchronized state changes across Identity, Cloud control-plane, and Endpoint within 5m."
-    severity = "CRITICAL"
-    mitre_attack_tactic = "Privilege Escalation, Execution, Defense Evasion"
-    mitre_attack_technique = "T1098, T1059, T1078"
+    author = "Detection Engineering"
+    description = "An identity group change, a cloud IAM change and a shell running IAM commands share an actor."
+    severity = "HIGH"
+    mitre_attack_technique = "T1098, T1059"
 
   events:
-    $idp.principal.user.userid = $user
+    $idp.principal.user.userid = $actor
     $idp.metadata.product_name = /Entra|Okta|Ping/ nocase
-    $idp.metadata.event_type = /USER_RESOURCE_UPDATE_CONTENT|GROUP_MODIFICATION/
-
-    $cloud.principal.user.userid = $user
-    $cloud.metadata.vendor_name = /Amazon|Microsoft|Google/ nocase
-    $cloud.metadata.product_event_type = /(AssumeRole|AttachRolePolicy|AddRole|SetIamPolicy)/ nocase
-
-    $edr.principal.user.userid = $user
-    $edr.metadata.event_type = "PROCESS_LAUNCH"
-    $edr.target.process.file.full_path = /(powershell|pwsh|cmd|bash|sh)(\.exe)?$/ nocase
+    $idp.metadata.event_type = "GROUP_MODIFICATION"
+    $cloud.principal.user.userid = $actor
+    ($cloud.metadata.log_type = "AWS_CLOUDTRAIL" or $cloud.metadata.log_type = "GCP_CLOUDAUDIT")
+    $cloud.metadata.product_event_type = /(^|\.)(AttachRolePolicy|PutRolePolicy|SetIamPolicy)$/ nocase
+    $proc.principal.user.userid = $actor
+    $proc.metadata.event_type = "PROCESS_LAUNCH"
+    $proc.target.process.file.full_path = /(^|[\\\/])(powershell|pwsh|cmd|bash|sh)(\.exe)?$/ nocase
+    $proc.target.process.command_line = /(aws\s+iam|az\s+ad|gcloud\s+iam|Connect-MgGraph)/ nocase
 
   match:
-    $user over 5m
+    $actor over 5m
 
   outcome:
-    $risk_score = 95
-    $hosts = array_distinct($edr.principal.hostname)
-    $cloud_ops = array_distinct($cloud.metadata.product_event_type)
+    $risk_score = 80
+    $hosts = array_distinct($proc.principal.hostname)
+    $changes = array_distinct($cloud.metadata.product_event_type)
 
   condition:
-    $idp and $cloud and $edr
+    $idp and $cloud and $proc
 
   options:
     suppression_window = 1h

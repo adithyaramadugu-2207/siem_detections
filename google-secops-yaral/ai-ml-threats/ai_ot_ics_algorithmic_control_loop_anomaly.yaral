@@ -1,33 +1,32 @@
-// Description: Detects high-frequency OT/ICS write or setpoint modification bursts indicative of algorithmic control-loop manipulation.
+// Description: A source sends at least 20 industrial write or setpoint events to an inventoried controller.
 // CVE: No specific CVE mapped
-// MITRE ATT&CK: T0855, T0836
-// Severity: CRITICAL
+// Severity: HIGH
+// Match window: 5m
+// MITRE ATT&CK: T0836
 
 rule ai_ot_ics_algorithmic_control_loop_anomaly {
   meta:
-    author = "Detection Engineering (@author)"
-    description = "Detects high-frequency OT/ICS write or setpoint modification bursts indicative of algorithmic control-loop manipulation."
-    severity = "CRITICAL"
-    mitre_attack_tactic = "Impair Process Control"
-    mitre_attack_technique = "T0855, T0836"
+    author = "Detection Engineering"
+    description = "A source sends at least 20 industrial write or setpoint events to an inventoried controller."
+    severity = "HIGH"
+    mitre_attack_technique = "T0836"
 
   events:
-    $ot.principal.ip = $src_ip
-    $ot.target.ip = $plc_ip
-    $ot.network.application_protocol = /(MODBUS|DNP3|S7COMM|OPCUA|ENIP)/ nocase
-    $ot.metadata.description = /(write|setpoint|coil|register|modify)/ nocase
+    $e.principal.ip = $ip
+    $e.target.ip = $controller
+    $e.target.ip in %ai_ot_controller_ips
+    $e.metadata.description = /(modbus|dnp3|s7comm|opc.?ua|enip).*(write.{0,25}(coil|register|value)|modify.{0,16}setpoint|setpoint.{0,16}write)/ nocase
 
   match:
-    $src_ip, $plc_ip over 5m
+    $ip, $controller over 5m
 
   outcome:
-    $risk_score = 94
-    $cmd_count = count($ot.metadata.id)
-    $protos = array_distinct($ot.network.application_protocol)
+    $risk_score = 80
+    $writes = count_distinct($e.metadata.id)
 
   condition:
-    #ot >= 20
+    #e >= 20
 
   options:
-    suppression_window = 30m
+    suppression_window = 1h
 }

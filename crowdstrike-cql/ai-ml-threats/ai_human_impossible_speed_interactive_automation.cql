@@ -1,10 +1,11 @@
-// Description: Detects interactive non-service user accounts executing high-velocity multi-step CLI/API actions.
+// Description: AI service CLI launches. Investigate 20 or more by one user on one host within a minute.
 // CVE: No specific CVE mapped
-// MITRE ATT&CK: T1059, T1078
-// Severity: HIGH
+// Severity: MEDIUM
+// Related YARA-L rule: ai_human_impossible_speed_interactive_automation
 
 #event_simpleName=ProcessRollup2
-| UserName!=/(svc|service|system|local service|network service)/i
-| bucket(span=10s, field=[cid, ComputerName, UserName], function=[count() as burst_count])
-| burst_count >= 8
-| table([cid, ComputerName, UserName, proc_count])
+| ImageFileName=/(^|[\\\/])(aws|gcloud|az)(\.exe|\.cmd)?$/i
+| CommandLine=/\b(bedrock|bedrock-runtime|aiplatform|cognitiveservices)\b/i
+| bucket(span=1m, field=[cid, aid, UserName], function=count(as=burst_count))
+| burst_count >= 20
+| table([_bucket, cid, aid, UserName, burst_count])

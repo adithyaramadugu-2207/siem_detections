@@ -1,32 +1,30 @@
-// Description: Detects sustained inference boundary probing, guardrail violations, or unauthorized prompt/training data writes.
+// Description: Repeated blocked requests with explicit guardrail or prompt injection verdicts from one IP at one AI product.
 // CVE: No specific CVE mapped
-// MITRE ATT&CK: T1213, T1565
 // Severity: HIGH
+// Match window: 10m
 
 rule ai_model_manipulation_guardrail_probe_burst {
   meta:
-    author = "Detection Engineering (@author)"
-    description = "Detects sustained inference boundary probing, guardrail violations, or unauthorized prompt/training data writes."
+    author = "Detection Engineering"
+    description = "Repeated blocked requests with explicit guardrail or prompt injection verdicts from one IP at one AI product."
     severity = "HIGH"
-    mitre_attack_tactic = "Collection, Impact"
-    mitre_attack_technique = "T1213, T1565"
 
   events:
-    $ml.principal.ip = $src_ip
-    $ml.metadata.product_name = /(Bedrock|Vertex|Azure AI|OpenAI|MLflow|SageMaker)/ nocase
-    ($ml.security_result.action = /BLOCK|DENY/ or
-     $ml.metadata.product_event_type = /(UpdatePrompt|PutObject|RegisterModel|ModifyModel)/ nocase)
+    $e.principal.ip = $ip
+    $e.metadata.product_name = $product
+    $e.metadata.product_name = /Bedrock|Vertex|Azure AI|OpenAI|SageMaker/ nocase
+    $e.security_result.action = "BLOCK"
+    ($e.security_result.summary = /guardrail|prompt.?injection|jailbreak|content.?filter/ nocase or $e.security_result.description = /guardrail|prompt.?injection|jailbreak|content.?filter/ nocase)
 
   match:
-    $src_ip over 10m
+    $ip, $product over 10m
 
   outcome:
-    $risk_score = 85
-    $event_count = count($ml.metadata.id)
-    $ops = array_distinct($ml.metadata.product_event_type)
+    $risk_score = 80
+    $blocks = count_distinct($e.metadata.id)
 
   condition:
-    #ml >= 25
+    #e >= 25
 
   options:
     suppression_window = 1h
