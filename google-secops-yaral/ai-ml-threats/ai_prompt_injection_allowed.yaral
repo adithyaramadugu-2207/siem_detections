@@ -1,0 +1,31 @@
+// Description: An AI gateway allowed a request carrying a positive prompt injection verdict.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Match window: 5m
+
+rule ai_prompt_injection_allowed {
+  meta:
+    author = "Detection Engineering"
+    description = "An AI gateway allowed a request carrying a positive prompt injection verdict."
+    severity = "HIGH"
+
+  events:
+    $e.metadata.product_name in %ai_gateway_products
+    $e.security_result.rule_name in %ai_injection_verdicts
+    $e.security_result.action = "ALLOW"
+    $e.metadata.id = $event_id
+
+  match:
+    $event_id over 5m
+
+  outcome:
+    $risk_score = 85
+    $actors = array_distinct($e.principal.user.userid)
+    $policies = array_distinct($e.security_result.rule_name)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

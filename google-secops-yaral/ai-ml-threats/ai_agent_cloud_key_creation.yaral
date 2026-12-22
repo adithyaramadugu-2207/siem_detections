@@ -1,0 +1,31 @@
+// Description: An inventoried AI agent requests creation of a persistent cloud access key.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Match window: 5m
+
+rule ai_agent_cloud_key_creation {
+  meta:
+    author = "Detection Engineering"
+    description = "An inventoried AI agent requests creation of a persistent cloud access key."
+    severity = "HIGH"
+
+  events:
+    $e.principal.user.userid = $actor
+    $e.principal.user.userid in %ai_agent_ids
+    (($e.metadata.log_type = "AWS_CLOUDTRAIL" and $e.target.application = "iam.amazonaws.com" and $e.metadata.product_event_type = "CreateAccessKey") or
+     ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = /(^|\.)CreateServiceAccountKey$/))
+
+  match:
+    $actor over 5m
+
+  outcome:
+    $risk_score = 85
+    $operations = array_distinct($e.metadata.product_event_type)
+    $sources = array_distinct($e.principal.ip)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

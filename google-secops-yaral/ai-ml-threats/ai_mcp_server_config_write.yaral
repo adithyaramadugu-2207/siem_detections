@@ -1,0 +1,30 @@
+// Description: A monitored MCP configuration file was created or modified.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Match window: 5m
+
+rule ai_mcp_server_config_write {
+  meta:
+    author = "Detection Engineering"
+    description = "A monitored MCP configuration file was created or modified."
+    severity = "MEDIUM"
+
+  events:
+    ($e.metadata.event_type = "FILE_CREATION" or $e.metadata.event_type = "FILE_MODIFICATION")
+    $e.principal.hostname = $host
+    $e.target.file.full_path = $path
+    $e.target.file.full_path = /(^|[\\\/])(\.mcp\.json|\.vscode[\\\/]mcp\.json|\.cursor[\\\/]mcp\.json|claude_desktop_config\.json)$/ nocase
+
+  match:
+    $host, $path over 5m
+
+  outcome:
+    $risk_score = 60
+    $writers = array_distinct($e.principal.process.file.full_path)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

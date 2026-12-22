@@ -1,6 +1,44 @@
 # AI and ML detection audit
 
-The 23 SecOps rules include 20 SIEM-only correlations or API detections and three with endpoint hunts. Names of existing SecOps rules remain stable for deployments. Automation speed, authentication events and industrial activity cannot identify an AI operator. Treat generic rules as supporting evidence. A recorded API request can fail. Inspect the response, affected resource and authorization before declaring impact.
+The 36 SecOps rules include 30 SIEM-only detections and six with endpoint hunts. Names of existing SecOps rules remain stable for deployments. Automation speed, authentication events and industrial activity cannot identify an AI operator. Treat generic rules as supporting evidence. A recorded API request can fail. Inspect the response, affected resource and authorization before declaring impact.
+
+## Prompt, tool and data protection coverage
+
+The 13 additional rules include ten SIEM-only detections and three endpoint hunts. Start in monitor mode. The thresholds are starting points. Validate each required field on actual tenant events. A missing user, host or session grouping key prevents a match.
+
+| Area | Signals | What to verify |
+|---|---|---|
+| Prompt injection | An allowed positive injection verdict, and an allowed sensitive tool call within five minutes after such a verdict | Match the actor and an end-to-end agent session ID. The original blocked-probe burst remains separate. Sequence alone cannot prove that content caused the tool call. |
+| MCP | Allowed sensitive tool invocation on an unapproved server, configuration file write, remote Claude Code server registration | Check server ownership, config diff, writer process and tool arguments in restricted logs. Registration and writes do not prove execution. |
+| Agent misuse | Claude Code permission bypass flag, cloud key creation request, five distinct secret resources in five minutes | Review CI exceptions, approved credential provisioning and secret rotation. Counts include attempts and may include separate secret versions. |
+| Shadow AI | Ten allowed submissions in ten minutes or a single submission of at least 5 MiB | Check service approval and request type. Upload volume is a lead, not evidence of sensitive content. |
+| Possible LLM data loss | Separate allowed and blocked DLP matches, plus an agent secret read followed within five minutes by an unsanctioned submission | Verify whether the upload completed. The sequence links an identity, not the actual secret value. |
+
+### Source requirements
+
+Use exact STRING reference lists. Populate all lists required by a rule before enabling it. In particular an empty approval list will flag every otherwise matching server.
+
+| Lists | Required normalized fields |
+|---|---|
+| ai_gateway_products, ai_injection_verdicts | Gateway metadata.product_name and security_result.rule_name. List only **positive** injection findings, never names of policies attached to every request. ALLOW must apply to the flagged request. |
+| ai_mcp_products, ai_sensitive_tools, ai_approved_mcp_hosts | MCP audit product, exact tool names in target.resource.name and approved target.hostname values. Require metadata.product_event_type equal to tools/call and a gateway authorization decision. |
+| ai_agent_ids | Existing inventory of normalized principal.user.userid values. Confirm CloudTrail target.application or Cloud Audit method names. Enable secret read audit logging and verify target.resource.name for the fan-out rule. |
+| ai_llm_hosts, ai_unsanctioned_hosts | All monitored LLM upload hosts and the unsanctioned subset. Use bare hostnames, include relevant subdomains explicitly and exclude generic CDN hosts. Shared enterprise and personal domains require tenant-aware classification upstream. |
+| ai_sensitive_dlp_rules | Exact security_result.rule_name values for positive outbound sensitive-data findings such as credentials or regulated data. Exclude generic app-control policies. |
+
+The [MCP tools specification](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) defines the method. The gateway must supply attribution and decisions. Map the same stable agent run identifier to network.session_id on both sides of the prompt-to-tool rule. Do not substitute unrelated TCP sessions. Plain DNS, model billing and API audit logs cannot supply tool authorization or prompt verdicts. Provider-specific logs such as [Model Armor](https://docs.cloud.google.com/chronicle/docs/ingestion/parser-list/gcp-model-armor-changelog) may require parser extensions to emit these fields.
+
+Use one normalized NETWORK_HTTP event per submission with method, hostname, action and user. [Proxy field mappings](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/zscaler-webproxy) vary by format. The size rule needs network.sent_bytes. The DLP rules need the decision and finding on the same transaction, joined upstream if necessary. Do not combine unrelated decisions or multiple conflicting verdicts. No rule extracts prompt text, secret values, URL parameters or request bodies into outcomes.
+
+Endpoint hunts cover writes to .mcp.json, .vscode/mcp.json, .cursor/mcp.json and claude_desktop_config.json plus native Claude CLI process launches. See [VS Code MCP configuration](https://code.visualstudio.com/docs/agents/run/manage-mcp-servers) and [Claude Code MCP](https://code.claude.com/docs/en/mcp). Confirm file write telemetry on each sensor. Renames, script wrappers and alternative argument layouts can escape these searches. The Falcon tables omit raw command lines because registration arguments can contain tokens. SentinelOne uses substring filters and can return extra candidates.
+
+### Additional replay checks
+
+- Compare an allowed positive injection verdict followed by a sensitive call with a reversed sequence and a different session. Only the first should correlate.
+- Compare a listed sensitive tool on an approved and unapproved MCP server. Confirm ordinary tool discovery does not match.
+- Compare a user sending 5 MiB to an unsanctioned host with the same upload to an approved host. Only the former should match the size rule.
+- Replay a positive DLP rule with ALLOW and BLOCK separately. No upload should match both. Remove the DLP finding and verify that neither content rule fires.
+- Compare five distinct secret resources with five reads of a single resource. Validate the agent ID across cloud and proxy logs before enabling the cross-source sequence.
 
 ## Review of the original ten
 

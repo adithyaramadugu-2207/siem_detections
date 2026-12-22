@@ -1,10 +1,10 @@
 # Detection rules
 
-220 Google SecOps rules across 18 categories. **177 SIEM Only** rules use centralized logs or vendor verdicts. **43 SIEM + EDR** rules have host searches for both Falcon LogScale and SentinelOne legacy Deep Visibility. Validate with representative positive and negative events before enabling alerts.
+233 Google SecOps rules across 18 categories. **187 SIEM Only** rules use centralized logs or vendor verdicts. **46 SIEM + EDR** rules have host searches for both Falcon LogScale and SentinelOne legacy Deep Visibility. Validate with representative positive and negative events before enabling alerts.
 
 | Log source | SIEM Only | SIEM + EDR | Total |
 |---|---:|---:|---:|
-| ai-ml-threats | 20 | 3 | 23 |
+| ai-ml-threats | 30 | 6 | 36 |
 | cloud-infrastructure | 12 | 0 | 12 |
 | containers-kubernetes | 8 | 2 | 10 |
 | database-dlp-storage | 7 | 4 | 11 |
@@ -39,6 +39,10 @@ See the [AI/ML audit and deployment guide](AI_ML_AUDIT.md) for required lists, p
 
 | Category | Rule | Deployment | Google SecOps | Falcon | SentinelOne |
 |---|---|---|---|---|---|
+| ai-ml-threats | ai_agent_cli_permission_bypass | SIEM + EDR | [YARA-L](google-secops-yaral/ai-ml-threats/ai_agent_cli_permission_bypass.yaral) | [CQL](crowdstrike-cql/ai-ml-threats/ai_agent_cli_permission_bypass.cql) | [S1](sentinelone-dv/ai-ml-threats/ai_agent_cli_permission_bypass.s1ql) |
+| ai-ml-threats | ai_agent_cloud_key_creation | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_agent_cloud_key_creation.yaral) | — | — |
+| ai-ml-threats | ai_agent_secret_read_fanout | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_agent_secret_read_fanout.yaral) | — | — |
+| ai-ml-threats | ai_agent_secret_then_shadow_ai | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_agent_secret_then_shadow_ai.yaral) | — | — |
 | ai-ml-threats | ai_autonomous_adaptive_probing_loop | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_autonomous_adaptive_probing_loop.yaral) | — | — |
 | ai-ml-threats | ai_bedrock_discovery_then_inference | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_bedrock_discovery_then_inference.yaral) | — | — |
 | ai-ml-threats | ai_bedrock_guardrail_delete | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_bedrock_guardrail_delete.yaral) | — | — |
@@ -49,7 +53,12 @@ See the [AI/ML audit and deployment guide](AI_ML_AUDIT.md) for required lists, p
 | ai-ml-threats | ai_coordinated_multi_plane_orchestration | SIEM + EDR | [YARA-L](google-secops-yaral/ai-ml-threats/ai_coordinated_multi_plane_orchestration.yaral) | [CQL](crowdstrike-cql/ai-ml-threats/ai_coordinated_multi_plane_orchestration.cql) | [S1](sentinelone-dv/ai-ml-threats/ai_coordinated_multi_plane_orchestration.s1ql) |
 | ai-ml-threats | ai_human_impossible_speed_interactive_automation | SIEM + EDR | [YARA-L](google-secops-yaral/ai-ml-threats/ai_human_impossible_speed_interactive_automation.yaral) | [CQL](crowdstrike-cql/ai-ml-threats/ai_human_impossible_speed_interactive_automation.cql) | [S1](sentinelone-dv/ai-ml-threats/ai_human_impossible_speed_interactive_automation.s1ql) |
 | ai-ml-threats | ai_iot_fleet_command_burst_synthetic_egress | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_iot_fleet_command_burst_synthetic_egress.yaral) | — | — |
+| ai-ml-threats | ai_llm_sensitive_upload_allowed | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_llm_sensitive_upload_allowed.yaral) | — | — |
+| ai-ml-threats | ai_llm_sensitive_upload_blocked | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_llm_sensitive_upload_blocked.yaral) | — | — |
 | ai-ml-threats | ai_machine_identity_out_of_scope_api_abuse | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_machine_identity_out_of_scope_api_abuse.yaral) | — | — |
+| ai-ml-threats | ai_mcp_remote_server_registration | SIEM + EDR | [YARA-L](google-secops-yaral/ai-ml-threats/ai_mcp_remote_server_registration.yaral) | [CQL](crowdstrike-cql/ai-ml-threats/ai_mcp_remote_server_registration.cql) | [S1](sentinelone-dv/ai-ml-threats/ai_mcp_remote_server_registration.s1ql) |
+| ai-ml-threats | ai_mcp_sensitive_tool_unapproved_server | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_mcp_sensitive_tool_unapproved_server.yaral) | — | — |
+| ai-ml-threats | ai_mcp_server_config_write | SIEM + EDR | [YARA-L](google-secops-yaral/ai-ml-threats/ai_mcp_server_config_write.yaral) | [CQL](crowdstrike-cql/ai-ml-threats/ai_mcp_server_config_write.cql) | [S1](sentinelone-dv/ai-ml-threats/ai_mcp_server_config_write.s1ql) |
 | ai-ml-threats | ai_ml_registry_training_data_bulk_access | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_ml_registry_training_data_bulk_access.yaral) | — | — |
 | ai-ml-threats | ai_model_manipulation_guardrail_probe_burst | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_model_manipulation_guardrail_probe_burst.yaral) | — | — |
 | ai-ml-threats | ai_openai_key_creation_burst | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_openai_key_creation_burst.yaral) | — | — |
@@ -57,6 +66,10 @@ See the [AI/ML audit and deployment guide](AI_ML_AUDIT.md) for required lists, p
 | ai-ml-threats | ai_openai_project_removal_burst | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_openai_project_removal_burst.yaral) | — | — |
 | ai-ml-threats | ai_openai_service_account_then_key | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_openai_service_account_then_key.yaral) | — | — |
 | ai-ml-threats | ai_ot_ics_algorithmic_control_loop_anomaly | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_ot_ics_algorithmic_control_loop_anomaly.yaral) | — | — |
+| ai-ml-threats | ai_prompt_injection_allowed | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_prompt_injection_allowed.yaral) | — | — |
+| ai-ml-threats | ai_prompt_injection_then_sensitive_tool | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_prompt_injection_then_sensitive_tool.yaral) | — | — |
+| ai-ml-threats | ai_shadow_ai_large_upload | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_shadow_ai_large_upload.yaral) | — | — |
+| ai-ml-threats | ai_shadow_ai_repeated_uploads | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_shadow_ai_repeated_uploads.yaral) | — | — |
 | ai-ml-threats | ai_synthetic_identity_rapid_sensitive_access | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_synthetic_identity_rapid_sensitive_access.yaral) | — | — |
 | ai-ml-threats | ai_vertex_discovery_then_inference | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_vertex_discovery_then_inference.yaral) | — | — |
 | ai-ml-threats | ai_vertex_model_export | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/ai_vertex_model_export.yaral) | — | — |

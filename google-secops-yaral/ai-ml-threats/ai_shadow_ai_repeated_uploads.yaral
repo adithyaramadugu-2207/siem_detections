@@ -1,0 +1,32 @@
+// Description: One user makes ten allowed HTTP submissions to the same unsanctioned AI host.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Match window: 10m
+
+rule ai_shadow_ai_repeated_uploads {
+  meta:
+    author = "Detection Engineering"
+    description = "One user makes ten allowed HTTP submissions to the same unsanctioned AI host."
+    severity = "MEDIUM"
+
+  events:
+    $e.metadata.event_type = "NETWORK_HTTP"
+    $e.target.hostname = $destination
+    $e.network.http.method = /^(POST|PUT|PATCH)$/ nocase
+    $e.principal.user.userid = $actor
+    $e.target.hostname in %ai_unsanctioned_hosts nocase
+    $e.security_result.action = "ALLOW"
+
+  match:
+    $actor, $destination over 10m
+
+  outcome:
+    $risk_score = 60
+    $requests = count_distinct($e.metadata.id)
+
+  condition:
+    $e and $requests >= 10
+
+  options:
+    suppression_window = 30m
+}

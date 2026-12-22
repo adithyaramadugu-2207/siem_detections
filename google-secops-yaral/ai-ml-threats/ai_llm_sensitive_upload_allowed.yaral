@@ -1,0 +1,34 @@
+// Description: A DLP policy matched sensitive content in an allowed upload to an LLM host.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Match window: 5m
+
+rule ai_llm_sensitive_upload_allowed {
+  meta:
+    author = "Detection Engineering"
+    description = "A DLP policy matched sensitive content in an allowed upload to an LLM host."
+    severity = "HIGH"
+
+  events:
+    $e.metadata.event_type = "NETWORK_HTTP"
+    $e.target.hostname = $destination
+    $e.network.http.method = /^(POST|PUT|PATCH)$/ nocase
+    $e.principal.user.userid = $actor
+    $e.target.hostname in %ai_llm_hosts nocase
+    $e.security_result.rule_name in %ai_sensitive_dlp_rules
+    $e.security_result.action = "ALLOW"
+
+  match:
+    $actor, $destination over 5m
+
+  outcome:
+    $risk_score = 85
+    $policies = array_distinct($e.security_result.rule_name)
+    $requests = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

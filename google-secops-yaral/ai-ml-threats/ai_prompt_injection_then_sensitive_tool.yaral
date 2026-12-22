@@ -1,0 +1,38 @@
+// Description: An allowed injection verdict precedes an allowed sensitive MCP tool call for the same actor and agent session.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Match window: 5m
+
+rule ai_prompt_injection_then_sensitive_tool {
+  meta:
+    author = "Detection Engineering"
+    description = "An allowed injection verdict precedes an allowed sensitive MCP tool call for the same actor and agent session."
+    severity = "HIGH"
+
+  events:
+    $prompt.metadata.product_name in %ai_gateway_products
+    $prompt.security_result.rule_name in %ai_injection_verdicts
+    $prompt.security_result.action = "ALLOW"
+    $prompt.principal.user.userid = $actor
+    $prompt.network.session_id = $session
+    $call.metadata.product_name in %ai_mcp_products
+    $call.metadata.product_event_type = "tools/call"
+    $call.principal.user.userid = $actor
+    $call.target.resource.name in %ai_sensitive_tools
+    $call.security_result.action = "ALLOW"
+    $call.network.session_id = $session
+
+  match:
+    $actor, $session over 5m after $prompt
+
+  outcome:
+    $risk_score = 85
+    $tools = array_distinct($call.target.resource.name)
+    $servers = array_distinct($call.target.hostname)
+
+  condition:
+    $prompt and $call
+
+  options:
+    suppression_window = 30m
+}

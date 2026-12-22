@@ -1,0 +1,33 @@
+// Description: An MCP gateway allowed a sensitive tool call to a server outside the approved inventory.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Match window: 5m
+
+rule ai_mcp_sensitive_tool_unapproved_server {
+  meta:
+    author = "Detection Engineering"
+    description = "An MCP gateway allowed a sensitive tool call to a server outside the approved inventory."
+    severity = "HIGH"
+
+  events:
+    $e.metadata.product_name in %ai_mcp_products
+    $e.metadata.product_event_type = "tools/call"
+    $e.principal.user.userid = $actor
+    $e.target.hostname = $server
+    $e.target.resource.name in %ai_sensitive_tools
+    $e.security_result.action = "ALLOW"
+    not $e.target.hostname in %ai_approved_mcp_hosts nocase
+
+  match:
+    $actor, $server over 5m
+
+  outcome:
+    $risk_score = 85
+    $tools = array_distinct($e.target.resource.name)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

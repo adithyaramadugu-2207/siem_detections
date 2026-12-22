@@ -1,0 +1,30 @@
+// Description: Claude Code CLI launch requests bypass of permission prompts.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Match window: 5m
+
+rule ai_agent_cli_permission_bypass {
+  meta:
+    author = "Detection Engineering"
+    description = "Claude Code CLI launch requests bypass of permission prompts."
+    severity = "HIGH"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])claude(\.exe)?$/ nocase
+    $e.target.process.command_line = /\s--dangerously-skip-permissions(\s|$)/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $users = array_distinct($e.principal.user.userid)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}
