@@ -1,0 +1,50 @@
+// Description: An allowed outbound flow sends at least 10 MiB on a channel independently flagged as C2.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Substantial outbound traffic on an identified control channel suggests possible data loss.
+// Source: NDR verdicts in %confirmed_c2_rules and firewall flow summaries in %egress_flow_products with a common flow ID.
+// Tuning: Exclude authorized simulations. Validate byte direction and tune the threshold against normal beacon sizes.
+// MITRE ATT&CK: T1041
+// Enterprise visibility: Partial
+// Match window: 15m
+
+rule c2_flow_large_egress {
+  meta:
+    author = "Detection Engineering"
+    description = "An allowed outbound flow sends at least 10 MiB on a channel independently flagged as C2."
+    severity = "HIGH"
+    mitre_attack_technique = "T1041"
+    mitre_attack_tactic = "TA0010 Exfiltration"
+
+  events:
+    $c2.security_result.rule_name in %confirmed_c2_rules
+    $c2.metadata.product_name in %c2_sensor_products
+    $c2.network.session_id = $flow
+    $c2.principal.ip = $client
+    $c2.target.ip = $server
+    $c2.target.port = $port
+
+    $upload.metadata.event_type = "NETWORK_CONNECTION"
+    $upload.metadata.product_name in %egress_flow_products
+    $upload.network.direction = "OUTBOUND"
+    $upload.security_result.action = "ALLOW"
+    $upload.network.sent_bytes >= 10485760
+    $upload.network.session_id = $flow
+    $upload.principal.ip = $client
+    $upload.target.ip = $server
+    $upload.target.port = $port
+
+  match:
+    $flow, $client, $server, $port over 15m
+
+  outcome:
+    $risk_score = 85
+    $bytes_out = max($upload.network.sent_bytes)
+    $verdicts = array_distinct($c2.security_result.rule_name)
+
+  condition:
+    $c2 and $upload
+
+  options:
+    suppression_window = 30m
+}

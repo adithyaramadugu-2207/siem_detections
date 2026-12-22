@@ -33,7 +33,7 @@ T1021.002,SMB/Windows Admin Shares,TA0008 Lateral Movement,Partial,,ckc_remote_a
 T1021.003,Distributed Component Object Model,TA0008 Lateral Movement,None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
 T1021.004,SSH,TA0008 Lateral Movement,Direct,v20_ssh_success_fanout,fw_outbound_ssh_scp_from_workstation,2,0,0,0,None,Confirm intent and outcome.
 T1021.005,VNC,TA0008 Lateral Movement,None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
-T1021.006,Windows Remote Management,TA0008 Lateral Movement,None,,,0,0,0,0,None,Need attributed WinRM sessions. Port 5985 fan-out only shows discovery.
+T1021.006,Windows Remote Management,TA0008 Lateral Movement,Direct,winrm_encoded_powershell_child,,1,1,1,0,None,WinRM provider launches encoded PowerShell. Verify host binary and remote origin.
 T1021.007,Cloud Services,TA0008 Lateral Movement,None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
 T1021.008,Direct Cloud VM Connections,TA0008 Lateral Movement,None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
 T1025,Data from Removable Media,TA0009 Collection,None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
@@ -80,7 +80,7 @@ T1037.004,RC Scripts,"TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,
 T1037.005,Startup Items,"TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
 T1039,Data from Network Shared Drive,TA0009 Collection,None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
 T1040,Network Sniffing,"TA0006 Credential Access, TA0007 Discovery",None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
-T1041,Exfiltration Over C2 Channel,TA0010 Exfiltration,None,,,0,0,0,0,None,Need a transfer linked to an independently identified control channel.
+T1041,Exfiltration Over C2 Channel,TA0010 Exfiltration,Partial,,c2_flow_large_egress,1,0,0,0,None,Large outbound transfer on a flagged flow. Verify the content and destination.
 T1046,Network Service Discovery,TA0007 Discovery,Direct,firewall_internal_lateral_scan_smb_rdp_winrm,ckc_east_west_scan,2,0,0,1,Partial,Confirm intent and outcome.
 T1047,Windows Management Instrumentation,TA0002 Execution,None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
 T1048,Exfiltration Over Alternative Protocol,TA0010 Exfiltration,None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
@@ -96,7 +96,7 @@ T1053.003,Cron,"TA0002 Execution, TA0003 Persistence, TA0004 Privilege Escalatio
 T1053.005,Scheduled Task,"TA0002 Execution, TA0003 Persistence, TA0004 Privilege Escalation",Direct,ckc_task_encoded,win_scheduled_task_or_service_persistence,2,2,2,1,Direct,Confirm intent and outcome.
 T1053.006,Systemd Timers,"TA0002 Execution, TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
 T1053.007,Container Orchestration Job,"TA0002 Execution, TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
-T1055,Process Injection,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,Need source and target process memory or thread events. Process launches alone are insufficient.
+T1055,Process Injection,"TA0005 Stealth, TA0004 Privilege Escalation",Partial,,script_or_office_remote_thread,1,1,1,0,None,Remote thread between selected images. Inspect start address and memory to verify injection.
 T1055.001,Dynamic-link Library Injection,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
 T1055.002,Portable Executable Injection,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
 T1055.003,Thread Execution Hijacking,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
@@ -411,7 +411,7 @@ T1550,Use Alternate Authentication Material,TA0008 Lateral Movement,None,,,0,0,0
 T1550.001,Application Access Token,TA0008 Lateral Movement,None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
 T1550.002,Pass the Hash,TA0008 Lateral Movement,None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
 T1550.003,Pass the Ticket,TA0008 Lateral Movement,None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
-T1550.004,Web Session Cookie,TA0008 Lateral Movement,None,,,0,0,0,0,None,Correlate token or session reuse with independent device context.
+T1550.004,Web Session Cookie,TA0008 Lateral Movement,Partial,,cookie_session_device_conflict,1,0,0,0,None,Same cookie session on distinct devices and addresses. Exclude shared brokers.
 T1552,Unsecured Credentials,TA0006 Credential Access,None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
 T1552.001,Credentials In Files,TA0006 Credential Access,Partial,,"k8s_service_token_read_command, proxy_sensitive_repository_file_success",2,1,1,0,None,Investigate a proxy signal. No direct evidence credited.
 T1552.002,Credentials in Registry,TA0006 Credential Access,None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
@@ -452,7 +452,7 @@ T1557.002,ARP Cache Poisoning,"TA0006 Credential Access, TA0009 Collection",None
 T1557.003,DHCP Spoofing,"TA0006 Credential Access, TA0009 Collection",None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
 T1557.004,Evil Twin,"TA0006 Credential Access, TA0009 Collection",None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
 T1558,Steal or Forge Kerberos Tickets,TA0006 Credential Access,None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
-T1558.001,Golden Ticket,TA0006 Credential Access,None,,,0,0,0,0,None,Need ticket validation and domain controller context beyond RC4 or preauthentication flags.
+T1558.001,Golden Ticket,TA0006 Credential Access,Partial,,mdi_golden_ticket_anomaly,1,0,0,0,None,Defender for Identity anomaly. Verify the ticket against domain-wide issuance history.
 T1558.002,Silver Ticket,TA0006 Credential Access,None,,,0,0,0,0,None,No exact evidence credited. Parent and child IDs are independent.
 T1558.003,Kerberoasting,TA0006 Credential Access,Partial,,"ckc_rc4_service_sweep, idp_ad_kerberoasting_rc4_tgs_burst",2,0,0,1,Partial,Investigate a proxy signal. No direct evidence credited.
 T1558.004,AS-REP Roasting,TA0006 Credential Access,Partial,,v20_asrep_no_preauth,1,0,0,0,None,Investigate a proxy signal. No direct evidence credited.

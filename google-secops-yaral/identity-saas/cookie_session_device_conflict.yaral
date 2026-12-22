@@ -1,0 +1,44 @@
+// Description: One authenticated web cookie session appears on multiple devices and IP addresses within five minutes.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Concurrent device changes for a bound session can indicate stolen cookie reuse.
+// Source: Accepted HTTP access from %cookie_session_sources with a pseudonymous cookie ID and verified device ID.
+// Tuning: Exclude shared broker sessions and rotating device IDs. Confirm issuance and simultaneous activity.
+// MITRE ATT&CK: T1550.004
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule cookie_session_device_conflict {
+  meta:
+    author = "Detection Engineering"
+    description = "One authenticated web cookie session appears on multiple devices and IP addresses within five minutes."
+    severity = "HIGH"
+    mitre_attack_technique = "T1550.004"
+    mitre_attack_tactic = "TA0008 Lateral Movement"
+
+  events:
+    $e.metadata.event_type = "NETWORK_HTTP"
+    $e.metadata.product_name in %cookie_session_sources
+    $e.metadata.product_name = $provider
+    $e.security_result.action = "ALLOW"
+    $e.principal.user.userid = $actor
+    $e.target.hostname = $app
+    $e.network.session_id = $session
+    $e.principal.asset_id != ""
+    $e.principal.ip != ""
+
+  match:
+    $provider, $actor, $app, $session over 5m
+
+  outcome:
+    $risk_score = 85
+    $requests = count_distinct($e.metadata.id)
+    $devices = count_distinct($e.principal.asset_id)
+    $addresses = count_distinct($e.principal.ip)
+
+  condition:
+    $e and $requests >= 2 and $devices >= 2 and $addresses >= 2
+
+  options:
+    suppression_window = 30m
+}

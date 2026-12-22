@@ -1,0 +1,39 @@
+// Description: Office or a script host creates a thread in a sensitive Windows process.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: This cross-process execution edge can indicate injected code running under another identity.
+// Source: Sysmon 8 or EDR remote thread telemetry with both image names and host identity.
+// Tuning: Check signed add-ins, debugging and accessibility tools. Scope exceptions by image pair and host.
+// MITRE ATT&CK: T1055
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule script_or_office_remote_thread {
+  meta:
+    author = "Detection Engineering"
+    description = "Office or a script host creates a thread in a sensitive Windows process."
+    severity = "HIGH"
+    mitre_attack_technique = "T1055"
+    mitre_attack_tactic = "TA0005 Stealth, TA0004 Privilege Escalation"
+
+  events:
+    $e.metadata.log_type = "WINDOWS_SYSMON"
+    $e.metadata.product_event_type = "8"
+    $e.principal.hostname = $host
+    $e.principal.process.file.full_path = /(^|[\\\/])(winword|excel|mshta|wscript|cscript|powershell|pwsh)\.exe$/ nocase
+    $e.target.process.file.full_path = /(^|[\\\/])(lsass|winlogon|services|svchost|explorer)\.exe$/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $sources = array_distinct($e.principal.process.file.full_path)
+    $targets = array_distinct($e.target.process.file.full_path)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

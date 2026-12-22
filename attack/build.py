@@ -91,17 +91,19 @@ layer.update(name='Enterprise ATT&CK v20.1 | All detection families',
              techniques=[])
 summary = Counter()
 by_tactic = defaultdict(Counter)
+evidence_notes = {
+    'T1055': 'Remote thread between selected images. Inspect start address and memory to verify injection.',
+    'T1550.004': 'Same cookie session on distinct devices and addresses. Exclude shared brokers.',
+    'T1558.001': 'Defender for Identity anomaly. Verify the ticket against domain-wide issuance history.',
+    'T1041': 'Large outbound transfer on a flagged flow. Verify the content and destination.',
+    'T1021.006': 'WinRM provider launches encoded PowerShell. Verify host binary and remote origin.',
+}
 priorities = {
     'T1003.004': 'Need audited LSA secret access with trusted process and token context.',
-    'T1055': 'Need source and target process memory or thread events. Process launches alone are insufficient.',
-    'T1550.004': 'Correlate token or session reuse with independent device context.',
     'T1566.004': 'Need help desk, identity verification and call evidence.',
-    'T1558.001': 'Need ticket validation and domain controller context beyond RC4 or preauthentication flags.',
-    'T1041': 'Need a transfer linked to an independently identified control channel.',
     'T1587.001': 'Adversary development usually occurs outside enterprise sensors.',
     'T1593.003': 'Public repository reads can be anonymous and external to organization audit.',
     'T1195.003': 'Requires hardware provenance and inspection evidence.',
-    'T1021.006': 'Need attributed WinRM sessions. Port 5985 fan-out only shows discovery.',
     'T1560.002': 'Need application or library tracing. Archive utility arguments cannot show in-process archiving.',
     'T1600': 'Need verified cryptographic policy changes on monitored appliances.',
 }
@@ -116,9 +118,11 @@ for k,info in sorted(catalog.items()):
         note = priorities.get(k, 'No exact evidence credited. Parent and child IDs are independent.')
     else:
         note = 'Confirm intent and outcome.' if direct else 'Investigate a proxy signal. No direct evidence credited.'
+        note = evidence_notes.get(k, note)
         layer['techniques'].append(dict(techniqueID=k,enabled=True,
             color='#49bd94' if direct else '#f4c365',
-            comment='Direct: '+(', '.join(direct) or 'none')+' | Partial: '+(', '.join(partial) or 'none')))
+            comment='Direct: '+(', '.join(direct) or 'none')+' | Partial: '+(', '.join(partial) or 'none')
+                    + (' | '+note if k in evidence_notes else '')))
     matrix.append([k,info['Name'],info['Tactics'],state,', '.join(direct),', '.join(partial),
                    *[len(platform[k][e]) for e in ('yaral','cql','s1ql','sigma')],info['Pack coverage'],note])
 # Expand parent rows without assigning parents coverage for their children.

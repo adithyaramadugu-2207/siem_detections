@@ -1,0 +1,13 @@
+// Description: Office or a script host creates a thread in a sensitive Windows process.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: This cross-process execution edge can indicate injected code running under another identity.
+// Source: Sysmon 8 or EDR remote thread telemetry with both image names and host identity.
+// Tuning: Check signed add-ins, debugging and accessibility tools. Scope exceptions by image pair and host.
+// MITRE ATT&CK: T1055
+// Enterprise visibility: Partial
+// Related YARA-L rule: script_or_office_remote_thread
+
+ObjectType = "Process" AND EventType = "Remote Thread Creation"
+AND SrcProcName In ("winword.exe", "excel.exe", "mshta.exe", "wscript.exe", "cscript.exe", "powershell.exe", "pwsh.exe")
+AND TgtProcName In ("lsass.exe", "winlogon.exe", "services.exe", "svchost.exe", "explorer.exe")

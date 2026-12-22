@@ -1,0 +1,38 @@
+// Description: The WinRM provider host launches PowerShell with an encoded command.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An opaque child command under a remoting host warrants immediate review of the session.
+// Source: Windows process creation with direct parent image, child image, command line and host.
+// Tuning: Baseline orchestration jobs by service account and script digest. Verify the logon source.
+// MITRE ATT&CK: T1021.006
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule winrm_encoded_powershell_child {
+  meta:
+    author = "Detection Engineering"
+    description = "The WinRM provider host launches PowerShell with an encoded command."
+    severity = "HIGH"
+    mitre_attack_technique = "T1021.006"
+    mitre_attack_tactic = "TA0008 Lateral Movement"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.principal.process.file.full_path = /(^|[\\\/])wsmprovhost\.exe$/ nocase
+    $e.target.process.file.full_path = /(^|[\\\/])(powershell|pwsh)\.exe$/ nocase
+    $e.target.process.command_line = /\s-(enc|encodedcommand)\s+[a-z0-9+\/]{20,}/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

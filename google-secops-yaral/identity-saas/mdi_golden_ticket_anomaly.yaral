@@ -1,0 +1,37 @@
+// Description: Defender for Identity reports suspected Golden Ticket use from a ticket or identity anomaly.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Forged domain credentials can grant broad access without a normal sign-in.
+// Source: Microsoft Defender Identity classic alert title in security_result.rule_name.
+// Tuning: Check replication lag, deleted accounts and clock skew. Review KDC history across domain controllers.
+// MITRE ATT&CK: T1558.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule mdi_golden_ticket_anomaly {
+  meta:
+    author = "Detection Engineering"
+    description = "Defender for Identity reports suspected Golden Ticket use from a ticket or identity anomaly."
+    severity = "HIGH"
+    mitre_attack_technique = "T1558.001"
+    mitre_attack_tactic = "TA0006 Credential Access"
+
+  events:
+    $e.metadata.product_name = "Microsoft Defender Identity"
+    $e.security_result.rule_name = /^Suspected Golden Ticket usage \((nonexistent account|ticket anomaly|ticket anomaly using RBCD|time anomaly)\)$/ nocase
+    $e.security_result.rule_name = $alert
+    $e.metadata.id = $event_id
+
+  match:
+    $alert, $event_id over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

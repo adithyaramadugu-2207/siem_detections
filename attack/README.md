@@ -10,28 +10,41 @@ The review started from 309 native SIEM families, including the 64 Kill Chain Si
 |---|---:|---:|---:|---:|
 | Original rules after evidence review | 45 | 85 | 576 | 130 |
 | With 25 additions | 61 | 92 | 553 | 153 |
+| With five priority families | 62 | 96 | 548 | 158 |
 
 - **Direct** means the selection observes the named act or attempt. A command line indicates intent to execute. An API event can be a request. Neither guarantees success.
 - **Partial** means a proxy, a vendor verdict, an ambiguous condition or only one branch matches the technique. Review the raw event. A direct family takes precedence for an exact ID.
-- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 334 families include 88 direct, 191 partial and 55 context-only. No ATT&CK ID is inferred from a filename.
+- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 339 families include 89 direct, 195 partial and 55 context-only. No ATT&CK ID is inferred from a filename.
 - Each exact ID counts once. A child never credits its parent or siblings. Tactics overlap. Read the native rule and platform counts for each ID. EDR searches may see a subset of the original behavior. A translation cannot independently promote the SIEM family. [Pack-only counts](../kill-chain/pack-coverage.csv) and [pack layer](../kill-chain/pack-navigator.json) remain separate.
 
 ## Corrections and priorities
 
 The review revised technique sets on 151 of 245 non-pack families and aligned tactic metadata across active mappings. Examples include Windows log clearing T1685.005, cloud log impairment T1685.002, firewall changes T1686 and Linux audit impairment T1685.004. Use the [current Stealth](https://attack.mitre.org/tactics/TA0005/) and [Defense Impairment](https://attack.mitre.org/tactics/TA0112/) tactics. A lookup of a dynamic DNS service cannot establish fast flux. The generic AI gateway signal cannot distinguish T1698 from T1699. Unmapped family notes explain the excluded evidence.
 
+### Five priority techniques
+
+The two Windows families include Falcon LogScale and legacy SentinelOne Deep Visibility searches. Enable only one alert path per signal. Keep the three identity and network families in SecOps. Run correlations within one organization. Populate STRING reference lists with exact values observed in your [UDM events](https://docs.cloud.google.com/chronicle/docs/reference/udm-field-list). Keep rules disabled where prerequisites are absent.
+
+| Family | Evidence and deployment | Positive and negative replay |
+|---|---|---|
+| [T1055 process injection](../google-secops-yaral/windows-endpoint/script_or_office_remote_thread.yaral) · Partial | Enable [Sysmon 8](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/windows-sysmon) with both image paths. Verify remote thread events and both roles in DV. Falcon needs InjectedThread plus both ProcessRollup2 records in the [join](https://library.humio.com/crowdstrike-query-language/functions-join.html) range. Long-lived targets and join limits can hide matches. Check start address and memory. Other injection methods remain blind. | Excel creating a thread in explorer qualifies. A process launch, handle open or reversed pair does not. |
+| [T1021.006 WinRM](../google-secops-yaral/windows-endpoint/winrm_encoded_powershell_child.yaral) · Direct | Observe [WinRM provider execution](https://attack.mitre.org/detectionstrategies/DET0477/) on the destination. Confirm the provider path, WinRM Operational session and corresponding network logon before attributing a remote caller. In-process runspaces and ordinary commands are outside this selection. | Replay a direct encoded PowerShell child under wsmprovhost and change the parent to explorer. DV checks the switch only and can include short arguments. |
+| [T1558.001 Golden Ticket](../google-secops-yaral/identity-saas/mdi_golden_ticket_anomaly.yaral) · Partial | Check [classic alert titles](https://learn.microsoft.com/en-us/defender-for-identity/alerts-mdi-classic) against the [Defender Identity parser](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/microsoft-defender-identity). A feed with numeric rule names or renamed XDR alerts needs title normalization. Compare TGS requests with TGT issuance and renewal across all DCs for the ticket lifetime. | Replay the nonexistent-account title. Encryption downgrade alone or a missing recent 4768 is insufficient. |
+| [T1550.004 cookie replay](../google-secops-yaral/identity-saas/cookie_session_device_conflict.yaral) · Partial | List only authenticated web access products in cookie_session_sources. Map a stable pseudonym of the accepted cookie to network.session_id. Never ingest raw cookies. Require one verified asset ID and one trusted client IP per request. Exclude placeholder IDs, proxy chains and shared devices. Same-device or same-NAT reuse can escape detection. | Use two accepted requests with the same provider, user, application and cookie within five minutes on distinct devices and IPs. Change just the cookie or keep the device fixed to suppress. |
+| [T1041 exfiltration over C2](../google-secops-yaral/network-firewall/c2_flow_large_egress.yaral) · Partial | Use disjoint c2_sensor_products and egress_flow_products. Restrict confirmed_c2_rules to established channel verdicts, excluding blocks and reputation hits. Normalize a shared unique flow ID into network.session_id and align client, destination and port across NAT. Independent sensor counters cannot serve as a join key. Confirm content with DLP. Small transfers and split records can escape detection. | Within 15 minutes pair a verdict with an allowed outbound summary of 10 MiB. Reject one byte less, a different flow or a blocked transfer. |
+
+Run python attack/test_priority.py for offline selection and export checks. Repeat the examples in each platform with sanitized events before enabling alerts.
+
 ### Remaining gaps
 
 | Priority | Gap | Next evidence required |
 |---|---|---|
-| High | Session cookie replay T1550.004 and forged Kerberos tickets T1558.001 | Stable session identifiers, device binding and KDC issuance correlation. Browser file access and RC4 tickets do not prove replay. |
-| High | Process injection T1055 and LSA secrets T1003.004 | Validated EDR memory and source/target process edges, or audited LSA secret reads. Command-line searches alone are inadequate. |
-| High | WinRM T1021.006 and remote exploitation T1210 | Correlate successful attributed sessions with remote execution and exploit telemetry. Fan-out to a service port is discovery evidence. |
-| High | Exfiltration over C2 T1041 | Join destination-specific control channel evidence with transfers. Large POSTs alone are insufficient. |
+| High | LSA secrets T1003.004 | Audit secret reads with process and token context. |
+| High | Remote exploitation T1210 | Correlate exploit telemetry with remote execution on the target. |
 | Medium | Voice phishing T1566.004 | Join help desk call records, identity verification and subsequent account changes. |
 | Structural | External preparation T1587.001 and passive research T1593.003 | Enterprise sensors rarely observe adversary infrastructure. Use external reporting without assuming the absence of activity. |
 
-All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 136 uncredited IDs and lateral movement has 18. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
+All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 135 uncredited IDs and lateral movement has 16. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
 
 ## Deployment
 
@@ -39,7 +52,7 @@ All 15 tactics have some signal. Reconnaissance and Resource Development have no
 2. For Windows audit, map the [4768](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4768) PreAuthType, [4624](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624) LogonType and [5136](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136) class and attribute into the stated description format. Enable DC and object auditing. Validate the target user and server fields, excluding collectors. Check SSH application and actor mapping. [Okta Classic push denial](https://developer.okta.com/docs/reference/api/event-types/) differs from Identity Engine events. MailItemsAccessed counts distinct mailbox owners, not individual messages.
 3. Confirm CloudTrail S3 data events, bucket-only normalization for listings, and the ExpirationDays enrichment from enabled S3 lifecycle rules. Check Azure snapshot write versus create and GCP deletion retries. Enable AAA command accounting. The webhook rule needs inspected URL paths, response status and upload size. Redact tokens at ingestion.
 4. Use STRING lists ai_gateway_products, ai_direct_injection_verdicts and ai_indirect_injection_verdicts as documented in the [AI guide](../AI_ML_AUDIT.md). Populate external_repo_sensitive_upload_rules only with DLP policies that establish completed sensitive transfers to unmanaged repositories. Do not invent a default classification. Leave the rule disabled without that signal.
-5. Endpoint searches use process creation and full arguments. Literal matching can miss spacing, alternative executables, quoting or wrappers. Review command context in the secured event viewer. Never project passwords, tokens or archive passphrases into alert tables. Use one primary alert for overlapping SIEM and EDR results. Domain-wide and cross-host correlations stay SIEM-only.
+5. Most endpoint searches use process creation and full arguments. Literal matching can miss spacing, alternative executables, quoting or wrappers. Review command context in the secured event viewer. Never project passwords, tokens or archive passphrases into alert tables. Use one primary alert for overlapping SIEM and EDR results. Domain-wide and cross-host correlations stay SIEM-only.
 6. Replay a positive, a nearby negative and threshold boundaries in each vendor console. For a count N, check N−1, N and repeats of a single ID. Confirm split accounts do not combine. Baseline a full maintenance cycle, review allowlists and record expiry. Run python attack/test_new.py and python attack/build.py --check locally. The checks do not replace vendor compilers or prove sensitivity.
 
 ## New detections
