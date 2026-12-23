@@ -1,0 +1,39 @@
+// Description: Defender for Identity flags a suspicious application ticket presentation to a sensitive service host.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A forged service ticket could grant access without normal issuance.
+// Source: Microsoft Defender for Identity alerts with normalized affected host, exact title and alert ID.
+// Tuning: Check delegation, key rotations and trust boundaries. Validate service acceptance against complete ticket issuance records.
+// MITRE ATT&CK: T1558.002
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule review_mdi_sensitive_ap_req {
+  meta:
+    author = "Detection Engineering"
+    description = "Defender for Identity flags a suspicious application ticket presentation to a sensitive service host."
+    severity = "HIGH"
+    mitre_attack_technique = "T1558.002"
+    mitre_attack_tactic = "TA0006 Credential Access"
+
+  events:
+    $e.metadata.product_name in %mdi_alert_products
+    $e.metadata.product_event_type in %mdi_alert_types
+    $e.security_result.rule_name = "Suspicious Kerberos authentication (AP-REQ)" nocase
+    $e.target.hostname in %mdi_sensitive_services
+    $e.target.hostname = $host
+    $e.metadata.product_log_id = $alert
+
+  match:
+    $host, $alert over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -26,19 +26,35 @@ The review started from 309 native SIEM families, including the 64 Kill Chain Si
 | After the 24-ID review | 131 | 168 | 407 | 299 |
 | After the 20-ID review | 131 | 171 | 404 | 302 |
 | After the 17-ID review | 131 | 173 | 402 | 304 |
+| After the 15-ID review | 131 | 175 | 400 | 306 |
 
 - **Direct** means the selection observes the named act or attempt. A command line indicates intent to execute. An API event can be a request. Neither guarantees success.
 - **Partial** means a proxy, a vendor verdict, an ambiguous condition or only one branch matches the technique. Review the raw event. A direct family takes precedence for an exact ID.
-- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 529 families include 157 direct, 282 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
+- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 531 families include 157 direct, 284 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
 - Each exact ID counts once. A child never credits its parent or siblings. Tactics overlap. Read the native rule and platform counts for each ID. EDR searches may see a subset of the original behavior. A translation cannot independently promote the SIEM family. [Pack-only counts](../kill-chain/pack-coverage.csv) and [pack layer](../kill-chain/pack-navigator.json) remain separate.
 
 ## Corrections and priorities
 
 The review revised technique sets on 151 of 245 non-pack families and aligned tactic metadata across active mappings. Examples include Windows log clearing T1685.005, cloud log impairment T1685.002, firewall changes T1686 and Linux audit impairment T1685.004. Use the [current Stealth](https://attack.mitre.org/tactics/TA0005/) and [Defense Impairment](https://attack.mitre.org/tactics/TA0112/) tactics. A lookup of a dynamic DNS service cannot establish fast flux. The generic AI gateway signal cannot distinguish T1698 from T1699. Unmapped family notes explain the excluded evidence.
 
+### Review of 15 P1 gaps
+
+The [register](p1-15.csv) reviews all 15 P1 gaps at c24483a. The 400 remaining IDs include 13 P1, 230 P2, 72 P3 and 85 parents. Both new rules prioritize existing vendor findings. Neither independently detects forgery or memory modification.
+
+- Map only trusted Defender for Identity alerts. Populate the tenant-specific STRING lists mdi_alert_products and mdi_alert_types from verified product and event values. Use the exact English title in security_result.rule_name and stable source alert ID in metadata.product_log_id. Deduplicate downstream by that ID.
+- Resolve the affected DC or destination service host to target.hostname. Maintain normalized FQDNs in mdi_domain_controllers and mdi_sensitive_services respectively. Reject records with only a reporting sensor or client address. Missing enrichment or renamed titles will suppress matches.
+- Check [classic alert availability](https://learn.microsoft.com/en-us/defender-for-identity/alerts-mdi-classic) before enabling the skeleton key selection. Verify authentication integrity independently. For the [XDR AP-REQ finding](https://learn.microsoft.com/en-us/defender-for-identity/alerts-xdr), investigate ticket acceptance and issuance across all relevant realms. Incomplete KDC logs cannot establish forgery.
+
+Run python attack/test_p1_15.py. Replay sanitized alerts with matching and unrelated assets. Generic downgrade events and AS-REQ findings should fail. No Falcon or SentinelOne process translation can reproduce these centralized findings.
+
+| ID | Visibility | Rule | Deployment |
+|---|---|---|---|
+| [T1556.001](https://attack.mitre.org/techniques/T1556/001/) | Partial | [Defender for Identity reports a suspected skeleton key downgrade on an inventoried domain controller.](../google-secops-yaral/identity-saas/review_mdi_dc_skeleton_key.yaral) | SIEM Only |
+| [T1558.002](https://attack.mitre.org/techniques/T1558/002/) | Partial | [Defender for Identity flags a suspicious application ticket presentation to a sensitive service host.](../google-secops-yaral/identity-saas/review_mdi_sensitive_ap_req.yaral) | SIEM Only |
+
 ### Review of 17 P1 gaps
 
-The [decision register](p1-17.csv) covers the 17 P1 gaps at 0ffe4ae. The 402 remaining IDs comprise 15 P1, 230 P2, 72 P3 and 85 parents.
+The [decision register](p1-17.csv) covers the 17 P1 gaps at 0ffe4ae. The 402 IDs then comprised 15 P1, 230 P2, 72 P3 and 85 parents.
 
 - **Windows** requires inline PowerShell arguments. Check memory telemetry for an altered thread local storage callback and execution during initialization. Source inspection can match. Ordinary PE parsing without a remote write should fail. Encoded commands and scripts on disk are blind spots.
 - **Kubernetes** requires process creation visibility inside Linux containers, including full curl arguments and node identity. API audit events alone are insufficient. Verify the actual file, workload identity, network destination and response. The selection tests separate substrings and cannot prove delivery. Normal bearer header use should fail. Legacy DV requires literal spacing. Other mount paths and clients are blind spots.
