@@ -1,0 +1,25 @@
+title: "Review Unexpected Version Library"
+id: 66216d57-bc6e-596c-9040-3e41ebc3cdee
+status: experimental
+description: "An inventoried loader uses an unapproved version.dll from a public or temporary directory."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.defense_evasion
+  - attack.t1574.001
+logsource:
+  product: endpoint
+  service: edr_alert
+detection:
+  selection:
+    keywords|contains:
+      - "UsersPublic"
+      - "WindowsTemp"
+      - "AppDataLocalTempversion.dll"
+      - "a-f0-964"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

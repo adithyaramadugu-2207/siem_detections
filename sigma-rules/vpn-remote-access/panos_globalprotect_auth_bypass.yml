@@ -1,0 +1,28 @@
+title: "Panos Globalprotect Auth Bypass"
+id: c03dea4f-6f23-56b3-993f-c406f16775c7
+status: experimental
+description: "panos globalprotect auth bypass"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.initial_access
+  - attack.persistence
+  - attack.t1133
+logsource:
+  product: vpn
+  service: authentication
+detection:
+  selection:
+    keywords|contains:
+      - "Palo Alto Networks"
+      - "$src_ip !="
+      - "GlobalProtect"
+      - "PAN-OS"
+      - "Entra"
+      - "Okta"
+      - "Azure AD"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

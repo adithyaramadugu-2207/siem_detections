@@ -1,0 +1,28 @@
+title: "Ckc Delivered Archive Lure"
+id: f3738d88-0203-5ea2-ba70-e43bdd3f56b9
+status: experimental
+description: "Mail gateway permits an executable disguised with a document extension."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.initial_access
+  - attack.t1566.001
+logsource:
+  product: email
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "EMAIL_TRANSACTION"
+      - ".pdf"
+      - "docx"
+      - "xlsx"
+      - "jpg.exe"
+      - "scr"
+      - "hta"
+      - "lnk"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

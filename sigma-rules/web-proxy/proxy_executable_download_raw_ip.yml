@@ -1,0 +1,22 @@
+title: "Proxy Executable Download Raw Ip"
+id: cd3840d9-b645-5160-a941-b4966388a6f0
+status: experimental
+description: "Detects HTTP/HTTPS downloads of executables or scripts directly from raw IPv4 URLs."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.command_and_control
+  - attack.t1105
+logsource:
+  product: proxy
+  service: webserver
+detection:
+  selection:
+    keywords|contains:
+      - "https:"
+      - "d13.d13.d13.d13:d"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

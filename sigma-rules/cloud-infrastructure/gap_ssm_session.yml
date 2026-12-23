@@ -1,0 +1,23 @@
+title: "Gap Ssm Session"
+id: 18e49991-44f5-59fd-b976-d9ff5fc654fd
+status: experimental
+description: "An unapproved principal opens a Systems Manager session to a protected instance."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.lateral_movement
+  - attack.t1021.008
+logsource:
+  product: cloud
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "AWS_CLOUDTRAIL"
+      - "ssm.amazonaws.com"
+      - "StartSession"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

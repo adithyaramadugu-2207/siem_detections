@@ -1,0 +1,26 @@
+title: "Ckc Root Access"
+id: 54b97668-c956-5593-abb5-faf956e5b567
+status: experimental
+description: "CloudTrail records successful root console access."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.initial_access
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.defense_evasion
+  - attack.t1078.004
+logsource:
+  product: cloud
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "AWS_CLOUDTRAIL"
+      - "ConsoleLogin"
+      - "arn:::iam::0-912:root"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

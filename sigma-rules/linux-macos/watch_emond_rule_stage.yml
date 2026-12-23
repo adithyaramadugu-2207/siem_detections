@@ -1,0 +1,24 @@
+title: "Watch Emond Rule Stage"
+id: af4b733c-6832-5b7e-82df-84a94ba54bef
+status: experimental
+description: "A temporary property list is copied to the macOS event monitor rules directory."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1546.014
+logsource:
+  product: linux
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "etc"
+      - "rules"
+      - ".plist"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

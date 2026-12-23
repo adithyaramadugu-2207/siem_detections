@@ -1,0 +1,21 @@
+title: "C2 Flow Large Egress"
+id: d0c3b8bc-c85b-5c87-bebd-cbcbb3f9935f
+status: experimental
+description: "An allowed outbound flow sends at least 10 MiB on a channel independently flagged as C2."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.exfiltration
+  - attack.t1041
+logsource:
+  product: firewall
+  service: network_connection
+detection:
+  selection:
+    keywords|contains:
+      - "c2_flow_large_egress"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

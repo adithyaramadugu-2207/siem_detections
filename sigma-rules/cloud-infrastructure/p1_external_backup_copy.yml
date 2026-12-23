@@ -1,0 +1,23 @@
+title: "P1 External Backup Copy"
+id: 4b14c83b-ec46-5027-a6d2-24a5f9a98af8
+status: experimental
+description: "AWS Backup reports a completed vault copy from a managed account to an unapproved external account."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.exfiltration
+  - attack.t1537
+logsource:
+  product: cloud
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "Copy Job State Change"
+      - "state=COMPLETED"
+      - "0-912"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

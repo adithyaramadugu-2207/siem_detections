@@ -1,0 +1,22 @@
+title: "Ckc Service Temp"
+id: f2a57df2-672b-510f-9fba-c4109da0a977
+status: experimental
+description: "Service Control creates a service referencing a temporary path."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1543.003
+logsource:
+  product: windows
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "create .binpath.temp"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

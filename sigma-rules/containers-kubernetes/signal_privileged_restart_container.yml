@@ -1,0 +1,26 @@
+title: "Signal Privileged Restart Container"
+id: fdec205b-dcd2-58ab-9d4d-c86725b3b5ac
+status: experimental
+description: "Container CLI requests a privileged auto-restarting container with the host root mounted."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1543.005
+logsource:
+  product: kubernetes
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "sruns"
+      - "--restartalways"
+      - "--privileged"
+      - "s-vs"
+      - "--volume"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

@@ -1,0 +1,21 @@
+title: "Ckc Ssh Reverse"
+id: 1a10362d-c2b8-59e6-b5a3-ca67fa17d389
+status: experimental
+description: "SSH requests reverse forwarding with failure enforcement."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.command_and_control
+  - attack.t1572
+logsource:
+  product: linux
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "ExitOnForwardFailureyes. -R"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

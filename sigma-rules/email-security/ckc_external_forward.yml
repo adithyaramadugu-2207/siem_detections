@@ -1,0 +1,24 @@
+title: "Ckc External Forward"
+id: 0f2c7e7c-a3ba-57e3-9600-942e60e4b97e
+status: experimental
+description: "An Exchange inbox rule forwards mail to a recipient outside the organization."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.collection
+  - attack.t1114.003
+logsource:
+  product: email
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "OFFICE_365"
+      - "external_forward_recipient"
+      - "New"
+      - "Set-InboxRule"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

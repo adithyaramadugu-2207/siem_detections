@@ -1,0 +1,24 @@
+title: "Signal Outlook Addin Load"
+id: 630eaaa2-1488-5c80-8470-e2093158e3e2
+status: experimental
+description: "Registry utility enables startup loading for an Outlook COM add-in."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.t1137.006
+logsource:
+  product: windows
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "sadds"
+      - "MicrosoftOfficeOutlookAddins"
+      - "vsLoadBehavior"
+      - "REG_DWORD"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

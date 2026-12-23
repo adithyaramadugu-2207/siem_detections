@@ -1,0 +1,28 @@
+title: "Email Outlook Spawning Script Interpreter"
+id: d3f8a307-ccf3-5907-b9b5-d2b2477f18ca
+status: experimental
+description: "Email Client (Outlook/Thunderbird) Spawning Shell or Script"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1059
+logsource:
+  product: email
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "outlook"
+      - "thunderbird.exe"
+      - "powershell"
+      - "cmd"
+      - "wscript"
+      - "cscript"
+      - "mshta"
+      - "rundll32.exe"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

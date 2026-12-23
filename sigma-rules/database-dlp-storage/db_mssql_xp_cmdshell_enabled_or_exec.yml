@@ -1,0 +1,26 @@
+title: "Db Mssql Xp Cmdshell Enabled Or Exec"
+id: 292e0d1e-72b8-50ba-b1e0-c87cfe7a0c4a
+status: experimental
+description: "MS SQL Server xp_cmdshell Enabled or Executed"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1059.003
+logsource:
+  product: database
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "SQL Server"
+      - "MSSQL"
+      - "PostgreSQL"
+      - "Oracle"
+      - "xp_cmdshell"
+      - "sp_configure.xp_cmdshell"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

@@ -1,0 +1,28 @@
+title: "Cloud Audit Logging Disabled Or Tampered"
+id: a1d36d36-2a5d-59a3-a0d0-8a1b26507c81
+status: experimental
+description: "Detects attempts to stop, delete, or disable CloudTrail, Azure Diagnostic Settings, or GCP Audit sinks."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.defense_evasion
+  - attack.t1685.002
+logsource:
+  product: cloud
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "Amazon"
+      - "Microsoft"
+      - "Google"
+      - "StopLogging"
+      - "DeleteTrail"
+      - "UpdateTrail"
+      - "DeleteDiagnosticSetting"
+      - "DeleteSink"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

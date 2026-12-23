@@ -1,0 +1,27 @@
+title: "Db Audit Logging Disabled Or Altered"
+id: c9283075-030c-55df-8cbf-ebd6ff9b5d78
+status: experimental
+description: "Database Audit Policy Disabled or Dropped"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.defense_evasion
+  - attack.t1685
+logsource:
+  product: database
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "SQL Server"
+      - "Oracle"
+      - "PostgreSQL"
+      - "Snowflake"
+      - "ALTER SERVER AUDIT.STATEssOFF"
+      - "DROP SERVER AUDIT"
+      - "NOAUDIT"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

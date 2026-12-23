@@ -1,0 +1,20 @@
+title: "Ai Shadow Ai Large Upload"
+id: ce64e63e-8ac3-5191-a8fd-4640c9efde41
+status: experimental
+description: "An allowed HTTP submission to an unsanctioned AI host sends at least 5 MiB."
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: ai_ml
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "POST"
+      - "PUT"
+      - "PATCH"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: medium

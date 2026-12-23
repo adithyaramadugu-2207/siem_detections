@@ -1,0 +1,25 @@
+title: "Ai Model Manipulation Guardrail Probe Burst"
+id: 5be08af3-8b28-5426-a2f6-8a8ff650ea50
+status: experimental
+description: "Repeated blocked requests with explicit guardrail or prompt injection verdicts from one IP at one AI product."
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: ai_ml
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "Bedrock"
+      - "Vertex"
+      - "Azure AI"
+      - "OpenAI"
+      - "SageMaker"
+      - "guardrail"
+      - "prompt.injection"
+      - "jailbreak"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

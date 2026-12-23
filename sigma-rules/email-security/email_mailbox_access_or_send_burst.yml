@@ -1,0 +1,26 @@
+title: "Email Mailbox Access Or Send Burst"
+id: 802bc451-a7cf-5ee5-be04-5774cdfbb25f
+status: experimental
+description: "Anomalous Mailbox Read/Send Burst (BEC / XSS Abuse)"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.collection
+  - attack.t1114.002
+logsource:
+  product: email
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "Exchange"
+      - "OWA"
+      - "Office 365"
+      - "M365"
+      - "MailItemsAccessed"
+      - "Send"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

@@ -1,0 +1,22 @@
+title: "Ckc Delete Backup"
+id: 6eaea271-31f6-5542-ad2a-e9dbb748e76a
+status: experimental
+description: "Compute audit records a burst of snapshot deletion requests."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.impact
+  - attack.t1490
+logsource:
+  product: cloud
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "GCP_CLOUDAUDIT"
+      - ".compute.snapshots.delete"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

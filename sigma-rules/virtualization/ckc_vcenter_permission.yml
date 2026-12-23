@@ -1,0 +1,23 @@
+title: "Ckc Vcenter Permission"
+id: 9f7d7b27-102d-55f2-beae-bf08ccf53308
+status: experimental
+description: "vCenter records a permission addition on a managed resource."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1098
+logsource:
+  product: virtualization
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "VMWARE_VCENTER"
+      - ".PermissionAddedEvent"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: medium

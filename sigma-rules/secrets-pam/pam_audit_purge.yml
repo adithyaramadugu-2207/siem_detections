@@ -1,0 +1,25 @@
+title: "Pam Audit Purge"
+id: 6f70050a-d451-57c4-89b2-13269fdde39e
+status: experimental
+description: "pam audit purge"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.defense_evasion
+  - attack.t1070
+logsource:
+  product: pam
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "CYBERARK_PAM"
+      - "delete"
+      - "purge"
+      - "clear.audit log"
+      - "record"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

@@ -1,0 +1,26 @@
+title: "Ckc Disable Conditional Access"
+id: b52e39e6-df61-569e-9c2c-2474456d2036
+status: experimental
+description: "An Entra policy update includes a new disabled state."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.defense_evasion
+  - attack.credential_access
+  - attack.t1556.009
+logsource:
+  product: identity
+  service: authentication
+detection:
+  selection:
+    keywords|contains:
+      - "Entra"
+      - "Azure AD"
+      - "update conditional access policy"
+      - "bnewStates:sdisabledb"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

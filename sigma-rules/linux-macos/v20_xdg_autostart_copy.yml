@@ -1,0 +1,24 @@
+title: "V20 Xdg Autostart Copy"
+id: c7941c81-aac8-582b-b395-43010792ad18
+status: experimental
+description: "Linux copy references temporary storage and an XDG autostart entry."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1547.013
+logsource:
+  product: linux
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "tmp"
+      - ".desktop"
+      - ".config"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

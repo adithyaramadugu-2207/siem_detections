@@ -1,0 +1,21 @@
+title: "Ai Bedrock Agent Tool Change"
+id: 11623ca0-abfc-5e56-9ac6-2aaf32ed7886
+status: experimental
+description: "An actor outside the approved publisher list requests creation or modification of a Bedrock agent action group."
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: ai_ml
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "AWS_CLOUDTRAIL"
+      - "bedrock.amazonaws.com"
+      - "CreateAgentActionGroup"
+      - "UpdateAgentActionGroup"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

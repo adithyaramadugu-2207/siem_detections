@@ -1,0 +1,24 @@
+title: "Ai Inference Throttle Burst"
+id: fb610069-6c71-5184-adc9-032a8ae17a57
+status: experimental
+description: "One user receives at least 30 HTTP 429 responses to inference requests on one listed AI host in five minutes."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.impact
+  - attack.t1496.004
+logsource:
+  product: ai_ml
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "POST"
+      - "chat"
+      - ":streamGenerateContent"
+      - "generateContent"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: medium

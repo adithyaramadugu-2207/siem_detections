@@ -1,0 +1,30 @@
+title: "Vishing Oauth Aitm Token Theft"
+id: b02a3c3f-5e3f-59b9-bb28-25a3a500fff3
+status: experimental
+description: "Detects IdP MFA reset, rogue device registration, or device-code auth followed by sign-in from a different IP (UNC6661/UNC6671/UNC6240/Mutant Spider)."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.defense_evasion
+  - attack.credential_access
+  - attack.t1556.006
+logsource:
+  product: identity
+  service: authentication
+detection:
+  selection:
+    keywords|contains:
+      - "USER_RESOURCE_UPDATE_CONTENT"
+      - "Entra"
+      - "Okta"
+      - "Azure AD"
+      - "MFA"
+      - "device.code"
+      - "Register device"
+      - "authenticator"
+  timeframe: 30m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

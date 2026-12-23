@@ -1,0 +1,29 @@
+title: "Ai Coordinated Multi Plane Orchestration"
+id: e9a23fac-02f5-58a7-9c9a-5e715ef28327
+status: experimental
+description: "An identity group change, a cloud IAM change and a shell running IAM commands share an actor."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1098.003
+logsource:
+  product: ai_ml
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "AWS_CLOUDTRAIL"
+      - "GCP_CLOUDAUDIT"
+      - "Entra"
+      - "Okta"
+      - "Ping"
+      - ".AttachRolePolicy"
+      - "PutRolePolicy"
+      - "SetIamPolicy"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

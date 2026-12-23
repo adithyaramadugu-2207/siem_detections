@@ -1,0 +1,24 @@
+title: "Ai Vector Bulk Read"
+id: f8ac8a93-117e-5150-b02b-fd35a9405621
+status: experimental
+description: "An actor outside the approved vector readers makes at least 20 direct vector read or list requests in ten minutes."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.collection
+  - attack.t1213.006
+logsource:
+  product: ai_ml
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "AWS_CLOUDTRAIL"
+      - "s3vectors.amazonaws.com"
+      - "GetVectors"
+      - "ListVectors"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

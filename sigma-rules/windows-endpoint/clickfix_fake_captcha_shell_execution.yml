@@ -1,0 +1,28 @@
+title: "Clickfix Fake Captcha Shell Execution"
+id: ae997948-375b-5357-93ec-82e605b38222
+status: experimental
+description: "Detects explorer.exe (Win+R) or browsers spawning shells with remote-fetch or obfuscated arguments typical of ClickFix lures."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1204.004
+logsource:
+  product: windows
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "explorer"
+      - "msedge"
+      - "chrome"
+      - "firefox"
+      - "brave.exe"
+      - "powershell"
+      - "pwsh"
+      - "cmd"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

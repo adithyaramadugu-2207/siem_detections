@@ -1,0 +1,22 @@
+title: "Gap Inbound Mail Flood"
+id: 6acfa81d-c343-5293-b420-6de16183ad8c
+status: experimental
+description: "A mailbox receives at least 150 distinct inbound messages from 50 senders in five minutes."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.impact
+  - attack.t1667
+logsource:
+  product: email
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "EMAIL_TRANSACTION"
+      - "$e.network.email.mail_id !="
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: medium

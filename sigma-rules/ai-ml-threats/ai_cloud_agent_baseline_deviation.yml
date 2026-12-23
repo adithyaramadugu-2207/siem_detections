@@ -1,0 +1,23 @@
+title: "Ai Cloud Agent Baseline Deviation"
+id: 85c66b0a-866a-5708-a80e-7e7b5f81863d
+status: experimental
+description: "An inventoried AI agent attempts an IAM grant or trust policy change."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1098.003
+logsource:
+  product: ai_ml
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "AWS_CLOUDTRAIL"
+      - "GCP_CLOUDAUDIT"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

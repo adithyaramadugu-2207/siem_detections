@@ -1,0 +1,19 @@
+title: "Endpoint Living Off The Land Entropy Burst"
+id: 14c1fe61-2716-5833-8ae3-c69441266654
+status: experimental
+description: "Detects unpredictable multi-stage intrusions where >=5 distinct interpreters/LOLBins are launched by >=3 distinct parent processes on one host in 15m."
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: siem
+  service: aggregation
+detection:
+  selection:
+    keywords|contains:
+      - "$parent !="
+      - "$child !="
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

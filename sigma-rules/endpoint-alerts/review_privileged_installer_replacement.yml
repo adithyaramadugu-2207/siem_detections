@@ -1,0 +1,26 @@
+title: "Review Privileged Installer Replacement"
+id: 46de5b10-8446-5851-bc0f-4ababc4256b5
+status: experimental
+description: "A low-privilege change to a tracked installer executable precedes a matching SYSTEM launch by msiexec.exe."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.defense_evasion
+  - attack.t1574.005
+logsource:
+  product: endpoint
+  service: edr_alert
+detection:
+  selection:
+    keywords|contains:
+      - "$change.principal.user.userid !="
+      - "S-1-5-18"
+      - "a-f0-964"
+      - "a-z:windowssystem32"
+      - "syswow64msiexec.exe"
+  timeframe: 30m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

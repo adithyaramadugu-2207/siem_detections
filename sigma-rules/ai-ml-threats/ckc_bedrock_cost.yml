@@ -1,0 +1,26 @@
+title: "Ckc Bedrock Cost"
+id: ffe321b0-6795-5578-b737-8289f6058e64
+status: experimental
+description: "One CloudTrail principal issues 500 Bedrock inference requests."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.impact
+  - attack.t1496.004
+logsource:
+  product: ai_ml
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "AWS_CLOUDTRAIL"
+      - "bedrock.amazonaws.com"
+      - "InvokeModel"
+      - "InvokeModelWithResponseStream"
+      - "Converse"
+      - "ConverseStream"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

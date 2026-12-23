@@ -1,0 +1,23 @@
+title: "V20 Asrep No Preauth"
+id: 7c399002-4569-5d3a-b2c1-7f2cdcddbbcc
+status: experimental
+description: "One source requests successful Kerberos tickets without preauthentication for three accounts."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.credential_access
+  - attack.t1558.004
+logsource:
+  product: identity
+  service: authentication
+detection:
+  selection:
+    keywords|contains:
+      - "WINEVTLOG"
+      - "4768"
+      - "bPreAuthTypes:s0x0b"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

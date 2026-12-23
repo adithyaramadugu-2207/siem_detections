@@ -1,0 +1,28 @@
+title: "Ai Autonomous Adaptive Probing Loop"
+id: 27c400f9-f861-5982-ac48-2457de14006a
+status: experimental
+description: "Five blocked Bedrock discovery calls and three allowed inference calls by the same identity and IP within two minutes."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.discovery
+  - attack.t1526
+logsource:
+  product: ai_ml
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "AWS_CLOUDTRAIL"
+      - "bedrock.amazonaws.com"
+      - "AWS_CLOUDTRAIL"
+      - "bedrock.amazonaws.com"
+      - "ListFoundationModels"
+      - "ListInferenceProfiles"
+      - "GetFoundationModelAvailability"
+      - "InvokeModel"
+  timeframe: 2m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

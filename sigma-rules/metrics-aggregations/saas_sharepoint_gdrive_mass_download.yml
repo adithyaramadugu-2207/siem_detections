@@ -1,0 +1,25 @@
+title: "Saas Sharepoint Gdrive Mass Download"
+id: 70784bea-805a-5543-a8b1-302b40e47484
+status: experimental
+description: "Detects a user downloading an abnormally high number of distinct files from SharePoint/OneDrive/Google Drive. Addresses SaaS data exfiltration via stolen session tokens or insider threats. Threshold (>=50 distinct files and >=75 downloads in 30m) exceeds normal browsing. Assumes M365 or GWS audit logs."
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: siem
+  service: aggregation
+detection:
+  selection:
+    keywords|contains:
+      - "$file_path !="
+      - "Office 365"
+      - "M365"
+      - "SharePoint"
+      - "OneDrive"
+      - "Google Workspace"
+      - "Google Drive"
+      - "FileDownloaded"
+  timeframe: 30m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

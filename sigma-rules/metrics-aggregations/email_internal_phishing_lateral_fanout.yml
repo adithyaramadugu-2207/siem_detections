@@ -1,0 +1,23 @@
+title: "Email Internal Phishing Lateral Fanout"
+id: b8d4be28-ed7d-5871-bb49-167695c2726a
+status: experimental
+description: "Detects compromised internal accounts launching lateral phishing blasts (>=20 distinct internal recipients within 10m)."
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: siem
+  service: aggregation
+detection:
+  selection:
+    keywords|contains:
+      - "Send"
+      - "$recipient !="
+      - "Office 365"
+      - "M365"
+      - "Exchange"
+      - "Google Workspace"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

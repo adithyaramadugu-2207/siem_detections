@@ -1,0 +1,26 @@
+title: "Gap Cluster Inventory"
+id: c8fbab3d-bd52-5186-a0f9-35554a3944d1
+status: experimental
+description: "One unexpected principal lists pods, nodes and namespaces across a cluster in five minutes."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.discovery
+  - attack.t1613
+logsource:
+  product: kubernetes
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "KUBERNETES_AUDIT"
+      - "list"
+      - "api"
+      - "nodes"
+      - "pods"
+      - "namespaces"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: medium

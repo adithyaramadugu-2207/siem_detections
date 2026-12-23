@@ -1,0 +1,28 @@
+title: "Byovd Edr Killer Driver Load User Path"
+id: be70d33b-c896-57d5-ba53-0727354193b7
+status: experimental
+description: "Detects kernel driver (.sys) loads or service creations from user-writable paths typical of BYOVD EDR-killer kits."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1543.003
+logsource:
+  product: windows
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "Users"
+      - "Temp"
+      - "ProgramData"
+      - "AppData..sys"
+      - "sc.exe"
+      - "create"
+      - "config.type.kernel.Users"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

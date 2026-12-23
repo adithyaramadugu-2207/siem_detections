@@ -1,0 +1,25 @@
+title: "Ot Ics Multi Plc Unscheduled Write Fanout"
+id: 6e31742c-bcd7-586d-a3e3-6f6e20590b19
+status: experimental
+description: "Detects coordinated OT/ICS sabotage where a single source IP issues industrial write/setpoint commands to >=3 distinct PLCs/RTUs within 10m."
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: siem
+  service: aggregation
+detection:
+  selection:
+    keywords|contains:
+      - "$plc_ip !="
+      - "MODBUS"
+      - "DNP3"
+      - "S7COMM"
+      - "OPCUA"
+      - "ENIP"
+      - "write"
+      - "setpoint"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

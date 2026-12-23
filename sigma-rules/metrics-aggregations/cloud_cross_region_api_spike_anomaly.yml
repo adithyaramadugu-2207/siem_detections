@@ -1,0 +1,21 @@
+title: "Cloud Cross Region Api Spike Anomaly"
+id: e4e8eb45-c588-5755-abf2-e8e90c503bf1
+status: experimental
+description: "Detects a single cloud IAM principal executing API calls across >=4 distinct cloud regions within 30m, indicating automated multi-region recon or cryptomining."
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: siem
+  service: aggregation
+detection:
+  selection:
+    keywords|contains:
+      - "$region !="
+      - "Amazon"
+      - "Microsoft"
+      - "Google"
+  timeframe: 30m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

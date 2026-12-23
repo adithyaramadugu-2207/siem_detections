@@ -1,0 +1,30 @@
+title: "Email Suspicious Inbox Forwarding Or Hide Rule"
+id: be498569-5a6c-5be7-b227-8a383166f2c2
+status: experimental
+description: "Detects inbox rule creation that forwards mail externally or hides/deletes messages (M365/Exchange/GWS)."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.defense_evasion
+  - attack.collection
+  - attack.t1114.003
+  - attack.t1564.008
+logsource:
+  product: email
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "Office 365"
+      - "M365"
+      - "Exchange"
+      - "Google Workspace"
+      - "Gmail"
+      - "New-InboxRule"
+      - "Set-InboxRule"
+      - "Set-Mailbox"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

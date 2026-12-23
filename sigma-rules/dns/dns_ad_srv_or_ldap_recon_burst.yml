@@ -1,0 +1,23 @@
+title: "Dns Ad Srv Or Ldap Recon Burst"
+id: b08b79a4-1b2f-5e94-a396-56619ea090bd
+status: experimental
+description: "Internal AD SRV / _ldap / _kerberos DNS Enumeration Burst"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.discovery
+  - attack.t1018
+logsource:
+  product: dns
+  service: query
+detection:
+  selection:
+    keywords|contains:
+      - "_ldap._tcp"
+      - "_kerberos._tcp"
+      - "_gc._tcp"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: medium

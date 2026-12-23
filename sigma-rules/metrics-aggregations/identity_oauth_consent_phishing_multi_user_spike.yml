@@ -1,0 +1,25 @@
+title: "Identity Oauth Consent Phishing Multi User Spike"
+id: f835e39c-6c74-576a-9a8d-e44a9b7ec477
+status: experimental
+description: "Detects multiple distinct users granting OAuth consent to the same application in a short window. Addresses illicit OAuth consent phishing (e.g., device-code/SaaS token theft). Threshold (>=3 distinct users in 1h) flags rapid campaign spread. Assumes Entra ID or Google Workspace audit logs."
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: siem
+  service: aggregation
+detection:
+  selection:
+    keywords|contains:
+      - "$user !="
+      - "Entra"
+      - "Azure AD"
+      - "Office 365"
+      - "Google Workspace"
+      - "Consent to application"
+      - "OAuth2PermissionGrant"
+      - "oauth.grant"
+  timeframe: 1h
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

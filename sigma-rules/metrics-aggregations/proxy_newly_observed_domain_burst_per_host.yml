@@ -1,0 +1,23 @@
+title: "Proxy Newly Observed Domain Burst Per Host"
+id: dc78d170-2e05-5890-864e-95f1d791029e
+status: experimental
+description: "Detects a host contacting >=15 distinct high-risk/uncategorized TLD domains with small average payloads (<4KB) in 15m, indicating C2 fallback rotation."
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: siem
+  service: aggregation
+detection:
+  selection:
+    keywords|contains:
+      - "$dst_host !="
+      - ".top"
+      - "xyz"
+      - "zip"
+      - "click"
+      - "rest"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

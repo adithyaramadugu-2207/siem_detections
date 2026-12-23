@@ -1,0 +1,24 @@
+title: "V20 Aws Bucket Listing"
+id: 845833ab-4f66-522b-a9a2-3f5612db3af9
+status: experimental
+description: "A caller requests object listings across ten S3 buckets."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.discovery
+  - attack.t1619
+logsource:
+  product: cloud
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "AWS_CLOUDTRAIL"
+      - "s3.amazonaws.com"
+      - "ListObjects"
+      - "ListObjectsV2"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: medium

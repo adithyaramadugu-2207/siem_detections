@@ -1,0 +1,25 @@
+title: "Linux Reverse Shell Or Tmp Execution"
+id: b160d141-3db0-5bde-b90a-171c55335a8f
+status: experimental
+description: "Linux/macOS Reverse Shell or /tmp Execution"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1059.004
+logsource:
+  product: linux
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "tmp"
+      - "dev"
+      - "nocase or e.target.process.command_line"
+      - "ncs-e"
+      - "python.pty.spawn"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

@@ -1,0 +1,29 @@
+title: "Review Creator Parent Disagreement"
+id: 5f7272c0-5b55-5661-8bd2-ed36717d8fd2
+status: experimental
+description: "A script host creates a shell with an independently reported, different trusted parent."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.privilege_escalation
+  - attack.defense_evasion
+  - attack.t1134.004
+logsource:
+  product: endpoint
+  service: edr_alert
+detection:
+  selection:
+    keywords|contains:
+      - "wscript"
+      - "cscript"
+      - "mshta.exe"
+      - "powershell"
+      - "cmd"
+      - "pwsh.exe"
+      - "explorer"
+      - "services"
+  timeframe: 1m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

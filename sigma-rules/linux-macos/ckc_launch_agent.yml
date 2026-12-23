@@ -1,0 +1,23 @@
+title: "Ckc Launch Agent"
+id: 9d3a30bc-8208-58af-8883-6d16b9660aa3
+status: experimental
+description: "Launchctl bootstraps a per-user launch agent."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1543.001
+logsource:
+  product: linux
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "bootstrap."
+      - "LaunchAgents"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

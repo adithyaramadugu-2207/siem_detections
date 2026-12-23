@@ -1,0 +1,24 @@
+title: "V20 Network Config Sweep"
+id: bc51d065-efad-59d7-bc01-9e257449e60a
+status: experimental
+description: "A network operator requests configurations on five devices in five minutes."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.collection
+  - attack.t1602.002
+logsource:
+  product: firewall
+  service: network_connection
+detection:
+  selection:
+    keywords|contains:
+      - "Cisco IOS"
+      - "NX-OS"
+      - "bshowsrunning-config"
+      - "startup-configb"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

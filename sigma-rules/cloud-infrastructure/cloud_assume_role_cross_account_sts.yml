@@ -1,0 +1,31 @@
+title: "Cloud Assume Role Cross Account Sts"
+id: 31e12761-ad4c-58b6-ad37-eae66edf869d
+status: experimental
+description: "Cross-Account Role Assumption or Impersonation (AssumeRole)"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.initial_access
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.defense_evasion
+  - attack.t1078.004
+logsource:
+  product: cloud
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "Amazon"
+      - "Microsoft"
+      - "Google"
+      - "AssumeRole"
+      - "GenerateAccessToken"
+      - "Impersonate"
+      - "cross.account"
+      - "external.principal"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: medium

@@ -1,0 +1,24 @@
+title: "V20 Webhook Upload"
+id: 86f8a977-1afc-5873-8ab1-74cd3c3f76cb
+status: experimental
+description: "An allowed outbound Discord webhook POST sends at least one MiB and receives a success status."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.exfiltration
+  - attack.t1567.004
+logsource:
+  product: proxy
+  service: webserver
+detection:
+  selection:
+    keywords|contains:
+      - "POST"
+      - "discord"
+      - "discordapp.com"
+      - "v0-9"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

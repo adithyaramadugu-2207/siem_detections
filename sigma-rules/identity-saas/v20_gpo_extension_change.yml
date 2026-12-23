@@ -1,0 +1,27 @@
+title: "V20 Gpo Extension Change"
+id: 608cb69c-265b-5ad8-951b-3cd00f17221b
+status: experimental
+description: "A Group Policy object has a path or extension attribute modified."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.privilege_escalation
+  - attack.defense_evasion
+  - attack.t1484.001
+logsource:
+  product: identity
+  service: authentication
+detection:
+  selection:
+    keywords|contains:
+      - "WINEVTLOG"
+      - "5136"
+      - "bgroupPolicyContainerb"
+      - "bgPCFileSysPath"
+      - "gPCMachineExtensionNames"
+      - "gPCUserExtensionNamesb"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

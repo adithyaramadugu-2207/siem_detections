@@ -1,0 +1,24 @@
+title: "Review Vdso Write Integrity"
+id: 6f4983b8-ee5c-52f2-8da4-f77535c28994
+status: experimental
+description: "A successful ptrace write into a Linux VDSO precedes an unexpected executable mapping digest in the same process."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.privilege_escalation
+  - attack.defense_evasion
+  - attack.t1055.014
+logsource:
+  product: endpoint
+  service: edr_alert
+detection:
+  selection:
+    keywords|contains:
+      - "[vdso]"
+      - "[vdso]"
+      - "a-f0-964"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

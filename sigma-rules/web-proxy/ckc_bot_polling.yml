@@ -1,0 +1,22 @@
+title: "Ckc Bot Polling"
+id: fc0dfb89-c4d3-5889-94b6-e757edc89472
+status: experimental
+description: "A client repeatedly polls a messaging bot API."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.command_and_control
+  - attack.t1071.001
+logsource:
+  product: proxy
+  service: webserver
+detection:
+  selection:
+    keywords|contains:
+      - "api.telegram.org"
+      - "getUpdates"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

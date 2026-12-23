@@ -1,0 +1,24 @@
+title: "Gap Instance Token Downgrade"
+id: b7d829ac-44e9-569a-80ee-567ee7a04dbd
+status: experimental
+description: "An EC2 instance metadata configuration request permits tokenless access."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.defense_evasion
+  - attack.t1578.005
+logsource:
+  product: cloud
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "AWS_CLOUDTRAIL"
+      - "ec2.amazonaws.com"
+      - "ModifyInstanceMetadataOptions"
+      - "sHttpTokensoptionals"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

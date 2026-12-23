@@ -1,0 +1,28 @@
+title: "Cicd Package Manager Spawning Shell Or Exfil"
+id: cb657442-841b-594a-a786-a81a77001228
+status: experimental
+description: "Detects npm/yarn/pip/python package managers spawning shells or network utilities during malicious package install."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.initial_access
+  - attack.t1195.001
+logsource:
+  product: linux
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "npm"
+      - "yarn"
+      - "pnpm"
+      - "pip"
+      - "pip3"
+      - "node.exe"
+      - "bash"
+      - "cmd.exe"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

@@ -1,0 +1,23 @@
+title: "V20 Safeboot Config"
+id: 5f2de34f-c4b9-5e0e-a496-beb0c1a9302b
+status: experimental
+description: "Boot configuration requests minimal Safe Mode."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.defense_evasion
+  - attack.t1688
+logsource:
+  product: windows
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "set"
+      - "safeboot"
+      - "minimal"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

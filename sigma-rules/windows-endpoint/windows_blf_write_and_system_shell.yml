@@ -1,0 +1,28 @@
+title: "Windows Blf Write And System Shell"
+id: 52c2e76f-05d1-5e74-be0b-68d3029cd5df
+status: experimental
+description: "windows blf write and system shell"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.privilege_escalation
+  - attack.t1068
+logsource:
+  product: windows
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "Users"
+      - "Temp"
+      - "ProgramData..blf"
+      - "SYSTEM"
+      - "cmd"
+      - "powershell"
+      - "pwsh"
+      - "rundll32"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

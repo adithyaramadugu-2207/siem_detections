@@ -1,0 +1,27 @@
+title: "Cloud Security Group Open Ingress 0 0 0 0"
+id: 354a7426-d223-5823-8981-ed9afc8bbef2
+status: experimental
+description: "Cloud Security Group / Firewall Opened to 0.0.0.0/0 on Sensitive Port"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.defense_evasion
+  - attack.t1686.001
+logsource:
+  product: cloud
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "Amazon"
+      - "Microsoft"
+      - "Google"
+      - "AuthorizeSecurityGroupIngress"
+      - "CreateOrUpdateSecurityRules"
+      - "compute.firewalls.insert"
+      - "0.0.0.0"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

@@ -1,0 +1,28 @@
+title: "Waf Sql Injection Probe Allowed Or Burst"
+id: bed2558d-9d0b-5fb6-9527-65d9a6665e41
+status: experimental
+description: "WAF SQL Injection Probe Burst or Unblocked Payload"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.initial_access
+  - attack.t1190
+logsource:
+  product: waf
+  service: http
+detection:
+  selection:
+    keywords|contains:
+      - "WAF"
+      - "Cloudflare"
+      - "Imperva"
+      - "BIG-IP"
+      - "FortiWeb"
+      - "AWS WAF"
+      - "union.select"
+      - "information_schema"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

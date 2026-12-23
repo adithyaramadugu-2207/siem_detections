@@ -1,0 +1,27 @@
+title: "Adfs Dkm Container Access Or Enum"
+id: 77a0a651-fb2d-502e-aed8-afd8f8a5c912
+status: experimental
+description: "Detects Event 4662 access or CLI/PowerShell enumeration of the AD FS DKM container (CVE-2026-56155)."
+references:
+  - "CVE-2026-56155"
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: windows
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "4662"
+      - "adfs"
+      - "gmsa"
+      - "CNADFS"
+      - "Program Data"
+      - "EncryptedPfx"
+      - "ADFSDump"
+      - "Get-AdfsCertificate"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

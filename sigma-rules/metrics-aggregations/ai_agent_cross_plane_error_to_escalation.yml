@@ -1,0 +1,25 @@
+title: "Ai Agent Cross Plane Error To Escalation"
+id: 98afceb0-c0c5-598f-9b45-a549b93ec75f
+status: experimental
+description: "Detects autonomous/AI agent or machine identities triggering >=5 access denials followed by >=2 distinct allowed privilege/data actions within 10m."
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: siem
+  service: aggregation
+detection:
+  selection:
+    keywords|contains:
+      - "$ok.principal.user.userid = $actor     $ok.security_result.action ="
+      - "BLOCK"
+      - "DENY"
+      - "AssumeRole"
+      - "GetSecretValue"
+      - "CreateRole"
+      - "AttachPolicy"
+      - "SetIamPolicy"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

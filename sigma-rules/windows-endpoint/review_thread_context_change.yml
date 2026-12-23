@@ -1,0 +1,25 @@
+title: "Review Thread Context Change"
+id: 07969f97-adc7-51a9-98b3-a14922bd5340
+status: experimental
+description: "PowerShell references a thread context change with suspension, remote memory writing and resumption."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.privilege_escalation
+  - attack.defense_evasion
+  - attack.t1055.003
+logsource:
+  product: windows
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "SuspendThread"
+      - "::SetThreadContext"
+      - "ResumeThread"
+      - "WriteProcessMemory"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

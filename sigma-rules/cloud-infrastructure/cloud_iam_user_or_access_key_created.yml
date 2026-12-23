@@ -1,0 +1,29 @@
+title: "Cloud Iam User Or Access Key Created"
+id: 69b183dd-cfb5-594b-8155-30c8a4691034
+status: experimental
+description: "New Cloud IAM User or Programmatic Access Key Created"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1098.001
+  - attack.t1136.003
+logsource:
+  product: cloud
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "Amazon"
+      - "Microsoft"
+      - "Google"
+      - "CreateUser"
+      - "CreateAccessKey"
+      - "AddServicePrincipalCredentials"
+      - "CreateServiceAccountKey"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

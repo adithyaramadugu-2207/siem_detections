@@ -1,0 +1,24 @@
+title: "P1 Mac Login Hook"
+id: 99a4691f-8207-5a30-bb32-8cce15e5bb77
+status: experimental
+description: "Preferences utility writes a macOS login hook."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1037.002
+logsource:
+  product: linux
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "swrites"
+      - "com.apple.loginwindow"
+      - "sLoginHooks"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

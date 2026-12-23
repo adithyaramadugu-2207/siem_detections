@@ -1,0 +1,21 @@
+title: "Watch Access Token Device Conflict"
+id: b2c6c203-260e-5f25-90e8-27631de3008e
+status: experimental
+description: "One delegated access token authorizes protected API requests from distinct devices and IP addresses."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.lateral_movement
+  - attack.t1550.001
+logsource:
+  product: identity
+  service: authentication
+detection:
+  selection:
+    keywords|contains:
+      - "$e.principal.ip !="
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

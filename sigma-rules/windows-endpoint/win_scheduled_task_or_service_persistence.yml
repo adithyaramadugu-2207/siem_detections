@@ -1,0 +1,30 @@
+title: "Win Scheduled Task Or Service Persistence"
+id: b900edfa-5546-576c-a1b0-2f78ee118ed8
+status: experimental
+description: "Scheduled Task or Service Persistence in User Path"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1053.005
+  - attack.t1543.003
+logsource:
+  product: windows
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "schtasks"
+      - "sc.exe"
+      - "create"
+      - "creates.Users"
+      - "Temp"
+      - "ProgramData"
+      - "AppData"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

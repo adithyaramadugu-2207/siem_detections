@@ -1,0 +1,23 @@
+title: "P1 Hash Reuse Logon"
+id: ad488b7f-535b-5dc3-ac82-7b27bbd45608
+status: experimental
+description: "An identity sensor flags pass-the-hash activity matching a successful NTLM network logon."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.lateral_movement
+  - attack.t1550.002
+logsource:
+  product: identity
+  service: authentication
+detection:
+  selection:
+    keywords|contains:
+      - "WINEVTLOG"
+      - "4624"
+      - "LogonType=3 AuthenticationPackage=NTLM"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

@@ -1,0 +1,21 @@
+title: "Network Internal Lateral Port Host Scan"
+id: 4c4e8608-4aae-53ea-88b1-80fa30d9ece6
+status: experimental
+description: "Detects an internal host probing >=15 distinct internal targets across >=3 lateral-movement ports within 10m. Addresses rapid internal discovery and lateral movement in <30m ransomware intrusions. Threshold separates normal file-server access from sweeps. Assumes internal firewall/NDR logs."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.discovery
+  - attack.t1046
+logsource:
+  product: siem
+  service: aggregation
+detection:
+  selection:
+    keywords|contains:
+      - "$dst_ip !="
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

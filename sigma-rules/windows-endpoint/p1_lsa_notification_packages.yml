@@ -1,0 +1,26 @@
+title: "P1 Lsa Notification Packages"
+id: 5c346346-d989-5345-96f1-cff3015e7c11
+status: experimental
+description: "Registry console writes the LSA notification package list."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.defense_evasion
+  - attack.credential_access
+  - attack.t1556.002
+logsource:
+  product: windows
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "sadds"
+      - "ControlLsa"
+      - "NotificationsPackages"
+      - "REG_MULTI_SZ"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

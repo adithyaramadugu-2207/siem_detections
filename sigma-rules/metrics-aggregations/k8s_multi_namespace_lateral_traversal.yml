@@ -1,0 +1,24 @@
+title: "K8S Multi Namespace Lateral Traversal"
+id: 58069a0e-945f-557d-a00f-2f21978ea224
+status: experimental
+description: "Detects a Kubernetes principal accessing secrets or exec endpoints across >=3 distinct namespaces within 15m, indicating cluster-wide lateral traversal."
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: siem
+  service: aggregation
+detection:
+  selection:
+    keywords|contains:
+      - "$ns !="
+      - "Kubernetes"
+      - "EKS"
+      - "GKE"
+      - "AKS"
+      - "secrets"
+      - "pods"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

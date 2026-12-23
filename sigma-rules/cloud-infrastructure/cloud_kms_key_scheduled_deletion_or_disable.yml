@@ -1,0 +1,27 @@
+title: "Cloud Kms Key Scheduled Deletion Or Disable"
+id: 6c7f771b-c017-55f3-8771-999c65a11e4e
+status: experimental
+description: "Cloud KMS Encryption Key Disabled or Scheduled for Deletion"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.impact
+  - attack.t1490
+logsource:
+  product: cloud
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "Amazon"
+      - "Microsoft"
+      - "Google"
+      - "ScheduleKeyDeletion"
+      - "DisableKey"
+      - "KeyDelete"
+      - "DestroyCryptoKeyVersion"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

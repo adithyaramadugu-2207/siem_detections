@@ -1,0 +1,23 @@
+title: "Ckc Exec Shell"
+id: 0b41c52e-d0d3-5999-9b3b-8cb4bf3f9bd5
+status: experimental
+description: "Kubernetes API receives an interactive shell exec request."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1609
+logsource:
+  product: kubernetes
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "KUBERNETES_AUDIT"
+      - "pods"
+      - "bin2f"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

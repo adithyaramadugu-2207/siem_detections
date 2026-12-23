@@ -1,0 +1,28 @@
+title: "Proxy Uncommon Risky Tld Access"
+id: 3d39d242-3ea6-5835-b392-750e5a24acdd
+status: experimental
+description: "Outbound HTTP Access to High-Risk / Uncommon TLDs (.top/.xyz/.tk/.zip)"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.command_and_control
+  - attack.t1105
+logsource:
+  product: proxy
+  service: webserver
+detection:
+  selection:
+    keywords|contains:
+      - ".top"
+      - "xyz"
+      - "zip"
+      - "mov"
+      - ".exe"
+      - "dll"
+      - "ps1"
+      - "vbs"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: medium

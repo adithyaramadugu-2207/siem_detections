@@ -1,0 +1,23 @@
+title: "Ckc Rc4 Service Sweep"
+id: 48b2b220-7bc8-5553-b196-0a57466bb7b9
+status: experimental
+description: "One client requests RC4 tickets for ten distinct service accounts."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.credential_access
+  - attack.t1558.003
+logsource:
+  product: identity
+  service: authentication
+detection:
+  selection:
+    keywords|contains:
+      - "WINEVTLOG"
+      - "4769"
+      - "TicketEncryptionType.0120x17b"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

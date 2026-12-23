@@ -1,0 +1,25 @@
+title: "Review List Callback Markers"
+id: e02f2264-934c-5331-8273-f98c095bafca
+status: experimental
+description: "PowerShell references list view sorting messages alongside remote memory writing."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.privilege_escalation
+  - attack.defense_evasion
+  - attack.t1055.015
+logsource:
+  product: windows
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "SysListView32"
+      - "LVM_SORTITEMS"
+      - "::SendMessage"
+      - "WriteProcessMemory"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

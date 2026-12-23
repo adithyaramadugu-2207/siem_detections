@@ -1,0 +1,23 @@
+title: "Ai Bedrock Invocation Logging Delete"
+id: e74f0d64-3908-5e17-bc48-d5ef1ba31db5
+status: experimental
+description: "An AWS principal requests deletion of Bedrock invocation logging."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.defense_evasion
+  - attack.t1685.002
+logsource:
+  product: ai_ml
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "AWS_CLOUDTRAIL"
+      - "bedrock.amazonaws.com"
+      - "DeleteModelInvocationLoggingConfiguration"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

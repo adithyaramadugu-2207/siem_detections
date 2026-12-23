@@ -1,0 +1,26 @@
+title: "Ckc Cluster Admin Binding"
+id: 72808e60-ab06-58b0-9d2a-af9812d61ebb
+status: experimental
+description: "Audit shows a newly created cluster binding to cluster-admin."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1098.006
+logsource:
+  product: kubernetes
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "KUBERNETES_AUDIT"
+      - "ResponseComplete"
+      - "cluster-admin"
+      - "create"
+      - "clusterrolebindings"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

@@ -1,0 +1,27 @@
+title: "K8S Privileged Pod Created"
+id: 9d51fdc1-2224-53f7-8843-e11610a3789c
+status: experimental
+description: "Kubernetes Privileged Container or HostPID Pod Created"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.privilege_escalation
+  - attack.t1611
+logsource:
+  product: kubernetes
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "Kubernetes"
+      - "EKS"
+      - "GKE"
+      - "AKS"
+      - "privileged.true"
+      - "hostPID.true"
+      - "hostNetwork.true"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

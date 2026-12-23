@@ -1,0 +1,23 @@
+title: "Gap Truncate Auth Log"
+id: fb21fee3-cc5c-57df-88ce-e4e15441254d
+status: experimental
+description: "File utility requests zero length for the active authentication log."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.defense_evasion
+  - attack.t1685.006
+logsource:
+  product: linux
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "s-ss0s"
+      - "var"
+      - "auth.logs"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

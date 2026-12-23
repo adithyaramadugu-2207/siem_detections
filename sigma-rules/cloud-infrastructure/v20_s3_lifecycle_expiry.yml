@@ -1,0 +1,25 @@
+title: "V20 S3 Lifecycle Expiry"
+id: a908d03d-59e2-57a9-b0d8-20bd49e9f925
+status: experimental
+description: "S3 lifecycle configuration references one-day expiration."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.impact
+  - attack.t1485.001
+logsource:
+  product: cloud
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "AWS_CLOUDTRAIL"
+      - "s3.amazonaws.com"
+      - "PutBucketLifecycle"
+      - "PutBucketLifecycleConfiguration"
+      - "bExpirationDayss:s1b"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

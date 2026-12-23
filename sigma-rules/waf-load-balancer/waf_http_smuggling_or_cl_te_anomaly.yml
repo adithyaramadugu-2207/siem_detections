@@ -1,0 +1,23 @@
+title: "Waf Http Smuggling Or Cl Te Anomaly"
+id: 0eae7c5c-8883-5273-8ecb-707228ade62e
+status: experimental
+description: "HTTP Request Smuggling / Malformed Header Anomaly"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.initial_access
+  - attack.t1190
+logsource:
+  product: waf
+  service: http
+detection:
+  selection:
+    keywords|contains:
+      - "request_smuggling"
+      - "invalid_content_length"
+      - "transfer_encoding_conflict"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

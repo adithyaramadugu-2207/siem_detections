@@ -1,0 +1,23 @@
+title: "Watch Privileged Applescript Temp"
+id: d9db0d93-4505-5870-8bad-a96fcbe71524
+status: experimental
+description: "AppleScript requests administrator privileges for a shell action referencing a temporary path."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.privilege_escalation
+  - attack.t1548.004
+logsource:
+  product: linux
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "dosshellsscript"
+      - "withsadministratorsprivileges"
+      - "tmp"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

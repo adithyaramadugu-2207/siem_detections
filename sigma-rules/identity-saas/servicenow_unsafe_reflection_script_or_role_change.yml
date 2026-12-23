@@ -1,0 +1,25 @@
+title: "Servicenow Unsafe Reflection Script Or Role Change"
+id: ee208106-909d-590d-82bb-ddf17c762ad8
+status: experimental
+description: "Detects suspicious ServiceNow script/reflection endpoint requests correlated with server-side script or role changes (CVE-2026-138442)."
+references:
+  - "CVE-2026-138442"
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: identity
+  service: authentication
+detection:
+  selection:
+    keywords|contains:
+      - "sys.scripts.do"
+      - "now"
+      - "ServiceNow"
+      - "USER_RESOURCE_UPDATE_CONTENT"
+      - "GROUP_MODIFICATION"
+      - "SETTING_MODIFICATION"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

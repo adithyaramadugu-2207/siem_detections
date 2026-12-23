@@ -1,0 +1,25 @@
+title: "Gap Bashrc Fetch Append"
+id: 9184aa4a-8363-542a-a7a9-b0f743f678eb
+status: experimental
+description: "Bash command references a remote download and appends to a Bash startup file."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1546.004
+logsource:
+  product: linux
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "s-cs"
+      - "curls"
+      - "https:"
+      - ".bashrc"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

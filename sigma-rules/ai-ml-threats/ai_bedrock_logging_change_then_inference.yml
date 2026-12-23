@@ -1,0 +1,28 @@
+title: "Ai Bedrock Logging Change Then Inference"
+id: 6e9c50a2-df99-5f85-9f45-624db1502316
+status: experimental
+description: "A principal changes or removes Bedrock logging configuration then requests inference."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.defense_evasion
+  - attack.t1685.002
+logsource:
+  product: ai_ml
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "AWS_CLOUDTRAIL"
+      - "bedrock.amazonaws.com"
+      - "AWS_CLOUDTRAIL"
+      - "bedrock.amazonaws.com"
+      - "PutModelInvocationLoggingConfiguration"
+      - "DeleteModelInvocationLoggingConfiguration"
+      - "InvokeModel"
+      - "InvokeModelWithResponseStream"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

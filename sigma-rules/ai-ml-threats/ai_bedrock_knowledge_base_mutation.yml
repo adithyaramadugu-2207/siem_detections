@@ -1,0 +1,24 @@
+title: "Ai Bedrock Knowledge Base Mutation"
+id: 8b65f361-271a-5bcf-8c33-6106289b4b66
+status: experimental
+description: "An actor outside the approved ingestion list requests direct ingestion or deletion of Bedrock knowledge base documents."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.impact
+  - attack.t1565.001
+logsource:
+  product: ai_ml
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "AWS_CLOUDTRAIL"
+      - "bedrock.amazonaws.com"
+      - "IngestKnowledgeBaseDocuments"
+      - "DeleteKnowledgeBaseDocuments"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

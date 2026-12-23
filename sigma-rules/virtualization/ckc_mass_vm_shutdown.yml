@@ -1,0 +1,22 @@
+title: "Ckc Mass Vm Shutdown"
+id: 06451e2b-5d11-544e-8677-3a2428aac266
+status: experimental
+description: "One operator powers off five distinct virtual machines."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.impact
+  - attack.t1529
+logsource:
+  product: virtualization
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "VMWARE_VCENTER"
+      - ".VmPoweredOffEvent"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

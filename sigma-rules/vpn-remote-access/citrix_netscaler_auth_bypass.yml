@@ -1,0 +1,29 @@
+title: "Citrix Netscaler Auth Bypass"
+id: 623d81b2-db6f-58cd-a670-42ee37392571
+status: experimental
+description: "citrix netscaler auth bypass"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.initial_access
+  - attack.persistence
+  - attack.t1133
+logsource:
+  product: vpn
+  service: authentication
+detection:
+  selection:
+    keywords|contains:
+      - "Citrix"
+      - "$src_ip !="
+      - "NetScaler"
+      - "ADC"
+      - "Gateway"
+      - "Entra"
+      - "Okta"
+      - "Azure AD"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

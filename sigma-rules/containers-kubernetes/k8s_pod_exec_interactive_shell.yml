@@ -1,0 +1,26 @@
+title: "K8S Pod Exec Interactive Shell"
+id: d516310d-9cbc-5f68-86fa-543c9c97ed53
+status: experimental
+description: "Interactive Shell Executed Inside Running Container (kubectl exec)"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1609
+logsource:
+  product: kubernetes
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "pods/exec"
+      - "Kubernetes"
+      - "EKS"
+      - "GKE"
+      - "AKS"
+      - "bin"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: medium

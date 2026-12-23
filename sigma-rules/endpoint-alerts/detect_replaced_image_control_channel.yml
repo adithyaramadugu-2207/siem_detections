@@ -1,0 +1,24 @@
+title: "Detect Replaced Image Control Channel"
+id: a170d2ea-5728-520a-9005-ee84eef27a09
+status: experimental
+description: "Sysmon reports image replacement before a network sensor identifies a control channel from the same process."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.privilege_escalation
+  - attack.defense_evasion
+  - attack.t1055.012
+logsource:
+  product: endpoint
+  service: edr_alert
+detection:
+  selection:
+    keywords|contains:
+      - "WINDOWS_SYSMON"
+      - "25"
+      - "Image is replaced"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

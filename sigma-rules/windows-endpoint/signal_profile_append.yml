@@ -1,0 +1,25 @@
+title: "Signal Profile Append"
+id: 846ea000-4581-528e-bd4f-d79d95a637dc
+status: experimental
+description: "PowerShell appends to a profile in a command referencing Base64 decoding."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1546.013
+logsource:
+  product: windows
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "Add-Content"
+      - "WindowsPowerShell"
+      - "profile.ps1b"
+      - "FromBase64String"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

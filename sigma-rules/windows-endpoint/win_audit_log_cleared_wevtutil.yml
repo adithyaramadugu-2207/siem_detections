@@ -1,0 +1,25 @@
+title: "Win Audit Log Cleared Wevtutil"
+id: 6f3e7b14-d141-5903-beb4-e565d41b8f8f
+status: experimental
+description: "Windows Security/System Event Log Cleared"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.defense_evasion
+  - attack.t1685.005
+logsource:
+  product: windows
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "SYSTEM_AUDIT_LOG_WIPE"
+      - "1102"
+      - "wevtutilscl"
+      - "Clear-EventLog"
+      - "Remove-EventLog"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

@@ -1,0 +1,27 @@
+title: "Email Mailbox Auditing Disabled"
+id: 2197bd94-29fd-571b-a30d-18f125d3abac
+status: experimental
+description: "email mailbox auditing disabled"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.defense_evasion
+  - attack.t1685.002
+logsource:
+  product: email
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "Exchange"
+      - "Office 365"
+      - "M365"
+      - "Set-Mailbox"
+      - "Set-OrganizationConfig"
+      - "AuditEnabled.020false"
+      - "AuditDisabled.020true"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

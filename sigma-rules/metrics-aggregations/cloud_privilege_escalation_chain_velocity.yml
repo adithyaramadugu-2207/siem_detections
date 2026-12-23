@@ -1,0 +1,21 @@
+title: "Cloud Privilege Escalation Chain Velocity"
+id: 955f4c1b-7d8e-533b-a8f1-0afe749664c2
+status: experimental
+description: "Detects rapid chaining of >=3 distinct cloud IAM privilege-escalation or persistence APIs by one actor within 10m."
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: siem
+  service: aggregation
+detection:
+  selection:
+    keywords|contains:
+      - "$op !="
+      - "Amazon"
+      - "Microsoft"
+      - "Google"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

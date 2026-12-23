@@ -1,0 +1,24 @@
+title: "Watch Device Aaa Fallback"
+id: 06954c54-b7fd-52b8-be87-26cc87cfda65
+status: experimental
+description: "An unexpected operator applies a default device login policy with an unauthenticated fallback."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.defense_evasion
+  - attack.credential_access
+  - attack.t1556.004
+logsource:
+  product: firewall
+  service: network_connection
+detection:
+  selection:
+    keywords|contains:
+      - "aaa authentication login default group radius"
+      - "tacacs none"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

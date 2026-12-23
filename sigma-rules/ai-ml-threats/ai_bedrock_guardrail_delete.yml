@@ -1,0 +1,23 @@
+title: "Ai Bedrock Guardrail Delete"
+id: 95b0ee2c-342d-5134-a21e-b1e6df51f030
+status: experimental
+description: "An AWS principal requests deletion of a Bedrock guardrail or version."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.defense_evasion
+  - attack.t1685
+logsource:
+  product: ai_ml
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "AWS_CLOUDTRAIL"
+      - "bedrock.amazonaws.com"
+      - "DeleteGuardrail"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

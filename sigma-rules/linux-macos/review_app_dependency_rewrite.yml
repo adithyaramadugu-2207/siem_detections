@@ -1,0 +1,25 @@
+title: "Review App Dependency Rewrite"
+id: 9582b485-039a-5740-adb7-72606743597d
+status: experimental
+description: "An installed macOS application is referenced in a dependency rewrite from an rpath library to temporary storage."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.t1554
+logsource:
+  product: linux
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "s-changesrpath"
+      - ".dylibs"
+      - "Applications"
+      - ".app"
+      - "MacOS"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

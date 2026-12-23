@@ -1,0 +1,21 @@
+title: "Ai Vertex Upload Then Deploy"
+id: f968a5e7-a62d-5df4-bfa5-ff512ba63e14
+status: experimental
+description: "One principal uploads and deploys models in quick succession, check release approval."
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: ai_ml
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "GCP_CLOUDAUDIT"
+      - "GCP_CLOUDAUDIT"
+      - "google.cloud.aiplatform.v1beta1.ModelService.UploadModel"
+      - "google.cloud.aiplatform.v1beta1.EndpointService.DeployModel"
+  timeframe: 30m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

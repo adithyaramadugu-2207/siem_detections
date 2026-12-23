@@ -1,0 +1,28 @@
+title: "Fortimanager Fortianalyzer Auth Bypass Rogue Admin"
+id: 8a319e1a-0ab2-5222-855d-451342a5b608
+status: experimental
+description: "Detects FortiManager/FortiAnalyzer auth anomalies, rogue admin creation, or unexpected outbound egress (CVE-2026-147577, FG-IR-26-290)."
+references:
+  - "CVE-2026-147577"
+  - "FG-IR-26-290"
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: vpn
+  service: authentication
+detection:
+  selection:
+    keywords|contains:
+      - "Fortinet"
+      - "FortiManager"
+      - "FortiAnalyzer"
+      - "USER_CREATION"
+      - "USER_LOGIN"
+      - "a_auth_keys.bak"
+      - "add admin"
+      - "authorized_keys"
+  timeframe: 20m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

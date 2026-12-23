@@ -1,0 +1,19 @@
+title: "Saas Oauth Cross App Token Abuse Fanout"
+id: c67a3596-aa4e-5fdd-8a50-f24ca730bb9e
+status: experimental
+description: "Detects stolen session/OAuth token replay where a user accesses >=4 distinct SaaS applications from >=2 distinct IPs within 20m."
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: siem
+  service: aggregation
+detection:
+  selection:
+    keywords|contains:
+      - "$app !="
+      - "$src_ip !="
+  timeframe: 20m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

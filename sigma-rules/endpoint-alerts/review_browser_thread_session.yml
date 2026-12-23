@@ -1,0 +1,26 @@
+title: "Review Browser Thread Session"
+id: 5fd7b0d8-236d-591b-a0be-9dd34b5f4e1a
+status: experimental
+description: "A temporary executable creates a remote thread in a browser with a recently active authenticated session."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.collection
+  - attack.t1185
+logsource:
+  product: endpoint
+  service: edr_alert
+detection:
+  selection:
+    keywords|contains:
+      - "chrome"
+      - "msedge"
+      - "firefox.exe"
+      - "AppDataLocalTemp"
+      - "WindowsTemp"
+      - "UsersPublic..exe"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

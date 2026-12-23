@@ -1,0 +1,26 @@
+title: "Ai Openai Limit Change Then Key"
+id: 25f91e0f-a401-5661-beb8-b8a709a93328
+status: experimental
+description: "An OpenAI actor changes or removes a rate limit then creates an API key."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1098.001
+logsource:
+  product: ai_ml
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "OPENAI_AUDITLOG"
+      - "OPENAI_AUDITLOG"
+      - "rate_limit.updated"
+      - "deleted"
+      - "api_key.created"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

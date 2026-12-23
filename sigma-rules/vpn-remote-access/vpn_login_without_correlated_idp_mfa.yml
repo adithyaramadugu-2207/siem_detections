@@ -1,0 +1,29 @@
+title: "Vpn Login Without Correlated Idp Mfa"
+id: 3ba67d29-376c-5688-8318-b18faa547f03
+status: experimental
+description: "VPN Session Login Lacking Correlated IdP MFA/SSO"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.initial_access
+  - attack.persistence
+  - attack.t1133
+logsource:
+  product: vpn
+  service: authentication
+detection:
+  selection:
+    keywords|contains:
+      - "$idp.security_result.action ="
+      - "GlobalProtect"
+      - "NetScaler"
+      - "AnyConnect"
+      - "FortiGate"
+      - "Ivanti"
+      - "SMA"
+      - "Entra"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

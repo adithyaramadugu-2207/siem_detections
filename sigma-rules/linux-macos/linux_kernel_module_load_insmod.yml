@@ -1,0 +1,27 @@
+title: "Linux Kernel Module Load Insmod"
+id: 8a78bf9a-d059-5324-906f-b58113e47ea3
+status: experimental
+description: "Linux Kernel Module Load via insmod or modprobe"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1547.006
+logsource:
+  product: linux
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "insmod"
+      - "modprobe"
+      - "tmp"
+      - "var"
+      - "shm"
+      - "home"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

@@ -1,0 +1,24 @@
+title: "V20 Rdp Success Fanout"
+id: 4d1a9bb6-988c-593e-a90e-bb6381a3e20e
+status: experimental
+description: "One account and IP establish remote interactive logons to four Windows hosts."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.lateral_movement
+  - attack.t1021.001
+logsource:
+  product: identity
+  service: authentication
+detection:
+  selection:
+    keywords|contains:
+      - "WINEVTLOG"
+      - "4624"
+      - "$e.target.hostname !="
+      - "bLogonTypes:s10b"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

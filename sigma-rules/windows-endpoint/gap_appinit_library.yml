@@ -1,0 +1,25 @@
+title: "Gap Appinit Library"
+id: b895a808-3a8d-5507-acaa-459a6fe7dc39
+status: experimental
+description: "Registry console sets an AppInit DLL path."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1546.010
+logsource:
+  product: windows
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "sadds"
+      - "WindowssNTCurrentVersionWindows"
+      - "vsAppInit_DLLs"
+      - ".dllb"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

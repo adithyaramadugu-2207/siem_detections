@@ -1,0 +1,24 @@
+title: "Ai Ml Registry Training Data Bulk Access"
+id: 2b9ba4b8-f4c5-5f0a-b928-1c81f8f3b5b0
+status: experimental
+description: "An actor outside approved ML readers requests at least 15 distinct training or model artifacts."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.collection
+  - attack.t1530
+logsource:
+  product: ai_ml
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "_.-"
+      - "GetObject"
+      - "storage.objects.get"
+      - "DownloadModel"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

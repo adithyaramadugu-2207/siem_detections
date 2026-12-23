@@ -1,0 +1,23 @@
+title: "Ckc Allowed Injection"
+id: 19e9070d-7e86-5adb-8c55-eb9f3118226b
+status: experimental
+description: "WAF permits an injection pattern on an externally served application."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.initial_access
+  - attack.t1190
+logsource:
+  product: waf
+  service: http
+detection:
+  selection:
+    keywords|contains:
+      - "unions"
+      - "select"
+      - "2e2e2f.etc2fpasswd"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

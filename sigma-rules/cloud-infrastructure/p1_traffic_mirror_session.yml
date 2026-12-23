@@ -1,0 +1,23 @@
+title: "P1 Traffic Mirror Session"
+id: 1dd66e9d-aa40-53b0-91cb-8552913d3878
+status: experimental
+description: "An unapproved principal creates an EC2 traffic mirror session."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.exfiltration
+  - attack.t1020.001
+logsource:
+  product: cloud
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "AWS_CLOUDTRAIL"
+      - "ec2.amazonaws.com"
+      - "CreateTrafficMirrorSession"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

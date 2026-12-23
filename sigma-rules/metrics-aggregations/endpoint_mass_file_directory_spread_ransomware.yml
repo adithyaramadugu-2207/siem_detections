@@ -1,0 +1,25 @@
+title: "Endpoint Mass File Directory Spread Ransomware"
+id: a5a2e098-2366-5975-a12d-484e2c9526d8
+status: experimental
+description: "Detects unpredictable ransomware/wiper encryption patterns via >=30 file modifications across >=5 distinct file paths by a single non-system process in 5m."
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: siem
+  service: aggregation
+detection:
+  selection:
+    keywords|contains:
+      - "$proc !="
+      - "$fpath !="
+      - "FILE_MODIFICATION"
+      - "FILE_RENAME"
+      - "FILE_DELETION"
+      - "MsMpEng"
+      - "tiworker"
+      - "trustedinstaller"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

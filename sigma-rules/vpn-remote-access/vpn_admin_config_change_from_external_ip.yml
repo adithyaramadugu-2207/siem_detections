@@ -1,0 +1,29 @@
+title: "Vpn Admin Config Change From External Ip"
+id: 5cacbe52-2d10-57e9-8ec7-2da91928a595
+status: experimental
+description: "VPN Gateway Admin Config Change From External IP"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1098
+logsource:
+  product: vpn
+  service: authentication
+detection:
+  selection:
+    keywords|contains:
+      - "not (net.ip_in_range_cidr($e.principal.ip,"
+      - ") or net.ip_in_range_cidr($e.principal.ip,"
+      - ") or net.ip_in_range_cidr($e.principal.ip,"
+      - "GlobalProtect"
+      - "NetScaler"
+      - "ASA"
+      - "FortiOS"
+      - "Ivanti"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

@@ -1,0 +1,28 @@
+title: "K8S Cluster Admin Rolebinding Created"
+id: 7dd166c2-8cda-514a-9e10-f1564978be10
+status: experimental
+description: "Kubernetes ClusterRoleBinding to cluster-admin Created"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1098.006
+logsource:
+  product: kubernetes
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "Kubernetes"
+      - "EKS"
+      - "GKE"
+      - "AKS"
+      - "cluster-admin"
+      - "create"
+      - "patch.rolebindings"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

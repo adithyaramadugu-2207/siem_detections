@@ -1,0 +1,25 @@
+title: "Cisco Expressway Hardcoded Creds Rce Egress"
+id: 22900889-ed54-51c7-9e4b-7137bc602932
+status: experimental
+description: "Detects anomalous Cisco Expressway admin/root authentication or CLI execution correlated with unexpected outbound egress (CVE-2026-76466)."
+references:
+  - "CVE-2026-76466"
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: vpn
+  service: authentication
+detection:
+  selection:
+    keywords|contains:
+      - "Cisco"
+      - "Expressway"
+      - "VCS"
+      - "USER_LOGIN"
+      - "GENERIC_EVENT"
+      - "PROCESS_LAUNCH"
+  timeframe: 20m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

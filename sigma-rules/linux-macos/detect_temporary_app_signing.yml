@@ -1,0 +1,24 @@
+title: "Detect Temporary App Signing"
+id: 498e9eef-404a-58b2-8546-4118b457bc60
+status: experimental
+description: "Code signing utility requests replacement of an application signature in temporary storage using a Developer ID."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.defense_evasion
+  - attack.t1553.002
+logsource:
+  product: linux
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "--force"
+      - "--sign"
+      - "DevelopersIDsApplication:"
+      - "tmp"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

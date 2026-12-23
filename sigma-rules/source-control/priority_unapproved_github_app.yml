@@ -1,0 +1,21 @@
+title: "Priority Unapproved Github App"
+id: 27d1f343-78fe-597c-9b73-4361ad4b6df2
+status: experimental
+description: "An unexpected actor installs an unapproved GitHub App in a protected organization."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.t1671
+logsource:
+  product: cicd
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "integration_installation.create"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

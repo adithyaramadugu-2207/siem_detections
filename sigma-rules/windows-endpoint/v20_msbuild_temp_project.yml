@@ -1,0 +1,23 @@
+title: "V20 Msbuild Temp Project"
+id: a2aeebe9-69e1-5faf-9ad7-0528bc947c8e
+status: experimental
+description: "MSBuild references a project under a temporary Windows path."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.defense_evasion
+  - attack.t1127.001
+logsource:
+  product: windows
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "Temp"
+      - ".proj"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

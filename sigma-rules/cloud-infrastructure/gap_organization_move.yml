@@ -1,0 +1,23 @@
+title: "Gap Organization Move"
+id: 45782e5d-1db9-59d7-8a8f-b2252878c7dc
+status: experimental
+description: "An unexpected AWS principal moves an account between organizational units."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.defense_evasion
+  - attack.t1666
+logsource:
+  product: cloud
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "AWS_CLOUDTRAIL"
+      - "organizations.amazonaws.com"
+      - "MoveAccount"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

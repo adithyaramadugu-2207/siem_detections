@@ -1,0 +1,27 @@
+title: "Ckc Privileged Group Add"
+id: 1b4f9c46-1b23-515f-93f0-48169ed3c7ec
+status: experimental
+description: "Windows logs a member addition to a privileged domain group."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1098.007
+logsource:
+  product: identity
+  service: authentication
+detection:
+  selection:
+    keywords|contains:
+      - "WINEVTLOG"
+      - "4728"
+      - "4756"
+      - "Domain Admins"
+      - "Enterprise Admins"
+      - "Schema Admins"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

@@ -1,0 +1,24 @@
+title: "Signal External Logon Script"
+id: 181019ee-d1d6-5918-99d1-fb2061c56227
+status: experimental
+description: "Directory audit records a user logon script assigned to an unapproved network share."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1037.003
+logsource:
+  product: identity
+  service: authentication
+detection:
+  selection:
+    keywords|contains:
+      - "WINEVTLOG"
+      - "5136"
+      - "scriptPath:ValueAdded:UNC"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

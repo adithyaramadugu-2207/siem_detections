@@ -1,0 +1,23 @@
+title: "Gap Shell Null History"
+id: fd667c4b-9a0a-5202-b68e-c81fa0c8268e
+status: experimental
+description: "Environment utility starts interactive Bash with history directed to the null device."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.defense_evasion
+  - attack.t1690
+logsource:
+  product: linux
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "HISTFILE"
+      - "null"
+      - "s-is"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: medium

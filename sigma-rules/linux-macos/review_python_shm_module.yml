@@ -1,0 +1,24 @@
+title: "Review Python Shm Module"
+id: e788bc87-2a0e-5cab-a7c9-11d20b4c4085
+status: experimental
+description: "Inline Python references a ctypes library load and a shared object under shared memory."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1129
+logsource:
+  product: linux
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "s-cs"
+      - "ctypes.CDLL"
+      - "dev"
+      - ".so"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: medium

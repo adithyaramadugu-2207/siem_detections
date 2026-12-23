@@ -1,0 +1,27 @@
+title: "Gap Kubernetes Cronjob"
+id: 9372dc59-8d43-58da-bbce-94a3b9250f7b
+status: experimental
+description: "A non-deployer creates a scheduled workload in a Kubernetes system namespace."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1053.007
+logsource:
+  product: kubernetes
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "KUBERNETES_AUDIT"
+      - "create"
+      - "apis"
+      - "kube-system"
+      - "dryRun"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

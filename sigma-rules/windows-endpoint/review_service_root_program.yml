@@ -1,0 +1,22 @@
+title: "Review Service Root Program"
+id: 6a455acb-b24f-5ece-bd2e-c7b7ef8d5695
+status: experimental
+description: "Windows Service Control Manager launches Program.exe at the volume root."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.defense_evasion
+  - attack.t1574.009
+logsource:
+  product: windows
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "C:Program.exe"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

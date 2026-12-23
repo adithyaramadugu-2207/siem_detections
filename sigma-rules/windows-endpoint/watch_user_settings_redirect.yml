@@ -1,0 +1,23 @@
+title: "Watch User Settings Redirect"
+id: 794e6f8b-79bc-54ba-abd2-3237c1bfe304
+status: experimental
+description: "A per-user Settings handler points to PowerShell."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.privilege_escalation
+  - attack.t1548.002
+logsource:
+  product: windows
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "sadds"
+      - "HKCUSoftwareClassesms-settingsshellopencommand"
+      - "powershell.exe"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

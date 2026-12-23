@@ -1,0 +1,27 @@
+title: "Pam Breakglass Login"
+id: d0883929-64d6-5658-835c-e6c618cffacd
+status: experimental
+description: "pam breakglass login"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.initial_access
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.defense_evasion
+  - attack.t1078
+logsource:
+  product: pam
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "CYBERARK_PAM"
+      - "logon"
+      - "login.break.glass"
+      - "break.glass.logged on"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

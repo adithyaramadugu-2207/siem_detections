@@ -1,0 +1,25 @@
+title: "Dns Ip Lookup Service Recon"
+id: 4f5572a0-a249-59d2-9bab-fbfdfa1153bd
+status: experimental
+description: "External IP Discovery via DNS/HTTP Check Services"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.discovery
+  - attack.t1016.001
+logsource:
+  product: dns
+  service: query
+detection:
+  selection:
+    keywords|contains:
+      - "icanhazip.com"
+      - "ifconfig.me"
+      - "api.ipify.org"
+      - "checkip.amazonaws.com"
+      - "myip.opendns.com"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: low

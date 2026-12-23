@@ -1,0 +1,18 @@
+title: "Exfil Asymmetric Outbound Vs Inbound Bytes"
+id: a6453bd8-ae8e-5843-8395-183a5b55f4af
+status: experimental
+description: "Detects asymmetric data exfiltration (>250MB sent vs <10MB received) to a single external IP over 1h, independent of application protocol."
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: siem
+  service: aggregation
+detection:
+  selection:
+    keywords|contains:
+      - "$dst_ip !="
+  timeframe: 1h
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

@@ -1,0 +1,27 @@
+title: "Panos Userid Portal Oob Rce Egress"
+id: c176e1a3-47bd-57d2-9ffc-22b2b6289651
+status: experimental
+description: "Detects PAN-OS User-ID/Captive Portal daemon crash or error correlated with unexpected outbound egress (CVE-2026-0300)."
+references:
+  - "CVE-2026-0300"
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: vpn
+  service: authentication
+detection:
+  selection:
+    keywords|contains:
+      - "Palo Alto Networks"
+      - "PAN-OS"
+      - "useridd"
+      - "captive.portal"
+      - "appweb.crash"
+      - "restart"
+      - "signal"
+      - "coredump"
+  timeframe: 20m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

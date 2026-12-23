@@ -1,0 +1,22 @@
+title: "V20 Gcp Compute Delete"
+id: 989fa3d1-ba8a-5474-bfb3-af01f70c9d4a
+status: experimental
+description: "One actor requests deletion of five distinct Compute Engine instances."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.defense_evasion
+  - attack.t1578.003
+logsource:
+  product: cloud
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "GCP_CLOUDAUDIT"
+      - "beta.compute.instances.delete"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

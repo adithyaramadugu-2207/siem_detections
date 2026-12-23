@@ -1,0 +1,30 @@
+title: "Db New Sysadmin Or Superuser Created"
+id: 55985193-f142-5509-a3a6-047494530930
+status: experimental
+description: "Database Sysadmin / Superuser Account Created"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1098
+  - attack.t1136
+logsource:
+  product: database
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "SQL Server"
+      - "Oracle"
+      - "PostgreSQL"
+      - "MySQL"
+      - "CREATE LOGIN"
+      - "ALTER ROLE.sysadmin"
+      - "GRANT ALL PRIVILEGES"
+      - "CREATE ROLE.SUPERUSER"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

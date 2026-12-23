@@ -1,0 +1,21 @@
+title: "Dns Dga Nxdomain To Total Ratio Anomaly"
+id: 26c711e2-764c-5294-b579-c0a5edaa1eb6
+status: experimental
+description: "Detects Domain Generation Algorithm (DGA) malware families by identifying >=40 NXDOMAIN responses across >=30 distinct domains from one host in 15m."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.command_and_control
+  - attack.t1568.002
+logsource:
+  product: siem
+  service: aggregation
+detection:
+  selection:
+    keywords|contains:
+      - "$qname !="
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

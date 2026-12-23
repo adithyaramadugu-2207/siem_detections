@@ -1,0 +1,27 @@
+title: "Ckc Sql Export"
+id: 3d675c11-84b4-5f13-8f30-f256dd5ae65e
+status: experimental
+description: "A database statement exports rows to an external storage location."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.collection
+  - attack.t1213.006
+logsource:
+  product: database
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "Snowflake"
+      - "PostgreSQL"
+      - "Redshift"
+      - "copysinto"
+      - "unloads.0500s3:"
+      - "azure:"
+      - "gcs:"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

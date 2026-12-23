@@ -1,0 +1,25 @@
+title: "Ckc Vault Retrieval"
+id: 3fc60558-d879-5388-8689-465993a47728
+status: experimental
+description: "One vault user generates ten password retrieval records."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.credential_access
+  - attack.t1555.005
+logsource:
+  product: pam
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "CYBERARK_PAM"
+      - "retrieve"
+      - "show"
+      - "viewd"
+      - "ed account password"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

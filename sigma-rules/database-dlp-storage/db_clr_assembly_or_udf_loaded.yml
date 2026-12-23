@@ -1,0 +1,25 @@
+title: "Db Clr Assembly Or Udf Loaded"
+id: 5ec3b9b9-3e99-5cf7-99ef-f86521add864
+status: experimental
+description: "Database Malicious CLR Assembly or Custom UDF Loaded"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.t1505.001
+logsource:
+  product: database
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "SQL Server"
+      - "MySQL"
+      - "PostgreSQL"
+      - "CREATE ASSEMBLY"
+      - "CREATE FUNCTION.SONAME"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

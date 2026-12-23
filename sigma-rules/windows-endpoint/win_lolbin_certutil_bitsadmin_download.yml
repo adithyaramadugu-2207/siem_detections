@@ -1,0 +1,26 @@
+title: "Win Lolbin Certutil Bitsadmin Download"
+id: 7318cc74-73aa-5c89-889a-9bf603984f32
+status: experimental
+description: "LOLBin Remote Download via Certutil or Bitsadmin"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.defense_evasion
+  - attack.command_and_control
+  - attack.t1105
+  - attack.t1140
+logsource:
+  product: windows
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "certutil"
+      - "bitsadmin.exe"
+      - "-urlcache"
+      - "-decode"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

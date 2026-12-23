@@ -1,0 +1,24 @@
+title: "Review Protected Ptrace Write"
+id: d7594f17-0e8a-5513-9241-a6003b6934ae
+status: experimental
+description: "A temporary Linux executable successfully writes into a protected process with ptrace."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.privilege_escalation
+  - attack.defense_evasion
+  - attack.t1055.008
+logsource:
+  product: endpoint
+  service: edr_alert
+detection:
+  selection:
+    keywords|contains:
+      - "tmp"
+      - "var"
+      - "shm"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

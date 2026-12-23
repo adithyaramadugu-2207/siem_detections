@@ -1,0 +1,27 @@
+title: "Apple Ios Ipados Sqli Mdm Compromise Egress"
+id: 6b40a03d-c5ad-59d6-a547-f31edc99ef97
+status: experimental
+description: "Detects MDM/MTD compromise or integrity alerts on iOS/iPadOS devices correlated with anomalous external network activity (CVE-2026-145459)."
+references:
+  - "CVE-2026-145459"
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: endpoint
+  service: edr_alert
+detection:
+  selection:
+    keywords|contains:
+      - "Intune"
+      - "Jamf"
+      - "Workspace ONE"
+      - "MobileIron"
+      - "Lookout"
+      - "Zimperium"
+      - "IOS"
+      - "IPADOS"
+  timeframe: 30m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

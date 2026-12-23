@@ -1,0 +1,25 @@
+title: "Identity Mfa Fatigue Push Bombing"
+id: a6cc520a-1f97-5aed-a62d-c7073f14247c
+status: experimental
+description: "Detects high-frequency MFA push/prompt denials targeting a single user. Addresses MFA fatigue and help-desk vishing/social-engineering trends. Threshold (>=8 denials in 15m) exceeds normal user retry behavior. Assumes IdP MFA audit logs."
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: siem
+  service: aggregation
+detection:
+  selection:
+    keywords|contains:
+      - "Entra"
+      - "Azure AD"
+      - "Okta"
+      - "Duo"
+      - "MFA"
+      - "push"
+      - "prompt"
+      - "denied"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

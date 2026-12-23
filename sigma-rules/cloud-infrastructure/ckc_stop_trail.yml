@@ -1,0 +1,23 @@
+title: "Ckc Stop Trail"
+id: a4d9ec09-7da1-51ee-8d32-013fb9750c77
+status: experimental
+description: "A caller requests that CloudTrail logging stop."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.defense_evasion
+  - attack.t1685.002
+logsource:
+  product: cloud
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "AWS_CLOUDTRAIL"
+      - "cloudtrail.amazonaws.com"
+      - "StopLogging"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

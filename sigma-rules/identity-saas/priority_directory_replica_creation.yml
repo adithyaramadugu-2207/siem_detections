@@ -1,0 +1,24 @@
+title: "Priority Directory Replica Creation"
+id: 9081c559-87fb-5105-8b0f-a5b87d803fde
+status: experimental
+description: "An unexpected principal creates a directory replication settings object on a domain controller."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.defense_evasion
+  - attack.t1207
+logsource:
+  product: identity
+  service: authentication
+detection:
+  selection:
+    keywords|contains:
+      - "WINEVTLOG"
+      - "5137"
+      - "sObjectClassnTDSDSAs"
+      - "CNNTDS SettingsCN.CNServersCN.CNSitesCNConfiguration"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

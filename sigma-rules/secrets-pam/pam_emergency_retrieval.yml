@@ -1,0 +1,25 @@
+title: "Pam Emergency Retrieval"
+id: daa3a66c-c516-5bc1-977b-a11376ed2192
+status: experimental
+description: "pam emergency retrieval"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.credential_access
+  - attack.t1555.005
+logsource:
+  product: pam
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "CYBERARK_PAM"
+      - "retrieve"
+      - "show"
+      - "use.password.emergency"
+      - "emergency.password.retriev"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

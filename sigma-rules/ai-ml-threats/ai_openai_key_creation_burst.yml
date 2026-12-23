@@ -1,0 +1,23 @@
+title: "Ai Openai Key Creation Burst"
+id: df7ff3e5-6cf9-519f-a6ec-ea4c9ae42418
+status: experimental
+description: "One OpenAI session identity creates at least five API keys."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1098.001
+logsource:
+  product: ai_ml
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "OPENAI_AUDITLOG"
+      - "api_key.created"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

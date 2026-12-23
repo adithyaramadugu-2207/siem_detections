@@ -1,0 +1,18 @@
+title: "C2 Low And Slow Periodic Beaconing Stddev"
+id: 99eab59d-3896-5bfe-80ab-796f267eecb0
+status: experimental
+description: "Detects low-and-slow C2 beaconing using low standard deviation (stddev) in outbound byte sizes across repeated flows to a single external IP over 2h."
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: siem
+  service: aggregation
+detection:
+  selection:
+    keywords|contains:
+      - "$dst_ip !="
+  timeframe: 2h
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

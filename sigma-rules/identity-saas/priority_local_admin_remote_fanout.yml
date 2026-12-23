@@ -1,0 +1,27 @@
+title: "Priority Local Admin Remote Fanout"
+id: 6dfa1e2c-1563-549e-8620-f462e9b41197
+status: experimental
+description: "One client successfully uses local administrator identities on three member computers in five minutes."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.initial_access
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.defense_evasion
+  - attack.t1078.003
+logsource:
+  product: identity
+  service: authentication
+detection:
+  selection:
+    keywords|contains:
+      - "WINEVTLOG"
+      - "4624"
+      - "LogonType3"
+      - "10 AccountScopeLocal IsAdmintrue"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

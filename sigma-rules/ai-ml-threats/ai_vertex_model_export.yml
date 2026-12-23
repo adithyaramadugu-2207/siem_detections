@@ -1,0 +1,22 @@
+title: "Ai Vertex Model Export"
+id: 89d732c2-7f9e-50fe-8d8a-eaa825e75089
+status: experimental
+description: "A principal requests export of a Vertex AI model."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.collection
+  - attack.t1530
+logsource:
+  product: ai_ml
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "GCP_CLOUDAUDIT"
+      - "google.cloud.aiplatform.v1beta1.ModelService.ExportModel"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: medium

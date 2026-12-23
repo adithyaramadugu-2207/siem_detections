@@ -1,0 +1,21 @@
+title: "Db Unusual External Ip Db Port Connection"
+id: f366d7cd-c2c2-5173-8e1e-b8159ca814d8
+status: experimental
+description: "Direct Connection to Database Port (1433/3306/5432) From External IP"
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: database
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "not (net.ip_in_range_cidr($e.principal.ip,"
+      - ") or net.ip_in_range_cidr($e.principal.ip,"
+      - ") or net.ip_in_range_cidr($e.principal.ip,"
+      - "8 or net.ip_in_range_cidre.principal.ip 172.16.0.0"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

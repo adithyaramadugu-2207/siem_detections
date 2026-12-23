@@ -1,0 +1,23 @@
+title: "Gap Disable Powershell Log"
+id: 0d7bb87a-fac7-5757-8780-0b4ba1dddab2
+status: experimental
+description: "Event utility requests disabling the PowerShell Operational channel."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.defense_evasion
+  - attack.t1685.001
+logsource:
+  product: windows
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "ssls"
+      - "Microsoft-Windows-PowerShell"
+      - "e:false"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

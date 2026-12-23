@@ -1,0 +1,23 @@
+title: "Signal Extension Insecure Update"
+id: b25e0ef0-0ac3-5792-a97d-d200ce361fa3
+status: experimental
+description: "Chrome policy forces an extension with a cleartext update URL."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.t1176.001
+logsource:
+  product: windows
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "sadds"
+      - "GoogleChromeExtensionInstallForcelist"
+      - "a-p32http:"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

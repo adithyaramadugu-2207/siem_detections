@@ -1,0 +1,25 @@
+title: "Priority Active Setup Shell"
+id: 48e7bf00-0523-5b9f-a324-cd3cc647cfd4
+status: experimental
+description: "An Active Setup component receives a PowerShell startup command."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1547.014
+logsource:
+  product: windows
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "sadds"
+      - "ActivesSetupInstalledsComponents"
+      - "vsStubPath"
+      - "powershell.exe"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

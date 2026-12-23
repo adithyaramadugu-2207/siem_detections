@@ -1,0 +1,27 @@
+title: "Cloud Guardduty Or Security Center Disabled"
+id: 8d52feb1-79b8-5052-ab92-5da43b39275f
+status: experimental
+description: "Cloud Threat Detection Service (GuardDuty/Defender/SCC) Disabled"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.defense_evasion
+  - attack.t1685
+logsource:
+  product: cloud
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "Amazon"
+      - "Microsoft"
+      - "Google"
+      - "DeleteDetector"
+      - "DisableDetector"
+      - "DisassociateFromMasterAccount"
+      - "SecurityCenterDisable"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

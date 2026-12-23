@@ -1,0 +1,24 @@
+title: "Review Unexpected Dylib Resolution"
+id: 5b1bff77-5c6d-5762-8961-f424346e3658
+status: experimental
+description: "A tracked macOS application loads an unapproved libcrypto dylib from shared or temporary storage."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.defense_evasion
+  - attack.t1574.004
+logsource:
+  product: endpoint
+  service: edr_alert
+detection:
+  selection:
+    keywords|contains:
+      - "Users"
+      - "tmp"
+      - "a-f0-964"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

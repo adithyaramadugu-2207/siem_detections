@@ -1,0 +1,28 @@
+title: "Email Dmarc Spf Dkim Spoofing Delivered"
+id: 285d49ca-6d13-5702-957f-7336a98fd1a5
+status: experimental
+description: "DMARC/SPF Failed External Email Delivered to Inbox"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.defense_evasion
+  - attack.t1684.002
+logsource:
+  product: email
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "Proofpoint"
+      - "Mimecast"
+      - "Barracuda"
+      - "Exchange"
+      - "Gmail"
+      - "dmarcfail"
+      - "spffail"
+      - "dkimfail"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: medium

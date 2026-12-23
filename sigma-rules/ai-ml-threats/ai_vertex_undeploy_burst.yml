@@ -1,0 +1,22 @@
+title: "Ai Vertex Undeploy Burst"
+id: f844f8cb-1f84-5dfc-b49a-93ebedad9bfe
+status: experimental
+description: "A principal makes at least five Vertex AI model undeployment requests."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.impact
+  - attack.t1489
+logsource:
+  product: ai_ml
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "GCP_CLOUDAUDIT"
+      - "google.cloud.aiplatform.v1beta1.EndpointService.UndeployModel"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

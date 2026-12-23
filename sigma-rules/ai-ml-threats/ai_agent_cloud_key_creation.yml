@@ -1,0 +1,26 @@
+title: "Ai Agent Cloud Key Creation"
+id: 51ed4df9-1bda-5054-87a4-d3b61336ca34
+status: experimental
+description: "An inventoried AI agent requests creation of a persistent cloud access key."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1098.001
+logsource:
+  product: ai_ml
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "AWS_CLOUDTRAIL"
+      - "iam.amazonaws.com"
+      - "CreateAccessKey"
+      - "GCP_CLOUDAUDIT"
+      - ".CreateServiceAccountKey"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

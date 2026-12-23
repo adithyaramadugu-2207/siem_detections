@@ -1,0 +1,20 @@
+title: "Outlook Outbound Smb External Webdav Ntlm Leak"
+id: eaae50c3-b355-5d96-aed9-b4e86d93a325
+status: experimental
+description: "Detects OUTLOOK.EXE initiating outbound SMB (445/139) or suspicious external WebDAV connections for Net-NTLMv2 capture (CVE-2026-124194)."
+references:
+  - "CVE-2026-124194"
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: email
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "outlook.exe"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

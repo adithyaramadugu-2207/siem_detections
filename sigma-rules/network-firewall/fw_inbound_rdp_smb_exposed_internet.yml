@@ -1,0 +1,24 @@
+title: "Fw Inbound Rdp Smb Exposed Internet"
+id: bb0eae79-3289-50d9-98b9-a6316244db5c
+status: experimental
+description: "Inbound Internet Connection Allowed to RDP/SMB/WinRM"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.lateral_movement
+  - attack.t1021
+logsource:
+  product: firewall
+  service: network_connection
+detection:
+  selection:
+    keywords|contains:
+      - "not (net.ip_in_range_cidr($e.principal.ip,"
+      - ") or net.ip_in_range_cidr($e.principal.ip,"
+      - ") or net.ip_in_range_cidr($e.principal.ip,"
+      - "8 or net.ip_in_range_cidre.principal.ip 172.16.0.0"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

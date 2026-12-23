@@ -1,0 +1,23 @@
+title: "V20 Firewall All Off"
+id: dc7f7016-e316-52ad-9b1e-6e6f2cf0f751
+status: experimental
+description: "Netsh requests disabling all Windows firewall profiles."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.defense_evasion
+  - attack.t1686.003
+logsource:
+  product: windows
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "advfirewall"
+      - "allprofiles"
+      - "state off"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

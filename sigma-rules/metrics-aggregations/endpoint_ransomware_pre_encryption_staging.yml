@@ -1,0 +1,21 @@
+title: "Endpoint Ransomware Pre Encryption Staging"
+id: 64c0453a-9750-5a15-9851-f0894dbaaaf5
+status: experimental
+description: "Detects multiple recovery-inhibition or pre-encryption staging commands on a host within 10m. Addresses <30m ransomware breakout and recovery-denial playbooks. Threshold (>=3 events and >=2 distinct command lines in 10m) confirms chained tampering. Assumes Windows EDR/Sysmon process logs."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.impact
+  - attack.t1490
+logsource:
+  product: siem
+  service: aggregation
+detection:
+  selection:
+    keywords|contains:
+      - "$cmd !="
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

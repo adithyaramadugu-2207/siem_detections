@@ -1,0 +1,27 @@
+title: "Review Loginwindow Reopen"
+id: 4d163d4d-d828-5f2e-ae11-4c9700336057
+status: experimental
+description: "A host-specific macOS login window change references a temporary application for reopening."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1547.007
+logsource:
+  product: linux
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "-currentHost"
+      - "swrites"
+      - "com.apple.loginwindow"
+      - "TALAppsToRelaunchAtLogin"
+      - "tmp"
+      - ".app"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

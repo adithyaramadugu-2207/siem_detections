@@ -1,0 +1,22 @@
+title: "Firewall Internal Lateral Scan Smb Rdp Winrm"
+id: c5fb8648-e5dd-5c45-bb6e-6ca9b8e32ca8
+status: experimental
+description: "Detects a single internal host connecting to 10+ distinct internal targets on lateral-movement ports."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.discovery
+  - attack.t1046
+logsource:
+  product: firewall
+  service: network_connection
+detection:
+  selection:
+    keywords|contains:
+      - "8 or net.ip_in_range_cidrnet.principal.ip 172.16.0.0"
+      - "8 or net.ip_in_range_cidrnet.target.ip 172.16.0.0"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

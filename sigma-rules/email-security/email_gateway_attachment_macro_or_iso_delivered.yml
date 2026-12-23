@@ -1,0 +1,28 @@
+title: "Email Gateway Attachment Macro Or Iso Delivered"
+id: 34d44d57-53c6-5d60-bed6-adbfbd60b6c7
+status: experimental
+description: "Email Gateway Delivered Risky Attachment (.iso/.lnk/.html/.hta)"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.initial_access
+  - attack.t1566.001
+logsource:
+  product: email
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "Proofpoint"
+      - "Mimecast"
+      - "Barracuda"
+      - "Defender for Office"
+      - "Exchange"
+      - ".iso"
+      - "img"
+      - "lnk"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

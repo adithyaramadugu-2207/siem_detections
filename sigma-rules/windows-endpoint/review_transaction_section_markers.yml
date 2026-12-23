@@ -1,0 +1,25 @@
+title: "Review Transaction Section Markers"
+id: 26e1eda8-01a3-5605-bf07-3f6cb33759a1
+status: experimental
+description: "PowerShell references transacted file access, section creation, rollback and native process creation together."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.privilege_escalation
+  - attack.defense_evasion
+  - attack.t1055.013
+logsource:
+  product: windows
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "CreateFileTransacted"
+      - "NtCreateSection"
+      - "RollbackTransaction"
+      - "::NtCreateProcessEx"
+  timeframe: 5m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

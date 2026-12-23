@@ -1,0 +1,28 @@
+title: "Cloud Nhi Anomalous Auth Discovery"
+id: c12dd6f5-5358-51c1-9d49-f5a8117e3877
+status: experimental
+description: "Detects Non-Human Identity (service principal/service account/IAM role) auth followed by cloud discovery or IAM modification."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.discovery
+  - attack.t1580
+logsource:
+  product: cloud
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "Amazon"
+      - "Microsoft"
+      - "Google"
+      - "svc"
+      - "service"
+      - "app"
+      - "terraform"
+      - "role"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

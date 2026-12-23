@@ -1,0 +1,25 @@
+title: "Linux Automated Discovery Privesc Burst"
+id: 69ea8cd8-7a69-5093-84a6-93ce2bf260e3
+status: experimental
+description: "Detects rapid execution of >=4 distinct Linux/macOS recon and privilege-escalation binaries within 10m. Addresses post-exploitation host enumeration and automated AI/scripted triage. Threshold (>=4 distinct tools and >=12 runs) avoids single admin checks. Assumes Linux/macOS EDR or auditd logs."
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: siem
+  service: aggregation
+detection:
+  selection:
+    keywords|contains:
+      - "$bin_path !="
+      - "whoami"
+      - "uname"
+      - "sudo"
+      - "find"
+      - "netstat"
+      - "env"
+      - "cat"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

@@ -1,0 +1,23 @@
+title: "V20 Azure Snapshot Fanout"
+id: 62593470-f23b-5134-923a-a5a9dbd029c0
+status: experimental
+description: "Azure requests writes to five distinct snapshot resources within ten minutes."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.defense_evasion
+  - attack.t1578.001
+logsource:
+  product: cloud
+  service: audit
+detection:
+  selection:
+    keywords|contains:
+      - "AZURE_ACTIVITY"
+      - "Microsoft.Compute"
+      - "write"
+  timeframe: 10m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

@@ -1,0 +1,28 @@
+title: "Linux Curl Wget Pipe To Shell"
+id: 133aad2f-cf55-5e00-9b75-9a4989cac44d
+status: experimental
+description: "Remote Script Downloaded and Piped to Shell (curl/wget | sh)"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.command_and_control
+  - attack.t1059.004
+  - attack.t1105
+logsource:
+  product: linux
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "curl"
+      - "wget."
+      - "ssh"
+      - "bash"
+      - "python"
+      - "perl"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

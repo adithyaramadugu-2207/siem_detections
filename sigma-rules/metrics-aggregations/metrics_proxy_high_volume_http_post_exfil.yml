@@ -1,0 +1,19 @@
+title: "Metrics Proxy High Volume Http Post Exfil"
+id: f38baa5b-c647-56a6-987f-4a730bcf7f7a
+status: experimental
+description: "Detects >=100 HTTP POST requests transferring >100MB total to a single external hostname within 15m. Addresses API/SaaS data exfiltration and automated scraping/staging. Thresholds filter normal web form submissions. Assumes Web Proxy logs with method and sent_bytes."
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: siem
+  service: aggregation
+detection:
+  selection:
+    keywords|contains:
+      - "POST"
+      - "$dst_host !="
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

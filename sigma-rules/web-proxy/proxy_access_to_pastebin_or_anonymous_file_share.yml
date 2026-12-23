@@ -1,0 +1,27 @@
+title: "Proxy Access To Pastebin Or Anonymous File Share"
+id: 850453e5-205d-5b49-8016-ea5d641e608c
+status: experimental
+description: "Access to Paste Sites or Anonymous File-Sharing Domains"
+author: Detection Engineering
+date: 2026-12-23
+tags:
+  - attack.exfiltration
+  - attack.t1567
+logsource:
+  product: proxy
+  service: webserver
+detection:
+  selection:
+    keywords|contains:
+      - "pastebin.com"
+      - "hastebin.com"
+      - "anonfiles"
+      - "transfer.sh"
+      - "mega.nz"
+      - "POST"
+      - "PUT"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: medium

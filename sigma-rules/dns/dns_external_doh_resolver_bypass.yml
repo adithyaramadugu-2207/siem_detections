@@ -1,0 +1,21 @@
+title: "Dns External Doh Resolver Bypass"
+id: 75d37d74-e908-5119-9911-539c578b0a7b
+status: experimental
+description: "DNS-over-HTTPS (DoH) Resolver Query Bypassing Corporate DNS"
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: dns
+  service: query
+detection:
+  selection:
+    keywords|contains:
+      - "dns.google"
+      - "cloudflare-dns.com"
+      - "dns.quad9.net"
+      - "mozilla.cloudflare-dns.com"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: medium
