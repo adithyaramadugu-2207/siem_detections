@@ -1,0 +1,17 @@
+# Description: Bind mount references the null device and a procfs path.
+# CVE: No specific CVE mapped
+title: "Bind mount references the null device and a procfs path"
+id: 6be7ead6-59f1-5a61-bdd0-c66a679efbd1
+status: experimental
+description: "Bind mount references the null device and a procfs path."
+author: Detection Engineering
+tags: ["attack.t1564.013"]
+logsource: {"category": "process_creation", "product": "linux"}
+detection:
+    selection:
+        Image|endswith: "/mount"
+        CommandLine|contains|all: ["--bind", "/dev/null", "/proc/"]
+    condition: selection
+falsepositives:
+    - "Check mount direction, namespaces and legitimate container isolation"
+level: high

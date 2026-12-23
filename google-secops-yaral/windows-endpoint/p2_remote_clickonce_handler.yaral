@@ -1,0 +1,40 @@
+// Description: A ClickOnce handler references a remote application manifest.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An external deployment manifest can trigger code execution.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Review enterprise publishing endpoints and verify the signer and installation result.
+// MITRE ATT&CK: T1127.002
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_remote_clickonce_handler {
+  meta:
+    author = "Detection Engineering"
+    description = "A ClickOnce handler references a remote application manifest."
+    severity = "HIGH"
+    mitre_attack_technique = "T1127.002"
+    mitre_attack_tactic = "TA0005 Stealth, TA0002 Execution"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])rundll32\.exe$/ nocase
+    $e.target.process.command_line = /dfshim/ nocase
+    $e.target.process.command_line = /ShOpenVerbApplication/ nocase
+    $e.target.process.command_line = /https:\/\// nocase
+    $e.target.process.command_line = /\.application/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,40 @@
+// Description: Office starts PowerShell referencing decoded compressed data and decompression.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An embedded payload may be expanded during document execution.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Check approved document integrations and inspect decoded content safely.
+// MITRE ATT&CK: T1027.015
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_office_script_inflate {
+  meta:
+    author = "Detection Engineering"
+    description = "Office starts PowerShell referencing decoded compressed data and decompression."
+    severity = "HIGH"
+    mitre_attack_technique = "T1027.015"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.principal.process.file.full_path = /\\(winword|excel|powerpnt|outlook)\.exe$/ nocase
+    $e.target.process.command_line = /GZipStream/ nocase
+    $e.target.process.command_line = /FromBase64String/ nocase
+    $e.target.process.command_line = /Decompress/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

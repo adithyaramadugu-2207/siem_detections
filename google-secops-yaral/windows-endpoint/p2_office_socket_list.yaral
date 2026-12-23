@@ -1,0 +1,38 @@
+// Description: Office requests network connections with numeric endpoints and process IDs.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Socket inventory can guide follow-on activity.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Exclude documented network support add-ins.
+// MITRE ATT&CK: T1049
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_office_socket_list {
+  meta:
+    author = "Detection Engineering"
+    description = "Office requests network connections with numeric endpoints and process IDs."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1049"
+    mitre_attack_tactic = "TA0007 Discovery"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])netstat\.exe$/ nocase
+    $e.principal.process.file.full_path = /\\(winword|excel|powerpnt|outlook)\.exe$/ nocase
+    $e.target.process.command_line = /\s+-ano/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

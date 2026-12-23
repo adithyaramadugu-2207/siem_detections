@@ -1,0 +1,39 @@
+// Description: PowerShell references native procedure lookup and delegate conversion.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A dynamically resolved call can obscure the API used.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Check script block records, interop tooling and actual runtime invocation.
+// MITRE ATT&CK: T1027.007
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_managed_api_lookup {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell references native procedure lookup and delegate conversion."
+    severity = "HIGH"
+    mitre_attack_technique = "T1027.007"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /GetProcAddress/ nocase
+    $e.target.process.command_line = /GetDelegateForFunctionPointer/ nocase
+    $e.target.process.command_line = /GetModuleHandle/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,38 @@
+// Description: Office requests system information in CSV format.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: A document may gather machine and patch details.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Verify authorized asset reporting templates.
+// MITRE ATT&CK: T1082
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_office_system_inventory {
+  meta:
+    author = "Detection Engineering"
+    description = "Office requests system information in CSV format."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1082"
+    mitre_attack_tactic = "TA0007 Discovery"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])systeminfo\.exe$/ nocase
+    $e.principal.process.file.full_path = /\\(winword|excel|powerpnt|outlook)\.exe$/ nocase
+    $e.target.process.command_line = /\s+\/fo\s+csv/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

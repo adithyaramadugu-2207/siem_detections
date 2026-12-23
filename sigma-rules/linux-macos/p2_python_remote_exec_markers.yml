@@ -1,0 +1,17 @@
+# Description: Inline Python combines network retrieval with dynamic execution markers.
+# CVE: No specific CVE mapped
+title: "Inline Python combines network retrieval with dynamic execution markers"
+id: 19d1a017-da4d-5a64-b34b-8b9d07a0768d
+status: experimental
+description: "Inline Python combines network retrieval with dynamic execution markers."
+author: Detection Engineering
+tags: ["attack.t1059.006"]
+logsource: {"category": "process_creation", "product": "linux"}
+detection:
+    selection:
+        Image|endswith: "/python3"
+        CommandLine|contains|all: [" -c ", "exec(", "urlopen(", "read("]
+    condition: selection
+falsepositives:
+    - "Confirm data flow and approved bootstrap tooling"
+level: high

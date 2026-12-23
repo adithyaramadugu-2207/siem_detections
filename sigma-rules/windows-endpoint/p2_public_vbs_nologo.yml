@@ -1,0 +1,17 @@
+# Description: Console script host runs a public profile VBScript without its banner.
+# CVE: No specific CVE mapped
+title: "Console script host runs a public profile VBScript without its banner"
+id: 3dbe3662-86e0-57f3-b911-4deb0dda7b35
+status: experimental
+description: "Console script host runs a public profile VBScript without its banner."
+author: Detection Engineering
+tags: ["attack.t1059.005"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\cscript.exe"
+        CommandLine|contains|all: ["//nologo", "\\Users\\Public\\", ".vbs"]
+    condition: selection
+falsepositives:
+    - "Check deployment logon scripts and file provenance"
+level: medium

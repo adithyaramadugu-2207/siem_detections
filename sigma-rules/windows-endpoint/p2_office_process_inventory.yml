@@ -1,0 +1,18 @@
+# Description: Office requests process names and identifiers through WMIC.
+# CVE: No specific CVE mapped
+title: "Office requests process names and identifiers through WMIC"
+id: 92c12379-0142-5c17-b8c4-7b8551b47149
+status: experimental
+description: "Office requests process names and identifiers through WMIC."
+author: Detection Engineering
+tags: ["attack.t1057"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\wmic.exe"
+        CommandLine|contains|all: ["process get", "processid", "name"]
+        ParentImage|endswith: ["\\winword.exe", "\\excel.exe", "\\powerpnt.exe", "\\outlook.exe"]
+    condition: selection
+falsepositives:
+    - "Check management workbooks and query filters"
+level: medium

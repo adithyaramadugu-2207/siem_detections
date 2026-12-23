@@ -1,0 +1,42 @@
+// Description: Office references recursive text file discovery and reads on an administrative share.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Recursive file access may expose documents on network shares.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Confirm a network path, actual file reads and legitimate indexing.
+// MITRE ATT&CK: T1039
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_office_network_documents {
+  meta:
+    author = "Detection Engineering"
+    description = "Office references recursive text file discovery and reads on an administrative share."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1039"
+    mitre_attack_tactic = "TA0009 Collection"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.principal.process.file.full_path = /\\(winword|excel|powerpnt|outlook)\.exe$/ nocase
+    $e.target.process.command_line = /Get-ChildItem/ nocase
+    $e.target.process.command_line = /\\C\$\\Users/ nocase
+    $e.target.process.command_line = /-Recurse/ nocase
+    $e.target.process.command_line = /\*\.txt/ nocase
+    $e.target.process.command_line = /Get-Content/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

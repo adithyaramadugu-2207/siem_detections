@@ -1,0 +1,14 @@
+// Description: Directory Service marks a local account as hidden.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Hiding an account can conceal persistent access.
+// Source: macos process creation with host, target image and arguments.
+// Tuning: Validate management service accounts against provisioning records.
+// MITRE ATT&CK: T1564.002
+// Enterprise visibility: Direct
+// Related YARA-L rule: p2_hidden_local_account
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "dscl"
+AND TgtProcCmdLine ContainsCIS " -create "
+AND TgtProcCmdLine ContainsCIS "/Users/"
+AND TgtProcCmdLine ContainsCIS "IsHidden 1"

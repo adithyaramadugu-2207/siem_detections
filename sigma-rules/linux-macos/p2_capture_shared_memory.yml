@@ -1,0 +1,17 @@
+# Description: Packet capture spans interfaces and writes to shared memory.
+# CVE: No specific CVE mapped
+title: "Packet capture spans interfaces and writes to shared memory"
+id: 8df82d86-b50c-5dd2-bdf3-dbd111456e54
+status: experimental
+description: "Packet capture spans interfaces and writes to shared memory."
+author: Detection Engineering
+tags: ["attack.t1040"]
+logsource: {"category": "process_creation", "product": "linux"}
+detection:
+    selection:
+        Image|endswith: "/tcpdump"
+        CommandLine|contains|all: [" -i any ", " -w ", "/dev/shm/"]
+    condition: selection
+falsepositives:
+    - "Check incident response authorization and capture duration"
+level: high

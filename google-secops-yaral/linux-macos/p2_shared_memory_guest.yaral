@@ -1,0 +1,39 @@
+// Description: A headless virtual machine command references a drive and shared memory.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Temporary guest storage may hide activity from host-only monitoring.
+// Source: linux process creation with host, target image and arguments.
+// Tuning: Check guest start, actual drive location and approved test runners.
+// MITRE ATT&CK: T1564.006
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_shared_memory_guest {
+  meta:
+    author = "Detection Engineering"
+    description = "A headless virtual machine command references a drive and shared memory."
+    severity = "HIGH"
+    mitre_attack_technique = "T1564.006"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])qemu\-system\-x86_64$/ nocase
+    $e.target.process.command_line = /-nographic/ nocase
+    $e.target.process.command_line = /-drive/ nocase
+    $e.target.process.command_line = /\/dev\/shm\// nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

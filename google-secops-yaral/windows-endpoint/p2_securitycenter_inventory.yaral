@@ -1,0 +1,40 @@
+// Description: WMIC requests security product display names from Security Center.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: The query identifies defensive products.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Baseline endpoint inventory and verify the initiating process.
+// MITRE ATT&CK: T1518.001
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_securitycenter_inventory {
+  meta:
+    author = "Detection Engineering"
+    description = "WMIC requests security product display names from Security Center."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1518.001"
+    mitre_attack_tactic = "TA0007 Discovery"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])wmic\.exe$/ nocase
+    $e.target.process.command_line = /\/namespace:/ nocase
+    $e.target.process.command_line = /SecurityCenter2/ nocase
+    $e.target.process.command_line = /AntiVirusProduct/ nocase
+    $e.target.process.command_line = /displayName/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

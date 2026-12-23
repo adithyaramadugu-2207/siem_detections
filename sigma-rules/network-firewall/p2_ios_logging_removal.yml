@@ -1,0 +1,17 @@
+# Description: Cisco configuration audit records a command removing a remote logging destination.
+# CVE: No specific CVE mapped
+title: "Cisco configuration audit records a command removing a remote logging destination"
+id: d3848a9f-e484-5f92-9216-09af600fb528
+status: experimental
+description: "Cisco configuration audit records a command removing a remote logging destination."
+author: Detection Engineering
+tags: ["attack.t1059.008"]
+logsource: {"product": "cisco", "service": "ios"}
+detection:
+    selection:
+        EventType: "CFGLOG_LOGGEDCMD"
+        Message|contains|all: ["logged command:", "no logging host "]
+    condition: selection
+falsepositives:
+    - "Check approved collector migrations and verify remaining remote destinations."
+level: high

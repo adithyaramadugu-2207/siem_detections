@@ -1,0 +1,39 @@
+// Description: Exchange records a successful administrator hard deletion in a mailbox.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Administrator access can purge evidence from another mailbox.
+// Source: Exchange audit with LogonType 1 normalized as Admin and successful result mapped to ALLOW.
+// Tuning: Check discovery cases, authorized remediation and retention workflows. Confirm actual item removal and actor identity.
+// MITRE ATT&CK: T1070.008
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_admin_mail_purge {
+  meta:
+    author = "Detection Engineering"
+    description = "Exchange records a successful administrator hard deletion in a mailbox."
+    severity = "HIGH"
+    mitre_attack_technique = "T1070.008"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.product_name = "Exchange" nocase
+    $e.metadata.product_event_type = "HardDelete"
+    $e.additional.fields["LogonType"] = "Admin"
+    $e.security_result.action = "ALLOW"
+    $e.principal.user.userid = $actor
+    $e.target.user.userid = $mailbox
+
+  match:
+    $actor, $mailbox over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

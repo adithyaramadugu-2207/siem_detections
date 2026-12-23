@@ -1,0 +1,39 @@
+// Description: Group Policy results are exported to public HTML storage.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Policy details may become readable by other users.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Confirm help desk ticket and report ACL.
+// MITRE ATT&CK: T1615
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_public_gpo_report {
+  meta:
+    author = "Detection Engineering"
+    description = "Group Policy results are exported to public HTML storage."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1615"
+    mitre_attack_tactic = "TA0007 Discovery"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])gpresult\.exe$/ nocase
+    $e.target.process.command_line = /\s+\/h\s+/ nocase
+    $e.target.process.command_line = /\\Users\\Public\\/ nocase
+    $e.target.process.command_line = /\.html/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

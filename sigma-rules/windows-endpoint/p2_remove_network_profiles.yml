@@ -1,0 +1,17 @@
+# Description: Forced registry deletion targets Windows network profiles.
+# CVE: No specific CVE mapped
+title: "Forced registry deletion targets Windows network profiles"
+id: 6c250a6f-1760-503e-89f8-4e3923da30d6
+status: experimental
+description: "Forced registry deletion targets Windows network profiles."
+author: Detection Engineering
+tags: ["attack.t1070.007"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\reg.exe"
+        CommandLine|contains|all: [" delete ", "NetworkList\\Profiles", " /f"]
+    condition: selection
+falsepositives:
+    - "Review network reset jobs and confirm affected keys"
+level: high

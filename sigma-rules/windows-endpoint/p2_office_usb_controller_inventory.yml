@@ -1,0 +1,18 @@
+# Description: Office requests USB controller device associations.
+# CVE: No specific CVE mapped
+title: "Office requests USB controller device associations"
+id: 703d706e-0160-5c83-bbc2-c29408de4c13
+status: experimental
+description: "Office requests USB controller device associations."
+author: Detection Engineering
+tags: ["attack.t1120"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\wmic.exe"
+        CommandLine|contains|all: ["Win32_USBControllerDevice", " get ", "Dependent"]
+        ParentImage|endswith: ["\\winword.exe", "\\excel.exe", "\\powerpnt.exe", "\\outlook.exe"]
+    condition: selection
+falsepositives:
+    - "Validate approved inventory workbooks and WMI results"
+level: medium

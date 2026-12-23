@@ -1,0 +1,18 @@
+# Description: Office starts PowerShell referencing both delay and remote retrieval.
+# CVE: No specific CVE mapped
+title: "Office starts PowerShell referencing both delay and remote retrieval"
+id: 9e5e3b61-39aa-51cd-bd26-6c2f219f69e4
+status: experimental
+description: "Office starts PowerShell referencing both delay and remote retrieval."
+author: Detection Engineering
+tags: ["attack.t1678"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: ["Start-Sleep", "DownloadString", "https://"]
+        ParentImage|endswith: ["\\winword.exe", "\\excel.exe", "\\powerpnt.exe", "\\outlook.exe"]
+    condition: selection
+falsepositives:
+    - "Verify order and duration using timestamps and exclude signed retry workflows"
+level: high

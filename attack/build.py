@@ -81,6 +81,13 @@ for name,(category,status,ids,paths,signal) in sorted(families.items()):
         assert 'attack.'+ids[0].lower() in s.read_text(encoding='utf8'), s
         sigma = s.relative_to(ROOT).as_posix()
         platform[ids[0]]['sigma'].add(name)
+    # Count available Sigma files once per family, including the original pack.
+    translation = ROOT / 'sigma-rules' / category / (name+'.yml')
+    assert translation.is_file(), translation
+    if not sigma:
+        sigma = translation.relative_to(ROOT).as_posix()
+    for k in ids:
+        platform[k]['sigma'].add(name)
     manifest.append([name,category,status,', '.join(ids),sigma,paths['yaral'],paths.get('cql',''),paths.get('s1ql',''),signal])
 table(AUDIT/'families.csv',manifest)
 
@@ -314,6 +321,66 @@ for row in review_3:
         if row["Decision"] not in priorities[k]:
             priorities[k] += ' '+row['Decision']
     elif row['Family'] in mapped[k][row['Visibility']]:
+        evidence_notes[k] = row['Decision']
+p2 = read_rows(AUDIT/'p2-230.csv')
+assert len(p2) == 230 and {r['ID'] for r in p2} == {k for k,r in review.items() if r['Priority']=='P2'}
+for row in p2:
+    k = row['ID']
+    assert row['Technique'] == catalog[k]['Name'] and row['Decision']
+    if row['Disposition']=='Deferred':
+        priorities[k] = 'P2 - '+row['Decision']
+    else:
+        assert row['Family'] in mapped[k][row['Visibility']]
+        evidence_notes[k] = row['Decision']
+followup_p2 = read_rows(AUDIT/'p2-210.csv')
+assert len(followup_p2)==210 and {r['ID'] for r in followup_p2}=={r['ID'] for r in p2 if r['Disposition']=='Deferred'}
+for row in followup_p2:
+    k = row['ID']
+    assert row['Technique'] == catalog[k]['Name'] and row['Decision']
+    if row['Disposition']=='Deferred':
+        priorities[k] = 'P2 - '+row['Decision']
+    else:
+        assert row['Family'] in mapped[k][row['Visibility']]
+        evidence_notes[k] = row['Decision']
+review_186 = read_rows(AUDIT/'p2-186.csv')
+assert len(review_186)==186 and {r['ID'] for r in review_186}=={r['ID'] for r in followup_p2 if r['Disposition']=='Deferred'}
+for row in review_186:
+    k = row['ID']
+    assert row['Technique'] == catalog[k]['Name'] and row['Decision']
+    if row['Disposition']=='Deferred':
+        priorities[k] = 'P2 - '+row['Decision']
+    else:
+        assert row['Family'] in mapped[k][row['Visibility']]
+        evidence_notes[k] = row['Decision']
+review_164 = read_rows(AUDIT/'p2-164.csv')
+assert len(review_164)==164 and {r['ID'] for r in review_164}=={r['ID'] for r in review_186 if r['Disposition']=='Deferred'}
+for row in review_164:
+    k = row['ID']
+    assert row['Technique'] == catalog[k]['Name'] and row['Decision']
+    if row['Disposition']=='Deferred':
+        priorities[k] = 'P2 - '+row['Decision']
+    else:
+        assert row['Family'] in mapped[k][row['Visibility']]
+        evidence_notes[k] = row['Decision']
+review_144 = read_rows(AUDIT/'p2-144.csv')
+assert len(review_144)==144 and {r['ID'] for r in review_144}=={r['ID'] for r in review_164 if r['Disposition']=='Deferred'}
+for row in review_144:
+    k = row['ID']
+    assert row['Technique'] == catalog[k]['Name'] and row['Decision']
+    if row['Disposition']=='Deferred':
+        priorities[k] = 'P2 - '+row['Decision']
+    else:
+        assert row['Family'] in mapped[k][row['Visibility']]
+        evidence_notes[k] = row['Decision']
+review_126 = read_rows(AUDIT/'p2-126.csv')
+assert len(review_126)==126 and {r['ID'] for r in review_126}=={r['ID'] for r in review_144 if r['Disposition']=='Deferred'}
+for row in review_126:
+    k = row['ID']
+    assert row['Technique'] == catalog[k]['Name'] and row['Decision']
+    if row['Disposition']=='Deferred':
+        priorities[k] = 'P2 - '+row['Decision']
+    else:
+        assert row['Family'] in mapped[k][row['Visibility']]
         evidence_notes[k] = row['Decision']
 priorities.update({
     'T1587.001': 'Adversary development usually occurs outside enterprise sensors.',

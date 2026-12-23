@@ -1,0 +1,41 @@
+// Description: Office references a recursive bare directory listing under the public profile.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Bulk path discovery can precede collection of sensitive files.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Verify the effective directory and approved reporting templates.
+// MITRE ATT&CK: T1083
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_office_recursive_listing {
+  meta:
+    author = "Detection Engineering"
+    description = "Office references a recursive bare directory listing under the public profile."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1083"
+    mitre_attack_tactic = "TA0007 Discovery"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])cmd\.exe$/ nocase
+    $e.principal.process.file.full_path = /\\(winword|excel|powerpnt|outlook)\.exe$/ nocase
+    $e.target.process.command_line = /dir\s+/ nocase
+    $e.target.process.command_line = /\/s/ nocase
+    $e.target.process.command_line = /\/b/ nocase
+    $e.target.process.command_line = /\\Users\\Public/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,39 @@
+// Description: InstallUtil requests uninstallation of a temporary assembly.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Installer callbacks can execute untrusted code.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Verify publisher and exclude approved repair jobs.
+// MITRE ATT&CK: T1218.004
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_installutil_temp_uninstall {
+  meta:
+    author = "Detection Engineering"
+    description = "InstallUtil requests uninstallation of a temporary assembly."
+    severity = "HIGH"
+    mitre_attack_technique = "T1218.004"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])InstallUtil\.exe$/ nocase
+    $e.target.process.command_line = /\s+\/u\s+/ nocase
+    $e.target.process.command_line = /\\Temp\\/ nocase
+    $e.target.process.command_line = /\.dll/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

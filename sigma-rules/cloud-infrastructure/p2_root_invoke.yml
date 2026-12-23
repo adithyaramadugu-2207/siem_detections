@@ -1,0 +1,18 @@
+# Description: AWS root identity requests lambda Invoke.
+# CVE: No specific CVE mapped
+title: "AWS root identity requests lambda Invoke"
+id: 4dfefeb8-7ec2-588a-bcc3-5609f385ff87
+status: experimental
+description: "AWS root identity requests lambda Invoke."
+author: Detection Engineering
+tags: ["attack.t1648"]
+logsource: {"product": "aws", "service": "cloudtrail"}
+detection:
+    selection:
+        eventSource: "lambda.amazonaws.com"
+        eventName: "Invoke"
+        userIdentity.arn|re: "^arn:aws:iam::[0-9]{12}:root$"
+    condition: selection
+falsepositives:
+    - "Validate emergency maintenance and error codes. Confirm resulting workload or volume state."
+level: high

@@ -1,0 +1,39 @@
+// Description: Office starts a domain time operation.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Domain time may be queried for environment discovery.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Distinguish queries from clock synchronization and verify administrative use.
+// MITRE ATT&CK: T1124
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_office_domain_time {
+  meta:
+    author = "Detection Engineering"
+    description = "Office starts a domain time operation."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1124"
+    mitre_attack_tactic = "TA0007 Discovery"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])net\.exe$/ nocase
+    $e.principal.process.file.full_path = /\\(winword|excel|powerpnt|outlook)\.exe$/ nocase
+    $e.target.process.command_line = /\s+time\s+/ nocase
+    $e.target.process.command_line = /\/domain/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

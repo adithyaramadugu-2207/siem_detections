@@ -1,0 +1,18 @@
+# Description: Office starts PowerShell referencing COM shell execution.
+# CVE: No specific CVE mapped
+title: "Office starts PowerShell referencing COM shell execution"
+id: 1e69ef9d-1e7b-5857-ba2d-aa34c2098123
+status: experimental
+description: "Office starts PowerShell referencing COM shell execution."
+author: Detection Engineering
+tags: ["attack.t1559.001"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: ["New-Object", " -ComObject ", "Shell.Application", "ShellExecute"]
+        ParentImage|endswith: ["\\winword.exe", "\\excel.exe", "\\powerpnt.exe", "\\outlook.exe"]
+    condition: selection
+falsepositives:
+    - "Inspect script blocks and the resulting process before excluding document integrations"
+level: high

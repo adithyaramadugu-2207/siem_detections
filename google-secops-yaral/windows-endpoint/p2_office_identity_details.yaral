@@ -1,0 +1,38 @@
+// Description: Office requests detailed current identity and group information.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: A document may profile the current token.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Review identity-aware macros and follow-on processes.
+// MITRE ATT&CK: T1033
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_office_identity_details {
+  meta:
+    author = "Detection Engineering"
+    description = "Office requests detailed current identity and group information."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1033"
+    mitre_attack_tactic = "TA0007 Discovery"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])whoami\.exe$/ nocase
+    $e.principal.process.file.full_path = /\\(winword|excel|powerpnt|outlook)\.exe$/ nocase
+    $e.target.process.command_line = /\s+\/all/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

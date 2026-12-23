@@ -1,0 +1,40 @@
+// Description: Office starts PowerShell referencing a remote Word document template.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A remote template can change document behavior after delivery.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Confirm the template assignment and check approved document management domains.
+// MITRE ATT&CK: T1221
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_office_remote_template {
+  meta:
+    author = "Detection Engineering"
+    description = "Office starts PowerShell referencing a remote Word document template."
+    severity = "HIGH"
+    mitre_attack_technique = "T1221"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.principal.process.file.full_path = /\\(winword|excel|powerpnt|outlook)\.exe$/ nocase
+    $e.target.process.command_line = /Word\.Application/ nocase
+    $e.target.process.command_line = /AttachedTemplate/ nocase
+    $e.target.process.command_line = /https:\/\// nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,38 @@
+// Description: Printer publishing script references an HTTP script moniker.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A system script may process externally supplied code.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Review printing deployments and verify outbound activity.
+// MITRE ATT&CK: T1216.001
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_pubprn_remote_script {
+  meta:
+    author = "Detection Engineering"
+    description = "Printer publishing script references an HTTP script moniker."
+    severity = "HIGH"
+    mitre_attack_technique = "T1216.001"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])cscript\.exe$/ nocase
+    $e.target.process.command_line = /pubprn\.vbs/ nocase
+    $e.target.process.command_line = /script:http/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

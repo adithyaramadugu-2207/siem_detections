@@ -1,0 +1,40 @@
+// Description: Inline Python combines network retrieval with dynamic execution markers.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: The interpreter may execute unreviewed remote content.
+// Source: linux process creation with host, target image and arguments.
+// Tuning: Confirm data flow and approved bootstrap tooling.
+// MITRE ATT&CK: T1059.006
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_python_remote_exec_markers {
+  meta:
+    author = "Detection Engineering"
+    description = "Inline Python combines network retrieval with dynamic execution markers."
+    severity = "HIGH"
+    mitre_attack_technique = "T1059.006"
+    mitre_attack_tactic = "TA0002 Execution"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])python3$/ nocase
+    $e.target.process.command_line = /\s+-c\s+/ nocase
+    $e.target.process.command_line = /exec\(/ nocase
+    $e.target.process.command_line = /urlopen\(/ nocase
+    $e.target.process.command_line = /read\(/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

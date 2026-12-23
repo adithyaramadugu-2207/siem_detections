@@ -1,0 +1,40 @@
+// Description: Office launches PowerShell referencing an existing mutex and an exit path.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: A named object may gate execution on the presence of another instance.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Confirm the actual branch and exclude signed single-instance automation.
+// MITRE ATT&CK: T1480.002
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_office_mutex_guard {
+  meta:
+    author = "Detection Engineering"
+    description = "Office launches PowerShell referencing an existing mutex and an exit path."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1480.002"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.principal.process.file.full_path = /\\(winword|excel|powerpnt|outlook)\.exe$/ nocase
+    $e.target.process.command_line = /Threading\.Mutex/ nocase
+    $e.target.process.command_line = /OpenExisting/ nocase
+    $e.target.process.command_line = /exit/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

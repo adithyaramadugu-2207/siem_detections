@@ -1,0 +1,17 @@
+# Description: Steghide requests embedding a file in a carrier with temporary storage involved.
+# CVE: No specific CVE mapped
+title: "Steghide requests embedding a file in a carrier with temporary storage involved"
+id: 3d735758-0340-51de-af07-f88744bf178a
+status: experimental
+description: "Steghide requests embedding a file in a carrier with temporary storage involved."
+author: Detection Engineering
+tags: ["attack.t1027.003"]
+logsource: {"category": "process_creation", "product": "linux"}
+detection:
+    selection:
+        Image|endswith: "/steghide"
+        CommandLine|contains|all: [" embed ", " -cf ", " -ef ", "/tmp/"]
+    condition: selection
+falsepositives:
+    - "Review forensic training activity and verify carrier creation without projecting command arguments"
+level: high

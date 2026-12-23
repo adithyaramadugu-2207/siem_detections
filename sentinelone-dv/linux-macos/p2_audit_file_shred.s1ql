@@ -1,0 +1,13 @@
+// Description: Shred requests removal of files under the system log directory.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Destructive log cleanup can erase incident evidence.
+// Source: linux process creation with host, target image and arguments.
+// Tuning: Verify retention policy and the list of files actually removed.
+// MITRE ATT&CK: T1070.004
+// Enterprise visibility: Direct
+// Related YARA-L rule: p2_audit_file_shred
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "shred"
+AND TgtProcCmdLine ContainsCIS " -u "
+AND TgtProcCmdLine ContainsCIS "/var/log/"

@@ -1,0 +1,14 @@
+// Description: Office requests share information including hidden shares.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: A document may enumerate reachable resources.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Confirm the target and exclude approved reporting tools.
+// MITRE ATT&CK: T1135
+// Enterprise visibility: Direct
+// Related YARA-L rule: p2_office_share_inventory
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "net.exe"
+AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")
+AND TgtProcCmdLine ContainsCIS " view "
+AND TgtProcCmdLine ContainsCIS "/all"

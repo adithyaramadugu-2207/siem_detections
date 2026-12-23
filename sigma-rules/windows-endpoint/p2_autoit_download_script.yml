@@ -1,0 +1,17 @@
+# Description: AutoIt runs with a downloaded script path.
+# CVE: No specific CVE mapped
+title: "AutoIt runs with a downloaded script path"
+id: e5267dad-ea56-57de-8d57-f8c40528567e
+status: experimental
+description: "AutoIt runs with a downloaded script path."
+author: Detection Engineering
+tags: ["attack.t1059.010"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\AutoIt3.exe"
+        CommandLine|contains|all: ["\\Downloads\\", ".au3"]
+    condition: selection
+falsepositives:
+    - "Verify the script origin and exclude approved software packaging"
+level: medium

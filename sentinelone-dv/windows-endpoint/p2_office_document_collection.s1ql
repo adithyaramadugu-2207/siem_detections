@@ -1,0 +1,17 @@
+// Description: Office references recursive spreadsheet collection and copying with public storage.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Automated document copying can collect sensitive records at scale.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Confirm source and destination, volume and approved export workflows.
+// MITRE ATT&CK: T1119
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_office_document_collection
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
+AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")
+AND TgtProcCmdLine ContainsCIS "Get-ChildItem"
+AND TgtProcCmdLine ContainsCIS "-Recurse"
+AND TgtProcCmdLine ContainsCIS "Copy-Item"
+AND TgtProcCmdLine ContainsCIS "*.xlsx"
+AND TgtProcCmdLine ContainsCIS "\Users\Public"

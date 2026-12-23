@@ -1,0 +1,41 @@
+// Description: Office starts PowerShell referencing COM shell execution.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An unexpected document may delegate a launch to the shell.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Inspect script blocks and the resulting process before excluding document integrations.
+// MITRE ATT&CK: T1559.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_office_shell_com {
+  meta:
+    author = "Detection Engineering"
+    description = "Office starts PowerShell referencing COM shell execution."
+    severity = "HIGH"
+    mitre_attack_technique = "T1559.001"
+    mitre_attack_tactic = "TA0002 Execution"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.principal.process.file.full_path = /\\(winword|excel|powerpnt|outlook)\.exe$/ nocase
+    $e.target.process.command_line = /New-Object/ nocase
+    $e.target.process.command_line = /\s+-ComObject\s+/ nocase
+    $e.target.process.command_line = /Shell\.Application/ nocase
+    $e.target.process.command_line = /ShellExecute/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,14 @@
+// Description: Remote WMI process creation references PowerShell.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Remote execution may cross administrative boundaries.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Check destination process logs and authorized orchestration.
+// MITRE ATT&CK: T1047
+// Enterprise visibility: Direct
+// Related YARA-L rule: p2_remote_wmi_shell
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "wmic.exe"
+AND TgtProcCmdLine ContainsCIS "/node:"
+AND TgtProcCmdLine ContainsCIS "process call create"
+AND TgtProcCmdLine ContainsCIS "powershell"

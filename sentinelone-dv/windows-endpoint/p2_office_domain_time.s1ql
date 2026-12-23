@@ -1,0 +1,14 @@
+// Description: Office starts a domain time operation.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Domain time may be queried for environment discovery.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Distinguish queries from clock synchronization and verify administrative use.
+// MITRE ATT&CK: T1124
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_office_domain_time
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "net.exe"
+AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")
+AND TgtProcCmdLine ContainsCIS " time "
+AND TgtProcCmdLine ContainsCIS "/domain"

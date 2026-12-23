@@ -1,0 +1,39 @@
+// Description: RegAsm registers a public directory assembly with a codebase.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Registration callbacks may run under an elevated identity.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Check assembly signature and approved COM deployment.
+// MITRE ATT&CK: T1218.009
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_regasm_public_assembly {
+  meta:
+    author = "Detection Engineering"
+    description = "RegAsm registers a public directory assembly with a codebase."
+    severity = "HIGH"
+    mitre_attack_technique = "T1218.009"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])RegAsm\.exe$/ nocase
+    $e.target.process.command_line = /\\Users\\Public\\/ nocase
+    $e.target.process.command_line = /\.dll/ nocase
+    $e.target.process.command_line = /\/codebase/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

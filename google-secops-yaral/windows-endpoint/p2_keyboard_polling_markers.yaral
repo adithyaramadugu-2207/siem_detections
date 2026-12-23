@@ -1,0 +1,39 @@
+// Description: PowerShell references keyboard polling, foreground window inspection and file appends.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: The combination may record user input with window context.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Check accessibility tooling and confirm runtime behavior without collecting keystrokes.
+// MITRE ATT&CK: T1056.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_keyboard_polling_markers {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell references keyboard polling, foreground window inspection and file appends."
+    severity = "HIGH"
+    mitre_attack_technique = "T1056.001"
+    mitre_attack_tactic = "TA0009 Collection, TA0006 Credential Access"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /GetAsyncKeyState/ nocase
+    $e.target.process.command_line = /GetForegroundWindow/ nocase
+    $e.target.process.command_line = /AppendAllText/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

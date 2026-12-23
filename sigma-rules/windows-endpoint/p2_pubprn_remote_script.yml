@@ -1,0 +1,17 @@
+# Description: Printer publishing script references an HTTP script moniker.
+# CVE: No specific CVE mapped
+title: "Printer publishing script references an HTTP script moniker"
+id: b448f1a4-c4ae-5b15-8394-0c07fa5c1776
+status: experimental
+description: "Printer publishing script references an HTTP script moniker."
+author: Detection Engineering
+tags: ["attack.t1216.001"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\cscript.exe"
+        CommandLine|contains|all: ["pubprn.vbs", "script:http"]
+    condition: selection
+falsepositives:
+    - "Review printing deployments and verify outbound activity"
+level: high

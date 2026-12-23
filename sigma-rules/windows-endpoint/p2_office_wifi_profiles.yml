@@ -1,0 +1,18 @@
+# Description: Office starts saved wireless profile enumeration.
+# CVE: No specific CVE mapped
+title: "Office starts saved wireless profile enumeration"
+id: f445b170-c87c-54ae-9551-39c44f4336e9
+status: experimental
+description: "Office starts saved wireless profile enumeration."
+author: Detection Engineering
+tags: ["attack.t1016.002"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\netsh.exe"
+        CommandLine|contains|all: ["wlan show profiles"]
+        ParentImage|endswith: ["\\winword.exe", "\\excel.exe", "\\powerpnt.exe", "\\outlook.exe"]
+    condition: selection
+falsepositives:
+    - "Review approved wireless provisioning and the originating document"
+level: high

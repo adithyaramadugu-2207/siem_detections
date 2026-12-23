@@ -1,0 +1,40 @@
+// Description: Office launches PowerShell referencing Chrome profile directory enumeration.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Browser inventory can identify active profiles for further access.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Confirm the effective path and approved profile migration tooling.
+// MITRE ATT&CK: T1217
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_office_browser_profiles {
+  meta:
+    author = "Detection Engineering"
+    description = "Office launches PowerShell referencing Chrome profile directory enumeration."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1217"
+    mitre_attack_tactic = "TA0007 Discovery"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.principal.process.file.full_path = /\\(winword|excel|powerpnt|outlook)\.exe$/ nocase
+    $e.target.process.command_line = /Get-ChildItem/ nocase
+    $e.target.process.command_line = /Google\\Chrome\\User\s+Data/ nocase
+    $e.target.process.command_line = /Profile/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,40 @@
+// Description: PlistBuddy changes program arguments in a launch agent definition.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: The next login could execute changed instructions.
+// Source: macos process creation with host, target image and arguments.
+// Tuning: Check effective plist and authorized application updates.
+// MITRE ATT&CK: T1647
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_plist_login_rewrite {
+  meta:
+    author = "Detection Engineering"
+    description = "PlistBuddy changes program arguments in a launch agent definition."
+    severity = "HIGH"
+    mitre_attack_technique = "T1647"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])PlistBuddy$/ nocase
+    $e.target.process.command_line = /\s+-c\s+/ nocase
+    $e.target.process.command_line = /Set\s+:ProgramArguments/ nocase
+    $e.target.process.command_line = /LaunchAgents\// nocase
+    $e.target.process.command_line = /\.plist/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

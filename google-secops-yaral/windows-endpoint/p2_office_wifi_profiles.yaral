@@ -1,0 +1,38 @@
+// Description: Office starts saved wireless profile enumeration.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A document process rarely needs wireless history.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Review approved wireless provisioning and the originating document.
+// MITRE ATT&CK: T1016.002
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_office_wifi_profiles {
+  meta:
+    author = "Detection Engineering"
+    description = "Office starts saved wireless profile enumeration."
+    severity = "HIGH"
+    mitre_attack_technique = "T1016.002"
+    mitre_attack_tactic = "TA0007 Discovery"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])netsh\.exe$/ nocase
+    $e.principal.process.file.full_path = /\\(winword|excel|powerpnt|outlook)\.exe$/ nocase
+    $e.target.process.command_line = /wlan\s+show\s+profiles/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

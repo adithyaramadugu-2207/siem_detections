@@ -1,0 +1,39 @@
+// Description: Jam receives a downloaded build definition through a file argument.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: A build tool may execute instructions from outside a trusted source tree.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Verify the executable is JamPlus and review approved developer builds.
+// MITRE ATT&CK: T1127.003
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_jamplus_downloaded_build {
+  meta:
+    author = "Detection Engineering"
+    description = "Jam receives a downloaded build definition through a file argument."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1127.003"
+    mitre_attack_tactic = "TA0005 Stealth, TA0002 Execution"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])jam\.exe$/ nocase
+    $e.target.process.command_line = /\s+-f\s+/ nocase
+    $e.target.process.command_line = /\\Downloads/ nocase
+    $e.target.process.command_line = /\.jam/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

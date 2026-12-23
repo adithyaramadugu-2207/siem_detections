@@ -1,0 +1,18 @@
+# Description: Office invokes an unrestricted mailbox enumeration query.
+# CVE: No specific CVE mapped
+title: "Office invokes an unrestricted mailbox enumeration query"
+id: 56ff5524-c5e4-5ae7-a7f7-6e38a7bb1852
+status: experimental
+description: "Office invokes an unrestricted mailbox enumeration query."
+author: Detection Engineering
+tags: ["attack.t1087.003"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: ["Get-Mailbox", "ResultSize Unlimited"]
+        ParentImage|endswith: ["\\winword.exe", "\\excel.exe", "\\powerpnt.exe", "\\outlook.exe"]
+    condition: selection
+falsepositives:
+    - "Verify the Exchange session and authorized reporting workbooks"
+level: high

@@ -1,0 +1,17 @@
+# Description: Control Panel opens an applet from a public profile.
+# CVE: No specific CVE mapped
+title: "Control Panel opens an applet from a public profile"
+id: ebbbaaa8-18ed-5a57-8b05-8f9cadf1ca3d
+status: experimental
+description: "Control Panel opens an applet from a public profile."
+author: Detection Engineering
+tags: ["attack.t1218.002"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\control.exe"
+        CommandLine|contains|all: ["\\Users\\Public\\", ".cpl"]
+    condition: selection
+falsepositives:
+    - "Check the resolved applet and enterprise support tools"
+level: high

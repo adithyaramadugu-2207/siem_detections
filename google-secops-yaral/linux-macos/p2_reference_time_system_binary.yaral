@@ -1,0 +1,39 @@
+// Description: Touch references a system binary and temporary storage in reference mode.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Copied timestamps can conceal recent file creation.
+// Source: linux process creation with host, target image and arguments.
+// Tuning: Verify reference order and compare inode change time with build jobs.
+// MITRE ATT&CK: T1070.006
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_reference_time_system_binary {
+  meta:
+    author = "Detection Engineering"
+    description = "Touch references a system binary and temporary storage in reference mode."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1070.006"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])touch$/ nocase
+    $e.target.process.command_line = /\s+-r\s+/ nocase
+    $e.target.process.command_line = /\/bin\// nocase
+    $e.target.process.command_line = /\/tmp\// nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

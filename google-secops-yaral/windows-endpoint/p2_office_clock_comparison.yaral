@@ -1,0 +1,40 @@
+// Description: Office launches PowerShell referencing measured sleep duration.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Elapsed time checks can identify accelerated analysis environments.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Verify conditional execution and exclude performance instrumentation.
+// MITRE ATT&CK: T1497.003
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_office_clock_comparison {
+  meta:
+    author = "Detection Engineering"
+    description = "Office launches PowerShell referencing measured sleep duration."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1497.003"
+    mitre_attack_tactic = "TA0005 Stealth, TA0007 Discovery"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.principal.process.file.full_path = /\\(winword|excel|powerpnt|outlook)\.exe$/ nocase
+    $e.target.process.command_line = /Stopwatch/ nocase
+    $e.target.process.command_line = /Start-Sleep/ nocase
+    $e.target.process.command_line = /ElapsedMilliseconds/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

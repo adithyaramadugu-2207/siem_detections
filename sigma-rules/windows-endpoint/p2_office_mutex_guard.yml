@@ -1,0 +1,18 @@
+# Description: Office launches PowerShell referencing an existing mutex and an exit path.
+# CVE: No specific CVE mapped
+title: "Office launches PowerShell referencing an existing mutex and an exit path"
+id: 9c90a74b-18d1-5f3c-b30b-cc38d059f833
+status: experimental
+description: "Office launches PowerShell referencing an existing mutex and an exit path."
+author: Detection Engineering
+tags: ["attack.t1480.002"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: ["Threading.Mutex", "OpenExisting", "exit"]
+        ParentImage|endswith: ["\\winword.exe", "\\excel.exe", "\\powerpnt.exe", "\\outlook.exe"]
+    condition: selection
+falsepositives:
+    - "Confirm the actual branch and exclude signed single-instance automation"
+level: medium

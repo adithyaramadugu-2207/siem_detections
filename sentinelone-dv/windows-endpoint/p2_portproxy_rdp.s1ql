@@ -1,0 +1,14 @@
+// Description: A Windows port forwarding rule targets remote desktop traffic.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An unexpected local relay can obscure the origin of remote access.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Verify destination, effective listener and approved management gateways.
+// MITRE ATT&CK: T1090.001
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_portproxy_rdp
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "netsh.exe"
+AND TgtProcCmdLine ContainsCIS "portproxy add"
+AND TgtProcCmdLine ContainsCIS "connectport=3389"
+AND TgtProcCmdLine ContainsCIS "connectaddress="

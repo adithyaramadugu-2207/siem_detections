@@ -1,0 +1,38 @@
+// Description: AWS root identity requests lambda Invoke.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Root invocation of a function can bypass normal workload governance.
+// Source: CloudTrail with the full caller ARN in principal.user.userid. Lambda requires data events.
+// Tuning: Validate emergency maintenance and error codes. Confirm resulting workload or volume state.
+// MITRE ATT&CK: T1648
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_root_invoke {
+  meta:
+    author = "Detection Engineering"
+    description = "AWS root identity requests lambda Invoke."
+    severity = "HIGH"
+    mitre_attack_technique = "T1648"
+    mitre_attack_tactic = "TA0002 Execution"
+
+  events:
+    $e.metadata.log_type = "AWS_CLOUDTRAIL"
+    $e.target.application = "lambda.amazonaws.com"
+    $e.metadata.product_event_type = "Invoke"
+    $e.principal.user.userid = /^arn:aws:iam::[0-9]{12}:root$/
+    $e.principal.user.userid = $actor
+
+  match:
+    $actor over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

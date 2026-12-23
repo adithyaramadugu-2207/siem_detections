@@ -1,0 +1,38 @@
+// Description: A copy references temporary storage and a macOS resource fork.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Alternate file content can escape normal inspection.
+// Source: macos process creation with host, target image and arguments.
+// Tuning: Check copy direction and legacy packaging tools.
+// MITRE ATT&CK: T1564.009
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_temporary_resource_fork {
+  meta:
+    author = "Detection Engineering"
+    description = "A copy references temporary storage and a macOS resource fork."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1564.009"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])cp$/ nocase
+    $e.target.process.command_line = /\/tmp\// nocase
+    $e.target.process.command_line = /\/\.\.namedfork\/rsrc/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,39 @@
+// Description: PowerShell references a named file stream in shared storage.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Alternate streams can hide content from ordinary file listings.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Inspect the actual stream name and exclude legitimate origin metadata.
+// MITRE ATT&CK: T1564.004
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_public_named_stream {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell references a named file stream in shared storage."
+    severity = "HIGH"
+    mitre_attack_technique = "T1564.004"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /Set-Content/ nocase
+    $e.target.process.command_line = /\s+-Stream\s+/ nocase
+    $e.target.process.command_line = /\\Users\\Public/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

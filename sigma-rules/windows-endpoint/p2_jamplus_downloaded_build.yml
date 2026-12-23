@@ -1,0 +1,17 @@
+# Description: Jam receives a downloaded build definition through a file argument.
+# CVE: No specific CVE mapped
+title: "Jam receives a downloaded build definition through a file argument"
+id: 6a5f4b0c-4151-5f4e-902b-76af123d0d10
+status: experimental
+description: "Jam receives a downloaded build definition through a file argument."
+author: Detection Engineering
+tags: ["attack.t1127.003"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\jam.exe"
+        CommandLine|contains|all: [" -f ", "\\Downloads", ".jam"]
+    condition: selection
+falsepositives:
+    - "Verify the executable is JamPlus and review approved developer builds"
+level: medium

@@ -1,0 +1,17 @@
+# Description: Touch references a system binary and temporary storage in reference mode.
+# CVE: No specific CVE mapped
+title: "Touch references a system binary and temporary storage in reference mode"
+id: ae504ad8-06c4-562b-82df-f508f9cef721
+status: experimental
+description: "Touch references a system binary and temporary storage in reference mode."
+author: Detection Engineering
+tags: ["attack.t1070.006"]
+logsource: {"category": "process_creation", "product": "linux"}
+detection:
+    selection:
+        Image|endswith: "/touch"
+        CommandLine|contains|all: [" -r ", "/bin/", "/tmp/"]
+    condition: selection
+falsepositives:
+    - "Verify reference order and compare inode change time with build jobs"
+level: medium

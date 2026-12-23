@@ -1,0 +1,15 @@
+// Description: Recursive spreadsheet copy arguments reference documents and a remote public profile.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An administrative share can aggregate sensitive data from multiple workstations.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Check source order, file transfer direction and approved migrations.
+// MITRE ATT&CK: T1074.002
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_admin_share_stage
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "robocopy.exe"
+AND TgtProcCmdLine ContainsCIS "\Documents"
+AND TgtProcCmdLine ContainsCIS "\C$\Users\Public"
+AND TgtProcCmdLine ContainsCIS "*.xlsx"
+AND TgtProcCmdLine ContainsCIS " /s"

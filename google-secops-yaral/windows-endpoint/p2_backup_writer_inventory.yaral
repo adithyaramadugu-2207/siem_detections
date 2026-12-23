@@ -1,0 +1,38 @@
+// Description: Office requests Volume Shadow Copy writer inventory.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Registered writers may reveal backup components.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Confirm observed writers and approved backup diagnostics.
+// MITRE ATT&CK: T1518.002
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_backup_writer_inventory {
+  meta:
+    author = "Detection Engineering"
+    description = "Office requests Volume Shadow Copy writer inventory."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1518.002"
+    mitre_attack_tactic = "TA0007 Discovery"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])vssadmin\.exe$/ nocase
+    $e.principal.process.file.full_path = /\\(winword|excel|powerpnt|outlook)\.exe$/ nocase
+    $e.target.process.command_line = /\s+list\s+writers/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

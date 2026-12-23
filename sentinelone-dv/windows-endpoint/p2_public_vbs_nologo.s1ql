@@ -1,0 +1,14 @@
+// Description: Console script host runs a public profile VBScript without its banner.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Shared storage allows script substitution.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Check deployment logon scripts and file provenance.
+// MITRE ATT&CK: T1059.005
+// Enterprise visibility: Direct
+// Related YARA-L rule: p2_public_vbs_nologo
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "cscript.exe"
+AND TgtProcCmdLine ContainsCIS "//nologo"
+AND TgtProcCmdLine ContainsCIS "\Users\Public\"
+AND TgtProcCmdLine ContainsCIS ".vbs"

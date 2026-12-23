@@ -1,0 +1,39 @@
+// Description: Console script host runs a public profile VBScript without its banner.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Shared storage allows script substitution.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Check deployment logon scripts and file provenance.
+// MITRE ATT&CK: T1059.005
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_public_vbs_nologo {
+  meta:
+    author = "Detection Engineering"
+    description = "Console script host runs a public profile VBScript without its banner."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1059.005"
+    mitre_attack_tactic = "TA0002 Execution"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])cscript\.exe$/ nocase
+    $e.target.process.command_line = /\/\/nologo/ nocase
+    $e.target.process.command_line = /\\Users\\Public\\/ nocase
+    $e.target.process.command_line = /\.vbs/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

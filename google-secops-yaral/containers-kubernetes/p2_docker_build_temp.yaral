@@ -1,0 +1,39 @@
+// Description: Docker build arguments reference a tagged image and shared memory.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: An ephemeral build context can obscure image provenance.
+// Source: linux process creation with host, target image and arguments.
+// Tuning: Check the actual build context and approved CI agents.
+// MITRE ATT&CK: T1612
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_docker_build_temp {
+  meta:
+    author = "Detection Engineering"
+    description = "Docker build arguments reference a tagged image and shared memory."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1612"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])docker$/ nocase
+    $e.target.process.command_line = /\s+build\s+/ nocase
+    $e.target.process.command_line = /\s+-t\s+/ nocase
+    $e.target.process.command_line = /\/dev\/shm\// nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

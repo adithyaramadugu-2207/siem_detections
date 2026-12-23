@@ -1,0 +1,40 @@
+// Description: Office requests USB controller device associations.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: A document may identify attached devices.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Validate approved inventory workbooks and WMI results.
+// MITRE ATT&CK: T1120
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_office_usb_controller_inventory {
+  meta:
+    author = "Detection Engineering"
+    description = "Office requests USB controller device associations."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1120"
+    mitre_attack_tactic = "TA0007 Discovery"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])wmic\.exe$/ nocase
+    $e.principal.process.file.full_path = /\\(winword|excel|powerpnt|outlook)\.exe$/ nocase
+    $e.target.process.command_line = /Win32_USBControllerDevice/ nocase
+    $e.target.process.command_line = /\s+get\s+/ nocase
+    $e.target.process.command_line = /Dependent/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

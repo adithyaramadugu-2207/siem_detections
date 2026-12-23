@@ -1,0 +1,18 @@
+# Description: Office references recursive text file discovery and reads on an administrative share.
+# CVE: No specific CVE mapped
+title: "Office references recursive text file discovery and reads on an administrative share"
+id: 924b73a5-a4da-503a-b21e-ca020dcb75d4
+status: experimental
+description: "Office references recursive text file discovery and reads on an administrative share."
+author: Detection Engineering
+tags: ["attack.t1039"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: ["Get-ChildItem", "\\C$\\Users", "-Recurse", "*.txt", "Get-Content"]
+        ParentImage|endswith: ["\\winword.exe", "\\excel.exe", "\\powerpnt.exe", "\\outlook.exe"]
+    condition: selection
+falsepositives:
+    - "Confirm a network path, actual file reads and legitimate indexing"
+level: medium

@@ -1,0 +1,14 @@
+// Description: Office starts PowerShell referencing two debugger checks.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Debugger awareness can alter document execution during analysis.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Check developer diagnostics and verify actual debugger-dependent branching.
+// MITRE ATT&CK: T1622
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_office_debug_checks
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
+AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")
+AND TgtProcCmdLine ContainsCIS "IsDebuggerPresent"
+AND TgtProcCmdLine ContainsCIS "CheckRemoteDebuggerPresent"

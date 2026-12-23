@@ -1,0 +1,17 @@
+# Description: A headless virtual machine command references a drive and shared memory.
+# CVE: No specific CVE mapped
+title: "A headless virtual machine command references a drive and shared memory"
+id: 664c375c-01be-5fbb-8d0d-c5d6e52af2ce
+status: experimental
+description: "A headless virtual machine command references a drive and shared memory."
+author: Detection Engineering
+tags: ["attack.t1564.006"]
+logsource: {"category": "process_creation", "product": "linux"}
+detection:
+    selection:
+        Image|endswith: "/qemu-system-x86_64"
+        CommandLine|contains|all: ["-nographic", "-drive", "/dev/shm/"]
+    condition: selection
+falsepositives:
+    - "Check guest start, actual drive location and approved test runners"
+level: high

@@ -1,0 +1,39 @@
+// Description: Bind mount references the null device and a procfs path.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A procfs entry may become hidden from inspection.
+// Source: linux process creation with host, target image and arguments.
+// Tuning: Check mount direction, namespaces and legitimate container isolation.
+// MITRE ATT&CK: T1564.013
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_bind_proc_mask {
+  meta:
+    author = "Detection Engineering"
+    description = "Bind mount references the null device and a procfs path."
+    severity = "HIGH"
+    mitre_attack_technique = "T1564.013"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])mount$/ nocase
+    $e.target.process.command_line = /--bind/ nocase
+    $e.target.process.command_line = /\/dev\/null/ nocase
+    $e.target.process.command_line = /\/proc\// nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

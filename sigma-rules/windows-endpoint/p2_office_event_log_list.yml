@@ -1,0 +1,18 @@
+# Description: Office starts event log enumeration.
+# CVE: No specific CVE mapped
+title: "Office starts event log enumeration"
+id: 9563d373-a3b0-569b-bf2e-7a1c4e81d376
+status: experimental
+description: "Office starts event log enumeration."
+author: Detection Engineering
+tags: ["attack.t1654"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\wevtutil.exe"
+        CommandLine|contains|all: [" el"]
+        ParentImage|endswith: ["\\winword.exe", "\\excel.exe", "\\powerpnt.exe", "\\outlook.exe"]
+    condition: selection
+falsepositives:
+    - "Review diagnostics and confirm the subcommand"
+level: medium

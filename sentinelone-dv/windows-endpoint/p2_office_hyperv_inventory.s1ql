@@ -1,0 +1,15 @@
+// Description: Office references Hyper-V machine state enumeration.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Virtual workload information can guide follow-on targeting.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Check the Hyper-V module, operator and authorized reporting.
+// MITRE ATT&CK: T1673
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_office_hyperv_inventory
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
+AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")
+AND TgtProcCmdLine ContainsCIS "Get-VM "
+AND TgtProcCmdLine ContainsCIS "Select-Object"
+AND TgtProcCmdLine ContainsCIS "State"

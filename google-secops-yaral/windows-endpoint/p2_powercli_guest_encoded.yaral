@@ -1,0 +1,40 @@
+// Description: PowerCLI guest execution arguments reference an encoded command.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A management host may dispatch obscured instructions into a virtual machine.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Confirm guest activity and authorized orchestration without logging credentials.
+// MITRE ATT&CK: T1675
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_powercli_guest_encoded {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerCLI guest execution arguments reference an encoded command."
+    severity = "HIGH"
+    mitre_attack_technique = "T1675"
+    mitre_attack_tactic = "TA0002 Execution"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /Invoke-VMScript/ nocase
+    $e.target.process.command_line = /-ScriptText/ nocase
+    $e.target.process.command_line = /-VM\s+/ nocase
+    $e.target.process.command_line = /EncodedCommand/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

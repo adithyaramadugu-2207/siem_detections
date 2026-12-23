@@ -1,0 +1,18 @@
+# Description: Office queries startup registry entries.
+# CVE: No specific CVE mapped
+title: "Office queries startup registry entries"
+id: 1c16088c-e456-5c71-a816-1d2bc78da54c
+status: experimental
+description: "Office queries startup registry entries."
+author: Detection Engineering
+tags: ["attack.t1012"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\reg.exe"
+        CommandLine|contains|all: [" query ", "\\CurrentVersion\\Run"]
+        ParentImage|endswith: ["\\winword.exe", "\\excel.exe", "\\powerpnt.exe", "\\outlook.exe"]
+    condition: selection
+falsepositives:
+    - "Verify legitimate startup diagnostics and requested values"
+level: medium

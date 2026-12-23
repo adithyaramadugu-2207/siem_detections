@@ -1,0 +1,17 @@
+# Description: App-V publishing arguments reference PowerShell and a download method.
+# CVE: No specific CVE mapped
+title: "App-V publishing arguments reference PowerShell and a download method"
+id: 18d66dde-7028-5623-805c-1bf6c28a76aa
+status: experimental
+description: "App-V publishing arguments reference PowerShell and a download method."
+author: Detection Engineering
+tags: ["attack.t1216.002"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\SyncAppvPublishingServer.exe"
+        CommandLine|contains|all: ["powershell", "downloadstring"]
+    condition: selection
+falsepositives:
+    - "Verify management scripts and network activity"
+level: high

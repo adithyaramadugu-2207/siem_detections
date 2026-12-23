@@ -1,0 +1,17 @@
+# Description: Symbol removal targets an artifact under shared memory.
+# CVE: No specific CVE mapped
+title: "Symbol removal targets an artifact under shared memory"
+id: e21f8ffa-ed2e-5c2a-b9c7-869bc13ea33f
+status: experimental
+description: "Symbol removal targets an artifact under shared memory."
+author: Detection Engineering
+tags: ["attack.t1027.008"]
+logsource: {"category": "process_creation", "product": "linux"}
+detection:
+    selection:
+        Image|endswith: "/strip"
+        CommandLine|contains|all: ["--strip-all", "/dev/shm/"]
+    condition: selection
+falsepositives:
+    - "Verify ELF provenance and exclude authorized build workers"
+level: high

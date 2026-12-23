@@ -1,0 +1,17 @@
+# Description: Recursive spreadsheet copy arguments reference documents and a remote public profile.
+# CVE: No specific CVE mapped
+title: "Recursive spreadsheet copy arguments reference documents and a remote public profile"
+id: 82f81019-0aed-5b1e-b239-b360c7ac1554
+status: experimental
+description: "Recursive spreadsheet copy arguments reference documents and a remote public profile."
+author: Detection Engineering
+tags: ["attack.t1074.002"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\robocopy.exe"
+        CommandLine|contains|all: ["\\Documents", "\\C$\\Users\\Public", "*.xlsx", " /s"]
+    condition: selection
+falsepositives:
+    - "Check source order, file transfer direction and approved migrations"
+level: high

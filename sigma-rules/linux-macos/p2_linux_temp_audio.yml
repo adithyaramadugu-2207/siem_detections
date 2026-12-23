@@ -1,0 +1,17 @@
+# Description: Audio recording specifies a duration and temporary WAV file.
+# CVE: No specific CVE mapped
+title: "Audio recording specifies a duration and temporary WAV file"
+id: 5ec1e51b-f398-5a1c-95eb-ed044f4f65ab
+status: experimental
+description: "Audio recording specifies a duration and temporary WAV file."
+author: Detection Engineering
+tags: ["attack.t1123"]
+logsource: {"category": "process_creation", "product": "linux"}
+detection:
+    selection:
+        Image|endswith: "/arecord"
+        CommandLine|contains|all: [" -d ", "/tmp/", ".wav"]
+    condition: selection
+falsepositives:
+    - "Check audio test jobs and device access"
+level: medium

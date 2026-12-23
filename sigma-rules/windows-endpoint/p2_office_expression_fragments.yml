@@ -1,0 +1,18 @@
+# Description: Office launches PowerShell referencing character assembly and expression evaluation.
+# CVE: No specific CVE mapped
+title: "Office launches PowerShell referencing character assembly and expression evaluation"
+id: 03202eac-4bd2-5964-aaec-422bb8ba5243
+status: experimental
+description: "Office launches PowerShell referencing character assembly and expression evaluation."
+author: Detection Engineering
+tags: ["attack.t1027.010"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: [" -join ", "[char]", "Invoke-Expression"]
+        ParentImage|endswith: ["\\winword.exe", "\\excel.exe", "\\powerpnt.exe", "\\outlook.exe"]
+    condition: selection
+falsepositives:
+    - "Confirm evaluated content using protected script logs and check signed automation"
+level: high

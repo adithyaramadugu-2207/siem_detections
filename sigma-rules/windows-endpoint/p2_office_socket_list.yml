@@ -1,0 +1,18 @@
+# Description: Office requests network connections with numeric endpoints and process IDs.
+# CVE: No specific CVE mapped
+title: "Office requests network connections with numeric endpoints and process IDs"
+id: 8afb916c-02c1-5096-808b-9b9075442076
+status: experimental
+description: "Office requests network connections with numeric endpoints and process IDs."
+author: Detection Engineering
+tags: ["attack.t1049"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\netstat.exe"
+        CommandLine|contains|all: [" -ano"]
+        ParentImage|endswith: ["\\winword.exe", "\\excel.exe", "\\powerpnt.exe", "\\outlook.exe"]
+    condition: selection
+falsepositives:
+    - "Exclude documented network support add-ins"
+level: medium

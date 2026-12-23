@@ -1,0 +1,17 @@
+// Description: Office references recursive text file discovery and reads on an administrative share.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Recursive file access may expose documents on network shares.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Confirm a network path, actual file reads and legitimate indexing.
+// MITRE ATT&CK: T1039
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_office_network_documents
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
+AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")
+AND TgtProcCmdLine ContainsCIS "Get-ChildItem"
+AND TgtProcCmdLine ContainsCIS "\C$\Users"
+AND TgtProcCmdLine ContainsCIS "-Recurse"
+AND TgtProcCmdLine ContainsCIS "*.txt"
+AND TgtProcCmdLine ContainsCIS "Get-Content"

@@ -1,0 +1,18 @@
+# Description: Office requests Volume Shadow Copy writer inventory.
+# CVE: No specific CVE mapped
+title: "Office requests Volume Shadow Copy writer inventory"
+id: b365b88c-d7b7-5fa4-89b8-d361a2aaaa38
+status: experimental
+description: "Office requests Volume Shadow Copy writer inventory."
+author: Detection Engineering
+tags: ["attack.t1518.002"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\vssadmin.exe"
+        CommandLine|contains|all: [" list writers"]
+        ParentImage|endswith: ["\\winword.exe", "\\excel.exe", "\\powerpnt.exe", "\\outlook.exe"]
+    condition: selection
+falsepositives:
+    - "Confirm observed writers and approved backup diagnostics"
+level: medium

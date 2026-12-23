@@ -1,0 +1,38 @@
+// Description: A commercial AWS root identity requests ECR image publication.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Out-of-pipeline publishing can change a trusted application image.
+// Source: AWS CloudTrail management events with the full root ARN.
+// Tuning: Review emergency root use, CloudTrail errors and digest provenance. Confirm whether a new image was published and deployed.
+// MITRE ATT&CK: T1525
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_root_ecr_image {
+  meta:
+    author = "Detection Engineering"
+    description = "A commercial AWS root identity requests ECR image publication."
+    severity = "HIGH"
+    mitre_attack_technique = "T1525"
+    mitre_attack_tactic = "TA0003 Persistence"
+
+  events:
+    $e.metadata.log_type = "AWS_CLOUDTRAIL"
+    $e.target.application = "ecr.amazonaws.com"
+    $e.metadata.product_event_type = "PutImage"
+    $e.principal.user.userid = /^arn:aws:iam::[0-9]{12}:root$/
+    $e.principal.user.userid = $actor
+
+  match:
+    $actor over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

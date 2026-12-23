@@ -1,0 +1,15 @@
+// Description: Office starts PowerShell referencing decoded compressed data and decompression.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An embedded payload may be expanded during document execution.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Check approved document integrations and inspect decoded content safely.
+// MITRE ATT&CK: T1027.015
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_office_script_inflate
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
+AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")
+AND TgtProcCmdLine ContainsCIS "GZipStream"
+AND TgtProcCmdLine ContainsCIS "FromBase64String"
+AND TgtProcCmdLine ContainsCIS "Decompress"

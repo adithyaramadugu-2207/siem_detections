@@ -1,0 +1,39 @@
+// Description: A Windows port forwarding rule targets remote desktop traffic.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An unexpected local relay can obscure the origin of remote access.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Verify destination, effective listener and approved management gateways.
+// MITRE ATT&CK: T1090.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_portproxy_rdp {
+  meta:
+    author = "Detection Engineering"
+    description = "A Windows port forwarding rule targets remote desktop traffic."
+    severity = "HIGH"
+    mitre_attack_technique = "T1090.001"
+    mitre_attack_tactic = "TA0011 Command and Control"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])netsh\.exe$/ nocase
+    $e.target.process.command_line = /portproxy\s+add/ nocase
+    $e.target.process.command_line = /connectport=3389/ nocase
+    $e.target.process.command_line = /connectaddress=/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

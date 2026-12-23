@@ -1,0 +1,40 @@
+// Description: Recursive ACL change under Program Files references Everyone and full access.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Broad write rights can compromise executable integrity.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Review effective ACL and approved installer changes.
+// MITRE ATT&CK: T1222.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_everyone_full_programs {
+  meta:
+    author = "Detection Engineering"
+    description = "Recursive ACL change under Program Files references Everyone and full access."
+    severity = "HIGH"
+    mitre_attack_technique = "T1222.001"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])icacls\.exe$/ nocase
+    $e.target.process.command_line = /\/grant/ nocase
+    $e.target.process.command_line = /Everyone:F/ nocase
+    $e.target.process.command_line = /\/T/ nocase
+    $e.target.process.command_line = /\\Program\s+Files/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

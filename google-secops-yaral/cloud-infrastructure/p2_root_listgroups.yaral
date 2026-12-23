@@ -1,0 +1,38 @@
+// Description: AWS root identity requests IAM ListGroups.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Routine identity inventory should rarely require unrestricted account credentials.
+// Source: AWS CloudTrail management events with the full caller ARN in principal.user.userid.
+// Tuning: Check authorized emergency root activity, user agent and subsequent IAM changes.
+// MITRE ATT&CK: T1069.003
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_root_listgroups {
+  meta:
+    author = "Detection Engineering"
+    description = "AWS root identity requests IAM ListGroups."
+    severity = "HIGH"
+    mitre_attack_technique = "T1069.003"
+    mitre_attack_tactic = "TA0007 Discovery"
+
+  events:
+    $e.metadata.log_type = "AWS_CLOUDTRAIL"
+    $e.target.application = "iam.amazonaws.com"
+    $e.metadata.product_event_type = "ListGroups"
+    $e.principal.user.userid = /^arn:aws:iam::[0-9]{12}:root$/
+    $e.principal.user.userid = $actor
+
+  match:
+    $actor over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

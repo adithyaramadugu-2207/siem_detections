@@ -1,0 +1,38 @@
+// Description: WMIC references a remote HTTPS stylesheet.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Remote transformation code may execute locally.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Verify successful retrieval and exclude approved reporting endpoints.
+// MITRE ATT&CK: T1220
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_wmic_remote_stylesheet {
+  meta:
+    author = "Detection Engineering"
+    description = "WMIC references a remote HTTPS stylesheet."
+    severity = "HIGH"
+    mitre_attack_technique = "T1220"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])wmic\.exe$/ nocase
+    $e.target.process.command_line = /\/format:https:\/\// nocase
+    $e.target.process.command_line = /\.xsl/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

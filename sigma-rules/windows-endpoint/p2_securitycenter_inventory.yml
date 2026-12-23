@@ -1,0 +1,17 @@
+# Description: WMIC requests security product display names from Security Center.
+# CVE: No specific CVE mapped
+title: "WMIC requests security product display names from Security Center"
+id: cbf72fcd-3c95-50d8-9b47-d33db12c85eb
+status: experimental
+description: "WMIC requests security product display names from Security Center."
+author: Detection Engineering
+tags: ["attack.t1518.001"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\wmic.exe"
+        CommandLine|contains|all: ["/namespace:", "SecurityCenter2", "AntiVirusProduct", "displayName"]
+    condition: selection
+falsepositives:
+    - "Baseline endpoint inventory and verify the initiating process"
+level: medium

@@ -1,0 +1,15 @@
+// Description: Office launches PowerShell referencing Chrome profile directory enumeration.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Browser inventory can identify active profiles for further access.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Confirm the effective path and approved profile migration tooling.
+// MITRE ATT&CK: T1217
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_office_browser_profiles
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
+AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")
+AND TgtProcCmdLine ContainsCIS "Get-ChildItem"
+AND TgtProcCmdLine ContainsCIS "Google\Chrome\User Data"
+AND TgtProcCmdLine ContainsCIS "Profile"

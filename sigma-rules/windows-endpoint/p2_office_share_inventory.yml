@@ -1,0 +1,18 @@
+# Description: Office requests share information including hidden shares.
+# CVE: No specific CVE mapped
+title: "Office requests share information including hidden shares"
+id: c3ee07d4-10e6-5e10-8497-0900e4740241
+status: experimental
+description: "Office requests share information including hidden shares."
+author: Detection Engineering
+tags: ["attack.t1135"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\net.exe"
+        CommandLine|contains|all: [" view ", "/all"]
+        ParentImage|endswith: ["\\winword.exe", "\\excel.exe", "\\powerpnt.exe", "\\outlook.exe"]
+    condition: selection
+falsepositives:
+    - "Confirm the target and exclude approved reporting tools"
+level: medium

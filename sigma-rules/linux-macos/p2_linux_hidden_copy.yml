@@ -1,0 +1,17 @@
+# Description: Copy arguments reference shared memory and a hidden temporary path.
+# CVE: No specific CVE mapped
+title: "Copy arguments reference shared memory and a hidden temporary path"
+id: 386bf8bf-359a-583f-a873-0bf021ce4ec5
+status: experimental
+description: "Copy arguments reference shared memory and a hidden temporary path."
+author: Detection Engineering
+tags: ["attack.t1564.001"]
+logsource: {"category": "process_creation", "product": "linux"}
+detection:
+    selection:
+        Image|endswith: "/cp"
+        CommandLine|contains|all: ["/dev/shm/", "/tmp/."]
+    condition: selection
+falsepositives:
+    - "Verify source and destination ordering and exclude build jobs"
+level: medium

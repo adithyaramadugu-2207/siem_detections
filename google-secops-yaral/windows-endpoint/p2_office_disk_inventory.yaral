@@ -1,0 +1,40 @@
+// Description: Office requests local disk capacity and free space.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Available space can guide data staging.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Exclude authorized capacity reporting and confirm the queried host.
+// MITRE ATT&CK: T1680
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_office_disk_inventory {
+  meta:
+    author = "Detection Engineering"
+    description = "Office requests local disk capacity and free space."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1680"
+    mitre_attack_tactic = "TA0007 Discovery"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])wmic\.exe$/ nocase
+    $e.principal.process.file.full_path = /\\(winword|excel|powerpnt|outlook)\.exe$/ nocase
+    $e.target.process.command_line = /logicaldisk\s+get/ nocase
+    $e.target.process.command_line = /FreeSpace/ nocase
+    $e.target.process.command_line = /Size/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

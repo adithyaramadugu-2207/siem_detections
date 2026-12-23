@@ -1,0 +1,17 @@
+# Description: Hidden PowerShell references HTTP content retrieval.
+# CVE: No specific CVE mapped
+title: "Hidden PowerShell references HTTP content retrieval"
+id: d31d297e-ac16-51c9-bafb-c0f5c6fb9ebf
+status: experimental
+description: "Hidden PowerShell references HTTP content retrieval."
+author: Detection Engineering
+tags: ["attack.t1564.003"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: ["-WindowStyle Hidden", "DownloadString", "http"]
+    condition: selection
+falsepositives:
+    - "Verify signed deployment tools and inspect the destination"
+level: high

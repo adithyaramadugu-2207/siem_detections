@@ -1,0 +1,13 @@
+// Description: Control Panel opens an applet from a public profile.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An applet can load executable code from shared storage.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Check the resolved applet and enterprise support tools.
+// MITRE ATT&CK: T1218.002
+// Enterprise visibility: Direct
+// Related YARA-L rule: p2_control_public_applet
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "control.exe"
+AND TgtProcCmdLine ContainsCIS "\Users\Public\"
+AND TgtProcCmdLine ContainsCIS ".cpl"

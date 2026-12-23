@@ -1,0 +1,17 @@
+# Description: A Windows port forwarding rule targets remote desktop traffic.
+# CVE: No specific CVE mapped
+title: "A Windows port forwarding rule targets remote desktop traffic"
+id: 693d7ded-3082-5903-b5d0-6f7577116ffd
+status: experimental
+description: "A Windows port forwarding rule targets remote desktop traffic."
+author: Detection Engineering
+tags: ["attack.t1090.001"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\netsh.exe"
+        CommandLine|contains|all: ["portproxy add", "connectport=3389", "connectaddress="]
+    condition: selection
+falsepositives:
+    - "Verify destination, effective listener and approved management gateways"
+level: high

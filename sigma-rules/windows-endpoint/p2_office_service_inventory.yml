@@ -1,0 +1,18 @@
+# Description: Office starts a query for all service states.
+# CVE: No specific CVE mapped
+title: "Office starts a query for all service states"
+id: 46c02e21-f3d0-53d0-ad80-63be08d35320
+status: experimental
+description: "Office starts a query for all service states."
+author: Detection Engineering
+tags: ["attack.t1007"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\sc.exe"
+        CommandLine|contains|all: [" query ", "state= all"]
+        ParentImage|endswith: ["\\winword.exe", "\\excel.exe", "\\powerpnt.exe", "\\outlook.exe"]
+    condition: selection
+falsepositives:
+    - "Check support macros and remote target arguments"
+level: medium

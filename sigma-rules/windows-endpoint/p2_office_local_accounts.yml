@@ -1,0 +1,18 @@
+# Description: Office uses WMIC to enumerate local user names.
+# CVE: No specific CVE mapped
+title: "Office uses WMIC to enumerate local user names"
+id: 674969c0-2992-5e93-8516-c9b03bd69ad3
+status: experimental
+description: "Office uses WMIC to enumerate local user names."
+author: Detection Engineering
+tags: ["attack.t1087.001"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\wmic.exe"
+        CommandLine|contains|all: ["useraccount", "localaccount=true", " get ", "name"]
+        ParentImage|endswith: ["\\winword.exe", "\\excel.exe", "\\powerpnt.exe", "\\outlook.exe"]
+    condition: selection
+falsepositives:
+    - "Review inventory macros and the filter"
+level: high

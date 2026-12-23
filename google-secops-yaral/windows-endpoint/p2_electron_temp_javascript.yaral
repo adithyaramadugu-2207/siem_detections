@@ -1,0 +1,38 @@
+// Description: Electron arguments reference JavaScript in temporary application storage.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: A trusted runtime may execute an unreviewed local application.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Check the actual entry point and signed development or update workflows.
+// MITRE ATT&CK: T1218.015
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_electron_temp_javascript {
+  meta:
+    author = "Detection Engineering"
+    description = "Electron arguments reference JavaScript in temporary application storage."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1218.015"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])electron\.exe$/ nocase
+    $e.target.process.command_line = /\\AppData\\Local\\Temp/ nocase
+    $e.target.process.command_line = /\.js/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

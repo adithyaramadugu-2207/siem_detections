@@ -1,0 +1,17 @@
+# Description: NLTest requests a comprehensive domain trust listing.
+# CVE: No specific CVE mapped
+title: "NLTest requests a comprehensive domain trust listing"
+id: 1d22d03e-622c-5c0e-a977-823274685ce3
+status: experimental
+description: "NLTest requests a comprehensive domain trust listing."
+author: Detection Engineering
+tags: ["attack.t1482"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\nltest.exe"
+        CommandLine|contains|all: ["/domain_trusts", "/all_trusts"]
+    condition: selection
+falsepositives:
+    - "Review help desk diagnostics and caller history"
+level: medium

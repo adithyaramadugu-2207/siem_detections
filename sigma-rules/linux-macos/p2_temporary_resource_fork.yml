@@ -1,0 +1,17 @@
+# Description: A copy references temporary storage and a macOS resource fork.
+# CVE: No specific CVE mapped
+title: "A copy references temporary storage and a macOS resource fork"
+id: ef34bc9b-6c66-56df-9620-441c9c28d030
+status: experimental
+description: "A copy references temporary storage and a macOS resource fork."
+author: Detection Engineering
+tags: ["attack.t1564.009"]
+logsource: {"category": "process_creation", "product": "macos"}
+detection:
+    selection:
+        Image|endswith: "/cp"
+        CommandLine|contains|all: ["/tmp/", "/..namedfork/rsrc"]
+    condition: selection
+falsepositives:
+    - "Check copy direction and legacy packaging tools"
+level: medium

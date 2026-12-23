@@ -1,0 +1,39 @@
+// Description: Robocopy references recursive executable copying and a Windows administrative share.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Executable movement over administrative shares can support lateral activity.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Verify source and destination, successful writes and authorized deployment tooling.
+// MITRE ATT&CK: T1570
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_admin_share_binary_copy {
+  meta:
+    author = "Detection Engineering"
+    description = "Robocopy references recursive executable copying and a Windows administrative share."
+    severity = "HIGH"
+    mitre_attack_technique = "T1570"
+    mitre_attack_tactic = "TA0008 Lateral Movement"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])robocopy\.exe$/ nocase
+    $e.target.process.command_line = /\\ADMIN\$/ nocase
+    $e.target.process.command_line = /\*\.exe/ nocase
+    $e.target.process.command_line = /\s+\/s/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

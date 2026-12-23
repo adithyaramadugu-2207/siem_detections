@@ -1,0 +1,17 @@
+# Description: Docker build arguments reference a tagged image and shared memory.
+# CVE: No specific CVE mapped
+title: "Docker build arguments reference a tagged image and shared memory"
+id: ef40874a-b7fb-58cd-9fa5-30494389ac12
+status: experimental
+description: "Docker build arguments reference a tagged image and shared memory."
+author: Detection Engineering
+tags: ["attack.t1612"]
+logsource: {"category": "process_creation", "product": "linux"}
+detection:
+    selection:
+        Image|endswith: "/docker"
+        CommandLine|contains|all: [" build ", " -t ", "/dev/shm/"]
+    condition: selection
+falsepositives:
+    - "Check the actual build context and approved CI agents"
+level: medium

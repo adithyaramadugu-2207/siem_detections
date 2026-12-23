@@ -1,0 +1,18 @@
+# Description: A commercial AWS root identity requests ECR image publication.
+# CVE: No specific CVE mapped
+title: "A commercial AWS root identity requests ECR image publication"
+id: 97d29dfc-41f2-50eb-9104-5ef7e0bced41
+status: experimental
+description: "A commercial AWS root identity requests ECR image publication."
+author: Detection Engineering
+tags: ["attack.t1525"]
+logsource: {"product": "aws", "service": "cloudtrail"}
+detection:
+    selection:
+        eventSource: "ecr.amazonaws.com"
+        eventName: "PutImage"
+        userIdentity.arn|re: "^arn:aws:iam::[0-9]{12}:root$"
+    condition: selection
+falsepositives:
+    - "Review emergency root use, CloudTrail errors and digest provenance. Confirm whether a new image was published and deployed."
+level: high

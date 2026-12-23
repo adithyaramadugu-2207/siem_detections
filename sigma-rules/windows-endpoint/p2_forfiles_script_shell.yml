@@ -1,0 +1,17 @@
+# Description: Forfiles references encoded PowerShell in a command action.
+# CVE: No specific CVE mapped
+title: "Forfiles references encoded PowerShell in a command action"
+id: 694db4b0-9f1f-5ae2-a08b-c3806a86680e
+status: experimental
+description: "Forfiles references encoded PowerShell in a command action."
+author: Detection Engineering
+tags: ["attack.t1202"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\forfiles.exe"
+        CommandLine|contains|all: [" /c ", "powershell", "-enc"]
+    condition: selection
+falsepositives:
+    - "Inspect child telemetry and approved maintenance jobs"
+level: high

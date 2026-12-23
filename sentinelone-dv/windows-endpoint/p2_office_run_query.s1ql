@@ -1,0 +1,14 @@
+// Description: Office queries startup registry entries.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: The query can reveal existing persistence locations.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Verify legitimate startup diagnostics and requested values.
+// MITRE ATT&CK: T1012
+// Enterprise visibility: Direct
+// Related YARA-L rule: p2_office_run_query
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "reg.exe"
+AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")
+AND TgtProcCmdLine ContainsCIS " query "
+AND TgtProcCmdLine ContainsCIS "\CurrentVersion\Run"

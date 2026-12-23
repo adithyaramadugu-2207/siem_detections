@@ -1,0 +1,39 @@
+// Description: An ESXi shell audit references forced termination of a virtual machine process.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Forced guest termination can interrupt workloads and risk data loss.
+// Source: Device audit with normalized vendor, event type, device hostname and command text in metadata.description.
+// Tuning: Check incident tickets for unresponsive guests and confirm the affected VM and outcome.
+// MITRE ATT&CK: T1059.012
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_esxi_forced_vm_stop {
+  meta:
+    author = "Detection Engineering"
+    description = "An ESXi shell audit references forced termination of a virtual machine process."
+    severity = "HIGH"
+    mitre_attack_technique = "T1059.012"
+    mitre_attack_tactic = "TA0002 Execution"
+
+  events:
+    $e.metadata.vendor_name = "VMware" nocase
+    $e.metadata.product_event_type = "shell.log" nocase
+    $e.principal.hostname = $host
+    $e.metadata.description = /esxcli\s+vm\s+process\s+kill/ nocase
+    $e.metadata.description = /--type=force/ nocase
+    $e.metadata.description = /--world-id/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

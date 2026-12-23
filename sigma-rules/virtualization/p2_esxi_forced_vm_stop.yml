@@ -1,0 +1,17 @@
+# Description: An ESXi shell audit references forced termination of a virtual machine process.
+# CVE: No specific CVE mapped
+title: "An ESXi shell audit references forced termination of a virtual machine process"
+id: 3b445ff9-1fdb-5c9a-893b-d7d4ed2e6582
+status: experimental
+description: "An ESXi shell audit references forced termination of a virtual machine process."
+author: Detection Engineering
+tags: ["attack.t1059.012"]
+logsource: {"product": "vmware", "service": "esxi_shell"}
+detection:
+    selection:
+        EventType: "shell.log"
+        Message|contains|all: ["esxcli vm process kill", "--type=force", "--world-id"]
+    condition: selection
+falsepositives:
+    - "Check incident tickets for unresponsive guests and confirm the affected VM and outcome."
+level: high

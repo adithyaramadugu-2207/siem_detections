@@ -1,0 +1,18 @@
+# Description: Office directly starts the service control utility with a start request.
+# CVE: No specific CVE mapped
+title: "Office directly starts the service control utility with a start request"
+id: 8b963b4a-0646-592b-9557-0236bdd7a229
+status: experimental
+description: "Office directly starts the service control utility with a start request."
+author: Detection Engineering
+tags: ["attack.t1569.002"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\sc.exe"
+        CommandLine|contains|all: [" start "]
+        ParentImage|endswith: ["\\winword.exe", "\\excel.exe", "\\powerpnt.exe", "\\outlook.exe"]
+    condition: selection
+falsepositives:
+    - "Verify service image, effective start and approved administrative add-ins"
+level: high

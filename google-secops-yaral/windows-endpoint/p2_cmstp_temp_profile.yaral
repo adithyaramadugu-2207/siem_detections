@@ -1,0 +1,39 @@
+// Description: CMSTP silently processes a temporary connection profile.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An untrusted profile can invoke external programs.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Inspect the INF and exclude signed VPN rollouts.
+// MITRE ATT&CK: T1218.003
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_cmstp_temp_profile {
+  meta:
+    author = "Detection Engineering"
+    description = "CMSTP silently processes a temporary connection profile."
+    severity = "HIGH"
+    mitre_attack_technique = "T1218.003"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])cmstp\.exe$/ nocase
+    $e.target.process.command_line = /\s+\/s\s+/ nocase
+    $e.target.process.command_line = /\\Temp\\/ nocase
+    $e.target.process.command_line = /\.inf/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

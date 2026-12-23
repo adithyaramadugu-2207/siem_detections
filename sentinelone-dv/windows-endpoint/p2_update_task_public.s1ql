@@ -1,0 +1,16 @@
+// Description: Scheduled task creation references WindowsUpdate and a public profile path.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A misleading task label can conceal an executable outside trusted update locations.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Verify actual task name, action and software publisher.
+// MITRE ATT&CK: T1036.004
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_update_task_public
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "schtasks.exe"
+AND TgtProcCmdLine ContainsCIS "/create"
+AND TgtProcCmdLine ContainsCIS "/tn "
+AND TgtProcCmdLine ContainsCIS "WindowsUpdate"
+AND TgtProcCmdLine ContainsCIS "/tr "
+AND TgtProcCmdLine ContainsCIS "\Users\Public"

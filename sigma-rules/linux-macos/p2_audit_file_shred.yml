@@ -1,0 +1,17 @@
+# Description: Shred requests removal of files under the system log directory.
+# CVE: No specific CVE mapped
+title: "Shred requests removal of files under the system log directory"
+id: f490b5a9-2a04-5f96-9fb6-f6e9936dfb4b
+status: experimental
+description: "Shred requests removal of files under the system log directory."
+author: Detection Engineering
+tags: ["attack.t1070.004"]
+logsource: {"category": "process_creation", "product": "linux"}
+detection:
+    selection:
+        Image|endswith: "/shred"
+        CommandLine|contains|all: [" -u ", "/var/log/"]
+    condition: selection
+falsepositives:
+    - "Verify retention policy and the list of files actually removed"
+level: high

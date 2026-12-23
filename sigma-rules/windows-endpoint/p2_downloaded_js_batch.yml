@@ -1,0 +1,17 @@
+# Description: Windows Script Host requests batch mode for downloaded JavaScript.
+# CVE: No specific CVE mapped
+title: "Windows Script Host requests batch mode for downloaded JavaScript"
+id: eb7657ba-9f58-5f00-9177-39febba68275
+status: experimental
+description: "Windows Script Host requests batch mode for downloaded JavaScript."
+author: Detection Engineering
+tags: ["attack.t1059.007"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\wscript.exe"
+        CommandLine|contains|all: ["//b", "\\Downloads\\", ".js"]
+    condition: selection
+falsepositives:
+    - "Verify file type and software installer provenance"
+level: high

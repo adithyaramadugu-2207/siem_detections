@@ -1,0 +1,17 @@
+# Description: Robocopy references Outlook archives and public storage.
+# CVE: No specific CVE mapped
+title: "Robocopy references Outlook archives and public storage"
+id: 8f22d683-8411-53a9-811d-a0b0f1906e0a
+status: experimental
+description: "Robocopy references Outlook archives and public storage."
+author: Detection Engineering
+tags: ["attack.t1114.001"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\robocopy.exe"
+        CommandLine|contains|all: ["\\Outlook", "\\Users\\Public\\", "*.pst"]
+    condition: selection
+falsepositives:
+    - "Verify copy direction and approved migrations"
+level: high

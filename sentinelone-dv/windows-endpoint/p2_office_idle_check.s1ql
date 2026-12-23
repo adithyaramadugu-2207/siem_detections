@@ -1,0 +1,14 @@
+// Description: Office launches PowerShell with last input and tick count references.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A document may check for interactive use before acting.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Check accessibility software and confirm decisions based on user activity.
+// MITRE ATT&CK: T1497.002
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_office_idle_check
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
+AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")
+AND TgtProcCmdLine ContainsCIS "GetLastInputInfo"
+AND TgtProcCmdLine ContainsCIS "TickCount"

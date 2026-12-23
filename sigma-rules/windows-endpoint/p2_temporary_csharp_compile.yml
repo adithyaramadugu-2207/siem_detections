@@ -1,0 +1,17 @@
+# Description: C sharp compilation references temporary storage and executable output.
+# CVE: No specific CVE mapped
+title: "C sharp compilation references temporary storage and executable output"
+id: e90d79e2-02e6-5949-b68e-c4bb941a29fb
+status: experimental
+description: "C sharp compilation references temporary storage and executable output."
+author: Detection Engineering
+tags: ["attack.t1027.004"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\csc.exe"
+        CommandLine|contains|all: ["/out:", "\\Temp\\", ".exe", ".cs"]
+    condition: selection
+falsepositives:
+    - "Exclude build systems and verify source delivery and output execution"
+level: medium

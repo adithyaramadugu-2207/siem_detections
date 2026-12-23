@@ -1,0 +1,14 @@
+// Description: Hidden PowerShell references HTTP content retrieval.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Hidden retrieval can conceal remote script activity.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Verify signed deployment tools and inspect the destination.
+// MITRE ATT&CK: T1564.003
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_hidden_download_shell
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
+AND TgtProcCmdLine ContainsCIS "-WindowStyle Hidden"
+AND TgtProcCmdLine ContainsCIS "DownloadString"
+AND TgtProcCmdLine ContainsCIS "http"

@@ -1,0 +1,40 @@
+// Description: C sharp compilation references temporary storage and executable output.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Unexpected local compilation can avoid prebuilt artifact inspection.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Exclude build systems and verify source delivery and output execution.
+// MITRE ATT&CK: T1027.004
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_temporary_csharp_compile {
+  meta:
+    author = "Detection Engineering"
+    description = "C sharp compilation references temporary storage and executable output."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1027.004"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])csc\.exe$/ nocase
+    $e.target.process.command_line = /\/out:/ nocase
+    $e.target.process.command_line = /\\Temp\\/ nocase
+    $e.target.process.command_line = /\.exe/ nocase
+    $e.target.process.command_line = /\.cs/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

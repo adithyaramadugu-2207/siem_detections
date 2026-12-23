@@ -1,0 +1,17 @@
+# Description: Systemctl requests immediate enablement of a temporary service unit.
+# CVE: No specific CVE mapped
+title: "Systemctl requests immediate enablement of a temporary service unit"
+id: 6f40c3c6-75dd-563c-9525-d0a55a7879b6
+status: experimental
+description: "Systemctl requests immediate enablement of a temporary service unit."
+author: Detection Engineering
+tags: ["attack.t1569.003"]
+logsource: {"category": "process_creation", "product": "linux"}
+detection:
+    selection:
+        Image|endswith: "/systemctl"
+        CommandLine|contains|all: [" enable ", "--now", "/tmp/", ".service"]
+    condition: selection
+falsepositives:
+    - "Verify the effective unit and exclude provisioning workflows"
+level: high

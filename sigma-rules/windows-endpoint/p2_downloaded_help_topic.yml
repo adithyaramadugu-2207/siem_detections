@@ -1,0 +1,17 @@
+# Description: HTML Help opens an embedded topic in a downloaded archive.
+# CVE: No specific CVE mapped
+title: "HTML Help opens an embedded topic in a downloaded archive"
+id: 8ad69677-e999-5abe-95c7-08bc03100b7c
+status: experimental
+description: "HTML Help opens an embedded topic in a downloaded archive."
+author: Detection Engineering
+tags: ["attack.t1218.001"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\hh.exe"
+        CommandLine|contains|all: ["\\Downloads\\", ".chm::/"]
+    condition: selection
+falsepositives:
+    - "Inspect zone provenance and child processes before excluding vendor manuals"
+level: medium

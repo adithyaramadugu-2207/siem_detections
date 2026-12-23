@@ -1,0 +1,18 @@
+# Description: Office starts PowerShell referencing decoded compressed data and decompression.
+# CVE: No specific CVE mapped
+title: "Office starts PowerShell referencing decoded compressed data and decompression"
+id: e17b9588-62bf-559f-987a-0504db6e8bf8
+status: experimental
+description: "Office starts PowerShell referencing decoded compressed data and decompression."
+author: Detection Engineering
+tags: ["attack.t1027.015"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: ["GZipStream", "FromBase64String", "Decompress"]
+        ParentImage|endswith: ["\\winword.exe", "\\excel.exe", "\\powerpnt.exe", "\\outlook.exe"]
+    condition: selection
+falsepositives:
+    - "Check approved document integrations and inspect decoded content safely"
+level: high

@@ -1,0 +1,38 @@
+// Description: Chmod requests a set-user-ID bit on a temporary file.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Execution may inherit file owner privileges.
+// Source: linux process creation with host, target image and arguments.
+// Tuning: Verify ownership, mount options and authorized testing.
+// MITRE ATT&CK: T1222.002
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_temp_setuid {
+  meta:
+    author = "Detection Engineering"
+    description = "Chmod requests a set-user-ID bit on a temporary file."
+    severity = "HIGH"
+    mitre_attack_technique = "T1222.002"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])chmod$/ nocase
+    $e.target.process.command_line = /\s+u\+s\s+/ nocase
+    $e.target.process.command_line = /\/tmp\// nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

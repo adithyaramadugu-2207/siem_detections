@@ -1,0 +1,39 @@
+// Description: PowerShell references managed library archive creation and public storage.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: In-process compression can stage files outside normal backup locations.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Check actual source and output path and exclude approved export jobs.
+// MITRE ATT&CK: T1560.002
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_managed_zip_staging {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell references managed library archive creation and public storage."
+    severity = "HIGH"
+    mitre_attack_technique = "T1560.002"
+    mitre_attack_tactic = "TA0009 Collection"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /System\.IO\.Compression\.ZipFile/ nocase
+    $e.target.process.command_line = /CreateFromDirectory/ nocase
+    $e.target.process.command_line = /\\Users\\Public/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

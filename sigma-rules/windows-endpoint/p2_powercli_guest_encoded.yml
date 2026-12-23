@@ -1,0 +1,17 @@
+# Description: PowerCLI guest execution arguments reference an encoded command.
+# CVE: No specific CVE mapped
+title: "PowerCLI guest execution arguments reference an encoded command"
+id: 53a72817-931a-5125-9dee-2070f947a436
+status: experimental
+description: "PowerCLI guest execution arguments reference an encoded command."
+author: Detection Engineering
+tags: ["attack.t1675"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: ["Invoke-VMScript", "-ScriptText", "-VM ", "EncodedCommand"]
+    condition: selection
+falsepositives:
+    - "Confirm guest activity and authorized orchestration without logging credentials"
+level: high

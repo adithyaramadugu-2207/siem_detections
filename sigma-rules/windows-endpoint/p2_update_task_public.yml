@@ -1,0 +1,17 @@
+# Description: Scheduled task creation references WindowsUpdate and a public profile path.
+# CVE: No specific CVE mapped
+title: "Scheduled task creation references WindowsUpdate and a public profile path"
+id: 2f957416-5d49-556e-9097-8b2c16483666
+status: experimental
+description: "Scheduled task creation references WindowsUpdate and a public profile path."
+author: Detection Engineering
+tags: ["attack.t1036.004"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\schtasks.exe"
+        CommandLine|contains|all: ["/create", "/tn ", "WindowsUpdate", "/tr ", "\\Users\\Public"]
+    condition: selection
+falsepositives:
+    - "Verify actual task name, action and software publisher"
+level: high

@@ -1,0 +1,38 @@
+// Description: Management console receives a downloaded snap-in document.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: A console document can trigger unexpected active content.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Check document origin and resulting child processes.
+// MITRE ATT&CK: T1218.014
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_downloaded_console {
+  meta:
+    author = "Detection Engineering"
+    description = "Management console receives a downloaded snap-in document."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1218.014"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])mmc\.exe$/ nocase
+    $e.target.process.command_line = /\\Downloads\\/ nocase
+    $e.target.process.command_line = /\.msc/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

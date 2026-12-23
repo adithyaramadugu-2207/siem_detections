@@ -1,0 +1,39 @@
+// Description: Remote WMI process creation references PowerShell.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Remote execution may cross administrative boundaries.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Check destination process logs and authorized orchestration.
+// MITRE ATT&CK: T1047
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_remote_wmi_shell {
+  meta:
+    author = "Detection Engineering"
+    description = "Remote WMI process creation references PowerShell."
+    severity = "HIGH"
+    mitre_attack_technique = "T1047"
+    mitre_attack_tactic = "TA0002 Execution"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])wmic\.exe$/ nocase
+    $e.target.process.command_line = /\/node:/ nocase
+    $e.target.process.command_line = /process\s+call\s+create/ nocase
+    $e.target.process.command_line = /powershell/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,17 @@
+# Description: UPX requests high compression on a temporary path.
+# CVE: No specific CVE mapped
+title: "UPX requests high compression on a temporary path"
+id: 8bd4a553-0bd6-5152-a350-18e9c9d3828b
+status: experimental
+description: "UPX requests high compression on a temporary path."
+author: Detection Engineering
+tags: ["attack.t1027.002"]
+logsource: {"category": "process_creation", "product": "linux"}
+detection:
+    selection:
+        Image|endswith: "/upx"
+        CommandLine|contains|all: ["--best", "/tmp/"]
+    condition: selection
+falsepositives:
+    - "Exclude verified build tooling and confirm the output is a packed executable"
+level: medium

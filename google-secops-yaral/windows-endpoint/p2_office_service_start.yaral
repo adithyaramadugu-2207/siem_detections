@@ -1,0 +1,38 @@
+// Description: Office directly starts the service control utility with a start request.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Document-driven service execution is unusual on user workstations.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Verify service image, effective start and approved administrative add-ins.
+// MITRE ATT&CK: T1569.002
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_office_service_start {
+  meta:
+    author = "Detection Engineering"
+    description = "Office directly starts the service control utility with a start request."
+    severity = "HIGH"
+    mitre_attack_technique = "T1569.002"
+    mitre_attack_tactic = "TA0002 Execution"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])sc\.exe$/ nocase
+    $e.principal.process.file.full_path = /\\(winword|excel|powerpnt|outlook)\.exe$/ nocase
+    $e.target.process.command_line = /\s+start\s+/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

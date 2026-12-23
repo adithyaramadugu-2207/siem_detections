@@ -1,0 +1,16 @@
+// Description: Office starts PowerShell with hardware identity and virtualization checks.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Execution could depend on whether a host appears virtualized.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Review asset inventory macros and confirm conditional behavior.
+// MITRE ATT&CK: T1497.001
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_office_environment_checks
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
+AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")
+AND TgtProcCmdLine ContainsCIS "Win32_ComputerSystem"
+AND TgtProcCmdLine ContainsCIS "Model"
+AND TgtProcCmdLine ContainsCIS "Manufacturer"
+AND TgtProcCmdLine ContainsCIS "Virtual"

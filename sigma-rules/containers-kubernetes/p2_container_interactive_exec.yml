@@ -1,0 +1,17 @@
+# Description: Kubectl requests an interactive shell in the system namespace.
+# CVE: No specific CVE mapped
+title: "Kubectl requests an interactive shell in the system namespace"
+id: 7c2e622b-a862-58e1-bdc6-53090918cd4a
+status: experimental
+description: "Kubectl requests an interactive shell in the system namespace."
+author: Detection Engineering
+tags: ["attack.t1059.013"]
+logsource: {"category": "process_creation", "product": "linux"}
+detection:
+    selection:
+        Image|endswith: "/kubectl"
+        CommandLine|contains|all: [" exec ", " -it ", "-- /bin/sh", " -n kube-system"]
+    condition: selection
+falsepositives:
+    - "Verify the explicit namespace and maintenance authorization in audit logs"
+level: high

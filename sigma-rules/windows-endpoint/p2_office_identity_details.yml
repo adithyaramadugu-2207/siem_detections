@@ -1,0 +1,18 @@
+# Description: Office requests detailed current identity and group information.
+# CVE: No specific CVE mapped
+title: "Office requests detailed current identity and group information"
+id: 5fd51e16-8fa5-59af-80a9-f70c80b9c224
+status: experimental
+description: "Office requests detailed current identity and group information."
+author: Detection Engineering
+tags: ["attack.t1033"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\whoami.exe"
+        CommandLine|contains|all: [" /all"]
+        ParentImage|endswith: ["\\winword.exe", "\\excel.exe", "\\powerpnt.exe", "\\outlook.exe"]
+    condition: selection
+falsepositives:
+    - "Review identity-aware macros and follow-on processes"
+level: medium

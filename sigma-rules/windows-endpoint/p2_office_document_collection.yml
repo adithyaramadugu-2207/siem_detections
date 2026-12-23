@@ -1,0 +1,18 @@
+# Description: Office references recursive spreadsheet collection and copying with public storage.
+# CVE: No specific CVE mapped
+title: "Office references recursive spreadsheet collection and copying with public storage"
+id: 696da6ba-5a00-5009-a50a-32a36c699693
+status: experimental
+description: "Office references recursive spreadsheet collection and copying with public storage."
+author: Detection Engineering
+tags: ["attack.t1119"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: ["Get-ChildItem", "-Recurse", "Copy-Item", "*.xlsx", "\\Users\\Public"]
+        ParentImage|endswith: ["\\winword.exe", "\\excel.exe", "\\powerpnt.exe", "\\outlook.exe"]
+    condition: selection
+falsepositives:
+    - "Confirm source and destination, volume and approved export workflows"
+level: high

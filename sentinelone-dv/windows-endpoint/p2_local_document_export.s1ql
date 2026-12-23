@@ -1,0 +1,16 @@
+// Description: A file copy references local profile documents and PDF selection.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Bulk reads of local documents can expose sensitive material.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Confirm source path and exclude approved backups.
+// MITRE ATT&CK: T1005
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_local_document_export
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "robocopy.exe"
+AND TgtProcCmdLine ContainsCIS "C:\Users"
+AND TgtProcCmdLine ContainsCIS "Documents"
+AND TgtProcCmdLine ContainsCIS "*.pdf"
+AND TgtProcCmdLine ContainsCIS "\AppData\Local\Temp"
+AND TgtProcCmdLine ContainsCIS " /s"

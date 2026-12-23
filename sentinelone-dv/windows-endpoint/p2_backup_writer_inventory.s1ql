@@ -1,0 +1,13 @@
+// Description: Office requests Volume Shadow Copy writer inventory.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Registered writers may reveal backup components.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Confirm observed writers and approved backup diagnostics.
+// MITRE ATT&CK: T1518.002
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_backup_writer_inventory
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "vssadmin.exe"
+AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")
+AND TgtProcCmdLine ContainsCIS " list writers"

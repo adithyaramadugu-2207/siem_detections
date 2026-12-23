@@ -1,0 +1,17 @@
+# Description: PowerShell references managed library archive creation and public storage.
+# CVE: No specific CVE mapped
+title: "PowerShell references managed library archive creation and public storage"
+id: e9658c9c-a3f8-52a1-becf-10017a0f35bb
+status: experimental
+description: "PowerShell references managed library archive creation and public storage."
+author: Detection Engineering
+tags: ["attack.t1560.002"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: ["System.IO.Compression.ZipFile", "CreateFromDirectory", "\\Users\\Public"]
+    condition: selection
+falsepositives:
+    - "Check actual source and output path and exclude approved export jobs"
+level: high

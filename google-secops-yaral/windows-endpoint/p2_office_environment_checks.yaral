@@ -1,0 +1,41 @@
+// Description: Office starts PowerShell with hardware identity and virtualization checks.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Execution could depend on whether a host appears virtualized.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Review asset inventory macros and confirm conditional behavior.
+// MITRE ATT&CK: T1497.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_office_environment_checks {
+  meta:
+    author = "Detection Engineering"
+    description = "Office starts PowerShell with hardware identity and virtualization checks."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1497.001"
+    mitre_attack_tactic = "TA0005 Stealth, TA0007 Discovery"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.principal.process.file.full_path = /\\(winword|excel|powerpnt|outlook)\.exe$/ nocase
+    $e.target.process.command_line = /Win32_ComputerSystem/ nocase
+    $e.target.process.command_line = /Model/ nocase
+    $e.target.process.command_line = /Manufacturer/ nocase
+    $e.target.process.command_line = /Virtual/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

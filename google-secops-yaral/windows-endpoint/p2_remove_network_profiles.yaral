@@ -1,0 +1,39 @@
+// Description: Forced registry deletion targets Windows network profiles.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Historical network associations may be removed.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Review network reset jobs and confirm affected keys.
+// MITRE ATT&CK: T1070.007
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_remove_network_profiles {
+  meta:
+    author = "Detection Engineering"
+    description = "Forced registry deletion targets Windows network profiles."
+    severity = "HIGH"
+    mitre_attack_technique = "T1070.007"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])reg\.exe$/ nocase
+    $e.target.process.command_line = /\s+delete\s+/ nocase
+    $e.target.process.command_line = /NetworkList\\Profiles/ nocase
+    $e.target.process.command_line = /\s+\/f/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

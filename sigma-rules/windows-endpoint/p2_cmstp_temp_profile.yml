@@ -1,0 +1,17 @@
+# Description: CMSTP silently processes a temporary connection profile.
+# CVE: No specific CVE mapped
+title: "CMSTP silently processes a temporary connection profile"
+id: da51253f-4b5c-57e6-a1d9-6cda9d62fe52
+status: experimental
+description: "CMSTP silently processes a temporary connection profile."
+author: Detection Engineering
+tags: ["attack.t1218.003"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\cmstp.exe"
+        CommandLine|contains|all: [" /s ", "\\Temp\\", ".inf"]
+    condition: selection
+falsepositives:
+    - "Inspect the INF and exclude signed VPN rollouts"
+level: high

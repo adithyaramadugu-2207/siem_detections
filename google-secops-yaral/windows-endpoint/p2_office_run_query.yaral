@@ -1,0 +1,39 @@
+// Description: Office queries startup registry entries.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: The query can reveal existing persistence locations.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Verify legitimate startup diagnostics and requested values.
+// MITRE ATT&CK: T1012
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_office_run_query {
+  meta:
+    author = "Detection Engineering"
+    description = "Office queries startup registry entries."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1012"
+    mitre_attack_tactic = "TA0007 Discovery"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])reg\.exe$/ nocase
+    $e.principal.process.file.full_path = /\\(winword|excel|powerpnt|outlook)\.exe$/ nocase
+    $e.target.process.command_line = /\s+query\s+/ nocase
+    $e.target.process.command_line = /\\CurrentVersion\\Run/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,17 @@
+# Description: Robocopy references recursive executable copying and a Windows administrative share.
+# CVE: No specific CVE mapped
+title: "Robocopy references recursive executable copying and a Windows administrative share"
+id: 654ea37d-f6b5-5941-a9aa-3954c9e017b1
+status: experimental
+description: "Robocopy references recursive executable copying and a Windows administrative share."
+author: Detection Engineering
+tags: ["attack.t1570"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\robocopy.exe"
+        CommandLine|contains|all: ["\\ADMIN$", "*.exe", " /s"]
+    condition: selection
+falsepositives:
+    - "Verify source and destination, successful writes and authorized deployment tooling"
+level: high

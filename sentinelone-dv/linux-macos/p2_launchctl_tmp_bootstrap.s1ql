@@ -1,0 +1,15 @@
+// Description: Launchctl requests a system bootstrap using a temporary property list.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A writable service definition may execute with elevated rights.
+// Source: macos process creation with host, target image and arguments.
+// Tuning: Review management deployments and actual launchd jobs.
+// MITRE ATT&CK: T1569.001
+// Enterprise visibility: Direct
+// Related YARA-L rule: p2_launchctl_tmp_bootstrap
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "launchctl"
+AND TgtProcCmdLine ContainsCIS " bootstrap "
+AND TgtProcCmdLine ContainsCIS "system "
+AND TgtProcCmdLine ContainsCIS "/tmp/"
+AND TgtProcCmdLine ContainsCIS ".plist"

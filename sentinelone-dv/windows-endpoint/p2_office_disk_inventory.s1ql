@@ -1,0 +1,15 @@
+// Description: Office requests local disk capacity and free space.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Available space can guide data staging.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Exclude authorized capacity reporting and confirm the queried host.
+// MITRE ATT&CK: T1680
+// Enterprise visibility: Direct
+// Related YARA-L rule: p2_office_disk_inventory
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "wmic.exe"
+AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")
+AND TgtProcCmdLine ContainsCIS "logicaldisk get"
+AND TgtProcCmdLine ContainsCIS "FreeSpace"
+AND TgtProcCmdLine ContainsCIS "Size"

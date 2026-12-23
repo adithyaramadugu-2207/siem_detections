@@ -1,0 +1,40 @@
+// Description: Launchctl requests a system bootstrap using a temporary property list.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A writable service definition may execute with elevated rights.
+// Source: macos process creation with host, target image and arguments.
+// Tuning: Review management deployments and actual launchd jobs.
+// MITRE ATT&CK: T1569.001
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_launchctl_tmp_bootstrap {
+  meta:
+    author = "Detection Engineering"
+    description = "Launchctl requests a system bootstrap using a temporary property list."
+    severity = "HIGH"
+    mitre_attack_technique = "T1569.001"
+    mitre_attack_tactic = "TA0002 Execution"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])launchctl$/ nocase
+    $e.target.process.command_line = /\s+bootstrap\s+/ nocase
+    $e.target.process.command_line = /system\s+/ nocase
+    $e.target.process.command_line = /\/tmp\// nocase
+    $e.target.process.command_line = /\.plist/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

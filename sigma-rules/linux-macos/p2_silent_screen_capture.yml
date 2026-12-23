@@ -1,0 +1,17 @@
+# Description: Silent screen capture targets temporary PNG storage.
+# CVE: No specific CVE mapped
+title: "Silent screen capture targets temporary PNG storage"
+id: 830b6fa9-8199-5266-b0f7-0b411e57bfbc
+status: experimental
+description: "Silent screen capture targets temporary PNG storage."
+author: Detection Engineering
+tags: ["attack.t1113"]
+logsource: {"category": "process_creation", "product": "macos"}
+detection:
+    selection:
+        Image|endswith: "/screencapture"
+        CommandLine|contains|all: [" -x ", "/tmp/", ".png"]
+    condition: selection
+falsepositives:
+    - "Verify capture permissions and approved support sessions"
+level: medium

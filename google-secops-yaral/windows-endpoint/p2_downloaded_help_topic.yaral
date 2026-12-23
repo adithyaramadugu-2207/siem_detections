@@ -1,0 +1,38 @@
+// Description: HTML Help opens an embedded topic in a downloaded archive.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Downloaded help content can trigger active behavior.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Inspect zone provenance and child processes before excluding vendor manuals.
+// MITRE ATT&CK: T1218.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_downloaded_help_topic {
+  meta:
+    author = "Detection Engineering"
+    description = "HTML Help opens an embedded topic in a downloaded archive."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1218.001"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])hh\.exe$/ nocase
+    $e.target.process.command_line = /\\Downloads\\/ nocase
+    $e.target.process.command_line = /\.chm::\// nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

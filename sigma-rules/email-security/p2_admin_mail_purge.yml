@@ -1,0 +1,21 @@
+# Description: Exchange records a successful administrator hard deletion in a mailbox.
+# CVE: No specific CVE mapped
+title: "Exchange records a successful administrator hard deletion in a mailbox"
+id: 294e13ef-6a38-5bce-8038-98be6984a96b
+status: experimental
+description: "Exchange records a successful administrator hard deletion in a mailbox."
+author: Detection Engineering
+tags: ["attack.t1070.008"]
+logsource: {"product": "m365", "service": "audit"}
+detection:
+    selection:
+        Workload: "Exchange"
+        Operation: "HardDelete"
+        LogonType: 1
+        ResultStatus: "Succeeded"
+        UserId|exists: true
+        MailboxOwnerUPN|exists: true
+    condition: selection
+falsepositives:
+    - "Check discovery cases, authorized remediation and retention workflows. Confirm actual item removal and actor identity."
+level: high

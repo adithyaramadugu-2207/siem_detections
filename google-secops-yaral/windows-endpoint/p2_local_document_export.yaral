@@ -1,0 +1,41 @@
+// Description: A file copy references local profile documents and PDF selection.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Bulk reads of local documents can expose sensitive material.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Confirm source path and exclude approved backups.
+// MITRE ATT&CK: T1005
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_local_document_export {
+  meta:
+    author = "Detection Engineering"
+    description = "A file copy references local profile documents and PDF selection."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1005"
+    mitre_attack_tactic = "TA0009 Collection"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])robocopy\.exe$/ nocase
+    $e.target.process.command_line = /C:\\Users/ nocase
+    $e.target.process.command_line = /Documents/ nocase
+    $e.target.process.command_line = /\*\.pdf/ nocase
+    $e.target.process.command_line = /\\AppData\\Local\\Temp/ nocase
+    $e.target.process.command_line = /\s+\/s/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

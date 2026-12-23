@@ -1,0 +1,17 @@
+# Description: Directory Service marks a local account as hidden.
+# CVE: No specific CVE mapped
+title: "Directory Service marks a local account as hidden"
+id: bd8b74bf-17d0-5eae-8cfe-4dc2f3485f3b
+status: experimental
+description: "Directory Service marks a local account as hidden."
+author: Detection Engineering
+tags: ["attack.t1564.002"]
+logsource: {"category": "process_creation", "product": "macos"}
+detection:
+    selection:
+        Image|endswith: "/dscl"
+        CommandLine|contains|all: [" -create ", "/Users/", "IsHidden 1"]
+    condition: selection
+falsepositives:
+    - "Validate management service accounts against provisioning records"
+level: high

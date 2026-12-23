@@ -1,0 +1,39 @@
+// Description: PowerShell arguments request unattended removal of disk partition information.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: The operation can make an entire volume inaccessible.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Check provisioning authorization and verify disk state before declaring impact.
+// MITRE ATT&CK: T1561.002
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_disk_clear_request {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell arguments request unattended removal of disk partition information."
+    severity = "HIGH"
+    mitre_attack_technique = "T1561.002"
+    mitre_attack_tactic = "TA0040 Impact"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /Clear-Disk/ nocase
+    $e.target.process.command_line = /-RemoveData/ nocase
+    $e.target.process.command_line = /-Confirm:[$]false/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

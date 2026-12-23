@@ -1,0 +1,39 @@
+// Description: PowerShell references clipboard access and a web request body.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Clipboard contents may leave the host.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Confirm data flow and exclude approved automation without logging clipboard data.
+// MITRE ATT&CK: T1115
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_clipboard_web_markers {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell references clipboard access and a web request body."
+    severity = "HIGH"
+    mitre_attack_technique = "T1115"
+    mitre_attack_tactic = "TA0009 Collection"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /Get-Clipboard/ nocase
+    $e.target.process.command_line = /Invoke-RestMethod/ nocase
+    $e.target.process.command_line = /-Body/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

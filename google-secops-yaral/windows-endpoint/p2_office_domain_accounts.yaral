@@ -1,0 +1,39 @@
+// Description: Office invokes a domain account operation using Net.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: The request may identify domain accounts.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Check for user changes and authorized directory lookups.
+// MITRE ATT&CK: T1087.002
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_office_domain_accounts {
+  meta:
+    author = "Detection Engineering"
+    description = "Office invokes a domain account operation using Net."
+    severity = "HIGH"
+    mitre_attack_technique = "T1087.002"
+    mitre_attack_tactic = "TA0007 Discovery"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])net\.exe$/ nocase
+    $e.principal.process.file.full_path = /\\(winword|excel|powerpnt|outlook)\.exe$/ nocase
+    $e.target.process.command_line = /\s+user\s+/ nocase
+    $e.target.process.command_line = /\/domain/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

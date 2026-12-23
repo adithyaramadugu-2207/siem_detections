@@ -1,0 +1,17 @@
+# Description: PowerShell references a named file stream in shared storage.
+# CVE: No specific CVE mapped
+title: "PowerShell references a named file stream in shared storage"
+id: 07f43e3a-d7f6-5ddb-9a51-b61fc3b399aa
+status: experimental
+description: "PowerShell references a named file stream in shared storage."
+author: Detection Engineering
+tags: ["attack.t1564.004"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: ["Set-Content", " -Stream ", "\\Users\\Public"]
+    condition: selection
+falsepositives:
+    - "Inspect the actual stream name and exclude legitimate origin metadata"
+level: high

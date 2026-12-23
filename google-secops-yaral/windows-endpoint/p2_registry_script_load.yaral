@@ -1,0 +1,40 @@
+// Description: PowerShell references a user registry read, decoding and expression evaluation.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Registry-backed code can run without a script on disk.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Confirm registry value provenance and data flow in approved automation.
+// MITRE ATT&CK: T1027.011
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_registry_script_load {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell references a user registry read, decoding and expression evaluation."
+    severity = "HIGH"
+    mitre_attack_technique = "T1027.011"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /Get-ItemProperty/ nocase
+    $e.target.process.command_line = /HKCU:/ nocase
+    $e.target.process.command_line = /FromBase64String/ nocase
+    $e.target.process.command_line = /Invoke-Expression/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,17 @@
+# Description: RegAsm registers a public directory assembly with a codebase.
+# CVE: No specific CVE mapped
+title: "RegAsm registers a public directory assembly with a codebase"
+id: c0271ae6-0e9f-5793-a34c-01ab7d5244f3
+status: experimental
+description: "RegAsm registers a public directory assembly with a codebase."
+author: Detection Engineering
+tags: ["attack.t1218.009"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\RegAsm.exe"
+        CommandLine|contains|all: ["\\Users\\Public\\", ".dll", "/codebase"]
+    condition: selection
+falsepositives:
+    - "Check assembly signature and approved COM deployment"
+level: high

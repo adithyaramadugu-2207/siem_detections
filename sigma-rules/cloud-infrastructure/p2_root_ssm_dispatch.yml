@@ -1,0 +1,18 @@
+# Description: The AWS root identity requests command dispatch through Systems Manager.
+# CVE: No specific CVE mapped
+title: "The AWS root identity requests command dispatch through Systems Manager"
+id: 827b0205-f60a-5c35-a5d6-ccf5e8b8af3a
+status: experimental
+description: "The AWS root identity requests command dispatch through Systems Manager."
+author: Detection Engineering
+tags: ["attack.t1072"]
+logsource: {"product": "aws", "service": "cloudtrail"}
+detection:
+    selection:
+        eventSource: "ssm.amazonaws.com"
+        eventName: "SendCommand"
+        userIdentity.arn|re: "^arn:aws:iam::[0-9]{12}:root$"
+    condition: selection
+falsepositives:
+    - "Review emergency root use, document name, instance targets and invocation results."
+level: high

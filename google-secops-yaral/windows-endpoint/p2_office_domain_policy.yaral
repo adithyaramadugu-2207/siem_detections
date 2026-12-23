@@ -1,0 +1,39 @@
+// Description: Office requests a domain password policy operation.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A document can profile domain account controls.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Verify listing versus changes and business justification.
+// MITRE ATT&CK: T1201
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_office_domain_policy {
+  meta:
+    author = "Detection Engineering"
+    description = "Office requests a domain password policy operation."
+    severity = "HIGH"
+    mitre_attack_technique = "T1201"
+    mitre_attack_tactic = "TA0007 Discovery"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])net\.exe$/ nocase
+    $e.principal.process.file.full_path = /\\(winword|excel|powerpnt|outlook)\.exe$/ nocase
+    $e.target.process.command_line = /\s+accounts\s+/ nocase
+    $e.target.process.command_line = /\/domain/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

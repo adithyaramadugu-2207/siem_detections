@@ -1,0 +1,17 @@
+# Description: Chmod requests a set-user-ID bit on a temporary file.
+# CVE: No specific CVE mapped
+title: "Chmod requests a set-user-ID bit on a temporary file"
+id: 0d20e55d-5584-59a6-96e3-3e116e27c37a
+status: experimental
+description: "Chmod requests a set-user-ID bit on a temporary file."
+author: Detection Engineering
+tags: ["attack.t1222.002"]
+logsource: {"category": "process_creation", "product": "linux"}
+detection:
+    selection:
+        Image|endswith: "/chmod"
+        CommandLine|contains|all: [" u+s ", "/tmp/"]
+    condition: selection
+falsepositives:
+    - "Verify ownership, mount options and authorized testing"
+level: high

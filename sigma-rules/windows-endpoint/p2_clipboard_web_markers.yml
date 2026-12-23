@@ -1,0 +1,17 @@
+# Description: PowerShell references clipboard access and a web request body.
+# CVE: No specific CVE mapped
+title: "PowerShell references clipboard access and a web request body"
+id: a19055d6-6c5e-5e8f-a85f-3a7b9cd87514
+status: experimental
+description: "PowerShell references clipboard access and a web request body."
+author: Detection Engineering
+tags: ["attack.t1115"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: ["Get-Clipboard", "Invoke-RestMethod", "-Body"]
+    condition: selection
+falsepositives:
+    - "Confirm data flow and exclude approved automation without logging clipboard data"
+level: high

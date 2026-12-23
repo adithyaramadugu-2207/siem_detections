@@ -1,0 +1,15 @@
+// Description: Recursive copy arguments reference user documents and public storage.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Sensitive documents can be staged in shared local storage.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Verify direction, copied files and approved migration jobs.
+// MITRE ATT&CK: T1074.001
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_local_archive_stage
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "robocopy.exe"
+AND TgtProcCmdLine ContainsCIS "\Documents"
+AND TgtProcCmdLine ContainsCIS "\Users\Public\"
+AND TgtProcCmdLine ContainsCIS "*.docx"
+AND TgtProcCmdLine ContainsCIS "/s"

@@ -1,0 +1,17 @@
+# Description: A hex attribute write targets Finder metadata in temporary storage.
+# CVE: No specific CVE mapped
+title: "A hex attribute write targets Finder metadata in temporary storage"
+id: c5c462c7-b44b-54f2-8066-a86fa853aaaa
+status: experimental
+description: "A hex attribute write targets Finder metadata in temporary storage."
+author: Detection Engineering
+tags: ["attack.t1564.014"]
+logsource: {"category": "process_creation", "product": "macos"}
+detection:
+    selection:
+        Image|endswith: "/xattr"
+        CommandLine|contains|all: [" -wx ", "/tmp/", "com.apple.FinderInfo"]
+    condition: selection
+falsepositives:
+    - "Verify the invisible bit and exclude packaging utilities"
+level: medium

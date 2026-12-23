@@ -1,0 +1,14 @@
+// Description: Forced registry deletion targets Windows network profiles.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Historical network associations may be removed.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Review network reset jobs and confirm affected keys.
+// MITRE ATT&CK: T1070.007
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_remove_network_profiles
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "reg.exe"
+AND TgtProcCmdLine ContainsCIS " delete "
+AND TgtProcCmdLine ContainsCIS "NetworkList\Profiles"
+AND TgtProcCmdLine ContainsCIS " /f"

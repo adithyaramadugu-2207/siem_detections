@@ -1,0 +1,17 @@
+# Description: PowerShell references keyboard polling, foreground window inspection and file appends.
+# CVE: No specific CVE mapped
+title: "PowerShell references keyboard polling, foreground window inspection and file appends"
+id: 0954671d-ba04-585b-b9e2-39e968348648
+status: experimental
+description: "PowerShell references keyboard polling, foreground window inspection and file appends."
+author: Detection Engineering
+tags: ["attack.t1056.001"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: ["GetAsyncKeyState", "GetForegroundWindow", "AppendAllText"]
+    condition: selection
+falsepositives:
+    - "Check accessibility tooling and confirm runtime behavior without collecting keystrokes"
+level: high

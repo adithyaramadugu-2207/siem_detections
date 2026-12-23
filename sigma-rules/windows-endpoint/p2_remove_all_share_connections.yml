@@ -1,0 +1,17 @@
+# Description: Net requests unattended removal of all network connections.
+# CVE: No specific CVE mapped
+title: "Net requests unattended removal of all network connections"
+id: 23b3ff64-1344-5875-b824-4a83111dfe0c
+status: experimental
+description: "Net requests unattended removal of all network connections."
+author: Detection Engineering
+tags: ["attack.t1070.005"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\net.exe"
+        CommandLine|contains|all: [" use ", " * ", "/delete", "/y"]
+    condition: selection
+falsepositives:
+    - "Exclude managed logoff scripts and confirm recent share access"
+level: medium

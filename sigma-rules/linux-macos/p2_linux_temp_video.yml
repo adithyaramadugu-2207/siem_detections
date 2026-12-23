@@ -1,0 +1,17 @@
+# Description: FFmpeg references a video device and temporary storage.
+# CVE: No specific CVE mapped
+title: "FFmpeg references a video device and temporary storage"
+id: 95c2027e-89c7-52ed-a4bf-3b8965f31ad5
+status: experimental
+description: "FFmpeg references a video device and temporary storage."
+author: Detection Engineering
+tags: ["attack.t1125"]
+logsource: {"category": "process_creation", "product": "linux"}
+detection:
+    selection:
+        Image|endswith: "/ffmpeg"
+        CommandLine|contains|all: [" -f v4l2 ", "/dev/video", "/tmp/"]
+    condition: selection
+falsepositives:
+    - "Verify input direction and exclude camera testing"
+level: medium

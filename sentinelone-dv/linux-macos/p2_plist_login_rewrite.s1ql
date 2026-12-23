@@ -1,0 +1,15 @@
+// Description: PlistBuddy changes program arguments in a launch agent definition.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: The next login could execute changed instructions.
+// Source: macos process creation with host, target image and arguments.
+// Tuning: Check effective plist and authorized application updates.
+// MITRE ATT&CK: T1647
+// Enterprise visibility: Direct
+// Related YARA-L rule: p2_plist_login_rewrite
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "PlistBuddy"
+AND TgtProcCmdLine ContainsCIS " -c "
+AND TgtProcCmdLine ContainsCIS "Set :ProgramArguments"
+AND TgtProcCmdLine ContainsCIS "LaunchAgents/"
+AND TgtProcCmdLine ContainsCIS ".plist"

@@ -1,0 +1,15 @@
+// Description: Office launches PowerShell referencing an existing mutex and an exit path.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: A named object may gate execution on the presence of another instance.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Confirm the actual branch and exclude signed single-instance automation.
+// MITRE ATT&CK: T1480.002
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_office_mutex_guard
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
+AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")
+AND TgtProcCmdLine ContainsCIS "Threading.Mutex"
+AND TgtProcCmdLine ContainsCIS "OpenExisting"
+AND TgtProcCmdLine ContainsCIS "exit"

@@ -1,0 +1,38 @@
+// Description: The AWS root identity requests command dispatch through Systems Manager.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Centralized administration can reach many managed nodes with elevated privileges.
+// Source: CloudTrail management events with a commercial partition caller ARN.
+// Tuning: Review emergency root use, document name, instance targets and invocation results.
+// MITRE ATT&CK: T1072
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_root_ssm_dispatch {
+  meta:
+    author = "Detection Engineering"
+    description = "The AWS root identity requests command dispatch through Systems Manager."
+    severity = "HIGH"
+    mitre_attack_technique = "T1072"
+    mitre_attack_tactic = "TA0002 Execution, TA0008 Lateral Movement"
+
+  events:
+    $e.metadata.log_type = "AWS_CLOUDTRAIL"
+    $e.target.application = "ssm.amazonaws.com"
+    $e.metadata.product_event_type = "SendCommand"
+    $e.principal.user.userid = /^arn:aws:iam::[0-9]{12}:root$/
+    $e.principal.user.userid = $actor
+
+  match:
+    $actor over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

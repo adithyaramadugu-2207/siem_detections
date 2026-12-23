@@ -1,0 +1,17 @@
+# Description: Driverquery requests a remote verbose machine-readable driver list.
+# CVE: No specific CVE mapped
+title: "Driverquery requests a remote verbose machine-readable driver list"
+id: 4329061f-a7ad-5ca9-a28f-d1e449b490f3
+status: experimental
+description: "Driverquery requests a remote verbose machine-readable driver list."
+author: Detection Engineering
+tags: ["attack.t1652"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\driverquery.exe"
+        CommandLine|contains|all: [" /s ", " /v ", " /fo csv"]
+    condition: selection
+falsepositives:
+    - "Check management agent ancestry and expected inventory schedule"
+level: medium

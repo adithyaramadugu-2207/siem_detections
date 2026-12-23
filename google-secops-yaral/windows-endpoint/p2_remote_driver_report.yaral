@@ -1,0 +1,39 @@
+// Description: Driverquery requests a remote verbose machine-readable driver list.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Detailed driver inventory may inform later targeting.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Check management agent ancestry and expected inventory schedule.
+// MITRE ATT&CK: T1652
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_remote_driver_report {
+  meta:
+    author = "Detection Engineering"
+    description = "Driverquery requests a remote verbose machine-readable driver list."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1652"
+    mitre_attack_tactic = "TA0007 Discovery"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])driverquery\.exe$/ nocase
+    $e.target.process.command_line = /\s+\/s\s+/ nocase
+    $e.target.process.command_line = /\s+\/v\s+/ nocase
+    $e.target.process.command_line = /\s+\/fo\s+csv/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

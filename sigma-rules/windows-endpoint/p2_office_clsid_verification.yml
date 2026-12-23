@@ -1,0 +1,18 @@
+# Description: Office starts shell extension verification with a class identifier.
+# CVE: No specific CVE mapped
+title: "Office starts shell extension verification with a class identifier"
+id: 5c38de04-749b-5825-b4c4-e73d55636897
+status: experimental
+description: "Office starts shell extension verification with a class identifier."
+author: Detection Engineering
+tags: ["attack.t1218.012"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\verclsid.exe"
+        CommandLine|contains|all: ["/S", "/C", "{"]
+        ParentImage|endswith: ["\\winword.exe", "\\excel.exe", "\\powerpnt.exe", "\\outlook.exe"]
+    condition: selection
+falsepositives:
+    - "Check trusted extensions and resolve the CLSID to the loaded component"
+level: high

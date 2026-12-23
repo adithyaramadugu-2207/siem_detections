@@ -1,0 +1,17 @@
+# Description: PowerShell references a user registry read, decoding and expression evaluation.
+# CVE: No specific CVE mapped
+title: "PowerShell references a user registry read, decoding and expression evaluation"
+id: ae6edd61-d8cf-5a8a-98f1-20e1d679bca0
+status: experimental
+description: "PowerShell references a user registry read, decoding and expression evaluation."
+author: Detection Engineering
+tags: ["attack.t1027.011"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: ["Get-ItemProperty", "HKCU:", "FromBase64String", "Invoke-Expression"]
+    condition: selection
+falsepositives:
+    - "Confirm registry value provenance and data flow in approved automation"
+level: high

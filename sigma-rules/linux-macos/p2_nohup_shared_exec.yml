@@ -1,0 +1,17 @@
+# Description: Nohup references an executable in shared memory.
+# CVE: No specific CVE mapped
+title: "Nohup references an executable in shared memory"
+id: 5562a789-6b81-5208-843f-f0d2b82ba853
+status: experimental
+description: "Nohup references an executable in shared memory."
+author: Detection Engineering
+tags: ["attack.t1564.011"]
+logsource: {"category": "process_creation", "product": "linux"}
+detection:
+    selection:
+        Image|endswith: "/nohup"
+        CommandLine|contains|all: [" /dev/shm/"]
+    condition: selection
+falsepositives:
+    - "Confirm executable position and exclude approved batch jobs"
+level: medium

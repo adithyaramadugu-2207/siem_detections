@@ -1,0 +1,14 @@
+// Description: Robocopy references recursive executable copying and a Windows administrative share.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Executable movement over administrative shares can support lateral activity.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Verify source and destination, successful writes and authorized deployment tooling.
+// MITRE ATT&CK: T1570
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_admin_share_binary_copy
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "robocopy.exe"
+AND TgtProcCmdLine ContainsCIS "\ADMIN$"
+AND TgtProcCmdLine ContainsCIS "*.exe"
+AND TgtProcCmdLine ContainsCIS " /s"

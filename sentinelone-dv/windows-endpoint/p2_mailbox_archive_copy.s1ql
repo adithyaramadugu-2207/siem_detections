@@ -1,0 +1,14 @@
+// Description: Robocopy references Outlook archives and public storage.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Mailbox exports may be staged outside the user profile.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Verify copy direction and approved migrations.
+// MITRE ATT&CK: T1114.001
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_mailbox_archive_copy
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "robocopy.exe"
+AND TgtProcCmdLine ContainsCIS "\Outlook"
+AND TgtProcCmdLine ContainsCIS "\Users\Public\"
+AND TgtProcCmdLine ContainsCIS "*.pst"

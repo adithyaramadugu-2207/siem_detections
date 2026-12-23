@@ -1,0 +1,15 @@
+// Description: A ClickOnce handler references a remote application manifest.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An external deployment manifest can trigger code execution.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Review enterprise publishing endpoints and verify the signer and installation result.
+// MITRE ATT&CK: T1127.002
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_remote_clickonce_handler
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "rundll32.exe"
+AND TgtProcCmdLine ContainsCIS "dfshim"
+AND TgtProcCmdLine ContainsCIS "ShOpenVerbApplication"
+AND TgtProcCmdLine ContainsCIS "https://"
+AND TgtProcCmdLine ContainsCIS ".application"

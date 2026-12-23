@@ -1,0 +1,18 @@
+# Description: Office requests a domain password policy operation.
+# CVE: No specific CVE mapped
+title: "Office requests a domain password policy operation"
+id: 38765e45-19b0-5842-9d4d-8b6b016c8be1
+status: experimental
+description: "Office requests a domain password policy operation."
+author: Detection Engineering
+tags: ["attack.t1201"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\net.exe"
+        CommandLine|contains|all: [" accounts ", "/domain"]
+        ParentImage|endswith: ["\\winword.exe", "\\excel.exe", "\\powerpnt.exe", "\\outlook.exe"]
+    condition: selection
+falsepositives:
+    - "Verify listing versus changes and business justification"
+level: high

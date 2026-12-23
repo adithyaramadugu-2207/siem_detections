@@ -1,0 +1,17 @@
+# Description: Management console receives a downloaded snap-in document.
+# CVE: No specific CVE mapped
+title: "Management console receives a downloaded snap-in document"
+id: d3d44378-808b-5b53-8247-f05c5f7a14fa
+status: experimental
+description: "Management console receives a downloaded snap-in document."
+author: Detection Engineering
+tags: ["attack.t1218.014"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\mmc.exe"
+        CommandLine|contains|all: ["\\Downloads\\", ".msc"]
+    condition: selection
+falsepositives:
+    - "Check document origin and resulting child processes"
+level: medium

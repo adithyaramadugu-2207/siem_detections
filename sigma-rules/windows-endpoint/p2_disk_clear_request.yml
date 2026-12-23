@@ -1,0 +1,17 @@
+# Description: PowerShell arguments request unattended removal of disk partition information.
+# CVE: No specific CVE mapped
+title: "PowerShell arguments request unattended removal of disk partition information"
+id: 49931588-ff77-5b50-b077-7c600129b097
+status: experimental
+description: "PowerShell arguments request unattended removal of disk partition information."
+author: Detection Engineering
+tags: ["attack.t1561.002"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: ["Clear-Disk", "-RemoveData", "-Confirm:$false"]
+    condition: selection
+falsepositives:
+    - "Check provisioning authorization and verify disk state before declaring impact"
+level: high

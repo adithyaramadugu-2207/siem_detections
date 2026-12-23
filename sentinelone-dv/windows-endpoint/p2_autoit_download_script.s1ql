@@ -1,0 +1,13 @@
+// Description: AutoIt runs with a downloaded script path.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Downloaded automation can perform unattended desktop actions.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Verify the script origin and exclude approved software packaging.
+// MITRE ATT&CK: T1059.010
+// Enterprise visibility: Direct
+// Related YARA-L rule: p2_autoit_download_script
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "AutoIt3.exe"
+AND TgtProcCmdLine ContainsCIS "\Downloads\"
+AND TgtProcCmdLine ContainsCIS ".au3"

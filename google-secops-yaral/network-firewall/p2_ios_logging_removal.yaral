@@ -1,0 +1,38 @@
+// Description: Cisco configuration audit records a command removing a remote logging destination.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Loss of off-device logs can hide subsequent changes.
+// Source: Device audit with normalized vendor, event type, device hostname and command text in metadata.description.
+// Tuning: Check approved collector migrations and verify remaining remote destinations.
+// MITRE ATT&CK: T1059.008
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p2_ios_logging_removal {
+  meta:
+    author = "Detection Engineering"
+    description = "Cisco configuration audit records a command removing a remote logging destination."
+    severity = "HIGH"
+    mitre_attack_technique = "T1059.008"
+    mitre_attack_tactic = "TA0002 Execution"
+
+  events:
+    $e.metadata.vendor_name = "Cisco" nocase
+    $e.metadata.product_event_type = "CFGLOG_LOGGEDCMD" nocase
+    $e.principal.hostname = $host
+    $e.metadata.description = /logged\s+command:/ nocase
+    $e.metadata.description = /no\s+logging\s+host\s+/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

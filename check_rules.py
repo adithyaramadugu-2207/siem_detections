@@ -57,15 +57,24 @@ for root, ext in zip(roots, ['yaral', 'cql', 's1ql']):
 assert sets[1] == sets[2] <= sets[0]
 assert min(counts.values()) >= 10
 readme = Path('README.md').read_text(encoding='utf8')
-for category, name in sets[0]:
-    deployment = 'SIEM + EDR' if (category, name) in sets[1] else 'SIEM Only'
-    assert f'| {category} | {name} | {deployment} |' in readme, name
-for path in re.findall(r'\]\(([^)]+\.(?:yaral|cql|s1ql))\)', readme):
-    assert Path(path).is_file(), path
-print(len(sets[0]), 'SIEM,', len(sets[1]), 'paired,', len(counts), 'categories')
-
-
-assert len(re.findall(r"^\| [\w-]+ \| \w+ \| SIEM", readme, re.M)) == len(sets[0])
-assert f"{len(sets[0])} Google SecOps rules" in readme
-assert f"{len(sets[0]-sets[1])} SIEM Only" in readme
-assert f"{len(sets[1])} SIEM + EDR" in readme
+sigma = {(p.parent.name, p.stem) for p in Path('sigma-rules').rglob('*.yml')}
+assert sigma == sets[0], sigma ^ sets[0]
+indexed = re.findall(r'^\| `(\w+)` \| `([\w-]+)` \| (SIEM Only|SIEM \+ EDR) \|',readme,re.M)
+assert len(indexed) == len(sets[0])
+assert {(cat,name) for name,cat,_ in indexed} == sets[0]
+for name,category,deployment in indexed:
+    paired = (category,name) in sets[1]
+    assert deployment == ('SIEM + EDR' if paired else 'SIEM Only'), name
+    line = next(line for line in readme.splitlines() if line.startswith(f'| `{name}` | `{category}` |'))
+    expected = [f'google-secops-yaral/{category}/{name}.yaral',f'sigma-rules/{category}/{name}.yml']
+    if paired:
+        expected.extend([f'crowdstrike-cql/{category}/{name}.cql',f'sentinelone-dv/{category}/{name}.s1ql'])
+    assert re.findall(r'\]\(([^)]+)\)',line) == expected, name
+for category,total in counts.items():
+    pairs = sum(c==category for c,_ in sets[1])
+    assert f'| `{category}` | {total} | {total} | {pairs} | {pairs} |' in readme
+a,b = len(sets[0]),len(sets[1])
+assert f'| **Total** | **{a}** | **{a}** | **{b}** | **{b}** |' in readme
+assert f'{a-b} SIEM Only' in readme and f'{b} SIEM + EDR' in readme
+assert f'**{a}** YARA-L' in readme and f'**{a}** Sigma' in readme
+print(a,'SIEM and Sigma,', b, 'paired,',len(counts),'categories')

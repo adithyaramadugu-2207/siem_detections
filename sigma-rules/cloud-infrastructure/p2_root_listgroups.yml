@@ -1,0 +1,18 @@
+# Description: AWS root identity requests IAM ListGroups.
+# CVE: No specific CVE mapped
+title: "AWS root identity requests IAM ListGroups"
+id: 44d7c64c-61ec-5649-9e76-3214ee94390c
+status: experimental
+description: "AWS root identity requests IAM ListGroups."
+author: Detection Engineering
+tags: ["attack.t1069.003"]
+logsource: {"product": "aws", "service": "cloudtrail"}
+detection:
+    selection:
+        eventSource: "iam.amazonaws.com"
+        eventName: "ListGroups"
+        userIdentity.arn|re: "^arn:aws:iam::[0-9]{12}:root$"
+    condition: selection
+falsepositives:
+    - "Check authorized emergency root activity, user agent and subsequent IAM changes."
+level: high
