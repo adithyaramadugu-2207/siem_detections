@@ -1,0 +1,41 @@
+// Description: An inventoried loader uses an unapproved version.dll from a public or temporary directory.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A trusted program may execute substituted library code from a writable path.
+// Source: Sysmon image load events enriched with the loader digest from process creation and independent software inventory.
+// Tuning: Check packaging and upgrade jobs. Confirm loader identity, file provenance and the expected library for this release.
+// MITRE ATT&CK: T1574.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule review_unexpected_version_library {
+  meta:
+    author = "Detection Engineering"
+    description = "An inventoried loader uses an unapproved version.dll from a public or temporary directory."
+    severity = "HIGH"
+    mitre_attack_technique = "T1574.001"
+    mitre_attack_tactic = "TA0005 Stealth, TA0002 Execution"
+
+  events:
+    $e.metadata.product_name in %sysmon_enriched_products
+    $e.metadata.product_event_type = "7"
+    $e.principal.hostname = $host
+    $e.principal.process.file.sha256 in %system_version_dll_loaders
+    $e.target.file.full_path = /\\(Users\\Public|Windows\\Temp|AppData\\Local\\Temp)\\([^\\]+\\)*version\.dll$/ nocase
+    $e.target.file.sha256 = /^[a-f0-9]{64}$/
+    not $e.target.file.sha256 in %approved_version_dll_hashes
+    $e.target.file.sha256 = $digest
+
+  match:
+    $host, $digest over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

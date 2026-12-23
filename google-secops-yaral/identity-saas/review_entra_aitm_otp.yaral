@@ -1,0 +1,40 @@
+// Description: Entra flags an attacker in the middle on a successful sign-in with a fresh one-time code challenge.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An intercepted second factor could authorize an attacker session.
+// Source: Entra risk detections joined to successful sign-ins and authentication details by tenant, request and user before ingestion.
+// Tuning: Investigate approved simulations and proxies. Verify the request ID and authentication step and exclude carried-forward MFA claims.
+// MITRE ATT&CK: T1111
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule review_entra_aitm_otp {
+  meta:
+    author = "Detection Engineering"
+    description = "Entra flags an attacker in the middle on a successful sign-in with a fresh one-time code challenge."
+    severity = "HIGH"
+    mitre_attack_technique = "T1111"
+    mitre_attack_tactic = "TA0006 Credential Access"
+
+  events:
+    $e.metadata.product_name in %entra_enriched_products
+    $e.metadata.product_event_type = "attackerinTheMiddle" nocase
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.security_result.action = "ALLOW"
+    $e.security_result.rule_name in %entra_successful_otp_steps
+    $e.target.user.userid = $subject
+    $e.metadata.product_log_id = $request
+
+  match:
+    $subject, $request over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}
