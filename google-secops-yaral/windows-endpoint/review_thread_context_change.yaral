@@ -1,0 +1,40 @@
+// Description: PowerShell references a thread context change with suspension, remote memory writing and resumption.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: This combination can indicate an attempt to redirect execution in a live thread.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Exclude approved debugger tests. Confirm the target thread existed before the write and resumed at the modified address.
+// MITRE ATT&CK: T1055.003
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule review_thread_context_change {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell references a thread context change with suspension, remote memory writing and resumption."
+    severity = "HIGH"
+    mitre_attack_technique = "T1055.003"
+    mitre_attack_tactic = "TA0005 Stealth, TA0004 Privilege Escalation"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /SuspendThread/ nocase
+    $e.target.process.command_line = /::SetThreadContext\(/ nocase
+    $e.target.process.command_line = /ResumeThread/ nocase
+    $e.target.process.command_line = /WriteProcessMemory/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

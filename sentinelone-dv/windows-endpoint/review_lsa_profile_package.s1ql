@@ -1,0 +1,18 @@
+// Description: Registry utility arguments reference an LSA security package change and a DLL in the public profile.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An LSA package from a shared writable location could persist inside a privileged security process.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Check package installers, the final registry value, DLL signer and actual LSASS module loads.
+// MITRE ATT&CK: T1547.008
+// Enterprise visibility: Partial
+// Related YARA-L rule: review_lsa_profile_package
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "reg.exe"
+AND TgtProcCmdLine ContainsCIS " add "
+AND TgtProcCmdLine ContainsCIS "\CurrentControlSet\Control\Lsa"
+AND TgtProcCmdLine ContainsCIS " /v "
+AND TgtProcCmdLine ContainsCIS "Security Packages"
+AND TgtProcCmdLine ContainsCIS " /d "
+AND TgtProcCmdLine ContainsCIS "\Users\Public"
+AND TgtProcCmdLine ContainsCIS ".dll"

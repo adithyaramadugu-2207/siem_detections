@@ -1,6 +1,6 @@
 # Detection rules
 
-515 Google SecOps rules across 19 categories. **351 SIEM Only** rules use centralized logs or vendor verdicts. **164 SIEM + EDR** rules have host searches for both Falcon LogScale and SentinelOne legacy Deep Visibility. Validate with representative positive and negative events before enabling alerts.
+520 Google SecOps rules across 19 categories. **351 SIEM Only** rules use centralized logs or vendor verdicts. **169 SIEM + EDR** rules have host searches for both Falcon LogScale and SentinelOne legacy Deep Visibility. Validate with representative positive and negative events before enabling alerts.
 
 | Log source | SIEM Only | SIEM + EDR | Total |
 |---|---:|---:|---:|
@@ -22,15 +22,17 @@
 | vpn-remote-access | 22 | 4 | 26 |
 | waf-load-balancer | 15 | 0 | 15 |
 | web-proxy | 14 | 0 | 14 |
-| windows-endpoint | 1 | 90 | 91 |
+| windows-endpoint | 1 | 95 | 96 |
 
 ## Repository-wide Enterprise ATT&CK v20.1 coverage
 
 [Audit, gaps and rollout](attack/README.md) · [706-row matrix](kill-chain/coverage.csv) · [Navigator layer](kill-chain/navigator.json) · [Per-tactic totals](attack/tactics.csv) · [Rule inventory](attack/families.csv)
 
-The audit credits **290 of 706 exact IDs** from [MITRE Enterprise ATT&CK v20.1](https://github.com/mitre-attack/attack-stix-data/blob/master/enterprise-attack/enterprise-attack-20.1.json). There are **131 direct**, **159 partial-only** and **416 unmapped** IDs. Tactic totals overlap. Translations, sub-techniques and broad family labels do not earn additional parent credit. Green indicates a direct observation, amber indicates an investigative lead and uncolored IDs lack exact evidence. Visibility does not establish attack success or prevention.
+The audit credits **295 of 706 exact IDs** from [MITRE Enterprise ATT&CK v20.1](https://github.com/mitre-attack/attack-stix-data/blob/master/enterprise-attack/enterprise-attack-20.1.json). There are **131 direct**, **164 partial-only** and **411 unmapped** IDs. Tactic totals overlap. Translations, sub-techniques and broad family labels do not earn additional parent credit. Green indicates a direct observation, amber indicates an investigative lead and uncolored IDs lack exact evidence. Visibility does not establish attack success or prevention.
 
-The [33-ID P1 review](attack/p1-33.csv) adds four process detections across Google SecOps, Falcon and SentinelOne. Read the [validation guide](attack/README.md#review-of-33-p1-gaps) before enabling them. **29 P1 gaps remain.**
+The [29-ID P1 review](attack/p1-29.csv) adds five Windows process detections across Google SecOps, Falcon and SentinelOne. Check the [validation guide](attack/README.md#review-of-29-p1-gaps) for evidence needed to confirm each lead. **24 P1 gaps remain.**
+
+The [33-ID P1 review](attack/p1-33.csv) adds four process detections across Google SecOps, Falcon and SentinelOne. Read the [validation guide](attack/README.md#review-of-33-p1-gaps) before enabling them. That review left 29 P1 gaps.
 
 The [37-ID P1 review](attack/p1-37.csv) adds two Windows command-line families for all three platforms and two SecOps correlations or enriched audit selections. Read the [collection requirements](attack/README.md#review-of-37-p1-gaps) before deployment. That review left 33 P1 gaps.
 
@@ -48,7 +50,7 @@ The [115-ID follow-up](attack/p1-followup.csv) added **20 detection families**. 
 
 The [137-ID P1 review](attack/p1-review.csv) added **22 families**. Thirteen cover Windows, Linux and macOS on all three platforms. Nine use identity, cloud, DLP and AI agent records in SecOps. The [deployment guide](attack/README.md#p1-review) covers required lists, normalization and validation. This first pass left 115 IDs for follow-up.
 
-The [545-ID review](attack/gap-review.csv) selected **21 families**. Fourteen pair Windows, Linux or macOS process events with Falcon and SentinelOne searches. Seven use central AWS, Kubernetes, Active Directory or mail telemetry. Start with [deployment prerequisites and validation](attack/README.md#review-of-545-unmapped-ids). The remaining 416 IDs include 85 parent techniques evaluated separately from their children.
+The [545-ID review](attack/gap-review.csv) selected **21 families**. Fourteen pair Windows, Linux or macOS process events with Falcon and SentinelOne searches. Seven use central AWS, Kubernetes, Active Directory or mail telemetry. Start with [deployment prerequisites and validation](attack/README.md#review-of-545-unmapped-ids). The remaining 411 IDs include 85 parent techniques evaluated separately from their children.
 
 The **LSA Secrets T1003.004** family detects registry read attempts in SecOps, Falcon and SentinelOne. Two SIEM-only correlations cover **Exploitation of Remote Services T1210** and **Spearphishing Voice T1566.004** with partial evidence. They require internal IDS or voice security feeds joined to endpoint events. Review the [reference lists and validation examples](attack/README.md#registry-reads-internal-exploitation-and-voice-phishing) before rollout.
 
@@ -56,7 +58,7 @@ Five additional families cover **WinRM T1021.006** directly and provide partial 
 
 The initial 25 v20_ detections cover 23 previously uncredited IDs and strengthen two partial mappings. Fifteen rely on central telemetry. Ten include process searches for both EDRs. Prioritize identity fan-out, host defense impairment and privileged cloud changes. Confirm the [field and reference list requirements](attack/README.md#deployment) before enabling alerts.
 
-Run python check_rules.py, python attack/test_p1.py, python attack/test_followup.py, python attack/test_p1_95.py, python attack/test_p1_74.py, python attack/test_p1_59.py, python attack/test_p1_50.py, python attack/test_p1_43.py, python attack/test_p1_37.py, python attack/test_p1_33.py and python attack/build.py --check from the repository root. After reviewing new mappings run python attack/build.py to regenerate the repository matrix, layer, family inventory and tactic totals. The separate Kill Chain package remains a fixed subset.
+Run python check_rules.py, python attack/test_p1.py, python attack/test_followup.py, python attack/test_p1_95.py, python attack/test_p1_74.py, python attack/test_p1_59.py, python attack/test_p1_50.py, python attack/test_p1_43.py, python attack/test_p1_37.py, python attack/test_p1_33.py, python attack/test_p1_29.py and python attack/build.py --check from the repository root. After reviewing new mappings run python attack/build.py to regenerate the repository matrix, layer, family inventory and tactic totals. The separate Kill Chain package remains a fixed subset.
 
 ## Cyber Kill Chain deployment pack
 
@@ -573,9 +575,14 @@ The review prioritizes production signals available to defenders. It does not cl
 | windows-endpoint | priority_public_screensaver | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/priority_public_screensaver.yaral) | [CQL](crowdstrike-cql/windows-endpoint/priority_public_screensaver.cql) | [S1](sentinelone-dv/windows-endpoint/priority_public_screensaver.s1ql) |
 | windows-endpoint | ransomware_recovery_denial | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/ransomware_recovery_denial.yaral) | [CQL](crowdstrike-cql/windows-endpoint/ransomware_recovery_denial.cql) | [S1](sentinelone-dv/windows-endpoint/ransomware_recovery_denial.s1ql) |
 | windows-endpoint | review_apc_memory_markers | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/review_apc_memory_markers.yaral) | [CQL](crowdstrike-cql/windows-endpoint/review_apc_memory_markers.cql) | [S1](sentinelone-dv/windows-endpoint/review_apc_memory_markers.s1ql) |
+| windows-endpoint | review_existing_token_impersonation | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/review_existing_token_impersonation.yaral) | [CQL](crowdstrike-cql/windows-endpoint/review_existing_token_impersonation.cql) | [S1](sentinelone-dv/windows-endpoint/review_existing_token_impersonation.s1ql) |
+| windows-endpoint | review_lsa_profile_package | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/review_lsa_profile_package.yaral) | [CQL](crowdstrike-cql/windows-endpoint/review_lsa_profile_package.cql) | [S1](sentinelone-dv/windows-endpoint/review_lsa_profile_package.s1ql) |
 | windows-endpoint | review_managed_memory_load | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/review_managed_memory_load.yaral) | [CQL](crowdstrike-cql/windows-endpoint/review_managed_memory_load.cql) | [S1](sentinelone-dv/windows-endpoint/review_managed_memory_load.s1ql) |
+| windows-endpoint | review_native_thread_memory | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/review_native_thread_memory.yaral) | [CQL](crowdstrike-cql/windows-endpoint/review_native_thread_memory.cql) | [S1](sentinelone-dv/windows-endpoint/review_native_thread_memory.s1ql) |
+| windows-endpoint | review_new_token_impersonation | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/review_new_token_impersonation.yaral) | [CQL](crowdstrike-cql/windows-endpoint/review_new_token_impersonation.cql) | [S1](sentinelone-dv/windows-endpoint/review_new_token_impersonation.s1ql) |
 | windows-endpoint | review_ntds_cracking | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/review_ntds_cracking.yaral) | [CQL](crowdstrike-cql/windows-endpoint/review_ntds_cracking.cql) | [S1](sentinelone-dv/windows-endpoint/review_ntds_cracking.s1ql) |
 | windows-endpoint | review_service_root_program | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/review_service_root_program.yaral) | [CQL](crowdstrike-cql/windows-endpoint/review_service_root_program.cql) | [S1](sentinelone-dv/windows-endpoint/review_service_root_program.s1ql) |
+| windows-endpoint | review_thread_context_change | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/review_thread_context_change.yaral) | [CQL](crowdstrike-cql/windows-endpoint/review_thread_context_change.cql) | [S1](sentinelone-dv/windows-endpoint/review_thread_context_change.s1ql) |
 | windows-endpoint | review_token_shell_markers | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/review_token_shell_markers.yaral) | [CQL](crowdstrike-cql/windows-endpoint/review_token_shell_markers.cql) | [S1](sentinelone-dv/windows-endpoint/review_token_shell_markers.s1ql) |
 | windows-endpoint | review_vault_script_parent | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/review_vault_script_parent.yaral) | [CQL](crowdstrike-cql/windows-endpoint/review_vault_script_parent.cql) | [S1](sentinelone-dv/windows-endpoint/review_vault_script_parent.s1ql) |
 | windows-endpoint | rmm_tool_user_path_execution | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/rmm_tool_user_path_execution.yaral) | [CQL](crowdstrike-cql/windows-endpoint/rmm_tool_user_path_execution.cql) | [S1](sentinelone-dv/windows-endpoint/rmm_tool_user_path_execution.s1ql) |

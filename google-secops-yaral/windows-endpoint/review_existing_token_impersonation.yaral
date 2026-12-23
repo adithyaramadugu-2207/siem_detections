@@ -1,0 +1,39 @@
+// Description: PowerShell references opening and duplicating a process token alongside impersonation.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An existing token could grant the caller another identity without a fresh logon.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Review authorized service brokers and confirm source process ownership and effective thread identity.
+// MITRE ATT&CK: T1134.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule review_existing_token_impersonation {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell references opening and duplicating a process token alongside impersonation."
+    severity = "HIGH"
+    mitre_attack_technique = "T1134.001"
+    mitre_attack_tactic = "TA0005 Stealth, TA0004 Privilege Escalation"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /OpenProcessToken/ nocase
+    $e.target.process.command_line = /DuplicateTokenEx/ nocase
+    $e.target.process.command_line = /::ImpersonateLoggedOnUser\(/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

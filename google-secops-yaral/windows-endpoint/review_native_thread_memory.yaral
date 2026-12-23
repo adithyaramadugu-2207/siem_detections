@@ -1,0 +1,39 @@
+// Description: PowerShell references native memory allocation and writes alongside a native thread creation call.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Inline native thread creation with memory staging is uncommon in routine administration.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Check approved interop diagnostics and memory profilers. Verify thread start provenance with kernel telemetry.
+// MITRE ATT&CK: T1106
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule review_native_thread_memory {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell references native memory allocation and writes alongside a native thread creation call."
+    severity = "HIGH"
+    mitre_attack_technique = "T1106"
+    mitre_attack_tactic = "TA0002 Execution"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /NtAllocateVirtualMemory/ nocase
+    $e.target.process.command_line = /NtWriteVirtualMemory/ nocase
+    $e.target.process.command_line = /::NtCreateThreadEx\(/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}
