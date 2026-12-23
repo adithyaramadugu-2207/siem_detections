@@ -1,0 +1,40 @@
+// Description: Inline Python references a ctypes library load and a shared object under shared memory.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: A native module in shared memory can execute outside managed software locations.
+// Source: Linux process creation with host, target image and arguments.
+// Tuning: Review JIT tooling and build workers. Verify actual loaded library path and process mappings.
+// MITRE ATT&CK: T1129
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule review_python_shm_module {
+  meta:
+    author = "Detection Engineering"
+    description = "Inline Python references a ctypes library load and a shared object under shared memory."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1129"
+    mitre_attack_tactic = "TA0002 Execution"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])python3(\.[0-9]+)?$/ nocase
+    $e.target.process.command_line = /\s+-c\s+/ nocase
+    $e.target.process.command_line = /ctypes\.CDLL\(/ nocase
+    $e.target.process.command_line = /\/dev\/shm\// nocase
+    $e.target.process.command_line = /\.so/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

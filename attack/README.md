@@ -21,19 +21,40 @@ The review started from 309 native SIEM families, including the 64 Kill Chain Si
 | After the 50-ID review | 130 | 146 | 430 | 276 |
 | After the 43-ID review | 131 | 151 | 424 | 282 |
 | After the 37-ID review | 131 | 155 | 420 | 286 |
+| After the 33-ID review | 131 | 159 | 416 | 290 |
 
 - **Direct** means the selection observes the named act or attempt. A command line indicates intent to execute. An API event can be a request. Neither guarantees success.
 - **Partial** means a proxy, a vendor verdict, an ambiguous condition or only one branch matches the technique. Review the raw event. A direct family takes precedence for an exact ID.
-- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 511 families include 157 direct, 264 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
+- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 515 families include 157 direct, 268 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
 - Each exact ID counts once. A child never credits its parent or siblings. Tactics overlap. Read the native rule and platform counts for each ID. EDR searches may see a subset of the original behavior. A translation cannot independently promote the SIEM family. [Pack-only counts](../kill-chain/pack-coverage.csv) and [pack layer](../kill-chain/pack-navigator.json) remain separate.
 
 ## Corrections and priorities
 
 The review revised technique sets on 151 of 245 non-pack families and aligned tactic metadata across active mappings. Examples include Windows log clearing T1685.005, cloud log impairment T1685.002, firewall changes T1686 and Linux audit impairment T1685.004. Use the [current Stealth](https://attack.mitre.org/tactics/TA0005/) and [Defense Impairment](https://attack.mitre.org/tactics/TA0112/) tactics. A lookup of a dynamic DNS service cannot establish fast flux. The generic AI gateway signal cannot distinguish T1698 from T1699. Unmapped family notes explain the excluded evidence.
 
+### Review of 33 P1 gaps
+
+The [review register](p1-33.csv) records all outstanding P1 decisions at 23fb321. The 416 remaining gaps comprise 29 P1, 230 P2, 72 P3 and 85 parents. Prioritize independent process and thread tracing for injection variants and verified file or registry writes linked to privileged consumers for service weaknesses. Preserve separate evidence requirements for browser interception, application token theft and ticket forgery.
+
+All four detections require full process creation arguments. They identify co-occurring strings in one event. Comments, test code and unrelated arguments can match. Script files, encoded arguments, alternate interpreters and truncation can hide these signals. Verify command-line collection and access controls before use.
+
+- **Windows APC** requires all three API names. Check script block logs and trace the write to the address executed by the target thread. A declaration alone cannot establish dispatch. Exclude documented interop tests.
+- **Windows token creation** requires both API names and a shell reference. Check the actual child, creator and token logon sessions. Suppress verified management tools by signer and host role.
+- **Linux modules** requires inline Python and a shared object reference under /dev/shm. Check loaded file mappings and exclude known build workers. SecOps and Falcon allow versioned Python 3 names. Legacy DV uses a broader substring. Test a normal system library as a control.
+- **macOS** covers the short [LLDB](https://lldb.llvm.org/man/lldb.html) name selector with a core capture request. Verify that securityd was the actual target and that attachment succeeded. Exclude approved diagnostics. PID-based targeting and interactive commands are blind spots.
+
+Run python attack/test_p1_33.py offline. Replay the examples with one required term removed in each console. Legacy DV uses literal whitespace.
+
+| ID | Visibility | Rule | Deployment |
+|---|---|---|---|
+| [T1055.004](https://attack.mitre.org/techniques/T1055/004/) | Partial | [PowerShell arguments reference APC queuing together with remote allocation and memory writes.](../google-secops-yaral/windows-endpoint/review_apc_memory_markers.yaral) | SIEM + EDR |
+| [T1129](https://attack.mitre.org/techniques/T1129/) | Partial | [Inline Python references a ctypes library load and a shared object under shared memory.](../google-secops-yaral/linux-macos/review_python_shm_module.yaral) | SIEM + EDR |
+| [T1134.002](https://attack.mitre.org/techniques/T1134/002/) | Partial | [PowerShell references token duplication and token-based process creation alongside a command shell.](../google-secops-yaral/windows-endpoint/review_token_shell_markers.yaral) | SIEM + EDR |
+| [T1555.002](https://attack.mitre.org/techniques/T1555/002/) | Partial | [LLDB targets securityd by name with an explicit core capture request.](../google-secops-yaral/linux-macos/review_securityd_debug_core.yaral) | SIEM + EDR |
+
 ### Review of 37 P1 gaps
 
-The [decision register](p1-37.csv) tracks all P1 IDs open at 1b602a7. Four new leads bring the outstanding total to 420 IDs including 33 P1, 230 P2, 72 P3 and 85 parent IDs. Retain the prior evidence requirements for the other 33. In particular, ordinary module loads cannot establish injection, a login cannot establish token theft and missing KDC logs cannot establish ticket forgery.
+The [decision register](p1-37.csv) tracks all P1 IDs open at 1b602a7. Four new leads bring the outstanding total at that point to 420 IDs including 33 P1, 230 P2, 72 P3 and 85 parent IDs. Retain the prior evidence requirements for the other 33. In particular, ordinary module loads cannot establish injection, a login cannot establish token theft and missing KDC logs cannot establish ticket forgery.
 
 #### Deployment and controls
 
@@ -384,7 +405,7 @@ Both correlations require centralized feeds. A standalone shell or assistance to
 | Medium | Voice phishing outside Quick Assist | Link verified calls to help desk identity resets or other remote support sessions. |
 | Structural | External preparation T1587.001 and passive research T1593.003 | Enterprise sensors rarely observe adversary infrastructure. Use external reporting without assuming the absence of activity. |
 
-All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 117 uncredited IDs and lateral movement has 7. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
+All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 115 uncredited IDs and lateral movement has 7. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
 
 ## Deployment
 

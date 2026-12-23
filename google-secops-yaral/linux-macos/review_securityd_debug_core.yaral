@@ -1,0 +1,38 @@
+// Description: LLDB targets securityd by name with an explicit core capture request.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A memory snapshot of the security daemon could expose credential material.
+// Source: macOS process creation with host, target image and arguments.
+// Tuning: Confirm the target binary and approved diagnostics. Check attachment outcome and protect any resulting dump.
+// MITRE ATT&CK: T1555.002
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule review_securityd_debug_core {
+  meta:
+    author = "Detection Engineering"
+    description = "LLDB targets securityd by name with an explicit core capture request."
+    severity = "HIGH"
+    mitre_attack_technique = "T1555.002"
+    mitre_attack_tactic = "TA0006 Credential Access"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])lldb$/ nocase
+    $e.target.process.command_line = /\s+-n\s+securityd\s+/ nocase
+    $e.target.process.command_line = /process\s+save-core/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}
