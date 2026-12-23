@@ -1,0 +1,44 @@
+// Description: A protected service accepts a privileged SAML login signed by a key outside the verified issuer inventory.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An unexpected signer can indicate assertion forgery or unauthorized federation trust.
+// Source: Service provider authentication with validated signing certificate fingerprint and issuer-specific inventory.
+// Tuning: Check recent certificate rotation and compare the accepted assertion with independent issuance records.
+// MITRE ATT&CK: T1606.002
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule detect_unexpected_saml_signer {
+  meta:
+    author = "Detection Engineering"
+    description = "A protected service accepts a privileged SAML login signed by a key outside the verified issuer inventory."
+    severity = "HIGH"
+    mitre_attack_technique = "T1606.002"
+    mitre_attack_tactic = "TA0006 Credential Access"
+
+  events:
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.metadata.product_name in %saml_service_providers
+    $e.metadata.product_event_type in %successful_signed_saml_logins
+    $e.security_result.action = "ALLOW"
+    $e.target.application in %protected_saml_apps
+    $e.target.application = $app
+    $e.target.user.userid in %privileged_saml_users
+    $e.target.user.userid = $user
+    $e.target.resource.name = /^[a-f0-9]{64}$/
+    $e.target.resource.name = $fingerprint
+    not $e.target.resource.name in %authorized_saml_signers
+
+  match:
+    $app, $user, $fingerprint over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

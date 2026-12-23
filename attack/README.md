@@ -18,19 +18,45 @@ The review started from 309 native SIEM families, including the 64 Kill Chain Si
 | After the 95-ID review | 122 | 123 | 461 | 245 |
 | After the 74-ID review | 128 | 132 | 446 | 260 |
 | After the 59-ID review | 129 | 140 | 437 | 269 |
+| After the 50-ID review | 130 | 146 | 430 | 276 |
 
 - **Direct** means the selection observes the named act or attempt. A command line indicates intent to execute. An API event can be a request. Neither guarantees success.
 - **Partial** means a proxy, a vendor verdict, an ambiguous condition or only one branch matches the technique. Review the raw event. A direct family takes precedence for an exact ID.
-- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 494 families include 155 direct, 249 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
+- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 501 families include 156 direct, 255 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
 - Each exact ID counts once. A child never credits its parent or siblings. Tactics overlap. Read the native rule and platform counts for each ID. EDR searches may see a subset of the original behavior. A translation cannot independently promote the SIEM family. [Pack-only counts](../kill-chain/pack-coverage.csv) and [pack layer](../kill-chain/pack-navigator.json) remain separate.
 
 ## Corrections and priorities
 
 The review revised technique sets on 151 of 245 non-pack families and aligned tactic metadata across active mappings. Examples include Windows log clearing T1685.005, cloud log impairment T1685.002, firewall changes T1686 and Linux audit impairment T1685.004. Use the [current Stealth](https://attack.mitre.org/tactics/TA0005/) and [Defense Impairment](https://attack.mitre.org/tactics/TA0112/) tactics. A lookup of a dynamic DNS service cannot establish fast flux. The generic AI gateway signal cannot distinguish T1698 from T1699. Unmapped family notes explain the excluded evidence.
 
+### Review of 50 P1 gaps
+
+The [review register](p1-50.csv) covers the 50 P1 IDs outstanding at 5e35493. The Outlook rule directly observes a configuration attempt. Six other families provide partial evidence. The 430 gaps comprise 43 P1, 230 P2, 72 P3 and 85 parent IDs. Prioritize independent kernel creator data for T1134.004 and service ticket validation for T1558.002.
+
+#### Deployment and controls
+
+Enable each rule only where the fields below have been verified. Scope correlation and STRING lists to one organization. Validate actual [UDM fields](https://docs.cloud.google.com/chronicle/docs/reference/udm-field-list) against representative samples.
+
+- **Process replacement and control traffic** require [Sysmon event 25](https://learn.microsoft.com/en-us/windows/security/operating-system-security/sysmon/sysmon-events) enriched with Type in metadata.description and ProcessGuid in target.process.product_specific_process_id. Populate c2_sensor_products and confirmed_c2_rules with trusted network products and established control channel findings. Resolve the flow to its originating process using endpoint socket telemetry and place the same GUID in principal.process.product_specific_process_id. Reject missing or placeholder IDs. Replay a matching outbound flow within ten minutes and repeat with a different GUID or host. Check process image, thread and resume history. Other forms of tampering may also trigger the event.
+- **SAML** requires saml_service_providers and successful_signed_saml_logins from the relying party. Scope protected_saml_apps and privileged_saml_users to one issuer trust boundary. In target.resource.name place the lowercase SHA-256 fingerprint of the certificate that verified the accepted assertion. Maintain authorized_saml_signers from independent issuer records including rollover keys. Reject unknown or placeholder values during ingestion. Treat an inventory mismatch as an investigation lead. Check issuance history and trust configuration. Forgery using an authorized signing key can escape this rule.
+- **Windows and Linux** require original process arguments. For [Outlook](https://cloud.google.com/blog/topics/threat-intelligence/breaking-the-rules-tough-outlook-for-home-page-attacks), confirm legacy rendering is enabled. For [proc memory](https://attack.mitre.org/techniques/T1055/009/), verify the write succeeded and correlate with target execution. Check reversed input and output as a negative control. Legacy DV uses substrings and can include nonnumeric paths.
+- **macOS** requires process events for codesign, installer and osascript. Compare against approved build agents, package deployment and accessibility automation. Inspect actual signature, package hooks and desktop activity. Test a trusted package without an override and a signing operation outside temporary storage.
+
+Run python attack/test_p1_50.py for offline checks and replay the controls in the relevant consoles.
+
+| ID | Visibility | Rule | Deployment |
+|---|---|---|---|
+| [T1055.009](https://attack.mitre.org/techniques/T1055/009/) | Partial | [Disk copying utility targets a numbered process memory file with input from temporary storage.](../google-secops-yaral/linux-macos/detect_proc_memory_write.yaral) | SIEM + EDR |
+| [T1055.012](https://attack.mitre.org/techniques/T1055/012/) | Partial | [Sysmon reports image replacement before a network sensor identifies a control channel from the same process.](../google-secops-yaral/endpoint-alerts/detect_replaced_image_control_channel.yaral) | SIEM Only |
+| [T1137.004](https://attack.mitre.org/techniques/T1137/004/) | Direct | [Registry utility assigns an HTTP home page to the Outlook Inbox.](../google-secops-yaral/windows-endpoint/detect_outlook_remote_homepage.yaral) | SIEM + EDR |
+| [T1546.016](https://attack.mitre.org/techniques/T1546/016/) | Partial | [Installer utility requests installation of an untrusted temporary package on the macOS system volume.](../google-secops-yaral/linux-macos/detect_untrusted_installer_package.yaral) | SIEM + EDR |
+| [T1553.002](https://attack.mitre.org/techniques/T1553/002/) | Partial | [Code signing utility requests replacement of an application signature in temporary storage using a Developer ID.](../google-secops-yaral/linux-macos/detect_temporary_app_signing.yaral) | SIEM + EDR |
+| [T1606.002](https://attack.mitre.org/techniques/T1606/002/) | Partial | [A protected service accepts a privileged SAML login signed by a key outside the verified issuer inventory.](../google-secops-yaral/identity-saas/detect_unexpected_saml_signer.yaral) | SIEM Only |
+| [T1674](https://attack.mitre.org/techniques/T1674/) | Partial | [AppleScript simulates keyboard input in a command referencing Terminal and an HTTPS download.](../google-secops-yaral/linux-macos/detect_scripted_terminal_input.yaral) | SIEM + EDR |
+
 ### Review of 59 P1 gaps
 
-The [decision register](p1-59.csv) covers the 59 P1 IDs outstanding at 5a88df1. One new family directly observes a Mach-O load command insertion attempt. Eight offer partial evidence. The 437 outstanding IDs comprise 50 P1, 230 P2, 72 P3 and 85 parents. The next priorities are process image replacement and resume telemetry for T1055.012, kernel creator attribution for T1134.004 and comprehensive ticket issuance evidence for T1558.002.
+The [decision register](p1-59.csv) covers the 59 P1 IDs outstanding at 5a88df1. One new family directly observes a Mach-O load command insertion attempt. Eight offer partial evidence. That review left 50 P1 IDs among 437 outstanding IDs. The next priorities at that point were process image replacement and resume telemetry for T1055.012, kernel creator attribution for T1134.004 and comprehensive ticket issuance evidence for T1558.002.
 
 #### Deployment and replay requirements
 
@@ -312,7 +338,7 @@ Both correlations require centralized feeds. A standalone shell or assistance to
 | Medium | Voice phishing outside Quick Assist | Link verified calls to help desk identity resets or other remote support sessions. |
 | Structural | External preparation T1587.001 and passive research T1593.003 | Enterprise sensors rarely observe adversary infrastructure. Use external reporting without assuming the absence of activity. |
 
-All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 123 uncredited IDs and lateral movement has 7. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
+All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 121 uncredited IDs and lateral movement has 7. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
 
 ## Deployment
 

@@ -1,0 +1,41 @@
+// Description: AppleScript simulates keyboard input in a command referencing Terminal and an HTTPS download.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Simulated input can cause actions in the logged-in desktop session.
+// Source: Unix process creation with host, image path and complete arguments.
+// Tuning: Review approved UI automation and accessibility permissions. Confirm actual input delivery.
+// MITRE ATT&CK: T1674
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule detect_scripted_terminal_input {
+  meta:
+    author = "Detection Engineering"
+    description = "AppleScript simulates keyboard input in a command referencing Terminal and an HTTPS download."
+    severity = "HIGH"
+    mitre_attack_technique = "T1674"
+    mitre_attack_tactic = "TA0002 Execution"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])osascript$/ nocase
+    $e.target.process.command_line = /System\s+Events/ nocase
+    $e.target.process.command_line = /keystroke/ nocase
+    $e.target.process.command_line = /Terminal/ nocase
+    $e.target.process.command_line = /curl\s+/ nocase
+    $e.target.process.command_line = /https:\/\// nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

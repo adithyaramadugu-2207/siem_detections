@@ -1,0 +1,39 @@
+// Description: Installer utility requests installation of an untrusted temporary package on the macOS system volume.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Installer package hooks can execute with installation privileges.
+// Source: Unix process creation with host, image path and complete arguments.
+// Tuning: Inspect package scripts and signature status and validate deployment approval.
+// MITRE ATT&CK: T1546.016
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule detect_untrusted_installer_package {
+  meta:
+    author = "Detection Engineering"
+    description = "Installer utility requests installation of an untrusted temporary package on the macOS system volume."
+    severity = "HIGH"
+    mitre_attack_technique = "T1546.016"
+    mitre_attack_tactic = "TA0004 Privilege Escalation, TA0003 Persistence"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])installer$/ nocase
+    $e.target.process.command_line = /-allowUntrusted/ nocase
+    $e.target.process.command_line = /\s-pkg\s+"?(\/private)?\/tmp\/[^"]*\.pkg\b/ nocase
+    $e.target.process.command_line = /\s-target\s+\/(\s|$)/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

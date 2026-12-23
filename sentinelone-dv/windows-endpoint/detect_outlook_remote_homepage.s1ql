@@ -1,0 +1,16 @@
+// Description: Registry utility assigns an HTTP home page to the Outlook Inbox.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Classic Outlook can load remote content when a user views the folder.
+// Source: Windows process creation with host, image path and complete arguments.
+// Tuning: Check legacy Outlook policy, intranet portals and effective rendering settings.
+// MITRE ATT&CK: T1137.004
+// Enterprise visibility: Direct
+// Related YARA-L rule: detect_outlook_remote_homepage
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "reg.exe"
+AND TgtProcCmdLine ContainsCIS " add "
+AND TgtProcCmdLine ContainsCIS "\Microsoft\Office"
+AND TgtProcCmdLine ContainsCIS "\Outlook\WebView\Inbox"
+AND TgtProcCmdLine ContainsCIS "/v URL"
+AND TgtProcCmdLine ContainsCIS "http://"

@@ -1,0 +1,47 @@
+// Description: Sysmon reports image replacement before a network sensor identifies a control channel from the same process.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A replaced image communicating with a control server warrants immediate memory investigation.
+// Source: Sysmon 25 plus independently confirmed network activity enriched with the originating process GUID.
+// Tuning: Exclude approved simulations and verify process identity, image contents and thread history.
+// MITRE ATT&CK: T1055.012
+// Enterprise visibility: Partial
+// Match window: 10m after $image
+
+rule detect_replaced_image_control_channel {
+  meta:
+    author = "Detection Engineering"
+    description = "Sysmon reports image replacement before a network sensor identifies a control channel from the same process."
+    severity = "HIGH"
+    mitre_attack_technique = "T1055.012"
+    mitre_attack_tactic = "TA0005 Stealth, TA0004 Privilege Escalation"
+
+  events:
+    $image.metadata.log_type = "WINDOWS_SYSMON"
+    $image.metadata.product_event_type = "25"
+    $image.metadata.description = "Image is replaced"
+    $image.principal.hostname = $host
+    $image.target.process.product_specific_process_id = $guid
+
+    $flow.metadata.product_name in %c2_sensor_products
+    $flow.security_result.rule_name in %confirmed_c2_rules
+    $flow.security_result.action = "ALLOW"
+    $flow.network.direction = "OUTBOUND"
+    $flow.network.sent_bytes > 0
+    $flow.principal.hostname = $host
+    $flow.principal.process.product_specific_process_id = $guid
+    $flow.target.ip != ""
+
+  match:
+    $host, $guid over 10m after $image
+
+  outcome:
+    $risk_score = 85
+    $destinations = array_distinct($flow.target.ip)
+
+  condition:
+    $image and $flow
+
+  options:
+    suppression_window = 30m
+}
