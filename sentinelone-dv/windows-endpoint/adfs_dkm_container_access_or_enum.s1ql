@@ -1,0 +1,7 @@
+// Description: Detects Event 4662 access or CLI/PowerShell enumeration of the AD FS DKM container (CVE-2026-56155).
+// CVE: CVE-2026-56155
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-56155
+// MITRE ATT&CK: T1068, T1552, T1550
+// Severity: CRITICAL
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName In ("powershell.exe", "pwsh.exe", "cmd.exe", "ldifde.exe", "dsquery.exe") AND (TgtProcCmdLine ContainsCIS "CN=ADFS" OR TgtProcCmdLine ContainsCIS "EncryptedPfx" OR TgtProcCmdLine ContainsCIS "Get-AdfsCertificate")

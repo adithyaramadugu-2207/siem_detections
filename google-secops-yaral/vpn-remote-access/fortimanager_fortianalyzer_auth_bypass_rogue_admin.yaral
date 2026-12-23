@@ -1,0 +1,43 @@
+// Description: Detects FortiManager/FortiAnalyzer auth anomalies, rogue admin creation, or unexpected outbound egress (CVE-2026-147577, FG-IR-26-290).
+// CVE: CVE-2026-147577, FG-IR-26-290
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-147577
+// MITRE ATT&CK: T1190, T1136, T1059
+// Severity: CRITICAL
+
+rule fortimanager_fortianalyzer_auth_bypass_rogue_admin {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects FortiManager/FortiAnalyzer auth anomalies, rogue admin creation, or unexpected outbound egress (CVE-2026-147577, FG-IR-26-290)."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Initial Access, Persistence, Execution"
+    mitre_attack_technique = "T1190, T1136, T1059"
+    reference = "CVE-2026-147577, FG-IR-26-290"
+
+  events:
+    $fmg.metadata.vendor_name = "Fortinet"
+    $fmg.metadata.product_name = /FortiManager|FortiAnalyzer/ nocase
+    $fmg.principal.ip = $fmg_ip
+    ($fmg.metadata.event_type = /USER_CREATION|USER_LOGIN/ or
+     $fmg.metadata.description = /(a_auth_keys\.bak|add admin|authorized_keys)/ nocase)
+
+    $net.metadata.event_type = "NETWORK_CONNECTION"
+    $net.principal.ip = $fmg_ip
+    $net.network.direction = "OUTBOUND"
+    $net.target.port != 53
+    $net.target.port != 123
+    $net.target.port != 514
+
+  match:
+    $fmg_ip over 20m
+
+  outcome:
+    $risk_score = 95
+    $dest_ips = array_distinct($net.target.ip)
+    $users = array_distinct($fmg.target.user.userid)
+
+  condition:
+    $fmg and $net
+
+  options:
+    suppression_window = 1h
+}

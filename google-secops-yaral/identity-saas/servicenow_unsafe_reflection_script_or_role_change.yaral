@@ -1,0 +1,39 @@
+// Description: Detects suspicious ServiceNow script/reflection endpoint requests correlated with server-side script or role changes (CVE-2026-138442).
+// CVE: CVE-2026-138442
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-138442
+// MITRE ATT&CK: T1190, T1059
+// Severity: HIGH
+
+rule servicenow_unsafe_reflection_script_or_role_change {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects suspicious ServiceNow script/reflection endpoint requests correlated with server-side script or role changes (CVE-2026-138442)."
+    severity = "HIGH"
+    mitre_attack_tactic = "Initial Access, Execution"
+    mitre_attack_technique = "T1190, T1059"
+    reference = "CVE-2026-138442"
+
+  events:
+    $http.metadata.event_type = "NETWORK_HTTP"
+    $http.target.url = /(sys\.scripts\.do|\/api\/now\/|Glide|reflection)/ nocase
+    $http.principal.ip = $src_ip
+    $http.target.hostname = $sn_host
+
+    $aud.metadata.product_name = /ServiceNow/ nocase
+    $aud.target.hostname = $sn_host
+    $aud.metadata.event_type = /USER_RESOURCE_UPDATE_CONTENT|GROUP_MODIFICATION|SETTING_MODIFICATION/
+
+  match:
+    $sn_host, $src_ip over 15m
+
+  outcome:
+    $risk_score = 86
+    $urls = array_distinct($http.target.url)
+    $users = array_distinct($aud.principal.user.userid)
+
+  condition:
+    $http and $aud
+
+  options:
+    suppression_window = 1h
+}

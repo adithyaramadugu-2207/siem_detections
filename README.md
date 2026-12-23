@@ -1,6 +1,6 @@
 # Detection rules
 
-368 Google SecOps rules across 18 categories. **271 SIEM Only** rules use centralized logs or vendor verdicts. **97 SIEM + EDR** rules have host searches for both Falcon LogScale and SentinelOne legacy Deep Visibility. Validate with representative positive and negative events before enabling alerts.
+373 Google SecOps rules across 18 categories. **275 SIEM Only** rules use centralized logs or vendor verdicts. **98 SIEM + EDR** rules have host searches for both Falcon LogScale and SentinelOne legacy Deep Visibility. Validate with representative positive and negative events before enabling alerts.
 
 | Log source | SIEM Only | SIEM + EDR | Total |
 |---|---:|---:|---:|
@@ -10,18 +10,18 @@
 | database-dlp-storage | 10 | 4 | 14 |
 | dns | 11 | 0 | 11 |
 | email-security | 17 | 2 | 19 |
-| endpoint-alerts | 11 | 0 | 11 |
-| identity-saas | 27 | 0 | 27 |
+| endpoint-alerts | 12 | 0 | 12 |
+| identity-saas | 28 | 0 | 28 |
 | linux-macos | 0 | 29 | 29 |
 | network-firewall | 17 | 0 | 17 |
 | secrets-pam | 11 | 0 | 11 |
 | source-control | 12 | 0 | 12 |
 | threat-intel | 12 | 0 | 12 |
 | virtualization | 13 | 0 | 13 |
-| vpn-remote-access | 19 | 4 | 23 |
+| vpn-remote-access | 21 | 4 | 25 |
 | waf-load-balancer | 14 | 0 | 14 |
 | web-proxy | 14 | 0 | 14 |
-| windows-endpoint | 0 | 48 | 48 |
+| windows-endpoint | 0 | 49 | 49 |
 
 ## Repository-wide Enterprise ATT&CK v20.1 coverage
 
@@ -450,3 +450,8 @@ The review prioritizes production signals available to defenders. It does not cl
 | linux-macos | linux_bpf_reuseport_lpe_root_shell | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/linux_bpf_reuseport_lpe_root_shell.yaral) | [CQL](crowdstrike-cql/linux-macos/linux_bpf_reuseport_lpe_root_shell.cql) | [S1](sentinelone-dv/linux-macos/linux_bpf_reuseport_lpe_root_shell.s1ql) |
 | vpn-remote-access | cisco_expressway_hardcoded_creds_rce_egress | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/cisco_expressway_hardcoded_creds_rce_egress.yaral) | — | — |
 | waf-load-balancer | drupal_core_missing_auth_privileged_change | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/drupal_core_missing_auth_privileged_change.yaral) | — | — |
+| windows-endpoint | adfs_dkm_container_access_or_enum | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/adfs_dkm_container_access_or_enum.yaral) | [CQL](crowdstrike-cql/windows-endpoint/adfs_dkm_container_access_or_enum.cql) | [S1](sentinelone-dv/windows-endpoint/adfs_dkm_container_access_or_enum.s1ql) |
+| vpn-remote-access | fortimanager_fortianalyzer_auth_bypass_rogue_admin | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/fortimanager_fortianalyzer_auth_bypass_rogue_admin.yaral) | — | — |
+| vpn-remote-access | panos_userid_portal_oob_rce_egress | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/panos_userid_portal_oob_rce_egress.yaral) | — | — |
+| identity-saas | servicenow_unsafe_reflection_script_or_role_change | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/servicenow_unsafe_reflection_script_or_role_change.yaral) | — | — |
+| endpoint-alerts | apple_ios_ipados_sqli_mdm_compromise_egress | SIEM Only | [YARA-L](google-secops-yaral/endpoint-alerts/apple_ios_ipados_sqli_mdm_compromise_egress.yaral) | — | — |

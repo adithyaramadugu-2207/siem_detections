@@ -1,0 +1,41 @@
+// Description: Detects PAN-OS User-ID/Captive Portal daemon crash or error correlated with unexpected outbound egress (CVE-2026-0300).
+// CVE: CVE-2026-0300
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-0300
+// MITRE ATT&CK: T1190, T1059
+// Severity: CRITICAL
+
+rule panos_userid_portal_oob_rce_egress {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects PAN-OS User-ID/Captive Portal daemon crash or error correlated with unexpected outbound egress (CVE-2026-0300)."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Initial Access, Execution"
+    mitre_attack_technique = "T1190, T1059"
+    reference = "CVE-2026-0300"
+
+  events:
+    $pan.metadata.vendor_name = "Palo Alto Networks"
+    $pan.metadata.product_name = /PAN-OS/ nocase
+    $pan.metadata.description = /(useridd|captive.?portal|appweb).*(crash|restart|signal|coredump|terminated)/ nocase
+    $pan.principal.ip = $fw_ip
+
+    $net.metadata.event_type = "NETWORK_CONNECTION"
+    $net.principal.ip = $fw_ip
+    $net.network.direction = "OUTBOUND"
+    $net.target.port != 53
+    $net.target.port != 123
+
+  match:
+    $fw_ip over 20m
+
+  outcome:
+    $risk_score = 94
+    $dest_ips = array_distinct($net.target.ip)
+    $dest_ports = array_distinct($net.target.port)
+
+  condition:
+    $pan and $net
+
+  options:
+    suppression_window = 1h
+}

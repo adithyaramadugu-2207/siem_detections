@@ -1,0 +1,39 @@
+// Description: Detects Event 4662 access or CLI/PowerShell enumeration of the AD FS DKM container (CVE-2026-56155).
+// CVE: CVE-2026-56155
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-56155
+// MITRE ATT&CK: T1068, T1552, T1550
+// Severity: CRITICAL
+
+rule adfs_dkm_container_access_or_enum {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects Event 4662 access or CLI/PowerShell enumeration of the AD FS DKM container (CVE-2026-56155)."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Privilege Escalation, Credential Access, Defense Evasion"
+    mitre_attack_technique = "T1068, T1552, T1550"
+    reference = "CVE-2026-56155"
+
+  events:
+    $e.principal.hostname = $host
+    $e.principal.user.userid != /(adfs|gmsa)/ nocase
+    (
+      ($e.metadata.product_event_type = "4662" and
+       $e.metadata.description = /(CN=ADFS|Program Data|EncryptedPfx)/ nocase) or
+      ($e.metadata.event_type = "PROCESS_LAUNCH" and
+       $e.target.process.command_line = /(CN=ADFS|EncryptedPfx|ADFSDump|Get-AdfsCertificate)/ nocase)
+    )
+
+  match:
+    $host over 10m
+
+  outcome:
+    $risk_score = 92
+    $users = array_distinct($e.principal.user.userid)
+    $cmds = array_distinct($e.target.process.command_line)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}
