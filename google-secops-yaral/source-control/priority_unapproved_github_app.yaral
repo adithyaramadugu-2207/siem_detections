@@ -1,0 +1,41 @@
+// Description: An unexpected actor installs an unapproved GitHub App in a protected organization.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Persistent third-party integration can expose source and privileged automation.
+// Source: Organization audit integration installation with immutable app ID, organization and installer.
+// Tuning: Check approved integrations, application ID, repository scope and effective permissions.
+// MITRE ATT&CK: T1671
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule priority_unapproved_github_app {
+  meta:
+    author = "Detection Engineering"
+    description = "An unexpected actor installs an unapproved GitHub App in a protected organization."
+    severity = "HIGH"
+    mitre_attack_technique = "T1671"
+    mitre_attack_tactic = "TA0003 Persistence"
+
+  events:
+    $e.metadata.product_name in %github_org_audit_sources
+    $e.metadata.product_event_type = "integration_installation.create"
+    $e.target.administrative_domain in %protected_github_orgs
+    $e.target.administrative_domain = $org
+    $e.target.resource.name = $app
+    not $e.target.resource.name in %approved_github_app_ids
+    $e.principal.user.userid = $installer
+    not $e.principal.user.userid in %github_integration_admins
+
+  match:
+    $org, $app, $installer over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

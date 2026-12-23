@@ -16,6 +16,7 @@ def rows(name, key):
 
 baseline = rows('attack/gap-review.csv', 'ID')
 review = rows('attack/p1-review.csv', 'ID')
+followup = rows('attack/p1-followup.csv', 'ID')
 matrix = rows('kill-chain/coverage.csv', 'ATT&CK 20.1 ID')
 families = rows('attack/families.csv', 'Family')
 assert len(review) == 137 and review.keys() == {k for k,v in baseline.items() if v['Priority']=='P1'}
@@ -24,7 +25,7 @@ for k,r in review.items():
     if r['Disposition'] == 'Deferred':
         assert not r['Family']
         if matrix[k]['Repository coverage'] == 'None':
-            assert r['Decision'] in matrix[k]['Review']
+            assert followup[k]['Decision'] in matrix[k]['Review']
     else:
         assert r['Disposition'] == families[r['Family']]['Visibility']
 

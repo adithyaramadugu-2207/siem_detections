@@ -1,0 +1,39 @@
+// Description: Registry console requests a numbered cached domain logon value.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: This protected value can contain cached domain credential material.
+// Source: Windows process creation with host, image path and complete arguments.
+// Tuning: Check approved forensics. Confirm access status and token privileges without exporting values.
+// MITRE ATT&CK: T1003.005
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule priority_domain_cache_query {
+  meta:
+    author = "Detection Engineering"
+    description = "Registry console requests a numbered cached domain logon value."
+    severity = "HIGH"
+    mitre_attack_technique = "T1003.005"
+    mitre_attack_tactic = "TA0006 Credential Access"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])reg\.exe$/ nocase
+    $e.target.process.command_line = /\s+query\s+/ nocase
+    $e.target.process.command_line = /\\SECURITY\\Cache"?\s/ nocase
+    $e.target.process.command_line = /\/v\s+"?NL\$[0-9]+"?(\s|$)/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

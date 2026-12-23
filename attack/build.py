@@ -117,6 +117,14 @@ for k, row in p1.items():
         priorities[k] = 'P1 - '+row['Decision']
     elif row['Family'] in mapped[k][row['Disposition']]:
         evidence_notes[k] = families[row['Family']][4]
+# Keep the original P1 review immutable and refine its 115 deferred rows.
+followup = {r['ID']: r for r in read_rows(AUDIT/'p1-followup.csv')}
+assert followup.keys() == {k for k,r in p1.items() if r['Disposition']=='Deferred'}
+for k, row in followup.items():
+    if row['Disposition'] == 'Deferred':
+        priorities[k] = 'P1 - '+row['Decision']
+    elif row['Family'] in mapped[k][row['Disposition']]:
+        evidence_notes[k] = families[row['Family']][4]
 priorities.update({
     'T1587.001': 'Adversary development usually occurs outside enterprise sensors.',
     'T1593.003': 'Public repository reads can be anonymous and external to organization audit.',

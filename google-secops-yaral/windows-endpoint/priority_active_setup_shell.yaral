@@ -1,0 +1,41 @@
+// Description: An Active Setup component receives a PowerShell startup command.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: The component can execute as users sign in.
+// Source: Windows process creation with host, image path and complete arguments.
+// Tuning: Validate signed packaging workflows and check the registered component ID.
+// MITRE ATT&CK: T1547.014
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule priority_active_setup_shell {
+  meta:
+    author = "Detection Engineering"
+    description = "An Active Setup component receives a PowerShell startup command."
+    severity = "HIGH"
+    mitre_attack_technique = "T1547.014"
+    mitre_attack_tactic = "TA0003 Persistence, TA0004 Privilege Escalation"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])reg\.exe$/ nocase
+    $e.target.process.command_line = /\s+add\s+/ nocase
+    $e.target.process.command_line = /\\Active\s+Setup\\Installed\s+Components/ nocase
+    $e.target.process.command_line = /\/v\s+StubPath/ nocase
+    $e.target.process.command_line = /\s+\/d\s+/ nocase
+    $e.target.process.command_line = /powershell\.exe/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

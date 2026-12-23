@@ -1,0 +1,42 @@
+// Description: DLP confirms a sensitive file transfer to an unmanaged external host using cleartext FTP.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Cleartext delivery to an unmanaged destination can expose classified files.
+// Source: File transfer DLP with completed plaintext FTP upload classification and external destination.
+// Tuning: Review partner exceptions and confirm the absence of a control channel and transport protection.
+// MITRE ATT&CK: T1048.003
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule priority_sensitive_plaintext_ftp {
+  meta:
+    author = "Detection Engineering"
+    description = "DLP confirms a sensitive file transfer to an unmanaged external host using cleartext FTP."
+    severity = "HIGH"
+    mitre_attack_technique = "T1048.003"
+    mitre_attack_tactic = "TA0010 Exfiltration"
+
+  events:
+    $e.metadata.product_name in %transfer_dlp_products
+    $e.metadata.product_event_type in %completed_cleartext_ftp_uploads
+    $e.security_result.rule_name in %external_sensitive_ftp_policies
+    $e.security_result.action = "ALLOW"
+    $e.network.direction = "OUTBOUND"
+    $e.network.sent_bytes > 0
+    $e.principal.user.userid = $actor
+    $e.target.hostname = $site
+    not $e.target.hostname in %approved_ftp_partners
+
+  match:
+    $actor, $site over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

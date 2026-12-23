@@ -1,0 +1,17 @@
+// Description: Registry console points the screen saver at a public user directory.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A user-writable program can run after an idle period.
+// Source: Windows process creation with host, image path and complete arguments.
+// Tuning: Verify corporate screen saver deployment and the signed binary.
+// MITRE ATT&CK: T1546.002
+// Enterprise visibility: Direct
+// Related YARA-L rule: priority_public_screensaver
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "reg.exe"
+AND TgtProcCmdLine ContainsCIS " add "
+AND TgtProcCmdLine ContainsCIS "\Control Panel\Desktop"
+AND TgtProcCmdLine ContainsCIS "/v SCRNSAVE.EXE"
+AND TgtProcCmdLine ContainsCIS " /d "
+AND TgtProcCmdLine ContainsCIS "\Users\Public"
+AND TgtProcCmdLine ContainsCIS ".scr"

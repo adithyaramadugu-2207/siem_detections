@@ -1,0 +1,16 @@
+// Description: An Active Setup component receives a PowerShell startup command.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: The component can execute as users sign in.
+// Source: Windows process creation with host, image path and complete arguments.
+// Tuning: Validate signed packaging workflows and check the registered component ID.
+// MITRE ATT&CK: T1547.014
+// Enterprise visibility: Direct
+// Related YARA-L rule: priority_active_setup_shell
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "reg.exe"
+AND TgtProcCmdLine ContainsCIS " add "
+AND TgtProcCmdLine ContainsCIS "\Active Setup\Installed Components"
+AND TgtProcCmdLine ContainsCIS "/v StubPath"
+AND TgtProcCmdLine ContainsCIS " /d "
+AND TgtProcCmdLine ContainsCIS "powershell.exe"

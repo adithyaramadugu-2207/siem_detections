@@ -1,0 +1,41 @@
+// Description: One client successfully uses local administrator identities on three member computers in five minutes.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Rapid use of local administrators across machines can indicate lateral movement.
+// Source: Windows Security 4624 with destination-local SAM identity verified as an administrator.
+// Tuning: Validate approved fleet management sources, bastions and shared NAT before enabling.
+// MITRE ATT&CK: T1078.003
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule priority_local_admin_remote_fanout {
+  meta:
+    author = "Detection Engineering"
+    description = "One client successfully uses local administrator identities on three member computers in five minutes."
+    severity = "HIGH"
+    mitre_attack_technique = "T1078.003"
+    mitre_attack_tactic = "TA0005 Stealth, TA0003 Persistence, TA0004 Privilege Escalation, TA0001 Initial Access"
+
+  events:
+    $e.metadata.log_type = "WINEVTLOG"
+    $e.metadata.product_event_type = "4624"
+    $e.metadata.description = /^LogonType=(3|10) AccountScope=Local IsAdmin=true$/
+    $e.target.hostname in %windows_member_hosts
+    $e.target.user.userid != ""
+    $e.principal.ip = $source
+    not $e.principal.ip in %admin_management_ips
+
+  match:
+    $source over 5m
+
+  outcome:
+    $risk_score = 85
+    $targets = count_distinct($e.target.hostname)
+    $hosts = array_distinct($e.target.hostname)
+
+  condition:
+    $e and $targets >= 3
+
+  options:
+    suppression_window = 30m
+}

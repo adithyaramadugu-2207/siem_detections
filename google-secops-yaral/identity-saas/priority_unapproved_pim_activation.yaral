@@ -1,0 +1,40 @@
+// Description: Entra records completed activation of a protected directory role by an unexpected beneficiary.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Time-limited elevation permits sensitive changes before access expires.
+// Source: Successful directory PIM activation with beneficiary and role ID.
+// Tuning: Compare the approval record and eligible assignments with the active responder roster.
+// MITRE ATT&CK: T1548.005
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule priority_unapproved_pim_activation {
+  meta:
+    author = "Detection Engineering"
+    description = "Entra records completed activation of a protected directory role by an unexpected beneficiary."
+    severity = "HIGH"
+    mitre_attack_technique = "T1548.005"
+    mitre_attack_tactic = "TA0004 Privilege Escalation"
+
+  events:
+    $e.metadata.product_name in %entra_directory_audit
+    $e.metadata.product_event_type = "Add member to role completed (PIM activation)"
+    $e.security_result.action = "ALLOW"
+    $e.target.resource.name in %protected_pim_roles
+    $e.target.resource.name = $role
+    $e.target.user.userid = $beneficiary
+    not $e.target.user.userid in %approved_pim_beneficiaries
+
+  match:
+    $beneficiary, $role over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

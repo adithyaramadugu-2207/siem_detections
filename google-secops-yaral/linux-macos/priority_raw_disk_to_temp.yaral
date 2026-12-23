@@ -1,0 +1,38 @@
+// Description: Disk copying utility reads a whole disk device into temporary storage.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Raw device access can bypass normal file access controls.
+// Source: Unix process creation with host, image path and complete arguments.
+// Tuning: Check authorized imaging and recovery jobs and verify bytes actually read.
+// MITRE ATT&CK: T1006
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule priority_raw_disk_to_temp {
+  meta:
+    author = "Detection Engineering"
+    description = "Disk copying utility reads a whole disk device into temporary storage."
+    severity = "HIGH"
+    mitre_attack_technique = "T1006"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])dd$/ nocase
+    $e.target.process.command_line = /\sif=\/dev\/(sd[a-z]|nvme[0-9]+n[0-9]+)(\s|$)/ nocase
+    $e.target.process.command_line = /\s+of=\/tmp\// nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

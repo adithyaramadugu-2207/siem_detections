@@ -1,0 +1,41 @@
+// Description: An unexpected principal creates a directory replication settings object on a domain controller.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An unauthorized replica can change directory trust and replication behavior.
+// Source: DC Security 5137 with object class and distinguished name.
+// Tuning: Verify domain controller promotion and recovery tickets. Check subsequent replication activity.
+// MITRE ATT&CK: T1207
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule priority_directory_replica_creation {
+  meta:
+    author = "Detection Engineering"
+    description = "An unexpected principal creates a directory replication settings object on a domain controller."
+    severity = "HIGH"
+    mitre_attack_technique = "T1207"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+
+  events:
+    $e.metadata.log_type = "WINEVTLOG"
+    $e.metadata.product_event_type = "5137"
+    $e.principal.hostname in %domain_controllers
+    $e.metadata.description = /(^|\s)ObjectClass=nTDSDSA(\s|$)/ nocase
+    $e.target.resource.name = /^CN=NTDS Settings,CN=.+,CN=Servers,CN=.+,CN=Sites,CN=Configuration,/ nocase
+    $e.target.resource.name = $replica
+    $e.principal.user.userid = $actor
+    not $e.principal.user.userid in %replica_provisioners
+
+  match:
+    $actor, $replica over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -8,17 +8,17 @@ T1003.001,LSASS Memory,TA0006 Credential Access,Partial,,"ckc_lsass_dump, win_ls
 T1003.002,Security Account Manager,TA0006 Credential Access,Partial,,win_sam_system_ntds_hive_dump,1,1,1,0,None,Investigate a proxy signal. No direct evidence credited.
 T1003.003,NTDS,TA0006 Credential Access,Partial,,win_sam_system_ntds_hive_dump,1,1,1,0,None,Investigate a proxy signal. No direct evidence credited.
 T1003.004,LSA Secrets,TA0006 Credential Access,Direct,lsa_secrets_registry_query,,1,1,1,0,None,Explicit LSA Secrets registry query attempt. Verify read access and token context. Memory access remains blind.
-T1003.005,Cached Domain Credentials,TA0006 Credential Access,None,,,0,0,0,0,None,"P1 - Audit caller, access type and protected cache, memory or volume object. Backup tools commonly open these objects."
+T1003.005,Cached Domain Credentials,TA0006 Credential Access,Direct,priority_domain_cache_query,,1,1,1,0,None,Registry console requests a numbered cached domain logon value.
 T1003.006,DCSync,TA0006 Credential Access,Partial,,"ckc_replication_rights, idp_ad_dcsync_replication_request",2,0,0,1,Partial,Investigate a proxy signal. No direct evidence credited.
-T1003.007,Proc Filesystem,TA0006 Credential Access,None,,,0,0,0,0,None,"P1 - Audit caller, access type and protected cache, memory or volume object. Backup tools commonly open these objects."
+T1003.007,Proc Filesystem,TA0006 Credential Access,Partial,,priority_proc_environment_password,1,1,1,0,None,Search utility looks for password references in a numbered process environment.
 T1003.008,/etc/passwd and /etc/shadow,TA0006 Credential Access,Partial,,linux_passwd_shadow_credential_access,1,1,1,0,None,Investigate a proxy signal. No direct evidence credited.
 T1005,Data from Local System,TA0009 Collection,None,,,0,0,0,0,None,P2 - Require sensitive object reads or content tracing plus staging provenance. File presence is insufficient.
-T1006,Direct Volume Access,TA0005 Stealth,None,,,0,0,0,0,None,"P1 - Audit caller, access type and protected cache, memory or volume object. Backup tools commonly open these objects."
+T1006,Direct Volume Access,TA0005 Stealth,Direct,priority_raw_disk_to_temp,,1,1,1,0,None,Disk copying utility reads a whole disk device into temporary storage.
 T1007,System Service Discovery,TA0007 Discovery,None,,,0,0,0,0,None,P2 - Require abnormal breadth or a suspicious caller. Routine inventory produces the same events.
 T1008,Fallback Channels,TA0011 Command and Control,None,,,0,0,0,0,None,P2 - Join decoded network protocol or proxy evidence to a known control channel. Traffic volume is ambiguous.
 T1010,Application Window Discovery,TA0007 Discovery,None,,,0,0,0,0,None,P2 - Require abnormal breadth or a suspicious caller. Routine inventory produces the same events.
 T1011,Exfiltration Over Other Network Medium,TA0010 Exfiltration,None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
-T1011.001,Exfiltration Over Bluetooth,TA0010 Exfiltration,None,,,0,0,0,0,None,P1 - Correlate paired device identity and actual outbound file transfer with sensitive content.
+T1011.001,Exfiltration Over Bluetooth,TA0010 Exfiltration,None,,,0,0,0,0,None,"P1 - Require Bluetooth object transfer completion, receiver device ID and content classification."
 T1012,Query Registry,TA0007 Discovery,None,,,0,0,0,0,None,P2 - Require abnormal breadth or a suspicious caller. Routine inventory produces the same events.
 T1014,Rootkit,TA0005 Stealth,Partial,,defender_rootkit_verdict,1,0,0,0,None,Investigate a proxy signal. No direct evidence credited.
 T1016,System Network Configuration Discovery,TA0007 Discovery,None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
@@ -30,11 +30,11 @@ T1020.001,Traffic Duplication,TA0010 Exfiltration,Partial,,p1_traffic_mirror_ses
 T1021,Remote Services,TA0008 Lateral Movement,Partial,,fw_inbound_rdp_smb_exposed_internet,1,0,0,0,None,Investigate a proxy signal. No direct evidence credited.
 T1021.001,Remote Desktop Protocol,TA0008 Lateral Movement,Direct,v20_rdp_success_fanout,,1,0,0,0,None,Confirm intent and outcome.
 T1021.002,SMB/Windows Admin Shares,TA0008 Lateral Movement,Partial,,ckc_remote_admin_share,1,0,0,1,Partial,Investigate a proxy signal. No direct evidence credited.
-T1021.003,Distributed Component Object Model,TA0008 Lateral Movement,None,,,0,0,0,0,None,P1 - Join authenticated session source and trust relationship to destination activity. Require exact service and authorization data.
+T1021.003,Distributed Component Object Model,TA0008 Lateral Movement,None,,,0,0,0,0,None,P1 - Resolve COM activation to a remote caller and process on the receiving host.
 T1021.004,SSH,TA0008 Lateral Movement,Direct,v20_ssh_success_fanout,fw_outbound_ssh_scp_from_workstation,2,0,0,0,None,Confirm intent and outcome.
-T1021.005,VNC,TA0008 Lateral Movement,None,,,0,0,0,0,None,P1 - Join authenticated session source and trust relationship to destination activity. Require exact service and authorization data.
+T1021.005,VNC,TA0008 Lateral Movement,Direct,priority_vnc_jump_fanout,,1,0,0,0,None,One account opens VNC sessions to three protected hosts through a remote access gateway in five minutes.
 T1021.006,Windows Remote Management,TA0008 Lateral Movement,Direct,winrm_encoded_powershell_child,,1,1,1,0,None,WinRM provider launches encoded PowerShell. Verify host binary and remote origin.
-T1021.007,Cloud Services,TA0008 Lateral Movement,None,,,0,0,0,0,None,P1 - Join authenticated session source and trust relationship to destination activity. Require exact service and authorization data.
+T1021.007,Cloud Services,TA0008 Lateral Movement,None,,,0,0,0,0,None,P1 - Join cloud service access to a newly reached workload or second security boundary.
 T1021.008,Direct Cloud VM Connections,TA0008 Lateral Movement,Direct,gap_ssm_session,,1,0,0,0,None,An unapproved principal opens a Systems Manager session to a protected instance.
 T1025,Data from Removable Media,TA0009 Collection,None,,,0,0,0,0,None,P2 - Require sensitive object reads or content tracing plus staging provenance. File presence is insufficient.
 T1027,Obfuscated Files or Information,TA0005 Stealth,None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
@@ -56,8 +56,8 @@ T1027.015,Compression,TA0005 Stealth,None,,,0,0,0,0,None,"P2 - Need file structu
 T1027.016,Junk Code Insertion,TA0005 Stealth,None,,,0,0,0,0,None,"P2 - Need file structure, runtime behavior or trusted provenance to distinguish concealment from normal software."
 T1027.017,SVG Smuggling,TA0005 Stealth,None,,,0,0,0,0,None,"P2 - Need file structure, runtime behavior or trusted provenance to distinguish concealment from normal software."
 T1027.018,Invisible Unicode,TA0005 Stealth,None,,,0,0,0,0,None,"P2 - Need file structure, runtime behavior or trusted provenance to distinguish concealment from normal software."
-T1029,Scheduled Transfer,TA0010 Exfiltration,None,,,0,0,0,0,None,P1 - Baseline repeated intervals or chunk sizes and establish sensitive content across related transfers.
-T1030,Data Transfer Size Limits,TA0010 Exfiltration,None,,,0,0,0,0,None,P1 - Baseline repeated intervals or chunk sizes and establish sensitive content across related transfers.
+T1029,Scheduled Transfer,TA0010 Exfiltration,None,,,0,0,0,0,None,P1 - Baseline recurring transfer intervals by actor and destination and exclude backup schedules.
+T1030,Data Transfer Size Limits,TA0010 Exfiltration,None,,,0,0,0,0,None,P1 - Identify repeated deliberate chunking of one sensitive object across completed outbound requests.
 T1033,System Owner/User Discovery,TA0007 Discovery,None,,,0,0,0,0,None,P2 - Require abnormal breadth or a suspicious caller. Routine inventory produces the same events.
 T1036,Masquerading,TA0005 Stealth,None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
 T1036.001,Invalid Code Signature,TA0005 Stealth,None,,,0,0,0,0,None,"P2 - Need file structure, runtime behavior or trusted provenance to distinguish concealment from normal software."
@@ -75,40 +75,40 @@ T1036.012,Browser Fingerprint,TA0005 Stealth,None,,,0,0,0,0,None,"P2 - Need file
 T1037,Boot or Logon Initialization Scripts,"TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
 T1037.001,Logon Script (Windows),"TA0003 Persistence, TA0004 Privilege Escalation",Direct,p1_user_logon_script,,1,1,1,0,None,Registry console requests a user logon script assignment.
 T1037.002,Login Hook,"TA0003 Persistence, TA0004 Privilege Escalation",Direct,p1_mac_login_hook,,1,1,1,0,None,Preferences utility writes a macOS login hook.
-T1037.003,Network Logon Script,"TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,"P1 - Validate effective script or job registration, writer and subsequent launch against provisioning."
-T1037.004,RC Scripts,"TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,"P1 - Validate effective script or job registration, writer and subsequent launch against provisioning."
-T1037.005,Startup Items,"TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,"P1 - Validate effective script or job registration, writer and subsequent launch against provisioning."
+T1037.003,Network Logon Script,"TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Join the effective directory logon script assignment to an unexpected share change and client execution.
+T1037.004,RC Scripts,"TA0003 Persistence, TA0004 Privilege Escalation",Direct,priority_rc_local_replace,,1,1,1,0,None,A temporary file is copied over the system rc.local startup script.
+T1037.005,Startup Items,"TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Inventory hosts supporting legacy StartupItems and verify launch from a newly modified bundle.
 T1039,Data from Network Shared Drive,TA0009 Collection,None,,,0,0,0,0,None,P2 - Require sensitive object reads or content tracing plus staging provenance. File presence is insufficient.
 T1040,Network Sniffing,"TA0006 Credential Access, TA0007 Discovery",None,,,0,0,0,0,None,P2 - Require link or protocol telemetry with source identity and credential or traffic evidence.
 T1041,Exfiltration Over C2 Channel,TA0010 Exfiltration,Partial,,c2_flow_large_egress,1,0,0,0,None,Large outbound transfer on a flagged flow. Verify the content and destination.
 T1046,Network Service Discovery,TA0007 Discovery,Direct,firewall_internal_lateral_scan_smb_rdp_winrm,"ckc_east_west_scan, network_internal_lateral_port_host_scan",3,0,0,1,Partial,Confirm intent and outcome.
 T1047,Windows Management Instrumentation,TA0002 Execution,None,,,0,0,0,0,None,P2 - Identify a specific runtime or utility with suspicious arguments and unusual parent or remote caller.
 T1048,Exfiltration Over Alternative Protocol,TA0010 Exfiltration,None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
-T1048.001,Exfiltration Over Symmetric Encrypted Non-C2 Protocol,TA0010 Exfiltration,None,,,0,0,0,0,None,"P1 - Verify the exact protection mode, non-control channel and outbound sensitive object. Ports alone cannot classify these."
-T1048.002,Exfiltration Over Asymmetric Encrypted Non-C2 Protocol,TA0010 Exfiltration,None,,,0,0,0,0,None,"P1 - Verify the exact protection mode, non-control channel and outbound sensitive object. Ports alone cannot classify these."
-T1048.003,Exfiltration Over Unencrypted Non-C2 Protocol,TA0010 Exfiltration,None,,,0,0,0,0,None,"P1 - Verify the exact protection mode, non-control channel and outbound sensitive object. Ports alone cannot classify these."
+T1048.001,Exfiltration Over Symmetric Encrypted Non-C2 Protocol,TA0010 Exfiltration,None,,,0,0,0,0,None,"P1 - Require evidence of the actual encryption method, sensitive upload and independent channel attribution. TLS alone is ambiguous."
+T1048.002,Exfiltration Over Asymmetric Encrypted Non-C2 Protocol,TA0010 Exfiltration,None,,,0,0,0,0,None,"P1 - Require evidence of the actual encryption method, sensitive upload and independent channel attribution. TLS alone is ambiguous."
+T1048.003,Exfiltration Over Unencrypted Non-C2 Protocol,TA0010 Exfiltration,Partial,,priority_sensitive_plaintext_ftp,1,0,0,0,None,DLP confirms a sensitive file transfer to an unmanaged external host using cleartext FTP.
 T1049,System Network Connections Discovery,TA0007 Discovery,None,,,0,0,0,0,None,P2 - Require abnormal breadth or a suspicious caller. Routine inventory produces the same events.
 T1052,Exfiltration Over Physical Medium,TA0010 Exfiltration,None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
 T1052.001,Exfiltration over USB,TA0010 Exfiltration,None,,,0,0,0,0,None,"P2 - Require device identity, mount records and associated copy or execution activity."
 T1053,Scheduled Task/Job,"TA0002 Execution, TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
-T1053.002,At,"TA0002 Execution, TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,"P1 - Validate effective script or job registration, writer and subsequent launch against provisioning."
+T1053.002,At,"TA0002 Execution, TA0003 Persistence, TA0004 Privilege Escalation",Direct,priority_at_temp_job,,1,1,1,0,None,A one-time scheduler reads a temporary job file for immediate or relative execution.
 T1053.003,Cron,"TA0002 Execution, TA0003 Persistence, TA0004 Privilege Escalation",Partial,,linux_cron_persistence_modification,1,1,1,0,None,Investigate a proxy signal. No direct evidence credited.
 T1053.005,Scheduled Task,"TA0002 Execution, TA0003 Persistence, TA0004 Privilege Escalation",Direct,ckc_task_encoded,win_scheduled_task_or_service_persistence,2,2,2,1,Direct,Confirm intent and outcome.
 T1053.006,Systemd Timers,"TA0002 Execution, TA0003 Persistence, TA0004 Privilege Escalation",Direct,p1_timer_from_temp,,1,1,1,0,None,Systemd enables a timer unit from a temporary location.
 T1053.007,Container Orchestration Job,"TA0002 Execution, TA0003 Persistence, TA0004 Privilege Escalation",Direct,gap_kubernetes_cronjob,,1,0,0,0,None,A non-deployer creates a scheduled workload in a Kubernetes system namespace.
 T1055,Process Injection,"TA0005 Stealth, TA0004 Privilege Escalation",Partial,,script_or_office_remote_thread,1,1,1,0,None,Remote thread between selected images. Inspect start address and memory to verify injection.
-T1055.001,Dynamic-link Library Injection,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,"P1 - Require method-specific API or memory events, process attribution and executable region provenance. Remote threads alone cannot identify the method."
-T1055.002,Portable Executable Injection,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,"P1 - Require method-specific API or memory events, process attribution and executable region provenance. Remote threads alone cannot identify the method."
-T1055.003,Thread Execution Hijacking,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,"P1 - Require method-specific API or memory events, process attribution and executable region provenance. Remote threads alone cannot identify the method."
-T1055.004,Asynchronous Procedure Call,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,"P1 - Require method-specific API or memory events, process attribution and executable region provenance. Remote threads alone cannot identify the method."
-T1055.005,Thread Local Storage,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,"P1 - Require method-specific API or memory events, process attribution and executable region provenance. Remote threads alone cannot identify the method."
-T1055.008,Ptrace System Calls,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,"P1 - Require method-specific API or memory events, process attribution and executable region provenance. Remote threads alone cannot identify the method."
-T1055.009,Proc Memory,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,"P1 - Require method-specific API or memory events, process attribution and executable region provenance. Remote threads alone cannot identify the method."
-T1055.011,Extra Window Memory Injection,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,"P1 - Require method-specific API or memory events, process attribution and executable region provenance. Remote threads alone cannot identify the method."
-T1055.012,Process Hollowing,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Join suspended process creation to image replacement and resumed execution. Validate equivalent sensor events before translating.
-T1055.013,Process Doppelgänging,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,"P1 - Require method-specific API or memory events, process attribution and executable region provenance. Remote threads alone cannot identify the method."
-T1055.014,VDSO Hijacking,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,"P1 - Require method-specific API or memory events, process attribution and executable region provenance. Remote threads alone cannot identify the method."
-T1055.015,ListPlanting,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,"P1 - Require method-specific API or memory events, process attribution and executable region provenance. Remote threads alone cannot identify the method."
+T1055.001,Dynamic-link Library Injection,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Verify cross-process write and remote load of the same DLL with loader and target provenance.
+T1055.002,Portable Executable Injection,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Validate a foreign executable image in target memory and transfer of execution into that region.
+T1055.003,Thread Execution Hijacking,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Observe actual thread context manipulation or APC dispatch to a foreign region with source attribution.
+T1055.004,Asynchronous Procedure Call,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Observe actual thread context manipulation or APC dispatch to a foreign region with source attribution.
+T1055.005,Thread Local Storage,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Inspect TLS callbacks and actual execution of an unexpected callback in a loaded image.
+T1055.008,Ptrace System Calls,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Correlate ptrace or proc memory writes with remote execution. Process environment reads do not establish writes.
+T1055.009,Proc Memory,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Correlate ptrace or proc memory writes with remote execution. Process environment reads do not establish writes.
+T1055.011,Extra Window Memory Injection,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Trace window memory or list control manipulation and resulting callback execution in the owner process.
+T1055.012,Process Hollowing,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Prioritize image replacement evidence tied to the same suspended and resumed process. Validate sensor-specific semantics.
+T1055.013,Process Doppelgänging,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,"P1 - Trace transacted executable creation, image section provenance and rollback tied to the new process."
+T1055.014,VDSO Hijacking,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Validate modified VDSO mappings against the running kernel and capture the writer.
+T1055.015,ListPlanting,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Trace window memory or list control manipulation and resulting callback execution in the owner process.
 T1056,Input Capture,"TA0009 Collection, TA0006 Credential Access",None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
 T1056.001,Keylogging,"TA0009 Collection, TA0006 Credential Access",None,,,0,0,0,0,None,P2 - Need capture API telemetry tied to an unexpected application and session.
 T1056.002,GUI Input Capture,"TA0009 Collection, TA0006 Credential Access",None,,,0,0,0,0,None,P2 - Need capture API telemetry tied to an unexpected application and session.
@@ -154,9 +154,9 @@ T1074,Data Staged,TA0009 Collection,None,,,0,0,0,0,None,Scope - Evaluate distinc
 T1074.001,Local Data Staging,TA0009 Collection,None,,,0,0,0,0,None,P2 - Require sensitive object reads or content tracing plus staging provenance. File presence is insufficient.
 T1074.002,Remote Data Staging,TA0009 Collection,None,,,0,0,0,0,None,P2 - Require sensitive object reads or content tracing plus staging provenance. File presence is insufficient.
 T1078,Valid Accounts,"TA0005 Stealth, TA0003 Persistence, TA0004 Privilege Escalation, TA0001 Initial Access",Partial,,"idp_multi_country_login, ioc_login_success, pam_breakglass_login, vpn_impossible_travel_concurrent_sessions",4,0,0,0,None,Investigate a proxy signal. No direct evidence credited.
-T1078.001,Default Accounts,"TA0005 Stealth, TA0003 Persistence, TA0004 Privilege Escalation, TA0001 Initial Access",None,,,0,0,0,0,None,P1 - Distinguish local or factory accounts from domain users with authoritative device inventory and unexpected successful access.
+T1078.001,Default Accounts,"TA0005 Stealth, TA0003 Persistence, TA0004 Privilege Escalation, TA0001 Initial Access",None,,,0,0,0,0,None,P1 - Require a verified factory account inventory and successful access outside commissioning workflows.
 T1078.002,Domain Accounts,"TA0005 Stealth, TA0003 Persistence, TA0004 Privilege Escalation, TA0001 Initial Access",Direct,p1_decoy_domain_logon,,1,0,0,0,None,A domain decoy account successfully authenticates to a Windows host.
-T1078.003,Local Accounts,"TA0005 Stealth, TA0003 Persistence, TA0004 Privilege Escalation, TA0001 Initial Access",None,,,0,0,0,0,None,P1 - Distinguish local or factory accounts from domain users with authoritative device inventory and unexpected successful access.
+T1078.003,Local Accounts,"TA0005 Stealth, TA0003 Persistence, TA0004 Privilege Escalation, TA0001 Initial Access",Direct,priority_local_admin_remote_fanout,,1,0,0,0,None,One client successfully uses local administrator identities on three member computers in five minutes.
 T1078.004,Cloud Accounts,"TA0005 Stealth, TA0003 Persistence, TA0004 Privilege Escalation, TA0001 Initial Access",Direct,ckc_root_access,"cloud_assume_role_cross_account_sts, cloud_root_account_console_login",3,0,0,1,Direct,Confirm intent and outcome.
 T1080,Taint Shared Content,TA0008 Lateral Movement,None,,,0,0,0,0,None,P2 - Trace trusted source changes through delivery and execution with verifiable artifact identity.
 T1082,System Information Discovery,TA0007 Discovery,None,,,0,0,0,0,None,P2 - Require abnormal breadth or a suspicious caller. Routine inventory produces the same events.
@@ -188,13 +188,13 @@ T1102.002,Bidirectional Communication,TA0011 Command and Control,Partial,,proxy_
 T1102.003,One-Way Communication,TA0011 Command and Control,None,,,0,0,0,0,None,P2 - Join decoded network protocol or proxy evidence to a known control channel. Traffic volume is ambiguous.
 T1104,Multi-Stage Channels,TA0011 Command and Control,None,,,0,0,0,0,None,P2 - Join decoded network protocol or proxy evidence to a known control channel. Traffic volume is ambiguous.
 T1105,Ingress Tool Transfer,TA0011 Command and Control,Direct,ckc_certutil_transfer,"linux_curl_wget_pipe_to_shell, proxy_executable_download_raw_ip, proxy_script_or_archive_download_from_cloud_storage, proxy_uncommon_risky_tld_access, win_lolbin_certutil_bitsadmin_download",6,3,3,1,Direct,Confirm intent and outcome.
-T1106,Native API,TA0002 Execution,None,,,0,0,0,0,None,"P1 - Require method-specific API or memory events, process attribution and executable region provenance. Remote threads alone cannot identify the method."
+T1106,Native API,TA0002 Execution,None,,,0,0,0,0,None,P1 - Require API or module load provenance tied to anomalous execution. Ordinary calls and shared libraries are pervasive.
 T1110,Brute Force,TA0006 Credential Access,Partial,,vpn_brute_force_auth_failures_burst,1,0,0,0,None,Investigate a proxy signal. No direct evidence credited.
 T1110.001,Password Guessing,TA0006 Credential Access,Partial,,idp_brute_force_single_account_lockout,1,0,0,0,None,Investigate a proxy signal. No direct evidence credited.
-T1110.002,Password Cracking,TA0006 Credential Access,None,,,0,0,0,0,None,P1 - Require evidence of unauthorized credential material processing. Server login failures cannot identify offline work.
+T1110.002,Password Cracking,TA0006 Credential Access,None,,,0,0,0,0,None,P1 - Require evidence of unauthorized processing of credential material. Online failures cannot reveal offline activity.
 T1110.003,Password Spraying,TA0006 Credential Access,Partial,,"ckc_idp_spray, identity_password_spray_distinct_accounts, idp_password_spray_followed_by_success",3,0,0,1,Partial,Investigate a proxy signal. No direct evidence credited.
-T1110.004,Credential Stuffing,TA0006 Credential Access,None,,,0,0,0,0,None,P1 - Require mechanism-specific issuance or interception evidence tied to actual application access. Authentication anomalies alone are ambiguous.
-T1111,Multi-Factor Authentication Interception,TA0006 Credential Access,None,,,0,0,0,0,None,P1 - Require mechanism-specific issuance or interception evidence tied to actual application access. Authentication anomalies alone are ambiguous.
+T1110.004,Credential Stuffing,TA0006 Credential Access,Partial,,priority_compromised_credential_burst,1,0,0,0,None,AWS WAF flags compromised credentials for five distinct login identities from one client on one application.
+T1111,Multi-Factor Authentication Interception,TA0006 Credential Access,None,,,0,0,0,0,None,P1 - Tie the challenged session to intercepted factors or unauthorized browser control with independent session evidence.
 T1112,Modify Registry,"TA0112 Defense Impairment, TA0003 Persistence",None,,,0,0,0,0,None,"P2 - Require operation-specific object changes with actor, old state and protected target scope."
 T1113,Screen Capture,TA0009 Collection,None,,,0,0,0,0,None,P2 - Need capture API telemetry tied to an unexpected application and session.
 T1114,Email Collection,TA0009 Collection,None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
@@ -211,16 +211,16 @@ T1127,Trusted Developer Utilities Proxy Execution,"TA0005 Stealth, TA0002 Execut
 T1127.001,MSBuild,"TA0005 Stealth, TA0002 Execution",Partial,,v20_msbuild_temp_project,1,1,1,0,None,Investigate a proxy signal. No direct evidence credited.
 T1127.002,ClickOnce,"TA0005 Stealth, TA0002 Execution",None,,,0,0,0,0,None,P2 - Identify a specific runtime or utility with suspicious arguments and unusual parent or remote caller.
 T1127.003,JamPlus,"TA0005 Stealth, TA0002 Execution",None,,,0,0,0,0,None,P2 - Identify a specific runtime or utility with suspicious arguments and unusual parent or remote caller.
-T1129,Shared Modules,TA0002 Execution,None,,,0,0,0,0,None,"P1 - Require method-specific API or memory events, process attribution and executable region provenance. Remote threads alone cannot identify the method."
+T1129,Shared Modules,TA0002 Execution,None,,,0,0,0,0,None,P1 - Require API or module load provenance tied to anomalous execution. Ordinary calls and shared libraries are pervasive.
 T1132,Data Encoding,TA0011 Command and Control,None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
 T1132.001,Standard Encoding,TA0011 Command and Control,None,,,0,0,0,0,None,P2 - Join decoded network protocol or proxy evidence to a known control channel. Traffic volume is ambiguous.
 T1132.002,Non-Standard Encoding,TA0011 Command and Control,None,,,0,0,0,0,None,P2 - Join decoded network protocol or proxy evidence to a known control channel. Traffic volume is ambiguous.
 T1133,External Remote Services,"TA0003 Persistence, TA0001 Initial Access",Direct,vpn_login_listed_anonymizer_ip,"citrix_netscaler_auth_bypass, ckc_vpn_anonymous_login, panos_globalprotect_auth_bypass, vpn_login_without_correlated_idp_mfa",5,0,0,1,Partial,Confirm intent and outcome.
 T1134,Access Token Manipulation,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
-T1134.001,Token Impersonation/Theft,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Capture token operations or actual creator versus reported parent and correlate effective process identity.
-T1134.002,Create Process with Token,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Capture token operations or actual creator versus reported parent and correlate effective process identity.
-T1134.003,Make and Impersonate Token,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Capture token operations or actual creator versus reported parent and correlate effective process identity.
-T1134.004,Parent PID Spoofing,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Capture token operations or actual creator versus reported parent and correlate effective process identity.
+T1134.001,Token Impersonation/Theft,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,"P1 - Record token identity, creation or duplication operation and effective process context across the privilege change."
+T1134.002,Create Process with Token,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,"P1 - Record token identity, creation or duplication operation and effective process context across the privilege change."
+T1134.003,Make and Impersonate Token,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,"P1 - Record token identity, creation or duplication operation and effective process context across the privilege change."
+T1134.004,Parent PID Spoofing,"TA0005 Stealth, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Compare kernel creator PID with the declared parent and resolve trusted brokering applications.
 T1134.005,SID-History Injection,"TA0005 Stealth, TA0004 Privilege Escalation",Direct,p1_sid_history_added,,1,0,0,0,None,A domain controller reports SID history addition by an actor outside the migration list.
 T1135,Network Share Discovery,TA0007 Discovery,None,,,0,0,0,0,None,P2 - Require abnormal breadth or a suspicious caller. Routine inventory produces the same events.
 T1136,Create Account,TA0003 Persistence,Partial,,"ai_synthetic_identity_rapid_sensitive_access, db_new_sysadmin_or_superuser_created",2,0,0,0,None,Investigate a proxy signal. No direct evidence credited.
@@ -228,17 +228,17 @@ T1136.001,Local Account,TA0003 Persistence,Partial,,vpn_local_admin_account_crea
 T1136.002,Domain Account,TA0003 Persistence,Direct,gap_domain_account_burst,,1,0,0,0,None,A single actor creates at least three domain users outside the provisioning workflow.
 T1136.003,Cloud Account,TA0003 Persistence,Direct,ai_openai_service_account_then_key,"ckc_openai_service_accounts, cloud_iam_user_or_access_key_created",3,0,0,1,Partial,Confirm intent and outcome.
 T1137,Office Application Startup,TA0003 Persistence,None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
-T1137.001,Office Template Macros,TA0003 Persistence,None,,,0,0,0,0,None,"P1 - Require application-specific registration, trusted publisher or consent inventory and resulting activity."
+T1137.001,Office Template Macros,TA0003 Persistence,None,,,0,0,0,0,None,P1 - Baseline signed templates and add-ins and correlate modification with a matching Office load.
 T1137.002,Office Test,TA0003 Persistence,Direct,p1_office_test_library,,1,1,1,0,None,Registry console assigns a DLL under the Office test performance key.
-T1137.003,Outlook Forms,TA0003 Persistence,None,,,0,0,0,0,None,"P1 - Require application-specific registration, trusted publisher or consent inventory and resulting activity."
-T1137.004,Outlook Home Page,TA0003 Persistence,None,,,0,0,0,0,None,"P1 - Require application-specific registration, trusted publisher or consent inventory and resulting activity."
-T1137.005,Outlook Rules,TA0003 Persistence,None,,,0,0,0,0,None,"P1 - Require application-specific registration, trusted publisher or consent inventory and resulting activity."
-T1137.006,Add-ins,TA0003 Persistence,None,,,0,0,0,0,None,"P1 - Require application-specific registration, trusted publisher or consent inventory and resulting activity."
+T1137.003,Outlook Forms,TA0003 Persistence,None,,,0,0,0,0,None,"P1 - Collect Outlook form, home page or rule configuration and the associated execution trigger. Forwarding alone is ambiguous."
+T1137.004,Outlook Home Page,TA0003 Persistence,None,,,0,0,0,0,None,"P1 - Collect Outlook form, home page or rule configuration and the associated execution trigger. Forwarding alone is ambiguous."
+T1137.005,Outlook Rules,TA0003 Persistence,None,,,0,0,0,0,None,"P1 - Collect Outlook form, home page or rule configuration and the associated execution trigger. Forwarding alone is ambiguous."
+T1137.006,Add-ins,TA0003 Persistence,None,,,0,0,0,0,None,P1 - Baseline signed templates and add-ins and correlate modification with a matching Office load.
 T1140,Deobfuscate/Decode Files or Information,TA0005 Stealth,Partial,,win_lolbin_certutil_bitsadmin_download,1,1,1,0,None,Investigate a proxy signal. No direct evidence credited.
 T1176,Software Extensions,TA0003 Persistence,None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
-T1176.001,Browser Extensions,TA0003 Persistence,None,,,0,0,0,0,None,"P1 - Require application-specific registration, trusted publisher or consent inventory and resulting activity."
-T1176.002,IDE Extensions,TA0003 Persistence,None,,,0,0,0,0,None,"P1 - Require application-specific registration, trusted publisher or consent inventory and resulting activity."
-T1185,Browser Session Hijacking,TA0009 Collection,None,,,0,0,0,0,None,P1 - Require mechanism-specific issuance or interception evidence tied to actual application access. Authentication anomalies alone are ambiguous.
+T1176.001,Browser Extensions,TA0003 Persistence,None,,,0,0,0,0,None,"P1 - Collect verified extension ID, publisher and effective installation in the browser or IDE. Package access alone is insufficient."
+T1176.002,IDE Extensions,TA0003 Persistence,None,,,0,0,0,0,None,"P1 - Collect verified extension ID, publisher and effective installation in the browser or IDE. Package access alone is insufficient."
+T1185,Browser Session Hijacking,TA0009 Collection,None,,,0,0,0,0,None,P1 - Tie the challenged session to intercepted factors or unauthorized browser control with independent session evidence.
 T1187,Forced Authentication,TA0006 Credential Access,None,,,0,0,0,0,None,P2 - Require link or protocol telemetry with source identity and credential or traffic evidence.
 T1189,Drive-by Compromise,TA0001 Initial Access,Partial,,ckc_drive_by_verdict,1,0,0,1,Partial,Investigate a proxy signal. No direct evidence credited.
 T1190,Exploit Public-Facing Application,TA0001 Initial Access,Partial,,"ckc_allowed_injection, mitel_micollab_mivb_exploit, ping_identity_pingam_disallowed_inputs, waf_http_smuggling_or_cl_te_anomaly, waf_path_traversal_lfi_attempt, waf_rce_jndi_or_ssti_payload, waf_sql_injection_probe_allowed_or_burst",7,0,0,1,Partial,Investigate a proxy signal. No direct evidence credited.
@@ -247,7 +247,7 @@ T1195.001,Compromise Software Dependencies and Development Tools,TA0001 Initial 
 T1195.002,Compromise Software Supply Chain,TA0001 Initial Access,Partial,,"ckc_unsigned_release, github_branch_policy_override, github_branch_protection_removed",3,0,0,1,Partial,Investigate a proxy signal. No direct evidence credited.
 T1195.003,Compromise Hardware Supply Chain,TA0001 Initial Access,None,,,0,0,0,0,None,Requires hardware provenance and inspection evidence.
 T1197,BITS Jobs,"TA0005 Stealth, TA0003 Persistence, TA0002 Execution",Direct,gap_bits_shell_notify,,1,1,1,0,None,BITS job notification configured to launch PowerShell.
-T1199,Trusted Relationship,TA0001 Initial Access,None,,,0,0,0,0,None,P1 - Join authenticated session source and trust relationship to destination activity. Require exact service and authorization data.
+T1199,Trusted Relationship,TA0001 Initial Access,None,,,0,0,0,0,None,P1 - Map partner tenancy and delegation chain to unapproved downstream access.
 T1200,Hardware Additions,TA0001 Initial Access,None,,,0,0,0,0,None,"P2 - Require device identity, mount records and associated copy or execution activity."
 T1201,Password Policy Discovery,TA0007 Discovery,None,,,0,0,0,0,None,P2 - Require abnormal breadth or a suspicious caller. Routine inventory produces the same events.
 T1202,Indirect Command Execution,TA0005 Stealth,None,,,0,0,0,0,None,P2 - Identify a specific runtime or utility with suspicious arguments and unusual parent or remote caller.
@@ -261,7 +261,7 @@ T1204.005,Malicious Library,TA0002 Execution,None,,,0,0,0,0,None,P2 - Trace trus
 T1205,Traffic Signaling,"TA0005 Stealth, TA0003 Persistence, TA0011 Command and Control",None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
 T1205.001,Port Knocking,"TA0005 Stealth, TA0003 Persistence, TA0011 Command and Control",None,,,0,0,0,0,None,P2 - Join decoded network protocol or proxy evidence to a known control channel. Traffic volume is ambiguous.
 T1205.002,Socket Filters,"TA0005 Stealth, TA0003 Persistence, TA0011 Command and Control",None,,,0,0,0,0,None,P2 - Join decoded network protocol or proxy evidence to a known control channel. Traffic volume is ambiguous.
-T1207,Rogue Domain Controller,TA0112 Defense Impairment,None,,,0,0,0,0,None,"P1 - Correlate replication, trust or authentication configuration changes with authoritative directory topology and change control."
+T1207,Rogue Domain Controller,TA0112 Defense Impairment,Partial,,priority_directory_replica_creation,1,0,0,0,None,An unexpected principal creates a directory replication settings object on a domain controller.
 T1210,Exploitation of Remote Services,TA0008 Lateral Movement,Partial,,internal_iis_exploit_then_shell,1,0,0,0,None,Allowed internal exploit signature followed by an IIS shell on the target. Confirm request attribution.
 T1211,Exploitation for Stealth,TA0005 Stealth,None,,,0,0,0,0,None,P2 - Require service or runtime exploit evidence correlated with a resulting change. A crash alone is ambiguous.
 T1212,Exploitation for Credential Access,TA0006 Credential Access,None,,,0,0,0,0,None,P2 - Require service or runtime exploit evidence correlated with a resulting change. A crash alone is ambiguous.
@@ -294,7 +294,7 @@ T1218.015,Electron Applications,TA0005 Stealth,None,,,0,0,0,0,None,P2 - Identify
 T1219,Remote Access Tools,TA0011 Command and Control,None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
 T1219.001,IDE Tunneling,TA0011 Command and Control,Direct,v20_ide_tunnel_service,,1,1,1,0,None,Confirm intent and outcome.
 T1219.002,Remote Desktop Software,TA0011 Command and Control,Partial,,"ckc_rmm_unattended, defender_remote_access_trojan, rmm_tool_user_path_execution, vpn_remote_support_tool_execution",4,3,3,1,Partial,Investigate a proxy signal. No direct evidence credited.
-T1219.003,Remote Access Hardware,TA0011 Command and Control,None,,,0,0,0,0,None,P1 - Require physical inventory and remote management session attribution.
+T1219.003,Remote Access Hardware,TA0011 Command and Control,None,,,0,0,0,0,None,P1 - Validate remote hardware inventory and management-plane sessions against physical deployment records.
 T1220,XSL Script Processing,TA0005 Stealth,None,,,0,0,0,0,None,P2 - Identify a specific runtime or utility with suspicious arguments and unusual parent or remote caller.
 T1221,Template Injection,TA0005 Stealth,None,,,0,0,0,0,None,P2 - Trace trusted source changes through delivery and execution with verifiable artifact identity.
 T1222,File and Directory Permissions Modification,TA0112 Defense Impairment,None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
@@ -335,17 +335,17 @@ T1499.003,Application Exhaustion Flood,TA0040 Impact,None,,,0,0,0,0,None,P2 - Co
 T1499.004,Application or System Exploitation,TA0040 Impact,None,,,0,0,0,0,None,P2 - Correlate provider metrics and service degradation with source attribution and seasonal baseline.
 T1505,Server Software Component,TA0003 Persistence,None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
 T1505.001,SQL Stored Procedures,TA0003 Persistence,Partial,,db_clr_assembly_or_udf_loaded,1,0,0,0,None,Investigate a proxy signal. No direct evidence credited.
-T1505.002,Transport Agent,TA0003 Persistence,None,,,0,0,0,0,None,P1 - Verify platform-specific install or service lifecycle records and signed deployment inventory.
+T1505.002,Transport Agent,TA0003 Persistence,None,,,0,0,0,0,None,P1 - Require Exchange transport agent registration and actual load from a nonbaseline assembly.
 T1505.003,Web Shell,TA0003 Persistence,Partial,,"defender_webshell_verdict, iis_shell_or_web_script_write, waf_webshell_access_pattern",3,0,1,0,None,Investigate a proxy signal. No direct evidence credited.
-T1505.004,IIS Components,TA0003 Persistence,None,,,0,0,0,0,None,P1 - Verify platform-specific install or service lifecycle records and signed deployment inventory.
+T1505.004,IIS Components,TA0003 Persistence,None,,,0,0,0,0,None,P1 - Correlate IIS module configuration changes with unexpected worker module loads.
 T1505.005,Terminal Services DLL,TA0003 Persistence,Partial,,p1_terminal_service_library,1,1,1,0,None,Registry console sets the Terminal Services library.
-T1505.006,vSphere Installation Bundles,TA0003 Persistence,None,,,0,0,0,0,None,P1 - Verify platform-specific install or service lifecycle records and signed deployment inventory.
+T1505.006,vSphere Installation Bundles,TA0003 Persistence,None,,,0,0,0,0,None,"P1 - Confirm ESXi bundle installation, signer acceptance and deployment authorization."
 T1518,Software Discovery,TA0007 Discovery,None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
 T1518.001,Security Software Discovery,TA0007 Discovery,None,,,0,0,0,0,None,P2 - Require abnormal breadth or a suspicious caller. Routine inventory produces the same events.
 T1518.002,Backup Software Discovery,TA0007 Discovery,None,,,0,0,0,0,None,P2 - Require abnormal breadth or a suspicious caller. Routine inventory produces the same events.
 T1525,Implant Internal Image,TA0003 Persistence,None,,,0,0,0,0,None,P2 - Trace trusted source changes through delivery and execution with verifiable artifact identity.
 T1526,Cloud Service Discovery,TA0007 Discovery,Partial,,ai_autonomous_adaptive_probing_loop,1,0,0,0,None,Investigate a proxy signal. No direct evidence credited.
-T1528,Steal Application Access Token,TA0006 Credential Access,None,,,0,0,0,0,None,P1 - Require mechanism-specific issuance or interception evidence tied to actual application access. Authentication anomalies alone are ambiguous.
+T1528,Steal Application Access Token,TA0006 Credential Access,None,,,0,0,0,0,None,"P1 - Distinguish token theft from use via issuance, token fingerprint and independently verified client binding."
 T1529,System Shutdown/Reboot,TA0040 Impact,Partial,,ckc_mass_vm_shutdown,1,0,0,1,Partial,Investigate a proxy signal. No direct evidence credited.
 T1530,Data from Cloud Storage,TA0009 Collection,Partial,,"ai_ml_registry_training_data_bulk_access, ai_vertex_model_export, cloud_storage_high_volume_egress_exfil",3,0,0,0,None,Investigate a proxy signal. No direct evidence credited.
 T1531,Account Access Removal,TA0040 Impact,Partial,,"vcenter_permission_removed, vcenter_role_removed",2,0,0,0,None,Investigate a proxy signal. No direct evidence credited.
@@ -365,50 +365,50 @@ T1543.001,Launch Agent,"TA0003 Persistence, TA0004 Privilege Escalation",Direct,
 T1543.002,Systemd Service,"TA0003 Persistence, TA0004 Privilege Escalation",Direct,ckc_systemd_link_tmp,,1,1,1,1,Direct,Confirm intent and outcome.
 T1543.003,Windows Service,"TA0003 Persistence, TA0004 Privilege Escalation",Direct,ckc_service_temp,"byovd_edr_killer_driver_load_user_path, win_scheduled_task_or_service_persistence",3,3,3,1,Direct,Confirm intent and outcome.
 T1543.004,Launch Daemon,"TA0003 Persistence, TA0004 Privilege Escalation",Partial,,macos_launchagent_launchdaemon_persistence,1,1,1,0,None,Investigate a proxy signal. No direct evidence credited.
-T1543.005,Container Service,"TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Verify platform-specific install or service lifecycle records and signed deployment inventory.
+T1543.005,Container Service,"TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Verify persistent service configuration and runtime container re-creation beyond a single workload launch.
 T1546,Event Triggered Execution,"TA0004 Privilege Escalation, TA0003 Persistence",None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
-T1546.001,Change Default File Association,"TA0004 Privilege Escalation, TA0003 Persistence",None,,,0,0,0,0,None,P1 - Verify effective trigger mutation and target payload against baseline. A file name or command mention cannot establish the registration.
-T1546.002,Screensaver,"TA0004 Privilege Escalation, TA0003 Persistence",None,,,0,0,0,0,None,P1 - Verify effective trigger mutation and target payload against baseline. A file name or command mention cannot establish the registration.
+T1546.001,Change Default File Association,"TA0004 Privilege Escalation, TA0003 Persistence",None,,,0,0,0,0,None,P1 - Resolve changed handler or COM registration to a newly effective executable and triggering application.
+T1546.002,Screensaver,"TA0004 Privilege Escalation, TA0003 Persistence",Direct,priority_public_screensaver,,1,1,1,0,None,Registry console points the screen saver at a public user directory.
 T1546.003,Windows Management Instrumentation Event Subscription,"TA0004 Privilege Escalation, TA0003 Persistence",Partial,,win_wmi_event_subscription_persistence,1,1,1,0,None,Investigate a proxy signal. No direct evidence credited.
 T1546.004,Unix Shell Configuration Modification,"TA0004 Privilege Escalation, TA0003 Persistence",Partial,,gap_bashrc_fetch_append,1,1,1,0,None,Bash command references a remote download and appends to a Bash startup file.
-T1546.005,Trap,"TA0004 Privilege Escalation, TA0003 Persistence",None,,,0,0,0,0,None,P1 - Verify effective trigger mutation and target payload against baseline. A file name or command mention cannot establish the registration.
-T1546.006,LC_LOAD_DYLIB Addition,"TA0004 Privilege Escalation, TA0003 Persistence",None,,,0,0,0,0,None,P1 - Verify effective trigger mutation and target payload against baseline. A file name or command mention cannot establish the registration.
+T1546.005,Trap,"TA0004 Privilege Escalation, TA0003 Persistence",None,,,0,0,0,0,None,P1 - Collect shell builtin audit and signal-triggered execution. Process creation misses in-session trap changes.
+T1546.006,LC_LOAD_DYLIB Addition,"TA0004 Privilege Escalation, TA0003 Persistence",None,,,0,0,0,0,None,P1 - Inspect changed Mach-O load commands and subsequent dylib resolution against signed originals.
 T1546.007,Netsh Helper DLL,"TA0004 Privilege Escalation, TA0003 Persistence",Direct,v20_netsh_helper,,1,1,1,0,None,Confirm intent and outcome.
-T1546.008,Accessibility Features,"TA0004 Privilege Escalation, TA0003 Persistence",None,,,0,0,0,0,None,P1 - Verify effective trigger mutation and target payload against baseline. A file name or command mention cannot establish the registration.
+T1546.008,Accessibility Features,"TA0004 Privilege Escalation, TA0003 Persistence",Direct,priority_accessibility_debugger,,1,1,1,0,None,Registry console sets a debugger for the Sticky Keys executable.
 T1546.009,AppCert DLLs,"TA0004 Privilege Escalation, TA0003 Persistence",Direct,p1_appcert_library,,1,1,1,0,None,Registry console adds a library to AppCertDLLs.
 T1546.010,AppInit DLLs,"TA0004 Privilege Escalation, TA0003 Persistence",Direct,gap_appinit_library,,1,1,1,0,None,Registry console sets an AppInit DLL path.
-T1546.011,Application Shimming,"TA0004 Privilege Escalation, TA0003 Persistence",None,,,0,0,0,0,None,P1 - Verify effective trigger mutation and target payload against baseline. A file name or command mention cannot establish the registration.
+T1546.011,Application Shimming,"TA0004 Privilege Escalation, TA0003 Persistence",None,,,0,0,0,0,None,P1 - Verify shim database registration and an affected executable resolving the new shim.
 T1546.012,Image File Execution Options Injection,"TA0004 Privilege Escalation, TA0003 Persistence",Direct,gap_ifeo_debugger,,1,1,1,0,None,Registry console configures a debugger for an image launch.
-T1546.013,PowerShell Profile,"TA0004 Privilege Escalation, TA0003 Persistence",None,,,0,0,0,0,None,P1 - Verify effective trigger mutation and target payload against baseline. A file name or command mention cannot establish the registration.
-T1546.014,Emond,"TA0004 Privilege Escalation, TA0003 Persistence",None,,,0,0,0,0,None,P1 - Verify effective trigger mutation and target payload against baseline. A file name or command mention cannot establish the registration.
-T1546.015,Component Object Model Hijacking,"TA0004 Privilege Escalation, TA0003 Persistence",None,,,0,0,0,0,None,P1 - Verify effective trigger mutation and target payload against baseline. A file name or command mention cannot establish the registration.
-T1546.016,Installer Packages,"TA0004 Privilege Escalation, TA0003 Persistence",None,,,0,0,0,0,None,P1 - Verify effective trigger mutation and target payload against baseline. A file name or command mention cannot establish the registration.
+T1546.013,PowerShell Profile,"TA0004 Privilege Escalation, TA0003 Persistence",None,,,0,0,0,0,None,P1 - Attribute profile content changes and verify sourcing during a new PowerShell session.
+T1546.014,Emond,"TA0004 Privilege Escalation, TA0003 Persistence",None,,,0,0,0,0,None,P1 - Establish emond availability and active rule consumption on supported legacy macOS hosts.
+T1546.015,Component Object Model Hijacking,"TA0004 Privilege Escalation, TA0003 Persistence",None,,,0,0,0,0,None,P1 - Resolve changed handler or COM registration to a newly effective executable and triggering application.
+T1546.016,Installer Packages,"TA0004 Privilege Escalation, TA0003 Persistence",None,,,0,0,0,0,None,"P1 - Inspect installer lifecycle hooks, package provenance and resulting process tree."
 T1546.017,Udev Rules,"TA0003 Persistence, TA0004 Privilege Escalation",Partial,,v20_udev_rule_copy,1,1,1,0,None,Investigate a proxy signal. No direct evidence credited.
 T1546.018,Python Startup Hooks,"TA0003 Persistence, TA0004 Privilege Escalation",Direct,p1_python_site_hook,,1,1,1,0,None,A temporary file is copied into the Python site customization module.
 T1547,Boot or Logon Autostart Execution,"TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
 T1547.001,Registry Run Keys / Startup Folder,"TA0003 Persistence, TA0004 Privilege Escalation",Direct,win_registry_run_key_modification,,1,1,1,0,None,Confirm intent and outcome.
-T1547.002,Authentication Package,"TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Validate persistent object mutation and launch or module loading against signed installer activity.
+T1547.002,Authentication Package,"TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Verify effective LSA authentication package or driver registration and module load. Security package writes alone are distinct.
 T1547.003,Time Providers,"TA0003 Persistence, TA0004 Privilege Escalation",Direct,p1_time_provider_library,,1,1,1,0,None,Registry console sets a time provider DLL.
 T1547.004,Winlogon Helper DLL,"TA0003 Persistence, TA0004 Privilege Escalation",Direct,p1_winlogon_userinit,,1,1,1,0,None,Registry console points Winlogon Userinit at a public user path.
 T1547.005,Security Support Provider,"TA0003 Persistence, TA0004 Privilege Escalation",Direct,p1_lsa_security_packages,,1,1,1,0,None,Registry console writes the LSA security package list.
 T1547.006,Kernel Modules and Extensions,"TA0003 Persistence, TA0004 Privilege Escalation",Partial,,linux_kernel_module_load_insmod,1,1,1,0,None,Investigate a proxy signal. No direct evidence credited.
-T1547.007,Re-opened Applications,"TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Validate persistent object mutation and launch or module loading against signed installer activity.
-T1547.008,LSASS Driver,"TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Validate persistent object mutation and launch or module loading against signed installer activity.
-T1547.009,Shortcut Modification,"TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Validate persistent object mutation and launch or module loading against signed installer activity.
-T1547.010,Port Monitors,"TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Validate persistent object mutation and launch or module loading against signed installer activity.
-T1547.012,Print Processors,"TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Validate persistent object mutation and launch or module loading against signed installer activity.
+T1547.007,Re-opened Applications,"TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,"P1 - Require effective macOS restart or login item state, user consent and launch provenance."
+T1547.008,LSASS Driver,"TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Verify effective LSA authentication package or driver registration and module load. Security package writes alone are distinct.
+T1547.009,Shortcut Modification,"TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Parse the changed shortcut destination and confirm its use from a startup location.
+T1547.010,Port Monitors,"TA0003 Persistence, TA0004 Privilege Escalation",Direct,priority_print_monitor_driver,,1,1,1,0,None,Registry console assigns a DLL to a print port monitor.
+T1547.012,Print Processors,"TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Verify print processor installation and loaded driver with publisher history. Port monitors are separate.
 T1547.013,XDG Autostart Entries,"TA0003 Persistence, TA0004 Privilege Escalation",Partial,,v20_xdg_autostart_copy,1,1,1,0,None,Investigate a proxy signal. No direct evidence credited.
-T1547.014,Active Setup,"TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Validate persistent object mutation and launch or module loading against signed installer activity.
-T1547.015,Login Items,"TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,P1 - Validate persistent object mutation and launch or module loading against signed installer activity.
+T1547.014,Active Setup,"TA0003 Persistence, TA0004 Privilege Escalation",Direct,priority_active_setup_shell,,1,1,1,0,None,An Active Setup component receives a PowerShell startup command.
+T1547.015,Login Items,"TA0003 Persistence, TA0004 Privilege Escalation",None,,,0,0,0,0,None,"P1 - Require effective macOS restart or login item state, user consent and launch provenance."
 T1548,Abuse Elevation Control Mechanism,TA0004 Privilege Escalation,None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
 T1548.001,Setuid and Setgid,TA0004 Privilege Escalation,Partial,,linux_sudo_suid_privilege_escalation,1,1,1,0,None,Investigate a proxy signal. No direct evidence credited.
-T1548.002,Bypass User Account Control,TA0004 Privilege Escalation,None,,,0,0,0,0,None,"P1 - Require a privilege transition with caller, before and after permissions and approval context."
+T1548.002,Bypass User Account Control,TA0004 Privilege Escalation,None,,,0,0,0,0,None,P1 - Correlate the broker or prompt with new elevated token integrity and the requesting subject.
 T1548.003,Sudo and Sudo Caching,TA0004 Privilege Escalation,Partial,,linux_sudo_suid_privilege_escalation,1,1,1,0,None,Investigate a proxy signal. No direct evidence credited.
-T1548.004,Elevated Execution with Prompt,TA0004 Privilege Escalation,None,,,0,0,0,0,None,"P1 - Require a privilege transition with caller, before and after permissions and approval context."
-T1548.005,Temporary Elevated Cloud Access,TA0004 Privilege Escalation,None,,,0,0,0,0,None,"P1 - Require a privilege transition with caller, before and after permissions and approval context."
-T1548.006,TCC Manipulation,TA0004 Privilege Escalation,None,,,0,0,0,0,None,"P1 - Require a privilege transition with caller, before and after permissions and approval context."
+T1548.004,Elevated Execution with Prompt,TA0004 Privilege Escalation,None,,,0,0,0,0,None,P1 - Correlate the broker or prompt with new elevated token integrity and the requesting subject.
+T1548.005,Temporary Elevated Cloud Access,TA0004 Privilege Escalation,Direct,priority_unapproved_pim_activation,,1,0,0,0,None,Entra records completed activation of a protected directory role by an unexpected beneficiary.
+T1548.006,TCC Manipulation,TA0004 Privilege Escalation,None,,,0,0,0,0,None,P1 - Verify effective TCC permission changes and subsequent protected resource access.
 T1550,Use Alternate Authentication Material,TA0008 Lateral Movement,None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
-T1550.001,Application Access Token,TA0008 Lateral Movement,None,,,0,0,0,0,None,P1 - Require mechanism-specific issuance or interception evidence tied to actual application access. Authentication anomalies alone are ambiguous.
+T1550.001,Application Access Token,TA0008 Lateral Movement,None,,,0,0,0,0,None,"P1 - Distinguish token theft from use via issuance, token fingerprint and independently verified client binding."
 T1550.002,Pass the Hash,TA0008 Lateral Movement,Partial,,p1_hash_reuse_logon,1,0,0,0,None,An identity sensor flags pass-the-hash activity matching a successful NTLM network logon.
 T1550.003,Pass the Ticket,TA0008 Lateral Movement,Partial,,p1_ticket_reuse_logon,1,0,0,0,None,An identity sensor flags pass-the-ticket activity matching a successful Kerberos network logon.
 T1550.004,Web Session Cookie,TA0008 Lateral Movement,Partial,,cookie_session_device_conflict,1,0,0,0,None,Same cookie session on distinct devices and addresses. Exclude shared brokers.
@@ -418,33 +418,33 @@ T1552.002,Credentials in Registry,TA0006 Credential Access,Direct,gap_winlogon_p
 T1552.003,Shell History,TA0006 Credential Access,Direct,gap_history_password_search,,1,1,1,0,None,Search utility looks for password references in Bash history.
 T1552.004,Private Keys,TA0006 Credential Access,Partial,,p1_ssh_private_key_stage,1,1,1,0,None,The SSH private key path is copied to temporary storage.
 T1552.005,Cloud Instance Metadata API,TA0006 Credential Access,Partial,,waf_ssrf_cloud_metadata_169_254_probe,1,0,0,0,None,Investigate a proxy signal. No direct evidence credited.
-T1552.006,Group Policy Preferences,TA0006 Credential Access,None,,,0,0,0,0,None,P1 - Correlate a scoped read or search with classified secret content without storing the secret.
+T1552.006,Group Policy Preferences,TA0006 Credential Access,Direct,priority_gpp_secret_search,,1,1,1,0,None,String search targets the legacy password attribute in SYSVOL policy XML.
 T1552.007,Container API,TA0006 Credential Access,Direct,k8s_secrets_list_or_get_burst,,1,0,0,0,None,Confirm intent and outcome.
-T1552.008,Chat Messages,TA0006 Credential Access,None,,,0,0,0,0,None,P1 - Correlate a scoped read or search with classified secret content without storing the secret.
+T1552.008,Chat Messages,TA0006 Credential Access,None,,,0,0,0,0,None,P1 - Require audited secret-oriented queries in messaging systems and classified search results.
 T1553,Subvert Trust Controls,TA0112 Defense Impairment,None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
 T1553.001,Gatekeeper Bypass,TA0112 Defense Impairment,Direct,gap_mac_quarantine_removal,,1,1,1,0,None,Extended attribute utility removes quarantine from a downloaded application.
-T1553.002,Code Signing,TA0112 Defense Impairment,None,,,0,0,0,0,None,"P1 - Require verified signature, origin or policy changes with previous state and subsequent use."
-T1553.003,SIP and Trust Provider Hijacking,TA0112 Defense Impairment,None,,,0,0,0,0,None,"P1 - Require verified signature, origin or policy changes with previous state and subsequent use."
+T1553.002,Code Signing,TA0112 Defense Impairment,None,,,0,0,0,0,None,P1 - Collect signing or trust configuration changes and independent verification of affected artifacts.
+T1553.003,SIP and Trust Provider Hijacking,TA0112 Defense Impairment,None,,,0,0,0,0,None,P1 - Collect signing or trust configuration changes and independent verification of affected artifacts.
 T1553.004,Install Root Certificate,TA0112 Defense Impairment,Direct,gap_temp_root_certificate,,1,1,1,0,None,Certificate utility adds a temporary CER file to a root trust store.
-T1553.005,Mark-of-the-Web Bypass,TA0112 Defense Impairment,None,,,0,0,0,0,None,"P1 - Require verified signature, origin or policy changes with previous state and subsequent use."
-T1553.006,Code Signing Policy Modification,TA0112 Defense Impairment,None,,,0,0,0,0,None,"P1 - Require verified signature, origin or policy changes with previous state and subsequent use."
-T1554,Compromise Host Software Binary,TA0003 Persistence,None,,,0,0,0,0,None,"P1 - Require verified signature, origin or policy changes with previous state and subsequent use."
+T1553.005,Mark-of-the-Web Bypass,TA0112 Defense Impairment,None,,,0,0,0,0,None,P1 - Trace zone identifier removal on a verified Internet-origin file before launch.
+T1553.006,Code Signing Policy Modification,TA0112 Defense Impairment,None,,,0,0,0,0,None,P1 - Collect signing or trust configuration changes and independent verification of affected artifacts.
+T1554,Compromise Host Software Binary,TA0003 Persistence,None,,,0,0,0,0,None,P1 - Compare software binary integrity to a trusted release and attribute the replacement.
 T1555,Credentials from Password Stores,TA0006 Credential Access,None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
 T1555.001,Keychain,TA0006 Credential Access,Direct,v20_keychain_dump,,1,1,1,0,None,Confirm intent and outcome.
-T1555.002,Securityd Memory,TA0006 Credential Access,None,,,0,0,0,0,None,"P1 - Audit caller, access type and protected cache, memory or volume object. Backup tools commonly open these objects."
+T1555.002,Securityd Memory,TA0006 Credential Access,None,,,0,0,0,0,None,P1 - Require caller-attributed access to securityd memory rather than a keychain command.
 T1555.003,Credentials from Web Browsers,TA0006 Credential Access,Partial,,"endpoint_infostealer_multi_store_access, infostealer_browser_cookie_cred_access",2,1,1,0,None,Investigate a proxy signal. No direct evidence credited.
-T1555.004,Windows Credential Manager,TA0006 Credential Access,None,,,0,0,0,0,None,"P1 - Audit caller, access type and protected cache, memory or volume object. Backup tools commonly open these objects."
+T1555.004,Windows Credential Manager,TA0006 Credential Access,None,,,0,0,0,0,None,P1 - Identify actual vault reads by non-owner processes. Credential enumeration alone lacks retrieval evidence.
 T1555.005,Password Managers,TA0006 Credential Access,Partial,,"ckc_vault_retrieval, pam_emergency_retrieval",2,0,0,1,Partial,Investigate a proxy signal. No direct evidence credited.
 T1555.006,Cloud Secrets Management Stores,TA0006 Credential Access,Direct,"ai_agent_secret_read_fanout, cloud_secrets_manager_or_keyvault_bulk_read","ai_agent_secret_then_shadow_ai, ai_machine_identity_out_of_scope_api_abuse, azure_apim_secret_access",5,0,0,0,None,Confirm intent and outcome.
 T1556,Modify Authentication Process,"TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access",None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
-T1556.001,Domain Controller Authentication,"TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access",None,,,0,0,0,0,None,"P1 - Correlate replication, trust or authentication configuration changes with authoritative directory topology and change control."
+T1556.001,Domain Controller Authentication,"TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access",None,,,0,0,0,0,None,P1 - Require independent evidence of an altered controller or hybrid identity validation path.
 T1556.002,Password Filter DLL,"TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access",Partial,,p1_lsa_notification_packages,1,1,1,0,None,Registry console writes the LSA notification package list.
-T1556.003,Pluggable Authentication Modules,"TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access",None,,,0,0,0,0,None,"P1 - Require provider configuration diff, actor and module or device identity. Exclude approved authentication rollouts."
-T1556.004,Network Device Authentication,"TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access",None,,,0,0,0,0,None,"P1 - Require provider configuration diff, actor and module or device identity. Exclude approved authentication rollouts."
-T1556.005,Reversible Encryption,"TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access",None,,,0,0,0,0,None,"P1 - Correlate replication, trust or authentication configuration changes with authoritative directory topology and change control."
+T1556.003,Pluggable Authentication Modules,"TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access",Partial,,priority_pam_stack_replace,1,1,1,0,None,Copy utility replaces a protected PAM service configuration from temporary storage.
+T1556.004,Network Device Authentication,"TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access",None,,,0,0,0,0,None,P1 - Collect a device AAA configuration diff and successful authentication under the altered policy.
+T1556.005,Reversible Encryption,"TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access",Direct,priority_reversible_password_enabled,,1,0,0,0,None,A directory change enables reversible password storage for an account.
 T1556.006,Multi-Factor Authentication,"TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access",Direct,"github_org_mfa_requirement_removed, idp_mfa_method_removed_or_disabled",vishing_oauth_aitm_token_theft,3,0,0,0,None,Confirm intent and outcome.
-T1556.007,Hybrid Identity,"TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access",None,,,0,0,0,0,None,"P1 - Correlate replication, trust or authentication configuration changes with authoritative directory topology and change control."
-T1556.008,Network Provider DLL,"TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access",None,,,0,0,0,0,None,"P1 - Require provider configuration diff, actor and module or device identity. Exclude approved authentication rollouts."
+T1556.007,Hybrid Identity,"TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access",None,,,0,0,0,0,None,P1 - Require independent evidence of an altered controller or hybrid identity validation path.
+T1556.008,Network Provider DLL,"TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access",None,,,0,0,0,0,None,"P1 - Verify network provider order change, associated provider module and subsequent load."
 T1556.009,Conditional Access Policies,"TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access",Direct,ckc_disable_conditional_access,idp_conditional_access_policy_modified,2,0,0,1,Direct,Confirm intent and outcome.
 T1557,Adversary-in-the-Middle,"TA0006 Credential Access, TA0009 Collection",None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
 T1557.001,Name Resolution Poisoning and SMB Relay,"TA0006 Credential Access, TA0009 Collection",None,,,0,0,0,0,None,P2 - Require link or protocol telemetry with source identity and credential or traffic evidence.
@@ -453,7 +453,7 @@ T1557.003,DHCP Spoofing,"TA0006 Credential Access, TA0009 Collection",None,,,0,0
 T1557.004,Evil Twin,"TA0006 Credential Access, TA0009 Collection",None,,,0,0,0,0,None,P2 - Require link or protocol telemetry with source identity and credential or traffic evidence.
 T1558,Steal or Forge Kerberos Tickets,TA0006 Credential Access,None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
 T1558.001,Golden Ticket,TA0006 Credential Access,Partial,,mdi_golden_ticket_anomaly,1,0,0,0,None,Defender for Identity anomaly. Verify the ticket against domain-wide issuance history.
-T1558.002,Silver Ticket,TA0006 Credential Access,None,,,0,0,0,0,None,P1 - Validate service-side use against complete issuing authority logs and key ownership.
+T1558.002,Silver Ticket,TA0006 Credential Access,None,,,0,0,0,0,None,P1 - Reconcile service-side ticket use against complete KDC issuance records and service key context.
 T1558.003,Kerberoasting,TA0006 Credential Access,Partial,,"ckc_rc4_service_sweep, idp_ad_kerberoasting_rc4_tgs_burst",2,0,0,1,Partial,Investigate a proxy signal. No direct evidence credited.
 T1558.004,AS-REP Roasting,TA0006 Credential Access,Partial,,v20_asrep_no_preauth,1,0,0,0,None,Investigate a proxy signal. No direct evidence credited.
 T1558.005,Ccache Files,TA0006 Credential Access,Partial,,p1_kerberos_cache_copy,1,1,1,0,None,A Kerberos file cache is copied from temporary storage to shared memory.
@@ -469,7 +469,7 @@ T1561,Disk Wipe,TA0040 Impact,None,,,0,0,0,0,None,Scope - Evaluate distinct pare
 T1561.001,Disk Content Wipe,TA0040 Impact,Partial,,defender_wiper_verdict,1,0,0,0,None,Investigate a proxy signal. No direct evidence credited.
 T1561.002,Disk Structure Wipe,TA0040 Impact,None,,,0,0,0,0,None,P2 - Require protected asset baseline and independently verified modification or loss.
 T1563,Remote Service Session Hijacking,TA0008 Lateral Movement,None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
-T1563.001,SSH Hijacking,TA0008 Lateral Movement,None,,,0,0,0,0,None,P1 - Attribute a live session or agent socket to an unexpected process and different security principal.
+T1563.001,SSH Hijacking,TA0008 Lateral Movement,None,,,0,0,0,0,None,P1 - Correlate socket ownership with unauthorized use of an existing SSH control or agent session.
 T1563.002,RDP Hijacking,TA0008 Lateral Movement,Partial,,gap_rdp_console_redirect,1,1,1,0,None,A numbered terminal session is redirected to the console.
 T1564,Hide Artifacts,TA0005 Stealth,None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
 T1564.001,Hidden Files and Directories,TA0005 Stealth,None,,,0,0,0,0,None,"P2 - Require operation-specific object changes with actor, old state and protected target scope."
@@ -515,18 +515,18 @@ T1573,Encrypted Channel,TA0011 Command and Control,None,,,0,0,0,0,None,Scope - E
 T1573.001,Symmetric Cryptography,TA0011 Command and Control,None,,,0,0,0,0,None,P2 - Join decoded network protocol or proxy evidence to a known control channel. Traffic volume is ambiguous.
 T1573.002,Asymmetric Cryptography,TA0011 Command and Control,None,,,0,0,0,0,None,P2 - Join decoded network protocol or proxy evidence to a known control channel. Traffic volume is ambiguous.
 T1574,Hijack Execution Flow,"TA0005 Stealth, TA0002 Execution",None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
-T1574.001,DLL,"TA0005 Stealth, TA0002 Execution",None,,,0,0,0,0,None,P1 - Verify actual search or runtime resolution to an unexpected module with writer and process provenance.
-T1574.004,Dylib Hijacking,"TA0005 Stealth, TA0002 Execution",None,,,0,0,0,0,None,P1 - Verify actual search or runtime resolution to an unexpected module with writer and process provenance.
-T1574.005,Executable Installer File Permissions Weakness,"TA0005 Stealth, TA0002 Execution",None,,,0,0,0,0,None,P1 - Join effective write permissions to unauthorized modification and privileged consumption.
+T1574.001,DLL,"TA0005 Stealth, TA0002 Execution",None,,,0,0,0,0,None,"P1 - Resolve actual loader choice, writable candidate path and expected executable or library under the affected identity."
+T1574.004,Dylib Hijacking,"TA0005 Stealth, TA0002 Execution",None,,,0,0,0,0,None,"P1 - Resolve actual loader choice, writable candidate path and expected executable or library under the affected identity."
+T1574.005,Executable Installer File Permissions Weakness,"TA0005 Stealth, TA0002 Execution",None,,,0,0,0,0,None,"P1 - Demonstrate effective write permission, unauthorized change and privileged use of the modified object."
 T1574.006,Dynamic Linker Hijacking,"TA0005 Stealth, TA0002 Execution",Partial,,linux_ld_preload_hijacking,1,1,1,0,None,Investigate a proxy signal. No direct evidence credited.
-T1574.007,Path Interception by PATH Environment Variable,"TA0005 Stealth, TA0002 Execution",None,,,0,0,0,0,None,P1 - Verify actual search or runtime resolution to an unexpected module with writer and process provenance.
-T1574.008,Path Interception by Search Order Hijacking,"TA0005 Stealth, TA0002 Execution",None,,,0,0,0,0,None,P1 - Verify actual search or runtime resolution to an unexpected module with writer and process provenance.
-T1574.009,Path Interception by Unquoted Path,"TA0005 Stealth, TA0002 Execution",None,,,0,0,0,0,None,P1 - Verify actual search or runtime resolution to an unexpected module with writer and process provenance.
-T1574.010,Services File Permissions Weakness,"TA0005 Stealth, TA0002 Execution",None,,,0,0,0,0,None,P1 - Join effective write permissions to unauthorized modification and privileged consumption.
-T1574.011,Services Registry Permissions Weakness,"TA0005 Stealth, TA0002 Execution",None,,,0,0,0,0,None,P1 - Join effective write permissions to unauthorized modification and privileged consumption.
-T1574.012,COR_PROFILER,"TA0005 Stealth, TA0002 Execution",None,,,0,0,0,0,None,P1 - Verify actual search or runtime resolution to an unexpected module with writer and process provenance.
-T1574.013,KernelCallbackTable,"TA0005 Stealth, TA0002 Execution",None,,,0,0,0,0,None,"P1 - Require method-specific API or memory events, process attribution and executable region provenance. Remote threads alone cannot identify the method."
-T1574.014,AppDomainManager,"TA0005 Stealth, TA0002 Execution",None,,,0,0,0,0,None,P1 - Verify actual search or runtime resolution to an unexpected module with writer and process provenance.
+T1574.007,Path Interception by PATH Environment Variable,"TA0005 Stealth, TA0002 Execution",None,,,0,0,0,0,None,"P1 - Resolve actual loader choice, writable candidate path and expected executable or library under the affected identity."
+T1574.008,Path Interception by Search Order Hijacking,"TA0005 Stealth, TA0002 Execution",None,,,0,0,0,0,None,"P1 - Resolve actual loader choice, writable candidate path and expected executable or library under the affected identity."
+T1574.009,Path Interception by Unquoted Path,"TA0005 Stealth, TA0002 Execution",None,,,0,0,0,0,None,"P1 - Resolve actual loader choice, writable candidate path and expected executable or library under the affected identity."
+T1574.010,Services File Permissions Weakness,"TA0005 Stealth, TA0002 Execution",None,,,0,0,0,0,None,"P1 - Demonstrate effective write permission, unauthorized change and privileged use of the modified object."
+T1574.011,Services Registry Permissions Weakness,"TA0005 Stealth, TA0002 Execution",None,,,0,0,0,0,None,"P1 - Demonstrate effective write permission, unauthorized change and privileged use of the modified object."
+T1574.012,COR_PROFILER,"TA0005 Stealth, TA0002 Execution",Partial,,priority_profiler_public_library,1,1,1,0,None,A persistent CLR profiler path references a library in a public directory.
+T1574.013,KernelCallbackTable,"TA0005 Stealth, TA0002 Execution",None,,,0,0,0,0,None,P1 - Trace a changed callback table and execution in the affected process.
+T1574.014,AppDomainManager,"TA0005 Stealth, TA0002 Execution",None,,,0,0,0,0,None,P1 - Correlate managed runtime configuration overrides with actual loading of the unexpected domain manager.
 T1578,Modify Cloud Compute Infrastructure,TA0112 Defense Impairment,None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
 T1578.001,Create Snapshot,TA0112 Defense Impairment,Partial,,v20_azure_snapshot_fanout,1,0,0,0,None,Investigate a proxy signal. No direct evidence credited.
 T1578.002,Create Cloud Instance,TA0112 Defense Impairment,Direct,cloud_ec2_vm_compute_instance_mass_launch,,1,0,0,0,None,Confirm intent and outcome.
@@ -629,8 +629,8 @@ T1602,Data from Configuration Repository,TA0009 Collection,None,,,0,0,0,0,None,S
 T1602.001,SNMP (MIB Dump),TA0009 Collection,None,,,0,0,0,0,None,P2 - Require scoped read or export records with user and protected resource context.
 T1602.002,Network Device Configuration Dump,TA0009 Collection,Direct,v20_network_config_sweep,,1,0,0,0,None,Confirm intent and outcome.
 T1606,Forge Web Credentials,TA0006 Credential Access,None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
-T1606.001,Web Cookies,TA0006 Credential Access,None,,,0,0,0,0,None,P1 - Require mechanism-specific issuance or interception evidence tied to actual application access. Authentication anomalies alone are ambiguous.
-T1606.002,SAML Tokens,TA0006 Credential Access,None,,,0,0,0,0,None,P1 - Require mechanism-specific issuance or interception evidence tied to actual application access. Authentication anomalies alone are ambiguous.
+T1606.001,Web Cookies,TA0006 Credential Access,None,,,0,0,0,0,None,P1 - Require cryptographic validation verdicts and issuer history for the accepted cookie or assertion. Reuse does not establish forgery.
+T1606.002,SAML Tokens,TA0006 Credential Access,None,,,0,0,0,0,None,P1 - Require cryptographic validation verdicts and issuer history for the accepted cookie or assertion. Reuse does not establish forgery.
 T1608,Stage Capabilities,TA0042 Resource Development,None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
 T1608.001,Upload Malware,TA0042 Resource Development,Partial,,ckc_staged_payload,1,0,0,1,Partial,Investigate a proxy signal. No direct evidence credited.
 T1608.002,Upload Tool,TA0042 Resource Development,None,,,0,0,0,0,None,P3 - Require attributed provider or threat intelligence evidence of preparation outside the estate.
@@ -648,12 +648,12 @@ T1614,System Location Discovery,TA0007 Discovery,None,,,0,0,0,0,None,Scope - Eva
 T1614.001,System Language Discovery,TA0007 Discovery,None,,,0,0,0,0,None,P2 - Require abnormal breadth or a suspicious caller. Routine inventory produces the same events.
 T1615,Group Policy Discovery,TA0007 Discovery,None,,,0,0,0,0,None,P2 - Require abnormal breadth or a suspicious caller. Routine inventory produces the same events.
 T1619,Cloud Storage Object Discovery,TA0007 Discovery,Direct,v20_aws_bucket_listing,,1,0,0,0,None,Confirm intent and outcome.
-T1620,Reflective Code Loading,TA0005 Stealth,None,,,0,0,0,0,None,"P1 - Require method-specific API or memory events, process attribution and executable region provenance. Remote threads alone cannot identify the method."
+T1620,Reflective Code Loading,TA0005 Stealth,None,,,0,0,0,0,None,P1 - Require runtime evidence of an in-memory image loader and execution outside normal file-backed mappings.
 T1621,Multi-Factor Authentication Request Generation,TA0006 Credential Access,Partial,,v20_mfa_push_denials,1,0,0,0,None,Investigate a proxy signal. No direct evidence credited.
 T1622,Debugger Evasion,"TA0005 Stealth, TA0007 Discovery",None,,,0,0,0,0,None,"P2 - Need file structure, runtime behavior or trusted provenance to distinguish concealment from normal software."
 T1647,Plist File Modification,TA0112 Defense Impairment,None,,,0,0,0,0,None,"P2 - Require operation-specific object changes with actor, old state and protected target scope."
 T1648,Serverless Execution,TA0002 Execution,None,,,0,0,0,0,None,P2 - Require resource-level change or invocation records with actual deployment context and actor baseline.
-T1649,Steal or Forge Authentication Certificates,TA0006 Credential Access,None,,,0,0,0,0,None,P1 - Validate service-side use against complete issuing authority logs and key ownership.
+T1649,Steal or Forge Authentication Certificates,TA0006 Credential Access,None,,,0,0,0,0,None,"P1 - Bind certificate enrollment or key export to requester, template permissions and subsequent identity use."
 T1650,Acquire Access,TA0042 Resource Development,None,,,0,0,0,0,None,P3 - Require attributed provider or threat intelligence evidence of preparation outside the estate.
 T1651,Cloud Administration Command,TA0002 Execution,Direct,ckc_vm_run_command,,1,0,0,1,Direct,Confirm intent and outcome.
 T1652,Device Driver Discovery,TA0007 Discovery,None,,,0,0,0,0,None,P2 - Require abnormal breadth or a suspicious caller. Routine inventory produces the same events.
@@ -666,9 +666,9 @@ T1666,Modify Cloud Resource Hierarchy,TA0112 Defense Impairment,Direct,gap_organ
 T1667,Email Bombing,TA0040 Impact,Partial,,gap_inbound_mail_flood,1,0,0,0,None,A mailbox receives at least 150 distinct inbound messages from 50 senders in five minutes.
 T1668,Exclusive Control,TA0003 Persistence,None,,,0,0,0,0,None,P2 - Require protected asset baseline and independently verified modification or loss.
 T1669,Wi-Fi Networks,TA0001 Initial Access,None,,,0,0,0,0,None,P2 - Require link or protocol telemetry with source identity and credential or traffic evidence.
-T1671,Cloud Application Integration,TA0003 Persistence,None,,,0,0,0,0,None,"P1 - Require application-specific registration, trusted publisher or consent inventory and resulting activity."
+T1671,Cloud Application Integration,TA0003 Persistence,Direct,priority_unapproved_github_app,,1,0,0,0,None,An unexpected actor installs an unapproved GitHub App in a protected organization.
 T1673,Virtual Machine Discovery,TA0007 Discovery,None,,,0,0,0,0,None,P2 - Require abnormal breadth or a suspicious caller. Routine inventory produces the same events.
-T1674,Input Injection,TA0002 Execution,None,,,0,0,0,0,None,P1 - Require trusted input or control-plane audit independent of the affected UI or autonomous agent.
+T1674,Input Injection,TA0002 Execution,None,,,0,0,0,0,None,P1 - Verify injected input provenance against active session and authorized accessibility tools.
 T1675,ESXi Administration Command,TA0002 Execution,None,,,0,0,0,0,None,P2 - Identify a specific runtime or utility with suspicious arguments and unusual parent or remote caller.
 T1677,Poisoned Pipeline Execution,TA0002 Execution,None,,,0,0,0,0,None,P2 - Trace trusted source changes through delivery and execution with verifiable artifact identity.
 T1678,Delay Execution,TA0005 Stealth,None,,,0,0,0,0,None,"P2 - Need file structure, runtime behavior or trusted provenance to distinguish concealment from normal software."
@@ -685,11 +685,11 @@ T1684.002,Email Spoofing,TA0005 Stealth,Partial,,email_dmarc_spf_dkim_spoofing_d
 T1685,Disable or Modify Tools,TA0112 Defense Impairment,Direct,"cloud_guardduty_or_security_center_disabled, db_audit_logging_disabled_or_altered, github_push_protection_disabled, github_secret_scanning_disabled, pam_recording_disabled, waf_policy_mode_changed_to_detect_only, win_defender_or_security_service_tamper","ai_bedrock_guardrail_delete, ai_cli_bedrock_logging_or_guardrail_delete, email_transport_rule_bypass_spam_filter, vcenter_alarm_removed",11,2,2,0,None,Confirm intent and outcome.
 T1685.001,Disable or Modify Windows Event Log,TA0112 Defense Impairment,Direct,gap_disable_powershell_log,,1,1,1,0,None,Event utility requests disabling the PowerShell Operational channel.
 T1685.002,Disable or Modify Cloud Log,TA0112 Defense Impairment,Direct,"ai_bedrock_invocation_logging_delete, ckc_diagnostics_delete, ckc_stop_trail, email_mailbox_auditing_disabled, github_audit_stream_deleted","ai_bedrock_logging_change_then_inference, ai_cli_bedrock_logging_or_guardrail_delete, cloud_audit_logging_disabled_or_tampered, github_source_ip_disclosure_disabled",9,1,1,2,Direct,Confirm intent and outcome.
-T1685.003,Modify or Spoof Tool UI,TA0112 Defense Impairment,None,,,0,0,0,0,None,P1 - Require trusted input or control-plane audit independent of the affected UI or autonomous agent.
+T1685.003,Modify or Spoof Tool UI,TA0112 Defense Impairment,None,,,0,0,0,0,None,P1 - Compare independent sensor health and policy history with reported interface or autonomous defense state.
 T1685.004,Disable or Modify Linux Audit System Log,TA0112 Defense Impairment,Direct,linux_auditd_or_history_log_tamper,,1,1,1,0,None,Confirm intent and outcome.
 T1685.005,Clear Windows Event Logs,TA0112 Defense Impairment,Direct,"ckc_audit_clear, win_audit_log_cleared_wevtutil",,2,2,2,1,Direct,Confirm intent and outcome.
 T1685.006,Clear Linux or Mac System Logs,TA0112 Defense Impairment,Direct,gap_truncate_auth_log,,1,1,1,0,None,File utility requests zero length for the active authentication log.
-T1685.007,Impair Autonomous Defenses,TA0112 Defense Impairment,None,,,0,0,0,0,None,P1 - Require trusted input or control-plane audit independent of the affected UI or autonomous agent.
+T1685.007,Impair Autonomous Defenses,TA0112 Defense Impairment,None,,,0,0,0,0,None,P1 - Compare independent sensor health and policy history with reported interface or autonomous defense state.
 T1686,Disable or Modify System Firewall,TA0112 Defense Impairment,Partial,,fw_policy_or_rule_deleted_disabled,1,0,0,0,None,Investigate a proxy signal. No direct evidence credited.
 T1686.001,Cloud Firewall,TA0112 Defense Impairment,Direct,cloud_security_group_open_ingress_0_0_0_0,,1,0,0,0,None,Confirm intent and outcome.
 T1686.002,Network Device Firewall,TA0112 Defense Impairment,Direct,ckc_edge_filter_removal,,1,0,0,1,Direct,Confirm intent and outcome.
@@ -701,7 +701,7 @@ T1690,Prevent Command History Logging,TA0112 Defense Impairment,Direct,gap_shell
 T1696,Anti-Automation Evasion,TA0005 Stealth,None,,,0,0,0,0,None,Scope - Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.
 T1696.001,Automate CAPTCHA Completion,TA0005 Stealth,None,,,0,0,0,0,None,P2 - Require message or interaction content and independent impersonation or abuse verdict.
 T1696.002,Avoid CAPTCHA,TA0005 Stealth,None,,,0,0,0,0,None,P2 - Require message or interaction content and independent impersonation or abuse verdict.
-T1697,Steal Application Specific Passwords,TA0006 Credential Access,None,,,0,0,0,0,None,P1 - Require mechanism-specific issuance or interception evidence tied to actual application access. Authentication anomalies alone are ambiguous.
+T1697,Steal Application Specific Passwords,TA0006 Credential Access,None,,,0,0,0,0,None,P1 - Require application-specific credential access telemetry distinct from app password creation or login.
 T1698,Indirect Prompt Injection,TA0002 Execution,Direct,v20_indirect_prompt_injection,,1,0,0,0,None,Confirm intent and outcome.
 T1699,Direct Prompt Injection,TA0002 Execution,Direct,v20_direct_prompt_injection,,1,0,0,0,None,Confirm intent and outcome.
 T1700,AI-Enabled Exfiltration,TA0010 Exfiltration,Partial,,p1_agent_sensitive_delivery,1,0,0,0,None,An allowed injection verdict precedes a completed sensitive agent upload to an external destination.

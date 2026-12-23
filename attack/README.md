@@ -14,21 +14,66 @@ The review started from 309 native SIEM families, including the 64 Kill Chain Si
 | With registry, internal exploit and voice correlations | 63 | 98 | 545 | 161 |
 | After the 545-ID review | 81 | 101 | 524 | 182 |
 | After the P1 review | 95 | 109 | 502 | 204 |
+| After the P1 follow-up | 109 | 115 | 482 | 224 |
 
 - **Direct** means the selection observes the named act or attempt. A command line indicates intent to execute. An API event can be a request. Neither guarantees success.
 - **Partial** means a proxy, a vendor verdict, an ambiguous condition or only one branch matches the technique. Review the raw event. A direct family takes precedence for an exact ID.
-- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 430 families include 122 direct, 218 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
+- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 450 families include 136 direct, 224 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
 - Each exact ID counts once. A child never credits its parent or siblings. Tactics overlap. Read the native rule and platform counts for each ID. EDR searches may see a subset of the original behavior. A translation cannot independently promote the SIEM family. [Pack-only counts](../kill-chain/pack-coverage.csv) and [pack layer](../kill-chain/pack-navigator.json) remain separate.
 
 ## Corrections and priorities
 
 The review revised technique sets on 151 of 245 non-pack families and aligned tactic metadata across active mappings. Examples include Windows log clearing T1685.005, cloud log impairment T1685.002, firewall changes T1686 and Linux audit impairment T1685.004. Use the [current Stealth](https://attack.mitre.org/tactics/TA0005/) and [Defense Impairment](https://attack.mitre.org/tactics/TA0112/) tactics. A lookup of a dynamic DNS service cannot establish fast flux. The generic AI gateway signal cannot distinguish T1698 from T1699. Unmapped family notes explain the excluded evidence.
 
+### P1 follow-up
+
+The [follow-up register](p1-followup.csv) covers all 115 deferred P1 IDs at ade0d5a. Fourteen new rules observe a specific action or attempt and six yield partial evidence. The 482 outstanding IDs comprise 95 P1, 230 P2, 72 P3 and 85 parent IDs. The original reviews are retained for comparison.
+
+Start with the Windows cache and Group Policy searches where full process arguments are available. Verify directory audit coverage before enabling the changes to replication or password policy. Next, collect image replacement and thread evidence for T1055.012, independent issuance evidence for T1558.002 and signed extension inventory for T1176.001 and T1176.002. Those IDs remain uncredited.
+
+#### Deployment and replay
+
+Use a single organization per correlation, five-minute match windows and 30-minute suppression. Verify the following [UDM mappings](https://docs.cloud.google.com/chronicle/docs/reference/udm-field-list) against real events. Enrichment is required where the parser lacks those fields. Populate STRING lists with exact canonical values and keep the rule disabled if a required field or list is missing.
+
+- **Process searches** require the executable image and original arguments. Shell builtins, API calls and renamed programs can bypass these selections. Check actual object changes, token privileges and read results. A command does not establish a successful operation. Legacy DV uses substrings, so verify numeric cache slots, disk device boundaries and copy direction manually. Replay a numbered cache reference and a nonnumeric control. Confirm Sticky Keys debugger alerts are deduplicated against the generic IFEO rule.
+- **Active Directory** requires domain_controllers containing reporting DC names. For [5137](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5137), normalize the object class to ObjectClass=nTDSDSA in metadata.description and the DN to target.resource.name. Exclude authorized promotions through replica_provisioners. For 5136 pair deleted and added userAccountControl values by DC, object GUID and operation correlation ID. Emit ENCRYPTED_TEXT_PWD_ALLOWED:0->1 only for a confirmed [bit 128 transition](https://learn.microsoft.com/en-us/troubleshoot/windows-server/identity/useraccountcontrol-manipulate-account-properties). Resolve the target account and maintain reversible_storage_exceptions. Reject unchanged bits and incomplete pairs.
+- **Local administrators** require successful [4624](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624) records. Resolve the target SID to a local SAM administrator on a member host, then emit LogonType=3 AccountScope=Local IsAdmin=true or the equivalent for type 10. Exclude DCs, domain users and placeholder or shared source addresses. Populate windows_member_hosts and admin_management_ips. Test three different computers versus three events on one computer.
+- **Entra** requires [completed PIM activation](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities), ALLOW, the beneficiary in target.user.userid and the role ID in target.resource.name. Maintain entra_directory_audit, protected_pim_roles and approved_pim_beneficiaries per policy scope. Reject approval-only events.
+- **GitHub** requires [App installation events](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/security-log-events) from github_org_audit_sources. Map the organization to target.administrative_domain and stable app ID to target.resource.name. Maintain protected_github_orgs, approved_github_app_ids and github_integration_admins. Test a new installation versus a permission update.
+- **Credential stuffing** requires [AWS WAF ATP](https://docs.aws.amazon.com/waf/latest/developerguide/waf-atp-deploying.html) labels in security_result.rule_name. Use aws_waf_atp_sources and join application request IDs to trusted client IPs and stable pseudonymous login identifiers in target.user.userid. Never ingest submitted passwords. Test five distinct labeled accounts versus four and repeated requests for one account. Both blocked and allowed attempts count.
+- **FTP** requires transfer_dlp_products with verified completed_cleartext_ftp_uploads and external_sensitive_ftp_policies. Exclude approved_ftp_partners, encrypted sessions and blocked transfers. Check independent network evidence for an existing control channel before attributing alternate-protocol exfiltration.
+- **VNC** requires remote_access_brokers and established_vnc_sessions for actual session starts. Populate protected_vnc_hosts and vnc_support_staff. Verify the target is the destination computer and the source is the original client. Split three sessions across users or clients to check that unrelated access never combines.
+
+Run python attack/test_followup.py for static checks and replay sanitized events in each vendor console. Offline checks cannot establish parser fidelity or production alert rates.
+
+| ID | Evidence | Rule | Deployment |
+|---|---|---|---|
+| [T1003.005](https://attack.mitre.org/techniques/T1003/005/) | Direct | [Registry console requests a numbered cached domain logon value.](../google-secops-yaral/windows-endpoint/priority_domain_cache_query.yaral) | SIEM + EDR |
+| [T1003.007](https://attack.mitre.org/techniques/T1003/007/) | Partial | [Search utility looks for password references in a numbered process environment.](../google-secops-yaral/linux-macos/priority_proc_environment_password.yaral) | SIEM + EDR |
+| [T1006](https://attack.mitre.org/techniques/T1006/) | Direct | [Disk copying utility reads a whole disk device into temporary storage.](../google-secops-yaral/linux-macos/priority_raw_disk_to_temp.yaral) | SIEM + EDR |
+| [T1021.005](https://attack.mitre.org/techniques/T1021/005/) | Direct | [One account opens VNC sessions to three protected hosts through a remote access gateway in five minutes.](../google-secops-yaral/vpn-remote-access/priority_vnc_jump_fanout.yaral) | SIEM Only |
+| [T1037.004](https://attack.mitre.org/techniques/T1037/004/) | Direct | [A temporary file is copied over the system rc.local startup script.](../google-secops-yaral/linux-macos/priority_rc_local_replace.yaral) | SIEM + EDR |
+| [T1048.003](https://attack.mitre.org/techniques/T1048/003/) | Partial | [DLP confirms a sensitive file transfer to an unmanaged external host using cleartext FTP.](../google-secops-yaral/database-dlp-storage/priority_sensitive_plaintext_ftp.yaral) | SIEM Only |
+| [T1053.002](https://attack.mitre.org/techniques/T1053/002/) | Direct | [A one-time scheduler reads a temporary job file for immediate or relative execution.](../google-secops-yaral/linux-macos/priority_at_temp_job.yaral) | SIEM + EDR |
+| [T1078.003](https://attack.mitre.org/techniques/T1078/003/) | Direct | [One client successfully uses local administrator identities on three member computers in five minutes.](../google-secops-yaral/identity-saas/priority_local_admin_remote_fanout.yaral) | SIEM Only |
+| [T1110.004](https://attack.mitre.org/techniques/T1110/004/) | Partial | [AWS WAF flags compromised credentials for five distinct login identities from one client on one application.](../google-secops-yaral/waf-load-balancer/priority_compromised_credential_burst.yaral) | SIEM Only |
+| [T1207](https://attack.mitre.org/techniques/T1207/) | Partial | [An unexpected principal creates a directory replication settings object on a domain controller.](../google-secops-yaral/identity-saas/priority_directory_replica_creation.yaral) | SIEM Only |
+| [T1546.002](https://attack.mitre.org/techniques/T1546/002/) | Direct | [Registry console points the screen saver at a public user directory.](../google-secops-yaral/windows-endpoint/priority_public_screensaver.yaral) | SIEM + EDR |
+| [T1546.008](https://attack.mitre.org/techniques/T1546/008/) | Direct | [Registry console sets a debugger for the Sticky Keys executable.](../google-secops-yaral/windows-endpoint/priority_accessibility_debugger.yaral) | SIEM + EDR |
+| [T1547.010](https://attack.mitre.org/techniques/T1547/010/) | Direct | [Registry console assigns a DLL to a print port monitor.](../google-secops-yaral/windows-endpoint/priority_print_monitor_driver.yaral) | SIEM + EDR |
+| [T1547.014](https://attack.mitre.org/techniques/T1547/014/) | Direct | [An Active Setup component receives a PowerShell startup command.](../google-secops-yaral/windows-endpoint/priority_active_setup_shell.yaral) | SIEM + EDR |
+| [T1548.005](https://attack.mitre.org/techniques/T1548/005/) | Direct | [Entra records completed activation of a protected directory role by an unexpected beneficiary.](../google-secops-yaral/identity-saas/priority_unapproved_pim_activation.yaral) | SIEM Only |
+| [T1552.006](https://attack.mitre.org/techniques/T1552/006/) | Direct | [String search targets the legacy password attribute in SYSVOL policy XML.](../google-secops-yaral/windows-endpoint/priority_gpp_secret_search.yaral) | SIEM + EDR |
+| [T1556.003](https://attack.mitre.org/techniques/T1556/003/) | Partial | [Copy utility replaces a protected PAM service configuration from temporary storage.](../google-secops-yaral/linux-macos/priority_pam_stack_replace.yaral) | SIEM + EDR |
+| [T1556.005](https://attack.mitre.org/techniques/T1556/005/) | Direct | [A directory change enables reversible password storage for an account.](../google-secops-yaral/identity-saas/priority_reversible_password_enabled.yaral) | SIEM Only |
+| [T1574.012](https://attack.mitre.org/techniques/T1574/012/) | Partial | [A persistent CLR profiler path references a library in a public directory.](../google-secops-yaral/windows-endpoint/priority_profiler_public_library.yaral) | SIEM + EDR |
+| [T1671](https://attack.mitre.org/techniques/T1671/) | Direct | [An unexpected actor installs an unapproved GitHub App in a protected organization.](../google-secops-yaral/source-control/priority_unapproved_github_app.yaral) | SIEM Only |
+
 ### P1 review
 
-The [P1 register](p1-review.csv) covers all 137 priority IDs that were unmapped at ef785c9. Of 22 selected families, 14 directly observe an action or attempt and eight provide investigative leads. The other 115 have a documented evidence requirement. Together with 230 P2, 72 P3 and 85 parent IDs, they account for the 502 outstanding gaps. The previous [review](gap-review.csv) remains a historical snapshot.
+The [P1 register](p1-review.csv) covers all 137 priority IDs that were unmapped at ef785c9. Of 22 selected families, 14 directly observe an action or attempt and eight provide investigative leads. The other 115 were deferred to the follow-up above. The previous [review](gap-review.csv) remains a historical snapshot.
 
-Start with the SID history and decoy rules where account inventories are authoritative. Then baseline registry changes and verify cross-account backup ownership. Prioritize image replacement telemetry for T1055.012, service-side ticket validation for T1558.002 and attributable protected reads for T1003.005. Process names and failed logons alone would overstate those three.
+Start with the SID history and decoy rules where account inventories are authoritative. Then baseline registry changes and verify cross-account backup ownership. Prioritize image replacement telemetry for T1055.012, service-side ticket validation for T1558.002 and verification of successful reads beyond the T1003.005 query attempt. Process names and failed logons alone would overstate those three.
 
 The inventory also includes ten daily rules and 35 [metric aggregations](../google-secops-yaral/metrics-aggregations/README.md) added after the baseline. Ten contribute partial evidence to already mapped IDs. Thirty-five remain contextual. Original tags are retained as comments. Login failure volume alone cannot establish credential stuffing, and multi-application access cannot identify a stolen token. The metrics POST rule now uses the metrics_ prefix to distinguish it from the existing proxy rule.
 
@@ -156,7 +201,7 @@ Both correlations require centralized feeds. A standalone shell or assistance to
 | Medium | Voice phishing outside Quick Assist | Link verified calls to help desk identity resets or other remote support sessions. |
 | Structural | External preparation T1587.001 and passive research T1593.003 | Enterprise sensors rarely observe adversary infrastructure. Use external reporting without assuming the absence of activity. |
 
-All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 130 uncredited IDs and lateral movement has 11. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
+All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 127 uncredited IDs and lateral movement has 10. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
 
 ## Deployment
 

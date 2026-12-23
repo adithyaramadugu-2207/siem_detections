@@ -1,0 +1,18 @@
+// Description: Registry console assigns a DLL to a print port monitor.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: The spooler can load registered libraries with elevated privileges.
+// Source: Windows process creation with host, image path and complete arguments.
+// Tuning: Baseline managed print installations and confirm module signatures.
+// MITRE ATT&CK: T1547.010
+// Enterprise visibility: Direct
+// Related YARA-L rule: priority_print_monitor_driver
+
+#event_simpleName=ProcessRollup2
+| ImageFileName=/(^|\\)reg\.exe$/i
+| CommandLine=/\s+add\s+/i
+| CommandLine=/\\Control\\Print\\Monitors/i
+| CommandLine=/\/v\s+Driver/i
+| CommandLine=/\s+\/d\s+/i
+| CommandLine=/\.dll\b/i
+| table([@timestamp, cid, aid, ComputerName, UserName, ImageFileName, TargetProcessId])

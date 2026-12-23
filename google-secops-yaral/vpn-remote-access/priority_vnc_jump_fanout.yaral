@@ -1,0 +1,41 @@
+// Description: One account opens VNC sessions to three protected hosts through a remote access gateway in five minutes.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Rapid interactive access across multiple protected desktops warrants investigation.
+// Source: Broker audit with successful VNC session establishment, canonical destination, client and user.
+// Tuning: Review scheduled support and exclude approved remote assistance operators.
+// MITRE ATT&CK: T1021.005
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule priority_vnc_jump_fanout {
+  meta:
+    author = "Detection Engineering"
+    description = "One account opens VNC sessions to three protected hosts through a remote access gateway in five minutes."
+    severity = "HIGH"
+    mitre_attack_technique = "T1021.005"
+    mitre_attack_tactic = "TA0008 Lateral Movement"
+
+  events:
+    $e.metadata.product_name in %remote_access_brokers
+    $e.metadata.product_event_type in %established_vnc_sessions
+    $e.security_result.action = "ALLOW"
+    $e.principal.user.userid = $actor
+    not $e.principal.user.userid in %vnc_support_staff
+    $e.principal.ip = $source
+    $e.target.hostname in %protected_vnc_hosts
+
+  match:
+    $actor, $source over 5m
+
+  outcome:
+    $risk_score = 85
+    $targets = count_distinct($e.target.hostname)
+    $hosts = array_distinct($e.target.hostname)
+
+  condition:
+    $e and $targets >= 3
+
+  options:
+    suppression_window = 30m
+}
