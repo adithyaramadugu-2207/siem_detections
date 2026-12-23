@@ -2,42 +2,72 @@
 
 [Matrix](../kill-chain/coverage.csv) · [Navigator](../kill-chain/navigator.json) · [Per-family mappings](families.csv) · [Before and after tags](legacy-review.csv) · [Tactics](tactics.csv)
 
-## Scope and counting
+[Repository index](../README.md#complete-rule-index) · [Deployment](#deployment) · [Remaining gaps](#remaining-gaps) · [Review history](#review-history)
 
-The review started from 309 native SIEM families, including the 64 Kill Chain Sigma definitions and 67 pairs of endpoint translations. It checked existing selections, event sources and platform scope. The [pinned MITRE STIX release](https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack-20.1.json) supplies 706 active Enterprise attack patterns and 15 tactics. Catalog SHA-256 is 539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5. Revoked and deprecated objects are excluded. The frozen pack matrix retains the same ID, name and tactic catalog. ICS T0836 and MITRE ATLAS mappings are outside these totals.
+## Current coverage
 
-| Review point | Direct | Partial only | Unmapped | IDs with evidence |
-|---|---:|---:|---:|---:|
-| Original rules after evidence review | 45 | 85 | 576 | 130 |
-| With 25 additions | 61 | 92 | 553 | 153 |
-| With five priority families | 62 | 96 | 548 | 158 |
-| With registry, internal exploit and voice correlations | 63 | 98 | 545 | 161 |
-| After the 545-ID review | 81 | 101 | 524 | 182 |
-| After the P1 review | 95 | 109 | 502 | 204 |
-| After the P1 follow-up | 109 | 115 | 482 | 224 |
-| After the 95-ID review | 122 | 123 | 461 | 245 |
-| After the 74-ID review | 128 | 132 | 446 | 260 |
-| After the 59-ID review | 129 | 140 | 437 | 269 |
-| After the 50-ID review | 130 | 146 | 430 | 276 |
-| After the 43-ID review | 131 | 151 | 424 | 282 |
-| After the 37-ID review | 131 | 155 | 420 | 286 |
-| After the 33-ID review | 131 | 159 | 416 | 290 |
-| After the 29-ID review | 131 | 164 | 411 | 295 |
-| After the 24-ID review | 131 | 168 | 407 | 299 |
-| After the 20-ID review | 131 | 171 | 404 | 302 |
-| After the 17-ID review | 131 | 173 | 402 | 304 |
-| After the 15-ID review | 131 | 175 | 400 | 306 |
-| After the 13-ID review | 131 | 177 | 398 | 308 |
-| After the 11-ID review | 131 | 179 | 396 | 310 |
-| After the 9-ID review | 131 | 181 | 394 | 312 |
-| After the 7-ID review | 131 | 183 | 392 | 314 |
-| After the 5-ID review | 131 | 185 | 390 | 316 |
-| After the 3-ID review | 131 | 188 | 387 | 319 |
+**319 of 706 active Enterprise IDs** have evidence across 544 detection families. Of those IDs, 131 have direct evidence and 188 have partial evidence only. The 387 unmapped IDs comprise 230 P2, 72 P3 and 85 parents. All P1 IDs now have at least one mapping. Check the [specialized collection requirements](#review-of-3-p1-gaps) before counting the last three as operational.
 
 - **Direct** means the selection observes the named act or attempt. A command line indicates intent to execute. An API event can be a request. Neither guarantees success.
 - **Partial** means a proxy, a vendor verdict, an ambiguous condition or only one branch matches the technique. Review the raw event. A direct family takes precedence for an exact ID.
 - **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 544 families include 157 direct, 297 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
 - Each exact ID counts once. A child never credits its parent or siblings. Tactics overlap. Read the native rule and platform counts for each ID. EDR searches may see a subset of the original behavior. A translation cannot independently promote the SIEM family. [Pack-only counts](../kill-chain/pack-coverage.csv) and [pack layer](../kill-chain/pack-navigator.json) remain separate.
+
+## Deployment
+
+1. Validate the named fields in the exact parser version before enabling a rule. Check each rule’s match window and suppression settings. Distinct-count rules require stable nonempty grouping keys, event IDs and consistent original timestamps. Maintain organization boundaries.
+2. For Windows audit, map the [4768](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4768) PreAuthType, [4624](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624) LogonType and [5136](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136) class and attribute into the stated description format. Enable DC and object auditing. Validate the target user and server fields, excluding collectors. Check SSH application and actor mapping. [Okta Classic push denial](https://developer.okta.com/docs/reference/api/event-types/) differs from Identity Engine events. MailItemsAccessed counts distinct mailbox owners, not individual messages.
+3. Confirm CloudTrail S3 data events, bucket-only normalization for listings, and the ExpirationDays enrichment from enabled S3 lifecycle rules. Check Azure snapshot write versus create and GCP deletion retries. Enable AAA command accounting. The webhook rule needs inspected URL paths, response status and upload size. Redact tokens at ingestion.
+4. Use STRING lists ai_gateway_products, ai_direct_injection_verdicts and ai_indirect_injection_verdicts as documented in the [AI guide](../AI_ML_AUDIT.md). Populate external_repo_sensitive_upload_rules only with DLP policies that establish completed sensitive transfers to unmanaged repositories. Do not invent a default classification. Leave the rule disabled without that signal.
+5. Most endpoint searches use process creation and full arguments. Literal matching can miss spacing, alternative executables, quoting or wrappers. Review command context in the secured event viewer. Never project passwords, tokens or archive passphrases into alert tables. Use one primary alert for overlapping SIEM and EDR results. Domain-wide and cross-host correlations stay SIEM-only.
+6. Replay a positive, a nearby negative and threshold boundaries in each vendor console. For a count N, check N−1, N and repeats of a single ID. Confirm split accounts do not combine. Baseline a full maintenance cycle, review allowlists and record expiry. Run the [offline checks](../README.md#offline-validation) locally. The checks do not replace vendor compilers or prove sensitivity.
+
+## Remaining gaps
+
+| Investigation priority | Gap | Next evidence required |
+|---|---|---|
+| High | LSA Secrets beyond registry queries | Audit protected object reads and memory operations with process and token context. |
+| High | Exploitation outside IIS | Correlate protocol-specific verdicts with service activity on the destination. |
+| Medium | Voice phishing outside Quick Assist | Link verified calls to help desk identity resets or other remote support sessions. |
+| Structural | External preparation T1587.001 and passive research T1593.003 | Enterprise sensors rarely observe adversary infrastructure. Use external reporting without assuming the absence of activity. |
+
+All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 99 uncredited IDs and lateral movement has 6. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
+
+## Scope and counting
+
+The review started from 309 native SIEM families, including the 64 Kill Chain Sigma definitions and 67 pairs of endpoint translations. It checked existing selections, event sources and platform scope. The [pinned MITRE STIX release](https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack-20.1.json) supplies 706 active Enterprise attack patterns and 15 tactics. Catalog SHA-256 is 539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5. Revoked and deprecated objects are excluded. The frozen pack matrix retains the same ID, name and tactic catalog. ICS T0836 and MITRE ATLAS mappings are outside these totals.
+
+## Review history
+
+Each row is a snapshot at the end of that review. Follow the review links for the decision registers, rules and data requirements. Earlier gap counts and priorities refer to the corresponding snapshot. Use the [current matrix](../kill-chain/coverage.csv) for present coverage.
+
+| Review point | Direct | Partial only | Unmapped | IDs with evidence |
+|---|---:|---:|---:|---:|
+| Original rules after evidence review | 45 | 85 | 576 | 130 |
+| [With 25 additions](#new-detections) | 61 | 92 | 553 | 153 |
+| [With five priority families](#five-priority-techniques) | 62 | 96 | 548 | 158 |
+| [With registry, internal exploit and voice correlations](#registry-reads-internal-exploitation-and-voice-phishing) | 63 | 98 | 545 | 161 |
+| [After the 545-ID review](#review-of-545-unmapped-ids) | 81 | 101 | 524 | 182 |
+| [After the P1 review](#p1-review) | 95 | 109 | 502 | 204 |
+| [After the P1 follow-up](#p1-follow-up) | 109 | 115 | 482 | 224 |
+| [After the 95-ID review](#review-of-95-p1-gaps) | 122 | 123 | 461 | 245 |
+| [After the 74-ID review](#review-of-74-p1-gaps) | 128 | 132 | 446 | 260 |
+| [After the 59-ID review](#review-of-59-p1-gaps) | 129 | 140 | 437 | 269 |
+| [After the 50-ID review](#review-of-50-p1-gaps) | 130 | 146 | 430 | 276 |
+| [After the 43-ID review](#review-of-43-p1-gaps) | 131 | 151 | 424 | 282 |
+| [After the 37-ID review](#review-of-37-p1-gaps) | 131 | 155 | 420 | 286 |
+| [After the 33-ID review](#review-of-33-p1-gaps) | 131 | 159 | 416 | 290 |
+| [After the 29-ID review](#review-of-29-p1-gaps) | 131 | 164 | 411 | 295 |
+| [After the 24-ID review](#review-of-24-p1-gaps) | 131 | 168 | 407 | 299 |
+| [After the 20-ID review](#review-of-20-p1-gaps) | 131 | 171 | 404 | 302 |
+| [After the 17-ID review](#review-of-17-p1-gaps) | 131 | 173 | 402 | 304 |
+| [After the 15-ID review](#review-of-15-p1-gaps) | 131 | 175 | 400 | 306 |
+| [After the 13-ID review](#review-of-13-p1-gaps) | 131 | 177 | 398 | 308 |
+| [After the 11-ID review](#review-of-11-p1-gaps) | 131 | 179 | 396 | 310 |
+| [After the 9-ID review](#review-of-9-p1-gaps) | 131 | 181 | 394 | 312 |
+| [After the 7-ID review](#review-of-7-p1-gaps) | 131 | 183 | 392 | 314 |
+| [After the 5-ID review](#review-of-5-p1-gaps) | 131 | 185 | 390 | 316 |
+| [After the 3-ID review](#review-of-3-p1-gaps) | 131 | 188 | 387 | 319 |
 
 ## Corrections and priorities
 
@@ -586,27 +616,9 @@ The [call correlation](../google-secops-yaral/identity-saas/suspicious_voice_cal
 
 Both correlations require centralized feeds. A standalone shell or assistance tool launch lacks the preceding evidence. Scope lists and joins to one organization, synchronize clocks and leave either rule disabled until its fields are verified. Run python attack/test_priority.py offline and replay the controls in each applicable console.
 
-### Remaining gaps
-
-| Priority | Gap | Next evidence required |
-|---|---|---|
-| High | LSA Secrets beyond registry queries | Audit protected object reads and memory operations with process and token context. |
-| High | Exploitation outside IIS | Correlate protocol-specific verdicts with service activity on the destination. |
-| Medium | Voice phishing outside Quick Assist | Link verified calls to help desk identity resets or other remote support sessions. |
-| Structural | External preparation T1587.001 and passive research T1593.003 | Enterprise sensors rarely observe adversary infrastructure. Use external reporting without assuming the absence of activity. |
-
-All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 99 uncredited IDs and lateral movement has 6. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
-
-## Deployment
-
-1. Validate the named fields in the exact parser version before enabling a rule. Single-event rules group for five minutes and use 30-minute suppression. Distinct-count rules require stable nonempty grouping keys, event IDs and consistent original timestamps. Maintain organization boundaries.
-2. For Windows audit, map the [4768](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4768) PreAuthType, [4624](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624) LogonType and [5136](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136) class and attribute into the stated description format. Enable DC and object auditing. Validate the target user and server fields, excluding collectors. Check SSH application and actor mapping. [Okta Classic push denial](https://developer.okta.com/docs/reference/api/event-types/) differs from Identity Engine events. MailItemsAccessed counts distinct mailbox owners, not individual messages.
-3. Confirm CloudTrail S3 data events, bucket-only normalization for listings, and the ExpirationDays enrichment from enabled S3 lifecycle rules. Check Azure snapshot write versus create and GCP deletion retries. Enable AAA command accounting. The webhook rule needs inspected URL paths, response status and upload size. Redact tokens at ingestion.
-4. Use STRING lists ai_gateway_products, ai_direct_injection_verdicts and ai_indirect_injection_verdicts as documented in the [AI guide](../AI_ML_AUDIT.md). Populate external_repo_sensitive_upload_rules only with DLP policies that establish completed sensitive transfers to unmanaged repositories. Do not invent a default classification. Leave the rule disabled without that signal.
-5. Most endpoint searches use process creation and full arguments. Literal matching can miss spacing, alternative executables, quoting or wrappers. Review command context in the secured event viewer. Never project passwords, tokens or archive passphrases into alert tables. Use one primary alert for overlapping SIEM and EDR results. Domain-wide and cross-host correlations stay SIEM-only.
-6. Replay a positive, a nearby negative and threshold boundaries in each vendor console. For a count N, check N−1, N and repeats of a single ID. Confirm split accounts do not combine. Baseline a full maintenance cycle, review allowlists and record expiry. Run python attack/test_new.py and python attack/build.py --check locally. The checks do not replace vendor compilers or prove sensitivity.
-
 ## New detections
+
+This table records the initial 25 additions to the v20.1 audit.
 
 The two strengthened mappings are T1021.004 and T1114.002. The other 23 IDs were absent after reviewing legacy evidence. Select the YARA-L link for exact logic and thresholds.
 

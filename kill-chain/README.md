@@ -1,5 +1,9 @@
 # Enterprise detection pack
 
+[Repository index](../README.md) · [Full family inventory](../attack/families.csv) · [Tactic totals](../attack/tactics.csv)
+
+The Cyber Kill Chain pack contains 64 families from the repository. The counts and blind spots below apply only to this pack.
+
 **Scope.** Windows, Linux, macOS, Active Directory, Entra ID, Okta, Microsoft 365, AWS, Azure, GCP, Kubernetes, SQL Server and database audit, CyberArk, GitHub and CI, VMware vCenter, SAP, OpenAI, Bedrock, Vertex AI, email and endpoint protection, threat intelligence, DNS, VPNs, proxies, firewalls and WAFs. Assumed platforms are Google SecOps, CrowdStrike Falcon LogScale and SentinelOne legacy Deep Visibility. Inventory is inferred from the repository. No customer log availability is assumed.
 
 **64 detection families** with 64 Sigma files, 64 YARA-L implementations and 19 paired Falcon and SentinelOne hunts. Each implementation covers the same family. Do not count translations or the input to a correlation as extra detections. [Analyst inventory](inventory.csv) · [ATT&CK coverage](pack-coverage.csv) · [Navigator layer](pack-navigator.json)

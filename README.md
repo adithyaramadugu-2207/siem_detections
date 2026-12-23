@@ -1,123 +1,104 @@
 # Detection rules
 
-544 Google SecOps rules across 19 categories. **366 SIEM Only** rules use centralized logs or vendor verdicts. **178 SIEM + EDR** rules have host searches for both Falcon LogScale and SentinelOne legacy Deep Visibility. Validate with representative positive and negative events before enabling alerts.
+544 Google SecOps rules across 19 categories. The **366 SIEM Only** families rely on centralized records, enrichment or correlations. The **178 SIEM + EDR** families also have searches for CrowdStrike Falcon LogScale and SentinelOne legacy Deep Visibility.
 
-| Log source | SIEM Only | SIEM + EDR | Total |
-|---|---:|---:|---:|
-| ai-ml-threats | 47 | 8 | 55 |
-| cloud-infrastructure | 28 | 0 | 28 |
-| containers-kubernetes | 12 | 4 | 16 |
-| database-dlp-storage | 17 | 4 | 21 |
-| dns | 11 | 0 | 11 |
-| email-security | 20 | 2 | 22 |
-| endpoint-alerts | 24 | 0 | 24 |
-| identity-saas | 50 | 0 | 50 |
-| linux-macos | 0 | 54 | 54 |
-| metrics-aggregations | 35 | 0 | 35 |
-| network-firewall | 20 | 0 | 20 |
-| secrets-pam | 11 | 0 | 11 |
-| source-control | 13 | 0 | 13 |
-| threat-intel | 12 | 0 | 12 |
-| virtualization | 14 | 0 | 14 |
-| vpn-remote-access | 22 | 4 | 26 |
-| waf-load-balancer | 15 | 0 | 15 |
-| web-proxy | 14 | 0 | 14 |
-| windows-endpoint | 1 | 102 | 103 |
+[Complete rule index](#complete-rule-index) · [Browse by source](#browse-by-source) · [ATT&CK coverage](#repository-wide-enterprise-attck-v201-coverage) · [Cyber Kill Chain](kill-chain/README.md) · [AI/ML guide](AI_ML_AUDIT.md)
+
+## Getting started
+
+1. Find a behavior in the [family inventory](attack/families.csv) or use the index to open the native rule. Read its source, severity, tuning notes and limitations. An endpoint search may observe only one step of a correlation.
+2. Check a real event in the target tenant. Verify field mappings, timestamps, identities and required reference lists. Leave the rule disabled if a required feed or enrichment is missing.
+3. Run the query in its vendor console. Replay a matching event, a close negative and threshold boundaries. Check scheduled maintenance and known automation before choosing exclusions.
+4. Choose one primary alert per behavior. Use paired endpoint results to investigate overlaps. Protect sensitive command lines and redact secrets in alert output.
 
 ## Repository-wide Enterprise ATT&CK v20.1 coverage
 
-[Audit, gaps and rollout](attack/README.md) · [706-row matrix](kill-chain/coverage.csv) · [Navigator layer](kill-chain/navigator.json) · [Per-tactic totals](attack/tactics.csv) · [Rule inventory](attack/families.csv)
+[Audit and deployment](attack/README.md) · [Coverage matrix](kill-chain/coverage.csv) · [Navigator layer](kill-chain/navigator.json) · [Tactic totals](attack/tactics.csv)
 
-The audit credits **319 of 706 exact IDs** from [MITRE Enterprise ATT&CK v20.1](https://github.com/mitre-attack/attack-stix-data/blob/master/enterprise-attack/enterprise-attack-20.1.json). There are **131 direct**, **188 partial-only** and **387 unmapped** IDs. Tactic totals overlap. Translations, sub-techniques and broad family labels do not earn additional parent credit. Green indicates a direct observation, amber indicates an investigative lead and uncolored IDs lack exact evidence. Visibility does not establish attack success or prevention.
+**319 of 706 exact IDs (45.2%)** have evidence. The matrix counts each technique or sub-technique once. A sub-technique does not automatically credit its parent.
 
-The [final three P1 IDs](attack/p1-3.csv) now have partial SecOps mappings. **No P1 IDs remain unmapped.** All three depend on specialized collection. Review the [deployment gates](attack/README.md#review-of-3-p1-gaps) before counting operational coverage.
+| Evidence | IDs | Navigator |
+|---|---:|---|
+| Direct observation of an action or attempt | 131 | Green |
+| Partial evidence requiring investigation | 188 | Amber |
+| No mapped evidence | 387 | Uncolored |
 
-The [5-ID review](attack/p1-5.csv) adds SecOps rules for SSH session reuse and application passwords on compromised accounts. Check [collection requirements](attack/README.md#review-of-5-p1-gaps). That review left 3 P1 gaps.
+All P1 IDs have mappings. The [last three](attack/README.md#review-of-3-p1-gaps) require specialized telemetry. The 387 unmapped IDs include 230 P2, 72 P3 and 85 parent IDs. Coverage measures rule mappings. Live detection depends on available data and testing.
 
-The [7-ID review](attack/p1-7.csv) adds SecOps detections for scripted Outlook forms and missed automated defenses after prompt injection. Check [feed requirements](attack/README.md#review-of-7-p1-gaps). That review left 5 P1 gaps.
+## Browse by source
 
-The [9-ID review](attack/p1-9.csv) adds two SecOps detections for unexpected macOS library and Windows executable resolution. Check [inventory requirements](attack/README.md#review-of-9-p1-gaps). That review left 7 P1 gaps.
-
-The [11-ID review](attack/p1-11.csv) adds two SecOps correlations for Windows installer and service executable replacement. Verify the [inventory and collection requirements](attack/README.md#review-of-11-p1-gaps). That review left 9 P1 gaps.
-
-The [13-ID review](attack/p1-13.csv) adds two SecOps detections requiring [central enrichment](attack/README.md#review-of-13-p1-gaps). That review left 11 P1 gaps.
-
-The [15-ID review](attack/p1-15.csv) adds two SIEM-only Defender for Identity alert selections. Verify [source and asset mapping](attack/README.md#review-of-15-p1-gaps) before deployment. That review left 13 P1 gaps.
-
-The [17-ID review](attack/p1-17.csv) adds Windows and Linux container process detections for all three platforms. See the [deployment guide](attack/README.md#review-of-17-p1-gaps). That review left 15 P1 gaps.
-
-The [20-ID review](attack/p1-20.csv) adds three Windows injection leads on all three platforms. See the [validation guide](attack/README.md#review-of-20-p1-gaps). That review left 17 P1 gaps.
-
-The [24-ID P1 review](attack/p1-24.csv) adds three Windows families and one macOS family on Google SecOps, Falcon and SentinelOne. See the [deployment guide](attack/README.md#review-of-24-p1-gaps) for validation steps. That review left 20 P1 gaps.
-
-The [29-ID P1 review](attack/p1-29.csv) adds five Windows process detections across Google SecOps, Falcon and SentinelOne. Check the [validation guide](attack/README.md#review-of-29-p1-gaps) for evidence needed to confirm each lead. That review left 24 P1 gaps.
-
-The [33-ID P1 review](attack/p1-33.csv) adds four process detections across Google SecOps, Falcon and SentinelOne. Read the [validation guide](attack/README.md#review-of-33-p1-gaps) before enabling them. That review left 29 P1 gaps.
-
-The [37-ID P1 review](attack/p1-37.csv) adds two Windows command-line families for all three platforms and two SecOps correlations or enriched audit selections. Read the [collection requirements](attack/README.md#review-of-37-p1-gaps) before deployment. That review left 33 P1 gaps.
-
-The [43-ID P1 review](attack/p1-43.csv) adds three endpoint families and three centralized detections. See the [deployment guide](attack/README.md#review-of-43-p1-gaps) for required enrichment and controls. That review left 37 P1 gaps.
-
-The [50-ID P1 review](attack/p1-50.csv) adds five endpoint families across all three platforms and two centralized SecOps detections. The [deployment guide](attack/README.md#review-of-50-p1-gaps) describes the evidence needed for process image replacement and SAML signer anomalies. The register identifies the 43 gaps deferred at that point.
-
-The [59-ID P1 review](attack/p1-59.csv) adds nine families. Five use host process telemetry on all three platforms and four require centralized evidence. Review the [deployment and replay requirements](attack/README.md#review-of-59-p1-gaps) before activation. The register records prerequisites for the 50 IDs deferred at that stage.
-
-The [74-ID P1 review](attack/p1-74.csv) adds 15 families. Ten have Falcon and SentinelOne process searches. Five use network, virtualization, identity and DLP records in SecOps. Review [sensor prerequisites](attack/README.md#review-of-74-p1-gaps) before deployment. The register documents evidence needed for the 59 P1 IDs deferred at that point.
-
-The [95-ID P1 review](attack/p1-95.csv) added **20 detection families** and mapped the existing Mavinject family to DLL injection. Twelve new process detections have Falcon and SentinelOne translations. Eight correlations and audit rules require centralized data. Read the [deployment notes](attack/README.md#review-of-95-p1-gaps) before rollout. That pass left 74 P1 IDs for review.
-
-The [115-ID follow-up](attack/p1-followup.csv) added **20 detection families**. Twelve use Windows or Unix process events across all three platforms. Eight depend on centralized identity, directory, GitHub, WAF, DLP or remote access telemetry. Review [deployment requirements and test cases](attack/README.md#p1-follow-up) first. That pass left 95 P1 IDs for review.
-
-The [137-ID P1 review](attack/p1-review.csv) added **22 families**. Thirteen cover Windows, Linux and macOS on all three platforms. Nine use identity, cloud, DLP and AI agent records in SecOps. The [deployment guide](attack/README.md#p1-review) covers required lists, normalization and validation. This first pass left 115 IDs for follow-up.
-
-The [545-ID review](attack/gap-review.csv) selected **21 families**. Fourteen pair Windows, Linux or macOS process events with Falcon and SentinelOne searches. Seven use central AWS, Kubernetes, Active Directory or mail telemetry. Start with [deployment prerequisites and validation](attack/README.md#review-of-545-unmapped-ids). The remaining 387 IDs include 85 parent techniques evaluated separately from their children.
-
-The **LSA Secrets T1003.004** family detects registry read attempts in SecOps, Falcon and SentinelOne. Two SIEM-only correlations cover **Exploitation of Remote Services T1210** and **Spearphishing Voice T1566.004** with partial evidence. They require internal IDS or voice security feeds joined to endpoint events. Review the [reference lists and validation examples](attack/README.md#registry-reads-internal-exploitation-and-voice-phishing) before rollout.
-
-Five additional families cover **WinRM T1021.006** directly and provide partial evidence for **process injection T1055**, **Golden Ticket T1558.001**, **session cookie replay T1550.004** and **exfiltration over C2 T1041**. Only WinRM and remote thread creation have endpoint translations. Review the [sensor prerequisites and replay checks](attack/README.md#five-priority-techniques) before deployment. The cookie and C2 correlations require site-specific normalization and reference lists.
-
-The initial 25 v20_ detections cover 23 previously uncredited IDs and strengthen two partial mappings. Fifteen rely on central telemetry. Ten include process searches for both EDRs. Prioritize identity fan-out, host defense impairment and privileged cloud changes. Confirm the [field and reference list requirements](attack/README.md#deployment) before enabling alerts.
-
-Run python check_rules.py, python attack/test_p1.py, python attack/test_followup.py, python attack/test_p1_95.py, python attack/test_p1_74.py, python attack/test_p1_59.py, python attack/test_p1_50.py, python attack/test_p1_43.py, python attack/test_p1_37.py, python attack/test_p1_33.py, python attack/test_p1_29.py, python attack/test_p1_24.py, python attack/test_p1_20.py, python attack/test_p1_17.py, python attack/test_p1_15.py, python attack/test_p1_13.py, python attack/test_p1_11.py, python attack/test_p1_9.py, python attack/test_p1_7.py, python attack/test_p1_5.py, python attack/test_p1_3.py and python attack/build.py --check from the repository root. After reviewing new mappings run python attack/build.py to regenerate the repository matrix, layer, family inventory and tactic totals. The separate Kill Chain package remains a fixed subset.
+| Log source | SIEM Only | SIEM + EDR | Total |
+|---|---:|---:|---:|
+| [ai-ml-threats](google-secops-yaral/ai-ml-threats/) | 47 | 8 | 55 |
+| [cloud-infrastructure](google-secops-yaral/cloud-infrastructure/) | 28 | 0 | 28 |
+| [containers-kubernetes](google-secops-yaral/containers-kubernetes/) | 12 | 4 | 16 |
+| [database-dlp-storage](google-secops-yaral/database-dlp-storage/) | 17 | 4 | 21 |
+| [dns](google-secops-yaral/dns/) | 11 | 0 | 11 |
+| [email-security](google-secops-yaral/email-security/) | 20 | 2 | 22 |
+| [endpoint-alerts](google-secops-yaral/endpoint-alerts/) | 24 | 0 | 24 |
+| [identity-saas](google-secops-yaral/identity-saas/) | 50 | 0 | 50 |
+| [linux-macos](google-secops-yaral/linux-macos/) | 0 | 54 | 54 |
+| [metrics-aggregations](google-secops-yaral/metrics-aggregations/) | 35 | 0 | 35 |
+| [network-firewall](google-secops-yaral/network-firewall/) | 20 | 0 | 20 |
+| [secrets-pam](google-secops-yaral/secrets-pam/) | 11 | 0 | 11 |
+| [source-control](google-secops-yaral/source-control/) | 13 | 0 | 13 |
+| [threat-intel](google-secops-yaral/threat-intel/) | 12 | 0 | 12 |
+| [virtualization](google-secops-yaral/virtualization/) | 14 | 0 | 14 |
+| [vpn-remote-access](google-secops-yaral/vpn-remote-access/) | 22 | 4 | 26 |
+| [waf-load-balancer](google-secops-yaral/waf-load-balancer/) | 15 | 0 | 15 |
+| [web-proxy](google-secops-yaral/web-proxy/) | 14 | 0 | 14 |
+| [windows-endpoint](google-secops-yaral/windows-endpoint/) | 1 | 102 | 103 |
 
 ## Cyber Kill Chain deployment pack
 
-[Browse by stage and technology](kill-chain/README.md) · [Rule inventory](kill-chain/inventory.csv) · [Pack matrix](kill-chain/pack-coverage.csv) · [Pack layer](kill-chain/pack-navigator.json)
+The [stage-by-stage guide](kill-chain/README.md) covers 64 families already included in the totals above. Each has a Sigma definition and a native SecOps rule. Nineteen also have both endpoint searches.
 
-The 64 ckc_ families are included in the counts above. Their Sigma definitions live under kill-chain. Native versions remain in the platform directories. Review source prerequisites and overlapping rules before enabling alerts.
+[Pack inventory](kill-chain/inventory.csv) · [Pack matrix](kill-chain/pack-coverage.csv) · [Pack Navigator layer](kill-chain/pack-navigator.json)
 
 ## Changes and deployment notes
 
-See the [AI/ML audit and deployment guide](AI_ML_AUDIT.md) for required lists, parser coverage, test cases and migration notes.
+- **SecOps.** Check the [parser catalog](https://docs.cloud.google.com/chronicle/docs/ingestion/parser-list/supported-default-parsers) and confirm the [fields and deployment prerequisites](attack/README.md#deployment). Negated identity events need complete ingestion and nonempty identities. A time window alone establishes co-occurrence. A CVE reference provides investigation context.
+- **Source mappings.** Confirm audit fields for [GitHub](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/github), [vCenter](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/vmware-vcenter), [CyberArk](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/cyberark-pam) and [Defender](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/microsoft-defender-endpoint).
+- **Reference lists.** Populate exact-match SecOps STRING lists named malicious_domains, malicious_ips, malicious_urls, malicious_senders, malicious_sha256, malicious_agents, anonymizer_ips, unapproved_resolvers and workstation_ips. Normalize values to match ingested UDM fields and expire stale intelligence. No sample indicators are bundled.
+- **Endpoint searches.** Falcon searches use cid and process image fields. File coverage varies by sensor and path normalization. Legacy S1 queries use literal Windows separators and forward slashes for Unix. EDR searches can represent one observable stage, such as IIS child execution, driver service creation, browser store command lines or a BLF write. For secondary drives and ransomware extensions use 50 and 10 events respectively per host in 15 minutes. Apply the interval in Falcon and aggregate S1 results separately. Drive letters alone cannot identify USB devices. If a legacy query editor rejects `//` comments, paste the query after the header.
+- **Aggregation rules.** Check the [35-rule guide](google-secops-yaral/metrics-aggregations/README.md) for threshold tuning and replay checks.
 
-- Merged overlapping cloud, email, edge, network and application folders. Consolidated seven redundant variants covering audit tampering, public storage, mailbox forwarding, country changes, long DNS names, lateral scans and raw IP downloads. The network scan counts distinct private IPv4 destinations. Private range exclusions alone do not establish Internet origin.
-- Repaired match bindings, enum comparisons, numeric alternatives, file move events and missing thresholds. Added country, destination, account and byte aggregation. Negated IdP matches require nonempty identities and complete IdP ingestion. Correlation windows indicate co-occurrence unless an explicit ordering constraint exists. Treat appliance names as investigation hypotheses. Each rule starts with a description, CVE status, severity and any existing ATT&CK mapping. A linked CVE provides investigation context only. A match does not confirm exploitation. For legacy query editors that reject // comments, paste the query below the blank line.
-- Kept RC4 ticket bursts in AD audit logs and recovery inhibition in endpoint telemetry. Split SQL audit from SQL Server child shells. Added token-read process searches, mailbox audit disablement and successful outbound requests for exposed repository secrets.
-- Added ten rules each for GitHub JSON audit actions, vCenter events, CyberArk PAM English audit messages, Defender threat verdicts and local IOC lists. The existing vCenter correlation also moved to virtualization. These are selected source categories from the [Google parser catalog](https://docs.cloud.google.com/chronicle/docs/ingestion/parser-list/supported-default-parsers). Confirm mappings for [GitHub](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/github), [vCenter](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/vmware-vcenter), [CyberArk](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/cyberark-pam) and [Defender](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/microsoft-defender-endpoint). Review planned maintenance and approved admins before alerting on changes.
-- Populate exact-match SecOps STRING lists named malicious_domains, malicious_ips, malicious_urls, malicious_senders, malicious_sha256, malicious_agents, anonymizer_ips, unapproved_resolvers and workstation_ips. Normalize values to match ingested UDM fields and expire stale intelligence. No sample indicators are bundled.
-- Falcon searches use cid and process image fields. File coverage varies by sensor and path normalization. Legacy S1 queries use literal Windows separators and forward slashes for Unix. EDR searches can represent one observable stage, such as IIS child execution, driver service creation, browser store command lines or a BLF write. For secondary drives and ransomware extensions use 50 and 10 events respectively per host in 15 minutes. Apply the interval in Falcon and aggregate S1 results separately. Drive letters alone cannot identify USB devices.
-- Run python check_rules.py from this directory with Python 3.10+. It checks structure, binding, regex compatibility with Python, paired paths, counts and links. It does not compile vendor syntax, verify live field population or measure false positives.
+## Offline validation
+
+Run from the repository root with Python 3.10 or later. In PowerShell, run the following checks.
+
+```powershell
+python check_rules.py
+if ($LASTEXITCODE) { throw "Rule checks failed" }
+foreach ($test in Get-ChildItem -Path attack -Filter 'test_*.py' -File) {
+    python $test.FullName
+    if ($LASTEXITCODE) { throw $test.Name }
+}
+python attack/build.py --check
+```
+
+After changing mappings, run `python attack/build.py` and inspect the regenerated matrix, Navigator layer, family inventory and tactic totals. The [Sigma pack checks](kill-chain/README.md#deploy-in-this-order) have separate dependencies. Offline checks cannot verify live fields, vendor syntax or alert precision.
 
 ## OWASP LLM and MITRE ATLAS coverage
 
-The [54 AI/ML rules](google-secops-yaral/ai-ml-threats/) include 46 SIEM-only detections and eight paired endpoint hunts. The review added ten SIEM-only rules and two vLLM process hunts for all three platforms. Check the [deployment guide](AI_ML_AUDIT.md#framework-review) before enabling them.
+The [55 AI/ML rules](google-secops-yaral/ai-ml-threats/) include 47 SIEM-only families and eight with endpoint searches. See the [AI/ML deployment guide](AI_ML_AUDIT.md#framework-review) for required data, controls and limits.
 
 The table uses the [OWASP 2026 LLM Top 10](https://genai.owasp.org/top-10-for-llm-applications-2026/) with the closest 2025 category for migration. [MITRE ATLAS 2026.11](https://github.com/mitre-atlas/atlas-data/blob/main/dist/v6/ATLAS-2026.11.yaml) describes adversary behavior. The IDs below identify related techniques. A risk indicator alone cannot establish that an adversary used the technique.
 
 | 2026 | 2025 | Signal and remaining limit | Related ATLAS |
 |---|---|---|---|
-| LLM01 Prompt injection | 01 | Existing gateway verdict and subsequent sensitive tool call. Misses attacks the gateway does not classify. | AML.T0051, AML.T0053 |
-| LLM02 Sensitive information disclosure | 02 | New response DLP finding complements outbound uploads. Requires output inspection. | AML.T0024 |
-| LLM03 Excessive agency | 06 | New Bedrock action group changes outside approved publishers. Existing sensitive tool and key activity. Check effective permissions. | AML.T0081, AML.T0053 |
-| LLM04 Supply chain | 03 | New vLLM remote code trust setting shows exposure. Artifact integrity still requires provenance checks. | AML.T0010.003 |
-| LLM05 Data and model poisoning | 04 | New unapproved S3 training writes and Bedrock knowledge base changes. Content and weights need separate validation. | AML.T0020, AML.T0070 |
-| LLM06 Unbounded consumption | 10 | New inference throttling burst plus existing discovery and inference sequences. Slow cost abuse requires billing or token telemetry. | AML.T0034.000 |
-| LLM07 Misinformation | 09 | New repeated grounding failures on allowed responses. Grounding is a quality signal, not a fact check. | No direct attribution |
-| LLM08 Hidden context exposure | 07 | New protected system instruction canary in permitted output. Does not cover paraphrases or all memory exposure. | AML.T0085.003 |
-| LLM09 Vector and embedding weaknesses | 08 | New S3 Vectors reads and mutations outside approved identities. Tenant isolation and poisoned embeddings require retrieval evidence. | AML.T0085.000, AML.T0070 |
-| LLM10 Improper output handling | 05 | New failed validation at an allowed execution boundary and a vLLM demo tool exposure hunt. Neither proves execution. | No direct attribution |
+| LLM01 Prompt injection | 01 | Gateway verdict and subsequent sensitive tool call. Misses attacks the gateway does not classify. | AML.T0051, AML.T0053 |
+| LLM02 Sensitive information disclosure | 02 | Response DLP finding complements outbound uploads. Requires output inspection. | AML.T0024 |
+| LLM03 Excessive agency | 06 | Bedrock action group changes outside approved publishers. Existing sensitive tool and key activity. Check effective permissions. | AML.T0081, AML.T0053 |
+| LLM04 Supply chain | 03 | VLLM remote code trust setting shows exposure. Artifact integrity still requires provenance checks. | AML.T0010.003 |
+| LLM05 Data and model poisoning | 04 | Unapproved S3 training writes and Bedrock knowledge base changes. Content and weights need separate validation. | AML.T0020, AML.T0070 |
+| LLM06 Unbounded consumption | 10 | Inference throttling burst plus existing discovery and inference sequences. Slow cost abuse requires billing or token telemetry. | AML.T0034.000 |
+| LLM07 Misinformation | 09 | Repeated grounding failures on allowed responses. Verify factual accuracy separately. | No direct attribution |
+| LLM08 Hidden context exposure | 07 | Protected system instruction canary in permitted output. Does not cover paraphrases or all memory exposure. | AML.T0085.003 |
+| LLM09 Vector and embedding weaknesses | 08 | S3 Vectors reads and mutations outside approved identities. Tenant isolation and poisoned embeddings require retrieval evidence. | AML.T0085.000, AML.T0070 |
+| LLM10 Improper output handling | 05 | Failed validation at an allowed execution boundary and a vLLM demo tool exposure hunt. Neither proves execution. | No direct attribution |
 
-The review prioritizes production signals available to defenders. It does not claim full ATLAS coverage. Model extraction, training membership inference, malicious weights and agent memory manipulation need additional evidence. The complete index below links each implementation.
+Model extraction, training membership inference, malicious weights and agent memory manipulation need additional evidence. The complete index below links each implementation.
 
 ## Complete rule index
 

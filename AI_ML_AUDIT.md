@@ -1,14 +1,18 @@
 # AI and ML detection audit
 
-The 54 SecOps rules include 46 SIEM-only detections and eight with endpoint hunts. Names of existing SecOps rules remain stable for deployments. Automation speed, authentication events and industrial activity cannot identify an AI operator. Treat generic rules as supporting evidence. A recorded API request can fail. Inspect the response, affected resource and authorization before declaring impact.
+[Repository index](README.md#complete-rule-index) · [Framework review](#framework-review) · [Deployment](#deployment) · [Replay checks](#replay-before-enabling)
+
+The [AI/ML directory](google-secops-yaral/ai-ml-threats/) contains 55 SecOps rules, including 47 SIEM-only detections and eight with endpoint hunts. Names of existing SecOps rules remain stable for deployments. Automation speed, authentication events and industrial activity cannot identify an AI operator. Treat generic rules as supporting evidence. A recorded API request can fail. Inspect the response, affected resource and authorization before declaring impact.
 
 The [kill chain pack](kill-chain/README.md) adds three SIEM-only signals for OpenAI service account proliferation and high inference volume on Bedrock and Vertex AI. Review overlap with the discovery correlations before enabling them.
 
 ## Enterprise ATT&CK v20.1
 
+The [T1685.007 correlation](google-secops-yaral/ai-ml-threats/review_injection_defense_omission.yaral) links an allowed injection finding to a mandatory check skipped in the same automated investigation. It requires independent scanner and workflow records with matching run IDs and input digests. Check [collection and replay requirements](attack/README.md#review-of-7-p1-gaps) and exclude outages before attributing the omission to the input.
+
 The [T1700 correlation](google-secops-yaral/ai-ml-threats/p1_agent_sensitive_delivery.yaral) links an allowed injection verdict to completed sensitive agent egress for one actor and run. The link is partial evidence. Verify the responsible tool and instruction using the [P1 deployment guide](attack/README.md#p1-review).
 
-The new direct and indirect prompt injection rules map T1699 and T1698 separately. Populate ai_direct_injection_verdicts and ai_indirect_injection_verdicts with disjoint exact positive gateway rule names. Determine provenance from trusted event context before classification. Both use ai_gateway_products and require ALLOW. If a provider cannot distinguish user input from retrieved content, keep only the generic alert. Disable or deduplicate overlapping generic results. These observations do not prove successful instructions or model compromise.
+The direct and indirect prompt injection rules map T1699 and T1698 separately. Populate ai_direct_injection_verdicts and ai_indirect_injection_verdicts with disjoint exact positive gateway rule names. Determine provenance from trusted event context before classification. Both use ai_gateway_products and require ALLOW. If a provider cannot distinguish user input from retrieved content, keep only the generic alert. Disable or deduplicate overlapping generic results. These observations do not prove successful instructions or model compromise.
 
 ## Framework review
 
