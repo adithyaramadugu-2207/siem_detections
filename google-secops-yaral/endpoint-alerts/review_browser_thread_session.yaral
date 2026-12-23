@@ -1,0 +1,46 @@
+// Description: A temporary executable creates a remote thread in a browser with a recently active authenticated session.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Injected code could observe or alter activity in a protected web application.
+// Source: Authenticated application activity attributed to browser instances and Sysmon event 8 with target process GUID.
+// Tuning: Check approved accessibility agents and browser instrumentation. Verify the thread start address and session activity.
+// MITRE ATT&CK: T1185
+// Enterprise visibility: Partial
+// Match window: 5m after $web
+
+rule review_browser_thread_session {
+  meta:
+    author = "Detection Engineering"
+    description = "A temporary executable creates a remote thread in a browser with a recently active authenticated session."
+    severity = "HIGH"
+    mitre_attack_technique = "T1185"
+    mitre_attack_tactic = "TA0009 Collection"
+
+  events:
+    $web.metadata.product_name in %browser_session_collectors
+    $web.metadata.product_event_type in %authenticated_browser_activity
+    $web.target.application in %protected_browser_apps
+    $web.network.session_id != ""
+    $web.principal.hostname = $host
+    $web.principal.process.product_specific_process_id = $browser
+    $thread.metadata.product_name in %sysmon_enriched_products
+    $thread.metadata.product_event_type = "8"
+    $thread.principal.hostname = $host
+    $thread.target.process.product_specific_process_id = $browser
+    $thread.target.process.file.full_path = /\\(chrome|msedge|firefox)\.exe$/ nocase
+    $thread.principal.process.file.full_path = /\\(AppData\\Local\\Temp|Windows\\Temp|Users\\Public)\\.+\.exe$/ nocase
+    $thread.metadata.event_timestamp.seconds > $web.metadata.event_timestamp.seconds
+
+  match:
+    $host, $browser over 5m after $web
+
+  outcome:
+    $risk_score = 85
+    $apps = array_distinct($web.target.application)
+
+  condition:
+    $web and $thread
+
+  options:
+    suppression_window = 30m
+}

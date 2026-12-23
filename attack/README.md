@@ -32,24 +32,43 @@ The review started from 309 native SIEM families, including the 64 Kill Chain Si
 | After the 9-ID review | 131 | 181 | 394 | 312 |
 | After the 7-ID review | 131 | 183 | 392 | 314 |
 | After the 5-ID review | 131 | 185 | 390 | 316 |
+| After the 3-ID review | 131 | 188 | 387 | 319 |
 
 - **Direct** means the selection observes the named act or attempt. A command line indicates intent to execute. An API event can be a request. Neither guarantees success.
 - **Partial** means a proxy, a vendor verdict, an ambiguous condition or only one branch matches the technique. Review the raw event. A direct family takes precedence for an exact ID.
-- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 541 families include 157 direct, 294 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
+- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 544 families include 157 direct, 297 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
 - Each exact ID counts once. A child never credits its parent or siblings. Tactics overlap. Read the native rule and platform counts for each ID. EDR searches may see a subset of the original behavior. A translation cannot independently promote the SIEM family. [Pack-only counts](../kill-chain/pack-coverage.csv) and [pack layer](../kill-chain/pack-navigator.json) remain separate.
 
 ## Corrections and priorities
 
 The review revised technique sets on 151 of 245 non-pack families and aligned tactic metadata across active mappings. Examples include Windows log clearing T1685.005, cloud log impairment T1685.002, firewall changes T1686 and Linux audit impairment T1685.004. Use the [current Stealth](https://attack.mitre.org/tactics/TA0005/) and [Defense Impairment](https://attack.mitre.org/tactics/TA0112/) tactics. A lookup of a dynamic DNS service cannot establish fast flux. The generic AI gateway signal cannot distinguish T1698 from T1699. Unmapped family notes explain the excluded evidence.
 
+### Review of 3 P1 gaps
+
+The [register](p1-3.csv) covers the last three P1 IDs open at c76efe7. The remaining 387 unmapped IDs comprise 230 P2, 72 P3 and 85 parents. All three new leads are conditional. The repository supplies correlation rules only. It does not install collectors or populate reference lists.
+
+Keep these rules disabled until the required data has been verified. Use tenant-scoped STRING lists, unique canonical hostnames and synchronized event times. Reject placeholder values. Use process instance keys rather than recycled PIDs. The joins require independent telemetry unavailable in standalone process searches.
+
+- **Linux VDSO**. Restrict linux_trace_sensors and successful_ptrace_poke_operations to confirmed writes. Resolve the address to the live victim mapping at syscall time before labeling target.resource.name as [vdso]. Use memory_integrity_collectors and vdso_executable_snapshots for an independent capture of that mapping's executable bytes. Map the snapshot digest to target.file.sha256. Use the same target process instance key on both records. Separately scope trusted_vdso_hashes by verified kernel build and ABI with consistent byte ranges and lowercase SHA-256. Suppress unknown builds until baselined. A write and mismatch do not prove execution. Test a trusted digest, another victim and a read-only trace.
+- **Browser**. Map verified signed-in activity from browser_session_collectors and authenticated_browser_activity to the exact browser process GUID, opaque non-secret session ID and protected_browser_apps entry. Normalize Sysmon event 8 from sysmon_enriched_products with source image as principal and TargetProcessGuid as target process key. Do not infer a session from host or user alone. Test a different GUID and a normal signed helper outside temporary storage. Session closure and browser process isolation can affect attribution.
+- **Security UI**. Restrict defender_active_required_hosts to machines requiring active Defender. Use defender_runtime_probes and defender_inactive_readings for independent disabled-state samples, preferably five minutes apart. Use desktop_state_collectors and defender_ui_protected_readings for an observed healthy Defender display on the same device. A backend health response cannot substitute for UI evidence. Store categorical observations only. Verify against service recovery, passive mode and maintenance. Test one disabled sample or an unrelated host. Two readings do not establish continuous downtime or deliberate spoofing.
+
+Run python attack/test_p1_3.py for static checks. Replay sanitized records in SecOps. Strict second-level ordering excludes simultaneous events.
+
+| ID | Visibility | Rule | Deployment |
+|---|---|---|---|
+| [T1055.014](https://attack.mitre.org/techniques/T1055/014/) | Partial | [A successful ptrace write into a Linux VDSO precedes an unexpected executable mapping digest in the same process.](../google-secops-yaral/endpoint-alerts/review_vdso_write_integrity.yaral) | SIEM Only |
+| [T1185](https://attack.mitre.org/techniques/T1185/) | Partial | [A temporary executable creates a remote thread in a browser with a recently active authenticated session.](../google-secops-yaral/endpoint-alerts/review_browser_thread_session.yaral) | SIEM Only |
+| [T1685.003](https://attack.mitre.org/techniques/T1685/003/) | Partial | [An observed Defender healthy display conflicts with independent disabled protection readings before and after it.](../google-secops-yaral/endpoint-alerts/review_defender_ui_conflict.yaral) | SIEM Only |
+
 ### Review of 5 P1 gaps
 
-The [register](p1-5.csv) covers all five P1 gaps at 7ad8a14. The 390 remaining IDs comprise 3 P1, 230 P2, 72 P3 and 85 parents. Both new rules require tenant-scoped STRING lists and enriched central records. Leave disabled until the following evidence is available.
+The [register](p1-5.csv) covers all five P1 gaps at 7ad8a14. The 390 IDs then comprised 3 P1, 230 P2, 72 P3 and 85 parents. Both new rules require tenant-scoped STRING lists and enriched central records. Leave disabled until the following evidence is available.
 
 - **Google Workspace**. [MITRE](https://attack.mitre.org/techniques/T1697/) includes generating an application password on a compromised account. Map identity_incident_sources and confirmed_account_compromises to independently confirmed incidents timestamped at compromise onset. Compare successive complete [Directory ASP inventories](https://developers.google.com/workspace/admin/directory/reference/rest/v1/asps) by user and codeId. Only emit new_used_asp_events from workspace_asp_collectors for a new codeId with creationTime after the baseline and nonzero lastTimeUsed at or after creation. Use creationTime as event time, codeId as target.resource.name and the same immutable target.user.userid on both feeds. Never collect the secret. Exclude initial snapshots and existing credentials. Late ingestion may require historical replay. Same-second creation and events outside 24 hours are missed.
 - **SSH**. Populate ssh_channel_auditors and accepted_ssh_mux_sessions only from verified successful session opens over an existing [ControlMaster](https://man.openbsd.org/ssh_config#ControlMaster). Join the local socket instance and master process start key to the authenticated connection. Map the original caller login identity to principal.user.userid and the master owner to target.user.userid using the same identity namespace. Populate protected_ssh_master_owners with reviewed identities. Use the master connection ID as network.session_id. Reject unknown IDs. Connection attempts and ordinary SSH logs alone are insufficient. Same-user theft is invisible.
 
-Run python attack/test_p1_5.py and replay sanitized controls including first snapshots, denied channels and same-owner sessions. Neither rule proves unauthorized use. Remaining gaps need kernel-specific memory verification (T1055.014), authenticated browser manipulation (T1185) and independent UI versus protection state comparison (T1685.003).
+Run python attack/test_p1_5.py and replay sanitized controls including first snapshots, denied channels and same-owner sessions. Neither rule proves unauthorized use. At that stage the remaining gaps required kernel-specific memory verification (T1055.014), authenticated browser manipulation (T1185) and independent UI versus protection state comparison (T1685.003).
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
@@ -576,7 +595,7 @@ Both correlations require centralized feeds. A standalone shell or assistance to
 | Medium | Voice phishing outside Quick Assist | Link verified calls to help desk identity resets or other remote support sessions. |
 | Structural | External preparation T1587.001 and passive research T1593.003 | Enterprise sensors rarely observe adversary infrastructure. Use external reporting without assuming the absence of activity. |
 
-All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 100 uncredited IDs and lateral movement has 6. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
+All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 99 uncredited IDs and lateral movement has 6. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
 
 ## Deployment
 

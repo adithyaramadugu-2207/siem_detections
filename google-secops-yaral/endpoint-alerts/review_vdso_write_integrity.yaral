@@ -1,0 +1,46 @@
+// Description: A successful ptrace write into a Linux VDSO precedes an unexpected executable mapping digest in the same process.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A modified kernel-provided code mapping may redirect execution in the victim process.
+// Source: Linux syscall telemetry resolved to live mappings and independent executable page snapshots with kernel inventory.
+// Tuning: Review debugger breakpoints and instrumentation. Validate the baseline by kernel build and ABI and inspect execution traces.
+// MITRE ATT&CK: T1055.014
+// Enterprise visibility: Partial
+// Match window: 5m after $poke
+
+rule review_vdso_write_integrity {
+  meta:
+    author = "Detection Engineering"
+    description = "A successful ptrace write into a Linux VDSO precedes an unexpected executable mapping digest in the same process."
+    severity = "HIGH"
+    mitre_attack_technique = "T1055.014"
+    mitre_attack_tactic = "TA0005 Stealth, TA0004 Privilege Escalation"
+
+  events:
+    $poke.metadata.product_name in %linux_trace_sensors
+    $poke.metadata.product_event_type in %successful_ptrace_poke_operations
+    $poke.principal.hostname = $host
+    $poke.target.process.product_specific_process_id = $victim
+    $poke.target.resource.name = "[vdso]"
+    $page.metadata.product_name in %memory_integrity_collectors
+    $page.metadata.product_event_type in %vdso_executable_snapshots
+    $page.principal.hostname = $host
+    $page.target.process.product_specific_process_id = $victim
+    $page.target.resource.name = "[vdso]"
+    $page.target.file.sha256 = /^[a-f0-9]{64}$/
+    not $page.target.file.sha256 in %trusted_vdso_hashes
+    $page.metadata.event_timestamp.seconds > $poke.metadata.event_timestamp.seconds
+
+  match:
+    $host, $victim over 5m after $poke
+
+  outcome:
+    $risk_score = 85
+    $digests = array_distinct($page.target.file.sha256)
+
+  condition:
+    $poke and $page
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,45 @@
+// Description: An observed Defender healthy display conflicts with independent disabled protection readings before and after it.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A misleading security display may conceal an ongoing protection outage.
+// Source: Independent Windows Defender runtime probes and attested desktop observations on managed hosts.
+// Tuning: Check stale dashboards, passive mode and maintenance. Confirm UI process identity, signing and service state.
+// MITRE ATT&CK: T1685.003
+// Enterprise visibility: Partial
+// Match window: 15m after $before_state
+
+rule review_defender_ui_conflict {
+  meta:
+    author = "Detection Engineering"
+    description = "An observed Defender healthy display conflicts with independent disabled protection readings before and after it."
+    severity = "HIGH"
+    mitre_attack_technique = "T1685.003"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+
+  events:
+    $before_state.metadata.product_name in %defender_runtime_probes
+    $before_state.metadata.product_event_type in %defender_inactive_readings
+    $before_state.principal.hostname = $host
+    $before_state.principal.hostname in %defender_active_required_hosts
+    $ui.metadata.product_name in %desktop_state_collectors
+    $ui.metadata.product_event_type in %defender_ui_protected_readings
+    $ui.principal.hostname = $host
+    $after_state.metadata.product_name in %defender_runtime_probes
+    $after_state.metadata.product_event_type in %defender_inactive_readings
+    $after_state.principal.hostname = $host
+    $ui.metadata.event_timestamp.seconds > $before_state.metadata.event_timestamp.seconds
+    $after_state.metadata.event_timestamp.seconds > $ui.metadata.event_timestamp.seconds
+
+  match:
+    $host over 15m after $before_state
+
+  outcome:
+    $risk_score = 85
+    $observations = count_distinct($ui.metadata.id)
+
+  condition:
+    $before_state and $ui and $after_state
+
+  options:
+    suppression_window = 30m
+}
