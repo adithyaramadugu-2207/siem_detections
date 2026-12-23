@@ -1,0 +1,39 @@
+// Description: Curl arguments reference a mounted Kubernetes service account token as binary request data.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A service credential may be disclosed to an unintended recipient.
+// Source: Linux container process creation with host, target image and arguments.
+// Tuning: Verify file access and destination ownership. Exclude approved token validation workflows and avoid logging credential contents.
+// MITRE ATT&CK: T1528
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule review_mounted_token_upload {
+  meta:
+    author = "Detection Engineering"
+    description = "Curl arguments reference a mounted Kubernetes service account token as binary request data."
+    severity = "HIGH"
+    mitre_attack_technique = "T1528"
+    mitre_attack_tactic = "TA0006 Credential Access"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])curl$/ nocase
+    $e.target.process.command_line = /--data-binary\s+@\/var\/run\/secrets\// nocase
+    $e.target.process.command_line = /kubernetes\.io\/serviceaccount\/token/ nocase
+    $e.target.process.command_line = /:\/\// nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

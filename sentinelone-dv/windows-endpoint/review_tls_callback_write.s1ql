@@ -1,0 +1,15 @@
+// Description: PowerShell references a TLS callback directory alongside remote memory writes and thread resumption.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A modified initialization callback may redirect execution before normal startup.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Review interop testing and verify a changed callback pointer and execution in the target process.
+// MITRE ATT&CK: T1055.005
+// Enterprise visibility: Partial
+// Related YARA-L rule: review_tls_callback_write
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
+AND TgtProcCmdLine ContainsCIS "IMAGE_TLS_DIRECTORY"
+AND TgtProcCmdLine ContainsCIS "AddressOfCallBacks"
+AND TgtProcCmdLine ContainsCIS "::WriteProcessMemory("
+AND TgtProcCmdLine ContainsCIS "ResumeThread"

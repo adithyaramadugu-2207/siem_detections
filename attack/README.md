@@ -25,19 +25,34 @@ The review started from 309 native SIEM families, including the 64 Kill Chain Si
 | After the 29-ID review | 131 | 164 | 411 | 295 |
 | After the 24-ID review | 131 | 168 | 407 | 299 |
 | After the 20-ID review | 131 | 171 | 404 | 302 |
+| After the 17-ID review | 131 | 173 | 402 | 304 |
 
 - **Direct** means the selection observes the named act or attempt. A command line indicates intent to execute. An API event can be a request. Neither guarantees success.
 - **Partial** means a proxy, a vendor verdict, an ambiguous condition or only one branch matches the technique. Review the raw event. A direct family takes precedence for an exact ID.
-- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 527 families include 157 direct, 280 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
+- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 529 families include 157 direct, 282 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
 - Each exact ID counts once. A child never credits its parent or siblings. Tactics overlap. Read the native rule and platform counts for each ID. EDR searches may see a subset of the original behavior. A translation cannot independently promote the SIEM family. [Pack-only counts](../kill-chain/pack-coverage.csv) and [pack layer](../kill-chain/pack-navigator.json) remain separate.
 
 ## Corrections and priorities
 
 The review revised technique sets on 151 of 245 non-pack families and aligned tactic metadata across active mappings. Examples include Windows log clearing T1685.005, cloud log impairment T1685.002, firewall changes T1686 and Linux audit impairment T1685.004. Use the [current Stealth](https://attack.mitre.org/tactics/TA0005/) and [Defense Impairment](https://attack.mitre.org/tactics/TA0112/) tactics. A lookup of a dynamic DNS service cannot establish fast flux. The generic AI gateway signal cannot distinguish T1698 from T1699. Unmapped family notes explain the excluded evidence.
 
+### Review of 17 P1 gaps
+
+The [decision register](p1-17.csv) covers the 17 P1 gaps at 0ffe4ae. The 402 remaining IDs comprise 15 P1, 230 P2, 72 P3 and 85 parents.
+
+- **Windows** requires inline PowerShell arguments. Check memory telemetry for an altered thread local storage callback and execution during initialization. Source inspection can match. Ordinary PE parsing without a remote write should fail. Encoded commands and scripts on disk are blind spots.
+- **Kubernetes** requires process creation visibility inside Linux containers, including full curl arguments and node identity. API audit events alone are insufficient. Verify the actual file, workload identity, network destination and response. The selection tests separate substrings and cannot prove delivery. Normal bearer header use should fail. Legacy DV requires literal spacing. Other mount paths and clients are blind spots.
+
+Run python attack/test_p1_17.py and replay sanitized records in each console. Never include live tokens.
+
+| ID | Visibility | Rule | Deployment |
+|---|---|---|---|
+| [T1055.005](https://attack.mitre.org/techniques/T1055/005/) | Partial | [PowerShell references a TLS callback directory alongside remote memory writes and thread resumption.](../google-secops-yaral/windows-endpoint/review_tls_callback_write.yaral) | SIEM + EDR |
+| [T1528](https://attack.mitre.org/techniques/T1528/) | Partial | [Curl arguments reference a mounted Kubernetes service account token as binary request data.](../google-secops-yaral/containers-kubernetes/review_mounted_token_upload.yaral) | SIEM + EDR |
+
 ### Review of 20 P1 gaps
 
-The [register](p1-20.csv) reviews the 20 P1 IDs open at 8efa1e5. The 404 outstanding IDs include 17 P1, 230 P2, 72 P3 and 85 parents.
+The [register](p1-20.csv) reviews the 20 P1 IDs open at 8efa1e5. The 404 IDs then included 17 P1, 230 P2, 72 P3 and 85 parents.
 
 All three leads require full Windows PowerShell process arguments. API names in source text may match without execution. Encoded input, scripts on disk, numeric constants and compiled tools can escape these selections. Check approved interop tests and source scans. Confirm a mapped PE at the remote thread start, a changed extra window slot in the shell, or a foreign callback executed by the list owner respectively. Routine window styling or sorting alone should fail. Run python attack/test_p1_20.py and replay controls in each console.
 
@@ -466,7 +481,7 @@ Both correlations require centralized feeds. A standalone shell or assistance to
 | Medium | Voice phishing outside Quick Assist | Link verified calls to help desk identity resets or other remote support sessions. |
 | Structural | External preparation T1587.001 and passive research T1593.003 | Enterprise sensors rarely observe adversary infrastructure. Use external reporting without assuming the absence of activity. |
 
-All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 106 uncredited IDs and lateral movement has 7. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
+All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 105 uncredited IDs and lateral movement has 7. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
 
 ## Deployment
 

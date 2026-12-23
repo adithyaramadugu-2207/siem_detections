@@ -1,0 +1,40 @@
+// Description: PowerShell references a TLS callback directory alongside remote memory writes and thread resumption.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A modified initialization callback may redirect execution before normal startup.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Review interop testing and verify a changed callback pointer and execution in the target process.
+// MITRE ATT&CK: T1055.005
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule review_tls_callback_write {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell references a TLS callback directory alongside remote memory writes and thread resumption."
+    severity = "HIGH"
+    mitre_attack_technique = "T1055.005"
+    mitre_attack_tactic = "TA0005 Stealth, TA0004 Privilege Escalation"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /IMAGE_TLS_DIRECTORY/ nocase
+    $e.target.process.command_line = /AddressOfCallBacks/ nocase
+    $e.target.process.command_line = /::WriteProcessMemory\(/ nocase
+    $e.target.process.command_line = /ResumeThread/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}
