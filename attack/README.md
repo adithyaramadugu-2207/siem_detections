@@ -28,19 +28,36 @@ The review started from 309 native SIEM families, including the 64 Kill Chain Si
 | After the 17-ID review | 131 | 173 | 402 | 304 |
 | After the 15-ID review | 131 | 175 | 400 | 306 |
 | After the 13-ID review | 131 | 177 | 398 | 308 |
+| After the 11-ID review | 131 | 179 | 396 | 310 |
 
 - **Direct** means the selection observes the named act or attempt. A command line indicates intent to execute. An API event can be a request. Neither guarantees success.
 - **Partial** means a proxy, a vendor verdict, an ambiguous condition or only one branch matches the technique. Review the raw event. A direct family takes precedence for an exact ID.
-- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 533 families include 157 direct, 286 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
+- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 535 families include 157 direct, 288 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
 - Each exact ID counts once. A child never credits its parent or siblings. Tactics overlap. Read the native rule and platform counts for each ID. EDR searches may see a subset of the original behavior. A translation cannot independently promote the SIEM family. [Pack-only counts](../kill-chain/pack-coverage.csv) and [pack layer](../kill-chain/pack-navigator.json) remain separate.
 
 ## Corrections and priorities
 
 The review revised technique sets on 151 of 245 non-pack families and aligned tactic metadata across active mappings. Examples include Windows log clearing T1685.005, cloud log impairment T1685.002, firewall changes T1686 and Linux audit impairment T1685.004. Use the [current Stealth](https://attack.mitre.org/tactics/TA0005/) and [Defense Impairment](https://attack.mitre.org/tactics/TA0112/) tactics. A lookup of a dynamic DNS service cannot establish fast flux. The generic AI gateway signal cannot distinguish T1698 from T1699. Unmapped family notes explain the excluded evidence.
 
+### Review of 11 P1 gaps
+
+The [register](p1-11.csv) covers all 11 P1 gaps at 882e035. The 396 remaining IDs comprise 9 P1, 230 P2, 72 P3 and 85 parents. The two new rules provide partial evidence of weak file permissions. Confirm the writer's actual access path and the prior owner before escalation.
+
+- Scope each deployment to one tenant and software inventory. Populate protected_binary_fim_products and confirmed_low_privilege_writes with trusted file integrity feeds and event codes that independently establish successful writes by non-elevated tokens. A username alone is insufficient. Reject placeholder hashes, ambiguous hosts and unverified privilege data.
+- Maintain tracked_service_executables from existing service configurations and tracked_installer_executables from manifest-listed installer helpers. Populate approved_service_digests and approved_installer_digests from signed release inventories. Use STRING lists, identical canonical paths and lowercase post-write and execution SHA-256 values. Scope lists by deployment group. A globally approved digest could conceal substitution.
+- Map the writer SID to principal.user.userid on the change and the child SID to target.user.userid on launch. Verify the process feed records parent paths and child hashes. Both rules need centralized inventory and privilege enrichment beyond standalone endpoint searches. Leave disabled where enrichment is unavailable.
+- Replay sanitized records with the same host, path and hash followed by a SYSTEM launch within 30 minutes. Test mismatched hashes, approved upgrades, reversed order and non-SYSTEM launches as negatives. Same-second events, delayed starts, other service accounts and indirect parent chains are blind spots. Verify the parent signature and check maintenance history.
+
+Run python attack/test_p1_11.py for offline checks.
+
+| ID | Visibility | Rule | Deployment |
+|---|---|---|---|
+| [T1574.005](https://attack.mitre.org/techniques/T1574/005/) | Partial | [A low-privilege change to a tracked installer executable precedes a matching SYSTEM launch by msiexec.exe.](../google-secops-yaral/endpoint-alerts/review_privileged_installer_replacement.yaral) | SIEM Only |
+| [T1574.010](https://attack.mitre.org/techniques/T1574/010/) | Partial | [A low-privilege change to a tracked service executable precedes a matching SYSTEM launch by services.exe.](../google-secops-yaral/endpoint-alerts/review_privileged_service_replacement.yaral) | SIEM Only |
+
 ### Review of 13 P1 gaps
 
-The [register](p1-13.csv) reviews all P1 gaps at 7c4b973. The 398 remaining IDs comprise 11 P1, 230 P2, 72 P3 and 85 parents. Both leads depend on central enrichment beyond standalone endpoint searches. Keep them disabled until the following data contracts and tenant-scoped STRING lists have been validated.
+The [register](p1-13.csv) reviews all P1 gaps at 7c4b973. The 398 IDs then comprised 11 P1, 230 P2, 72 P3 and 85 parents. Both leads depend on central enrichment beyond standalone endpoint searches. Keep them disabled until the following data contracts and tenant-scoped STRING lists have been validated.
 
 - **Entra**. Join [risk detections](https://learn.microsoft.com/en-us/graph/api/resources/riskdetection?view=graph-rest-1.0) to successful sign-ins by tenant, request ID and immutable user ID. Handle delayed detections and discard ambiguous joins. Emit USER_LOGIN with ALLOW, the riskEventType in product_event_type, request ID in product_log_id and user ID in target.user.userid. Populate entra_enriched_products with the trusted feed and entra_successful_otp_steps with exact rule_name labels derived only from successful interactive SMS or OATH second-factor steps. Exclude satisfied-by-claim and push-only records. Investigate session issuance independently. This does not prove capture of the code.
 - **DLL**. Enable targeted [Sysmon event 7](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon) collection. Join event 1 by host and ProcessGuid to supply principal.process.file.sha256. Map ImageLoaded and its digest to target.file. Populate sysmon_enriched_products with verified products, system_version_dll_loaders with executable hashes independently known to require the system library and approved_version_dll_hashes with approved module digests across supported builds. Normalize hashes to lowercase, reject placeholders and monitor inventory freshness. A mismatched library requires investigation of legitimate packaging and actual resolution order.
@@ -512,7 +529,7 @@ Both correlations require centralized feeds. A standalone shell or assistance to
 | Medium | Voice phishing outside Quick Assist | Link verified calls to help desk identity resets or other remote support sessions. |
 | Structural | External preparation T1587.001 and passive research T1593.003 | Enterprise sensors rarely observe adversary infrastructure. Use external reporting without assuming the absence of activity. |
 
-All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 104 uncredited IDs and lateral movement has 7. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
+All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 102 uncredited IDs and lateral movement has 7. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
 
 ## Deployment
 

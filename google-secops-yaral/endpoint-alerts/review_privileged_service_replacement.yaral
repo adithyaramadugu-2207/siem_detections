@@ -1,0 +1,51 @@
+// Description: A low-privilege change to a tracked service executable precedes a matching SYSTEM launch by services.exe.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A privileged process consumed the same unapproved file version written under a weaker token.
+// Source: Central file integrity events enriched with effective token privileges, software inventory and Windows process launch hashes.
+// Tuning: Verify effective write permissions, parent provenance and deployment history. Check authorized repairs and software updates.
+// MITRE ATT&CK: T1574.010
+// Enterprise visibility: Partial
+// Match window: 30m after $change
+
+rule review_privileged_service_replacement {
+  meta:
+    author = "Detection Engineering"
+    description = "A low-privilege change to a tracked service executable precedes a matching SYSTEM launch by services.exe."
+    severity = "HIGH"
+    mitre_attack_technique = "T1574.010"
+    mitre_attack_tactic = "TA0005 Stealth, TA0002 Execution"
+
+  events:
+    $change.metadata.product_name in %protected_binary_fim_products
+    $change.metadata.product_event_type in %confirmed_low_privilege_writes
+    ($change.metadata.event_type = "FILE_MODIFICATION" or $change.metadata.event_type = "FILE_CREATION")
+    $change.principal.hostname = $host
+    $change.principal.user.userid != ""
+    $change.principal.user.userid != "S-1-5-18"
+    $change.target.file.full_path in %tracked_service_executables
+    $change.target.file.full_path = $path
+    $change.target.file.sha256 = /^[a-f0-9]{64}$/
+    not $change.target.file.sha256 in %approved_service_digests
+    $change.target.file.sha256 = $digest
+    $launch.metadata.event_type = "PROCESS_LAUNCH"
+    $launch.principal.hostname = $host
+    $launch.principal.process.file.full_path = /^[a-z]:\\windows\\(system32|syswow64)\\services\.exe$/ nocase
+    $launch.target.user.userid = "S-1-5-18"
+    $launch.target.process.file.full_path = $path
+    $launch.target.process.file.sha256 = $digest
+    $launch.metadata.event_timestamp.seconds > $change.metadata.event_timestamp.seconds
+
+  match:
+    $host, $path, $digest over 30m after $change
+
+  outcome:
+    $risk_score = 85
+    $writers = array_distinct($change.principal.user.userid)
+
+  condition:
+    $change and $launch
+
+  options:
+    suppression_window = 30m
+}

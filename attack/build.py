@@ -260,6 +260,17 @@ for row in review_13:
             priorities[k] += ' '+row['Decision']
     elif row['Family'] in mapped[k][row['Visibility']]:
         evidence_notes[k] = row['Decision']
+# Refine the 11 previously deferred decisions without changing earlier reviews.
+review_11 = read_rows(AUDIT/'p1-11.csv')
+assert len(review_11) == 11
+assert {r['ID'] for r in review_11} == {r['ID'] for r in review_13 if r['Disposition']=='Deferred'}
+for row in review_11:
+    k = row['ID']
+    if row['Disposition'] == 'Deferred':
+        if row["Decision"] not in priorities[k]:
+            priorities[k] += ' '+row['Decision']
+    elif row['Family'] in mapped[k][row['Visibility']]:
+        evidence_notes[k] = row['Decision']
 priorities.update({
     'T1587.001': 'Adversary development usually occurs outside enterprise sensors.',
     'T1593.003': 'Public repository reads can be anonymous and external to organization audit.',
