@@ -1,0 +1,38 @@
+// Description: A domain decoy account successfully authenticates to a Windows host.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: The account has no legitimate production use.
+// Source: Windows Security 4624 with qualified domain identity and destination computer.
+// Tuning: Exclude controlled deception health checks and remove repurposed accounts from the list.
+// MITRE ATT&CK: T1078.002
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p1_decoy_domain_logon {
+  meta:
+    author = "Detection Engineering"
+    description = "A domain decoy account successfully authenticates to a Windows host."
+    severity = "HIGH"
+    mitre_attack_technique = "T1078.002"
+    mitre_attack_tactic = "TA0005 Stealth, TA0003 Persistence, TA0004 Privilege Escalation, TA0001 Initial Access"
+
+  events:
+    $e.metadata.log_type = "WINEVTLOG"
+    $e.metadata.product_event_type = "4624"
+    $e.target.user.userid in %domain_decoy_accounts
+    $e.target.user.userid = $account
+    $e.target.hostname = $host
+
+  match:
+    $account, $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,41 @@
+// Description: A protected identity receives a device registration outside the provisioning actor list.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Additional devices can extend access to protected accounts.
+// Source: Successful Entra Register device events with verified registered owner and device ID.
+// Tuning: Confirm planned replacement, device ownership and help desk approval.
+// MITRE ATT&CK: T1098.005
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p1_protected_device_registration {
+  meta:
+    author = "Detection Engineering"
+    description = "A protected identity receives a device registration outside the provisioning actor list."
+    severity = "HIGH"
+    mitre_attack_technique = "T1098.005"
+    mitre_attack_tactic = "TA0003 Persistence, TA0004 Privilege Escalation"
+
+  events:
+    $e.metadata.product_name in %entra_directory_audit
+    $e.metadata.product_event_type = "Register device"
+    $e.security_result.action = "ALLOW"
+    $e.target.user.userid in %protected_device_owners
+    $e.target.user.userid = $owner
+    $e.target.asset_id = $device
+    $e.principal.user.userid != ""
+    not $e.principal.user.userid in %device_provisioning_actors
+
+  match:
+    $owner, $device over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

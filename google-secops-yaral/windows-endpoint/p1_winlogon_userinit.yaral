@@ -1,0 +1,41 @@
+// Description: Registry console points Winlogon Userinit at a public user path.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: User-writable logon components can execute at each sign-in.
+// Source: Windows process creation with host, full executable path and original arguments.
+// Tuning: Review kiosk customization and validate the resulting value and ACLs.
+// MITRE ATT&CK: T1547.004
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p1_winlogon_userinit {
+  meta:
+    author = "Detection Engineering"
+    description = "Registry console points Winlogon Userinit at a public user path."
+    severity = "HIGH"
+    mitre_attack_technique = "T1547.004"
+    mitre_attack_tactic = "TA0003 Persistence, TA0004 Privilege Escalation"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])reg\.exe$/ nocase
+    $e.target.process.command_line = /\s+add\s+/ nocase
+    $e.target.process.command_line = /\s+\/d\s+/ nocase
+    $e.target.process.command_line = /\\Windows\s+NT\\CurrentVersion\\Winlogon/ nocase
+    $e.target.process.command_line = /\/v\s+Userinit/ nocase
+    $e.target.process.command_line = /\\Users\\Public/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

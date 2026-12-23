@@ -1,10 +1,17 @@
+// Description: Detects high-volume DNS queries with unusually long domain names (>65 chars) from a single host. Addresses DNS tunneling C2 and data exfiltration. Note: YARA-L filters strings.length > 65 in events: and aggregates count/count_distinct in outcome:. Assumes DNS query logs.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Original tags: T1071.004, T1048.003
+// MITRE ATT&CK: T1071.004
+// Enterprise visibility: Partial
+
 rule dns_tunneling_long_label_query_volume {
   meta:
     author = "Detection Engineering"
     description = "Detects high-volume DNS queries with unusually long domain names (>65 chars) from a single host. Addresses DNS tunneling C2 and data exfiltration. Note: YARA-L filters strings.length > 65 in events: and aggregates count/count_distinct in outcome:. Assumes DNS query logs."
     severity = "MEDIUM"
-    mitre_attack_tactic = "TA0011 Command and Control, TA0010 Exfiltration"
-    mitre_attack_technique = "T1071.004, T1048.003"
+    mitre_attack_tactic = "TA0011 Command and Control"
+    mitre_attack_technique = "T1071.004"
 
   events:
     $e.metadata.event_type = "NETWORK_DNS"
@@ -23,7 +30,7 @@ rule dns_tunneling_long_label_query_volume {
     $distinct_queries = count_distinct($qname)
 
   condition:
-    $query_count >= 60 and $distinct_queries >= 30
+    $e and $query_count >= 60 and $distinct_queries >= 30
 
   options:
     suppression_window = 1h

@@ -1,0 +1,16 @@
+// Description: Registry console sets the Terminal Services library.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Library substitution can change remote desktop behavior.
+// Source: Windows process creation with host, full executable path and original arguments.
+// Tuning: Verify repair activity and compare the signed library against the system baseline.
+// MITRE ATT&CK: T1505.005
+// Enterprise visibility: Partial
+// Related YARA-L rule: p1_terminal_service_library
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "reg.exe"
+AND TgtProcCmdLine ContainsCIS " add "
+AND TgtProcCmdLine ContainsCIS " /d "
+AND TgtProcCmdLine ContainsCIS "\Services\TermService\Parameters"
+AND TgtProcCmdLine ContainsCIS "/v ServiceDll"
+AND TgtProcCmdLine ContainsCIS ".dll"

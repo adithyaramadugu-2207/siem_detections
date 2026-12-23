@@ -1,10 +1,15 @@
+// Description: Detects autonomous/AI agent or machine identities triggering >=5 access denials followed by >=2 distinct allowed privilege/data actions within 10m.
+// CVE: No specific CVE mapped
+// Severity: CRITICAL
+// Original tags: T1078, T1098
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+
 rule ai_agent_cross_plane_error_to_escalation {
   meta:
     author = "Detection Engineering"
     description = "Detects autonomous/AI agent or machine identities triggering >=5 access denials followed by >=2 distinct allowed privilege/data actions within 10m."
     severity = "CRITICAL"
-    mitre_attack_tactic = "TA0004 Privilege Escalation, TA0007 Discovery"
-    mitre_attack_technique = "T1078, T1098"
 
   events:
     $err.principal.user.userid = $actor
@@ -27,7 +32,7 @@ rule ai_agent_cross_plane_error_to_escalation {
     $ops = array_distinct($ok_op)
 
   condition:
-    $deny_count >= 5 and $distinct_ok_ops >= 2
+    $err and $ok and $deny_count >= 5 and $distinct_ok_ops >= 2
 
   options:
     suppression_window = 1h

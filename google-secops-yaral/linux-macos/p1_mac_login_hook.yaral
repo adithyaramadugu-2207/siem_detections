@@ -1,0 +1,39 @@
+// Description: Preferences utility writes a macOS login hook.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Legacy login hooks can provide recurring privileged execution.
+// Source: Unix process creation with host, full executable path and original arguments.
+// Tuning: Scope to systems supporting login hooks and verify device management jobs.
+// MITRE ATT&CK: T1037.002
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p1_mac_login_hook {
+  meta:
+    author = "Detection Engineering"
+    description = "Preferences utility writes a macOS login hook."
+    severity = "HIGH"
+    mitre_attack_technique = "T1037.002"
+    mitre_attack_tactic = "TA0003 Persistence, TA0004 Privilege Escalation"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])defaults$/ nocase
+    $e.target.process.command_line = /\s+write\s+/ nocase
+    $e.target.process.command_line = /com\.apple\.loginwindow/ nocase
+    $e.target.process.command_line = /\s+LoginHook\s+/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

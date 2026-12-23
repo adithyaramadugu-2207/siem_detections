@@ -1,10 +1,15 @@
+// Description: Detects high-frequency MFA push/prompt denials targeting a single user. Addresses MFA fatigue and help-desk vishing/social-engineering trends. Threshold (>=8 denials in 15m) exceeds normal user retry behavior. Assumes IdP MFA audit logs.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Original tags: T1621
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+
 rule identity_mfa_fatigue_push_bombing {
   meta:
     author = "Detection Engineering"
     description = "Detects high-frequency MFA push/prompt denials targeting a single user. Addresses MFA fatigue and help-desk vishing/social-engineering trends. Threshold (>=8 denials in 15m) exceeds normal user retry behavior. Assumes IdP MFA audit logs."
     severity = "HIGH"
-    mitre_attack_tactic = "TA0006 Credential Access"
-    mitre_attack_technique = "T1621"
 
   events:
     $e.metadata.product_name = /Entra|Azure AD|Okta|Duo/ nocase
@@ -23,7 +28,7 @@ rule identity_mfa_fatigue_push_bombing {
     $src_ips = array_distinct($e.principal.ip)
 
   condition:
-    $mfa_denials >= 8
+    $e and $mfa_denials >= 8
 
   options:
     suppression_window = 1h

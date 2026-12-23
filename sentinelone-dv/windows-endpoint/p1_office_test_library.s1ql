@@ -1,0 +1,15 @@
+// Description: Registry console assigns a DLL under the Office test performance key.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Office can load the registered library on startup.
+// Source: Windows process creation with host, full executable path and original arguments.
+// Tuning: Validate test harnesses and inspect subsequent Office module loads.
+// MITRE ATT&CK: T1137.002
+// Enterprise visibility: Direct
+// Related YARA-L rule: p1_office_test_library
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "reg.exe"
+AND TgtProcCmdLine ContainsCIS " add "
+AND TgtProcCmdLine ContainsCIS " /d "
+AND TgtProcCmdLine ContainsCIS "\Microsoft\Office test\Special\Perf"
+AND TgtProcCmdLine ContainsCIS ".dll"

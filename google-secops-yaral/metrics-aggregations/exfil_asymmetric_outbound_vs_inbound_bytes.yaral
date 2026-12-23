@@ -1,10 +1,15 @@
+// Description: Detects asymmetric data exfiltration (>250MB sent vs <10MB received) to a single external IP over 1h, independent of application protocol.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Original tags: T1048
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+
 rule exfil_asymmetric_outbound_vs_inbound_bytes {
   meta:
     author = "Detection Engineering"
     description = "Detects asymmetric data exfiltration (>250MB sent vs <10MB received) to a single external IP over 1h, independent of application protocol."
     severity = "HIGH"
-    mitre_attack_tactic = "TA0010 Exfiltration"
-    mitre_attack_technique = "T1048"
 
   events:
     $e.metadata.event_type = "NETWORK_CONNECTION"
@@ -26,7 +31,7 @@ rule exfil_asymmetric_outbound_vs_inbound_bytes {
     $flow_count = count($e.metadata.id)
 
   condition:
-    $total_sent > 268435456 and $total_recv < 10485760
+    $e and $total_sent > 268435456 and $total_recv < 10485760
 
   options:
     suppression_window = 2h

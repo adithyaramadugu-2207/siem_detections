@@ -109,6 +109,14 @@ for k, row in review.items():
         evidence_notes[k] = families[row['Family']][4]
 priorities = {k: row['Priority']+' - '+row['Decision or next evidence']
               for k, row in review.items() if not row['Family']}
+# P1 decisions refine the original review. Only active rules earn coverage.
+p1 = {r['ID']: r for r in read_rows(AUDIT/'p1-review.csv')}
+assert p1.keys() == {k for k,r in review.items() if r['Priority']=='P1'}
+for k, row in p1.items():
+    if row['Disposition'] == 'Deferred':
+        priorities[k] = 'P1 - '+row['Decision']
+    elif row['Family'] in mapped[k][row['Disposition']]:
+        evidence_notes[k] = families[row['Family']][4]
 priorities.update({
     'T1587.001': 'Adversary development usually occurs outside enterprise sensors.',
     'T1593.003': 'Public repository reads can be anonymous and external to organization audit.',

@@ -1,8 +1,10 @@
 // Description: Detects Acronis Backup or cPanel/WHM processes spawning shells or download utilities (CVE-2026-152070, CVE-2026-152079).
 // CVE: CVE-2026-152070, CVE-2026-152079
 // Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-152070
-// MITRE ATT&CK: T1068, T1059
+// Original tags: T1068, T1059
 // Severity: CRITICAL
+// MITRE ATT&CK: T1059
+// Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2
 | event_platform=Lin

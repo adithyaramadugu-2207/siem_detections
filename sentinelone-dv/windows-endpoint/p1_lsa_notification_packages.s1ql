@@ -1,0 +1,17 @@
+// Description: Registry console writes the LSA notification package list.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A password filter registration can expose future password changes.
+// Source: Windows process creation with host, full executable path and original arguments.
+// Tuning: Validate domain password policy components and confirm new modules.
+// MITRE ATT&CK: T1556.002
+// Enterprise visibility: Partial
+// Related YARA-L rule: p1_lsa_notification_packages
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "reg.exe"
+AND TgtProcCmdLine ContainsCIS " add "
+AND TgtProcCmdLine ContainsCIS " /d "
+AND TgtProcCmdLine ContainsCIS "\Control\Lsa"
+AND TgtProcCmdLine ContainsCIS "/v "
+AND TgtProcCmdLine ContainsCIS "Notification Packages"
+AND TgtProcCmdLine ContainsCIS "REG_MULTI_SZ"

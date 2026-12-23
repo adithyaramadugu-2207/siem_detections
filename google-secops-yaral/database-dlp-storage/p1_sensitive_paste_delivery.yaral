@@ -1,0 +1,41 @@
+// Description: DLP records delivery of sensitive content to an external text sharing site.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Completed public paste uploads can expose confidential content outside managed storage.
+// Source: Inline DLP delivery event with a verified sensitive-data policy and normalized destination hostname.
+// Tuning: Exclude approved private paste deployments. Review data classification without exporting payloads.
+// MITRE ATT&CK: T1567.003
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p1_sensitive_paste_delivery {
+  meta:
+    author = "Detection Engineering"
+    description = "DLP records delivery of sensitive content to an external text sharing site."
+    severity = "HIGH"
+    mitre_attack_technique = "T1567.003"
+    mitre_attack_tactic = "TA0010 Exfiltration"
+
+  events:
+    $e.metadata.product_name in %transfer_dlp_products
+    $e.metadata.product_event_type in %completed_upload_events
+    $e.security_result.rule_name in %sensitive_transfer_policies
+    $e.security_result.action = "ALLOW"
+    $e.target.hostname in %external_paste_hosts
+    $e.target.hostname = $site
+    $e.principal.user.userid = $actor
+    $e.network.sent_bytes > 0
+
+  match:
+    $actor, $site over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

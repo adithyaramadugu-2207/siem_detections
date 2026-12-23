@@ -1,10 +1,15 @@
+// Description: Detects coordinated OT/ICS sabotage where a single source IP issues industrial write/setpoint commands to >=3 distinct PLCs/RTUs within 10m.
+// CVE: No specific CVE mapped
+// Severity: CRITICAL
+// Original tags: T0855, T0836
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+
 rule ot_ics_multi_plc_unscheduled_write_fanout {
   meta:
     author = "Detection Engineering"
     description = "Detects coordinated OT/ICS sabotage where a single source IP issues industrial write/setpoint commands to >=3 distinct PLCs/RTUs within 10m."
     severity = "CRITICAL"
-    mitre_attack_tactic = "TA0106 Impair Process Control"
-    mitre_attack_technique = "T0855, T0836"
 
   events:
     $e.network.application_protocol = /(MODBUS|DNP3|S7COMM|OPCUA|ENIP)/ nocase
@@ -24,7 +29,7 @@ rule ot_ics_multi_plc_unscheduled_write_fanout {
     $plcs = array_distinct($plc_ip)
 
   condition:
-    $distinct_plcs >= 3 and $write_count >= 15
+    $e and $distinct_plcs >= 3 and $write_count >= 15
 
   options:
     suppression_window = 30m

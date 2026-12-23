@@ -1,3 +1,10 @@
+// Description: Detects Domain Generation Algorithm (DGA) malware families by identifying >=40 NXDOMAIN responses across >=30 distinct domains from one host in 15m.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Original tags: T1568.002
+// MITRE ATT&CK: T1568.002
+// Enterprise visibility: Partial
+
 rule dns_dga_nxdomain_to_total_ratio_anomaly {
   meta:
     author = "Detection Engineering"
@@ -23,7 +30,7 @@ rule dns_dga_nxdomain_to_total_ratio_anomaly {
     $distinct_failed_domains = count_distinct($qname)
 
   condition:
-    $nxdomain_count >= 40 and $distinct_failed_domains >= 30
+    $e and $nxdomain_count >= 40 and $distinct_failed_domains >= 30
 
   options:
     suppression_window = 1h

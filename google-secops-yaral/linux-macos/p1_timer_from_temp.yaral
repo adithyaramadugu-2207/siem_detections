@@ -1,0 +1,39 @@
+// Description: Systemd enables a timer unit from a temporary location.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A staged timer can schedule recurring execution.
+// Source: Unix process creation with host, full executable path and original arguments.
+// Tuning: Check temporary build hosts and the associated service unit.
+// MITRE ATT&CK: T1053.006
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p1_timer_from_temp {
+  meta:
+    author = "Detection Engineering"
+    description = "Systemd enables a timer unit from a temporary location."
+    severity = "HIGH"
+    mitre_attack_technique = "T1053.006"
+    mitre_attack_tactic = "TA0002 Execution, TA0003 Persistence, TA0004 Privilege Escalation"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])systemctl$/ nocase
+    $e.target.process.command_line = /\s+enable\s+/ nocase
+    $e.target.process.command_line = /\/tmp\// nocase
+    $e.target.process.command_line = /\.timer\b/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

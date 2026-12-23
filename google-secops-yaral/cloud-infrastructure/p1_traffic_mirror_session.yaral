@@ -1,0 +1,40 @@
+// Description: An unapproved principal creates an EC2 traffic mirror session.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Traffic copies can expose workload communications outside normal collection paths.
+// Source: Successful CloudTrail EC2 management events with actor and mirror session ID.
+// Tuning: Verify security appliances and the mirror source, filters and destination owner.
+// MITRE ATT&CK: T1020.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p1_traffic_mirror_session {
+  meta:
+    author = "Detection Engineering"
+    description = "An unapproved principal creates an EC2 traffic mirror session."
+    severity = "HIGH"
+    mitre_attack_technique = "T1020.001"
+    mitre_attack_tactic = "TA0010 Exfiltration"
+
+  events:
+    $e.metadata.log_type = "AWS_CLOUDTRAIL"
+    $e.target.application = "ec2.amazonaws.com"
+    $e.metadata.product_event_type = "CreateTrafficMirrorSession"
+    $e.security_result.action = "ALLOW"
+    $e.principal.user.userid = $actor
+    not $e.principal.user.userid in %network_mirror_operators
+    $e.target.resource.name = $mirror
+
+  match:
+    $actor, $mirror over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

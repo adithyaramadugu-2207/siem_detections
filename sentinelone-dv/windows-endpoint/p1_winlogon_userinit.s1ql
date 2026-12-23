@@ -1,0 +1,16 @@
+// Description: Registry console points Winlogon Userinit at a public user path.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: User-writable logon components can execute at each sign-in.
+// Source: Windows process creation with host, full executable path and original arguments.
+// Tuning: Review kiosk customization and validate the resulting value and ACLs.
+// MITRE ATT&CK: T1547.004
+// Enterprise visibility: Direct
+// Related YARA-L rule: p1_winlogon_userinit
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "reg.exe"
+AND TgtProcCmdLine ContainsCIS " add "
+AND TgtProcCmdLine ContainsCIS " /d "
+AND TgtProcCmdLine ContainsCIS "\Windows NT\CurrentVersion\Winlogon"
+AND TgtProcCmdLine ContainsCIS "/v Userinit"
+AND TgtProcCmdLine ContainsCIS "\Users\Public"

@@ -1,0 +1,43 @@
+// Description: AWS Backup reports a completed vault copy from a managed account to an unapproved external account.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An external vault owner may retain organizational recovery data.
+// Source: AWS Backup EventBridge copy completion with both vault owner IDs derived from their ARNs.
+// Tuning: Validate disaster recovery partners and verify the destination recovery point.
+// MITRE ATT&CK: T1537
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p1_external_backup_copy {
+  meta:
+    author = "Detection Engineering"
+    description = "AWS Backup reports a completed vault copy from a managed account to an unapproved external account."
+    severity = "HIGH"
+    mitre_attack_technique = "T1537"
+    mitre_attack_tactic = "TA0010 Exfiltration"
+
+  events:
+    $e.metadata.product_name in %aws_backup_event_sources
+    $e.metadata.product_event_type = "Copy Job State Change"
+    $e.metadata.description = "state=COMPLETED"
+    $e.principal.resource.name in %managed_aws_accounts
+    $e.principal.resource.name = $origin
+    $e.target.resource.name = $destination
+    $e.target.resource.name = /^[0-9]{12}$/
+    $e.target.resource.name in %verified_external_aws_accounts
+    not $e.target.resource.name in %managed_aws_accounts
+    not $e.target.resource.name in %approved_backup_partners
+
+  match:
+    $origin, $destination over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,3 +1,10 @@
+// Description: Detects multiple recovery-inhibition or pre-encryption staging commands on a host within 10m. Addresses <30m ransomware breakout and recovery-denial playbooks. Threshold (>=3 events and >=2 distinct command lines in 10m) confirms chained tampering. Assumes Windows EDR/Sysmon process logs.
+// CVE: No specific CVE mapped
+// Severity: CRITICAL
+// Original tags: T1490
+// MITRE ATT&CK: T1490
+// Enterprise visibility: Partial
+
 rule endpoint_ransomware_pre_encryption_staging {
   meta:
     author = "Detection Engineering"
@@ -24,7 +31,7 @@ rule endpoint_ransomware_pre_encryption_staging {
     $commands = array_distinct($cmd)
 
   condition:
-    $event_count >= 3 and $distinct_cmds >= 2
+    $e and $event_count >= 3 and $distinct_cmds >= 2
 
   options:
     suppression_window = 30m

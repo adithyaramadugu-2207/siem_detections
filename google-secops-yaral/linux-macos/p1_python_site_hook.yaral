@@ -1,0 +1,38 @@
+// Description: A temporary file is copied into the Python site customization module.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Python can load this module during interpreter startup.
+// Source: Unix process creation with host, full executable path and original arguments.
+// Tuning: Exclude managed virtual environment builds and verify module contents.
+// MITRE ATT&CK: T1546.018
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p1_python_site_hook {
+  meta:
+    author = "Detection Engineering"
+    description = "A temporary file is copied into the Python site customization module."
+    severity = "HIGH"
+    mitre_attack_technique = "T1546.018"
+    mitre_attack_tactic = "TA0003 Persistence, TA0004 Privilege Escalation"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])cp$/ nocase
+    $e.target.process.command_line = /\s\/tmp\// nocase
+    $e.target.process.command_line = /\/site-packages\/sitecustomize\.py/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

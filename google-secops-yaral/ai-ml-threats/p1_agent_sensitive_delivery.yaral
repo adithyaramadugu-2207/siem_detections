@@ -1,0 +1,47 @@
+// Description: An allowed injection verdict precedes a completed sensitive agent upload to an external destination.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An AI agent may have used delegated privileges to disclose protected data.
+// Source: AI gateway verdict and agent-aware DLP delivery with a shared run identifier and actor.
+// Tuning: Exclude authorized evaluations. Trace the tool action and recipient without logging prompt contents.
+// MITRE ATT&CK: T1700
+// Enterprise visibility: Partial
+// Match window: 10m after $prompt
+
+rule p1_agent_sensitive_delivery {
+  meta:
+    author = "Detection Engineering"
+    description = "An allowed injection verdict precedes a completed sensitive agent upload to an external destination."
+    severity = "HIGH"
+    mitre_attack_technique = "T1700"
+    mitre_attack_tactic = "TA0010 Exfiltration"
+
+  events:
+    $prompt.metadata.product_name in %ai_gateway_products
+    $prompt.security_result.rule_name in %ai_injection_verdicts
+    $prompt.security_result.action = "ALLOW"
+    $prompt.principal.user.userid = $actor
+    $prompt.network.session_id = $run
+
+    $transfer.metadata.product_name in %transfer_dlp_products
+    $transfer.metadata.product_event_type in %agent_completed_upload_events
+    $transfer.security_result.rule_name in %agent_sensitive_external_policies
+    $transfer.security_result.action = "ALLOW"
+    $transfer.target.hostname != ""
+    $transfer.network.sent_bytes > 0
+    $transfer.principal.user.userid = $actor
+    $transfer.network.session_id = $run
+
+  match:
+    $actor, $run over 10m after $prompt
+
+  outcome:
+    $risk_score = 85
+    $destinations = array_distinct($transfer.target.hostname)
+
+  condition:
+    $prompt and $transfer
+
+  options:
+    suppression_window = 30m
+}

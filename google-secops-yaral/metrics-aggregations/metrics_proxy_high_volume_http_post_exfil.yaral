@@ -1,10 +1,15 @@
-rule proxy_high_volume_http_post_exfil {
+// Description: Detects >=100 HTTP POST requests transferring >100MB total to a single external hostname within 15m. Addresses API/SaaS data exfiltration and automated scraping/staging. Thresholds filter normal web form submissions. Assumes Web Proxy logs with method and sent_bytes.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Original tags: T1041, T1567
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+
+rule metrics_proxy_high_volume_http_post_exfil {
   meta:
     author = "Detection Engineering"
     description = "Detects >=100 HTTP POST requests transferring >100MB total to a single external hostname within 15m. Addresses API/SaaS data exfiltration and automated scraping/staging. Thresholds filter normal web form submissions. Assumes Web Proxy logs with method and sent_bytes."
     severity = "HIGH"
-    mitre_attack_tactic = "TA0010 Exfiltration"
-    mitre_attack_technique = "T1041, T1567"
 
   events:
     $e.metadata.event_type = "NETWORK_HTTP"
@@ -25,7 +30,7 @@ rule proxy_high_volume_http_post_exfil {
     $min_bytes = min($e.network.sent_bytes)
 
   condition:
-    $post_count >= 100 and $total_bytes > 104857600
+    $e and $post_count >= 100 and $total_bytes > 104857600
 
   options:
     suppression_window = 1h

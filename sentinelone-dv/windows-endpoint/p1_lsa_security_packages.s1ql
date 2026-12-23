@@ -1,0 +1,17 @@
+// Description: Registry console writes the LSA security package list.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Security support providers may receive sensitive authentication material.
+// Source: Windows process creation with host, full executable path and original arguments.
+// Tuning: Check VPN or SSO installations and verify package signatures.
+// MITRE ATT&CK: T1547.005
+// Enterprise visibility: Direct
+// Related YARA-L rule: p1_lsa_security_packages
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "reg.exe"
+AND TgtProcCmdLine ContainsCIS " add "
+AND TgtProcCmdLine ContainsCIS " /d "
+AND TgtProcCmdLine ContainsCIS "\Control\Lsa"
+AND TgtProcCmdLine ContainsCIS "/v "
+AND TgtProcCmdLine ContainsCIS "Security Packages"
+AND TgtProcCmdLine ContainsCIS "REG_MULTI_SZ"

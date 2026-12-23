@@ -32,7 +32,7 @@
 29. `network_internal_lateral_port_host_scan.yaral`
 30. `network_outbound_bytes_exfiltration_volume.yaral`
 31. `ot_ics_multi_plc_unscheduled_write_fanout.yaral`
-32. `proxy_high_volume_http_post_exfil.yaral`
+32. `metrics_proxy_high_volume_http_post_exfil.yaral`
 33. `proxy_newly_observed_domain_burst_per_host.yaral`
 34. `saas_oauth_cross_app_token_abuse_fanout.yaral`
 35. `saas_sharepoint_gdrive_mass_download.yaral`

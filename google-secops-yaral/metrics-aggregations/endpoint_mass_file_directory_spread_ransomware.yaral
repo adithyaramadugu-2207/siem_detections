@@ -1,10 +1,15 @@
+// Description: Detects unpredictable ransomware/wiper encryption patterns via >=30 file modifications across >=5 distinct file paths by a single non-system process in 5m.
+// CVE: No specific CVE mapped
+// Severity: CRITICAL
+// Original tags: T1486, T1485
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+
 rule endpoint_mass_file_directory_spread_ransomware {
   meta:
     author = "Detection Engineering"
     description = "Detects unpredictable ransomware/wiper encryption patterns via >=30 file modifications across >=5 distinct file paths by a single non-system process in 5m."
     severity = "CRITICAL"
-    mitre_attack_tactic = "TA0040 Impact"
-    mitre_attack_technique = "T1486, T1485"
 
   events:
     $e.metadata.event_type = /FILE_MODIFICATION|FILE_RENAME|FILE_DELETION/
@@ -25,7 +30,7 @@ rule endpoint_mass_file_directory_spread_ransomware {
     $distinct_files = count_distinct($fpath)
 
   condition:
-    $file_ops >= 30 and $distinct_files >= 25
+    $e and $file_ops >= 30 and $distinct_files >= 25
 
   options:
     suppression_window = 30m

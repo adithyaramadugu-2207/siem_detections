@@ -1,10 +1,15 @@
+// Description: Detects a high-volume burst of mailbox item reads, sends, or inbox rule changes by a single user within 15m. Addresses Business Email Compromise (BEC) and OWA XSS session hijacking (e.g., CVE-2026-145693). Threshold (>=30 events in 15m) targets scripted collection/phishing. Assumes M365/Exchange/GWS audit logs.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Original tags: T1114.002
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+
 rule email_bec_mass_mailbox_read_send_burst {
   meta:
     author = "Detection Engineering"
     description = "Detects a high-volume burst of mailbox item reads, sends, or inbox rule changes by a single user within 15m. Addresses Business Email Compromise (BEC) and OWA XSS session hijacking (e.g., CVE-2026-145693). Threshold (>=30 events in 15m) targets scripted collection/phishing. Assumes M365/Exchange/GWS audit logs."
     severity = "HIGH"
-    mitre_attack_tactic = "TA0009 Collection"
-    mitre_attack_technique = "T1114.002"
 
   events:
     $e.metadata.product_name = /Office 365|M365|Exchange|OWA|Google Workspace/ nocase
@@ -22,7 +27,7 @@ rule email_bec_mass_mailbox_read_send_burst {
     $src_ips = array_distinct($e.principal.ip)
 
   condition:
-    $event_count >= 30
+    $e and $event_count >= 30
 
   options:
     suppression_window = 1h

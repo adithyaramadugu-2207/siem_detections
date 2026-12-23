@@ -1,10 +1,15 @@
+// Description: Detects lateral movement fan-out where a single source IP authenticates to >=8 distinct internal hosts within 15m.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Original tags: T1021, T1550
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+
 rule ad_lateral_movement_fan_out_kerberos_ntlm {
   meta:
     author = "Detection Engineering"
     description = "Detects lateral movement fan-out where a single source IP authenticates to >=8 distinct internal hosts within 15m."
     severity = "HIGH"
-    mitre_attack_tactic = "TA0008 Lateral Movement"
-    mitre_attack_technique = "T1021, T1550"
 
   events:
     $e.metadata.event_type = "USER_LOGIN"
@@ -24,7 +29,7 @@ rule ad_lateral_movement_fan_out_kerberos_ntlm {
     $targets = array_distinct($dst_host)
 
   condition:
-    $distinct_targets >= 8
+    $e and $distinct_targets >= 8
 
   options:
     suppression_window = 1h

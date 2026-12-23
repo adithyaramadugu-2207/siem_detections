@@ -1,0 +1,42 @@
+// Description: Registry console writes the LSA notification package list.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A password filter registration can expose future password changes.
+// Source: Windows process creation with host, full executable path and original arguments.
+// Tuning: Validate domain password policy components and confirm new modules.
+// MITRE ATT&CK: T1556.002
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p1_lsa_notification_packages {
+  meta:
+    author = "Detection Engineering"
+    description = "Registry console writes the LSA notification package list."
+    severity = "HIGH"
+    mitre_attack_technique = "T1556.002"
+    mitre_attack_tactic = "TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])reg\.exe$/ nocase
+    $e.target.process.command_line = /\s+add\s+/ nocase
+    $e.target.process.command_line = /\s+\/d\s+/ nocase
+    $e.target.process.command_line = /\\Control\\Lsa/ nocase
+    $e.target.process.command_line = /\/v\s+/ nocase
+    $e.target.process.command_line = /Notification\s+Packages/ nocase
+    $e.target.process.command_line = /REG_MULTI_SZ/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,16 @@
+// Description: Registry console sets a time provider DLL.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: The time service may load the new provider with service privileges.
+// Source: Windows process creation with host, full executable path and original arguments.
+// Tuning: Baseline hypervisor guest tools and time synchronization agents.
+// MITRE ATT&CK: T1547.003
+// Enterprise visibility: Direct
+// Related YARA-L rule: p1_time_provider_library
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "reg.exe"
+AND TgtProcCmdLine ContainsCIS " add "
+AND TgtProcCmdLine ContainsCIS " /d "
+AND TgtProcCmdLine ContainsCIS "\Services\W32Time\TimeProviders"
+AND TgtProcCmdLine ContainsCIS "/v DllName"
+AND TgtProcCmdLine ContainsCIS ".dll"

@@ -1,3 +1,10 @@
+// Description: Detects a non-browser process accessing >=3 distinct browser credential, cookie, or state files within 5m. Addresses Lumma/RedLine/StealC/Vidar infostealers harvesting session cookies. Threshold (>=3 distinct files) separates systematic harvesting from single-file locks. Assumes EDR file-access telemetry.
+// CVE: No specific CVE mapped
+// Severity: CRITICAL
+// Original tags: T1555.003, T1539
+// MITRE ATT&CK: T1555.003, T1539
+// Enterprise visibility: Partial
+
 rule endpoint_infostealer_multi_store_access {
   meta:
     author = "Detection Engineering"
@@ -25,7 +32,7 @@ rule endpoint_infostealer_multi_store_access {
     $actors = array_distinct($e.principal.process.file.full_path)
 
   condition:
-    $distinct_files >= 3
+    $e and $distinct_files >= 3
 
   options:
     suppression_window = 30m

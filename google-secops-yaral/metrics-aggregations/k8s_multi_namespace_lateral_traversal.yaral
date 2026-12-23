@@ -1,10 +1,15 @@
+// Description: Detects a Kubernetes principal accessing secrets or exec endpoints across >=3 distinct namespaces within 15m, indicating cluster-wide lateral traversal.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Original tags: T1552.007, T1609
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+
 rule k8s_multi_namespace_lateral_traversal {
   meta:
     author = "Detection Engineering"
     description = "Detects a Kubernetes principal accessing secrets or exec endpoints across >=3 distinct namespaces within 15m, indicating cluster-wide lateral traversal."
     severity = "HIGH"
-    mitre_attack_tactic = "TA0008 Lateral Movement, TA0006 Credential Access"
-    mitre_attack_technique = "T1552.007, T1609"
 
   events:
     $e.metadata.product_name = /Kubernetes|EKS|GKE|AKS/ nocase
@@ -24,7 +29,7 @@ rule k8s_multi_namespace_lateral_traversal {
     $namespaces = array_distinct($ns)
 
   condition:
-    $distinct_namespaces >= 3 and $total_events >= 6
+    $e and $distinct_namespaces >= 3 and $total_events >= 6
 
   options:
     suppression_window = 1h

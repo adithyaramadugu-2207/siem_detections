@@ -1,0 +1,39 @@
+// Description: A domain controller reports SID history addition by an actor outside the migration list.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An added SID can confer permissions assigned to a different principal.
+// Source: DC Windows Security 4765 with actor and target identity.
+// Tuning: Check forest migrations, the originating SID and effective group rights.
+// MITRE ATT&CK: T1134.005
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p1_sid_history_added {
+  meta:
+    author = "Detection Engineering"
+    description = "A domain controller reports SID history addition by an actor outside the migration list."
+    severity = "HIGH"
+    mitre_attack_technique = "T1134.005"
+    mitre_attack_tactic = "TA0005 Stealth, TA0004 Privilege Escalation"
+
+  events:
+    $e.metadata.log_type = "WINEVTLOG"
+    $e.metadata.product_event_type = "4765"
+    $e.principal.hostname in %domain_controllers
+    $e.principal.user.userid = $actor
+    $e.target.user.userid = $account
+    not $e.principal.user.userid in %sid_migration_operators
+
+  match:
+    $actor, $account over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

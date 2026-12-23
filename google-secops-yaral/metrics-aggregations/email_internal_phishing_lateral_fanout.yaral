@@ -1,10 +1,15 @@
+// Description: Detects compromised internal accounts launching lateral phishing blasts (>=20 distinct internal recipients within 10m).
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Original tags: T1534
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+
 rule email_internal_phishing_lateral_fanout {
   meta:
     author = "Detection Engineering"
     description = "Detects compromised internal accounts launching lateral phishing blasts (>=20 distinct internal recipients within 10m)."
     severity = "HIGH"
-    mitre_attack_tactic = "TA0008 Lateral Movement, TA0001 Initial Access"
-    mitre_attack_technique = "T1534"
 
   events:
     $e.metadata.product_name = /Office 365|M365|Exchange|Google Workspace/ nocase
@@ -23,7 +28,7 @@ rule email_internal_phishing_lateral_fanout {
     $send_count = count($e.metadata.id)
 
   condition:
-    $distinct_recipients >= 20
+    $e and $distinct_recipients >= 20
 
   options:
     suppression_window = 2h

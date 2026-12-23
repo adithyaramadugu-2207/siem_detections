@@ -1,10 +1,17 @@
+// Description: Detects an internal host probing >=15 distinct internal targets across >=3 lateral-movement ports within 10m. Addresses rapid internal discovery and lateral movement in <30m ransomware intrusions. Threshold separates normal file-server access from sweeps. Assumes internal firewall/NDR logs.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Original tags: T1046, T1021
+// MITRE ATT&CK: T1046
+// Enterprise visibility: Partial
+
 rule network_internal_lateral_port_host_scan {
   meta:
     author = "Detection Engineering"
     description = "Detects an internal host probing >=15 distinct internal targets across >=3 lateral-movement ports within 10m. Addresses rapid internal discovery and lateral movement in <30m ransomware intrusions. Threshold separates normal file-server access from sweeps. Assumes internal firewall/NDR logs."
     severity = "HIGH"
-    mitre_attack_tactic = "TA0007 Discovery, TA0008 Lateral Movement"
-    mitre_attack_technique = "T1046, T1021"
+    mitre_attack_tactic = "TA0007 Discovery"
+    mitre_attack_technique = "T1046"
 
   events:
     $e.metadata.event_type = "NETWORK_CONNECTION"
@@ -26,7 +33,7 @@ rule network_internal_lateral_port_host_scan {
     $total_conns = count($e.metadata.id)
 
   condition:
-    $distinct_hosts >= 15 and $distinct_ports >= 3
+    $e and $distinct_hosts >= 15 and $distinct_ports >= 3
 
   options:
     suppression_window = 1h

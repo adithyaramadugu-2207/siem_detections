@@ -1,10 +1,15 @@
+// Description: Detects multiple distinct users granting OAuth consent to the same application in a short window. Addresses illicit OAuth consent phishing (e.g., device-code/SaaS token theft). Threshold (>=3 distinct users in 1h) flags rapid campaign spread. Assumes Entra ID or Google Workspace audit logs.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Original tags: T1528
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+
 rule identity_oauth_consent_phishing_multi_user_spike {
   meta:
     author = "Detection Engineering"
     description = "Detects multiple distinct users granting OAuth consent to the same application in a short window. Addresses illicit OAuth consent phishing (e.g., device-code/SaaS token theft). Threshold (>=3 distinct users in 1h) flags rapid campaign spread. Assumes Entra ID or Google Workspace audit logs."
     severity = "HIGH"
-    mitre_attack_tactic = "TA0006 Credential Access, TA0003 Persistence"
-    mitre_attack_technique = "T1528"
 
   events:
     $e.metadata.product_name = /Entra|Azure AD|Office 365|Google Workspace/ nocase
@@ -24,7 +29,7 @@ rule identity_oauth_consent_phishing_multi_user_spike {
     $users = array_distinct($user)
 
   condition:
-    $distinct_users >= 3
+    $e and $distinct_users >= 3
 
   options:
     suppression_window = 2h

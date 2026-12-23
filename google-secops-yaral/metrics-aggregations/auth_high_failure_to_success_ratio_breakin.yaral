@@ -1,10 +1,15 @@
+// Description: Detects adaptive/distributed brute-force break-ins where >=20 failures from >=2 distinct IPs culminate in a successful login for the same user.
+// CVE: No specific CVE mapped
+// Severity: CRITICAL
+// Original tags: T1110, T1078
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+
 rule auth_high_failure_to_success_ratio_breakin {
   meta:
     author = "Detection Engineering"
     description = "Detects adaptive/distributed brute-force break-ins where >=20 failures from >=2 distinct IPs culminate in a successful login for the same user."
     severity = "CRITICAL"
-    mitre_attack_tactic = "TA0006 Credential Access, TA0001 Initial Access"
-    mitre_attack_technique = "T1110, T1078"
 
   events:
     $fail.metadata.event_type = "USER_LOGIN"
@@ -31,7 +36,7 @@ rule auth_high_failure_to_success_ratio_breakin {
     $success_ips = array_distinct($succ_ip)
 
   condition:
-    $fail_count >= 20 and $succ_count >= 1 and $distinct_fail_ips >= 2
+    $fail and $succ and $fail_count >= 20 and $succ_count >= 1 and $distinct_fail_ips >= 2
 
   options:
     suppression_window = 2h

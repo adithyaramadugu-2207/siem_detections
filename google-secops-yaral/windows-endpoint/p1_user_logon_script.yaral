@@ -1,0 +1,40 @@
+// Description: Registry console requests a user logon script assignment.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Future interactive logons can execute the configured script.
+// Source: Windows process creation with host, full executable path and original arguments.
+// Tuning: Check workstation bootstrap policy and verify the actual script owner.
+// MITRE ATT&CK: T1037.001
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule p1_user_logon_script {
+  meta:
+    author = "Detection Engineering"
+    description = "Registry console requests a user logon script assignment."
+    severity = "HIGH"
+    mitre_attack_technique = "T1037.001"
+    mitre_attack_tactic = "TA0003 Persistence, TA0004 Privilege Escalation"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])reg\.exe$/ nocase
+    $e.target.process.command_line = /\s+add\s+/ nocase
+    $e.target.process.command_line = /\s+\/d\s+/ nocase
+    $e.target.process.command_line = /\\Environment/ nocase
+    $e.target.process.command_line = /\/v\s+UserInitMprLogonScript/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

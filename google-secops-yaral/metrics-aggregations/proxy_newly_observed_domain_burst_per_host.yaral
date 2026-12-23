@@ -1,10 +1,15 @@
+// Description: Detects a host contacting >=15 distinct high-risk/uncategorized TLD domains with small average payloads (<4KB) in 15m, indicating C2 fallback rotation.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Original tags: T1071.001, T1568
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+
 rule proxy_newly_observed_domain_burst_per_host {
   meta:
     author = "Detection Engineering"
     description = "Detects a host contacting >=15 distinct high-risk/uncategorized TLD domains with small average payloads (<4KB) in 15m, indicating C2 fallback rotation."
     severity = "HIGH"
-    mitre_attack_tactic = "TA0011 Command and Control"
-    mitre_attack_technique = "T1071.001, T1568"
 
   events:
     $e.metadata.event_type = "NETWORK_HTTP"
@@ -25,7 +30,7 @@ rule proxy_newly_observed_domain_burst_per_host {
     $req_count = count($e.metadata.id)
 
   condition:
-    $distinct_domains >= 15 and $avg_sent < 4096
+    $e and $distinct_domains >= 15 and $avg_sent < 4096
 
   options:
     suppression_window = 1h
