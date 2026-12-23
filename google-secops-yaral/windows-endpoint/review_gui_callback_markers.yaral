@@ -1,0 +1,40 @@
+// Description: PowerShell references a kernel callback table, remote memory writing and window messaging together.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: This combination suggests an attempt to redirect a GUI callback in another process.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Exclude source scanners and instrumented GUI tests. Verify the affected callback pointer and target execution with memory telemetry.
+// MITRE ATT&CK: T1574.013
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule review_gui_callback_markers {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell references a kernel callback table, remote memory writing and window messaging together."
+    severity = "HIGH"
+    mitre_attack_technique = "T1574.013"
+    mitre_attack_tactic = "TA0005 Stealth, TA0002 Execution"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /KernelCallbackTable/ nocase
+    $e.target.process.command_line = /::WriteProcessMemory\(/ nocase
+    $e.target.process.command_line = /WM_COPYDATA/ nocase
+    $e.target.process.command_line = /SendMessage/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

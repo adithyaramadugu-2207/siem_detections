@@ -23,19 +23,42 @@ The review started from 309 native SIEM families, including the 64 Kill Chain Si
 | After the 37-ID review | 131 | 155 | 420 | 286 |
 | After the 33-ID review | 131 | 159 | 416 | 290 |
 | After the 29-ID review | 131 | 164 | 411 | 295 |
+| After the 24-ID review | 131 | 168 | 407 | 299 |
 
 - **Direct** means the selection observes the named act or attempt. A command line indicates intent to execute. An API event can be a request. Neither guarantees success.
 - **Partial** means a proxy, a vendor verdict, an ambiguous condition or only one branch matches the technique. Review the raw event. A direct family takes precedence for an exact ID.
-- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 520 families include 157 direct, 273 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
+- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 524 families include 157 direct, 277 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
 - Each exact ID counts once. A child never credits its parent or siblings. Tactics overlap. Read the native rule and platform counts for each ID. EDR searches may see a subset of the original behavior. A translation cannot independently promote the SIEM family. [Pack-only counts](../kill-chain/pack-coverage.csv) and [pack layer](../kill-chain/pack-navigator.json) remain separate.
 
 ## Corrections and priorities
 
 The review revised technique sets on 151 of 245 non-pack families and aligned tactic metadata across active mappings. Examples include Windows log clearing T1685.005, cloud log impairment T1685.002, firewall changes T1686 and Linux audit impairment T1685.004. Use the [current Stealth](https://attack.mitre.org/tactics/TA0005/) and [Defense Impairment](https://attack.mitre.org/tactics/TA0112/) tactics. A lookup of a dynamic DNS service cannot establish fast flux. The generic AI gateway signal cannot distinguish T1698 from T1699. Unmapped family notes explain the excluded evidence.
 
+### Review of 24 P1 gaps
+
+The [decision register](p1-24.csv) tracks the 24 outstanding P1 IDs at 1c31d88. The 407 remaining IDs comprise 20 P1, 230 P2, 72 P3 and 85 parents. Prioritize service file write attribution, actual loader resolution and protected session access telemetry for follow-up.
+
+All four selections require process creation with full target image and command line. They match terms in one record without enforcing execution order. Test against packaging systems, interop tests and source scanners before alerting. Limit exclusions to verified workflows and hosts. Legacy DV matches literal spaces. Quoted arguments, different switches, truncated commands, scripts on disk and encoded input may evade these narrow selections.
+
+| Lead | Confirm before escalation | Negative control |
+|---|---|---|
+| Windows service ImagePath | Verify an existing service key, the writer's effective rights, a successful value change and subsequent service launch. Admin changes alone cannot establish weak permissions. | Query without a write or change to a system directory |
+| macOS dependency rewrite | Check the [old and new arguments](https://www.manpagez.com/man/1/install_name_tool/), compare installed load commands and signature with a trusted release and inspect the loaded file. This does not establish search order hijacking. | Rewrite away from temporary storage |
+| Process doppelgänging | Link the rolled-back transaction to the image section and resulting process. Inline API names alone can occur in test source. | Transaction handling without native process creation |
+| KernelCallbackTable | Confirm a modified callback in the target process and execution at the new address. | Ordinary GUI messaging without remote writes |
+
+Run python attack/test_p1_24.py and replay sanitized positive and negative process events in each console.
+
+| ID | Visibility | Rule | Deployment |
+|---|---|---|---|
+| [T1055.013](https://attack.mitre.org/techniques/T1055/013/) | Partial | [PowerShell references transacted file access, section creation, rollback and native process creation together.](../google-secops-yaral/windows-endpoint/review_transaction_section_markers.yaral) | SIEM + EDR |
+| [T1554](https://attack.mitre.org/techniques/T1554/) | Partial | [An installed macOS application is referenced in a dependency rewrite from an rpath library to temporary storage.](../google-secops-yaral/linux-macos/review_app_dependency_rewrite.yaral) | SIEM + EDR |
+| [T1574.011](https://attack.mitre.org/techniques/T1574/011/) | Partial | [Registry utility arguments reference a service ImagePath update and a public profile executable.](../google-secops-yaral/windows-endpoint/review_service_public_image.yaral) | SIEM + EDR |
+| [T1574.013](https://attack.mitre.org/techniques/T1574/013/) | Partial | [PowerShell references a kernel callback table, remote memory writing and window messaging together.](../google-secops-yaral/windows-endpoint/review_gui_callback_markers.yaral) | SIEM + EDR |
+
 ### Review of 29 P1 gaps
 
-The [register](p1-29.csv) covers every P1 gap open at 14e6c67. The 411 remaining IDs comprise 24 P1, 230 P2, 72 P3 and 85 parents. For follow-up, prioritize module load provenance for DLL and dylib hijacking, effective write permissions for service changes and independent issuance records for service tickets.
+The [register](p1-29.csv) covers every P1 gap open at 14e6c67. The 411 IDs then comprised 24 P1, 230 P2, 72 P3 and 85 parents. For follow-up, prioritize module load provenance for DLL and dylib hijacking, effective write permissions for service changes and independent issuance records for service tickets.
 
 All five rules require Windows process creation with the full target image and original arguments. Each matches co-occurring strings within one event. Quoted examples, source scans and interop tests may trigger these rules. The four PowerShell rules require inline static call syntax. Encoded commands, scripts on disk, alternate shells and truncated arguments can escape detection. Protect command-line logs and avoid copying credentials into cases.
 
@@ -430,7 +453,7 @@ Both correlations require centralized feeds. A standalone shell or assistance to
 | Medium | Voice phishing outside Quick Assist | Link verified calls to help desk identity resets or other remote support sessions. |
 | Structural | External preparation T1587.001 and passive research T1593.003 | Enterprise sensors rarely observe adversary infrastructure. Use external reporting without assuming the absence of activity. |
 
-All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 112 uncredited IDs and lateral movement has 7. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
+All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 109 uncredited IDs and lateral movement has 7. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
 
 ## Deployment
 
