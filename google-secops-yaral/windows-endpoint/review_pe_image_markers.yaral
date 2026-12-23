@@ -1,0 +1,40 @@
+// Description: PowerShell references PE header handling alongside remote memory and thread operations.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A remote thread may start in a manually mapped image.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Check authorized PE analysis tools and confirm an image in private target memory.
+// MITRE ATT&CK: T1055.002
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule review_pe_image_markers {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell references PE header handling alongside remote memory and thread operations."
+    severity = "HIGH"
+    mitre_attack_technique = "T1055.002"
+    mitre_attack_tactic = "TA0005 Stealth, TA0004 Privilege Escalation"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /IMAGE_NT_HEADERS/ nocase
+    $e.target.process.command_line = /VirtualAllocEx/ nocase
+    $e.target.process.command_line = /::WriteProcessMemory\(/ nocase
+    $e.target.process.command_line = /CreateRemoteThread/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}
