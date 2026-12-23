@@ -30,19 +30,34 @@ The review started from 309 native SIEM families, including the 64 Kill Chain Si
 | After the 13-ID review | 131 | 177 | 398 | 308 |
 | After the 11-ID review | 131 | 179 | 396 | 310 |
 | After the 9-ID review | 131 | 181 | 394 | 312 |
+| After the 7-ID review | 131 | 183 | 392 | 314 |
 
 - **Direct** means the selection observes the named act or attempt. A command line indicates intent to execute. An API event can be a request. Neither guarantees success.
 - **Partial** means a proxy, a vendor verdict, an ambiguous condition or only one branch matches the technique. Review the raw event. A direct family takes precedence for an exact ID.
-- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 537 families include 157 direct, 290 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
+- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 539 families include 157 direct, 292 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
 - Each exact ID counts once. A child never credits its parent or siblings. Tactics overlap. Read the native rule and platform counts for each ID. EDR searches may see a subset of the original behavior. A translation cannot independently promote the SIEM family. [Pack-only counts](../kill-chain/pack-coverage.csv) and [pack layer](../kill-chain/pack-navigator.json) remain separate.
 
 ## Corrections and priorities
 
 The review revised technique sets on 151 of 245 non-pack families and aligned tactic metadata across active mappings. Examples include Windows log clearing T1685.005, cloud log impairment T1685.002, firewall changes T1686 and Linux audit impairment T1685.004. Use the [current Stealth](https://attack.mitre.org/tactics/TA0005/) and [Defense Impairment](https://attack.mitre.org/tactics/TA0112/) tactics. A lookup of a dynamic DNS service cannot establish fast flux. The generic AI gateway signal cannot distinguish T1698 from T1699. Unmapped family notes explain the excluded evidence.
 
+### Review of 7 P1 gaps
+
+The [register](p1-7.csv) covers the seven P1 gaps at 08a37a0. The 392 remaining IDs include 5 P1, 230 P2, 72 P3 and 85 parents. Keep both central rules disabled until the required enrichment is verified. Use tenant-specific STRING lists and reject placeholder IDs and hashes.
+
+- **Outlook forms**. Restrict outlook_form_auditors and committed_form_publications to successful form publication records. Map mailbox ID to target.user.userid and form ID to target.resource.name. A separate decoder must identify a process launch in an event handler and map its finding to security_result.rule_name using form_handler_process_actions. Map the exact published definition SHA-256 to target.file.sha256 and maintain approved_form_hashes from reviewed releases. Test a script-free form and approved digest as controls. Publication alone cannot establish client execution.
+- **Autonomous defenses**. Use defense_input_scanners and indirect_injection_findings for explicit detections on allowed input. Use defense_workflow_auditors, terminal_required_check_omissions and autonomous_defense_apps for an independent final audit of mandatory checks skipped after retries, excluding policy exceptions. Both feeds need the same unique run ID in target.resource.name and lowercase input SHA-256 in target.file.sha256. A blocked artifact, different run or completed check should fail. Same-second and delayed audits beyond 30 minutes are blind spots. Investigate outages before attributing causality.
+
+Run python attack/test_p1_7.py and replay sanitized controls in SecOps. Remaining blockers include kernel memory provenance for T1055.014, authenticated browser state for T1185, cross-user control socket attribution for T1563.001, independent UI and engine comparison for T1685.003 and verified extraction of an existing application password for T1697.
+
+| ID | Visibility | Rule | Deployment |
+|---|---|---|---|
+| [T1137.003](https://attack.mitre.org/techniques/T1137/003/) | Partial | [A committed Outlook custom form contains a decoded event handler with a process launch action outside the approved form inventory.](../google-secops-yaral/email-security/review_scripted_outlook_form.yaral) | SIEM Only |
+| [T1685.007](https://attack.mitre.org/techniques/T1685/007/) | Partial | [An automation audit records a missing mandatory defense after a security agent processed an artifact flagged for indirect prompt injection.](../google-secops-yaral/ai-ml-threats/review_injection_defense_omission.yaral) | SIEM Only |
+
 ### Review of 9 P1 gaps
 
-The [review register](p1-9.csv) covers all P1 gaps at fa444a5. The 394 remaining IDs comprise 7 P1, 230 P2, 72 P3 and 85 parents. VDSO changes require runtime memory evidence. For Outlook forms, SSH and browser sessions, verify the trigger or session owner. UI changes, autonomous protection loss and app password theft still require independent confirmation.
+The [review register](p1-9.csv) covers all P1 gaps at fa444a5. The 394 IDs then comprised 7 P1, 230 P2, 72 P3 and 85 parents. VDSO changes require runtime memory evidence. For Outlook forms, SSH and browser sessions, verify the trigger or session owner. UI changes, autonomous protection loss and app password theft still require independent confirmation.
 
 Both rules depend on central release inventories unavailable to standalone endpoint searches. Use tenant and release scoped STRING lists with verified lowercase SHA-256 hashes. Reject placeholder hashes and disable these rules if lists are stale or empty.
 

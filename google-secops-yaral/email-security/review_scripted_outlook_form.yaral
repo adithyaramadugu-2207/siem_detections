@@ -1,0 +1,41 @@
+// Description: A committed Outlook custom form contains a decoded event handler with a process launch action outside the approved form inventory.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A published script can persist in mailbox content and trigger execution on compatible clients.
+// Source: Mailbox form publication audit enriched with decoded handler findings and the published definition hash.
+// Tuning: Verify the form version, publisher and effective client script policy. Review legitimate workflow automation.
+// MITRE ATT&CK: T1137.003
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule review_scripted_outlook_form {
+  meta:
+    author = "Detection Engineering"
+    description = "A committed Outlook custom form contains a decoded event handler with a process launch action outside the approved form inventory."
+    severity = "HIGH"
+    mitre_attack_technique = "T1137.003"
+    mitre_attack_tactic = "TA0003 Persistence"
+
+  events:
+    $e.metadata.product_name in %outlook_form_auditors
+    $e.metadata.product_event_type in %committed_form_publications
+    $e.security_result.rule_name in %form_handler_process_actions
+    $e.target.user.userid = $mailbox
+    $e.target.resource.name = $form
+    $e.target.file.sha256 = /^[a-f0-9]{64}$/
+    not $e.target.file.sha256 in %approved_form_hashes
+    $e.target.file.sha256 = $digest
+
+  match:
+    $mailbox, $form, $digest over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

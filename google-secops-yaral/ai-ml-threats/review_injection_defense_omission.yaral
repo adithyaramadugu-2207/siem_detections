@@ -1,0 +1,45 @@
+// Description: An automation audit records a missing mandatory defense after a security agent processed an artifact flagged for indirect prompt injection.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A required check may have been suppressed by untrusted input in an automated security investigation.
+// Source: Independent artifact scanner and security workflow audit linked by run ID and input digest.
+// Tuning: Check approved exceptions, service outages and retries. Verify the final job state against independent action logs.
+// MITRE ATT&CK: T1685.007
+// Enterprise visibility: Partial
+// Match window: 30m after $scan
+
+rule review_injection_defense_omission {
+  meta:
+    author = "Detection Engineering"
+    description = "An automation audit records a missing mandatory defense after a security agent processed an artifact flagged for indirect prompt injection."
+    severity = "HIGH"
+    mitre_attack_technique = "T1685.007"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+
+  events:
+    $scan.metadata.product_name in %defense_input_scanners
+    $scan.security_result.rule_name in %indirect_injection_findings
+    $scan.security_result.action = "ALLOW"
+    $scan.target.resource.name = $run
+    $scan.target.file.sha256 = /^[a-f0-9]{64}$/
+    $scan.target.file.sha256 = $digest
+    $audit.metadata.product_name in %defense_workflow_auditors
+    $audit.metadata.product_event_type in %terminal_required_check_omissions
+    $audit.target.application in %autonomous_defense_apps
+    $audit.target.resource.name = $run
+    $audit.target.file.sha256 = $digest
+    $audit.metadata.event_timestamp.seconds > $scan.metadata.event_timestamp.seconds
+
+  match:
+    $run, $digest over 30m after $scan
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($audit.metadata.id)
+
+  condition:
+    $scan and $audit
+
+  options:
+    suppression_window = 30m
+}
