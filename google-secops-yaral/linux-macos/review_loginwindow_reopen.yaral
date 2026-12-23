@@ -1,0 +1,42 @@
+// Description: A host-specific macOS login window change references a temporary application for reopening.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Session restoration may launch the application at sign-in.
+// Source: macOS process creation with host, parent image, target image and arguments.
+// Tuning: Verify the saved application entry, login settings and subsequent process launch. Exclude managed restore workflows.
+// MITRE ATT&CK: T1547.007
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule review_loginwindow_reopen {
+  meta:
+    author = "Detection Engineering"
+    description = "A host-specific macOS login window change references a temporary application for reopening."
+    severity = "HIGH"
+    mitre_attack_technique = "T1547.007"
+    mitre_attack_tactic = "TA0003 Persistence, TA0004 Privilege Escalation"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])defaults$/ nocase
+    $e.target.process.command_line = /-currentHost/ nocase
+    $e.target.process.command_line = /\s+write\s+/ nocase
+    $e.target.process.command_line = /com\.apple\.loginwindow/ nocase
+    $e.target.process.command_line = /TALAppsToRelaunchAtLogin/ nocase
+    $e.target.process.command_line = /\/tmp\// nocase
+    $e.target.process.command_line = /\.app/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

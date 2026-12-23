@@ -1,0 +1,42 @@
+// Description: A transfer sensor confirms sensitive data delivery to an unmanaged receiver using a shared-secret protocol.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An independently encrypted transfer can obscure sensitive outbound data.
+// Source: Completed transfer records enriched with actual protocol keying mode and pre-encryption classification.
+// Tuning: Verify the protocol and control channel independently. Check authorized business exchanges.
+// MITRE ATT&CK: T1048.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule review_symmetric_external_delivery {
+  meta:
+    author = "Detection Engineering"
+    description = "A transfer sensor confirms sensitive data delivery to an unmanaged receiver using a shared-secret protocol."
+    severity = "HIGH"
+    mitre_attack_technique = "T1048.001"
+    mitre_attack_tactic = "TA0010 Exfiltration"
+
+  events:
+    $e.metadata.product_name in %transfer_dlp_products
+    $e.metadata.product_event_type in %completed_symmetric_only_transfers
+    $e.security_result.action = "ALLOW"
+    $e.security_result.rule_name in %sensitive_unmanaged_upload_policies
+    $e.network.direction = "OUTBOUND"
+    $e.network.sent_bytes > 0
+    $e.principal.user.userid = $actor
+    $e.target.hostname = $site
+    not $e.target.hostname in %approved_shared_key_destinations
+
+  match:
+    $actor, $site over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

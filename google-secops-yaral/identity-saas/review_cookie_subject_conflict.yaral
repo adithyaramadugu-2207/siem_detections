@@ -1,0 +1,47 @@
+// Description: An application accepts a signed cookie for a privileged identity different from the recorded issuance subject.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Conflicting identity claims on one immutable issuance identifier can indicate a forged session.
+// Source: Independent cookie issuance ledger and accepted application sessions with an opaque immutable issuance ID.
+// Tuning: Review impersonation workflows and identity canonicalization. Confirm the original issuer record.
+// MITRE ATT&CK: T1606.001
+// Enterprise visibility: Partial
+// Match window: 1h after $issue
+
+rule review_cookie_subject_conflict {
+  meta:
+    author = "Detection Engineering"
+    description = "An application accepts a signed cookie for a privileged identity different from the recorded issuance subject."
+    severity = "HIGH"
+    mitre_attack_technique = "T1606.001"
+    mitre_attack_tactic = "TA0006 Credential Access"
+
+  events:
+    $issue.metadata.product_name in %cookie_issuers
+    $issue.metadata.product_event_type in %successful_cookie_issuance
+    $issue.target.application = $app
+    $issue.network.session_id = $issuance
+    $issue.target.user.userid != ""
+
+    $use.metadata.product_name in %cookie_validators
+    $use.metadata.product_event_type in %accepted_signed_cookie_events
+    $use.security_result.action = "ALLOW"
+    $use.target.application = $app
+    $use.network.session_id = $issuance
+    $use.target.user.userid in %privileged_cookie_subjects
+    $issue.target.user.userid != $use.target.user.userid
+
+  match:
+    $app, $issuance over 1h after $issue
+
+  outcome:
+    $risk_score = 85
+    $original_subjects = array_distinct($issue.target.user.userid)
+    $accepted_subjects = array_distinct($use.target.user.userid)
+
+  condition:
+    $issue and $use
+
+  options:
+    suppression_window = 30m
+}

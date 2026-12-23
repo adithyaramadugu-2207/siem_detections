@@ -1,0 +1,38 @@
+// Description: Office or a script host launches the Windows vault utility to enumerate credentials.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: This parent and child combination may signal credential collection.
+// Source: Windows process creation with host, parent image, target image and arguments.
+// Tuning: Review approved inventory scripts and check for subsequent vault reads. Enumeration alone cannot establish secret retrieval.
+// MITRE ATT&CK: T1555.004
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule review_vault_script_parent {
+  meta:
+    author = "Detection Engineering"
+    description = "Office or a script host launches the Windows vault utility to enumerate credentials."
+    severity = "HIGH"
+    mitre_attack_technique = "T1555.004"
+    mitre_attack_tactic = "TA0006 Credential Access"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])vaultcmd\.exe$/ nocase
+    $e.principal.process.file.full_path = /(^|[\\\/])(wscript|cscript|mshta|winword|excel)\.exe$/ nocase
+    $e.target.process.command_line = /\/listcreds:/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

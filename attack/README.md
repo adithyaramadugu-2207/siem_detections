@@ -19,19 +19,45 @@ The review started from 309 native SIEM families, including the 64 Kill Chain Si
 | After the 74-ID review | 128 | 132 | 446 | 260 |
 | After the 59-ID review | 129 | 140 | 437 | 269 |
 | After the 50-ID review | 130 | 146 | 430 | 276 |
+| After the 43-ID review | 131 | 151 | 424 | 282 |
 
 - **Direct** means the selection observes the named act or attempt. A command line indicates intent to execute. An API event can be a request. Neither guarantees success.
 - **Partial** means a proxy, a vendor verdict, an ambiguous condition or only one branch matches the technique. Review the raw event. A direct family takes precedence for an exact ID.
-- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 501 families include 156 direct, 255 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
+- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 507 families include 157 direct, 260 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
 - Each exact ID counts once. A child never credits its parent or siblings. Tactics overlap. Read the native rule and platform counts for each ID. EDR searches may see a subset of the original behavior. A translation cannot independently promote the SIEM family. [Pack-only counts](../kill-chain/pack-coverage.csv) and [pack layer](../kill-chain/pack-navigator.json) remain separate.
 
 ## Corrections and priorities
 
 The review revised technique sets on 151 of 245 non-pack families and aligned tactic metadata across active mappings. Examples include Windows log clearing T1685.005, cloud log impairment T1685.002, firewall changes T1686 and Linux audit impairment T1685.004. Use the [current Stealth](https://attack.mitre.org/tactics/TA0005/) and [Defense Impairment](https://attack.mitre.org/tactics/TA0112/) tactics. A lookup of a dynamic DNS service cannot establish fast flux. The generic AI gateway signal cannot distinguish T1698 from T1699. Unmapped family notes explain the excluded evidence.
 
+### Review of 43 P1 gaps
+
+The [register](p1-43.csv) records the decision for each gap open at 649c403 and collection needs for deferred IDs. The 424 remaining gaps comprise 37 P1, 230 P2, 72 P3 and 85 parent IDs. Only the Outlook configuration is directly observed. The other five signals need corroboration.
+
+#### Deployment and controls
+
+Create the STRING reference lists named in each central rule using verified local values. Scope joins and lists to a single tenant. Disable detections where the following evidence is unavailable.
+
+- **Outlook** requires an auditor that decodes an enabled run-program or script action from a successful mailbox rule change. Map mailbox ID to target.user.userid and rule ID to target.resource.name. Exclude disabled actions, ordinary forwarding and failed changes. Confirm client support and execution separately.
+- **Cookie identity** requires authoritative successful issuance and accepted signed-cookie logs. Normalize target.application and target.user.userid in one issuer namespace. Map a unique immutable issuance identifier to network.session_id on both sides. Never ingest raw cookies. Exclude delegation, subject switching and reused session IDs. Replay a same-subject event as a negative control. A conflict can indicate a logging defect. Forgery without a matching issuance record is invisible.
+- **Transfer DLP** requires product-confirmed delivery, sensitive classification, unmanaged recipient and symmetric-only transfer protocol evidence. Normalize destination hostnames and maintain approved recipients. Exclude blocked attempts and ordinary TLS. Confirm that the channel is separate from C2 before escalation.
+- **Windows** requires child and parent process images and original vault arguments. Check parent attribution and drive normalization. Compare the service image with its configured unquoted path. A nested Program.exe should fail the root check. Review approved inventory scripts and confirm credential access separately from enumeration.
+- **macOS** requires original defaults arguments. Compare temporary app references with authorized provisioning and inspect the saved host preference and next login. A preference read should fail. Direct plist edits can bypass this signal.
+
+Run python attack/test_p1_43.py offline and replay representative records in each console before deployment.
+
+| ID | Visibility | Rule | Deployment |
+|---|---|---|---|
+| [T1048.001](https://attack.mitre.org/techniques/T1048/001/) | Partial | [A transfer sensor confirms sensitive data delivery to an unmanaged receiver using a shared-secret protocol.](../google-secops-yaral/database-dlp-storage/review_symmetric_external_delivery.yaral) | SIEM Only |
+| [T1137.005](https://attack.mitre.org/techniques/T1137/005/) | Direct | [An enabled Outlook rule has a decoded program-launch or script action.](../google-secops-yaral/email-security/review_outlook_executable_rule.yaral) | SIEM Only |
+| [T1547.007](https://attack.mitre.org/techniques/T1547/007/) | Partial | [A host-specific macOS login window change references a temporary application for reopening.](../google-secops-yaral/linux-macos/review_loginwindow_reopen.yaral) | SIEM + EDR |
+| [T1555.004](https://attack.mitre.org/techniques/T1555/004/) | Partial | [Office or a script host launches the Windows vault utility to enumerate credentials.](../google-secops-yaral/windows-endpoint/review_vault_script_parent.yaral) | SIEM + EDR |
+| [T1574.009](https://attack.mitre.org/techniques/T1574/009/) | Partial | [Windows Service Control Manager launches Program.exe at the volume root.](../google-secops-yaral/windows-endpoint/review_service_root_program.yaral) | SIEM + EDR |
+| [T1606.001](https://attack.mitre.org/techniques/T1606/001/) | Partial | [An application accepts a signed cookie for a privileged identity different from the recorded issuance subject.](../google-secops-yaral/identity-saas/review_cookie_subject_conflict.yaral) | SIEM Only |
+
 ### Review of 50 P1 gaps
 
-The [review register](p1-50.csv) covers the 50 P1 IDs outstanding at 5e35493. The Outlook rule directly observes a configuration attempt. Six other families provide partial evidence. The 430 gaps comprise 43 P1, 230 P2, 72 P3 and 85 parent IDs. Prioritize independent kernel creator data for T1134.004 and service ticket validation for T1558.002.
+The [review register](p1-50.csv) covers the 50 P1 IDs outstanding at 5e35493. The Outlook rule directly observes a configuration attempt. Six other families provide partial evidence. The 430 gaps then comprised 43 P1, 230 P2, 72 P3 and 85 parent IDs. Prioritize independent kernel creator data for T1134.004 and service ticket validation for T1558.002.
 
 #### Deployment and controls
 
@@ -338,7 +364,7 @@ Both correlations require centralized feeds. A standalone shell or assistance to
 | Medium | Voice phishing outside Quick Assist | Link verified calls to help desk identity resets or other remote support sessions. |
 | Structural | External preparation T1587.001 and passive research T1593.003 | Enterprise sensors rarely observe adversary infrastructure. Use external reporting without assuming the absence of activity. |
 
-All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 121 uncredited IDs and lateral movement has 7. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
+All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 120 uncredited IDs and lateral movement has 7. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
 
 ## Deployment
 

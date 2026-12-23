@@ -1,0 +1,12 @@
+// Description: Windows Service Control Manager launches Program.exe at the volume root.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: This path can be selected during resolution of an unquoted service executable.
+// Source: Windows process creation with host, parent image, target image and arguments.
+// Tuning: Verify the service ImagePath, original file location and binary signer. Confirm device volume mapping.
+// MITRE ATT&CK: T1574.009
+// Enterprise visibility: Partial
+// Related YARA-L rule: review_service_root_program
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "Program.exe"
+AND SrcProcName = "services.exe" AND TgtProcImagePath = "C:\Program.exe"

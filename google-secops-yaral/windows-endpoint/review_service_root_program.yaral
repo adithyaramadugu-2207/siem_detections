@@ -1,0 +1,37 @@
+// Description: Windows Service Control Manager launches Program.exe at the volume root.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: This path can be selected during resolution of an unquoted service executable.
+// Source: Windows process creation with host, parent image, target image and arguments.
+// Tuning: Verify the service ImagePath, original file location and binary signer. Confirm device volume mapping.
+// MITRE ATT&CK: T1574.009
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule review_service_root_program {
+  meta:
+    author = "Detection Engineering"
+    description = "Windows Service Control Manager launches Program.exe at the volume root."
+    severity = "HIGH"
+    mitre_attack_technique = "T1574.009"
+    mitre_attack_tactic = "TA0005 Stealth, TA0002 Execution"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.principal.process.file.full_path = /(^|[\\\/])services\.exe$/ nocase
+    $e.target.process.file.full_path = /^C:\\Program\.exe$/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

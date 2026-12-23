@@ -1,0 +1,39 @@
+// Description: An enabled Outlook rule has a decoded program-launch or script action.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Incoming mail can trigger client-side execution in supported Outlook configurations.
+// Source: Mailbox rule change audit enriched with decoded enabled client rule actions and mailbox identity.
+// Tuning: Check legacy automation, the actual action and whether client policies permit execution.
+// MITRE ATT&CK: T1137.005
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule review_outlook_executable_rule {
+  meta:
+    author = "Detection Engineering"
+    description = "An enabled Outlook rule has a decoded program-launch or script action."
+    severity = "HIGH"
+    mitre_attack_technique = "T1137.005"
+    mitre_attack_tactic = "TA0003 Persistence"
+
+  events:
+    $e.metadata.product_name in %mailbox_rule_auditors
+    $e.metadata.product_event_type in %committed_inbox_rule_changes
+    $e.security_result.action = "ALLOW"
+    $e.security_result.rule_name in %enabled_executable_rule_findings
+    $e.target.user.userid = $mailbox
+    $e.target.resource.name = $rule_id
+
+  match:
+    $mailbox, $rule_id over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}
