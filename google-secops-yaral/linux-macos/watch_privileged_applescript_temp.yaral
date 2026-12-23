@@ -1,0 +1,39 @@
+// Description: AppleScript requests administrator privileges for a shell action referencing a temporary path.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An interactive elevation request can run staged content with administrative rights.
+// Source: Unix process creation with host, image path and complete arguments.
+// Tuning: Validate installers and determine whether the prompt was accepted.
+// MITRE ATT&CK: T1548.004
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule watch_privileged_applescript_temp {
+  meta:
+    author = "Detection Engineering"
+    description = "AppleScript requests administrator privileges for a shell action referencing a temporary path."
+    severity = "HIGH"
+    mitre_attack_technique = "T1548.004"
+    mitre_attack_tactic = "TA0004 Privilege Escalation"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])osascript$/ nocase
+    $e.target.process.command_line = /do\s+shell\s+script/ nocase
+    $e.target.process.command_line = /with\s+administrator\s+privileges/ nocase
+    $e.target.process.command_line = /\/tmp\// nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

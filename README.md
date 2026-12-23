@@ -1,42 +1,44 @@
 # Detection rules
 
-470 Google SecOps rules across 19 categories. **335 SIEM Only** rules use centralized logs or vendor verdicts. **135 SIEM + EDR** rules have host searches for both Falcon LogScale and SentinelOne legacy Deep Visibility. Validate with representative positive and negative events before enabling alerts.
+485 Google SecOps rules across 19 categories. **340 SIEM Only** rules use centralized logs or vendor verdicts. **145 SIEM + EDR** rules have host searches for both Falcon LogScale and SentinelOne legacy Deep Visibility. Validate with representative positive and negative events before enabling alerts.
 
 | Log source | SIEM Only | SIEM + EDR | Total |
 |---|---:|---:|---:|
 | ai-ml-threats | 46 | 8 | 54 |
 | cloud-infrastructure | 28 | 0 | 28 |
 | containers-kubernetes | 12 | 3 | 15 |
-| database-dlp-storage | 14 | 4 | 18 |
+| database-dlp-storage | 15 | 4 | 19 |
 | dns | 11 | 0 | 11 |
 | email-security | 18 | 2 | 20 |
 | endpoint-alerts | 12 | 0 | 12 |
-| identity-saas | 41 | 0 | 41 |
-| linux-macos | 0 | 39 | 39 |
+| identity-saas | 43 | 0 | 43 |
+| linux-macos | 0 | 44 | 44 |
 | metrics-aggregations | 35 | 0 | 35 |
-| network-firewall | 18 | 0 | 18 |
+| network-firewall | 19 | 0 | 19 |
 | secrets-pam | 11 | 0 | 11 |
 | source-control | 13 | 0 | 13 |
 | threat-intel | 12 | 0 | 12 |
-| virtualization | 13 | 0 | 13 |
+| virtualization | 14 | 0 | 14 |
 | vpn-remote-access | 22 | 4 | 26 |
 | waf-load-balancer | 15 | 0 | 15 |
 | web-proxy | 14 | 0 | 14 |
-| windows-endpoint | 0 | 75 | 75 |
+| windows-endpoint | 0 | 80 | 80 |
 
 ## Repository-wide Enterprise ATT&CK v20.1 coverage
 
 [Audit, gaps and rollout](attack/README.md) · [706-row matrix](kill-chain/coverage.csv) · [Navigator layer](kill-chain/navigator.json) · [Per-tactic totals](attack/tactics.csv) · [Rule inventory](attack/families.csv)
 
-The audit credits **245 of 706 exact IDs** from [MITRE Enterprise ATT&CK v20.1](https://github.com/mitre-attack/attack-stix-data/blob/master/enterprise-attack/enterprise-attack-20.1.json). There are **122 direct**, **123 partial-only** and **461 unmapped** IDs. Tactic totals overlap. Translations, sub-techniques and broad family labels do not earn additional parent credit. Green indicates a direct observation, amber indicates an investigative lead and uncolored IDs lack exact evidence. Visibility does not establish attack success or prevention.
+The audit credits **260 of 706 exact IDs** from [MITRE Enterprise ATT&CK v20.1](https://github.com/mitre-attack/attack-stix-data/blob/master/enterprise-attack/enterprise-attack-20.1.json). There are **128 direct**, **132 partial-only** and **446 unmapped** IDs. Tactic totals overlap. Translations, sub-techniques and broad family labels do not earn additional parent credit. Green indicates a direct observation, amber indicates an investigative lead and uncolored IDs lack exact evidence. Visibility does not establish attack success or prevention.
 
-The [95-ID P1 review](attack/p1-95.csv) added **20 detection families** and mapped the existing Mavinject family to DLL injection. Twelve new process detections have Falcon and SentinelOne translations. Eight correlations and audit rules require centralized data. Read the [deployment notes](attack/README.md#review-of-95-p1-gaps) before rollout. **74 P1 gaps remain**.
+The [74-ID P1 review](attack/p1-74.csv) adds 15 families. Ten have Falcon and SentinelOne process searches. Five use network, virtualization, identity and DLP records in SecOps. Review [sensor prerequisites](attack/README.md#review-of-74-p1-gaps) before deployment. The register documents evidence needed for the remaining 59 P1 IDs.
+
+The [95-ID P1 review](attack/p1-95.csv) added **20 detection families** and mapped the existing Mavinject family to DLL injection. Twelve new process detections have Falcon and SentinelOne translations. Eight correlations and audit rules require centralized data. Read the [deployment notes](attack/README.md#review-of-95-p1-gaps) before rollout. That pass left 74 P1 IDs for review.
 
 The [115-ID follow-up](attack/p1-followup.csv) added **20 detection families**. Twelve use Windows or Unix process events across all three platforms. Eight depend on centralized identity, directory, GitHub, WAF, DLP or remote access telemetry. Review [deployment requirements and test cases](attack/README.md#p1-follow-up) first. That pass left 95 P1 IDs for review.
 
 The [137-ID P1 review](attack/p1-review.csv) added **22 families**. Thirteen cover Windows, Linux and macOS on all three platforms. Nine use identity, cloud, DLP and AI agent records in SecOps. The [deployment guide](attack/README.md#p1-review) covers required lists, normalization and validation. This first pass left 115 IDs for follow-up.
 
-The [545-ID review](attack/gap-review.csv) selected **21 families**. Fourteen pair Windows, Linux or macOS process events with Falcon and SentinelOne searches. Seven use central AWS, Kubernetes, Active Directory or mail telemetry. Start with [deployment prerequisites and validation](attack/README.md#review-of-545-unmapped-ids). The remaining 461 IDs include 85 parent techniques evaluated separately from their children.
+The [545-ID review](attack/gap-review.csv) selected **21 families**. Fourteen pair Windows, Linux or macOS process events with Falcon and SentinelOne searches. Seven use central AWS, Kubernetes, Active Directory or mail telemetry. Start with [deployment prerequisites and validation](attack/README.md#review-of-545-unmapped-ids). The remaining 446 IDs include 85 parent techniques evaluated separately from their children.
 
 The **LSA Secrets T1003.004** family detects registry read attempts in SecOps, Falcon and SentinelOne. Two SIEM-only correlations cover **Exploitation of Remote Services T1210** and **Spearphishing Voice T1566.004** with partial evidence. They require internal IDS or voice security feeds joined to endpoint events. Review the [reference lists and validation examples](attack/README.md#registry-reads-internal-exploitation-and-voice-phishing) before rollout.
 
@@ -44,7 +46,7 @@ Five additional families cover **WinRM T1021.006** directly and provide partial 
 
 The initial 25 v20_ detections cover 23 previously uncredited IDs and strengthen two partial mappings. Fifteen rely on central telemetry. Ten include process searches for both EDRs. Prioritize identity fan-out, host defense impairment and privileged cloud changes. Confirm the [field and reference list requirements](attack/README.md#deployment) before enabling alerts.
 
-Run python check_rules.py, python attack/test_p1.py, python attack/test_followup.py, python attack/test_p1_95.py and python attack/build.py --check from the repository root. After reviewing new mappings run python attack/build.py to regenerate the repository matrix, layer, family inventory and tactic totals. The separate Kill Chain package remains a fixed subset.
+Run python check_rules.py, python attack/test_p1.py, python attack/test_followup.py, python attack/test_p1_95.py, python attack/test_p1_74.py and python attack/build.py --check from the repository root. After reviewing new mappings run python attack/build.py to regenerate the repository matrix, layer, family inventory and tactic totals. The separate Kill Chain package remains a fixed subset.
 
 ## Cyber Kill Chain deployment pack
 
@@ -204,6 +206,7 @@ The review prioritizes production signals available to defenders. It does not cl
 | database-dlp-storage | storage_mass_writes_secondary_drive | SIEM + EDR | [YARA-L](google-secops-yaral/database-dlp-storage/storage_mass_writes_secondary_drive.yaral) | [CQL](crowdstrike-cql/database-dlp-storage/storage_mass_writes_secondary_drive.cql) | [S1](sentinelone-dv/database-dlp-storage/storage_mass_writes_secondary_drive.s1ql) |
 | database-dlp-storage | storage_ransomware_mass_file_rename_extension | SIEM + EDR | [YARA-L](google-secops-yaral/database-dlp-storage/storage_ransomware_mass_file_rename_extension.yaral) | [CQL](crowdstrike-cql/database-dlp-storage/storage_ransomware_mass_file_rename_extension.cql) | [S1](sentinelone-dv/database-dlp-storage/storage_ransomware_mass_file_rename_extension.s1ql) |
 | database-dlp-storage | v20_external_repo_upload | SIEM Only | [YARA-L](google-secops-yaral/database-dlp-storage/v20_external_repo_upload.yaral) | — | — |
+| database-dlp-storage | watch_hourly_sensitive_transfer | SIEM Only | [YARA-L](google-secops-yaral/database-dlp-storage/watch_hourly_sensitive_transfer.yaral) | — | — |
 | dns | ckc_dns_txt_fanout | SIEM Only | [YARA-L](google-secops-yaral/dns/ckc_dns_txt_fanout.yaral) | — | — |
 | dns | dns_ad_srv_or_ldap_recon_burst | SIEM Only | [YARA-L](google-secops-yaral/dns/dns_ad_srv_or_ldap_recon_burst.yaral) | â€” | â€” |
 | dns | dns_direct_outbound_port_53_bypass | SIEM Only | [YARA-L](google-secops-yaral/dns/dns_direct_outbound_port_53_bypass.yaral) | â€” | â€” |
@@ -288,6 +291,8 @@ The review prioritizes production signals available to defenders. It does not cl
 | identity-saas | v20_mfa_push_denials | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/v20_mfa_push_denials.yaral) | — | — |
 | identity-saas | v20_rdp_success_fanout | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/v20_rdp_success_fanout.yaral) | — | — |
 | identity-saas | vishing_oauth_aitm_token_theft | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/vishing_oauth_aitm_token_theft.yaral) | â€” | â€” |
+| identity-saas | watch_access_token_device_conflict | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/watch_access_token_device_conflict.yaral) | — | — |
+| identity-saas | watch_certificate_identity_conflict | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/watch_certificate_identity_conflict.yaral) | — | — |
 | linux-macos | acronis_cpanel_whm_cmd_injection_shell | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/acronis_cpanel_whm_cmd_injection_shell.yaral) | [CQL](crowdstrike-cql/linux-macos/acronis_cpanel_whm_cmd_injection_shell.cql) | [S1](sentinelone-dv/linux-macos/acronis_cpanel_whm_cmd_injection_shell.s1ql) |
 | linux-macos | cicd_package_manager_spawning_shell_or_exfil | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/cicd_package_manager_spawning_shell_or_exfil.yaral) | [CQL](crowdstrike-cql/linux-macos/cicd_package_manager_spawning_shell_or_exfil.cql) | [S1](sentinelone-dv/linux-macos/cicd_package_manager_spawning_shell_or_exfil.s1ql) |
 | linux-macos | ckc_apple_script_shell | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/ckc_apple_script_shell.yaral) | [CQL](crowdstrike-cql/linux-macos/ckc_apple_script_shell.cql) | [S1](sentinelone-dv/linux-macos/ckc_apple_script_shell.s1ql) |
@@ -327,6 +332,11 @@ The review prioritizes production signals available to defenders. It does not cl
 | linux-macos | v20_keychain_dump | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/v20_keychain_dump.yaral) | [CQL](crowdstrike-cql/linux-macos/v20_keychain_dump.cql) | [S1](sentinelone-dv/linux-macos/v20_keychain_dump.s1ql) |
 | linux-macos | v20_udev_rule_copy | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/v20_udev_rule_copy.yaral) | [CQL](crowdstrike-cql/linux-macos/v20_udev_rule_copy.cql) | [S1](sentinelone-dv/linux-macos/v20_udev_rule_copy.s1ql) |
 | linux-macos | v20_xdg_autostart_copy | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/v20_xdg_autostart_copy.yaral) | [CQL](crowdstrike-cql/linux-macos/v20_xdg_autostart_copy.cql) | [S1](sentinelone-dv/linux-macos/v20_xdg_autostart_copy.s1ql) |
+| linux-macos | watch_emond_rule_stage | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/watch_emond_rule_stage.yaral) | [CQL](crowdstrike-cql/linux-macos/watch_emond_rule_stage.cql) | [S1](sentinelone-dv/linux-macos/watch_emond_rule_stage.s1ql) |
+| linux-macos | watch_legacy_startup_copy | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/watch_legacy_startup_copy.yaral) | [CQL](crowdstrike-cql/linux-macos/watch_legacy_startup_copy.cql) | [S1](sentinelone-dv/linux-macos/watch_legacy_startup_copy.s1ql) |
+| linux-macos | watch_privacy_database_update | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/watch_privacy_database_update.yaral) | [CQL](crowdstrike-cql/linux-macos/watch_privacy_database_update.cql) | [S1](sentinelone-dv/linux-macos/watch_privacy_database_update.s1ql) |
+| linux-macos | watch_privileged_applescript_temp | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/watch_privileged_applescript_temp.yaral) | [CQL](crowdstrike-cql/linux-macos/watch_privileged_applescript_temp.cql) | [S1](sentinelone-dv/linux-macos/watch_privileged_applescript_temp.s1ql) |
+| linux-macos | watch_temporary_login_item | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/watch_temporary_login_item.yaral) | [CQL](crowdstrike-cql/linux-macos/watch_temporary_login_item.cql) | [S1](sentinelone-dv/linux-macos/watch_temporary_login_item.s1ql) |
 | metrics-aggregations | ad_lateral_movement_fan_out_kerberos_ntlm | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/ad_lateral_movement_fan_out_kerberos_ntlm.yaral) | — | — |
 | metrics-aggregations | ai_agent_cross_plane_error_to_escalation | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/ai_agent_cross_plane_error_to_escalation.yaral) | — | — |
 | metrics-aggregations | auth_high_failure_to_success_ratio_breakin | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/auth_high_failure_to_success_ratio_breakin.yaral) | — | — |
@@ -380,6 +390,7 @@ The review prioritizes production signals available to defenders. It does not cl
 | network-firewall | internal_iis_exploit_then_shell | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/internal_iis_exploit_then_shell.yaral) | — | — |
 | network-firewall | signal_factory_admin_session | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/signal_factory_admin_session.yaral) | — | — |
 | network-firewall | v20_network_config_sweep | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/v20_network_config_sweep.yaral) | — | — |
+| network-firewall | watch_device_aaa_fallback | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/watch_device_aaa_fallback.yaral) | — | — |
 | secrets-pam | ckc_vault_retrieval | SIEM Only | [YARA-L](google-secops-yaral/secrets-pam/ckc_vault_retrieval.yaral) | — | — |
 | secrets-pam | pam_audit_purge | SIEM Only | [YARA-L](google-secops-yaral/secrets-pam/pam_audit_purge.yaral) | â€” | â€” |
 | secrets-pam | pam_breakglass_login | SIEM Only | [YARA-L](google-secops-yaral/secrets-pam/pam_breakglass_login.yaral) | â€” | â€” |
@@ -429,6 +440,7 @@ The review prioritizes production signals available to defenders. It does not cl
 | virtualization | vcenter_role_removed | SIEM Only | [YARA-L](google-secops-yaral/virtualization/vcenter_role_removed.yaral) | â€” | â€” |
 | virtualization | vcenter_vm_removed | SIEM Only | [YARA-L](google-secops-yaral/virtualization/vcenter_vm_removed.yaral) | â€” | â€” |
 | virtualization | vcenter_vm_unregistered | SIEM Only | [YARA-L](google-secops-yaral/virtualization/vcenter_vm_unregistered.yaral) | â€” | â€” |
+| virtualization | watch_esxi_unapproved_vib | SIEM Only | [YARA-L](google-secops-yaral/virtualization/watch_esxi_unapproved_vib.yaral) | — | — |
 | vpn-remote-access | barracuda_esg_cmd_injection | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/barracuda_esg_cmd_injection.yaral) | â€” | â€” |
 | vpn-remote-access | cisco_expressway_hardcoded_creds_rce_egress | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/cisco_expressway_hardcoded_creds_rce_egress.yaral) | — | — |
 | vpn-remote-access | cisco_fmc_auth_bypass_rce | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/cisco_fmc_auth_bypass_rce.yaral) | â€” | â€” |
@@ -547,6 +559,11 @@ The review prioritizes production signals available to defenders. It does not cl
 | windows-endpoint | v20_netsh_helper | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/v20_netsh_helper.yaral) | [CQL](crowdstrike-cql/windows-endpoint/v20_netsh_helper.cql) | [S1](sentinelone-dv/windows-endpoint/v20_netsh_helper.s1ql) |
 | windows-endpoint | v20_safeboot_config | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/v20_safeboot_config.yaral) | [CQL](crowdstrike-cql/windows-endpoint/v20_safeboot_config.cql) | [S1](sentinelone-dv/windows-endpoint/v20_safeboot_config.s1ql) |
 | windows-endpoint | veeam_or_iis_shell_or_recovery_deletion | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/veeam_or_iis_shell_or_recovery_deletion.yaral) | [CQL](crowdstrike-cql/windows-endpoint/veeam_or_iis_shell_or_recovery_deletion.cql) | [S1](sentinelone-dv/windows-endpoint/veeam_or_iis_shell_or_recovery_deletion.s1ql) |
+| windows-endpoint | watch_domain_manager_override | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/watch_domain_manager_override.yaral) | [CQL](crowdstrike-cql/windows-endpoint/watch_domain_manager_override.cql) | [S1](sentinelone-dv/windows-endpoint/watch_domain_manager_override.s1ql) |
+| windows-endpoint | watch_sip_provider_redirect | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/watch_sip_provider_redirect.yaral) | [CQL](crowdstrike-cql/windows-endpoint/watch_sip_provider_redirect.cql) | [S1](sentinelone-dv/windows-endpoint/watch_sip_provider_redirect.s1ql) |
+| windows-endpoint | watch_test_signing_enabled | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/watch_test_signing_enabled.yaral) | [CQL](crowdstrike-cql/windows-endpoint/watch_test_signing_enabled.cql) | [S1](sentinelone-dv/windows-endpoint/watch_test_signing_enabled.s1ql) |
+| windows-endpoint | watch_user_settings_redirect | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/watch_user_settings_redirect.yaral) | [CQL](crowdstrike-cql/windows-endpoint/watch_user_settings_redirect.cql) | [S1](sentinelone-dv/windows-endpoint/watch_user_settings_redirect.s1ql) |
+| windows-endpoint | watch_user_text_handler | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/watch_user_text_handler.yaral) | [CQL](crowdstrike-cql/windows-endpoint/watch_user_text_handler.cql) | [S1](sentinelone-dv/windows-endpoint/watch_user_text_handler.s1ql) |
 | windows-endpoint | win_audit_log_cleared_wevtutil | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/win_audit_log_cleared_wevtutil.yaral) | [CQL](crowdstrike-cql/windows-endpoint/win_audit_log_cleared_wevtutil.cql) | [S1](sentinelone-dv/windows-endpoint/win_audit_log_cleared_wevtutil.s1ql) |
 | windows-endpoint | win_defender_or_security_service_tamper | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/win_defender_or_security_service_tamper.yaral) | [CQL](crowdstrike-cql/windows-endpoint/win_defender_or_security_service_tamper.cql) | [S1](sentinelone-dv/windows-endpoint/win_defender_or_security_service_tamper.s1ql) |
 | windows-endpoint | win_lolbin_certutil_bitsadmin_download | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/win_lolbin_certutil_bitsadmin_download.yaral) | [CQL](crowdstrike-cql/windows-endpoint/win_lolbin_certutil_bitsadmin_download.cql) | [S1](sentinelone-dv/windows-endpoint/win_lolbin_certutil_bitsadmin_download.s1ql) |

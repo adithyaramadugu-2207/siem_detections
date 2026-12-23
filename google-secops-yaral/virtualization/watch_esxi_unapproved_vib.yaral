@@ -1,0 +1,41 @@
+// Description: A protected ESXi host installs a VIB outside the approved inventory through a verification override.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An unverified hypervisor component may persist across reboots.
+// Source: Central vSphere lifecycle audit with successful installation, signature override and package digest.
+// Tuning: Confirm emergency driver updates against the vendor package digest and change ticket.
+// MITRE ATT&CK: T1505.006
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule watch_esxi_unapproved_vib {
+  meta:
+    author = "Detection Engineering"
+    description = "A protected ESXi host installs a VIB outside the approved inventory through a verification override."
+    severity = "HIGH"
+    mitre_attack_technique = "T1505.006"
+    mitre_attack_tactic = "TA0003 Persistence"
+
+  events:
+    $e.metadata.product_name in %vsphere_lifecycle_sources
+    $e.metadata.product_event_type in %completed_vib_signature_overrides
+    $e.security_result.action = "ALLOW"
+    $e.target.hostname in %protected_esxi_hosts
+    $e.target.hostname = $host
+    $e.target.file.sha256 = /^[a-f0-9]{64}$/
+    $e.target.file.sha256 = $digest
+    not $e.target.file.sha256 in %approved_vib_sha256
+
+  match:
+    $host, $digest over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

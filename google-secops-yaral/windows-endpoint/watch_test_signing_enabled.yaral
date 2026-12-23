@@ -1,0 +1,38 @@
+// Description: Boot configuration utility requests Windows test signing.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Test signing can permit drivers outside normal production signing controls.
+// Source: Windows process creation with host, image path and complete arguments.
+// Tuning: Scope to production assets and check approved driver testing and effective boot state.
+// MITRE ATT&CK: T1553.006
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule watch_test_signing_enabled {
+  meta:
+    author = "Detection Engineering"
+    description = "Boot configuration utility requests Windows test signing."
+    severity = "HIGH"
+    mitre_attack_technique = "T1553.006"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])bcdedit\.exe$/ nocase
+    $e.target.process.command_line = /\s[-\/]set\s/ nocase
+    $e.target.process.command_line = /\stestSigning\s+on(\s|$)/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

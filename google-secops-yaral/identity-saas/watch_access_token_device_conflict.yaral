@@ -1,0 +1,44 @@
+// Description: One delegated access token authorizes protected API requests from distinct devices and IP addresses.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Concurrent use across verified devices may indicate token replay.
+// Source: API authorization logs with a stable opaque access token ID, verified device, client IP and principal.
+// Tuning: Exclude shared service credentials and proxy brokers. Confirm issuance, audience and client binding.
+// MITRE ATT&CK: T1550.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule watch_access_token_device_conflict {
+  meta:
+    author = "Detection Engineering"
+    description = "One delegated access token authorizes protected API requests from distinct devices and IP addresses."
+    severity = "HIGH"
+    mitre_attack_technique = "T1550.001"
+    mitre_attack_tactic = "TA0008 Lateral Movement"
+
+  events:
+    $e.metadata.product_name in %api_authorization_sources
+    $e.metadata.product_event_type in %accepted_delegated_token_events
+    $e.security_result.action = "ALLOW"
+    $e.target.application in %protected_api_audiences
+    $e.target.application = $audience
+    $e.principal.user.userid = $actor
+    $e.network.session_id = $token_id
+    $e.principal.asset_id != ""
+    $e.principal.ip != ""
+
+  match:
+    $actor, $audience, $token_id over 5m
+
+  outcome:
+    $risk_score = 85
+    $devices = count_distinct($e.principal.asset_id)
+    $clients = count_distinct($e.principal.ip)
+    $requests = count_distinct($e.metadata.id)
+
+  condition:
+    $e and $devices >= 2 and $clients >= 2 and $requests >= 2
+
+  options:
+    suppression_window = 30m
+}

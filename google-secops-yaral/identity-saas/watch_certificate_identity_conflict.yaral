@@ -1,0 +1,42 @@
+// Description: A CA issues an authentication certificate for a protected identity to a different requester.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A mismatched request may grant access as the protected subject.
+// Source: AD CS Security 4887 enriched from issued certificate and CA request records by CA and request ID.
+// Tuning: Check delegated enrollment, template restrictions and subsequent certificate authentication.
+// MITRE ATT&CK: T1649
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule watch_certificate_identity_conflict {
+  meta:
+    author = "Detection Engineering"
+    description = "A CA issues an authentication certificate for a protected identity to a different requester."
+    severity = "HIGH"
+    mitre_attack_technique = "T1649"
+    mitre_attack_tactic = "TA0006 Credential Access"
+
+  events:
+    $e.metadata.log_type = "WINEVTLOG"
+    $e.metadata.product_event_type = "4887"
+    $e.principal.hostname in %issuing_ca_hosts
+    $e.target.resource.name in %authentication_templates
+    $e.target.user.userid in %protected_certificate_subjects
+    $e.principal.user.userid = $requester
+    $e.target.user.userid = $subject
+    $e.principal.user.userid != $e.target.user.userid
+    not $e.principal.user.userid in %delegated_enrollment_agents
+
+  match:
+    $requester, $subject over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

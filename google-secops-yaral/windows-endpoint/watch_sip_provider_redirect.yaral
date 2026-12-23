@@ -1,0 +1,42 @@
+// Description: Registry console assigns a signature retrieval provider to a public user path.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Trust verification may load a library writable by ordinary users.
+// Source: Windows process creation with host, image path and complete arguments.
+// Tuning: Verify provider registration, signer and actual module load.
+// MITRE ATT&CK: T1553.003
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule watch_sip_provider_redirect {
+  meta:
+    author = "Detection Engineering"
+    description = "Registry console assigns a signature retrieval provider to a public user path."
+    severity = "HIGH"
+    mitre_attack_technique = "T1553.003"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])reg\.exe$/ nocase
+    $e.target.process.command_line = /\s+add\s+/ nocase
+    $e.target.process.command_line = /\\Cryptography\\OID\\EncodingType\s+0\\CryptSIPDllGetSignedDataMsg/ nocase
+    $e.target.process.command_line = /\/v\s+Dll/ nocase
+    $e.target.process.command_line = /\s+\/d\s+/ nocase
+    $e.target.process.command_line = /\\Users\\Public/ nocase
+    $e.target.process.command_line = /\.dll\b/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

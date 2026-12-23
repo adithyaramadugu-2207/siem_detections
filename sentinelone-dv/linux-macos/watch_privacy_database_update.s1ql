@@ -1,0 +1,15 @@
+// Description: SQLite utility attempts to update an authorization decision in a macOS privacy database.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An altered decision could give software access to protected resources.
+// Source: Unix process creation with host, image path and complete arguments.
+// Tuning: Confirm database write success and compare service grants against managed policy.
+// MITRE ATT&CK: T1548.006
+// Enterprise visibility: Partial
+// Related YARA-L rule: watch_privacy_database_update
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "sqlite3"
+AND TgtProcCmdLine ContainsCIS "com.apple.TCC/TCC.db"
+AND TgtProcCmdLine ContainsCIS "update access"
+AND TgtProcCmdLine ContainsCIS "auth_value"
+AND TgtProcCmdLine ContainsCIS "kTCCService"

@@ -1,0 +1,39 @@
+// Description: A temporary directory is recursively copied into legacy macOS StartupItems.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A startup bundle can run during boot on supported systems.
+// Source: Unix process creation with host, image path and complete arguments.
+// Tuning: Check legacy support and actual bundle contents against installer history.
+// MITRE ATT&CK: T1037.005
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule watch_legacy_startup_copy {
+  meta:
+    author = "Detection Engineering"
+    description = "A temporary directory is recursively copied into legacy macOS StartupItems."
+    severity = "HIGH"
+    mitre_attack_technique = "T1037.005"
+    mitre_attack_tactic = "TA0003 Persistence, TA0004 Privilege Escalation"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])cp$/ nocase
+    $e.target.process.command_line = /\s-R\s/ nocase
+    $e.target.process.command_line = /\s\/tmp\// nocase
+    $e.target.process.command_line = /\s\/Library\/StartupItems(\/|\s|$)/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

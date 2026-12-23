@@ -1,0 +1,43 @@
+// Description: One user delivers sensitive data to the same unmanaged host in the same minute of three consecutive UTC hours.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Repeated timed delivery may indicate scheduled data removal.
+// Source: Completed DLP deliveries with original UTC timestamps and a stable transfer policy.
+// Tuning: Exclude verified synchronization jobs and check scheduling records and data ownership.
+// MITRE ATT&CK: T1029
+// Enterprise visibility: Partial
+// Match window: 150m
+
+rule watch_hourly_sensitive_transfer {
+  meta:
+    author = "Detection Engineering"
+    description = "One user delivers sensitive data to the same unmanaged host in the same minute of three consecutive UTC hours."
+    severity = "HIGH"
+    mitre_attack_technique = "T1029"
+    mitre_attack_tactic = "TA0010 Exfiltration"
+
+  events:
+    $e.metadata.product_name in %transfer_dlp_products
+    $e.metadata.product_event_type in %completed_upload_events
+    $e.security_result.rule_name in %sensitive_unmanaged_upload_policies
+    $e.security_result.action = "ALLOW"
+    $e.network.sent_bytes > 0
+    $e.principal.user.userid = $actor
+    $e.target.hostname = $site
+    $e.security_result.rule_name = $policy
+    not $e.target.hostname in %approved_scheduled_destinations
+
+  match:
+    $actor, $site, $policy over 150m
+
+  outcome:
+    $risk_score = 85
+    $hours = count_distinct(timestamp.get_hour($e.metadata.event_timestamp.seconds))
+    $minutes = count_distinct(timestamp.get_minute($e.metadata.event_timestamp.seconds))
+
+  condition:
+    $e and $hours >= 3 and $minutes = 1
+
+  options:
+    suppression_window = 30m
+}

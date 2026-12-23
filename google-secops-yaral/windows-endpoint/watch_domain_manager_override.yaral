@@ -1,0 +1,38 @@
+// Description: Environment utility persists a machine-wide .NET domain manager assembly override.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Subsequent managed processes may load an unexpected assembly.
+// Source: Windows process creation with host, image path and complete arguments.
+// Tuning: Check approved runtime instrumentation, type override and loaded assembly.
+// MITRE ATT&CK: T1574.014
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule watch_domain_manager_override {
+  meta:
+    author = "Detection Engineering"
+    description = "Environment utility persists a machine-wide .NET domain manager assembly override."
+    severity = "HIGH"
+    mitre_attack_technique = "T1574.014"
+    mitre_attack_tactic = "TA0005 Stealth, TA0002 Execution"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])setx\.exe$/ nocase
+    $e.target.process.command_line = /APPDOMAIN_MANAGER_ASM/ nocase
+    $e.target.process.command_line = /\s+\/M/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,17 @@
+// Description: Registry console assigns a signature retrieval provider to a public user path.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Trust verification may load a library writable by ordinary users.
+// Source: Windows process creation with host, image path and complete arguments.
+// Tuning: Verify provider registration, signer and actual module load.
+// MITRE ATT&CK: T1553.003
+// Enterprise visibility: Direct
+// Related YARA-L rule: watch_sip_provider_redirect
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "reg.exe"
+AND TgtProcCmdLine ContainsCIS " add "
+AND TgtProcCmdLine ContainsCIS "\Cryptography\OID\EncodingType 0\CryptSIPDllGetSignedDataMsg"
+AND TgtProcCmdLine ContainsCIS "/v Dll"
+AND TgtProcCmdLine ContainsCIS " /d "
+AND TgtProcCmdLine ContainsCIS "\Users\Public"
+AND TgtProcCmdLine ContainsCIS ".dll"

@@ -16,21 +16,58 @@ The review started from 309 native SIEM families, including the 64 Kill Chain Si
 | After the P1 review | 95 | 109 | 502 | 204 |
 | After the P1 follow-up | 109 | 115 | 482 | 224 |
 | After the 95-ID review | 122 | 123 | 461 | 245 |
+| After the 74-ID review | 128 | 132 | 446 | 260 |
 
 - **Direct** means the selection observes the named act or attempt. A command line indicates intent to execute. An API event can be a request. Neither guarantees success.
 - **Partial** means a proxy, a vendor verdict, an ambiguous condition or only one branch matches the technique. Review the raw event. A direct family takes precedence for an exact ID.
-- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 470 families include 148 direct, 232 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
+- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 485 families include 154 direct, 241 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
 - Each exact ID counts once. A child never credits its parent or siblings. Tactics overlap. Read the native rule and platform counts for each ID. EDR searches may see a subset of the original behavior. A translation cannot independently promote the SIEM family. [Pack-only counts](../kill-chain/pack-coverage.csv) and [pack layer](../kill-chain/pack-navigator.json) remain separate.
 
 ## Corrections and priorities
 
 The review revised technique sets on 151 of 245 non-pack families and aligned tactic metadata across active mappings. Examples include Windows log clearing T1685.005, cloud log impairment T1685.002, firewall changes T1686 and Linux audit impairment T1685.004. Use the [current Stealth](https://attack.mitre.org/tactics/TA0005/) and [Defense Impairment](https://attack.mitre.org/tactics/TA0112/) tactics. A lookup of a dynamic DNS service cannot establish fast flux. The generic AI gateway signal cannot distinguish T1698 from T1699. Unmapped family notes explain the excluded evidence.
 
+### Review of 74 P1 gaps
+
+The [review register](p1-74.csv) covers all 74 P1 IDs deferred at dc73dd5. Six families observe an action or attempt directly and nine provide partial leads. The 446 gaps comprise 59 P1, 230 P2, 72 P3 and 85 parent IDs. Prioritize independent image replacement evidence for T1055.012, kernel creator identity for T1134.004 and complete service ticket validation for T1558.002.
+
+#### Deployment and controls
+
+Use a single organization per scope, canonical identifiers and populated STRING lists. Verify [UDM fields](https://docs.cloud.google.com/chronicle/docs/reference/udm-field-list) in the actual parser. Enable only after validating the required fields and classifications with positive and negative samples. The default window is five minutes with thirty-minute suppression.
+
+- **Windows** requires full process paths and arguments. Review boot state and signed driver workflows for [test signing](https://attack.mitre.org/techniques/T1553/006/). Confirm the affected association, process integrity or library load separately. Test signing off and ordinary editor registration should fail. Legacy DV uses literal substrings and can miss quoting and spacing variants.
+- **macOS** requires process arguments. Verify prompt acceptance, effective privacy grants and login item creation. Restrict [StartupItems](https://attack.mitre.org/techniques/T1037/005/) and [emond](https://attack.mitre.org/techniques/T1546/014/) to legacy hosts where the corresponding services actually run. Compare against signed installers and device management workflows.
+- **Network AAA** requires device_config_sources and applied_aaa_changes for confirmed active configuration changes. Map one normalized IOS method list to metadata.description. Maintain production_appliances and aaa_change_operators. Reject failed commands, staged changes and known recovery actions.
+- **vSphere** requires vsphere_lifecycle_sources and completed_vib_signature_overrides restricted to completed VIB installs with explicit verification bypass. Bind protected_esxi_hosts to destination ESXi names and approved_vib_sha256 to lowercase package digests. A queued job or file upload must fail. Verify actual package state on the host.
+- **AD CS** requires 4887 from issuing_ca_hosts enriched by CA and request ID. Resolve requester and effective certificate subject to comparable directory IDs. Use target.resource.name for authentication_templates, restrict protected_certificate_subjects and maintain delegated_enrollment_agents. Reject unresolved identities and renewals where both identities match. Inspect delegation and subsequent use.
+- **API authorization** requires api_authorization_sources and accepted_delegated_token_events scoped to protected_api_audiences. Map an opaque identifier unique to one access token to network.session_id. Never ingest the token. Require one independently verified device ID and one trusted client IP per request. Replay two events with different devices and IPs, then hold the device fixed or change the token. Exclude shared brokers and unstable IDs.
+- **DLP** requires transfer_dlp_products, completed_upload_events and sensitive_unmanaged_upload_policies. Exclude approved_scheduled_destinations. In 150 minutes, require three distinct UTC hours and one minute-of-hour per actor, site and policy. Test across midnight and perturb one timestamp. A different minute in the window can suppress the match. Review scheduling records and synchronization jobs.
+
+Run python attack/test_p1_74.py for offline checks and replay the controls in vendor consoles.
+
+| ID | Visibility | Rule | Deployment |
+|---|---|---|---|
+| [T1029](https://attack.mitre.org/techniques/T1029/) | Partial | [One user delivers sensitive data to the same unmanaged host in the same minute of three consecutive UTC hours.](../google-secops-yaral/database-dlp-storage/watch_hourly_sensitive_transfer.yaral) | SIEM Only |
+| [T1037.005](https://attack.mitre.org/techniques/T1037/005/) | Partial | [A temporary directory is recursively copied into legacy macOS StartupItems.](../google-secops-yaral/linux-macos/watch_legacy_startup_copy.yaral) | SIEM + EDR |
+| [T1505.006](https://attack.mitre.org/techniques/T1505/006/) | Direct | [A protected ESXi host installs a VIB outside the approved inventory through a verification override.](../google-secops-yaral/virtualization/watch_esxi_unapproved_vib.yaral) | SIEM Only |
+| [T1546.001](https://attack.mitre.org/techniques/T1546/001/) | Partial | [A per-user text file open handler redirects to PowerShell.](../google-secops-yaral/windows-endpoint/watch_user_text_handler.yaral) | SIEM + EDR |
+| [T1546.014](https://attack.mitre.org/techniques/T1546/014/) | Partial | [A temporary property list is copied to the macOS event monitor rules directory.](../google-secops-yaral/linux-macos/watch_emond_rule_stage.yaral) | SIEM + EDR |
+| [T1547.015](https://attack.mitre.org/techniques/T1547/015/) | Direct | [AppleScript requests a hidden login item referencing temporary storage.](../google-secops-yaral/linux-macos/watch_temporary_login_item.yaral) | SIEM + EDR |
+| [T1548.002](https://attack.mitre.org/techniques/T1548/002/) | Partial | [A per-user Settings handler points to PowerShell.](../google-secops-yaral/windows-endpoint/watch_user_settings_redirect.yaral) | SIEM + EDR |
+| [T1548.004](https://attack.mitre.org/techniques/T1548/004/) | Direct | [AppleScript requests administrator privileges for a shell action referencing a temporary path.](../google-secops-yaral/linux-macos/watch_privileged_applescript_temp.yaral) | SIEM + EDR |
+| [T1548.006](https://attack.mitre.org/techniques/T1548/006/) | Partial | [SQLite utility attempts to update an authorization decision in a macOS privacy database.](../google-secops-yaral/linux-macos/watch_privacy_database_update.yaral) | SIEM + EDR |
+| [T1550.001](https://attack.mitre.org/techniques/T1550/001/) | Partial | [One delegated access token authorizes protected API requests from distinct devices and IP addresses.](../google-secops-yaral/identity-saas/watch_access_token_device_conflict.yaral) | SIEM Only |
+| [T1553.003](https://attack.mitre.org/techniques/T1553/003/) | Direct | [Registry console assigns a signature retrieval provider to a public user path.](../google-secops-yaral/windows-endpoint/watch_sip_provider_redirect.yaral) | SIEM + EDR |
+| [T1553.006](https://attack.mitre.org/techniques/T1553/006/) | Direct | [Boot configuration utility requests Windows test signing.](../google-secops-yaral/windows-endpoint/watch_test_signing_enabled.yaral) | SIEM + EDR |
+| [T1556.004](https://attack.mitre.org/techniques/T1556/004/) | Direct | [An unexpected operator applies a default device login policy with an unauthenticated fallback.](../google-secops-yaral/network-firewall/watch_device_aaa_fallback.yaral) | SIEM Only |
+| [T1574.014](https://attack.mitre.org/techniques/T1574/014/) | Partial | [Environment utility persists a machine-wide .NET domain manager assembly override.](../google-secops-yaral/windows-endpoint/watch_domain_manager_override.yaral) | SIEM + EDR |
+| [T1649](https://attack.mitre.org/techniques/T1649/) | Partial | [A CA issues an authentication certificate for a protected identity to a different requester.](../google-secops-yaral/identity-saas/watch_certificate_identity_conflict.yaral) | SIEM Only |
+
 ### Review of 95 P1 gaps
 
 The [review register](p1-95.csv) covers every deferred P1 ID at 0501231. Twenty new families add 12 direct observations and eight partial leads. The existing [Mavinject rule](../google-secops-yaral/windows-endpoint/gap_mavinject_library.yaral) already detects a [running-process DLL injection request](https://attack.mitre.org/techniques/T1218/013/). It retains T1218.013 and now also credits [T1055.001](https://attack.mitre.org/techniques/T1055/001/). Verify the resulting module load before claiming successful injection.
 
-The remaining 461 IDs comprise 74 P1, 230 P2, 72 P3 and 85 parent IDs. The register records the next evidence needed per deferred ID. Prioritize image replacement and resume events for T1055.012, token provenance for T1134.001 and service-side validation against issuance history for T1558.002. An ordinary process launch or logon cannot establish those behaviors.
+That review left 74 P1 IDs among 461 outstanding IDs. The register records the next evidence needed per deferred ID. Prioritize image replacement and resume events for T1055.012, token provenance for T1134.001 and service-side validation against issuance history for T1558.002. An ordinary process launch or logon cannot establish those behaviors.
 
 #### Sensor requirements and acceptance checks
 
@@ -246,7 +283,7 @@ Both correlations require centralized feeds. A standalone shell or assistance to
 | Medium | Voice phishing outside Quick Assist | Link verified calls to help desk identity resets or other remote support sessions. |
 | Structural | External preparation T1587.001 and passive research T1593.003 | Enterprise sensors rarely observe adversary infrastructure. Use external reporting without assuming the absence of activity. |
 
-All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 125 uncredited IDs and lateral movement has 9. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
+All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 124 uncredited IDs and lateral movement has 8. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
 
 ## Deployment
 

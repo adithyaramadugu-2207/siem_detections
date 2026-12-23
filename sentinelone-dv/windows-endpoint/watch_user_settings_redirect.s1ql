@@ -1,0 +1,16 @@
+// Description: A per-user Settings handler points to PowerShell.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Unexpected handler redirection can precede an auto-elevated launch.
+// Source: Windows process creation with host, image path and complete arguments.
+// Tuning: Check approved application handlers and confirm integrity transition in the process tree.
+// MITRE ATT&CK: T1548.002
+// Enterprise visibility: Partial
+// Related YARA-L rule: watch_user_settings_redirect
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "reg.exe"
+AND TgtProcCmdLine ContainsCIS " add "
+AND TgtProcCmdLine ContainsCIS "HKCU\Software\Classes\ms-settings\shell\open\command"
+AND TgtProcCmdLine ContainsCIS " /ve "
+AND TgtProcCmdLine ContainsCIS " /d "
+AND TgtProcCmdLine ContainsCIS "powershell.exe"

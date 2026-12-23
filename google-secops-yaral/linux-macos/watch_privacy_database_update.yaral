@@ -1,0 +1,40 @@
+// Description: SQLite utility attempts to update an authorization decision in a macOS privacy database.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An altered decision could give software access to protected resources.
+// Source: Unix process creation with host, image path and complete arguments.
+// Tuning: Confirm database write success and compare service grants against managed policy.
+// MITRE ATT&CK: T1548.006
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule watch_privacy_database_update {
+  meta:
+    author = "Detection Engineering"
+    description = "SQLite utility attempts to update an authorization decision in a macOS privacy database."
+    severity = "HIGH"
+    mitre_attack_technique = "T1548.006"
+    mitre_attack_tactic = "TA0004 Privilege Escalation"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])sqlite3$/ nocase
+    $e.target.process.command_line = /com\.apple\.TCC\/TCC\.db/ nocase
+    $e.target.process.command_line = /update\s+access/ nocase
+    $e.target.process.command_line = /auth_value/ nocase
+    $e.target.process.command_line = /kTCCService/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

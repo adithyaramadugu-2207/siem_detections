@@ -1,0 +1,41 @@
+// Description: An unexpected operator applies a default device login policy with an unauthenticated fallback.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A failed authentication backend can leave device access unprotected.
+// Source: Successful network configuration commits with the effective normalized IOS login policy.
+// Tuning: Verify recovery changes and inspect the active login method list and affected lines.
+// MITRE ATT&CK: T1556.004
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule watch_device_aaa_fallback {
+  meta:
+    author = "Detection Engineering"
+    description = "An unexpected operator applies a default device login policy with an unauthenticated fallback."
+    severity = "HIGH"
+    mitre_attack_technique = "T1556.004"
+    mitre_attack_tactic = "TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access"
+
+  events:
+    $e.metadata.product_name in %device_config_sources
+    $e.metadata.product_event_type in %applied_aaa_changes
+    $e.security_result.action = "ALLOW"
+    $e.metadata.description = /^aaa authentication login default group (radius|tacacs\+) none$/ nocase
+    $e.target.hostname in %production_appliances
+    $e.target.hostname = $device
+    $e.principal.user.userid = $actor
+    not $e.principal.user.userid in %aaa_change_operators
+
+  match:
+    $device, $actor over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}
