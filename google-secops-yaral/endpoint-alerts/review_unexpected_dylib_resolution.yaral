@@ -1,0 +1,41 @@
+// Description: A tracked macOS application loads an unapproved libcrypto dylib from shared or temporary storage.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A library with an expected dependency name can execute within the trusted application.
+// Source: Confirmed macOS image loads joined to the application release inventory and loaded file hashes.
+// Tuning: Check development builds, package managers and approved updates. Verify the actual dyld resolution and code signature.
+// MITRE ATT&CK: T1574.004
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule review_unexpected_dylib_resolution {
+  meta:
+    author = "Detection Engineering"
+    description = "A tracked macOS application loads an unapproved libcrypto dylib from shared or temporary storage."
+    severity = "HIGH"
+    mitre_attack_technique = "T1574.004"
+    mitre_attack_tactic = "TA0005 Stealth, TA0002 Execution"
+
+  events:
+    $e.metadata.product_name in %mac_image_sensors
+    $e.metadata.product_event_type in %confirmed_dylib_loads
+    $e.principal.hostname = $host
+    $e.principal.process.file.sha256 in %tracked_libcrypto_consumers
+    $e.target.file.full_path = /^\/(Users\/Shared|tmp|private\/tmp)\/([^\/]+\/)*libcrypto(\.[0-9]+)*\.dylib$/ nocase
+    $e.target.file.sha256 = /^[a-f0-9]{64}$/
+    not $e.target.file.sha256 in %approved_libcrypto_hashes
+    $e.target.file.sha256 = $digest
+
+  match:
+    $host, $digest over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

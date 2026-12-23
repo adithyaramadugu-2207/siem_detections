@@ -29,19 +29,36 @@ The review started from 309 native SIEM families, including the 64 Kill Chain Si
 | After the 15-ID review | 131 | 175 | 400 | 306 |
 | After the 13-ID review | 131 | 177 | 398 | 308 |
 | After the 11-ID review | 131 | 179 | 396 | 310 |
+| After the 9-ID review | 131 | 181 | 394 | 312 |
 
 - **Direct** means the selection observes the named act or attempt. A command line indicates intent to execute. An API event can be a request. Neither guarantees success.
 - **Partial** means a proxy, a vendor verdict, an ambiguous condition or only one branch matches the technique. Review the raw event. A direct family takes precedence for an exact ID.
-- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 535 families include 157 direct, 288 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
+- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 537 families include 157 direct, 290 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
 - Each exact ID counts once. A child never credits its parent or siblings. Tactics overlap. Read the native rule and platform counts for each ID. EDR searches may see a subset of the original behavior. A translation cannot independently promote the SIEM family. [Pack-only counts](../kill-chain/pack-coverage.csv) and [pack layer](../kill-chain/pack-navigator.json) remain separate.
 
 ## Corrections and priorities
 
 The review revised technique sets on 151 of 245 non-pack families and aligned tactic metadata across active mappings. Examples include Windows log clearing T1685.005, cloud log impairment T1685.002, firewall changes T1686 and Linux audit impairment T1685.004. Use the [current Stealth](https://attack.mitre.org/tactics/TA0005/) and [Defense Impairment](https://attack.mitre.org/tactics/TA0112/) tactics. A lookup of a dynamic DNS service cannot establish fast flux. The generic AI gateway signal cannot distinguish T1698 from T1699. Unmapped family notes explain the excluded evidence.
 
+### Review of 9 P1 gaps
+
+The [review register](p1-9.csv) covers all P1 gaps at fa444a5. The 394 remaining IDs comprise 7 P1, 230 P2, 72 P3 and 85 parents. VDSO changes require runtime memory evidence. For Outlook forms, SSH and browser sessions, verify the trigger or session owner. UI changes, autonomous protection loss and app password theft still require independent confirmation.
+
+Both rules depend on central release inventories unavailable to standalone endpoint searches. Use tenant and release scoped STRING lists with verified lowercase SHA-256 hashes. Reject placeholder hashes and disable these rules if lists are stale or empty.
+
+- **macOS**. Restrict mac_image_sensors and confirmed_dylib_loads to verified image loads. File opens alone are insufficient. Map the loader to principal.process.file and the module to target.file. Populate tracked_libcrypto_consumers with builds that resolve libcrypto by search path and approved_libcrypto_hashes with their approved dependencies. Check the actual dyld lookup sequence and exclude authorized development builds.
+- **Windows**. Populate tracked_system_net_callers with parent builds verified to request net.exe by bare name and approved_system_net_hashes with the expected system binaries. Preserve the original command line and actual child path and hash. Join parent hashes by process instance. Verify search order independently because the command line can differ from the image requested.
+
+Run python attack/test_p1_9.py. Replay sanitized events with approved and unknown hashes, expected and temporary paths, and a fully qualified Windows invocation. Other dependency names and paths remain blind spots.
+
+| ID | Visibility | Rule | Deployment |
+|---|---|---|---|
+| [T1574.004](https://attack.mitre.org/techniques/T1574/004/) | Partial | [A tracked macOS application loads an unapproved libcrypto dylib from shared or temporary storage.](../google-secops-yaral/endpoint-alerts/review_unexpected_dylib_resolution.yaral) | SIEM Only |
+| [T1574.008](https://attack.mitre.org/techniques/T1574/008/) | Partial | [A tracked Windows parent starts a bare net.exe command resolved to an unapproved public or temporary executable.](../google-secops-yaral/endpoint-alerts/review_unexpected_net_resolution.yaral) | SIEM Only |
+
 ### Review of 11 P1 gaps
 
-The [register](p1-11.csv) covers all 11 P1 gaps at 882e035. The 396 remaining IDs comprise 9 P1, 230 P2, 72 P3 and 85 parents. The two new rules provide partial evidence of weak file permissions. Confirm the writer's actual access path and the prior owner before escalation.
+The [register](p1-11.csv) covers all 11 P1 gaps at 882e035. The 396 IDs then comprised 9 P1, 230 P2, 72 P3 and 85 parents. The two new rules provide partial evidence of weak file permissions. Confirm the writer's actual access path and the prior owner before escalation.
 
 - Scope each deployment to one tenant and software inventory. Populate protected_binary_fim_products and confirmed_low_privilege_writes with trusted file integrity feeds and event codes that independently establish successful writes by non-elevated tokens. A username alone is insufficient. Reject placeholder hashes, ambiguous hosts and unverified privilege data.
 - Maintain tracked_service_executables from existing service configurations and tracked_installer_executables from manifest-listed installer helpers. Populate approved_service_digests and approved_installer_digests from signed release inventories. Use STRING lists, identical canonical paths and lowercase post-write and execution SHA-256 values. Scope lists by deployment group. A globally approved digest could conceal substitution.
@@ -529,7 +546,7 @@ Both correlations require centralized feeds. A standalone shell or assistance to
 | Medium | Voice phishing outside Quick Assist | Link verified calls to help desk identity resets or other remote support sessions. |
 | Structural | External preparation T1587.001 and passive research T1593.003 | Enterprise sensors rarely observe adversary infrastructure. Use external reporting without assuming the absence of activity. |
 
-All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 102 uncredited IDs and lateral movement has 7. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
+All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 100 uncredited IDs and lateral movement has 7. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
 
 ## Deployment
 

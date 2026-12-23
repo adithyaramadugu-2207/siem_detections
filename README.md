@@ -1,6 +1,6 @@
 # Detection rules
 
-535 Google SecOps rules across 19 categories. **357 SIEM Only** rules use centralized logs or vendor verdicts. **178 SIEM + EDR** rules have host searches for both Falcon LogScale and SentinelOne legacy Deep Visibility. Validate with representative positive and negative events before enabling alerts.
+537 Google SecOps rules across 19 categories. **359 SIEM Only** rules use centralized logs or vendor verdicts. **178 SIEM + EDR** rules have host searches for both Falcon LogScale and SentinelOne legacy Deep Visibility. Validate with representative positive and negative events before enabling alerts.
 
 | Log source | SIEM Only | SIEM + EDR | Total |
 |---|---:|---:|---:|
@@ -10,7 +10,7 @@
 | database-dlp-storage | 17 | 4 | 21 |
 | dns | 11 | 0 | 11 |
 | email-security | 19 | 2 | 21 |
-| endpoint-alerts | 18 | 0 | 18 |
+| endpoint-alerts | 20 | 0 | 20 |
 | identity-saas | 49 | 0 | 49 |
 | linux-macos | 0 | 54 | 54 |
 | metrics-aggregations | 35 | 0 | 35 |
@@ -28,9 +28,11 @@
 
 [Audit, gaps and rollout](attack/README.md) · [706-row matrix](kill-chain/coverage.csv) · [Navigator layer](kill-chain/navigator.json) · [Per-tactic totals](attack/tactics.csv) · [Rule inventory](attack/families.csv)
 
-The audit credits **310 of 706 exact IDs** from [MITRE Enterprise ATT&CK v20.1](https://github.com/mitre-attack/attack-stix-data/blob/master/enterprise-attack/enterprise-attack-20.1.json). There are **131 direct**, **179 partial-only** and **396 unmapped** IDs. Tactic totals overlap. Translations, sub-techniques and broad family labels do not earn additional parent credit. Green indicates a direct observation, amber indicates an investigative lead and uncolored IDs lack exact evidence. Visibility does not establish attack success or prevention.
+The audit credits **312 of 706 exact IDs** from [MITRE Enterprise ATT&CK v20.1](https://github.com/mitre-attack/attack-stix-data/blob/master/enterprise-attack/enterprise-attack-20.1.json). There are **131 direct**, **181 partial-only** and **394 unmapped** IDs. Tactic totals overlap. Translations, sub-techniques and broad family labels do not earn additional parent credit. Green indicates a direct observation, amber indicates an investigative lead and uncolored IDs lack exact evidence. Visibility does not establish attack success or prevention.
 
-The [11-ID review](attack/p1-11.csv) adds two SecOps correlations for Windows installer and service executable replacement. Verify the [inventory and collection requirements](attack/README.md#review-of-11-p1-gaps). **9 P1 gaps remain.**
+The [9-ID review](attack/p1-9.csv) adds two SecOps detections for unexpected macOS library and Windows executable resolution. Check [inventory requirements](attack/README.md#review-of-9-p1-gaps). **7 P1 gaps remain.**
+
+The [11-ID review](attack/p1-11.csv) adds two SecOps correlations for Windows installer and service executable replacement. Verify the [inventory and collection requirements](attack/README.md#review-of-11-p1-gaps). That review left 9 P1 gaps.
 
 The [13-ID review](attack/p1-13.csv) adds two SecOps detections requiring [central enrichment](attack/README.md#review-of-13-p1-gaps). That review left 11 P1 gaps.
 
@@ -62,7 +64,7 @@ The [115-ID follow-up](attack/p1-followup.csv) added **20 detection families**. 
 
 The [137-ID P1 review](attack/p1-review.csv) added **22 families**. Thirteen cover Windows, Linux and macOS on all three platforms. Nine use identity, cloud, DLP and AI agent records in SecOps. The [deployment guide](attack/README.md#p1-review) covers required lists, normalization and validation. This first pass left 115 IDs for follow-up.
 
-The [545-ID review](attack/gap-review.csv) selected **21 families**. Fourteen pair Windows, Linux or macOS process events with Falcon and SentinelOne searches. Seven use central AWS, Kubernetes, Active Directory or mail telemetry. Start with [deployment prerequisites and validation](attack/README.md#review-of-545-unmapped-ids). The remaining 396 IDs include 85 parent techniques evaluated separately from their children.
+The [545-ID review](attack/gap-review.csv) selected **21 families**. Fourteen pair Windows, Linux or macOS process events with Falcon and SentinelOne searches. Seven use central AWS, Kubernetes, Active Directory or mail telemetry. Start with [deployment prerequisites and validation](attack/README.md#review-of-545-unmapped-ids). The remaining 394 IDs include 85 parent techniques evaluated separately from their children.
 
 The **LSA Secrets T1003.004** family detects registry read attempts in SecOps, Falcon and SentinelOne. Two SIEM-only correlations cover **Exploitation of Remote Services T1210** and **Spearphishing Voice T1566.004** with partial evidence. They require internal IDS or voice security feeds joined to endpoint events. Review the [reference lists and validation examples](attack/README.md#registry-reads-internal-exploitation-and-voice-phishing) before rollout.
 
@@ -70,7 +72,7 @@ Five additional families cover **WinRM T1021.006** directly and provide partial 
 
 The initial 25 v20_ detections cover 23 previously uncredited IDs and strengthen two partial mappings. Fifteen rely on central telemetry. Ten include process searches for both EDRs. Prioritize identity fan-out, host defense impairment and privileged cloud changes. Confirm the [field and reference list requirements](attack/README.md#deployment) before enabling alerts.
 
-Run python check_rules.py, python attack/test_p1.py, python attack/test_followup.py, python attack/test_p1_95.py, python attack/test_p1_74.py, python attack/test_p1_59.py, python attack/test_p1_50.py, python attack/test_p1_43.py, python attack/test_p1_37.py, python attack/test_p1_33.py, python attack/test_p1_29.py, python attack/test_p1_24.py, python attack/test_p1_20.py, python attack/test_p1_17.py, python attack/test_p1_15.py, python attack/test_p1_13.py, python attack/test_p1_11.py and python attack/build.py --check from the repository root. After reviewing new mappings run python attack/build.py to regenerate the repository matrix, layer, family inventory and tactic totals. The separate Kill Chain package remains a fixed subset.
+Run python check_rules.py, python attack/test_p1.py, python attack/test_followup.py, python attack/test_p1_95.py, python attack/test_p1_74.py, python attack/test_p1_59.py, python attack/test_p1_50.py, python attack/test_p1_43.py, python attack/test_p1_37.py, python attack/test_p1_33.py, python attack/test_p1_29.py, python attack/test_p1_24.py, python attack/test_p1_20.py, python attack/test_p1_17.py, python attack/test_p1_15.py, python attack/test_p1_13.py, python attack/test_p1_11.py, python attack/test_p1_9.py and python attack/build.py --check from the repository root. After reviewing new mappings run python attack/build.py to regenerate the repository matrix, layer, family inventory and tactic totals. The separate Kill Chain package remains a fixed subset.
 
 ## Cyber Kill Chain deployment pack
 
@@ -283,6 +285,8 @@ The review prioritizes production signals available to defenders. It does not cl
 | endpoint-alerts | review_privileged_installer_replacement | SIEM Only | [YARA-L](google-secops-yaral/endpoint-alerts/review_privileged_installer_replacement.yaral) | — | — |
 | endpoint-alerts | review_privileged_service_replacement | SIEM Only | [YARA-L](google-secops-yaral/endpoint-alerts/review_privileged_service_replacement.yaral) | — | — |
 | endpoint-alerts | review_protected_ptrace_write | SIEM Only | [YARA-L](google-secops-yaral/endpoint-alerts/review_protected_ptrace_write.yaral) | — | — |
+| endpoint-alerts | review_unexpected_dylib_resolution | SIEM Only | [YARA-L](google-secops-yaral/endpoint-alerts/review_unexpected_dylib_resolution.yaral) | — | — |
+| endpoint-alerts | review_unexpected_net_resolution | SIEM Only | [YARA-L](google-secops-yaral/endpoint-alerts/review_unexpected_net_resolution.yaral) | — | — |
 | endpoint-alerts | review_unexpected_version_library | SIEM Only | [YARA-L](google-secops-yaral/endpoint-alerts/review_unexpected_version_library.yaral) | — | — |
 | identity-saas | audit_chat_secret_reads | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/audit_chat_secret_reads.yaral) | — | — |
 | identity-saas | ckc_disable_conditional_access | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/ckc_disable_conditional_access.yaral) | — | — |

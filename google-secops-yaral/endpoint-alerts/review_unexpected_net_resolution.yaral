@@ -1,0 +1,41 @@
+// Description: A tracked Windows parent starts a bare net.exe command resolved to an unapproved public or temporary executable.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A trusted caller may have selected a substituted executable ahead of the expected Windows utility.
+// Source: Windows process creation with original arguments and parent and child digests joined to the release inventory.
+// Tuning: Check application wrappers and approved test harnesses. Confirm the original invocation, working directory and search order.
+// MITRE ATT&CK: T1574.008
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule review_unexpected_net_resolution {
+  meta:
+    author = "Detection Engineering"
+    description = "A tracked Windows parent starts a bare net.exe command resolved to an unapproved public or temporary executable."
+    severity = "HIGH"
+    mitre_attack_technique = "T1574.008"
+    mitre_attack_tactic = "TA0005 Stealth, TA0002 Execution"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.principal.process.file.sha256 in %tracked_system_net_callers
+    $e.target.process.command_line = /^\s*(net\.exe|"net\.exe")(\s|$)/ nocase
+    $e.target.process.file.full_path = /^[a-z]:\\(Users\\Public|Windows\\Temp|Users\\[^\\]+\\AppData\\Local\\Temp)\\([^\\]+\\)*net\.exe$/ nocase
+    $e.target.process.file.sha256 = /^[a-f0-9]{64}$/
+    not $e.target.process.file.sha256 in %approved_system_net_hashes
+    $e.target.process.file.sha256 = $digest
+
+  match:
+    $host, $digest over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}
