@@ -1,0 +1,43 @@
+// Description: A network provider library path is set under a user profile.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A user-writable provider may receive authentication data at logon.
+// Source: Windows process creation with host, image path and complete arguments.
+// Tuning: Check VPN and SSO installers and verify provider order and effective path.
+// MITRE ATT&CK: T1556.008
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule signal_network_provider_library {
+  meta:
+    author = "Detection Engineering"
+    description = "A network provider library path is set under a user profile."
+    severity = "HIGH"
+    mitre_attack_technique = "T1556.008"
+    mitre_attack_tactic = "TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])reg\.exe$/ nocase
+    $e.target.process.command_line = /\s+add\s+/ nocase
+    $e.target.process.command_line = /\\Services\\/ nocase
+    $e.target.process.command_line = /\\NetworkProvider/ nocase
+    $e.target.process.command_line = /\/v\s+ProviderPath/ nocase
+    $e.target.process.command_line = /\s+\/d\s+/ nocase
+    $e.target.process.command_line = /\\Users\\/ nocase
+    $e.target.process.command_line = /\.dll\b/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,15 @@
+// Description: PowerShell combines recursive Downloads enumeration with file unblocking.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Bulk removal of Internet origin markings can undermine first-run protections.
+// Source: Windows process creation with host, image path and complete arguments.
+// Tuning: Check developer archive setup and verify the affected files lost their origin markers.
+// MITRE ATT&CK: T1553.005
+// Enterprise visibility: Partial
+// Related YARA-L rule: signal_bulk_download_unblock
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
+AND TgtProcCmdLine ContainsCIS "Get-ChildItem"
+AND TgtProcCmdLine ContainsCIS "\Downloads"
+AND TgtProcCmdLine ContainsCIS "-Recurse"
+AND TgtProcCmdLine ContainsCIS "Unblock-File"

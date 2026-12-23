@@ -1,0 +1,40 @@
+// Description: An unexpected administrator changes federation settings on a protected domain.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Modified trust settings may redirect authentication to a different authority.
+// Source: Entra directory audit with successful operation, domain and initiating identity.
+// Tuning: Validate certificate rollover and review issuer, signing key and federation endpoint changes.
+// MITRE ATT&CK: T1556.007
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule signal_domain_federation_change {
+  meta:
+    author = "Detection Engineering"
+    description = "An unexpected administrator changes federation settings on a protected domain."
+    severity = "HIGH"
+    mitre_attack_technique = "T1556.007"
+    mitre_attack_tactic = "TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access"
+
+  events:
+    $e.metadata.product_name in %entra_directory_audit
+    $e.metadata.product_event_type = "Set federation settings on domain"
+    $e.security_result.action = "ALLOW"
+    $e.target.administrative_domain in %protected_federated_domains
+    $e.target.administrative_domain = $domain
+    $e.principal.user.userid = $actor
+    not $e.principal.user.userid in %federation_change_operators
+
+  match:
+    $domain, $actor over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,45 @@
+// Description: One actor delivers at least twelve distinct equal-sized sensitive parts of the same object to an unmanaged site.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Repeated bounded transfers may indicate deliberate splitting below inspection thresholds.
+// Source: DLP upload completion with stable source object ID, unique part ID and exact payload bytes per part.
+// Tuning: Exclude authorized multipart backup and synchronization clients. Verify actual transfer boundaries.
+// MITRE ATT&CK: T1030
+// Enterprise visibility: Partial
+// Match window: 10m
+
+rule signal_uniform_sensitive_uploads {
+  meta:
+    author = "Detection Engineering"
+    description = "One actor delivers at least twelve distinct equal-sized sensitive parts of the same object to an unmanaged site."
+    severity = "HIGH"
+    mitre_attack_technique = "T1030"
+    mitre_attack_tactic = "TA0010 Exfiltration"
+
+  events:
+    $e.metadata.product_name in %transfer_dlp_products
+    $e.metadata.product_event_type in %completed_upload_events
+    $e.security_result.rule_name in %sensitive_unmanaged_upload_policies
+    $e.security_result.action = "ALLOW"
+    $e.principal.user.userid = $actor
+    $e.target.hostname = $site
+    not $e.target.hostname in %approved_multipart_hosts
+    $e.target.resource.name = $object_id
+    $e.network.sent_bytes >= 65536
+    $e.network.sent_bytes < 1048576
+    $e.network.sent_bytes = $size
+    $e.metadata.product_log_id != ""
+
+  match:
+    $actor, $site, $object_id, $size over 10m
+
+  outcome:
+    $risk_score = 85
+    $parts = count_distinct($e.metadata.product_log_id)
+
+  condition:
+    $e and $parts >= 12
+
+  options:
+    suppression_window = 30m
+}

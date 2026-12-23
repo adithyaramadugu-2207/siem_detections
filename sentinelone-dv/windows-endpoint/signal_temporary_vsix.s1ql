@@ -1,0 +1,15 @@
+// Description: VS Code requests a forced extension install from a temporary VSIX package.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Locally staged extensions can run under the developer identity.
+// Source: Windows process creation with host, image path and complete arguments.
+// Tuning: Check enterprise extension deployment and verify the installed publisher.
+// MITRE ATT&CK: T1176.002
+// Enterprise visibility: Direct
+// Related YARA-L rule: signal_temporary_vsix
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "code.exe"
+AND TgtProcCmdLine ContainsCIS "--install-extension"
+AND TgtProcCmdLine ContainsCIS "\Temp\"
+AND TgtProcCmdLine ContainsCIS ".vsix"
+AND TgtProcCmdLine ContainsCIS "--force"

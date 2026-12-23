@@ -1,0 +1,40 @@
+// Description: PowerShell appends to a profile in a command referencing Base64 decoding.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A profile change may persist code across interactive sessions.
+// Source: Windows process creation with host, image path and complete arguments.
+// Tuning: Confirm the actual file write and inspect managed profile bootstrap tasks.
+// MITRE ATT&CK: T1546.013
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule signal_profile_append {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell appends to a profile in a command referencing Base64 decoding."
+    severity = "HIGH"
+    mitre_attack_technique = "T1546.013"
+    mitre_attack_tactic = "TA0004 Privilege Escalation, TA0003 Persistence"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /Add-Content/ nocase
+    $e.target.process.command_line = /\\WindowsPowerShell\\/ nocase
+    $e.target.process.command_line = /profile\.ps1\b/ nocase
+    $e.target.process.command_line = /FromBase64String/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

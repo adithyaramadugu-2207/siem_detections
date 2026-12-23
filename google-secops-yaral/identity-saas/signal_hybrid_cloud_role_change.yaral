@@ -1,0 +1,48 @@
+// Description: A synchronized account enters a cloud administration portal and grants a privileged role in the same session.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An unexpected hybrid identity crosses into cloud administration and changes access.
+// Source: Successful Entra portal sign-in and directory audit enriched with the same verified session ID.
+// Tuning: Review authorized elevation workflows and confirm the linked cloud session and sign-in risk.
+// MITRE ATT&CK: T1021.007
+// Enterprise visibility: Partial
+// Match window: 15m after $login
+
+rule signal_hybrid_cloud_role_change {
+  meta:
+    author = "Detection Engineering"
+    description = "A synchronized account enters a cloud administration portal and grants a privileged role in the same session."
+    severity = "HIGH"
+    mitre_attack_technique = "T1021.007"
+    mitre_attack_tactic = "TA0008 Lateral Movement"
+
+  events:
+    $login.metadata.event_type = "USER_LOGIN"
+    $login.metadata.product_name in %entra_portal_signins
+    $login.target.application in %cloud_admin_portals
+    $login.security_result.action = "ALLOW"
+    $login.principal.user.userid in %synchronized_directory_users
+    $login.principal.user.userid = $actor
+    $login.network.session_id = $session
+
+    $grant.metadata.product_name in %entra_directory_audit
+    $grant.metadata.product_event_type = "Add member to role"
+    $grant.security_result.action = "ALLOW"
+    $grant.target.resource.name in %protected_directory_roles
+    $grant.principal.user.userid = $actor
+    not $grant.principal.user.userid in %approved_cloud_role_managers
+    $grant.network.session_id = $session
+
+  match:
+    $actor, $session over 15m after $login
+
+  outcome:
+    $risk_score = 85
+    $roles = array_distinct($grant.target.resource.name)
+
+  condition:
+    $login and $grant
+
+  options:
+    suppression_window = 30m
+}

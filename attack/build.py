@@ -125,6 +125,16 @@ for k, row in followup.items():
         priorities[k] = 'P1 - '+row['Decision']
     elif row['Family'] in mapped[k][row['Disposition']]:
         evidence_notes[k] = families[row['Family']][4]
+# Refine the 95 previously deferred decisions without changing earlier reviews.
+decisions = read_rows(AUDIT/'p1-95.csv')
+assert len(decisions) == 95
+assert {r['ID'] for r in decisions} == {k for k,r in followup.items() if r['Disposition']=='Deferred'}
+for row in decisions:
+    k = row['ID']
+    if row['Disposition'] == 'Deferred':
+        priorities[k] += ' '+row['Decision']
+    elif row['Family'] in mapped[k][row['Visibility']]:
+        evidence_notes[k] = row['Decision']
 priorities.update({
     'T1587.001': 'Adversary development usually occurs outside enterprise sensors.',
     'T1593.003': 'Public repository reads can be anonymous and external to organization audit.',

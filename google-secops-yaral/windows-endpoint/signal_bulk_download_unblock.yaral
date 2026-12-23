@@ -1,0 +1,40 @@
+// Description: PowerShell combines recursive Downloads enumeration with file unblocking.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Bulk removal of Internet origin markings can undermine first-run protections.
+// Source: Windows process creation with host, image path and complete arguments.
+// Tuning: Check developer archive setup and verify the affected files lost their origin markers.
+// MITRE ATT&CK: T1553.005
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule signal_bulk_download_unblock {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell combines recursive Downloads enumeration with file unblocking."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1553.005"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /Get-ChildItem/ nocase
+    $e.target.process.command_line = /\\Downloads/ nocase
+    $e.target.process.command_line = /-Recurse/ nocase
+    $e.target.process.command_line = /Unblock-File/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

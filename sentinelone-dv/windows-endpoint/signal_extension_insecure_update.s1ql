@@ -1,0 +1,15 @@
+// Description: Chrome policy forces an extension with a cleartext update URL.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Forced extensions can receive browser privileges without an interactive install.
+// Source: Windows process creation with host, image path and complete arguments.
+// Tuning: Validate managed extension policy, extension ID, effective browser policy and publisher.
+// MITRE ATT&CK: T1176.001
+// Enterprise visibility: Direct
+// Related YARA-L rule: signal_extension_insecure_update
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "reg.exe"
+AND TgtProcCmdLine ContainsCIS " add "
+AND TgtProcCmdLine ContainsCIS "\Google\Chrome\ExtensionInstallForcelist"
+AND TgtProcCmdLine ContainsCIS " /d "
+AND TgtProcCmdLine ContainsCIS "http://"

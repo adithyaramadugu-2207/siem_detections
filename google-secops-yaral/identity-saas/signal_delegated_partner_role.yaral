@@ -1,0 +1,44 @@
+// Description: A delegated partner identity grants a privileged role in a protected customer tenant.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An external administrative trust can provide access to privileged customer accounts.
+// Source: Successful directory role assignment enriched with verified delegated partner origin and tenant.
+// Tuning: Review delegated administration agreements and verify the change with the customer.
+// MITRE ATT&CK: T1199
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule signal_delegated_partner_role {
+  meta:
+    author = "Detection Engineering"
+    description = "A delegated partner identity grants a privileged role in a protected customer tenant."
+    severity = "HIGH"
+    mitre_attack_technique = "T1199"
+    mitre_attack_tactic = "TA0001 Initial Access"
+
+  events:
+    $e.metadata.product_name in %entra_directory_audit
+    $e.metadata.product_event_type = "Add member to role"
+    $e.security_result.action = "ALLOW"
+    $e.principal.administrative_domain in %delegated_partner_tenants
+    $e.target.administrative_domain in %managed_customer_tenants
+    $e.principal.administrative_domain != $e.target.administrative_domain
+    $e.target.resource.name in %protected_directory_roles
+    $e.target.administrative_domain = $customer
+    $e.principal.user.userid = $actor
+    not $e.principal.user.userid in %authorized_partner_role_managers
+    $e.target.user.userid = $recipient
+
+  match:
+    $customer, $actor, $recipient over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

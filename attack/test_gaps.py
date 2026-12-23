@@ -50,7 +50,7 @@ selected = {r['Family']: k for k, r in review.items() if r['Priority'] == 'Selec
 assert set(selected) == {'gap_'+n for n in examples.keys() | central.keys()}
 for name, key in selected.items():
     entry = families[name]
-    assert entry['Enterprise IDs'] == key
+    assert entry['Enterprise IDs'] == (key+', T1055.001' if name == 'gap_mavinject_library' else key)
     assert name in matrix[key][entry['Visibility']+' families'].split(', ')
     y = (root / entry['YARA-L']).read_text(encoding='utf8')
     short = name.removeprefix('gap_')

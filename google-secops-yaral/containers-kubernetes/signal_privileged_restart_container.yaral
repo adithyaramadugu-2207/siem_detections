@@ -1,0 +1,40 @@
+// Description: Container CLI requests a privileged auto-restarting container with the host root mounted.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A persistent workload may retain access to the host filesystem across reboots.
+// Source: Unix process creation with host, image path and complete arguments.
+// Tuning: Review authorized node agents and verify the actual Docker context, mount flags and restart policy.
+// MITRE ATT&CK: T1543.005
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule signal_privileged_restart_container {
+  meta:
+    author = "Detection Engineering"
+    description = "Container CLI requests a privileged auto-restarting container with the host root mounted."
+    severity = "HIGH"
+    mitre_attack_technique = "T1543.005"
+    mitre_attack_tactic = "TA0003 Persistence, TA0004 Privilege Escalation"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])docker$/ nocase
+    $e.target.process.command_line = /\s+run\s+/ nocase
+    $e.target.process.command_line = /--restart=always/ nocase
+    $e.target.process.command_line = /--privileged/ nocase
+    $e.target.process.command_line = /\s(-v\s+|--volume=)\/:\// nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,40 @@
+// Description: Chrome policy forces an extension with a cleartext update URL.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Forced extensions can receive browser privileges without an interactive install.
+// Source: Windows process creation with host, image path and complete arguments.
+// Tuning: Validate managed extension policy, extension ID, effective browser policy and publisher.
+// MITRE ATT&CK: T1176.001
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule signal_extension_insecure_update {
+  meta:
+    author = "Detection Engineering"
+    description = "Chrome policy forces an extension with a cleartext update URL."
+    severity = "HIGH"
+    mitre_attack_technique = "T1176.001"
+    mitre_attack_tactic = "TA0003 Persistence"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])reg\.exe$/ nocase
+    $e.target.process.command_line = /\s+add\s+/ nocase
+    $e.target.process.command_line = /\\Google\\Chrome\\ExtensionInstallForcelist/ nocase
+    $e.target.process.command_line = /\s+\/d\s+/ nocase
+    $e.target.process.command_line = /[a-p]{32};http:\/\// nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

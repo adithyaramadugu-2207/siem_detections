@@ -1,0 +1,41 @@
+// Description: Directory audit records a user logon script assigned to an unapproved network share.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Central logon policy can trigger remote script execution on multiple clients.
+// Source: DC Security 5136 scriptPath value addition with parsed UNC server and target account.
+// Tuning: Validate planned migration and resolve the share owner and effective logon configuration.
+// MITRE ATT&CK: T1037.003
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule signal_external_logon_script {
+  meta:
+    author = "Detection Engineering"
+    description = "Directory audit records a user logon script assigned to an unapproved network share."
+    severity = "HIGH"
+    mitre_attack_technique = "T1037.003"
+    mitre_attack_tactic = "TA0003 Persistence, TA0004 Privilege Escalation"
+
+  events:
+    $e.metadata.log_type = "WINEVTLOG"
+    $e.metadata.product_event_type = "5136"
+    $e.principal.hostname in %domain_controllers
+    $e.metadata.description = "scriptPath:ValueAdded:UNC"
+    $e.target.hostname = $server
+    not $e.target.hostname in %approved_logon_script_hosts
+    $e.target.user.userid = $account
+    $e.principal.user.userid = $actor
+
+  match:
+    $actor, $account, $server over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

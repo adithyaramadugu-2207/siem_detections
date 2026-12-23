@@ -15,21 +15,66 @@ The review started from 309 native SIEM families, including the 64 Kill Chain Si
 | After the 545-ID review | 81 | 101 | 524 | 182 |
 | After the P1 review | 95 | 109 | 502 | 204 |
 | After the P1 follow-up | 109 | 115 | 482 | 224 |
+| After the 95-ID review | 122 | 123 | 461 | 245 |
 
 - **Direct** means the selection observes the named act or attempt. A command line indicates intent to execute. An API event can be a request. Neither guarantees success.
 - **Partial** means a proxy, a vendor verdict, an ambiguous condition or only one branch matches the technique. Review the raw event. A direct family takes precedence for an exact ID.
-- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 450 families include 136 direct, 224 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
+- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 470 families include 148 direct, 232 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
 - Each exact ID counts once. A child never credits its parent or siblings. Tactics overlap. Read the native rule and platform counts for each ID. EDR searches may see a subset of the original behavior. A translation cannot independently promote the SIEM family. [Pack-only counts](../kill-chain/pack-coverage.csv) and [pack layer](../kill-chain/pack-navigator.json) remain separate.
 
 ## Corrections and priorities
 
 The review revised technique sets on 151 of 245 non-pack families and aligned tactic metadata across active mappings. Examples include Windows log clearing T1685.005, cloud log impairment T1685.002, firewall changes T1686 and Linux audit impairment T1685.004. Use the [current Stealth](https://attack.mitre.org/tactics/TA0005/) and [Defense Impairment](https://attack.mitre.org/tactics/TA0112/) tactics. A lookup of a dynamic DNS service cannot establish fast flux. The generic AI gateway signal cannot distinguish T1698 from T1699. Unmapped family notes explain the excluded evidence.
 
+### Review of 95 P1 gaps
+
+The [review register](p1-95.csv) covers every deferred P1 ID at 0501231. Twenty new families add 12 direct observations and eight partial leads. The existing [Mavinject rule](../google-secops-yaral/windows-endpoint/gap_mavinject_library.yaral) already detects a [running-process DLL injection request](https://attack.mitre.org/techniques/T1218/013/). It retains T1218.013 and now also credits [T1055.001](https://attack.mitre.org/techniques/T1055/001/). Verify the resulting module load before claiming successful injection.
+
+The remaining 461 IDs comprise 74 P1, 230 P2, 72 P3 and 85 parent IDs. The register records the next evidence needed per deferred ID. Prioritize image replacement and resume events for T1055.012, token provenance for T1134.001 and service-side validation against issuance history for T1558.002. An ordinary process launch or logon cannot establish those behaviors.
+
+#### Sensor requirements and acceptance checks
+
+Use a separate scope per organization. Reference lists are STRING lists containing exact, canonical local values. Verify [UDM bindings](https://docs.cloud.google.com/chronicle/docs/reference/udm-field-list) against the installed parser and enrich missing fields before enabling alerts. The five-minute default window changes to ten minutes for upload parts and fifteen minutes after sign-in for the hybrid correlation. Suppression lasts thirty minutes.
+
+- **Windows and container hosts** require process creation, full image and original arguments. Verify actual registry changes, new module loads, [extension installations](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace) and [IIS module registration](https://learn.microsoft.com/en-us/iis/get-started/introduction-to-iis/iis-modules-overview). Check browser policy and update URL. The Docker rule covers a local CLI request. Verify the daemon context and resulting workload. Legacy DV uses substrings and cannot enforce all regex boundaries. Test a quiet shim install versus removal and a container with and without a host root mount. API-only changes and other command forms can be missed.
+- **Network logon script** requires DC event 5136 with scriptPath value addition. Emit scriptPath:ValueAdded:UNC only after parsing a UNC path. Set target.hostname to the resolved share server and target.user.userid to the affected account. Maintain domain_controllers and approved_logon_script_hosts. Test approved shares and deletion events as controls.
+- **Identity** requires entra_directory_audit and successful changes mapped to ALLOW. For [federation changes](https://learn.microsoft.com/en-us/azure/active-directory/hybrid/how-to-connect-monitor-federation-changes), map the domain to target.administrative_domain and maintain protected_federated_domains and federation_change_operators. Verify the actual change to trust settings.
+- **Delegated administration** requires independently confirmed delegation. Map the partner and customer tenant IDs to principal and target administrative_domain, respectively. Maintain delegated_partner_tenants, managed_customer_tenants, protected_directory_roles and authorized_partner_role_managers. Use target.resource.name for role ID. Scope each list to an authorized relationship. Reject same-tenant grants.
+- **Hybrid portal access** needs entra_portal_signins, cloud_admin_portals, synchronized_directory_users, protected_directory_roles and approved_cloud_role_managers. Bind the two feeds to a common opaque network.session_id and immutable actor ID. A request correlation ID shared by unrelated sessions is insufficient. Test a successful sign-in followed by a grant, then vary either ID or reverse order.
+- **Device authentication** requires appliance_aaa_products and factory_admin_remote_logins enriched by vendor, device and built-in account ID. Never derive factory status from an admin-like name. Restrict production_appliances and exclude appliance_admin_bastions. Successful login does not establish use of a factory password.
+- **On-premises Exchange** requires successful [Install-TransportAgent](https://learn.microsoft.com/en-us/powershell/module/exchange/install-transportagent) audit results from exchange_server_audit with agent name in target.resource.name. Set protected_exchange_servers and transport_deployers. Reject failed commands and confirm actual agent enablement.
+- **DLP** requires transfer_dlp_products. Use completed_bluetooth_sends and sensitive_unmanaged_bluetooth_policies only for verified delivery to an unmanaged receiver. Map its identity to target.asset_id and file size to target.file.size. A Bluetooth application launch or blocked copy is insufficient. For completed_upload_events and sensitive_unmanaged_upload_policies, require an unmanaged destination, stable source object ID in target.resource.name, unique part ID in metadata.product_log_id and per-part payload size in network.sent_bytes. Exclude approved_multipart_hosts. Test twelve equal parts of 64 KiB against eleven, retries of one part, mixed objects and parts of 1 MiB. Common multipart clients can also produce fixed-size requests.
+
+Run python attack/test_p1_95.py for offline selection and inventory checks. Replay sanitized samples in each applicable vendor console before enabling the alerts.
+
+| ID | Visibility | Rule | Deployment |
+|---|---|---|---|
+| [T1011.001](https://attack.mitre.org/techniques/T1011/001/) | Partial | [DLP records a completed sensitive file transfer to an unmanaged Bluetooth receiver.](../google-secops-yaral/database-dlp-storage/signal_bluetooth_sensitive_transfer.yaral) | SIEM Only |
+| [T1021.007](https://attack.mitre.org/techniques/T1021/007/) | Partial | [A synchronized account enters a cloud administration portal and grants a privileged role in the same session.](../google-secops-yaral/identity-saas/signal_hybrid_cloud_role_change.yaral) | SIEM Only |
+| [T1030](https://attack.mitre.org/techniques/T1030/) | Partial | [One actor delivers at least twelve distinct equal-sized sensitive parts of the same object to an unmanaged site.](../google-secops-yaral/database-dlp-storage/signal_uniform_sensitive_uploads.yaral) | SIEM Only |
+| [T1037.003](https://attack.mitre.org/techniques/T1037/003/) | Direct | [Directory audit records a user logon script assigned to an unapproved network share.](../google-secops-yaral/identity-saas/signal_external_logon_script.yaral) | SIEM Only |
+| [T1078.001](https://attack.mitre.org/techniques/T1078/001/) | Direct | [A verified factory administrator signs in remotely to a production appliance.](../google-secops-yaral/network-firewall/signal_factory_admin_session.yaral) | SIEM Only |
+| [T1137.006](https://attack.mitre.org/techniques/T1137/006/) | Direct | [Registry utility enables startup loading for an Outlook COM add-in.](../google-secops-yaral/windows-endpoint/signal_outlook_addin_load.yaral) | SIEM + EDR |
+| [T1176.001](https://attack.mitre.org/techniques/T1176/001/) | Direct | [Chrome policy forces an extension with a cleartext update URL.](../google-secops-yaral/windows-endpoint/signal_extension_insecure_update.yaral) | SIEM + EDR |
+| [T1176.002](https://attack.mitre.org/techniques/T1176/002/) | Direct | [VS Code requests a forced extension install from a temporary VSIX package.](../google-secops-yaral/windows-endpoint/signal_temporary_vsix.yaral) | SIEM + EDR |
+| [T1199](https://attack.mitre.org/techniques/T1199/) | Partial | [A delegated partner identity grants a privileged role in a protected customer tenant.](../google-secops-yaral/identity-saas/signal_delegated_partner_role.yaral) | SIEM Only |
+| [T1505.002](https://attack.mitre.org/techniques/T1505/002/) | Direct | [An unexpected administrator registers a transport agent on a protected Exchange server.](../google-secops-yaral/email-security/signal_exchange_transport_install.yaral) | SIEM Only |
+| [T1505.004](https://attack.mitre.org/techniques/T1505/004/) | Direct | [IIS administration utility installs a native module from a public user directory.](../google-secops-yaral/windows-endpoint/signal_iis_public_module.yaral) | SIEM + EDR |
+| [T1543.005](https://attack.mitre.org/techniques/T1543/005/) | Direct | [Container CLI requests a privileged auto-restarting container with the host root mounted.](../google-secops-yaral/containers-kubernetes/signal_privileged_restart_container.yaral) | SIEM + EDR |
+| [T1546.011](https://attack.mitre.org/techniques/T1546/011/) | Direct | [Quiet shim database installation references a temporary file.](../google-secops-yaral/windows-endpoint/signal_shim_install.yaral) | SIEM + EDR |
+| [T1546.013](https://attack.mitre.org/techniques/T1546/013/) | Partial | [PowerShell appends to a profile in a command referencing Base64 decoding.](../google-secops-yaral/windows-endpoint/signal_profile_append.yaral) | SIEM + EDR |
+| [T1546.015](https://attack.mitre.org/techniques/T1546/015/) | Partial | [A user COM registration points to a library in a public user folder.](../google-secops-yaral/windows-endpoint/signal_user_com_library.yaral) | SIEM + EDR |
+| [T1547.002](https://attack.mitre.org/techniques/T1547/002/) | Direct | [Registry utility sets the LSA authentication package list.](../google-secops-yaral/windows-endpoint/signal_authentication_package.yaral) | SIEM + EDR |
+| [T1547.012](https://attack.mitre.org/techniques/T1547/012/) | Direct | [Registry utility sets the driver for a print processor.](../google-secops-yaral/windows-endpoint/signal_print_processor_library.yaral) | SIEM + EDR |
+| [T1553.005](https://attack.mitre.org/techniques/T1553/005/) | Partial | [PowerShell combines recursive Downloads enumeration with file unblocking.](../google-secops-yaral/windows-endpoint/signal_bulk_download_unblock.yaral) | SIEM + EDR |
+| [T1556.007](https://attack.mitre.org/techniques/T1556/007/) | Direct | [An unexpected administrator changes federation settings on a protected domain.](../google-secops-yaral/identity-saas/signal_domain_federation_change.yaral) | SIEM Only |
+| [T1556.008](https://attack.mitre.org/techniques/T1556/008/) | Partial | [A network provider library path is set under a user profile.](../google-secops-yaral/windows-endpoint/signal_network_provider_library.yaral) | SIEM + EDR |
+
 ### P1 follow-up
 
-The [follow-up register](p1-followup.csv) covers all 115 deferred P1 IDs at ade0d5a. Fourteen new rules observe a specific action or attempt and six yield partial evidence. The 482 outstanding IDs comprise 95 P1, 230 P2, 72 P3 and 85 parent IDs. The original reviews are retained for comparison.
+The [follow-up register](p1-followup.csv) covers all 115 deferred P1 IDs at ade0d5a. Fourteen new rules observe a specific action or attempt and six yield partial evidence. That pass left 95 P1 IDs among 482 outstanding IDs. The original reviews are retained for comparison.
 
-Start with the Windows cache and Group Policy searches where full process arguments are available. Verify directory audit coverage before enabling the changes to replication or password policy. Next, collect image replacement and thread evidence for T1055.012, independent issuance evidence for T1558.002 and signed extension inventory for T1176.001 and T1176.002. Those IDs remain uncredited.
+Start with the Windows cache and Group Policy searches where full process arguments are available. Verify directory audit coverage before enabling the changes to replication or password policy. Next, collect image replacement and thread evidence for T1055.012, independent issuance evidence for T1558.002 and signed extension inventory for T1176.001 and T1176.002. The 95-ID review now covers specific browser and IDE installation requests. Image replacement and silver tickets remain uncredited.
 
 #### Deployment and replay
 
@@ -201,7 +246,7 @@ Both correlations require centralized feeds. A standalone shell or assistance to
 | Medium | Voice phishing outside Quick Assist | Link verified calls to help desk identity resets or other remote support sessions. |
 | Structural | External preparation T1587.001 and passive research T1593.003 | Enterprise sensors rarely observe adversary infrastructure. Use external reporting without assuming the absence of activity. |
 
-All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 127 uncredited IDs and lateral movement has 10. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
+All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 125 uncredited IDs and lateral movement has 9. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
 
 ## Deployment
 

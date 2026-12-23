@@ -1,0 +1,42 @@
+// Description: Registry utility sets the LSA authentication package list.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: New authentication packages can execute in a privileged security process.
+// Source: Windows process creation with host, image path and complete arguments.
+// Tuning: Compare the package list with the host baseline and verify signers after approved SSO changes.
+// MITRE ATT&CK: T1547.002
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule signal_authentication_package {
+  meta:
+    author = "Detection Engineering"
+    description = "Registry utility sets the LSA authentication package list."
+    severity = "HIGH"
+    mitre_attack_technique = "T1547.002"
+    mitre_attack_tactic = "TA0003 Persistence, TA0004 Privilege Escalation"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])reg\.exe$/ nocase
+    $e.target.process.command_line = /\s+add\s+/ nocase
+    $e.target.process.command_line = /\\Control\\Lsa/ nocase
+    $e.target.process.command_line = /\/v\s+/ nocase
+    $e.target.process.command_line = /Authentication\s+Packages/ nocase
+    $e.target.process.command_line = /REG_MULTI_SZ/ nocase
+    $e.target.process.command_line = /\s+\/d\s+/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

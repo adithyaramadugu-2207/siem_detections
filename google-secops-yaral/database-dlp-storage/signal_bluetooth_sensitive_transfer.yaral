@@ -1,0 +1,40 @@
+// Description: DLP records a completed sensitive file transfer to an unmanaged Bluetooth receiver.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Short-range file delivery can bypass monitored enterprise egress paths.
+// Source: Central device DLP verdict with transfer status, content classification and validated receiver ID.
+// Tuning: Validate authorized peripheral workflows and verify transfer completion and receiver ownership.
+// MITRE ATT&CK: T1011.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule signal_bluetooth_sensitive_transfer {
+  meta:
+    author = "Detection Engineering"
+    description = "DLP records a completed sensitive file transfer to an unmanaged Bluetooth receiver."
+    severity = "HIGH"
+    mitre_attack_technique = "T1011.001"
+    mitre_attack_tactic = "TA0010 Exfiltration"
+
+  events:
+    $e.metadata.product_name in %transfer_dlp_products
+    $e.metadata.product_event_type in %completed_bluetooth_sends
+    $e.security_result.action = "ALLOW"
+    $e.security_result.rule_name in %sensitive_unmanaged_bluetooth_policies
+    $e.principal.user.userid = $actor
+    $e.target.asset_id = $receiver
+    $e.target.file.size > 0
+
+  match:
+    $actor, $receiver over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

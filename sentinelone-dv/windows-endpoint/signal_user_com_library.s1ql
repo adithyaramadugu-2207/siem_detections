@@ -1,0 +1,18 @@
+// Description: A user COM registration points to a library in a public user folder.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Per-user class resolution can redirect a trusted application to a writable location.
+// Source: Windows process creation with host, image path and complete arguments.
+// Tuning: Compare the class ID with the machine registration and verify subsequent module loads.
+// MITRE ATT&CK: T1546.015
+// Enterprise visibility: Partial
+// Related YARA-L rule: signal_user_com_library
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "reg.exe"
+AND TgtProcCmdLine ContainsCIS " add "
+AND TgtProcCmdLine ContainsCIS "HKCU\Software\Classes\CLSID"
+AND TgtProcCmdLine ContainsCIS "\InprocServer32"
+AND TgtProcCmdLine ContainsCIS " /ve "
+AND TgtProcCmdLine ContainsCIS " /d "
+AND TgtProcCmdLine ContainsCIS "\Users\Public\"
+AND TgtProcCmdLine ContainsCIS ".dll"

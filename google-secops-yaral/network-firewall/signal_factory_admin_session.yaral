@@ -1,0 +1,42 @@
+// Description: A verified factory administrator signs in remotely to a production appliance.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Use of a built-in administrator can bypass individual operator accountability.
+// Source: Device AAA remote administrator login with inventory-confirmed factory identity and original source.
+// Tuning: Check break-glass maintenance and commissioning records. Confirm the actual authentication method.
+// MITRE ATT&CK: T1078.001
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule signal_factory_admin_session {
+  meta:
+    author = "Detection Engineering"
+    description = "A verified factory administrator signs in remotely to a production appliance."
+    severity = "HIGH"
+    mitre_attack_technique = "T1078.001"
+    mitre_attack_tactic = "TA0005 Stealth, TA0003 Persistence, TA0004 Privilege Escalation, TA0001 Initial Access"
+
+  events:
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.metadata.product_name in %appliance_aaa_products
+    $e.metadata.product_event_type in %factory_admin_remote_logins
+    $e.security_result.action = "ALLOW"
+    $e.target.hostname in %production_appliances
+    $e.target.hostname = $device
+    $e.target.user.userid = $account
+    $e.principal.ip = $client
+    not $e.principal.ip in %appliance_admin_bastions
+
+  match:
+    $device, $account, $client over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,41 @@
+// Description: An unexpected administrator registers a transport agent on a protected Exchange server.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A new transport component can inspect or modify messages passing through the server.
+// Source: On-premises Exchange administrative audit with successful cmdlet result and agent identity.
+// Tuning: Validate security gateway upgrades and inspect the registered assembly and enablement state.
+// MITRE ATT&CK: T1505.002
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule signal_exchange_transport_install {
+  meta:
+    author = "Detection Engineering"
+    description = "An unexpected administrator registers a transport agent on a protected Exchange server."
+    severity = "HIGH"
+    mitre_attack_technique = "T1505.002"
+    mitre_attack_tactic = "TA0003 Persistence"
+
+  events:
+    $e.metadata.product_name in %exchange_server_audit
+    $e.metadata.product_event_type = "Install-TransportAgent"
+    $e.security_result.action = "ALLOW"
+    $e.target.hostname in %protected_exchange_servers
+    $e.target.hostname = $server
+    $e.target.resource.name = $agent
+    $e.principal.user.userid = $actor
+    not $e.principal.user.userid in %transport_deployers
+
+  match:
+    $server, $agent, $actor over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

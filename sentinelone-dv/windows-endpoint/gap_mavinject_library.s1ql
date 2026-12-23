@@ -4,7 +4,7 @@
 // Rationale: Explicit injection requests can transfer execution into another process.
 // Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Baseline App-V deployments and verify library provenance.
-// MITRE ATT&CK: T1218.013
+// MITRE ATT&CK: T1218.013, T1055.001
 // Enterprise visibility: Direct
 // Related YARA-L rule: gap_mavinject_library
 
