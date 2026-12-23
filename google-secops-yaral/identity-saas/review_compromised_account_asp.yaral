@@ -1,0 +1,41 @@
+// Description: A newly created Google Workspace application password shows use after a confirmed account compromise.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An intruder may generate a second credential that permits access without an interactive MFA prompt.
+// Source: Confirmed identity incident timeline and Google Directory ASP inventory deltas with creation and use timestamps.
+// Tuning: Check approved legacy client enrollment, account recovery and incident timing. Reconcile the credential ID with the owner.
+// MITRE ATT&CK: T1697
+// Enterprise visibility: Partial
+// Match window: 24h after $incident
+
+rule review_compromised_account_asp {
+  meta:
+    author = "Detection Engineering"
+    description = "A newly created Google Workspace application password shows use after a confirmed account compromise."
+    severity = "HIGH"
+    mitre_attack_technique = "T1697"
+    mitre_attack_tactic = "TA0006 Credential Access"
+
+  events:
+    $incident.metadata.product_name in %identity_incident_sources
+    $incident.metadata.product_event_type in %confirmed_account_compromises
+    $incident.target.user.userid = $account
+    $asp.metadata.product_name in %workspace_asp_collectors
+    $asp.metadata.product_event_type in %new_used_asp_events
+    $asp.target.user.userid = $account
+    $asp.target.resource.name != ""
+    $asp.metadata.event_timestamp.seconds > $incident.metadata.event_timestamp.seconds
+
+  match:
+    $account over 24h after $incident
+
+  outcome:
+    $risk_score = 85
+    $credential_ids = array_distinct($asp.target.resource.name)
+
+  condition:
+    $incident and $asp
+
+  options:
+    suppression_window = 30m
+}

@@ -31,19 +31,34 @@ The review started from 309 native SIEM families, including the 64 Kill Chain Si
 | After the 11-ID review | 131 | 179 | 396 | 310 |
 | After the 9-ID review | 131 | 181 | 394 | 312 |
 | After the 7-ID review | 131 | 183 | 392 | 314 |
+| After the 5-ID review | 131 | 185 | 390 | 316 |
 
 - **Direct** means the selection observes the named act or attempt. A command line indicates intent to execute. An API event can be a request. Neither guarantees success.
 - **Partial** means a proxy, a vendor verdict, an ambiguous condition or only one branch matches the technique. Review the raw event. A direct family takes precedence for an exact ID.
-- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 539 families include 157 direct, 292 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
+- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 541 families include 157 direct, 294 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
 - Each exact ID counts once. A child never credits its parent or siblings. Tactics overlap. Read the native rule and platform counts for each ID. EDR searches may see a subset of the original behavior. A translation cannot independently promote the SIEM family. [Pack-only counts](../kill-chain/pack-coverage.csv) and [pack layer](../kill-chain/pack-navigator.json) remain separate.
 
 ## Corrections and priorities
 
 The review revised technique sets on 151 of 245 non-pack families and aligned tactic metadata across active mappings. Examples include Windows log clearing T1685.005, cloud log impairment T1685.002, firewall changes T1686 and Linux audit impairment T1685.004. Use the [current Stealth](https://attack.mitre.org/tactics/TA0005/) and [Defense Impairment](https://attack.mitre.org/tactics/TA0112/) tactics. A lookup of a dynamic DNS service cannot establish fast flux. The generic AI gateway signal cannot distinguish T1698 from T1699. Unmapped family notes explain the excluded evidence.
 
+### Review of 5 P1 gaps
+
+The [register](p1-5.csv) covers all five P1 gaps at 7ad8a14. The 390 remaining IDs comprise 3 P1, 230 P2, 72 P3 and 85 parents. Both new rules require tenant-scoped STRING lists and enriched central records. Leave disabled until the following evidence is available.
+
+- **Google Workspace**. [MITRE](https://attack.mitre.org/techniques/T1697/) includes generating an application password on a compromised account. Map identity_incident_sources and confirmed_account_compromises to independently confirmed incidents timestamped at compromise onset. Compare successive complete [Directory ASP inventories](https://developers.google.com/workspace/admin/directory/reference/rest/v1/asps) by user and codeId. Only emit new_used_asp_events from workspace_asp_collectors for a new codeId with creationTime after the baseline and nonzero lastTimeUsed at or after creation. Use creationTime as event time, codeId as target.resource.name and the same immutable target.user.userid on both feeds. Never collect the secret. Exclude initial snapshots and existing credentials. Late ingestion may require historical replay. Same-second creation and events outside 24 hours are missed.
+- **SSH**. Populate ssh_channel_auditors and accepted_ssh_mux_sessions only from verified successful session opens over an existing [ControlMaster](https://man.openbsd.org/ssh_config#ControlMaster). Join the local socket instance and master process start key to the authenticated connection. Map the original caller login identity to principal.user.userid and the master owner to target.user.userid using the same identity namespace. Populate protected_ssh_master_owners with reviewed identities. Use the master connection ID as network.session_id. Reject unknown IDs. Connection attempts and ordinary SSH logs alone are insufficient. Same-user theft is invisible.
+
+Run python attack/test_p1_5.py and replay sanitized controls including first snapshots, denied channels and same-owner sessions. Neither rule proves unauthorized use. Remaining gaps need kernel-specific memory verification (T1055.014), authenticated browser manipulation (T1185) and independent UI versus protection state comparison (T1685.003).
+
+| ID | Visibility | Rule | Deployment |
+|---|---|---|---|
+| [T1563.001](https://attack.mitre.org/techniques/T1563/001/) | Partial | [A different login identity opens a new channel through an active SSH master owned by a protected account.](../google-secops-yaral/endpoint-alerts/review_ssh_cross_user_channel.yaral) | SIEM Only |
+| [T1697](https://attack.mitre.org/techniques/T1697/) | Partial | [A newly created Google Workspace application password shows use after a confirmed account compromise.](../google-secops-yaral/identity-saas/review_compromised_account_asp.yaral) | SIEM Only |
+
 ### Review of 7 P1 gaps
 
-The [register](p1-7.csv) covers the seven P1 gaps at 08a37a0. The 392 remaining IDs include 5 P1, 230 P2, 72 P3 and 85 parents. Keep both central rules disabled until the required enrichment is verified. Use tenant-specific STRING lists and reject placeholder IDs and hashes.
+The [register](p1-7.csv) covers the seven P1 gaps at 08a37a0. The 392 IDs then included 5 P1, 230 P2, 72 P3 and 85 parents. Keep both central rules disabled until the required enrichment is verified. Use tenant-specific STRING lists and reject placeholder IDs and hashes.
 
 - **Outlook forms**. Restrict outlook_form_auditors and committed_form_publications to successful form publication records. Map mailbox ID to target.user.userid and form ID to target.resource.name. A separate decoder must identify a process launch in an event handler and map its finding to security_result.rule_name using form_handler_process_actions. Map the exact published definition SHA-256 to target.file.sha256 and maintain approved_form_hashes from reviewed releases. Test a script-free form and approved digest as controls. Publication alone cannot establish client execution.
 - **Autonomous defenses**. Use defense_input_scanners and indirect_injection_findings for explicit detections on allowed input. Use defense_workflow_auditors, terminal_required_check_omissions and autonomous_defense_apps for an independent final audit of mandatory checks skipped after retries, excluding policy exceptions. Both feeds need the same unique run ID in target.resource.name and lowercase input SHA-256 in target.file.sha256. A blocked artifact, different run or completed check should fail. Same-second and delayed audits beyond 30 minutes are blind spots. Investigate outages before attributing causality.
@@ -561,7 +576,7 @@ Both correlations require centralized feeds. A standalone shell or assistance to
 | Medium | Voice phishing outside Quick Assist | Link verified calls to help desk identity resets or other remote support sessions. |
 | Structural | External preparation T1587.001 and passive research T1593.003 | Enterprise sensors rarely observe adversary infrastructure. Use external reporting without assuming the absence of activity. |
 
-All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 100 uncredited IDs and lateral movement has 7. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
+All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 100 uncredited IDs and lateral movement has 6. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
 
 ## Deployment
 
