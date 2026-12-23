@@ -20,6 +20,9 @@ for root, ext in zip(roots, ['yaral', 'cql', 's1ql']):
         if '// CVE: CVE-' in header:
             assert '// Reference: https://' in header, p
         clean = re.sub(r'\\.', '', s)
+        if ext == 's1ql':
+            # Parentheses inside quoted command fragments are literal text.
+            clean = re.sub(r'"[^"]*"', '', s)
         assert clean.count('(') == clean.count(')'), p
         if ext == 'yaral':
             counts[p.parent.name] += 1

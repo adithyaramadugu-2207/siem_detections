@@ -1,0 +1,47 @@
+// Description: A script host creates a shell with an independently reported, different trusted parent.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Conflicting process lineage can hide shell execution behind a trusted process.
+// Source: Central correlation of Windows kernel creator events with assigned-parent process creation records.
+// Tuning: Exclude verified elevation brokers, compatibility shims and authorized launchers. Require stable process keys across feeds.
+// MITRE ATT&CK: T1134.004
+// Enterprise visibility: Partial
+// Match window: 1m
+
+rule review_creator_parent_disagreement {
+  meta:
+    author = "Detection Engineering"
+    description = "A script host creates a shell with an independently reported, different trusted parent."
+    severity = "HIGH"
+    mitre_attack_technique = "T1134.004"
+    mitre_attack_tactic = "TA0005 Stealth, TA0004 Privilege Escalation"
+
+  events:
+    $kernel.metadata.product_name in %kernel_creator_sensors
+    $kernel.metadata.product_event_type in %actual_creator_events
+    $kernel.principal.hostname = $host
+    $kernel.target.process.product_specific_process_id = $child
+    $kernel.principal.process.product_specific_process_id != ""
+    $kernel.principal.process.file.full_path = /\\(wscript|cscript|mshta)\.exe$/ nocase
+    $kernel.target.process.file.full_path = /\\(powershell|cmd|pwsh)\.exe$/ nocase
+    $tree.metadata.product_name in %assigned_parent_sensors
+    $tree.metadata.product_event_type in %assigned_parent_events
+    $tree.principal.hostname = $host
+    $tree.target.process.product_specific_process_id = $child
+    $tree.principal.process.product_specific_process_id != ""
+    $tree.principal.process.file.full_path = /\\(explorer|services|winlogon)\.exe$/ nocase
+    $kernel.principal.process.product_specific_process_id != $tree.principal.process.product_specific_process_id
+
+  match:
+    $host, $child over 1m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($kernel.metadata.id)
+
+  condition:
+    $kernel and $tree
+
+  options:
+    suppression_window = 30m
+}

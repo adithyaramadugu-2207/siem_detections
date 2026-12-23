@@ -1,0 +1,39 @@
+// Description: A temporary Linux executable successfully writes into a protected process with ptrace.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An unexpected tracer can modify a privileged service in memory.
+// Source: Central Linux syscall audit enriched with verified target image and successful decoded ptrace operation.
+// Tuning: Check approved live patching and debugging. Verify target identity, subsequent execution and namespace boundaries.
+// MITRE ATT&CK: T1055.008
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule review_protected_ptrace_write {
+  meta:
+    author = "Detection Engineering"
+    description = "A temporary Linux executable successfully writes into a protected process with ptrace."
+    severity = "HIGH"
+    mitre_attack_technique = "T1055.008"
+    mitre_attack_tactic = "TA0005 Stealth, TA0004 Privilege Escalation"
+
+  events:
+    $e.metadata.product_name in %linux_trace_sensors
+    $e.metadata.product_event_type in %successful_ptrace_poke_operations
+    $e.principal.hostname = $host
+    $e.principal.process.file.full_path = /^\/(tmp|var\/tmp|dev\/shm)\/.+/
+    $e.target.process.file.full_path in %protected_linux_service_images
+    $e.target.process.product_specific_process_id = $victim
+
+  match:
+    $host, $victim over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,39 @@
+// Description: Hashcat requests an NTLM dictionary attack with an NTDS-named input.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: The combined options indicate attempted offline password recovery against potential directory hashes.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Exclude authorized recovery hosts and confirm input classification without collecting hashes. Check for display-only or benchmark options.
+// MITRE ATT&CK: T1110.002
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule review_ntds_cracking {
+  meta:
+    author = "Detection Engineering"
+    description = "Hashcat requests an NTLM dictionary attack with an NTDS-named input."
+    severity = "HIGH"
+    mitre_attack_technique = "T1110.002"
+    mitre_attack_tactic = "TA0006 Credential Access"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])hashcat\.exe$/ nocase
+    $e.target.process.command_line = /\s+-m\s+1000\s+/ nocase
+    $e.target.process.command_line = /\s+-a\s+0\s+/ nocase
+    $e.target.process.command_line = /\.ntds/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}
