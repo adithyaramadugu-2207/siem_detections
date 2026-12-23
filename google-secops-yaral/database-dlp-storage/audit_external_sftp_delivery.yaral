@@ -1,0 +1,42 @@
+// Description: An unmanaged destination receives a sensitive SFTP upload through a verified public-key exchange.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Classified data leaving through a separate encrypted channel may evade normal monitoring.
+// Source: Transfer DLP with final status and SSH session enrichment for key exchange and destination ownership.
+// Tuning: Verify the transfer was independent of any control channel and review partner approvals.
+// MITRE ATT&CK: T1048.002
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule audit_external_sftp_delivery {
+  meta:
+    author = "Detection Engineering"
+    description = "An unmanaged destination receives a sensitive SFTP upload through a verified public-key exchange."
+    severity = "HIGH"
+    mitre_attack_technique = "T1048.002"
+    mitre_attack_tactic = "TA0010 Exfiltration"
+
+  events:
+    $e.metadata.product_name in %transfer_dlp_products
+    $e.metadata.product_event_type in %completed_sftp_public_key_exchange
+    $e.security_result.rule_name in %sensitive_unmanaged_upload_policies
+    $e.security_result.action = "ALLOW"
+    $e.network.direction = "OUTBOUND"
+    $e.network.sent_bytes >= 1048576
+    $e.target.hostname = $site
+    not $e.target.hostname in %approved_sftp_partners
+    $e.principal.user.userid = $actor
+
+  match:
+    $actor, $site over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

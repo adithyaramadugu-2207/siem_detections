@@ -17,19 +17,48 @@ The review started from 309 native SIEM families, including the 64 Kill Chain Si
 | After the P1 follow-up | 109 | 115 | 482 | 224 |
 | After the 95-ID review | 122 | 123 | 461 | 245 |
 | After the 74-ID review | 128 | 132 | 446 | 260 |
+| After the 59-ID review | 129 | 140 | 437 | 269 |
 
 - **Direct** means the selection observes the named act or attempt. A command line indicates intent to execute. An API event can be a request. Neither guarantees success.
 - **Partial** means a proxy, a vendor verdict, an ambiguous condition or only one branch matches the technique. Review the raw event. A direct family takes precedence for an exact ID.
-- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 485 families include 154 direct, 241 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
+- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 494 families include 155 direct, 249 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
 - Each exact ID counts once. A child never credits its parent or siblings. Tactics overlap. Read the native rule and platform counts for each ID. EDR searches may see a subset of the original behavior. A translation cannot independently promote the SIEM family. [Pack-only counts](../kill-chain/pack-coverage.csv) and [pack layer](../kill-chain/pack-navigator.json) remain separate.
 
 ## Corrections and priorities
 
 The review revised technique sets on 151 of 245 non-pack families and aligned tactic metadata across active mappings. Examples include Windows log clearing T1685.005, cloud log impairment T1685.002, firewall changes T1686 and Linux audit impairment T1685.004. Use the [current Stealth](https://attack.mitre.org/tactics/TA0005/) and [Defense Impairment](https://attack.mitre.org/tactics/TA0112/) tactics. A lookup of a dynamic DNS service cannot establish fast flux. The generic AI gateway signal cannot distinguish T1698 from T1699. Unmapped family notes explain the excluded evidence.
 
+### Review of 59 P1 gaps
+
+The [decision register](p1-59.csv) covers the 59 P1 IDs outstanding at 5a88df1. One new family directly observes a Mach-O load command insertion attempt. Eight offer partial evidence. The 437 outstanding IDs comprise 50 P1, 230 P2, 72 P3 and 85 parents. The next priorities are process image replacement and resume telemetry for T1055.012, kernel creator attribution for T1134.004 and comprehensive ticket issuance evidence for T1558.002.
+
+#### Deployment and replay requirements
+
+Scope each rule to one organization. Check the [UDM fields](https://docs.cloud.google.com/chronicle/docs/reference/udm-field-list) on sanitized events. The central rules require local enrichment and STRING reference lists. Keep a rule disabled until its prerequisites are verified.
+
+- **Process telemetry** requires full image paths and original arguments. Confirm actual Word template contents, shortcut destination and effective PATH order. The Bash rule needs command text visible at launch and can miss interactive traps. Verify the resulting Mach-O load commands and library signer on macOS. Legacy DV uses literal fragments and can match broader paths and different argument order. Test an ordinary template backup and a PATH append as controls.
+- **Remote DCOM** needs remote_com_auditors and completed_remote_mmc_activations for successful remote activations with the resolved server process ID. Exclude approved_com_clients. Join to the direct MMC shell child on canonical destination host and process ID within two minutes. Test mismatched PIDs, different hosts and local activation. Check process start times for PID reuse. Isolated endpoint events lack remote attribution.
+- **Remote console hardware** needs nac_inventory_sources and verified_remote_kvm_attachments for identified physical devices. Exclude approved_console_devices. From console_session_sources require established_external_console_sessions indicating actual interactive sessions within 30 minutes of attachment. Resolve a common immutable device ID across both feeds. A generic vendor hostname or address lease is insufficient.
+- **Messaging** needs chat_audit_sources and confirmed_message_reads with credential classifications from chat_credential_classifiers. Exclude approved_chat_reviewers. Enrich target.resource.name with a globally unique message ID and network.session_id with an opaque conversation ID. Use only confirmed reads. Avoid storing message text. Test five distinct classified messages in two conversations in five minutes against duplicates and a single conversation.
+- **SFTP** needs transfer_dlp_products and completed_sftp_public_key_exchange restricted to completed SFTP delivery with independently verified asymmetric key exchange. Require sensitive_unmanaged_upload_policies and exclude approved_sftp_partners. Test 1 MiB versus one byte less, blocked uploads and incomplete sessions. Verify independence from the control channel before assigning [T1048.002](https://attack.mitre.org/techniques/T1048/002/) during investigation.
+
+Run python attack/test_p1_59.py for offline checks. Replay the cases in the corresponding vendor consoles before deployment.
+
+| ID | Visibility | Rule | Deployment |
+|---|---|---|---|
+| [T1021.003](https://attack.mitre.org/techniques/T1021/003/) | Partial | [Remote COM activation precedes a shell launched by the activated MMC process.](../google-secops-yaral/windows-endpoint/audit_remote_com_shell.yaral) | SIEM Only |
+| [T1048.002](https://attack.mitre.org/techniques/T1048/002/) | Partial | [An unmanaged destination receives a sensitive SFTP upload through a verified public-key exchange.](../google-secops-yaral/database-dlp-storage/audit_external_sftp_delivery.yaral) | SIEM Only |
+| [T1137.001](https://attack.mitre.org/techniques/T1137/001/) | Partial | [PowerShell references Downloads and requests a forced overwrite of the default Word template.](../google-secops-yaral/windows-endpoint/audit_word_template_replace.yaral) | SIEM + EDR |
+| [T1219.003](https://attack.mitre.org/techniques/T1219/003/) | Partial | [An unapproved hardware console identified by NAC establishes an external remote control session.](../google-secops-yaral/network-firewall/audit_unmanaged_remote_console.yaral) | SIEM Only |
+| [T1546.005](https://attack.mitre.org/techniques/T1546/005/) | Partial | [Bash command text references an HTTPS download, a temporary path and an exit trap.](../google-secops-yaral/linux-macos/audit_shell_exit_trap.yaral) | SIEM + EDR |
+| [T1546.006](https://attack.mitre.org/techniques/T1546/006/) | Direct | [Mach-O editing utility requests adding a temporary dynamic library to an installed application.](../google-secops-yaral/linux-macos/audit_temporary_dylib_insert.yaral) | SIEM + EDR |
+| [T1547.009](https://attack.mitre.org/techniques/T1547/009/) | Partial | [PowerShell saves a startup shortcut with encoded command arguments.](../google-secops-yaral/windows-endpoint/audit_startup_shortcut_shell.yaral) | SIEM + EDR |
+| [T1552.008](https://attack.mitre.org/techniques/T1552/008/) | Partial | [An account reads five distinct credential-classified chat messages across multiple conversations.](../google-secops-yaral/identity-saas/audit_chat_secret_reads.yaral) | SIEM Only |
+| [T1574.007](https://attack.mitre.org/techniques/T1574/007/) | Partial | [Environment utility places a public user subdirectory first in the machine search path.](../google-secops-yaral/windows-endpoint/audit_public_path_prepend.yaral) | SIEM + EDR |
+
 ### Review of 74 P1 gaps
 
-The [review register](p1-74.csv) covers all 74 P1 IDs deferred at dc73dd5. Six families observe an action or attempt directly and nine provide partial leads. The 446 gaps comprise 59 P1, 230 P2, 72 P3 and 85 parent IDs. Prioritize independent image replacement evidence for T1055.012, kernel creator identity for T1134.004 and complete service ticket validation for T1558.002.
+The [review register](p1-74.csv) covers all 74 P1 IDs deferred at dc73dd5. Six families observe an action or attempt directly and nine provide partial leads. That review left 59 P1 gaps among 446 outstanding IDs. Prioritize independent image replacement evidence for T1055.012, kernel creator identity for T1134.004 and complete service ticket validation for T1558.002.
 
 #### Deployment and controls
 
@@ -283,7 +312,7 @@ Both correlations require centralized feeds. A standalone shell or assistance to
 | Medium | Voice phishing outside Quick Assist | Link verified calls to help desk identity resets or other remote support sessions. |
 | Structural | External preparation T1587.001 and passive research T1593.003 | Enterprise sensors rarely observe adversary infrastructure. Use external reporting without assuming the absence of activity. |
 
-All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 124 uncredited IDs and lateral movement has 8. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
+All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 123 uncredited IDs and lateral movement has 7. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
 
 ## Deployment
 

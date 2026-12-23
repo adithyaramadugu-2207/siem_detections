@@ -1,0 +1,39 @@
+// Description: Mach-O editing utility requests adding a temporary dynamic library to an installed application.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An added library load command can execute code at application startup.
+// Source: Unix process creation with host, image path and complete arguments.
+// Tuning: Verify approved instrumentation, actual load commands and application signing state.
+// MITRE ATT&CK: T1546.006
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule audit_temporary_dylib_insert {
+  meta:
+    author = "Detection Engineering"
+    description = "Mach-O editing utility requests adding a temporary dynamic library to an installed application."
+    severity = "HIGH"
+    mitre_attack_technique = "T1546.006"
+    mitre_attack_tactic = "TA0004 Privilege Escalation, TA0003 Persistence"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])insert_dylib$/ nocase
+    $e.target.process.command_line = /\s(\/private)?\/tmp\/\S+\.dylib\s/ nocase
+    $e.target.process.command_line = /\/Applications\// nocase
+    $e.target.process.command_line = /\.app\/Contents\/MacOS\// nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

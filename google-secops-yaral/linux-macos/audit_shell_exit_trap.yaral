@@ -1,0 +1,42 @@
+// Description: Bash command text references an HTTPS download, a temporary path and an exit trap.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: The hook can execute staged content when the shell exits.
+// Source: Unix process creation with host, image path and complete arguments.
+// Tuning: Exclude routine build cleanup and inspect the handler and file owner.
+// MITRE ATT&CK: T1546.005
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule audit_shell_exit_trap {
+  meta:
+    author = "Detection Engineering"
+    description = "Bash command text references an HTTPS download, a temporary path and an exit trap."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1546.005"
+    mitre_attack_tactic = "TA0004 Privilege Escalation, TA0003 Persistence"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])bash$/ nocase
+    $e.target.process.command_line = /\s+-c\s+/ nocase
+    $e.target.process.command_line = /\btrap\s+/ nocase
+    $e.target.process.command_line = /\/tmp\// nocase
+    $e.target.process.command_line = /curl\s+/ nocase
+    $e.target.process.command_line = /https:\/\// nocase
+    $e.target.process.command_line = /\sEXIT\b/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

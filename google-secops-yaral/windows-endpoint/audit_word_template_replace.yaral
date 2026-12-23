@@ -1,0 +1,41 @@
+// Description: PowerShell references Downloads and requests a forced overwrite of the default Word template.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A replacement template may introduce recurring macro execution.
+// Source: Windows process creation with host, image path and complete arguments.
+// Tuning: Check copy direction and macro contents. Exclude approved Office deployments.
+// MITRE ATT&CK: T1137.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule audit_word_template_replace {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell references Downloads and requests a forced overwrite of the default Word template."
+    severity = "HIGH"
+    mitre_attack_technique = "T1137.001"
+    mitre_attack_tactic = "TA0003 Persistence"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /Copy-Item/ nocase
+    $e.target.process.command_line = /\\Downloads/ nocase
+    $e.target.process.command_line = /-Destination\s+[^;]*\\Microsoft\\Templates\\Normal\.dotm\b/ nocase
+    $e.target.process.command_line = /\\Microsoft\\Templates\\Normal\.dotm/ nocase
+    $e.target.process.command_line = /-Force/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

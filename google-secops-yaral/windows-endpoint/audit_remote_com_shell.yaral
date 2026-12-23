@@ -1,0 +1,47 @@
+// Description: Remote COM activation precedes a shell launched by the activated MMC process.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Remote object activation coupled with server-side execution suggests lateral movement.
+// Source: Central DCOM activation audit with resolved server process ID plus destination process creation.
+// Tuning: Verify management automation and match the requesting client to the remote session.
+// MITRE ATT&CK: T1021.003
+// Enterprise visibility: Partial
+// Match window: 2m after $rpc
+
+rule audit_remote_com_shell {
+  meta:
+    author = "Detection Engineering"
+    description = "Remote COM activation precedes a shell launched by the activated MMC process."
+    severity = "HIGH"
+    mitre_attack_technique = "T1021.003"
+    mitre_attack_tactic = "TA0008 Lateral Movement"
+
+  events:
+    $rpc.metadata.product_name in %remote_com_auditors
+    $rpc.metadata.product_event_type in %completed_remote_mmc_activations
+    $rpc.security_result.action = "ALLOW"
+    $rpc.principal.hostname != ""
+    $rpc.principal.hostname != $rpc.target.hostname
+    not $rpc.principal.hostname in %approved_com_clients
+    $rpc.target.hostname = $host
+    $rpc.target.process.pid = $pid
+
+    $child.metadata.event_type = "PROCESS_LAUNCH"
+    $child.principal.hostname = $host
+    $child.principal.process.pid = $pid
+    $child.principal.process.file.full_path = /(^|[\\\/])mmc\.exe$/ nocase
+    $child.target.process.file.full_path = /(^|[\\\/])(cmd|powershell|pwsh)\.exe$/ nocase
+
+  match:
+    $host, $pid over 2m after $rpc
+
+  outcome:
+    $risk_score = 85
+    $clients = array_distinct($rpc.principal.hostname)
+
+  condition:
+    $rpc and $child
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,43 @@
+// Description: An unapproved hardware console identified by NAC establishes an external remote control session.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Hardware-mediated remote access can operate independently of endpoint security agents.
+// Source: NAC hardware fingerprint plus confirmed remote console session telemetry joined by stable asset ID.
+// Tuning: Check authorized out-of-band management devices, ownership and address reassignment.
+// MITRE ATT&CK: T1219.003
+// Enterprise visibility: Partial
+// Match window: 30m after $device
+
+rule audit_unmanaged_remote_console {
+  meta:
+    author = "Detection Engineering"
+    description = "An unapproved hardware console identified by NAC establishes an external remote control session."
+    severity = "HIGH"
+    mitre_attack_technique = "T1219.003"
+    mitre_attack_tactic = "TA0011 Command and Control"
+
+  events:
+    $device.metadata.product_name in %nac_inventory_sources
+    $device.metadata.product_event_type in %verified_remote_kvm_attachments
+    $device.target.asset_id = $asset
+    not $device.target.asset_id in %approved_console_devices
+
+    $session.metadata.product_name in %console_session_sources
+    $session.metadata.product_event_type in %established_external_console_sessions
+    $session.security_result.action = "ALLOW"
+    $session.principal.asset_id = $asset
+    $session.target.hostname != ""
+
+  match:
+    $asset over 30m after $device
+
+  outcome:
+    $risk_score = 85
+    $destinations = array_distinct($session.target.hostname)
+
+  condition:
+    $device and $session
+
+  options:
+    suppression_window = 30m
+}
