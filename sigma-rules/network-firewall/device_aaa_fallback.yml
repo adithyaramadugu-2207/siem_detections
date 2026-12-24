@@ -1,27 +1,39 @@
 # Rule name: Unexpected operator applies a default device login policy with an unauthenticated fallback
 # Prerequisites: Sigma backend | Network firewall | Successful network configuration commits with the effective normalized IOS login policy.
-# Log source mapping: product=firewall, service=network_connection
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): device_config_sources, applied_aaa_changes, production_appliances, aaa_change_operators
 title: "Unexpected operator applies a default device login policy with an unauthenticated fallback"
 id: 06954c54-b7fd-52b8-be87-26cc87cfda65
 status: experimental
-description: "An unexpected operator applies a default device login policy with an unauthenticated fallback."
+description: An unexpected operator applies a default device login policy with an unauthenticated fallback.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.defense_evasion
-  - attack.credential_access
-  - attack.t1556.004
+- attack.persistence
+- attack.defense_evasion
+- attack.credential_access
+- attack.t1556.004
 logsource:
-  product: firewall
-  service: network_connection
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "aaa authentication login default group radius"
-      - "tacacs none"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    target.hostname|re: .+
+  s3:
+    ref.device_config_sources: true
+  s4:
+    ref.applied_aaa_changes: true
+  s5:
+    security_result.action: ALLOW
+  s6:
+    metadata.description|re: (?i)^aaa authentication login default group (radius|tacacs\+) none$
+  s7:
+    ref.production_appliances: true
+  s8:
+    ref.aaa_change_operators: false
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

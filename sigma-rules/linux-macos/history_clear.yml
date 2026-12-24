@@ -1,24 +1,28 @@
 # Rule name: Bash process explicitly references history clearing
 # Prerequisites: Sigma backend | Linux | Linux process creation with full image, command line.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Bash process explicitly references history clearing"
 id: 5b3fb46e-63e8-51f6-8a6b-6c6fd9ce09e8
 status: experimental
-description: "A Bash process explicitly references history clearing."
+description: A Bash process explicitly references history clearing.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1070.003
+- attack.defense_evasion
+- attack.t1070.003
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "history -c"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])bash$
+  s4:
+    target.process.command_line|re: (?i)history \-c
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

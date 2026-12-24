@@ -1,28 +1,32 @@
 # Rule name: Cron file changes or interactive crontab editing
 # Prerequisites: Sigma backend | Linux | Endpoint process creation with image and command line or cron file modification
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Cron file changes or interactive crontab editing"
 id: 341ae1e4-7783-5bcb-883f-c2babe8f3391
 status: experimental
-description: "Linux Cron Job / Systemd Timer Persistence"
+description: Flags cron file changes or interactive crontab editing.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1053.003
+- attack.execution
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1053.003
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "cron"
-      - "spool"
-      - "nocase or e.target.process.command_line"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: FILE_MODIFICATION
+  s3:
+    metadata.event_type: PROCESS_LAUNCH
+  s4:
+    target.file.full_path|re: (?i)^(/etc/cron|/var/spool/cron)
+  s5:
+    target.process.command_line|re: (?i)crontab\s+-e
+  condition: s1 and (s2 or s3) and (s4 or s5)
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

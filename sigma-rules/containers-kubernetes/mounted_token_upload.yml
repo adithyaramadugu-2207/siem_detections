@@ -1,27 +1,32 @@
 # Rule name: Curl arguments reference a mounted Kubernetes service account token as binary request data
 # Prerequisites: Sigma backend | Containers kubernetes | Linux container process creation with host, target image and arguments.
-# Log source mapping: product=kubernetes, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Curl arguments reference a mounted Kubernetes service account token as binary request data"
 id: 878f9ec2-6d2c-5957-8ce8-dde11f88bde7
 status: experimental
-description: "Curl arguments reference a mounted Kubernetes service account token as binary request data."
+description: Curl arguments reference a mounted Kubernetes service account token as binary request data.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1528
+- attack.credential_access
+- attack.t1528
 logsource:
-  product: kubernetes
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "--data-binarys"
-      - "run"
-      - "kubernetes.io"
-      - "token"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])curl$
+  s4:
+    target.process.command_line|re: (?i)--data-binary\s+@/var/run/secrets/
+  s5:
+    target.process.command_line|re: (?i)kubernetes\.io/serviceaccount/token
+  s6:
+    target.process.command_line|re: (?i)://
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

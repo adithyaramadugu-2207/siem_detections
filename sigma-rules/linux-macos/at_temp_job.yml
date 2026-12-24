@@ -1,27 +1,32 @@
 # Rule name: One-time scheduler reads a temporary job file for immediate or relative execution
 # Prerequisites: Sigma backend | Unix | Unix process creation with host, image path and complete arguments.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "One-time scheduler reads a temporary job file for immediate or relative execution"
 id: 328f504b-45e9-5a0b-9616-730e026d98a8
 status: experimental
-description: "A one-time scheduler reads a temporary job file for immediate or relative execution."
+description: A one-time scheduler reads a temporary job file for immediate or relative execution.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1053.002
+- attack.execution
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1053.002
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "s-fs"
-      - "snow"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])at$
+  s4:
+    target.process.command_line|re: (?i)\s-f\s+/tmp/
+  s5:
+    target.process.command_line|re: (?i)\s+now
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

@@ -1,0 +1,22 @@
+title: "CI/CD GitHub Actions OIDC Token Exchange Anomaly"
+id: f937464a-be73-535a-b4cd-42ff0fe3fd83
+status: experimental
+description: "Detects CI/CD GitHub Actions OIDC Token Exchange Anomaly"
+author: Detection Engineering
+date: 2026-12-24
+tags:
+  - attack.initial_access
+  - attack.privilege_escalation
+  - attack.t1078.004
+  - attack.t1195.002
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    eventName: "AssumeRoleWithWebIdentity"
+    requestParameters|contains: "token.actions.githubusercontent.com"
+  condition: selection
+falsepositives:
+  - Authorized administrative or maintenance activity
+level: high

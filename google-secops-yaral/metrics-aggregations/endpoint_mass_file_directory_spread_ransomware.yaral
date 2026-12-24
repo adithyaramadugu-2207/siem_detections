@@ -14,12 +14,14 @@ rule rapid_file_changes_across_multiple_paths_by_one_non_system_process {
     description = "Detects unpredictable ransomware/wiper encryption patterns via >=30 file modifications across >=5 distinct file paths by a single non-system process in 5m."
     severity = "CRITICAL"
 
+    mitre_attack_tactic = "TA0007 Discovery"
+
   events:
-    $e.metadata.event_type = /FILE_MODIFICATION|FILE_RENAME|FILE_DELETION/
+    ($e.metadata.event_type = "FILE_MODIFICATION" or $e.metadata.event_type = "FILE_MOVE" or $e.metadata.event_type = "FILE_DELETION")
     $e.principal.hostname = $host
     $e.principal.process.file.full_path = $proc
     $e.target.file.full_path = $fpath
-    $e.principal.process.file.full_path != /(MsMpEng|tiworker|trustedinstaller|svchost|msiexec)\.exe$/ nocase
+    not $e.principal.process.file.full_path = /(MsMpEng|tiworker|trustedinstaller|svchost|msiexec)\.exe$/ nocase
     $host != ""
     $proc != ""
     $fpath != ""

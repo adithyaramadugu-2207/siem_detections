@@ -1,27 +1,30 @@
 # Rule name: Disk copying utility reads a whole disk device into temporary storage
 # Prerequisites: Sigma backend | Unix | Unix process creation with host, image path and complete arguments.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Disk copying utility reads a whole disk device into temporary storage"
 id: 2d407e3b-cfb6-5f4c-8c8d-e7051bb9238a
 status: experimental
-description: "Disk copying utility reads a whole disk device into temporary storage."
+description: Disk copying utility reads a whole disk device into temporary storage.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1006
+- attack.defense_evasion
+- attack.t1006
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "sif"
-      - "sda-z"
-      - "nvme0-9n0-9s"
-      - "sof"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])dd$
+  s4:
+    target.process.command_line|re: (?i)\sif=/dev/(sd[a-z]|nvme[0-9]+n[0-9]+)(\s|$)
+  s5:
+    target.process.command_line|re: (?i)\s+of=/tmp/
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

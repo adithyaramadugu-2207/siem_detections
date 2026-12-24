@@ -1,24 +1,30 @@
 # Rule name: Web worker launches a shell that references a remote download
 # Prerequisites: Sigma backend | Linux | Linux process creation with full image, command line and parent image.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Web worker launches a shell that references a remote download"
 id: fd206b86-b7db-5bd0-8875-acaa78a5d3ac
 status: experimental
-description: "A web worker launches a shell that references a remote download."
+description: A web worker launches a shell that references a remote download.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.t1059.004
+- attack.execution
+- attack.t1059.004
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "curl.http"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])sh$
+  s4:
+    principal.process.file.full_path|re: (?i)(^|[\\/])nginx$
+  s5:
+    target.process.command_line|re: (?i)curl.*http
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

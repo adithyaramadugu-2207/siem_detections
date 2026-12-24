@@ -1,26 +1,43 @@
 # Rule name: At least 25 DNS queries for directory, Kerberos or global catalog services
 # Prerequisites: Sigma backend | DNS | DNS resolver query and response logs
-# Log source mapping: product=dns, service=query
+# Log source mapping: flattened UDM | event_count
+# Load all documents together. Alert only on the final correlation.
+title: At least 25 DNS queries for directory, Kerberos or global catalog services - input dns
+name: dns_ad_srv_or_ldap_recon_burst_dns
+id: 643b5879-de34-5eb3-9d91-08f956b6f241
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_DNS
+  s3:
+    network.dns.questions.name|re: (?i)(_ldap\._tcp|_kerberos\._tcp|_gc\._tcp)
+  condition: s1 and s2 and s3
+level: informational
+---
 title: "At least 25 DNS queries for directory, Kerberos or global catalog services"
 id: b08b79a4-1b2f-5e94-a396-56619ea090bd
 status: experimental
-description: "Internal AD SRV / _ldap / _kerberos DNS Enumeration Burst"
+description: Counts at least 25 DNS queries for directory, Kerberos or global catalog services.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.discovery
-  - attack.t1018
-logsource:
-  product: dns
-  service: query
-detection:
-  selection:
-    keywords|contains:
-      - "_ldap._tcp"
-      - "_kerberos._tcp"
-      - "_gc._tcp"
-  timeframe: 15m
-  condition: selection
+- attack.discovery
+- attack.t1018
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium
+correlation:
+  type: event_count
+  condition:
+    gte: 25
+  rules:
+  - dns_ad_srv_or_ldap_recon_burst_dns
+  group-by:
+  - principal.ip
+  timespan: 15m

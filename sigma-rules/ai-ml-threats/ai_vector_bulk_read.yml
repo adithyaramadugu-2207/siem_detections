@@ -1,27 +1,49 @@
 # Rule name: Actor outside the approved vector readers makes at least 20 direct vector read or list requests in ten minutes
 # Prerequisites: Sigma backend | AI and ML | AWS_CLOUDTRAIL event stream
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | value_count
+# Reference membership (ref.NAME): ai_vector_readers
+# Load all documents together. Alert only on the final correlation.
+title: Actor outside the approved vector readers makes at least 20 direct vector read or list requests in ten minutes - input e
+name: ai_vector_bulk_read_e
+id: e05aa1e6-282b-5d5f-9b97-e4a405013721
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: AWS_CLOUDTRAIL
+  s3:
+    target.application|cased: s3vectors.amazonaws.com
+  s4:
+    metadata.product_event_type|re: ^(GetVectors|ListVectors)$
+  s5:
+    ref.ai_vector_readers: false
+  condition: s1 and s2 and s3 and s4 and s5
+level: informational
+---
 title: "Actor outside the approved vector readers makes at least 20 direct vector read or list requests in ten minutes"
 id: f8ac8a93-117e-5150-b02b-fd35a9405621
 status: experimental
-description: "An actor outside the approved vector readers makes at least 20 direct vector read or list requests in ten minutes."
+description: An actor outside the approved vector readers makes at least 20 direct vector read or list requests in ten minutes.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.collection
-  - attack.t1213.006
-logsource:
-  product: ai_ml
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "AWS_CLOUDTRAIL"
-      - "s3vectors.amazonaws.com"
-      - "GetVectors"
-      - "ListVectors"
-  timeframe: 10m
-  condition: selection
+- attack.collection
+- attack.t1213.006
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 20
+    field: metadata.id
+  rules:
+  - ai_vector_bulk_read_e
+  group-by:
+  - principal.user.userid
+  timespan: 10m

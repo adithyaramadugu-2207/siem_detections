@@ -1,24 +1,30 @@
 # Rule name: SAP starts a command interpreter referencing PowerShell
 # Prerequisites: Sigma backend | Windows | SAP on Windows process creation with full image, command line and parent image.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "SAP starts a command interpreter referencing PowerShell"
 id: c1752027-fb1c-57a6-929a-e14ca5e26563
 status: experimental
-description: "SAP starts a command interpreter referencing PowerShell."
+description: SAP starts a command interpreter referencing PowerShell.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.t1059.003
+- attack.execution
+- attack.t1059.003
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "c.powershell"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])cmd\.exe$
+  s4:
+    principal.process.file.full_path|re: (?i)(^|[\\/])sapstartsrv\.exe$
+  s5:
+    target.process.command_line|re: (?i)/c.*powershell
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

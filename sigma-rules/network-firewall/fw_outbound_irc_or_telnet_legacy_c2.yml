@@ -1,24 +1,32 @@
 # Rule name: Outbound connections on Telnet or IRC ports
 # Prerequisites: Sigma backend | Network firewall | Firewall session and action logs with network connection logs
-# Log source mapping: product=firewall, service=network_connection
+# Log source mapping: flattened UDM | selection
 title: "Outbound connections on Telnet or IRC ports"
 id: c4d6045c-9b50-540e-b262-8db8cde1a7b6
 status: experimental
-description: "Outbound Legacy Protocol (Telnet 23 / IRC 6667)"
+description: Flags outbound connections on Telnet or IRC ports.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.command_and_control
-  - attack.t1071
+- attack.command_and_control
+- attack.t1071
 logsource:
-  product: firewall
-  service: network_connection
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "fw_outbound_irc_or_telnet_legacy_c2"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_CONNECTION
+  s3:
+    network.direction: OUTBOUND
+  s4:
+    target.port: 23
+  s5:
+    target.port: 6667
+  s6:
+    target.port: 6697
+  condition: s1 and s2 and s3 and (s4 or s5 or s6)
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

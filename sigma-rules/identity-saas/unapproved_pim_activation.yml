@@ -1,24 +1,35 @@
 # Rule name: Entra records completed activation of a protected directory role by an unexpected beneficiary
 # Prerequisites: Sigma backend | Identity and SaaS | Successful directory PIM activation with beneficiary and role ID.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): entra_directory_audit, protected_pim_roles, approved_pim_beneficiaries
 title: "Entra records completed activation of a protected directory role by an unexpected beneficiary"
 id: 8a8a31a0-3f3d-5520-95a6-a29d96b15402
 status: experimental
-description: "Entra records completed activation of a protected directory role by an unexpected beneficiary."
+description: Entra records completed activation of a protected directory role by an unexpected beneficiary.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.privilege_escalation
-  - attack.t1548.005
+- attack.privilege_escalation
+- attack.t1548.005
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Add member to role completed (PIM activation)"
-  timeframe: 5m
-  condition: selection
+  s1:
+    target.user.userid|re: .+
+  s2:
+    target.resource.name|re: .+
+  s3:
+    ref.entra_directory_audit: true
+  s4:
+    metadata.product_event_type|cased: Add member to role completed (PIM activation)
+  s5:
+    security_result.action: ALLOW
+  s6:
+    ref.protected_pim_roles: true
+  s7:
+    ref.approved_pim_beneficiaries: false
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

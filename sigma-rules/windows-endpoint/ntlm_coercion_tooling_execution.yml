@@ -1,0 +1,27 @@
+title: "NTLM Coercion & Relay Tooling Execution (PetitPotam/SpoolSample/ntlmrelayx)"
+id: 10c00f46-c9c4-50a1-859b-0b4b32e7cb07
+status: experimental
+description: "Detects NTLM Coercion & Relay Tooling Execution (PetitPotam/SpoolSample/ntlmrelayx)"
+author: Detection Engineering
+date: 2026-12-24
+tags:
+  - attack.credential_access
+  - attack.lateral_movement
+  - attack.t1187
+  - attack.t1557.001
+logsource:
+  product: windows
+  service: process_creation
+detection:
+  selection:
+    CommandLine|contains:
+      - "PetitPotam"
+      - "SpoolSample"
+      - "DFSCoerce"
+      - "ShadowCoerce"
+      - "ntlmrelayx"
+      - "krbrelayx"
+  condition: selection
+falsepositives:
+  - Authorized administrative or maintenance activity
+level: critical

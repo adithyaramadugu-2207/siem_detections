@@ -1,27 +1,35 @@
 # Rule name: Registry console requests a user logon script assignment
 # Prerequisites: Sigma backend | Windows | Windows process creation with host, full executable path and original arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Registry console requests a user logon script assignment"
 id: 81c1e242-4361-55c5-88b9-aa909722d329
 status: experimental
-description: "Registry console requests a user logon script assignment."
+description: Registry console requests a user logon script assignment.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1037.001
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1037.001
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "sadds"
-      - "Environment"
-      - "vsUserInitMprLogonScript"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])reg\.exe$
+  s4:
+    target.process.command_line|re: (?i)\s+add\s+
+  s5:
+    target.process.command_line|re: (?i)\s+/d\s+
+  s6:
+    target.process.command_line|re: (?i)\\Environment
+  s7:
+    target.process.command_line|re: (?i)/v\s+UserInitMprLogonScript
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

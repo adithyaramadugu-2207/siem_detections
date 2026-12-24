@@ -1,24 +1,53 @@
 # Rule name: Inbound RDP traffic is blocked across 20 addresses on one port
 # Prerequisites: Sigma backend | Network firewall | Per-flow perimeter firewall logs before destination NAT.
-# Log source mapping: product=firewall, service=network_connection
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: Inbound RDP traffic is blocked across 20 addresses on one port - input e
+name: blocked_ip_sweep_e
+id: bb2ec7ca-ad0d-5fe3-ac58-a80b5c0080ab
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    target.port|gt: 0
+  s3:
+    metadata.event_type: NETWORK_CONNECTION
+  s4:
+    network.direction: INBOUND
+  s5:
+    target.port: 3389
+  s6:
+    security_result.action: BLOCK
+  s7:
+    target.ip|re: .+
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
+level: informational
+---
 title: "Inbound RDP traffic is blocked across 20 addresses on one port"
 id: 53d96fd7-2daf-5f5a-980f-97ee763b611f
 status: experimental
-description: "Inbound RDP traffic is blocked across 20 addresses on one port."
+description: Inbound RDP traffic is blocked across 20 addresses on one port.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.reconnaissance
-  - attack.t1595.001
-logsource:
-  product: firewall
-  service: network_connection
-detection:
-  selection:
-    keywords|contains:
-      - "blocked_ip_sweep"
-  timeframe: 5m
-  condition: selection
+- attack.reconnaissance
+- attack.t1595.001
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium
+correlation:
+  type: value_count
+  condition:
+    gte: 20
+    field: target.ip
+  rules:
+  - blocked_ip_sweep_e
+  group-by:
+  - principal.ip
+  - target.port
+  timespan: 5m

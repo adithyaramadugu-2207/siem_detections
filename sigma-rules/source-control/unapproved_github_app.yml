@@ -1,24 +1,37 @@
 # Rule name: Unexpected actor installs an unapproved GitHub App in a protected organization
 # Prerequisites: Sigma backend | Source control | Organization audit integration installation with immutable app ID, organization and installer.
-# Log source mapping: product=cicd, service=audit
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): github_org_audit_sources, protected_github_orgs, approved_github_app_ids, github_integration_admins
 title: "Unexpected actor installs an unapproved GitHub App in a protected organization"
 id: 27d1f343-78fe-597c-9b73-4361ad4b6df2
 status: experimental
-description: "An unexpected actor installs an unapproved GitHub App in a protected organization."
+description: An unexpected actor installs an unapproved GitHub App in a protected organization.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.t1671
+- attack.persistence
+- attack.t1671
 logsource:
-  product: cicd
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "integration_installation.create"
-  timeframe: 5m
-  condition: selection
+  s1:
+    target.resource.name|re: .+
+  s2:
+    principal.user.userid|re: .+
+  s3:
+    target.administrative_domain|re: .+
+  s4:
+    ref.github_org_audit_sources: true
+  s5:
+    metadata.product_event_type|cased: integration_installation.create
+  s6:
+    ref.protected_github_orgs: true
+  s7:
+    ref.approved_github_app_ids: false
+  s8:
+    ref.github_integration_admins: false
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

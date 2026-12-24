@@ -1,29 +1,50 @@
 # Rule name: One user downloads 60 distinct SharePoint objects
 # Prerequisites: Sigma backend | Email security | Microsoft 365 SharePoint FileDownloaded operations with object identifiers.
-# Log source mapping: product=email, service=audit
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: One user downloads 60 distinct SharePoint objects - input e
+name: sharepoint_download_e
+id: 7b1c9816-a686-50df-b3ca-b2826e2370d8
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: OFFICE_365
+  s3:
+    metadata.product_event_type|cased: FileDownloaded
+  s4:
+    metadata.product_name|re: (?i)(Office 365|Microsoft 365|SharePoint)
+  s5:
+    target.resource.name|re: (?i)sharepoint[.]com/
+  s6:
+    target.resource.name|re: .+
+  condition: s1 and s2 and s3 and s4 and s5 and s6
+level: informational
+---
 title: "One user downloads 60 distinct SharePoint objects"
 id: 3daf984b-0d91-5a48-8e7d-66ae1d38e572
 status: experimental
-description: "One user downloads 60 distinct SharePoint objects."
+description: One user downloads 60 distinct SharePoint objects.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.collection
-  - attack.t1213.002
-logsource:
-  product: email
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "OFFICE_365"
-      - "FileDownloaded"
-      - "Office 365"
-      - "Microsoft 365"
-      - "SharePoint"
-      - "sharepoint.com"
-  timeframe: 10m
-  condition: selection
+- attack.collection
+- attack.t1213.002
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 60
+    field: target.resource.name
+  rules:
+  - sharepoint_download_e
+  group-by:
+  - principal.user.userid
+  timespan: 10m

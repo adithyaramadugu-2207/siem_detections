@@ -1,0 +1,27 @@
+rule saas_slack_teams_mass_export_or_webhook {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects Slack or Microsoft Teams workspace data exports, public link sharing, or incoming/outgoing webhook creation."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0009 Collection, TA0010 Exfiltration"
+    mitre_attack_technique = "T1567, T1213"
+
+  events:
+    $e.metadata.product_name = /Slack|Microsoft Teams|Teams/ nocase
+    $e.metadata.product_event_type = /(export|webhook_created|TeamSettingChanged|ConnectorAdded|public_file_shared)/ nocase
+    $e.principal.user.userid = $user
+    $user != ""
+
+  match:
+    $user over 30m
+
+  outcome:
+    $risk_score = 84
+    $ops = array_distinct($e.metadata.product_event_type)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 2h
+}

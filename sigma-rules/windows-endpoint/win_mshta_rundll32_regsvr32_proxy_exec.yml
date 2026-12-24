@@ -1,33 +1,30 @@
 # Rule name: Signed Windows utilities invoked with remote URLs or script execution indicators
 # Prerequisites: Sigma backend | Windows | Endpoint process creation with image and command line
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Signed Windows utilities invoked with remote URLs or script execution indicators"
 id: 75154773-d588-5f7d-ba8f-20cfa5ece2b0
 status: experimental
-description: "Signed Binary Proxy Execution (mshta/rundll32/regsvr32)"
+description: Flags signed Windows utilities invoked with remote URLs or script execution indicators.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1218.005
-  - attack.t1218.010
-  - attack.t1218.011
+- attack.defense_evasion
+- attack.t1218.005
+- attack.t1218.010
+- attack.t1218.011
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "mshta"
-      - "rundll32"
-      - "regsvr32.exe"
-      - "http"
-      - "javascript:"
-      - "vbscript:"
-      - "scrobj.dll"
-      - ".sct"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(mshta|rundll32|regsvr32)\.exe$
+  s4:
+    target.process.command_line|re: (?i)(http|javascript:|vbscript:|scrobj\.dll|\.sct)
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

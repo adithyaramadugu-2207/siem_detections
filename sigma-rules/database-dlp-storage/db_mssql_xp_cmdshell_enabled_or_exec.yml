@@ -1,29 +1,26 @@
 # Rule name: SQL audit text referencing xp_cmdshell configuration or execution
 # Prerequisites: Sigma backend | Database, DLP and storage | Database activity and administration audit
-# Log source mapping: product=database, service=audit
+# Log source mapping: flattened UDM | selection
 title: "SQL audit text referencing xp_cmdshell configuration or execution"
 id: 292e0d1e-72b8-50ba-b1e0-c87cfe7a0c4a
 status: experimental
-description: "MS SQL Server xp_cmdshell Enabled or Executed"
+description: Flags SQL audit text referencing xp_cmdshell configuration or execution.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.t1059.003
+- attack.execution
+- attack.t1059.003
 logsource:
-  product: database
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "SQL Server"
-      - "MSSQL"
-      - "PostgreSQL"
-      - "Oracle"
-      - "xp_cmdshell"
-      - "sp_configure.xp_cmdshell"
-  timeframe: 15m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.product_name|re: (?i)SQL Server|MSSQL|PostgreSQL|Oracle
+  s3:
+    metadata.description|re: (?i)(xp_cmdshell|sp_configure.*xp_cmdshell)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

@@ -1,30 +1,29 @@
 # Rule name: Kernel module loaders referencing module files in temporary or home directories
 # Prerequisites: Sigma backend | Linux | Endpoint process creation with image and command line
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Kernel module loaders referencing module files in temporary or home directories"
 id: 8a78bf9a-d059-5324-906f-b58113e47ea3
 status: experimental
-description: "Linux Kernel Module Load via insmod or modprobe"
+description: Flags kernel module loaders referencing module files in temporary or home directories.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1547.006
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1547.006
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "insmod"
-      - "modprobe"
-      - "tmp"
-      - "var"
-      - "shm"
-      - "home"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)/(insmod|modprobe)$
+  s4:
+    target.process.command_line|re: /(tmp|var/tmp|dev/shm|home)/.*\.ko
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

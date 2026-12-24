@@ -17,10 +17,12 @@ rule cisco_expressway_administrative_activity_with_unexpected_egress {
     severity = "HIGH"
     reference = "CVE-2026-76466"
 
+    mitre_attack_tactic = "TA0001 Initial Access"
+
   events:
     $exp.metadata.vendor_name = "Cisco"
     $exp.metadata.product_name = /Expressway|VCS/ nocase
-    $exp.metadata.event_type = /USER_LOGIN|GENERIC_EVENT|PROCESS_LAUNCH/
+    ($exp.metadata.event_type = "USER_LOGIN" or $exp.metadata.event_type = "GENERIC_EVENT" or $exp.metadata.event_type = "PROCESS_LAUNCH")
     $exp.principal.ip = $exp_ip
 
     $net.metadata.event_type = "NETWORK_CONNECTION"

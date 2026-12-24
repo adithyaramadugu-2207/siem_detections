@@ -1,21 +1,43 @@
 # Rule name: At least 40 outbound connections between the same IP pair
 # Prerequisites: Sigma backend | Network firewall | Firewall session and action logs with network connection logs
-# Log source mapping: product=firewall, service=network_connection
+# Log source mapping: flattened UDM | event_count
+# Load all documents together. Alert only on the final correlation.
+title: At least 40 outbound connections between the same IP pair - input e
+name: fw_repeated_outbound_destination_e
+id: 1fb71037-05bf-5ecc-a62b-5c602d12fa68
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.ip|re: .+
+  s2:
+    principal.ip|re: .+
+  s3:
+    metadata.event_type: NETWORK_CONNECTION
+  s4:
+    network.direction: OUTBOUND
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "At least 40 outbound connections between the same IP pair"
 id: d7ec4da7-373c-58bc-a98b-46d9a089413a
 status: experimental
-description: "fw repeated outbound destination"
+description: Counts at least 40 outbound connections between the same IP pair.
 author: Detection Engineering
 date: 2026-12-23
-logsource:
-  product: firewall
-  service: network_connection
-detection:
-  selection:
-    keywords|contains:
-      - "fw_repeated_outbound_destination"
-  timeframe: 15m
-  condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: event_count
+  condition:
+    gte: 40
+  rules:
+  - fw_repeated_outbound_destination_e
+  group-by:
+  - principal.ip
+  - target.ip
+  timespan: 15m

@@ -1,29 +1,26 @@
 # Rule name: User creation on a VPN or firewall appliance
 # Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit
-# Log source mapping: product=vpn, service=authentication
+# Log source mapping: flattened UDM | selection
 title: "User creation on a VPN or firewall appliance"
 id: f52bdfab-e1af-57c2-8c69-cd64d57f8365
 status: experimental
-description: "Local Admin Account Created on VPN/Edge Appliance"
+description: Flags user creation on a VPN or firewall appliance.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.t1136.001
+- attack.persistence
+- attack.t1136.001
 logsource:
-  product: vpn
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "GlobalProtect"
-      - "NetScaler"
-      - "ASA"
-      - "FortiOS"
-      - "Ivanti"
-      - "FMC"
-  timeframe: 15m
-  condition: selection
+  s1:
+    target.hostname|re: .+
+  s2:
+    metadata.product_name|re: (?i)GlobalProtect|NetScaler|ASA|FortiOS|Ivanti|FMC
+  s3:
+    metadata.event_type: USER_CREATION
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

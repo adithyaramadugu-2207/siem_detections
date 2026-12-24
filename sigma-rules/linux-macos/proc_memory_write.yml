@@ -1,27 +1,31 @@
 # Rule name: Disk copying utility targets a numbered process memory file with input from temporary storage
 # Prerequisites: Sigma backend | Unix | Unix process creation with host, image path and complete arguments.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Disk copying utility targets a numbered process memory file with input from temporary storage"
 id: 5c0ba05f-b93a-5c09-b116-4a38e8f2ced1
 status: experimental
-description: "Disk copying utility targets a numbered process memory file with input from temporary storage."
+description: Disk copying utility targets a numbered process memory file with input from temporary storage.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.privilege_escalation
-  - attack.defense_evasion
-  - attack.t1055.009
+- attack.privilege_escalation
+- attack.defense_evasion
+- attack.t1055.009
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "sof"
-      - "1-90-9"
-      - "sif"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])dd$
+  s4:
+    target.process.command_line|re: (?i)\sof=/proc/[1-9][0-9]*/mem(\s|$)
+  s5:
+    target.process.command_line|re: (?i)\sif=/tmp/\S+
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

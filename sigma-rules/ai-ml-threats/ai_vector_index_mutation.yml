@@ -1,27 +1,31 @@
 # Rule name: Unapproved writer requests insertion or deletion of vectors in Amazon S3 Vectors
 # Prerequisites: Sigma backend | AI and ML | AWS_CLOUDTRAIL event stream
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): ai_vector_writers
 title: "Unapproved writer requests insertion or deletion of vectors in Amazon S3 Vectors"
 id: 45f82089-e3d7-5fb6-a096-7770f7a37b25
 status: experimental
-description: "An unapproved writer requests insertion or deletion of vectors in Amazon S3 Vectors."
+description: An unapproved writer requests insertion or deletion of vectors in Amazon S3 Vectors.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.impact
-  - attack.t1565.001
+- attack.impact
+- attack.t1565.001
 logsource:
-  product: ai_ml
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "AWS_CLOUDTRAIL"
-      - "s3vectors.amazonaws.com"
-      - "PutVectors"
-      - "DeleteVectors"
-  timeframe: 10m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: AWS_CLOUDTRAIL
+  s3:
+    target.application|cased: s3vectors.amazonaws.com
+  s4:
+    metadata.product_event_type|re: ^(PutVectors|DeleteVectors)$
+  s5:
+    ref.ai_vector_writers: false
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

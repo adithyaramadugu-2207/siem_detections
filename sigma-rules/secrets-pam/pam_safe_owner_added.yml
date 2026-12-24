@@ -1,27 +1,27 @@
 # Rule name: Addition of an owner to a CyberArk safe
 # Prerequisites: Sigma backend | Secrets and PAM | CYBERARK_PAM event stream
-# Log source mapping: product=pam, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Addition of an owner to a CyberArk safe"
 id: af73d15e-01b2-5160-8464-aa090f5f0898
 status: experimental
-description: "pam safe owner added"
+description: Flags addition of an owner to a CyberArk safe.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1098
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098
 logsource:
-  product: pam
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "CYBERARK_PAM"
-      - "add.safe owner"
-      - "owner added to safe"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: CYBERARK_PAM
+  s3:
+    metadata.description|re: (?i)(add.*safe owner|owner added to safe)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

@@ -1,24 +1,28 @@
 # Rule name: Defender for Identity reports suspected Golden Ticket use from a ticket or identity anomaly
 # Prerequisites: Sigma backend | Identity and SaaS | Microsoft Defender Identity classic alert title in security_result.rule_name.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | selection
 title: "Defender for Identity reports suspected Golden Ticket use from a ticket or identity anomaly"
 id: 18238e0c-4fc3-510e-9c9e-b761fd2bb6ef
 status: experimental
-description: "Defender for Identity reports suspected Golden Ticket use from a ticket or identity anomaly."
+description: Defender for Identity reports suspected Golden Ticket use from a ticket or identity anomaly.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1558.001
+- attack.credential_access
+- attack.t1558.001
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Microsoft Defender Identity"
-  timeframe: 5m
-  condition: selection
+  s1:
+    security_result.rule_name|re: .+
+  s2:
+    metadata.id|re: .+
+  s3:
+    metadata.product_name|cased: Microsoft Defender Identity
+  s4:
+    security_result.rule_name|re: (?i)^Suspected Golden Ticket usage \((nonexistent account|ticket anomaly|ticket anomaly using RBCD|time anomaly)\)$
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

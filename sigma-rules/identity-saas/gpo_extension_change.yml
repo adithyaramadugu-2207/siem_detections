@@ -1,30 +1,31 @@
 # Rule name: Group Policy object has a path or extension attribute modified
 # Prerequisites: Sigma backend | Identity and SaaS | DC 5136 with object class and AttributeLDAPDisplayName normalized into description.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | selection
 title: "Group Policy object has a path or extension attribute modified"
 id: 608cb69c-265b-5ad8-951b-3cd00f17221b
 status: experimental
-description: "A Group Policy object has a path or extension attribute modified."
+description: A Group Policy object has a path or extension attribute modified.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.privilege_escalation
-  - attack.defense_evasion
-  - attack.t1484.001
+- attack.privilege_escalation
+- attack.defense_evasion
+- attack.t1484.001
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "WINEVTLOG"
-      - "5136"
-      - "bgroupPolicyContainerb"
-      - "bgPCFileSysPath"
-      - "gPCMachineExtensionNames"
-      - "gPCUserExtensionNamesb"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: WINEVTLOG
+  s3:
+    metadata.product_event_type|cased: '5136'
+  s4:
+    metadata.description|re: (?i)\bgroupPolicyContainer\b
+  s5:
+    metadata.description|re: (?i)\b(gPCFileSysPath|gPCMachineExtensionNames|gPCUserExtensionNames)\b
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

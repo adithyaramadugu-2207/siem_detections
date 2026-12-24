@@ -1,30 +1,29 @@
 # Rule name: Windows logs a member addition to a privileged domain group
 # Prerequisites: Sigma backend | Identity and SaaS | Domain controller security group management events with resolved target group.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | selection
 title: "Windows logs a member addition to a privileged domain group"
 id: 1b4f9c46-1b23-515f-93f0-48169ed3c7ec
 status: experimental
-description: "Windows logs a member addition to a privileged domain group."
+description: Windows logs a member addition to a privileged domain group.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1098.007
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098.007
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "WINEVTLOG"
-      - "4728"
-      - "4756"
-      - "Domain Admins"
-      - "Enterprise Admins"
-      - "Schema Admins"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: WINEVTLOG
+  s3:
+    metadata.product_event_type|re: (?i)^(4728|4756)$
+  s4:
+    target.group.group_display_name|re: (?i)^(Domain Admins|Enterprise Admins|Schema Admins)$
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

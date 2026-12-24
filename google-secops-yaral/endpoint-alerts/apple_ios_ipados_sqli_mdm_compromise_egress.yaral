@@ -16,13 +16,15 @@ rule ios_device_integrity_alert_with_anomalous_outbound_traffic {
     severity = "HIGH"
     reference = "CVE-2026-145459"
 
+    mitre_attack_tactic = "TA0002 Execution"
+
   events:
     $mdm.metadata.product_name = /(Intune|Jamf|Workspace ONE|MobileIron|Lookout|Zimperium)/ nocase
     $mdm.principal.platform = /IOS|IPADOS/ nocase
-    $mdm.security_result.severity = /HIGH|CRITICAL/
+    ($mdm.security_result.severity = "HIGH" or $mdm.security_result.severity = "CRITICAL")
     $mdm.principal.ip = $dev_ip
 
-    $net.metadata.event_type = /NETWORK_CONNECTION|NETWORK_DNS/
+    ($net.metadata.event_type = "NETWORK_CONNECTION" or $net.metadata.event_type = "NETWORK_DNS")
     $net.principal.ip = $dev_ip
     $net.network.direction = "OUTBOUND"
 

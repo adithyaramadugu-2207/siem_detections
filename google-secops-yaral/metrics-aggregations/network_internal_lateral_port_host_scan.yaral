@@ -3,7 +3,8 @@
 // Rule name: Internal host probing >=15 distinct internal targets across >=3 lateral-movement ports within 10m
 // Prerequisites: Google SecOps | Metrics aggregations | Network flow records with per-connection counters
 // UDM events and products: NETWORK_CONNECTION
-// Required UDM fields: metadata.event_type, network.direction, principal.ip, target.ip, target.port, metadata.id
+// Required UDM fields: metadata.event_type, principal.ip, target.ip, target.port, metadata.id
+// Populate reference lists: %internal_source_networks, %internal_target_networks
 // Severity: HIGH
 // Original tags: T1046, T1021
 // MITRE ATT&CK: T1046
@@ -19,11 +20,12 @@ rule internal_host_probing_at_least_15_distinct_internal_targets_across_at_least
 
   events:
     $e.metadata.event_type = "NETWORK_CONNECTION"
-    $e.network.direction = "INTERNAL"
+    $e.principal.ip in cidr %internal_source_networks
+    $e.target.ip in cidr %internal_target_networks
     $e.principal.ip = $src_ip
     $e.target.ip = $dst_ip
     $e.target.port = $dst_port
-    $e.target.port in (22, 135, 139, 445, 3389, 5985, 5986)
+    ($e.target.port = 22 or $e.target.port = 135 or $e.target.port = 139 or $e.target.port = 445 or $e.target.port = 3389 or $e.target.port = 5985 or $e.target.port = 5986)
     $src_ip != ""
     $dst_ip != ""
 

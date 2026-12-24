@@ -1,31 +1,47 @@
 # Rule name: Burst of diverse cloud discovery/enumeration API calls by a single principal
 # Prerequisites: Sigma backend | Metrics aggregations | Cloud provider management and data access audit
-# Log source mapping: product=siem, service=aggregation
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Burst of diverse cloud discovery/enumeration API calls by a single principal - input e
+name: cloud_iam_discovery_enumeration_burst_e
+id: c0701344-99d5-5cd1-8c34-78aff83c3c1f
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_event_type|re: .+
+  s3:
+    metadata.vendor_name|re: (?i)Amazon|Microsoft|Google
+  s4:
+    metadata.product_event_type|re: (?i)^(List|Describe|Get|Enumerate)
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "Burst of diverse cloud discovery/enumeration API calls by a single principal"
 id: aa5ada8d-af3e-5b22-b6d3-981642604fd3
 status: experimental
-description: "Detects a burst of diverse cloud discovery/enumeration API calls by a single principal. Addresses Living-off-the-Cloud reconnaissance following leaked NHI/API keys. Threshold (>=6 distinct APIs and >=25 calls in 15m) filters single-service lookups. Assumes CloudTrail/Azure/GCP audit logs."
+description: Detects a burst of diverse cloud discovery/enumeration API calls by a single principal. Addresses Living-off-the-Cloud reconnaissance following leaked NHI/API keys. Threshold (>=6
+  distinct APIs and >=25 calls in 15m) filters single-service lookups. Assumes CloudTrail/Azure/GCP audit logs.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.discovery
-  - attack.t1580
+- attack.discovery
+- attack.t1580
 logsource:
-  product: siem
-  service: aggregation
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "$api_op !="
-      - "Amazon"
-      - "Microsoft"
-      - "Google"
-      - "List"
-      - "Describe"
-      - "Get"
-      - "Enumerate"
-  timeframe: 15m
+    family: cloud_iam_discovery_enumeration_burst
+    complete: true
+    distinct_apis|gte: 6
+    total_calls|gte: 25
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

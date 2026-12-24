@@ -1,24 +1,26 @@
 # Rule name: Commands that delete recovery data or disable Windows recovery
 # Prerequisites: Sigma backend | Windows | Endpoint process creation with image and command line
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Commands that delete recovery data or disable Windows recovery"
 id: 38427998-7b14-5e3f-a957-f202309af181
 status: experimental
-description: "ransomware recovery denial"
+description: Flags commands that delete recovery data or disable Windows recovery.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.impact
-  - attack.t1490
+- attack.impact
+- attack.t1490
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "ransomware_recovery_denial"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.command_line|re: (?i)(vssadmin.*delete.*shadows|wmic.*shadowcopy.*delete|wbadmin.*delete.*catalog|bcdedit.*recoveryenabled.*no)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

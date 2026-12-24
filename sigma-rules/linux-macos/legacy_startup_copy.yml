@@ -1,26 +1,33 @@
 # Rule name: Temporary directory is recursively copied into legacy macOS StartupItems
 # Prerequisites: Sigma backend | Unix | Unix process creation with host, image path and complete arguments.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Temporary directory is recursively copied into legacy macOS StartupItems"
 id: 341a35ef-d066-5495-81d3-f9587f9aa738
 status: experimental
-description: "A temporary directory is recursively copied into legacy macOS StartupItems."
+description: A temporary directory is recursively copied into legacy macOS StartupItems.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1037.005
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1037.005
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "s-Rs"
-      - "StartupItems"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])cp$
+  s4:
+    target.process.command_line|re: (?i)\s-R\s
+  s5:
+    target.process.command_line|re: (?i)\s/tmp/
+  s6:
+    target.process.command_line|re: (?i)\s/Library/StartupItems(/|\s|$)
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

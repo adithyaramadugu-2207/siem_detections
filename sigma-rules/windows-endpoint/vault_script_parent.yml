@@ -1,24 +1,30 @@
 # Rule name: Office or a script host launches the Windows vault utility to enumerate credentials
 # Prerequisites: Sigma backend | Windows | Windows process creation with host, parent image, target image and arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Office or a script host launches the Windows vault utility to enumerate credentials"
 id: bbc92724-4ab9-526b-9334-958bbfba9451
 status: experimental
-description: "Office or a script host launches the Windows vault utility to enumerate credentials."
+description: Office or a script host launches the Windows vault utility to enumerate credentials.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1555.004
+- attack.credential_access
+- attack.t1555.004
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "listcreds:"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])vaultcmd\.exe$
+  s4:
+    principal.process.file.full_path|re: (?i)(^|[\\/])(wscript|cscript|mshta|winword|excel)\.exe$
+  s5:
+    target.process.command_line|re: '(?i)/listcreds:'
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

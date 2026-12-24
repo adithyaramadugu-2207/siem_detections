@@ -1,24 +1,76 @@
 # Rule name: Allowed injection verdict precedes a completed sensitive agent upload to an external destination
 # Prerequisites: Sigma backend | AI and ML | AI gateway verdict and agent-aware DLP delivery with a shared run identifier and actor.
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | temporal_ordered
+# Reference membership (ref.NAME): ai_gateway_products, ai_injection_verdicts, transfer_dlp_products, agent_completed_upload_events, agent_sensitive_external_policies
+# Load all documents together. Alert only on the final correlation.
+title: Allowed injection verdict precedes a completed sensitive agent upload to an external destination - input prompt
+name: agent_sensitive_delivery_prompt
+id: 1cc15b12-20e2-55cc-9e15-f62f13ad75c5
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    network.session_id|re: .+
+  s3:
+    ref.ai_gateway_products: true
+  s4:
+    ref.ai_injection_verdicts: true
+  s5:
+    security_result.action: ALLOW
+  condition: s1 and s2 and s3 and s4 and s5
+level: informational
+---
+title: Allowed injection verdict precedes a completed sensitive agent upload to an external destination - input transfer
+name: agent_sensitive_delivery_transfer
+id: c586c5ec-315d-5132-99d1-c3043582caab
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    network.session_id|re: .+
+  s3:
+    ref.transfer_dlp_products: true
+  s4:
+    ref.agent_completed_upload_events: true
+  s5:
+    ref.agent_sensitive_external_policies: true
+  s6:
+    security_result.action: ALLOW
+  s7:
+    target.hostname|re: .+
+  s8:
+    network.sent_bytes|gt: 0
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8
+level: informational
+---
 title: "Allowed injection verdict precedes a completed sensitive agent upload to an external destination"
 id: 5bb17bbc-3cb0-56c7-b842-fc6681153dc1
 status: experimental
-description: "An allowed injection verdict precedes a completed sensitive agent upload to an external destination."
+description: An allowed injection verdict precedes a completed sensitive agent upload to an external destination.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.exfiltration
-  - attack.t1700
-logsource:
-  product: ai_ml
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "agent_sensitive_delivery"
-  timeframe: 10m
-  condition: selection
+- attack.exfiltration
+- attack.t1700
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: temporal_ordered
+  rules:
+  - agent_sensitive_delivery_prompt
+  - agent_sensitive_delivery_transfer
+  group-by:
+  - principal.user.userid
+  - network.session_id
+  timespan: 10m

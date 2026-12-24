@@ -1,31 +1,29 @@
 # Rule name: Request URLs containing JNDI lookup markers or template injection probes
 # Prerequisites: Sigma backend | WAF and load balancer | Inbound WAF or reverse proxy access logs
-# Log source mapping: product=waf, service=http
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): 24, 7Bjndi
 title: "Request URLs containing JNDI lookup markers or template injection probes"
 id: 7ffcafe4-76a7-5ae5-872a-3e988eb9dabf
 status: experimental
-description: "WAF JNDI/Log4Shell or Server-Side Template Injection Payload"
+description: Flags request URLs containing JNDI lookup markers or template injection probes.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.initial_access
-  - attack.t1190
+- attack.initial_access
+- attack.t1190
 logsource:
-  product: waf
-  service: http
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "WAF"
-      - "Cloudflare"
-      - "Imperva"
-      - "BIG-IP"
-      - "FortiWeb"
-      - "jndi:"
-      - ".77"
-      - "247Bjndi"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.product_name|re: (?i)WAF|Cloudflare|Imperva|BIG-IP|FortiWeb
+  s3:
+    metadata.event_type: NETWORK_HTTP
+  s4:
+    target.url|re: (?i)(\$\{jndi:|\{\{.*7\*7|%24%7Bjndi)
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

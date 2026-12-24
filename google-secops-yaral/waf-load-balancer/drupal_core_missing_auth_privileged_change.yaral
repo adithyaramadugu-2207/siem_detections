@@ -17,6 +17,8 @@ rule external_access_to_privileged_drupal_core_endpoints_correlated_with_user_ro
     severity = "HIGH"
     reference = "CVE-2026-154269"
 
+    mitre_attack_tactic = "TA0001 Initial Access"
+
   events:
     $http.metadata.event_type = "NETWORK_HTTP"
     $http.target.url = /(\/admin\/|\/jsonapi\/|\/system\/|\/user\/register)/ nocase
@@ -25,7 +27,7 @@ rule external_access_to_privileged_drupal_core_endpoints_correlated_with_user_ro
     $http.target.hostname = $web_host
 
     $adm.target.hostname = $web_host
-    $adm.metadata.event_type = /USER_CREATION|GROUP_MODIFICATION|SETTING_MODIFICATION/
+    ($adm.metadata.event_type = "USER_CREATION" or $adm.metadata.event_type = "GROUP_MODIFICATION" or $adm.metadata.event_type = "SETTING_MODIFICATION")
 
   match:
     $web_host, $src_ip over 15m

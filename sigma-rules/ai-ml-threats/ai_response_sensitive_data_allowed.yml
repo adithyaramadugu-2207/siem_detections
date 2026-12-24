@@ -1,21 +1,28 @@
 # Rule name: AI gateway permits a model response with a positive sensitive data finding
 # Prerequisites: Sigma backend | AI and ML | AI gateway request, response or tool audit with policy verdicts
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): ai_gateway_products, ai_response_dlp_rules
 title: "AI gateway permits a model response with a positive sensitive data finding"
 id: de674e35-5c17-586d-9df0-59f8fc5050b0
 status: experimental
-description: "An AI gateway permits a model response with a positive sensitive data finding."
+description: An AI gateway permits a model response with a positive sensitive data finding.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: ai_ml
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "ai_response_sensitive_data_allowed"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.product_name|re: .+
+  s3:
+    ref.ai_gateway_products: true
+  s4:
+    ref.ai_response_dlp_rules: true
+  s5:
+    security_result.action: ALLOW
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

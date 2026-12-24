@@ -1,26 +1,28 @@
 # Rule name: AWS principal requests deletion of Bedrock invocation logging
 # Prerequisites: Sigma backend | AI and ML | AWS_CLOUDTRAIL event stream
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | selection
 title: "AWS principal requests deletion of Bedrock invocation logging"
 id: e74f0d64-3908-5e17-bc48-d5ef1ba31db5
 status: experimental
-description: "An AWS principal requests deletion of Bedrock invocation logging."
+description: An AWS principal requests deletion of Bedrock invocation logging.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1685.002
+- attack.defense_evasion
+- attack.t1685.002
 logsource:
-  product: ai_ml
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "AWS_CLOUDTRAIL"
-      - "bedrock.amazonaws.com"
-      - "DeleteModelInvocationLoggingConfiguration"
-  timeframe: 10m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: AWS_CLOUDTRAIL
+  s3:
+    target.application|cased: bedrock.amazonaws.com
+  s4:
+    metadata.product_event_type|re: ^(DeleteModelInvocationLoggingConfiguration)$
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

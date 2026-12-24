@@ -1,27 +1,33 @@
 # Rule name: AppleScript requests a hidden login item referencing temporary storage
 # Prerequisites: Sigma backend | Unix | Unix process creation with host, image path and complete arguments.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "AppleScript requests a hidden login item referencing temporary storage"
 id: dd3e9da9-b1bd-574f-82cb-4de1f51b39af
 status: experimental
-description: "AppleScript requests a hidden login item referencing temporary storage."
+description: AppleScript requests a hidden login item referencing temporary storage.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1547.015
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1547.015
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "makesloginsitem"
-      - "tmp"
-      - "hidden:true"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])osascript$
+  s4:
+    target.process.command_line|re: (?i)make\s+login\s+item
+  s5:
+    target.process.command_line|re: (?i)/tmp/
+  s6:
+    target.process.command_line|re: (?i)hidden:true
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

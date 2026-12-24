@@ -1,28 +1,41 @@
 # Rule name: High-volume burst of mailbox item reads, sends, or inbox rule changes by a single user within 15m
 # Prerequisites: Sigma backend | Metrics aggregations | Mail tenant activity, message trace and administration audit
-# Log source mapping: product=siem, service=aggregation
+# Log source mapping: flattened UDM | event_count
+# Load all documents together. Alert only on the final correlation.
+title: High-volume burst of mailbox item reads, sends, or inbox rule changes by a single user within 15m - input e
+name: email_bec_mass_mailbox_read_send_burst_e
+id: 451daea6-41a6-5eca-9ded-1a4ecf294170
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_name|re: (?i)Office 365|M365|Exchange|OWA|Google Workspace
+  s3:
+    metadata.product_event_type|re: (?i)(MailItemsAccessed|Send|New-InboxRule|Set-InboxRule)
+  condition: s1 and s2 and s3
+level: informational
+---
 title: "High-volume burst of mailbox item reads, sends, or inbox rule changes by a single user within 15m"
 id: 18399403-38cd-5e63-bd9a-b6503c4d394d
 status: experimental
-description: "Detects a high-volume burst of mailbox item reads, sends, or inbox rule changes by a single user within 15m. Addresses Business Email Compromise (BEC) and OWA XSS session hijacking (e.g., CVE-2026-145693). Threshold (>=30 events in 15m) targets scripted collection/phishing. Assumes M365/Exchange/GWS audit logs."
+description: Detects a high-volume burst of mailbox item reads, sends, or inbox rule changes by a single user within 15m. Addresses Business Email Compromise (BEC) and OWA XSS session hijacking
+  (e.g., CVE-2026-145693). Threshold (>=30 events in 15m) targets scripted collection/phishing. Assumes M365/Exchange/GWS audit logs.
 author: Detection Engineering
 date: 2026-12-23
-logsource:
-  product: siem
-  service: aggregation
-detection:
-  selection:
-    keywords|contains:
-      - "Office 365"
-      - "M365"
-      - "Exchange"
-      - "OWA"
-      - "Google Workspace"
-      - "MailItemsAccessed"
-      - "Send"
-      - "New-InboxRule"
-  timeframe: 15m
-  condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: event_count
+  condition:
+    gte: 30
+  rules:
+  - email_bec_mass_mailbox_read_send_burst_e
+  group-by:
+  - principal.user.userid
+  timespan: 15m

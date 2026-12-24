@@ -1,27 +1,25 @@
 # Rule name: Storage policy or snapshot changes with public access markers
 # Prerequisites: Sigma backend | Cloud infrastructure | Cloud provider management and data access audit
-# Log source mapping: product=cloud, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Storage policy or snapshot changes with public access markers"
 id: 943f843b-46bd-548d-b59d-f5cfd7060dd5
 status: experimental
-description: "Detects cloud storage bucket policies, ACLs, or VM snapshots modified for public access."
+description: Flags storage policy or snapshot changes with public access markers.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: cloud
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Amazon"
-      - "Microsoft"
-      - "Google"
-      - "AllUsers"
-      - "allAuthenticatedUsers"
-      - "PublicAccess"
-      - "createVolumePermission.all"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.vendor_name|re: (?i)Amazon|Microsoft|Google
+  s3:
+    metadata.product_event_type|re: (?i)(PutBucketAcl|PutBucketPolicy|DeletePublicAccessBlock|ModifySnapshotAttribute|storage\.setIamPolicy)
+  s4:
+    metadata.description|re: (?i)(AllUsers|allAuthenticatedUsers|PublicAccess|createVolumePermission.*all)
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

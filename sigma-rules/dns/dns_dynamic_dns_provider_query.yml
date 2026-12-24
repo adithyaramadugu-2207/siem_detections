@@ -1,25 +1,23 @@
 # Rule name: DNS queries referencing dynamic DNS or tunneling providers
 # Prerequisites: Sigma backend | DNS | DNS resolver query and response logs
-# Log source mapping: product=dns, service=query
+# Log source mapping: flattened UDM | selection
 title: "DNS queries referencing dynamic DNS or tunneling providers"
 id: 0222b6dd-93ee-578e-bfa3-621960b9a0d5
 status: experimental
-description: "DNS Queries to Dynamic DNS (DDNS) Providers"
+description: Flags DNS queries referencing dynamic DNS or tunneling providers.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: dns
-  service: query
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "duckdns.org"
-      - "no-ip.com"
-      - "dyndns.org"
-      - "ddns.net"
-      - "ngrok.io"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_DNS
+  s3:
+    network.dns.questions.name|re: (?i)(duckdns\.org|no-ip\.com|dyndns\.org|ddns\.net|ngrok\.io)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

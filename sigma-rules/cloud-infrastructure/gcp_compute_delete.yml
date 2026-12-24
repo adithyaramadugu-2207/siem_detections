@@ -1,25 +1,46 @@
 # Rule name: One actor requests deletion of five distinct Compute Engine instances
 # Prerequisites: Sigma backend | Cloud infrastructure | GCP Admin Activity with instance resource names.
-# Log source mapping: product=cloud, service=audit
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: One actor requests deletion of five distinct Compute Engine instances - input e
+name: gcp_compute_delete_e
+id: 9c2115f8-31c6-5ab4-8d8f-37de4daa8841
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: GCP_CLOUDAUDIT
+  s3:
+    metadata.product_event_type|re: ^(v1|beta)\.compute\.instances\.delete$
+  s4:
+    target.resource.name|re: .+
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "One actor requests deletion of five distinct Compute Engine instances"
 id: 989fa3d1-ba8a-5474-bfb3-af01f70c9d4a
 status: experimental
-description: "One actor requests deletion of five distinct Compute Engine instances."
+description: One actor requests deletion of five distinct Compute Engine instances.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1578.003
-logsource:
-  product: cloud
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "GCP_CLOUDAUDIT"
-      - "beta.compute.instances.delete"
-  timeframe: 5m
-  condition: selection
+- attack.defense_evasion
+- attack.t1578.003
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 5
+    field: target.resource.name
+  rules:
+  - gcp_compute_delete_e
+  group-by:
+  - principal.user.userid
+  timespan: 5m

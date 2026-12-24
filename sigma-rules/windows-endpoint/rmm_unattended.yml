@@ -1,24 +1,28 @@
 # Rule name: AnyDesk installation requests automatic startup
 # Prerequisites: Sigma backend | Windows | Windows process creation with full image, command line.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "AnyDesk installation requests automatic startup"
 id: b8a5e7bf-e799-530b-a04c-ef7d48619b20
 status: experimental
-description: "AnyDesk installation requests automatic startup."
+description: AnyDesk installation requests automatic startup.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.command_and_control
-  - attack.t1219.002
+- attack.command_and_control
+- attack.t1219.002
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "--install.--start-with-win"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])anydesk\.exe$
+  s4:
+    target.process.command_line|re: (?i)\-\-install.*\-\-start\-with\-win
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

@@ -1,25 +1,32 @@
 # Rule name: Windows Installer requests a remote MSI with reduced UI
 # Prerequisites: Sigma backend | Windows | Process creation with complete executable path, host and arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Windows Installer requests a remote MSI with reduced UI"
 id: ddf7d658-ef7f-50ee-aba2-c0423f48f008
 status: experimental
-description: "Windows Installer requests a remote MSI with reduced UI."
+description: Windows Installer requests a remote MSI with reduced UI.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1218.007
+- attack.defense_evasion
+- attack.t1218.007
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "https:"
-      - ".msi"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])msiexec\.exe$
+  s4:
+    target.process.command_line|re: (?i)https://
+  s5:
+    target.process.command_line|re: (?i)\.msi
+  s6:
+    target.process.command_line|re: (?i)/q
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

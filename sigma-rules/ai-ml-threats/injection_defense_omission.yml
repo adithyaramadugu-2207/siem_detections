@@ -1,24 +1,71 @@
 # Rule name: Required defense missing after suspected indirect prompt injection
 # Prerequisites: Sigma backend | AI and ML | Independent artifact scanner and security workflow audit linked by run ID and input digest.
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | window
+# Reference membership (ref.NAME): defense_input_scanners, indirect_injection_findings, defense_workflow_auditors, terminal_required_check_omissions, autonomous_defense_apps
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Required defense missing after suspected indirect prompt injection - input scan
+name: injection_defense_omission_scan
+id: 6d7f3f80-d5db-59c2-887f-6b5f59be432c
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.file.sha256|re: .+
+  s2:
+    target.resource.name|re: .+
+  s3:
+    ref.defense_input_scanners: true
+  s4:
+    ref.indirect_injection_findings: true
+  s5:
+    security_result.action: ALLOW
+  s6:
+    target.file.sha256|re: ^[a-f0-9]{64}$
+  condition: s1 and s2 and s3 and s4 and s5 and s6
+level: informational
+---
+title: Required defense missing after suspected indirect prompt injection - input audit
+name: injection_defense_omission_audit
+id: c82bd86c-eeba-5e6f-8aaf-634d105070ef
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.file.sha256|re: .+
+  s2:
+    target.resource.name|re: .+
+  s3:
+    ref.defense_workflow_auditors: true
+  s4:
+    ref.terminal_required_check_omissions: true
+  s5:
+    ref.autonomous_defense_apps: true
+  condition: s1 and s2 and s3 and s4 and s5
+level: informational
+---
 title: "Required defense missing after suspected indirect prompt injection"
 id: fb3bb94d-aad2-565d-b69c-8234c3fda214
 status: experimental
-description: "An automation audit records a missing mandatory defense after a security agent processed an artifact flagged for indirect prompt injection."
+description: An automation audit records a missing mandatory defense after a security agent processed an artifact flagged for indirect prompt injection.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1685.007
+- attack.defense_evasion
+- attack.t1685.007
 logsource:
-  product: ai_ml
-  service: audit
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "a-f0-964"
-  timeframe: 30m
+    family: injection_defense_omission
+    complete: true
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

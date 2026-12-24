@@ -1,24 +1,39 @@
 # Rule name: Unmanaged destination receives a sensitive SFTP upload through a verified public-key exchange
 # Prerequisites: Sigma backend | Database, DLP and storage | Transfer DLP with final status and SSH session enrichment for key exchange and destination ownership.
-# Log source mapping: product=database, service=audit
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): transfer_dlp_products, completed_sftp_public_key_exchange, sensitive_unmanaged_upload_policies, approved_sftp_partners
 title: "Unmanaged destination receives a sensitive SFTP upload through a verified public-key exchange"
 id: f51dbdeb-f9ff-5a7b-ac68-8cadf9273a9d
 status: experimental
-description: "An unmanaged destination receives a sensitive SFTP upload through a verified public-key exchange."
+description: An unmanaged destination receives a sensitive SFTP upload through a verified public-key exchange.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.exfiltration
-  - attack.t1048.002
+- attack.exfiltration
+- attack.t1048.002
 logsource:
-  product: database
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "external_sftp_delivery"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    target.hostname|re: .+
+  s3:
+    ref.transfer_dlp_products: true
+  s4:
+    ref.completed_sftp_public_key_exchange: true
+  s5:
+    ref.sensitive_unmanaged_upload_policies: true
+  s6:
+    security_result.action: ALLOW
+  s7:
+    network.direction: OUTBOUND
+  s8:
+    network.sent_bytes|gte: 1048576
+  s9:
+    ref.approved_sftp_partners: false
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8 and s9
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

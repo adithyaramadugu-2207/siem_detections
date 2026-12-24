@@ -1,25 +1,44 @@
 # Rule name: Principal makes at least five Vertex AI model undeployment requests
 # Prerequisites: Sigma backend | AI and ML | GCP_CLOUDAUDIT event stream
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: Principal makes at least five Vertex AI model undeployment requests - input e
+name: ai_vertex_undeploy_burst_e
+id: 872251af-2eb9-5329-a679-70e6d2b300cc
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: GCP_CLOUDAUDIT
+  s3:
+    metadata.product_event_type|re: ^(google\.cloud\.aiplatform\.v1(beta1)?\.EndpointService\.UndeployModel)$
+  condition: s1 and s2 and s3
+level: informational
+---
 title: "Principal makes at least five Vertex AI model undeployment requests"
 id: f844f8cb-1f84-5dfc-b49a-93ebedad9bfe
 status: experimental
-description: "A principal makes at least five Vertex AI model undeployment requests."
+description: A principal makes at least five Vertex AI model undeployment requests.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.impact
-  - attack.t1489
-logsource:
-  product: ai_ml
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "GCP_CLOUDAUDIT"
-      - "google.cloud.aiplatform.v1beta1.EndpointService.UndeployModel"
-  timeframe: 10m
-  condition: selection
+- attack.impact
+- attack.t1489
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 5
+    field: metadata.id
+  rules:
+  - ai_vertex_undeploy_burst_e
+  group-by:
+  - principal.user.userid
+  timespan: 10m

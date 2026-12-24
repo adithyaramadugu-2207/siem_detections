@@ -1,24 +1,63 @@
 # Rule name: Newly created Google Workspace application password shows use after a confirmed account compromise
 # Prerequisites: Sigma backend | Identity and SaaS | Confirmed identity incident timeline and Google Directory ASP inventory deltas with creation and use timestamps.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | window
+# Reference membership (ref.NAME): identity_incident_sources, confirmed_account_compromises, workspace_asp_collectors, new_used_asp_events
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Newly created Google Workspace application password shows use after a confirmed account compromise - input incident
+name: compromised_account_asp_incident
+id: ff0ac7c7-32eb-58f9-869f-578957a288ec
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.user.userid|re: .+
+  s2:
+    ref.identity_incident_sources: true
+  s3:
+    ref.confirmed_account_compromises: true
+  condition: s1 and s2 and s3
+level: informational
+---
+title: Newly created Google Workspace application password shows use after a confirmed account compromise - input asp
+name: compromised_account_asp_asp
+id: d63aa462-d892-5b33-b467-4bf79e346eed
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.user.userid|re: .+
+  s2:
+    ref.workspace_asp_collectors: true
+  s3:
+    ref.new_used_asp_events: true
+  s4:
+    target.resource.name|re: .+
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "Newly created Google Workspace application password shows use after a confirmed account compromise"
 id: 66dc6fdb-5840-5fce-b95c-011e9c1cea41
 status: experimental
-description: "A newly created Google Workspace application password shows use after a confirmed account compromise."
+description: A newly created Google Workspace application password shows use after a confirmed account compromise.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1697
+- attack.credential_access
+- attack.t1697
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "compromised_account_asp"
-  timeframe: 24h
+    family: compromised_account_asp
+    complete: true
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

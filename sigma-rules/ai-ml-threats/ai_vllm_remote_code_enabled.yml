@@ -1,21 +1,25 @@
 # Rule name: VLLM serving process explicitly trusts model repository code
 # Prerequisites: Sigma backend | AI and ML | Endpoint process creation with image and command line
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | selection
 title: "VLLM serving process explicitly trusts model repository code"
 id: dbe9c7e2-a856-5660-883f-d9edd058d38b
 status: experimental
-description: "A vLLM serving process explicitly trusts model repository code."
+description: A vLLM serving process explicitly trusts model repository code.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: ai_ml
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "bvllm.exex27sserves.s--trust-remote-codes"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])(vllm|python([23](\.[0-9]+)?)?)(\.exe)?$
+  s4:
+    target.process.command_line|re: (?i)\bvllm(\.exe)?["\x27]?\s+serve\s+(.+\s)?--trust-remote-code(\s|$)
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

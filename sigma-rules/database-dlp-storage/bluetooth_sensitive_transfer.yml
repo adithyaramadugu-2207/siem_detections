@@ -1,24 +1,35 @@
 # Rule name: DLP records a completed sensitive file transfer to an unmanaged Bluetooth receiver
 # Prerequisites: Sigma backend | Database, DLP and storage | Central device DLP verdict with transfer status, content classification and validated receiver ID.
-# Log source mapping: product=database, service=audit
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): transfer_dlp_products, completed_bluetooth_sends, sensitive_unmanaged_bluetooth_policies
 title: "DLP records a completed sensitive file transfer to an unmanaged Bluetooth receiver"
 id: 1c501b05-aeed-567b-91d4-9fb0b267cd87
 status: experimental
-description: "DLP records a completed sensitive file transfer to an unmanaged Bluetooth receiver."
+description: DLP records a completed sensitive file transfer to an unmanaged Bluetooth receiver.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.exfiltration
-  - attack.t1011.001
+- attack.exfiltration
+- attack.t1011.001
 logsource:
-  product: database
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "bluetooth_sensitive_transfer"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    target.asset_id|re: .+
+  s3:
+    ref.transfer_dlp_products: true
+  s4:
+    ref.completed_bluetooth_sends: true
+  s5:
+    security_result.action: ALLOW
+  s6:
+    ref.sensitive_unmanaged_bluetooth_policies: true
+  s7:
+    target.file.size|gt: 0
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

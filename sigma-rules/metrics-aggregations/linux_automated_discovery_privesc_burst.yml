@@ -1,28 +1,44 @@
 # Rule name: Rapid execution of >=4 distinct Linux/macOS recon and privilege-escalation binaries within 10m
 # Prerequisites: Sigma backend | Metrics aggregations | Endpoint process creation with image and command line
-# Log source mapping: product=siem, service=aggregation
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Rapid execution of >=4 distinct Linux/macOS recon and privilege-escalation binaries within 10m - input e
+name: linux_automated_discovery_privesc_burst_e
+id: d50da6e1-5452-52f3-af00-d8fa4b537d11
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.process.file.full_path|re: .+
+  s2:
+    principal.hostname|re: .+
+  s3:
+    metadata.event_type: PROCESS_LAUNCH
+  s4:
+    target.process.file.full_path|re: /(id|whoami|uname|sudo|find|ss|netstat|ip|ps|env|cat)$
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "Rapid execution of >=4 distinct Linux/macOS recon and privilege-escalation binaries within 10m"
 id: 69ea8cd8-7a69-5093-84a6-93ce2bf260e3
 status: experimental
-description: "Detects rapid execution of >=4 distinct Linux/macOS recon and privilege-escalation binaries within 10m. Addresses post-exploitation host enumeration and automated AI/scripted triage. Threshold (>=4 distinct tools and >=12 runs) avoids single admin checks. Assumes Linux/macOS EDR or auditd logs."
+description: Detects rapid execution of >=4 distinct Linux/macOS recon and privilege-escalation binaries within 10m. Addresses post-exploitation host enumeration and automated AI/scripted triage.
+  Threshold (>=4 distinct tools and >=12 runs) avoids single admin checks. Assumes Linux/macOS EDR or auditd logs.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: siem
-  service: aggregation
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "$bin_path !="
-      - "whoami"
-      - "uname"
-      - "sudo"
-      - "find"
-      - "netstat"
-      - "env"
-      - "cat"
-  timeframe: 10m
+    family: linux_automated_discovery_privesc_burst
+    complete: true
+    distinct_bins|gte: 4
+    total_runs|gte: 12
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

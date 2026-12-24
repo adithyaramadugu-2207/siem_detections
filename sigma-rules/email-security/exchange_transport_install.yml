@@ -1,24 +1,37 @@
 # Rule name: Unexpected administrator registers a transport agent on a protected Exchange server
 # Prerequisites: Sigma backend | Email security | On-premises Exchange administrative audit with successful cmdlet result and agent identity.
-# Log source mapping: product=email, service=audit
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): exchange_server_audit, protected_exchange_servers, transport_deployers
 title: "Unexpected administrator registers a transport agent on a protected Exchange server"
 id: 47681ac5-23c6-5b3f-8c02-4f1001eb4f00
 status: experimental
-description: "An unexpected administrator registers a transport agent on a protected Exchange server."
+description: An unexpected administrator registers a transport agent on a protected Exchange server.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.t1505.002
+- attack.persistence
+- attack.t1505.002
 logsource:
-  product: email
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Install-TransportAgent"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    target.resource.name|re: .+
+  s3:
+    target.hostname|re: .+
+  s4:
+    ref.exchange_server_audit: true
+  s5:
+    metadata.product_event_type|cased: Install-TransportAgent
+  s6:
+    security_result.action: ALLOW
+  s7:
+    ref.protected_exchange_servers: true
+  s8:
+    ref.transport_deployers: false
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

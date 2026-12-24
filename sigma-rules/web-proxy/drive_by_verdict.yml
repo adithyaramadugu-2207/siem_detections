@@ -1,24 +1,32 @@
 # Rule name: Proxy permits a response classified as a browser exploit landing page
 # Prerequisites: Sigma backend | Web proxy | Secure web gateway response verdict and transaction disposition.
-# Log source mapping: product=proxy, service=webserver
+# Log source mapping: flattened UDM | selection
 title: "Proxy permits a response classified as a browser exploit landing page"
 id: 1461cf60-519a-5c29-95db-0987a43965c8
 status: experimental
-description: "A proxy permits a response classified as a browser exploit landing page."
+description: A proxy permits a response classified as a browser exploit landing page.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.initial_access
-  - attack.t1189
+- attack.initial_access
+- attack.t1189
 logsource:
-  product: proxy
-  service: webserver
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "browser_exploit_landing"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.ip|re: .+
+  s2:
+    target.hostname|re: .+
+  s3:
+    metadata.event_type: NETWORK_HTTP
+  s4:
+    security_result.rule_name|cased: browser_exploit_landing
+  s5:
+    security_result.action: ALLOW
+  s6:
+    network.http.response_code: 200
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

@@ -1,26 +1,29 @@
 # Rule name: Launchctl bootstraps a per-user launch agent
 # Prerequisites: Sigma backend | macOS | macOS process creation with full image, command line.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Launchctl bootstraps a per-user launch agent"
 id: 9d3a30bc-8208-58af-8883-6d16b9660aa3
 status: experimental
-description: "Launchctl bootstraps a per-user launch agent."
+description: Launchctl bootstraps a per-user launch agent.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1543.001
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1543.001
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "bootstrap."
-      - "LaunchAgents"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])launchctl$
+  s4:
+    target.process.command_line|re: (?i)bootstrap.*/Library/LaunchAgents/
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

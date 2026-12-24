@@ -1,31 +1,30 @@
 # Rule name: Explorer or a browser launching a script interpreter with download or execution indicators
 # Prerequisites: Sigma backend | Windows | Endpoint process creation with image and command line
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Explorer or a browser launching a script interpreter with download or execution indicators"
 id: ae997948-375b-5357-93ec-82e605b38222
 status: experimental
-description: "Detects explorer.exe (Win+R) or browsers spawning shells with remote-fetch or obfuscated arguments typical of ClickFix lures."
+description: Flags Explorer or a browser launching a script interpreter with download or execution indicators.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.t1204.004
+- attack.execution
+- attack.t1204.004
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "explorer"
-      - "msedge"
-      - "chrome"
-      - "firefox"
-      - "brave.exe"
-      - "powershell"
-      - "pwsh"
-      - "cmd"
-  timeframe: 10m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    principal.process.file.full_path|re: (?i)(explorer|msedge|chrome|firefox|brave)\.exe$
+  s4:
+    target.process.file.full_path|re: (?i)(powershell|pwsh|cmd|mshta|wscript|cscript)\.exe$
+  s5:
+    target.process.command_line|re: (?i)(http|https|irm|iex|-enc|-e\s|frombase64|curl|bitsadmin)
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

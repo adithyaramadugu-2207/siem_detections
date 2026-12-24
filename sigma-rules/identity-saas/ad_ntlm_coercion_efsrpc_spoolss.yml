@@ -1,0 +1,25 @@
+title: "AD NTLM Coercion via EFSRPC / SpoolSS Named Pipe Access (PetitPotam/PrinterBug)"
+id: 509cee2b-34e1-54f3-a6d5-9cde382e7e6d
+status: experimental
+description: "Detects AD NTLM Coercion via EFSRPC / SpoolSS Named Pipe Access (PetitPotam/PrinterBug)"
+author: Detection Engineering
+date: 2026-12-24
+tags:
+  - attack.credential_access
+  - attack.lateral_movement
+  - attack.t1187
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 5145
+    RelativeTargetName|contains:
+      - "efsrpc"
+      - "lsarpc"
+      - "spoolss"
+      - "netdfs"
+  condition: selection
+falsepositives:
+  - Authorized administrative or maintenance activity
+level: high

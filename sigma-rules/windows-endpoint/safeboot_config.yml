@@ -1,26 +1,32 @@
 # Rule name: Boot configuration requests minimal Safe Mode
 # Prerequisites: Sigma backend | Windows | Process creation with complete executable path, host and arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Boot configuration requests minimal Safe Mode"
 id: 5f2de34f-c4b9-5e0e-a496-beb0c1a9302b
 status: experimental
-description: "Boot configuration requests minimal Safe Mode."
+description: Boot configuration requests minimal Safe Mode.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1688
+- attack.defense_evasion
+- attack.t1688
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "set"
-      - "safeboot"
-      - "minimal"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])bcdedit\.exe$
+  s4:
+    target.process.command_line|re: (?i)/set
+  s5:
+    target.process.command_line|re: (?i)safeboot
+  s6:
+    target.process.command_line|re: (?i)minimal
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

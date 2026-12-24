@@ -1,27 +1,38 @@
 # Rule name: Tracked Windows parent starts a bare net.exe command resolved to an unapproved public or temporary executable
 # Prerequisites: Sigma backend | Endpoint alerts | Windows process creation with original arguments and parent and child digests joined to the release inventory.
-# Log source mapping: product=endpoint, service=edr_alert
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): tracked_system_net_callers, approved_system_net_hashes
 title: "Tracked Windows parent starts a bare net.exe command resolved to an unapproved public or temporary executable"
 id: e62f8639-c21f-5a7d-9f95-fae9e3c26c71
 status: experimental
-description: "A tracked Windows parent starts a bare net.exe command resolved to an unapproved public or temporary executable."
+description: A tracked Windows parent starts a bare net.exe command resolved to an unapproved public or temporary executable.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.defense_evasion
-  - attack.t1574.008
+- attack.execution
+- attack.defense_evasion
+- attack.t1574.008
 logsource:
-  product: endpoint
-  service: edr_alert
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "snet.exe"
-      - "net.exes"
-      - "a-f0-964"
-  timeframe: 5m
-  condition: selection
+  s1:
+    target.process.file.sha256|re: .+
+  s2:
+    principal.hostname|re: .+
+  s3:
+    metadata.event_type: PROCESS_LAUNCH
+  s4:
+    ref.tracked_system_net_callers: true
+  s5:
+    target.process.command_line|re: (?i)^\s*(net\.exe|"net\.exe")(\s|$)
+  s6:
+    target.process.file.full_path|re: (?i)^[a-z]:\\(Users\\Public|Windows\\Temp|Users\\[^\\]+\\AppData\\Local\\Temp)\\([^\\]+\\)*net\.exe$
+  s7:
+    target.process.file.sha256|re: ^[a-f0-9]{64}$
+  s8:
+    ref.approved_system_net_hashes: false
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

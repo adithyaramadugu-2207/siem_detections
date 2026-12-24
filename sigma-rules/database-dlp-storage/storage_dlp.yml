@@ -1,24 +1,28 @@
 # Rule name: Sensitive outbound file upload to personal cloud storage is allowed
 # Prerequisites: Sigma backend | Database, DLP and storage | DLP file transfer record with confirmed personal tenant and sensitive content policy.
-# Log source mapping: product=database, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Sensitive outbound file upload to personal cloud storage is allowed"
 id: a49f1f50-7c44-5427-9e49-f4725246f15d
 status: experimental
-description: "A sensitive outbound file upload to personal cloud storage is allowed."
+description: A sensitive outbound file upload to personal cloud storage is allowed.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.exfiltration
-  - attack.t1567.002
+- attack.exfiltration
+- attack.t1567.002
 logsource:
-  product: database
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "sensitive_upload_personal_storage"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    target.hostname|re: .+
+  s3:
+    security_result.rule_name|cased: sensitive_upload_personal_storage
+  s4:
+    security_result.action: ALLOW
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

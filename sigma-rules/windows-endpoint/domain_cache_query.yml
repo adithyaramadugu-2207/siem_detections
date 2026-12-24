@@ -1,26 +1,32 @@
 # Rule name: Registry console requests a numbered cached domain logon value
 # Prerequisites: Sigma backend | Windows | Windows process creation with host, image path and complete arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Registry console requests a numbered cached domain logon value"
 id: 870c1091-d2bc-5af4-928d-7c64849a8113
 status: experimental
-description: "Registry console requests a numbered cached domain logon value."
+description: Registry console requests a numbered cached domain logon value.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1003.005
+- attack.credential_access
+- attack.t1003.005
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "squerys"
-      - "SECURITYCaches"
-      - "vsNL0-9s"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])reg\.exe$
+  s4:
+    target.process.command_line|re: (?i)\s+query\s+
+  s5:
+    target.process.command_line|re: (?i)\\SECURITY\\Cache"?\s
+  s6:
+    target.process.command_line|re: (?i)/v\s+"?NL\$[0-9]+"?(\s|$)
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

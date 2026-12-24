@@ -1,28 +1,26 @@
 # Rule name: CyberArk audit messages reporting deletion or clearing of audit records
 # Prerequisites: Sigma backend | Secrets and PAM | CYBERARK_PAM event stream
-# Log source mapping: product=pam, service=audit
+# Log source mapping: flattened UDM | selection
 title: "CyberArk audit messages reporting deletion or clearing of audit records"
 id: 6f70050a-d451-57c4-89b2-13269fdde39e
 status: experimental
-description: "pam audit purge"
+description: Flags CyberArk audit messages reporting deletion or clearing of audit records.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1070
+- attack.defense_evasion
+- attack.t1070
 logsource:
-  product: pam
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "CYBERARK_PAM"
-      - "delete"
-      - "purge"
-      - "clear.audit log"
-      - "record"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: CYBERARK_PAM
+  s3:
+    metadata.description|re: (?i)(delete|purge|clear).*audit (log|record)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

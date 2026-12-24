@@ -1,29 +1,33 @@
 # Rule name: CloudTrail records successful root console access
 # Prerequisites: Sigma backend | Cloud infrastructure | AWS CloudTrail sign-in records with root ARN and ALLOW result.
-# Log source mapping: product=cloud, service=audit
+# Log source mapping: flattened UDM | selection
 title: "CloudTrail records successful root console access"
 id: 54b97668-c956-5593-abb5-faf956e5b567
 status: experimental
-description: "CloudTrail records successful root console access."
+description: CloudTrail records successful root console access.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.initial_access
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.defense_evasion
-  - attack.t1078.004
+- attack.initial_access
+- attack.persistence
+- attack.privilege_escalation
+- attack.defense_evasion
+- attack.t1078.004
 logsource:
-  product: cloud
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "AWS_CLOUDTRAIL"
-      - "ConsoleLogin"
-      - "arn:::iam::0-912:root"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: AWS_CLOUDTRAIL
+  s3:
+    metadata.product_event_type|cased: ConsoleLogin
+  s4:
+    principal.user.userid|re: (?i)^arn:[^:]+:iam::[0-9]{12}:root$
+  s5:
+    security_result.action: ALLOW
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

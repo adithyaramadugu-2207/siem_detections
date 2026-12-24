@@ -1,24 +1,71 @@
 # Rule name: Application accepts a signed cookie for a privileged identity different from the recorded issuance subject
 # Prerequisites: Sigma backend | Identity and SaaS | Independent cookie issuance ledger and accepted application sessions with an opaque immutable issuance ID.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | window
+# Reference membership (ref.NAME): cookie_issuers, successful_cookie_issuance, cookie_validators, accepted_signed_cookie_events, privileged_cookie_subjects
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Application accepts a signed cookie for a privileged identity different from the recorded issuance subject - input issue
+name: cookie_subject_conflict_issue
+id: 96322549-ff1e-522b-bdeb-36aea0ccb079
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.application|re: .+
+  s2:
+    network.session_id|re: .+
+  s3:
+    ref.cookie_issuers: true
+  s4:
+    ref.successful_cookie_issuance: true
+  s5:
+    target.user.userid|re: .+
+  condition: s1 and s2 and s3 and s4 and s5
+level: informational
+---
+title: Application accepts a signed cookie for a privileged identity different from the recorded issuance subject - input use
+name: cookie_subject_conflict_use
+id: 9cfd65cc-7e8b-5f0b-a0bc-71bb854f6e1a
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.application|re: .+
+  s2:
+    network.session_id|re: .+
+  s3:
+    ref.cookie_validators: true
+  s4:
+    ref.accepted_signed_cookie_events: true
+  s5:
+    security_result.action: ALLOW
+  s6:
+    ref.privileged_cookie_subjects: true
+  condition: s1 and s2 and s3 and s4 and s5 and s6
+level: informational
+---
 title: "Application accepts a signed cookie for a privileged identity different from the recorded issuance subject"
 id: fc53fbfd-cdd5-5fc8-aab2-98507ae5dbfe
 status: experimental
-description: "An application accepts a signed cookie for a privileged identity different from the recorded issuance subject."
+description: An application accepts a signed cookie for a privileged identity different from the recorded issuance subject.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1606.001
+- attack.credential_access
+- attack.t1606.001
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "cookie_subject_conflict"
-  timeframe: 1h
+    family: cookie_subject_conflict
+    complete: true
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

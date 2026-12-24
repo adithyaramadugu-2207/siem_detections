@@ -1,25 +1,46 @@
 # Rule name: Compute audit records a burst of snapshot deletion requests
 # Prerequisites: Sigma backend | Cloud infrastructure | GCP Compute Admin Activity snapshot delete methods.
-# Log source mapping: product=cloud, service=audit
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: Compute audit records a burst of snapshot deletion requests - input e
+name: delete_backup_e
+id: cd79d233-e375-5df5-9b65-7e887f64833e
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: GCP_CLOUDAUDIT
+  s3:
+    metadata.product_event_type|re: (?i)(^|\.)compute\.snapshots\.delete$
+  s4:
+    target.resource.name|re: .+
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "Compute audit records a burst of snapshot deletion requests"
 id: 6eaea271-31f6-5542-ad2a-e9dbb748e76a
 status: experimental
-description: "Compute audit records a burst of snapshot deletion requests."
+description: Compute audit records a burst of snapshot deletion requests.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.impact
-  - attack.t1490
-logsource:
-  product: cloud
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "GCP_CLOUDAUDIT"
-      - ".compute.snapshots.delete"
-  timeframe: 10m
-  condition: selection
+- attack.impact
+- attack.t1490
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 5
+    field: target.resource.name
+  rules:
+  - delete_backup_e
+  group-by:
+  - principal.user.userid
+  timespan: 10m

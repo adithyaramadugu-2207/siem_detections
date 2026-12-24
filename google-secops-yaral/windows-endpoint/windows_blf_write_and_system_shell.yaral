@@ -22,7 +22,7 @@ rule non_system_blf_file_creation_in_a_user_writable_path_with_a_system_shell_or
     $blf.metadata.event_type = "FILE_CREATION"
     $blf.principal.hostname = $host
     $blf.target.file.full_path = /\\(Users|Temp|ProgramData)\\.*\.blf$/ nocase
-    $blf.principal.user.userid != /SYSTEM/ nocase
+    not $blf.principal.user.userid = /SYSTEM/ nocase
 
     $sys.metadata.event_type = "PROCESS_LAUNCH"
     $sys.principal.hostname = $host

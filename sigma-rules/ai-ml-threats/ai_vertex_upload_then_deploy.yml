@@ -1,24 +1,57 @@
 # Rule name: One principal uploads and deploys models in quick succession, check release approval
 # Prerequisites: Sigma backend | AI and ML | GCP_CLOUDAUDIT event stream
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | temporal_ordered
+# Load all documents together. Alert only on the final correlation.
+title: One principal uploads and deploys models in quick succession, check release approval - input start
+name: ai_vertex_upload_then_deploy_start
+id: 496d4501-069f-59f8-9764-c602d09c94c7
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: GCP_CLOUDAUDIT
+  s3:
+    metadata.product_event_type|re: ^(google\.cloud\.aiplatform\.v1(beta1)?\.ModelService\.UploadModel)$
+  condition: s1 and s2 and s3
+level: informational
+---
+title: One principal uploads and deploys models in quick succession, check release approval - input next
+name: ai_vertex_upload_then_deploy_next
+id: c6f40c61-45a9-51e4-a990-af60790fdf39
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: GCP_CLOUDAUDIT
+  s3:
+    metadata.product_event_type|re: ^(google\.cloud\.aiplatform\.v1(beta1)?\.EndpointService\.DeployModel)$
+  condition: s1 and s2 and s3
+level: informational
+---
 title: "One principal uploads and deploys models in quick succession, check release approval"
 id: f968a5e7-a62d-5df4-bfa5-ff512ba63e14
 status: experimental
-description: "One principal uploads and deploys models in quick succession, check release approval."
+description: One principal uploads and deploys models in quick succession, check release approval.
 author: Detection Engineering
 date: 2026-12-23
-logsource:
-  product: ai_ml
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "GCP_CLOUDAUDIT"
-      - "GCP_CLOUDAUDIT"
-      - "google.cloud.aiplatform.v1beta1.ModelService.UploadModel"
-      - "google.cloud.aiplatform.v1beta1.EndpointService.DeployModel"
-  timeframe: 30m
-  condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: temporal_ordered
+  rules:
+  - ai_vertex_upload_then_deploy_start
+  - ai_vertex_upload_then_deploy_next
+  group-by:
+  - principal.user.userid
+  timespan: 30m

@@ -1,25 +1,39 @@
 # Rule name: CA issues an authentication certificate for a protected identity to a different requester
 # Prerequisites: Sigma backend | Identity and SaaS | AD CS Security 4887 enriched from issued certificate and CA request records by CA and request ID.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): issuing_ca_hosts, authentication_templates, protected_certificate_subjects, delegated_enrollment_agents
 title: "CA issues an authentication certificate for a protected identity to a different requester"
 id: 131d34de-29c9-55f8-904b-dd6ce07b3721
 status: experimental
-description: "A CA issues an authentication certificate for a protected identity to a different requester."
+description: A CA issues an authentication certificate for a protected identity to a different requester.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1649
+- attack.credential_access
+- attack.t1649
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "WINEVTLOG"
-      - "4887"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    target.user.userid|re: .+
+  s3:
+    metadata.log_type: WINEVTLOG
+  s4:
+    metadata.product_event_type|cased: '4887'
+  s5:
+    ref.issuing_ca_hosts: true
+  s6:
+    ref.authentication_templates: true
+  s7:
+    ref.protected_certificate_subjects: true
+  s8:
+    principal.user.userid|fieldref: target.user.userid
+  s9:
+    ref.delegated_enrollment_agents: false
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and not s8 and s9
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

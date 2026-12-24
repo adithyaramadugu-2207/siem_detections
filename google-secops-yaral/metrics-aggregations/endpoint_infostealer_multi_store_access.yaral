@@ -17,9 +17,9 @@ rule non_browser_process_accessing_at_least_3_distinct_browser_credential_cookie
     mitre_attack_technique = "T1555.003, T1539"
 
   events:
-    $e.metadata.event_type = /FILE_READ|FILE_OPEN/
+    ($e.metadata.event_type = "FILE_READ" or $e.metadata.event_type = "FILE_OPEN")
     $e.principal.hostname = $host
-    $e.principal.process.file.full_path != /(chrome|msedge|firefox|brave|opera|Code)\.exe$/ nocase
+    not $e.principal.process.file.full_path = /(chrome|msedge|firefox|brave|opera|Code)\.exe$/ nocase
     $e.target.file.full_path = /\\(Google\\Chrome|Microsoft\\Edge|BraveSoftware)\\User Data\\.*(Login Data|Cookies|Local State|Web Data)$/ nocase
     $e.target.file.full_path = $target_file
     $host != ""

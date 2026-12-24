@@ -1,24 +1,33 @@
 # Rule name: Defender for Identity flags a suspicious application ticket presentation to a sensitive service host
 # Prerequisites: Sigma backend | Identity and SaaS | Microsoft Defender for Identity alerts with normalized affected host, exact title and alert ID.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): mdi_alert_products, mdi_alert_types, mdi_sensitive_services
 title: "Defender for Identity flags a suspicious application ticket presentation to a sensitive service host"
 id: 3f7e43f6-c0cc-5a40-9c22-db06bc7d9a2f
 status: experimental
-description: "Defender for Identity flags a suspicious application ticket presentation to a sensitive service host."
+description: Defender for Identity flags a suspicious application ticket presentation to a sensitive service host.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1558.002
+- attack.credential_access
+- attack.t1558.002
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Suspicious Kerberos authentication (AP-REQ)"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.product_log_id|re: .+
+  s2:
+    target.hostname|re: .+
+  s3:
+    ref.mdi_alert_products: true
+  s4:
+    ref.mdi_alert_types: true
+  s5:
+    security_result.rule_name: Suspicious Kerberos authentication (AP-REQ)
+  s6:
+    ref.mdi_sensitive_services: true
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

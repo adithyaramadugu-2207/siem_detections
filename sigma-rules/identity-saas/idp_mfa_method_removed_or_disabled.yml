@@ -1,33 +1,28 @@
 # Rule name: Removal or disablement of authentication factors
 # Prerequisites: Sigma backend | Identity and SaaS | Directory or identity provider authentication audit
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | selection
 title: "Removal or disablement of authentication factors"
 id: 37c54967-2962-5792-821d-013c7fa41642
 status: experimental
-description: "MFA Method Removed or Disabled for User Account"
+description: Flags removal or disablement of authentication factors.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.defense_evasion
-  - attack.credential_access
-  - attack.t1556.006
+- attack.persistence
+- attack.defense_evasion
+- attack.credential_access
+- attack.t1556.006
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Entra"
-      - "Azure AD"
-      - "Okta"
-      - "Duo"
-      - "Disable.MFA"
-      - "Delete.authentication method"
-      - "Remove.factor"
-      - "MFA disabled"
-  timeframe: 15m
-  condition: selection
+  s1:
+    target.user.userid|re: .+
+  s2:
+    metadata.product_name|re: (?i)Entra|Azure AD|Okta|Duo
+  s3:
+    metadata.description|re: (?i)(Disable.*MFA|Delete.*authentication method|Remove.*factor|MFA disabled)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

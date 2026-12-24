@@ -1,25 +1,43 @@
 # Rule name: At least 15 Kerberos service ticket events containing the RC4 marker from one IP
 # Prerequisites: Sigma backend | Identity and SaaS | Directory or identity provider authentication audit
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | event_count
+# Load all documents together. Alert only on the final correlation.
+title: At least 15 Kerberos service ticket events containing the RC4 marker from one IP - input e
+name: idp_ad_kerberoasting_rc4_tgs_burst_e
+id: 2688bda7-a421-5290-907f-e891976de787
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.product_event_type|cased: '4769'
+  s3:
+    metadata.description|re: (?i)0x17
+  condition: s1 and s2 and s3
+level: informational
+---
 title: "At least 15 Kerberos service ticket events containing the RC4 marker from one IP"
 id: 97a96631-0b81-52db-be0d-d8ed387945ec
 status: experimental
-description: "Active Directory Kerberoasting RC4 (0x17) TGS Burst"
+description: Counts at least 15 Kerberos service ticket events containing the RC4 marker from one IP.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1558.003
-logsource:
-  product: identity
-  service: authentication
-detection:
-  selection:
-    keywords|contains:
-      - "4769"
-      - "0x17"
-  timeframe: 15m
-  condition: selection
+- attack.credential_access
+- attack.t1558.003
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: event_count
+  condition:
+    gte: 15
+  rules:
+  - idp_ad_kerberoasting_rc4_tgs_burst_e
+  group-by:
+  - principal.ip
+  timespan: 15m

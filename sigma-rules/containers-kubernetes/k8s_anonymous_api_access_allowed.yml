@@ -1,25 +1,25 @@
 # Rule name: Kubernetes API activity allowed for the anonymous identity
 # Prerequisites: Sigma backend | Containers kubernetes | Kubernetes API server audit including request objects and decisions
-# Log source mapping: product=kubernetes, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Kubernetes API activity allowed for the anonymous identity"
 id: faa6304e-7170-5fd5-a581-026ea474acb5
 status: experimental
-description: "Kubernetes API Request by system:anonymous Allowed"
+description: Flags Kubernetes API activity allowed for the anonymous identity.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: kubernetes
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "system:anonymous"
-      - "Kubernetes"
-      - "EKS"
-      - "GKE"
-      - "AKS"
-  timeframe: 15m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.product_name|re: (?i)Kubernetes|EKS|GKE|AKS
+  s3:
+    principal.user.userid|cased: system:anonymous
+  s4:
+    security_result.action: ALLOW
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

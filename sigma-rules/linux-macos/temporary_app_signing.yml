@@ -1,27 +1,34 @@
 # Rule name: Developer ID signature replacement on a temporary application
 # Prerequisites: Sigma backend | Unix | Unix process creation with host, image path and complete arguments.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Developer ID signature replacement on a temporary application"
 id: 498e9eef-404a-58b2-8546-4118b457bc60
 status: experimental
-description: "Code signing utility requests replacement of an application signature in temporary storage using a Developer ID."
+description: Code signing utility requests replacement of an application signature in temporary storage using a Developer ID.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1553.002
+- attack.defense_evasion
+- attack.t1553.002
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "--force"
-      - "--sign"
-      - "DevelopersIDsApplication:"
-      - "tmp"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])codesign$
+  s4:
+    target.process.command_line|re: (?i)--force
+  s5:
+    target.process.command_line|re: (?i)--sign
+  s6:
+    target.process.command_line|re: '(?i)Developer\s+ID\s+Application:'
+  s7:
+    target.process.command_line|re: (?i)/tmp/[^"]*\.app(\s|"|$)
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

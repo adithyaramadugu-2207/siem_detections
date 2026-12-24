@@ -1,26 +1,32 @@
 # Rule name: Event utility requests disabling the PowerShell Operational channel
 # Prerequisites: Sigma backend | Windows | Windows process creation with host, full executable path and original arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Event utility requests disabling the PowerShell Operational channel"
 id: 0d7bb87a-fac7-5757-8780-0b4ba1dddab2
 status: experimental
-description: "Event utility requests disabling the PowerShell Operational channel."
+description: Event utility requests disabling the PowerShell Operational channel.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1685.001
+- attack.defense_evasion
+- attack.t1685.001
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "ssls"
-      - "Microsoft-Windows-PowerShell"
-      - "e:false"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])wevtutil\.exe$
+  s4:
+    target.process.command_line|re: (?i)\s+sl\s+
+  s5:
+    target.process.command_line|re: (?i)Microsoft-Windows-PowerShell/Operational
+  s6:
+    target.process.command_line|re: (?i)/e:false
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

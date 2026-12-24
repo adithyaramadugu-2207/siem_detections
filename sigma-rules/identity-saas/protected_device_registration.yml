@@ -1,25 +1,38 @@
 # Rule name: Protected identity receives a device registration outside the provisioning actor list
 # Prerequisites: Sigma backend | Identity and SaaS | Successful Entra Register device events with verified registered owner and device ID.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): entra_directory_audit, protected_device_owners, device_provisioning_actors
 title: "Protected identity receives a device registration outside the provisioning actor list"
 id: 29a869b1-ca6f-520c-8802-61945b0babbf
 status: experimental
-description: "A protected identity receives a device registration outside the provisioning actor list."
+description: A protected identity receives a device registration outside the provisioning actor list.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1098.005
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098.005
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Register device"
-  timeframe: 5m
-  condition: selection
+  s1:
+    target.asset_id|re: .+
+  s2:
+    target.user.userid|re: .+
+  s3:
+    ref.entra_directory_audit: true
+  s4:
+    metadata.product_event_type|cased: Register device
+  s5:
+    security_result.action: ALLOW
+  s6:
+    ref.protected_device_owners: true
+  s7:
+    principal.user.userid|re: .+
+  s8:
+    ref.device_provisioning_actors: false
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

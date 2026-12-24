@@ -1,26 +1,26 @@
 # Rule name: Deletion of a CyberArk safe
 # Prerequisites: Sigma backend | Secrets and PAM | CYBERARK_PAM event stream
-# Log source mapping: product=pam, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Deletion of a CyberArk safe"
 id: 97ac7823-7af9-53ca-a7e0-be05cd7a8c4f
 status: experimental
-description: "pam safe deleted"
+description: Flags deletion of a CyberArk safe.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.impact
-  - attack.t1485
+- attack.impact
+- attack.t1485
 logsource:
-  product: pam
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "CYBERARK_PAM"
-      - "delete dsafe"
-      - "safe.deleted"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: CYBERARK_PAM
+  s3:
+    metadata.description|re: (?i)(delete[ d]*safe|safe.*deleted)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

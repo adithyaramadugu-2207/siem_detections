@@ -1,29 +1,33 @@
 # Rule name: Kubernetes cluster-admin binding created
 # Prerequisites: Sigma backend | Containers kubernetes | Kubernetes audit with verb mapped to operation, stage to description and requestBody.roleRef.name to target group.
-# Log source mapping: product=kubernetes, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Kubernetes cluster-admin binding created"
 id: 72808e60-ab06-58b0-9d2a-af9812d61ebb
 status: experimental
-description: "Kubernetes cluster-admin binding created."
+description: Kubernetes cluster-admin binding created.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1098.006
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098.006
 logsource:
-  product: kubernetes
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "KUBERNETES_AUDIT"
-      - "ResponseComplete"
-      - "cluster-admin"
-      - "create"
-      - "clusterrolebindings"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: KUBERNETES_AUDIT
+  s3:
+    target.url|re: (?i)/clusterrolebindings(\?|$)
+  s4:
+    metadata.description|cased: ResponseComplete
+  s5:
+    target.group.group_display_name|cased: cluster-admin
+  s6:
+    metadata.product_event_type|cased: create
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

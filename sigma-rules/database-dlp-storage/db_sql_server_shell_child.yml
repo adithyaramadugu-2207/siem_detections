@@ -1,27 +1,28 @@
 # Rule name: SQL Server launching a command shell, PowerShell or Windows Script Host
 # Prerequisites: Sigma backend | Database, DLP and storage | Endpoint process creation with image and command line
-# Log source mapping: product=database, service=audit
+# Log source mapping: flattened UDM | selection
 title: "SQL Server launching a command shell, PowerShell or Windows Script Host"
 id: 718697f3-a19f-5737-b399-c9c77fa030db
 status: experimental
-description: "db sql server shell child"
+description: Flags SQL Server launching a command shell, PowerShell or Windows Script Host.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.t1059
+- attack.execution
+- attack.t1059
 logsource:
-  product: database
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "sqlservr.exe"
-      - "cmd"
-      - "powershell"
-      - "wscript.exe"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    principal.process.file.full_path|re: (?i)sqlservr\.exe$
+  s4:
+    target.process.file.full_path|re: (?i)(cmd|powershell|wscript)\.exe$
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

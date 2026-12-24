@@ -1,26 +1,32 @@
 # Rule name: Hashcat requests an NTLM dictionary attack with an NTDS-named input
 # Prerequisites: Sigma backend | Windows | Windows process creation with host, target image and arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Hashcat requests an NTLM dictionary attack with an NTDS-named input"
 id: bc753d04-6aea-58c9-8ef1-71dc7ac08455
 status: experimental
-description: "Hashcat requests an NTLM dictionary attack with an NTDS-named input."
+description: Hashcat requests an NTLM dictionary attack with an NTDS-named input.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1110.002
+- attack.credential_access
+- attack.t1110.002
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "s-ms1000s"
-      - "s-as0s"
-      - ".ntds"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])hashcat\.exe$
+  s4:
+    target.process.command_line|re: (?i)\s+-m\s+1000\s+
+  s5:
+    target.process.command_line|re: (?i)\s+-a\s+0\s+
+  s6:
+    target.process.command_line|re: (?i)\.ntds
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

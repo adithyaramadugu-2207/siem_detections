@@ -1,26 +1,48 @@
 # Rule name: One IP generates rejected logins for 15 different users
 # Prerequisites: Sigma backend | Identity and SaaS | Entra or Okta sign-in audit with failed target accounts.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: One IP generates rejected logins for 15 different users - input e
+name: idp_spray_e
+id: 219a8af0-d7e3-5cf9-b2a7-922e1db07b7b
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: USER_LOGIN
+  s3:
+    metadata.product_name|re: (?i)(Entra|Azure AD|Okta)
+  s4:
+    security_result.action: BLOCK
+  s5:
+    target.user.userid|re: .+
+  condition: s1 and s2 and s3 and s4 and s5
+level: informational
+---
 title: "One IP generates rejected logins for 15 different users"
 id: 5ca827da-371f-516a-8588-032bcdd087cf
 status: experimental
-description: "One IP generates rejected logins for 15 different users."
+description: One IP generates rejected logins for 15 different users.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1110.003
-logsource:
-  product: identity
-  service: authentication
-detection:
-  selection:
-    keywords|contains:
-      - "Entra"
-      - "Azure AD"
-      - "Okta"
-  timeframe: 10m
-  condition: selection
+- attack.credential_access
+- attack.t1110.003
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 15
+    field: target.user.userid
+  rules:
+  - idp_spray_e
+  group-by:
+  - principal.ip
+  timespan: 10m

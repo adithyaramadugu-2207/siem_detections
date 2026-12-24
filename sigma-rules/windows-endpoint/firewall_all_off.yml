@@ -1,26 +1,32 @@
 # Rule name: Netsh requests disabling all Windows firewall profiles
 # Prerequisites: Sigma backend | Windows | Process creation with complete executable path, host and arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Netsh requests disabling all Windows firewall profiles"
 id: dc7f7016-e316-52ad-9b1e-6e6f2cf0f751
 status: experimental
-description: "Netsh requests disabling all Windows firewall profiles."
+description: Netsh requests disabling all Windows firewall profiles.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1686.003
+- attack.defense_evasion
+- attack.t1686.003
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "advfirewall"
-      - "allprofiles"
-      - "state off"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])netsh\.exe$
+  s4:
+    target.process.command_line|re: (?i)advfirewall
+  s5:
+    target.process.command_line|re: (?i)allprofiles
+  s6:
+    target.process.command_line|re: (?i)state off
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

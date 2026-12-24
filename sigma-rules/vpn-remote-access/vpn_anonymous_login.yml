@@ -1,28 +1,33 @@
 # Rule name: VPN appliance accepts a session flagged by its authentication risk engine
 # Prerequisites: Sigma backend | VPN and remote access | GlobalProtect, FortiGate or NetScaler VPN decision with anonymizer finding.
-# Log source mapping: product=vpn, service=authentication
+# Log source mapping: flattened UDM | selection
 title: "VPN appliance accepts a session flagged by its authentication risk engine"
 id: 52716e1c-4c99-5d9b-a5ce-6e16f161321f
 status: experimental
-description: "VPN appliance accepts a session flagged by its authentication risk engine."
+description: VPN appliance accepts a session flagged by its authentication risk engine.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.initial_access
-  - attack.persistence
-  - attack.t1133
+- attack.initial_access
+- attack.persistence
+- attack.t1133
 logsource:
-  product: vpn
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "anonymizer_source"
-      - "GlobalProtect"
-      - "FortiGate"
-      - "NetScaler"
-  timeframe: 10m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    principal.ip|re: .+
+  s3:
+    metadata.event_type: USER_LOGIN
+  s4:
+    metadata.product_name|re: (?i)(GlobalProtect|FortiGate|NetScaler)
+  s5:
+    security_result.rule_name|cased: anonymizer_source
+  s6:
+    security_result.action: ALLOW
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

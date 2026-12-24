@@ -1,21 +1,24 @@
 # Rule name: HTTP destination hostnames against listed malicious domains
 # Prerequisites: Sigma backend | Threat intel | Web access logs with indicator matching with HTTP access logs
-# Log source mapping: product=network, service=threat_intel
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): malicious_domains
 title: "HTTP destination hostnames against listed malicious domains"
 id: 833ddf9d-7490-507e-bc42-dd33d82ae25f
 status: experimental
-description: "ioc proxy host"
+description: Matches HTTP destination hostnames against listed malicious domains.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: network
-  service: threat_intel
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "ioc_proxy_host"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.event_type: NETWORK_HTTP
+  s3:
+    ref.malicious_domains: true
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

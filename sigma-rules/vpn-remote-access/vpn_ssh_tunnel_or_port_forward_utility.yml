@@ -1,24 +1,26 @@
 # Rule name: SSH commands requesting local, remote or dynamic forwarding
 # Prerequisites: Sigma backend | VPN and remote access | Endpoint process creation with image and command line
-# Log source mapping: product=vpn, service=authentication
+# Log source mapping: flattened UDM | selection
 title: "SSH commands requesting local, remote or dynamic forwarding"
 id: fbfb6b5b-5194-5f22-97e0-4ce282dca8c5
 status: experimental
-description: "SSH Local/Remote Port Forwarding Tunnel (ssh -L/-R/-D)"
+description: Flags SSH commands requesting local, remote or dynamic forwarding.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.command_and_control
-  - attack.t1572
+- attack.command_and_control
+- attack.t1572
 logsource:
-  product: vpn
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "ssh.s-LRDs"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.command_line|re: (?i)ssh.*\s-[LRD]\s+
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

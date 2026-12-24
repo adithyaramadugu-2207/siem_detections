@@ -1,30 +1,26 @@
 # Rule name: Kubernetes audit records mentioning hostPath volumes or container runtime sockets
 # Prerequisites: Sigma backend | Containers kubernetes | Kubernetes API server audit including request objects and decisions
-# Log source mapping: product=kubernetes, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Kubernetes audit records mentioning hostPath volumes or container runtime sockets"
 id: 10802582-7552-57fa-a0b7-736c9528cd8b
 status: experimental
-description: "Pod Created Mounting Sensitive HostPath (/etc, /var/run/docker.sock)"
+description: Flags Kubernetes audit records mentioning hostPath volumes or container runtime sockets.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.privilege_escalation
-  - attack.t1611
+- attack.privilege_escalation
+- attack.t1611
 logsource:
-  product: kubernetes
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Kubernetes"
-      - "EKS"
-      - "GKE"
-      - "AKS"
-      - "hostPath"
-      - "docker.sock"
-      - "containerd.sock"
-  timeframe: 15m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.product_name|re: (?i)Kubernetes|EKS|GKE|AKS
+  s3:
+    metadata.description|re: (?i)(hostPath|docker\.sock|containerd\.sock)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

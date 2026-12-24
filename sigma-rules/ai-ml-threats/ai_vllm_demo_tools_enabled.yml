@@ -1,22 +1,25 @@
 # Rule name: VLLM serving process enables the built-in demo tool server with code execution capability
 # Prerequisites: Sigma backend | AI and ML | Endpoint process creation with image and command line
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | selection
 title: "VLLM serving process enables the built-in demo tool server with code execution capability"
 id: 06b7e383-cf49-556d-b383-ea08df20bd64
 status: experimental
-description: "A vLLM serving process enables the built-in demo tool server with code execution capability."
+description: A vLLM serving process enables the built-in demo tool server with code execution capability.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: ai_ml
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "bvllm.exex27sserves.s--tool-server"
-      - "sdemos"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])(vllm|python([23](\.[0-9]+)?)?)(\.exe)?$
+  s4:
+    target.process.command_line|re: (?i)\bvllm(\.exe)?["\x27]?\s+serve\s+(.+\s)?--tool-server(=|\s+)demo(\s|$)
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

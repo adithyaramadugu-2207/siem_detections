@@ -1,25 +1,26 @@
 # Rule name: Removal of a datastore from vCenter
 # Prerequisites: Sigma backend | Virtualization | VMWARE_VCENTER event stream
-# Log source mapping: product=virtualization, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Removal of a datastore from vCenter"
 id: 9721bf72-64e2-5e15-9ff6-9b1f94ee12b1
 status: experimental
-description: "vcenter datastore removed"
+description: Flags removal of a datastore from vCenter.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.impact
-  - attack.t1485
+- attack.impact
+- attack.t1485
 logsource:
-  product: virtualization
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "VMWARE_VCENTER"
-      - "DatastoreRemovedEvent"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: VMWARE_VCENTER
+  s3:
+    metadata.product_event_type|re: (?i)DatastoreRemovedEvent
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

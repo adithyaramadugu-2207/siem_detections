@@ -1,21 +1,40 @@
 # Rule name: At least 30 requests from one IP with scripting or automation user agents
 # Prerequisites: Sigma backend | Web proxy | HTTP proxy access and transfer logs
-# Log source mapping: product=proxy, service=webserver
+# Log source mapping: flattened UDM | event_count
+# Load all documents together. Alert only on the final correlation.
+title: At least 30 requests from one IP with scripting or automation user agents - input e
+name: proxy_suspicious_user_agent_curl_python_powershell_e
+id: 09b05861-a71b-5402-bc96-4121edb2962f
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_HTTP
+  s3:
+    network.http.user_agent|re: (?i)(curl/|python-requests|Go-http-client|WindowsPowerShell)
+  condition: s1 and s2 and s3
+level: informational
+---
 title: "At least 30 requests from one IP with scripting or automation user agents"
 id: a65619ab-4e4e-5534-9d49-965c766a6c5a
 status: experimental
-description: "Anomalous Automated User-Agent (curl/python/PowerShell) Outbound"
+description: Counts at least 30 requests from one IP with scripting or automation user agents.
 author: Detection Engineering
 date: 2026-12-23
-logsource:
-  product: proxy
-  service: webserver
-detection:
-  selection:
-    keywords|contains:
-      - "curl"
-  timeframe: 15m
-  condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium
+correlation:
+  type: event_count
+  condition:
+    gte: 30
+  rules:
+  - proxy_suspicious_user_agent_curl_python_powershell_e
+  group-by:
+  - principal.ip
+  timespan: 15m

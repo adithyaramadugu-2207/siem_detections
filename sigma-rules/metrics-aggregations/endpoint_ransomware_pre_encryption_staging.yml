@@ -1,24 +1,47 @@
 # Rule name: Multiple recovery-inhibition or pre-encryption staging commands on a host within 10m
 # Prerequisites: Sigma backend | Metrics aggregations | Endpoint process creation with image and command line
-# Log source mapping: product=siem, service=aggregation
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Multiple recovery-inhibition or pre-encryption staging commands on a host within 10m - input e
+name: endpoint_ransomware_pre_encryption_staging_e
+id: 8e0c9370-0efc-53a0-a4e9-a715e923f013
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.process.command_line|re: .+
+  s2:
+    principal.hostname|re: .+
+  s3:
+    metadata.event_type: PROCESS_LAUNCH
+  s4:
+    target.process.command_line|re: (?i)(vssadmin.*delete\s+shadows|wmic.*shadowcopy\s+delete|wbadmin\s+delete\s+catalog|bcdedit.*recoveryenabled\s+no|cipher\s+/w)
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "Multiple recovery-inhibition or pre-encryption staging commands on a host within 10m"
 id: 64c0453a-9750-5a15-9851-f0894dbaaaf5
 status: experimental
-description: "Detects multiple recovery-inhibition or pre-encryption staging commands on a host within 10m. Addresses <30m ransomware breakout and recovery-denial playbooks. Threshold (>=3 events and >=2 distinct command lines in 10m) confirms chained tampering. Assumes Windows EDR/Sysmon process logs."
+description: Detects multiple recovery-inhibition or pre-encryption staging commands on a host within 10m. Addresses <30m ransomware breakout and recovery-denial playbooks. Threshold (>=3 events
+  and >=2 distinct command lines in 10m) confirms chained tampering. Assumes Windows EDR/Sysmon process logs.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.impact
-  - attack.t1490
+- attack.impact
+- attack.t1490
 logsource:
-  product: siem
-  service: aggregation
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "$cmd !="
-  timeframe: 10m
+    family: endpoint_ransomware_pre_encryption_staging
+    complete: true
+    event_count|gte: 3
+    distinct_cmds|gte: 2
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

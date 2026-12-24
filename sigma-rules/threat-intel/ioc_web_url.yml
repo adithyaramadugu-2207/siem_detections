@@ -1,21 +1,24 @@
 # Rule name: HTTP URLs against listed malicious URLs
 # Prerequisites: Sigma backend | Threat intel | Web access logs with indicator matching with HTTP access logs
-# Log source mapping: product=network, service=threat_intel
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): malicious_urls
 title: "HTTP URLs against listed malicious URLs"
 id: 6c35b205-0bcb-5025-9fad-2c1589da7cec
 status: experimental
-description: "ioc web url"
+description: Matches HTTP URLs against listed malicious URLs.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: network
-  service: threat_intel
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "ioc_web_url"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.event_type: NETWORK_HTTP
+  s3:
+    ref.malicious_urls: true
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

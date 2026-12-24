@@ -1,26 +1,43 @@
 # Rule name: Compromised internal accounts launching lateral phishing blasts (>=20 distinct internal recipients within 10m)
 # Prerequisites: Sigma backend | Metrics aggregations | Mail tenant activity, message trace and administration audit
-# Log source mapping: product=siem, service=aggregation
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: Compromised internal accounts launching lateral phishing blasts (>=20 distinct internal recipients within 10m) - input e
+name: email_internal_phishing_lateral_fanout_e
+id: 700be916-7928-5841-bca6-5abc42a34d80
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.user.email_addresses|re: .+
+  s2:
+    principal.user.userid|re: .+
+  s3:
+    metadata.product_name|re: (?i)Office 365|M365|Exchange|Google Workspace
+  s4:
+    metadata.product_event_type|cased: Send
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "Compromised internal accounts launching lateral phishing blasts (>=20 distinct internal recipients within 10m)"
 id: b8d4be28-ed7d-5871-bb49-167695c2726a
 status: experimental
-description: "Detects compromised internal accounts launching lateral phishing blasts (>=20 distinct internal recipients within 10m)."
+description: Detects compromised internal accounts launching lateral phishing blasts (>=20 distinct internal recipients within 10m).
 author: Detection Engineering
 date: 2026-12-23
-logsource:
-  product: siem
-  service: aggregation
-detection:
-  selection:
-    keywords|contains:
-      - "Send"
-      - "$recipient !="
-      - "Office 365"
-      - "M365"
-      - "Exchange"
-      - "Google Workspace"
-  timeframe: 10m
-  condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 20
+    field: target.user.email_addresses
+  rules:
+  - email_internal_phishing_lateral_fanout_e
+  group-by:
+  - principal.user.userid
+  timespan: 10m

@@ -1,32 +1,52 @@
 # Rule name: Non-browser process accessing >=3 distinct browser credential, cookie, or state files within 5m
 # Prerequisites: Sigma backend | Metrics aggregations | Endpoint process and file activity
-# Log source mapping: product=siem, service=aggregation
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: Non-browser process accessing >=3 distinct browser credential, cookie, or state files within 5m - input e
+name: endpoint_infostealer_multi_store_access_e
+id: f8bb1e7d-6b43-52ee-8f0b-e68403b20049
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.hostname|re: .+
+  s2:
+    target.file.full_path|re: .+
+  s3:
+    metadata.event_type: FILE_READ
+  s4:
+    metadata.event_type: FILE_OPEN
+  s5:
+    principal.process.file.full_path|re: (?i)(chrome|msedge|firefox|brave|opera|Code)\.exe$
+  s6:
+    target.file.full_path|re: (?i)\\(Google\\Chrome|Microsoft\\Edge|BraveSoftware)\\User Data\\.*(Login Data|Cookies|Local State|Web Data)$
+  condition: s1 and s2 and (s3 or s4) and not s5 and s6
+level: informational
+---
 title: "Non-browser process accessing >=3 distinct browser credential, cookie, or state files within 5m"
 id: 8b58eb59-b923-5198-9cc5-5dd7a625d111
 status: experimental
-description: "Detects a non-browser process accessing >=3 distinct browser credential, cookie, or state files within 5m. Addresses Lumma/RedLine/StealC/Vidar infostealers harvesting session cookies. Threshold (>=3 distinct files) separates systematic harvesting from single-file locks. Assumes EDR file-access telemetry."
+description: Detects a non-browser process accessing >=3 distinct browser credential, cookie, or state files within 5m. Addresses Lumma/RedLine/StealC/Vidar infostealers harvesting session cookies.
+  Threshold (>=3 distinct files) separates systematic harvesting from single-file locks. Assumes EDR file-access telemetry.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1539
-  - attack.t1555.003
-logsource:
-  product: siem
-  service: aggregation
-detection:
-  selection:
-    keywords|contains:
-      - "$target_file !="
-      - "FILE_READ"
-      - "FILE_OPEN"
-      - "chrome"
-      - "msedge"
-      - "firefox"
-      - "brave"
-      - "opera"
-  timeframe: 5m
-  condition: selection
+- attack.credential_access
+- attack.t1539
+- attack.t1555.003
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical
+correlation:
+  type: value_count
+  condition:
+    gte: 3
+    field: target.file.full_path
+  rules:
+  - endpoint_infostealer_multi_store_access_e
+  group-by:
+  - principal.hostname
+  timespan: 5m

@@ -1,27 +1,46 @@
 # Rule name: Network operator requests configurations on five devices in five minutes
 # Prerequisites: Sigma backend | Network firewall | Cisco AAA command accounting with network device mapped to target hostname.
-# Log source mapping: product=firewall, service=network_connection
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: Network operator requests configurations on five devices in five minutes - input e
+name: network_config_sweep_e
+id: b23a78de-3ea1-550e-a457-2430c79f7b8d
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_name|re: (?i)Cisco IOS|NX-OS
+  s3:
+    metadata.description|re: (?i)\bshow\s+(running-config|startup-config)\b
+  s4:
+    target.hostname|re: .+
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "Network operator requests configurations on five devices in five minutes"
 id: bc51d065-efad-59d7-bc01-9e257449e60a
 status: experimental
-description: "A network operator requests configurations on five devices in five minutes."
+description: A network operator requests configurations on five devices in five minutes.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.collection
-  - attack.t1602.002
-logsource:
-  product: firewall
-  service: network_connection
-detection:
-  selection:
-    keywords|contains:
-      - "Cisco IOS"
-      - "NX-OS"
-      - "bshowsrunning-config"
-      - "startup-configb"
-  timeframe: 5m
-  condition: selection
+- attack.collection
+- attack.t1602.002
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 5
+    field: target.hostname
+  rules:
+  - network_config_sweep_e
+  group-by:
+  - principal.user.userid
+  timespan: 5m

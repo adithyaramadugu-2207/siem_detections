@@ -1,28 +1,30 @@
 # Rule name: S3 lifecycle configuration references one-day expiration
 # Prerequisites: Sigma backend | Cloud infrastructure | CloudTrail PutBucketLifecycle with parsed expiration days normalized in description.
-# Log source mapping: product=cloud, service=audit
+# Log source mapping: flattened UDM | selection
 title: "S3 lifecycle configuration references one-day expiration"
 id: a908d03d-59e2-57a9-b0d8-20bd49e9f925
 status: experimental
-description: "S3 lifecycle configuration references one-day expiration."
+description: S3 lifecycle configuration references one-day expiration.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.impact
-  - attack.t1485.001
+- attack.impact
+- attack.t1485.001
 logsource:
-  product: cloud
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "AWS_CLOUDTRAIL"
-      - "s3.amazonaws.com"
-      - "PutBucketLifecycle"
-      - "PutBucketLifecycleConfiguration"
-      - "bExpirationDayss:s1b"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: AWS_CLOUDTRAIL
+  s3:
+    target.application|cased: s3.amazonaws.com
+  s4:
+    metadata.product_event_type|re: ^(PutBucketLifecycle|PutBucketLifecycleConfiguration)$
+  s5:
+    metadata.description|re: (?i)\bExpirationDays\s*[:=]\s*1\b
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

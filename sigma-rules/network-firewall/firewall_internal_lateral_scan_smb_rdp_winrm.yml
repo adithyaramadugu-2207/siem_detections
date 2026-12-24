@@ -1,25 +1,66 @@
 # Rule name: Source reaching at least 10 private destinations on remote management or file sharing ports
 # Prerequisites: Sigma backend | Network firewall | Firewall session and action logs with network connection logs
-# Log source mapping: product=firewall, service=network_connection
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: Source reaching at least 10 private destinations on remote management or file sharing ports - input net
+name: firewall_internal_lateral_scan_smb_rdp_winrm_net
+id: 183e6ff3-462a-50a0-b4db-70a34396e995
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_CONNECTION
+  s3:
+    target.port: 22
+  s4:
+    target.port: 135
+  s5:
+    target.port: 445
+  s6:
+    target.port: 3389
+  s7:
+    target.port: 5985
+  s8:
+    target.port: 5986
+  s9:
+    principal.ip|cidr: 10.0.0.0/8
+  s10:
+    principal.ip|cidr: 172.16.0.0/12
+  s11:
+    principal.ip|cidr: 192.168.0.0/16
+  s12:
+    target.ip|cidr: 10.0.0.0/8
+  s13:
+    target.ip|cidr: 172.16.0.0/12
+  s14:
+    target.ip|cidr: 192.168.0.0/16
+  condition: s1 and s2 and (s3 or s4 or s5 or s6 or s7 or s8) and (s9 or s10 or s11) and (s12 or s13 or s14)
+level: informational
+---
 title: "Source reaching at least 10 private destinations on remote management or file sharing ports"
 id: c5fb8648-e5dd-5c45-bb6e-6ca9b8e32ca8
 status: experimental
-description: "Detects a single internal host connecting to 10+ distinct internal targets on lateral-movement ports."
+description: Flags a source reaching at least 10 private destinations on remote management or file sharing ports.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.discovery
-  - attack.t1046
-logsource:
-  product: firewall
-  service: network_connection
-detection:
-  selection:
-    keywords|contains:
-      - "8 or net.ip_in_range_cidrnet.principal.ip 172.16.0.0"
-      - "8 or net.ip_in_range_cidrnet.target.ip 172.16.0.0"
-  timeframe: 10m
-  condition: selection
+- attack.discovery
+- attack.t1046
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 10
+    field: target.ip
+  rules:
+  - firewall_internal_lateral_scan_smb_rdp_winrm_net
+  group-by:
+  - principal.ip
+  timespan: 10m

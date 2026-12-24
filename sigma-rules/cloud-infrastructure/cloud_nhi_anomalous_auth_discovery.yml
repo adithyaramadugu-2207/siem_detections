@@ -1,31 +1,65 @@
 # Rule name: Service-like account logins with at least three discovery or privilege operations from the same IP
 # Prerequisites: Sigma backend | Cloud infrastructure | Cloud provider management and data access audit with authentication logs
-# Log source mapping: product=cloud, service=audit
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Service-like account logins with at least three discovery or privilege operations from the same IP - input auth
+name: cloud_nhi_anomalous_auth_discovery_auth
+id: 646fcc15-ac44-522f-b8ef-709e9ae7a0d9
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    principal.ip|re: .+
+  s3:
+    metadata.vendor_name|re: (?i)Amazon|Microsoft|Google
+  s4:
+    metadata.event_type: USER_LOGIN
+  s5:
+    principal.user.userid|re: (?i)(svc|service|sp|app|terraform|ci|cd|role|iam)
+  condition: s1 and s2 and s3 and s4 and s5
+level: informational
+---
+title: Service-like account logins with at least three discovery or privilege operations from the same IP - input act
+name: cloud_nhi_anomalous_auth_discovery_act
+id: 22596ec8-95c2-522b-ab23-fb0fb17e1ff6
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    principal.ip|re: .+
+  s3:
+    metadata.product_event_type|re: (?i)(AssumeRole|PassRole|ListBuckets|DescribeInstances|CreatePolicy|AddRole|SetIamPolicy)
+  condition: s1 and s2 and s3
+level: informational
+---
 title: "Service-like account logins with at least three discovery or privilege operations from the same IP"
 id: c12dd6f5-5358-51c1-9d49-f5a8117e3877
 status: experimental
-description: "Detects Non-Human Identity (service principal/service account/IAM role) auth followed by cloud discovery or IAM modification."
+description: Correlates service-like account logins with at least three discovery or privilege operations from the same IP.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.discovery
-  - attack.t1580
+- attack.discovery
+- attack.t1580
 logsource:
-  product: cloud
-  service: audit
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "Amazon"
-      - "Microsoft"
-      - "Google"
-      - "svc"
-      - "service"
-      - "app"
-      - "terraform"
-      - "role"
-  timeframe: 15m
+    family: cloud_nhi_anomalous_auth_discovery
+    complete: true
+    act_events|gte: 3
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

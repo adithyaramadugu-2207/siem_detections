@@ -1,0 +1,23 @@
+title: "ADCS ESC8 Web Enrollment (/certsrv/) NTLM Relay Attempt"
+id: 64af8a2f-effa-5a2b-bb30-019b80f0979a
+status: experimental
+description: "Detects ADCS ESC8 Web Enrollment (/certsrv/) NTLM Relay Attempt"
+author: Detection Engineering
+date: 2026-12-24
+tags:
+  - attack.privilege_escalation
+  - attack.credential_access
+  - attack.t1649
+  - attack.t1557.001
+logsource:
+  product: webserver
+  service: iis
+detection:
+  selection:
+    cs-uri-stem|contains:
+      - "/certsrv/certfnsh.asp"
+      - "/certsrv/certnew.cer"
+  condition: selection
+falsepositives:
+  - Authorized administrative or maintenance activity
+level: critical

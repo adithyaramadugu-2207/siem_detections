@@ -1,24 +1,37 @@
 # Rule name: DLP records delivery of sensitive content to an external text sharing site
 # Prerequisites: Sigma backend | Database, DLP and storage | Inline DLP delivery event with a verified sensitive-data policy and normalized destination hostname.
-# Log source mapping: product=database, service=audit
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): transfer_dlp_products, completed_upload_events, sensitive_transfer_policies, external_paste_hosts
 title: "DLP records delivery of sensitive content to an external text sharing site"
 id: d1c95759-3088-5c51-97d0-8328ff4eb633
 status: experimental
-description: "DLP records delivery of sensitive content to an external text sharing site."
+description: DLP records delivery of sensitive content to an external text sharing site.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.exfiltration
-  - attack.t1567.003
+- attack.exfiltration
+- attack.t1567.003
 logsource:
-  product: database
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "sensitive_paste_delivery"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    target.hostname|re: .+
+  s3:
+    ref.transfer_dlp_products: true
+  s4:
+    ref.completed_upload_events: true
+  s5:
+    ref.sensitive_transfer_policies: true
+  s6:
+    security_result.action: ALLOW
+  s7:
+    ref.external_paste_hosts: true
+  s8:
+    network.sent_bytes|gt: 0
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

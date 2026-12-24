@@ -1,23 +1,23 @@
 # Rule name: CyberArk messages indicating that dual approval was disabled
 # Prerequisites: Sigma backend | Secrets and PAM | CYBERARK_PAM event stream
-# Log source mapping: product=pam, service=audit
+# Log source mapping: flattened UDM | selection
 title: "CyberArk messages indicating that dual approval was disabled"
 id: 564d0231-8ca8-5629-a6ad-403de12f638d
 status: experimental
-description: "pam dual control disabled"
+description: Flags CyberArk messages indicating that dual approval was disabled.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: pam
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "CYBERARK_PAM"
-      - "disable.dual control"
-      - "dual control.disabled"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: CYBERARK_PAM
+  s3:
+    metadata.description|re: (?i)(disable.*dual control|dual control.*disabled)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

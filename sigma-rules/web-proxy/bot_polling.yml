@@ -1,25 +1,48 @@
 # Rule name: Client repeatedly polls a messaging bot API
 # Prerequisites: Sigma backend | Web proxy | Decrypted secure web proxy URL paths with user attribution removed from alerts.
-# Log source mapping: product=proxy, service=webserver
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: Client repeatedly polls a messaging bot API - input e
+name: bot_polling_e
+id: 7eed0dd8-f3fe-596b-84cd-95f436d99da6
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_HTTP
+  s3:
+    target.hostname|re: (?i)^api\.telegram\.org$
+  s4:
+    target.url|re: (?i)/getUpdates(\?|$)
+  s5:
+    network.http.response_code: 200
+  condition: s1 and s2 and s3 and s4 and s5
+level: informational
+---
 title: "Client repeatedly polls a messaging bot API"
 id: fc0dfb89-c4d3-5889-94b6-e757edc89472
 status: experimental
-description: "A client repeatedly polls a messaging bot API."
+description: A client repeatedly polls a messaging bot API.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.command_and_control
-  - attack.t1071.001
-logsource:
-  product: proxy
-  service: webserver
-detection:
-  selection:
-    keywords|contains:
-      - "api.telegram.org"
-      - "getUpdates"
-  timeframe: 10m
-  condition: selection
+- attack.command_and_control
+- attack.t1071.001
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 12
+    field: metadata.id
+  rules:
+  - bot_polling_e
+  group-by:
+  - principal.ip
+  timespan: 10m

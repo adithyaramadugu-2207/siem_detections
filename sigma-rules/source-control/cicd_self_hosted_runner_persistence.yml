@@ -1,0 +1,28 @@
+title: "CI/CD Self-Hosted Runner Spawning Persistence or Secret Access"
+id: 7eb5efb8-0180-5e63-a3d0-af5ce4a28f3e
+status: experimental
+description: "Detects CI/CD Self-Hosted Runner Spawning Persistence or Secret Access"
+author: Detection Engineering
+date: 2026-12-24
+tags:
+  - attack.execution
+  - attack.persistence
+  - attack.t1059
+  - attack.t1098
+logsource:
+  product: linux
+  service: process_creation
+detection:
+  selection:
+    ParentImage|contains:
+      - "Runner.Listener"
+      - "Runner.Worker"
+      - "gitlab-runner"
+    CommandLine|contains:
+      - "authorized_keys"
+      - "useradd"
+      - "schtasks"
+  condition: selection
+falsepositives:
+  - Authorized administrative or maintenance activity
+level: high

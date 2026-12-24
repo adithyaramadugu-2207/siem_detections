@@ -1,27 +1,38 @@
 # Rule name: Directory audit records a user logon script assigned to an unapproved network share
 # Prerequisites: Sigma backend | Identity and SaaS | DC Security 5136 scriptPath value addition with parsed UNC server and target account.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): domain_controllers, approved_logon_script_hosts
 title: "Directory audit records a user logon script assigned to an unapproved network share"
 id: 181019ee-d1d6-5918-99d1-fb2061c56227
 status: experimental
-description: "Directory audit records a user logon script assigned to an unapproved network share."
+description: Directory audit records a user logon script assigned to an unapproved network share.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1037.003
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1037.003
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "WINEVTLOG"
-      - "5136"
-      - "scriptPath:ValueAdded:UNC"
-  timeframe: 5m
-  condition: selection
+  s1:
+    target.user.userid|re: .+
+  s2:
+    principal.user.userid|re: .+
+  s3:
+    target.hostname|re: .+
+  s4:
+    metadata.log_type: WINEVTLOG
+  s5:
+    metadata.product_event_type|cased: '5136'
+  s6:
+    ref.domain_controllers: true
+  s7:
+    metadata.description|cased: scriptPath:ValueAdded:UNC
+  s8:
+    ref.approved_logon_script_hosts: false
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

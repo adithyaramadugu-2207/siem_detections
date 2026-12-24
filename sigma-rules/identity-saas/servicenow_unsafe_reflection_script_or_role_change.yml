@@ -1,28 +1,65 @@
 # Rule name: Suspicious ServiceNow script/reflection endpoint requests correlated with server-side script or role changes
 # Prerequisites: Sigma backend | Identity and SaaS | ServiceNow application audit with HTTP access logs
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Suspicious ServiceNow script/reflection endpoint requests correlated with server-side script or role changes - input http
+name: servicenow_unsafe_reflection_script_or_role_change_http
+id: 85970e45-63b5-585e-bc3f-73c087cf58e7
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.hostname|re: .+
+  s2:
+    principal.ip|re: .+
+  s3:
+    metadata.event_type: NETWORK_HTTP
+  s4:
+    target.url|re: (?i)(sys\.scripts\.do|/api/now/|Glide|reflection)
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
+title: Suspicious ServiceNow script/reflection endpoint requests correlated with server-side script or role changes - input aud
+name: servicenow_unsafe_reflection_script_or_role_change_aud
+id: 7930509a-fe98-5545-b181-65cf23ba7cdf
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.hostname|re: .+
+  s2:
+    metadata.product_name|re: (?i)ServiceNow
+  s3:
+    metadata.event_type: USER_RESOURCE_UPDATE_CONTENT
+  s4:
+    metadata.event_type: GROUP_MODIFICATION
+  s5:
+    metadata.event_type: SETTING_MODIFICATION
+  condition: s1 and s2 and (s3 or s4 or s5)
+level: informational
+---
 title: "Suspicious ServiceNow script/reflection endpoint requests correlated with server-side script or role changes"
 id: ee208106-909d-590d-82bb-ddf17c762ad8
 status: experimental
-description: "Detects suspicious ServiceNow script/reflection endpoint requests correlated with server-side script or role changes (CVE-2026-138442)."
+description: Detects suspicious ServiceNow script/reflection endpoint requests correlated with server-side script or role changes (CVE-2026-138442).
 references:
-  - "CVE-2026-138442"
+- CVE-2026-138442
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "sys.scripts.do"
-      - "now"
-      - "ServiceNow"
-      - "USER_RESOURCE_UPDATE_CONTENT"
-      - "GROUP_MODIFICATION"
-      - "SETTING_MODIFICATION"
-  timeframe: 15m
+    family: servicenow_unsafe_reflection_script_or_role_change
+    complete: true
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

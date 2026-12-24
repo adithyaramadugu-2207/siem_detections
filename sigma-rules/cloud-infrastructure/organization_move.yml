@@ -1,26 +1,33 @@
 # Rule name: Unexpected AWS principal moves an account between organizational units
 # Prerequisites: Sigma backend | Cloud infrastructure | CloudTrail management events with actor and service. Validate successful account moves.
-# Log source mapping: product=cloud, service=audit
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): organization_movers
 title: "Unexpected AWS principal moves an account between organizational units"
 id: 45782e5d-1db9-59d7-8a8f-b2252878c7dc
 status: experimental
-description: "An unexpected AWS principal moves an account between organizational units."
+description: An unexpected AWS principal moves an account between organizational units.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1666
+- attack.defense_evasion
+- attack.t1666
 logsource:
-  product: cloud
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "AWS_CLOUDTRAIL"
-      - "organizations.amazonaws.com"
-      - "MoveAccount"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: AWS_CLOUDTRAIL
+  s3:
+    target.application|cased: organizations.amazonaws.com
+  s4:
+    metadata.product_event_type|cased: MoveAccount
+  s5:
+    security_result.action: ALLOW
+  s6:
+    ref.organization_movers: false
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

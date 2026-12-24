@@ -1,23 +1,73 @@
 # Rule name: Barracuda ESG activity with outbound traffic outside common mail and infrastructure ports
 # Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs with HTTP access logs with authentication logs
-# Log source mapping: product=vpn, service=authentication
+# Log source mapping: flattened UDM | temporal
+# Load all documents together. Alert only on the final correlation.
+title: Barracuda ESG activity with outbound traffic outside common mail and infrastructure ports - input esg
+name: barracuda_esg_cmd_injection_esg
+id: 489a9b17-e662-5854-b1dd-8be032e2725e
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.vendor_name|cased: Barracuda
+  s3:
+    metadata.product_name|re: (?i)Email Security Gateway|ESG
+  s4:
+    metadata.event_type: USER_LOGIN
+  s5:
+    metadata.event_type: SETTING_MODIFICATION
+  s6:
+    metadata.event_type: NETWORK_HTTP
+  condition: s1 and s2 and s3 and (s4 or s5 or s6)
+level: informational
+---
+title: Barracuda ESG activity with outbound traffic outside common mail and infrastructure ports - input net
+name: barracuda_esg_cmd_injection_net
+id: 95a182b7-af44-5f97-bd46-89cdc5753c43
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_CONNECTION
+  s3:
+    network.direction: OUTBOUND
+  s4:
+    target.port: 25
+  s5:
+    target.port: 465
+  s6:
+    target.port: 587
+  s7:
+    target.port: 53
+  s8:
+    target.port: 123
+  condition: s1 and s2 and s3 and not s4 and not s5 and not s6 and not s7 and not s8
+level: informational
+---
 title: "Barracuda ESG activity with outbound traffic outside common mail and infrastructure ports"
 id: f1b81c74-7191-5fd8-9014-929dd40ea7f9
 status: experimental
-description: "barracuda esg cmd injection"
+description: Correlates Barracuda ESG activity with outbound traffic outside common mail and infrastructure ports.
 author: Detection Engineering
 date: 2026-12-23
-logsource:
-  product: vpn
-  service: authentication
-detection:
-  selection:
-    keywords|contains:
-      - "Barracuda"
-      - "Email Security Gateway"
-      - "ESG"
-  timeframe: 20m
-  condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical
+correlation:
+  type: temporal
+  rules:
+  - barracuda_esg_cmd_injection_esg
+  - barracuda_esg_cmd_injection_net
+  group-by:
+  - principal.ip
+  timespan: 20m

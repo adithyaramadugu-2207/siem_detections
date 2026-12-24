@@ -1,24 +1,45 @@
 # Rule name: At least 25 NULL or MX queries from one source
 # Prerequisites: Sigma backend | DNS | DNS resolver query and response logs
-# Log source mapping: product=dns, service=query
+# Log source mapping: flattened UDM | event_count
+# Load all documents together. Alert only on the final correlation.
+title: At least 25 NULL or MX queries from one source - input dns
+name: dns_null_or_mx_record_tunnel_anomaly_dns
+id: e0d64d0c-7434-52d0-9ebf-5bd73f3a4e26
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_DNS
+  s3:
+    network.dns.questions.type: 10
+  s4:
+    network.dns.questions.type: 15
+  condition: s1 and s2 and (s3 or s4)
+level: informational
+---
 title: "At least 25 NULL or MX queries from one source"
 id: 59112a6d-6b3b-572a-a5dc-962a3b8929aa
 status: experimental
-description: "Anomalous DNS NULL or MX Record Query Burst"
+description: Counts at least 25 NULL or MX queries from one source.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.command_and_control
-  - attack.t1071.004
-logsource:
-  product: dns
-  service: query
-detection:
-  selection:
-    keywords|contains:
-      - "dns_null_or_mx_record_tunnel_anomaly"
-  timeframe: 15m
-  condition: selection
+- attack.command_and_control
+- attack.t1071.004
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium
+correlation:
+  type: event_count
+  condition:
+    gte: 25
+  rules:
+  - dns_null_or_mx_record_tunnel_anomaly_dns
+  group-by:
+  - principal.ip
+  timespan: 15m

@@ -1,24 +1,47 @@
 # Rule name: At least 50 HTTP 401, 403 or 429 responses for one source
 # Prerequisites: Sigma backend | WAF and load balancer | Inbound WAF or reverse proxy access logs
-# Log source mapping: product=waf, service=http
+# Log source mapping: flattened UDM | event_count
+# Load all documents together. Alert only on the final correlation.
+title: At least 50 HTTP 401, 403 or 429 responses for one source - input e
+name: waf_api_rate_limit_or_403_spike_e
+id: 6e3d6ec5-fb81-55c1-80f0-7f4021acf4c6
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_HTTP
+  s3:
+    network.http.response_code: 401
+  s4:
+    network.http.response_code: 403
+  s5:
+    network.http.response_code: 429
+  condition: s1 and s2 and (s3 or s4 or s5)
+level: informational
+---
 title: "At least 50 HTTP 401, 403 or 429 responses for one source"
 id: 281f0bf1-3429-526d-b975-f8582bcaf777
 status: experimental
-description: "High-Volume HTTP 401/403/429 Spike Against API Gateway"
+description: Counts at least 50 HTTP 401, 403 or 429 responses for one source.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.reconnaissance
-  - attack.t1595
-logsource:
-  product: waf
-  service: http
-detection:
-  selection:
-    keywords|contains:
-      - "waf_api_rate_limit_or_403_spike"
-  timeframe: 15m
-  condition: selection
+- attack.reconnaissance
+- attack.t1595
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium
+correlation:
+  type: event_count
+  condition:
+    gte: 50
+  rules:
+  - waf_api_rate_limit_or_403_spike_e
+  group-by:
+  - principal.ip
+  timespan: 15m

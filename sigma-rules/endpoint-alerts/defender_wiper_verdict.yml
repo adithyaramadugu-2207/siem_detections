@@ -1,26 +1,26 @@
 # Rule name: Microsoft Defender threat name indicating a disk wiper
 # Prerequisites: Sigma backend | Endpoint alerts | MICROSOFT_DEFENDER_ENDPOINT event stream
-# Log source mapping: product=endpoint, service=edr_alert
+# Log source mapping: flattened UDM | selection
 title: "Microsoft Defender threat name indicating a disk wiper"
 id: a912c582-7483-57fb-be63-660ae895b14a
 status: experimental
-description: "defender wiper verdict"
+description: Flags a Microsoft Defender threat name indicating a disk wiper.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.impact
-  - attack.t1561.001
+- attack.impact
+- attack.t1561.001
 logsource:
-  product: endpoint
-  service: edr_alert
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "MICROSOFT_DEFENDER_ENDPOINT"
-      - "disk.wiper"
-      - "destructive.malware"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: MICROSOFT_DEFENDER_ENDPOINT
+  s3:
+    security_result.threat_name|re: (?i)disk.?wiper|destructive.?malware
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

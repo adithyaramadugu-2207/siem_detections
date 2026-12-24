@@ -1,25 +1,31 @@
 # Rule name: Office or a script host creates a thread in a sensitive Windows process
 # Prerequisites: Sigma backend | Windows | Sysmon 8 or EDR remote thread telemetry with both image names and host identity.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Office or a script host creates a thread in a sensitive Windows process"
 id: 9eddc423-b3c8-5264-ac46-0f303dfa6ba7
 status: experimental
-description: "Office or a script host creates a thread in a sensitive Windows process."
+description: Office or a script host creates a thread in a sensitive Windows process.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.privilege_escalation
-  - attack.defense_evasion
-  - attack.t1055
+- attack.privilege_escalation
+- attack.defense_evasion
+- attack.t1055
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "WINDOWS_SYSMON"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.log_type: WINDOWS_SYSMON
+  s3:
+    metadata.product_event_type|cased: '8'
+  s4:
+    principal.process.file.full_path|re: (?i)(^|[\\/])(winword|excel|mshta|wscript|cscript|powershell|pwsh)\.exe$
+  s5:
+    target.process.file.full_path|re: (?i)(^|[\\/])(lsass|winlogon|services|svchost|explorer)\.exe$
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

@@ -1,25 +1,29 @@
 # Rule name: Writes to SSH authorized_keys files
 # Prerequisites: Sigma backend | Linux | Linux endpoint audit
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Writes to SSH authorized_keys files"
 id: 3cb1370a-d328-537e-a2c3-8bab007180aa
 status: experimental
-description: "SSH Authorized Keys Modification for Persistence"
+description: Flags writes to SSH authorized_keys files.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1098.004
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098.004
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - ".ssh"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: FILE_MODIFICATION
+  s3:
+    metadata.event_type: FILE_CREATION
+  s4:
+    target.file.full_path|re: (?i)\.ssh/authorized_keys$
+  condition: s1 and (s2 or s3) and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

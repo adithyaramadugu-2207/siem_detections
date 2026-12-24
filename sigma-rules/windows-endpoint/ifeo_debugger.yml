@@ -1,27 +1,35 @@
 # Rule name: Registry console configures a debugger for an image launch
 # Prerequisites: Sigma backend | Windows | Windows process creation with host, full executable path and original arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Registry console configures a debugger for an image launch"
 id: f1c9a5bb-26c0-5cba-a5c1-e6edc3348531
 status: experimental
-description: "Registry console configures a debugger for an image launch."
+description: Registry console configures a debugger for an image launch.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1546.012
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1546.012
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "sadds"
-      - "ImagesFilesExecutionsOptions"
-      - "vsDebugger"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])reg\.exe$
+  s4:
+    target.process.command_line|re: (?i)\s+add\s+
+  s5:
+    target.process.command_line|re: (?i)\\Image\s+File\s+Execution\s+Options\\
+  s6:
+    target.process.command_line|re: (?i)/v\s+Debugger
+  s7:
+    target.process.command_line|re: (?i)\s+/d\s+
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

@@ -1,24 +1,48 @@
 # Rule name: Client requests 30 distinct long TXT names
 # Prerequisites: Sigma backend | DNS | Recursive resolver questions retaining the originating client IP.
-# Log source mapping: product=dns, service=query
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: Client requests 30 distinct long TXT names - input e
+name: dns_txt_fanout_e
+id: 0361f717-fb9a-506e-8776-cbe97fad411d
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_DNS
+  s3:
+    network.dns.questions.type: 16
+  s4:
+    network.dns.questions.name|re: (?i)^[a-z0-9_-]{42,63}\.
+  s5:
+    network.dns.questions.name|re: .+
+  condition: s1 and s2 and s3 and s4 and s5
+level: informational
+---
 title: "Client requests 30 distinct long TXT names"
 id: 8ec8299a-06ed-5754-a7c1-e5a86db24628
 status: experimental
-description: "A client requests 30 distinct long TXT names."
+description: A client requests 30 distinct long TXT names.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.command_and_control
-  - attack.t1071.004
-logsource:
-  product: dns
-  service: query
-detection:
-  selection:
-    keywords|contains:
-      - "a-z0-9_-4263."
-  timeframe: 5m
-  condition: selection
+- attack.command_and_control
+- attack.t1071.004
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 30
+    field: network.dns.questions.name
+  rules:
+  - dns_txt_fanout_e
+  group-by:
+  - principal.ip
+  timespan: 5m

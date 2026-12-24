@@ -14,8 +14,10 @@ rule one_source_sends_industrial_writes_to_multiple_controllers {
     description = "Detects coordinated OT/ICS sabotage where a single source IP issues industrial write/setpoint commands to >=3 distinct PLCs/RTUs within 10m."
     severity = "CRITICAL"
 
+    mitre_attack_tactic = "TA0007 Discovery"
+
   events:
-    $e.network.application_protocol = /(MODBUS|DNP3|S7COMM|OPCUA|ENIP)/ nocase
+    ($e.network.application_protocol = "MODBUS" or $e.network.application_protocol = "DNP3" or $e.metadata.description = /\b(modbus|dnp3|s7comm|opc.?ua|enip)\b/ nocase)
     $e.metadata.description = /(write|setpoint|coil|register|modify)/ nocase
     $e.principal.ip = $src_ip
     $e.target.ip = $plc_ip

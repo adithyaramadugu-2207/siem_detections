@@ -1,30 +1,39 @@
 # Rule name: Bash command text references an HTTPS download, a temporary path and an exit trap
 # Prerequisites: Sigma backend | Unix | Unix process creation with host, image path and complete arguments.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Bash command text references an HTTPS download, a temporary path and an exit trap"
 id: aa46e4a3-2f76-5e8d-998f-68c5e5829a17
 status: experimental
-description: "Bash command text references an HTTPS download, a temporary path and an exit trap."
+description: Bash command text references an HTTPS download, a temporary path and an exit trap.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1546.005
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1546.005
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "s-cs"
-      - "btraps"
-      - "tmp"
-      - "curls"
-      - "https:"
-      - "sEXITb"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])bash$
+  s4:
+    target.process.command_line|re: (?i)\s+-c\s+
+  s5:
+    target.process.command_line|re: (?i)\btrap\s+
+  s6:
+    target.process.command_line|re: (?i)/tmp/
+  s7:
+    target.process.command_line|re: (?i)curl\s+
+  s8:
+    target.process.command_line|re: (?i)https://
+  s9:
+    target.process.command_line|re: (?i)\sEXIT\b
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8 and s9
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

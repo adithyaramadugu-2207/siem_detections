@@ -1,28 +1,35 @@
 # Rule name: PowerShell references taskbar window pointer access together with a remote memory write
 # Prerequisites: Sigma backend | Windows | Windows process creation with host, target image and arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "PowerShell references taskbar window pointer access together with a remote memory write"
 id: 3ea614dd-1699-59a3-a509-32004da3963d
 status: experimental
-description: "PowerShell references taskbar window pointer access together with a remote memory write."
+description: PowerShell references taskbar window pointer access together with a remote memory write.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.privilege_escalation
-  - attack.defense_evasion
-  - attack.t1055.011
+- attack.privilege_escalation
+- attack.defense_evasion
+- attack.t1055.011
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "GetWindowLongPtr"
-      - "::SetWindowLongPtr"
-      - "Shell_TrayWnd"
-      - "WriteProcessMemory"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])powershell\.exe$
+  s4:
+    target.process.command_line|re: (?i)GetWindowLongPtr
+  s5:
+    target.process.command_line|re: (?i)::SetWindowLongPtr
+  s6:
+    target.process.command_line|re: (?i)Shell_TrayWnd
+  s7:
+    target.process.command_line|re: (?i)WriteProcessMemory
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

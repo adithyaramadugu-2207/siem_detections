@@ -1,21 +1,47 @@
 # Rule name: Repeated outbound flows with unusually uniform byte counts
 # Prerequisites: Sigma backend | Metrics aggregations | Network flow records with per-connection counters
-# Log source mapping: product=siem, service=aggregation
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Repeated outbound flows with unusually uniform byte counts - input e
+name: c2_low_and_slow_periodic_beaconing_stddev_e
+id: 44347895-5e4e-5ce1-9f01-5acfccba641b
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.ip|re: .+
+  s2:
+    principal.ip|re: .+
+  s3:
+    metadata.event_type: NETWORK_CONNECTION
+  s4:
+    network.direction: OUTBOUND
+  s5:
+    network.sent_bytes|gt: 0
+  s6:
+    network.sent_bytes|lt: 4096
+  condition: s1 and s2 and s3 and s4 and s5 and s6
+level: informational
+---
 title: "Repeated outbound flows with unusually uniform byte counts"
 id: 99eab59d-3896-5bfe-80ab-796f267eecb0
 status: experimental
-description: "Detects low-and-slow C2 beaconing using low standard deviation (stddev) in outbound byte sizes across repeated flows to a single external IP over 2h."
+description: Detects low-and-slow C2 beaconing using low standard deviation (stddev) in outbound byte sizes across repeated flows to a single external IP over 2h.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: siem
-  service: aggregation
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "$dst_ip !="
-  timeframe: 2h
+    family: c2_low_and_slow_periodic_beaconing_stddev
+    complete: true
+    flow_count|gte: 24
+    byte_stddev|lt: 50
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

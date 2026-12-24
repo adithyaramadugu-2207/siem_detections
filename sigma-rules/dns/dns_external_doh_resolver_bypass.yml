@@ -1,24 +1,23 @@
 # Rule name: DNS lookups of public DNS-over-HTTPS resolver names
 # Prerequisites: Sigma backend | DNS | Network egress with DNS or web destination details
-# Log source mapping: product=dns, service=query
+# Log source mapping: flattened UDM | selection
 title: "DNS lookups of public DNS-over-HTTPS resolver names"
 id: 75d37d74-e908-5119-9911-539c578b0a7b
 status: experimental
-description: "DNS-over-HTTPS (DoH) Resolver Query Bypassing Corporate DNS"
+description: Flags DNS lookups of public DNS-over-HTTPS resolver names.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: dns
-  service: query
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "dns.google"
-      - "cloudflare-dns.com"
-      - "dns.quad9.net"
-      - "mozilla.cloudflare-dns.com"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_DNS
+  s3:
+    network.dns.questions.name|re: (?i)(dns\.google|cloudflare-dns\.com|dns\.quad9\.net|mozilla\.cloudflare-dns\.com)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

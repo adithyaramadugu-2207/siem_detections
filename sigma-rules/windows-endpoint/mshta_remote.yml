@@ -1,24 +1,28 @@
 # Rule name: MSHTA launches with an HTTPS argument
 # Prerequisites: Sigma backend | Windows | Windows process creation with full image, command line.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "MSHTA launches with an HTTPS argument"
 id: b61a4e5c-2c8f-515a-8924-39e0b255de01
 status: experimental
-description: "MSHTA launches with an HTTPS argument."
+description: MSHTA launches with an HTTPS argument.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1218.005
+- attack.defense_evasion
+- attack.t1218.005
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "https:"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])mshta\.exe$
+  s4:
+    target.process.command_line|re: (?i)https://
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

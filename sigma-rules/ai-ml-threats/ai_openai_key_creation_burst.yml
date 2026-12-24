@@ -1,26 +1,45 @@
 # Rule name: One OpenAI session identity creates at least five API keys
 # Prerequisites: Sigma backend | AI and ML | OPENAI_AUDITLOG event stream
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: One OpenAI session identity creates at least five API keys - input e
+name: ai_openai_key_creation_burst_e
+id: f41e9a74-ae9b-5533-9eaf-916c2c652e86
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: OPENAI_AUDITLOG
+  s3:
+    security_result.summary|re: ^(api_key\.created)$
+  condition: s1 and s2 and s3
+level: informational
+---
 title: "One OpenAI session identity creates at least five API keys"
 id: df7ff3e5-6cf9-519f-a6ec-ea4c9ae42418
 status: experimental
-description: "One OpenAI session identity creates at least five API keys."
+description: One OpenAI session identity creates at least five API keys.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1098.001
-logsource:
-  product: ai_ml
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "OPENAI_AUDITLOG"
-      - "api_key.created"
-  timeframe: 10m
-  condition: selection
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098.001
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 5
+    field: metadata.id
+  rules:
+  - ai_openai_key_creation_burst_e
+  group-by:
+  - principal.user.userid
+  timespan: 10m

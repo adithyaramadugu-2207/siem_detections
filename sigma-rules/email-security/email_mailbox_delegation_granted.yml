@@ -1,29 +1,27 @@
 # Rule name: Mailbox access or recipient delegation grants
 # Prerequisites: Sigma backend | Email security | Mail service mailbox and configuration audit
-# Log source mapping: product=email, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Mailbox access or recipient delegation grants"
 id: dcb01070-4815-5209-b300-e2e36f3726fa
 status: experimental
-description: "Mailbox FullAccess / SendAs Delegation Granted"
+description: Flags mailbox access or recipient delegation grants.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1098.002
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098.002
 logsource:
-  product: email
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Office 365"
-      - "M365"
-      - "Exchange"
-      - "Add-MailboxPermission"
-      - "Add-RecipientPermission"
-  timeframe: 15m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.product_name|re: (?i)Office 365|M365|Exchange
+  s3:
+    metadata.product_event_type|re: (?i)(Add-MailboxPermission|Add-RecipientPermission)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

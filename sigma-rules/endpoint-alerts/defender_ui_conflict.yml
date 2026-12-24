@@ -1,24 +1,81 @@
 # Rule name: Observed Defender healthy display conflicts with independent disabled protection readings before and after it
 # Prerequisites: Sigma backend | Endpoint alerts | Independent Windows Defender runtime probes and attested desktop observations on managed hosts.
-# Log source mapping: product=endpoint, service=edr_alert
+# Log source mapping: flattened UDM | window
+# Reference membership (ref.NAME): defender_runtime_probes, defender_inactive_readings, defender_active_required_hosts, desktop_state_collectors, defender_ui_protected_readings
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Observed Defender healthy display conflicts with independent disabled protection readings before and after it - input before_state
+name: defender_ui_conflict_before_state
+id: 246128b3-c3a2-5850-82a5-625a62b1f54c
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.hostname|re: .+
+  s2:
+    ref.defender_runtime_probes: true
+  s3:
+    ref.defender_inactive_readings: true
+  s4:
+    ref.defender_active_required_hosts: true
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
+title: Observed Defender healthy display conflicts with independent disabled protection readings before and after it - input ui
+name: defender_ui_conflict_ui
+id: 35de0afe-3e61-567a-9f5c-0acd9781b7b8
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.hostname|re: .+
+  s2:
+    ref.desktop_state_collectors: true
+  s3:
+    ref.defender_ui_protected_readings: true
+  condition: s1 and s2 and s3
+level: informational
+---
+title: Observed Defender healthy display conflicts with independent disabled protection readings before and after it - input after_state
+name: defender_ui_conflict_after_state
+id: 62bb1649-985a-56ac-bce3-88483cd24189
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.hostname|re: .+
+  s2:
+    ref.defender_runtime_probes: true
+  s3:
+    ref.defender_inactive_readings: true
+  condition: s1 and s2 and s3
+level: informational
+---
 title: "Observed Defender healthy display conflicts with independent disabled protection readings before and after it"
 id: b9db1fe6-a82e-56af-9675-7983bbd2723b
 status: experimental
-description: "An observed Defender healthy display conflicts with independent disabled protection readings before and after it."
+description: An observed Defender healthy display conflicts with independent disabled protection readings before and after it.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1685.003
+- attack.defense_evasion
+- attack.t1685.003
 logsource:
-  product: endpoint
-  service: edr_alert
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "defender_ui_conflict"
-  timeframe: 15m
+    family: defender_ui_conflict
+    complete: true
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

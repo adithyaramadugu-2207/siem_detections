@@ -1,24 +1,58 @@
 # Rule name: Newly created user receives permission for a key, privilege or secret operation within 15 minutes of creation
 # Prerequisites: Sigma backend | AI and ML | Identity and sensitive application access audit
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Newly created user receives permission for a key, privilege or secret operation within 15 minutes of creation - input created
+name: ai_synthetic_identity_rapid_sensitive_access_created
+id: ad8eab8d-2d17-50ce-b8a1-3830aebf8e3e
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.user.userid|re: .+
+  s2:
+    metadata.event_type: USER_CREATION
+  condition: s1 and s2
+level: informational
+---
+title: Newly created user receives permission for a key, privilege or secret operation within 15 minutes of creation - input use
+name: ai_synthetic_identity_rapid_sensitive_access_use
+id: d8515b78-03d7-532f-a0ea-b13c98460f7e
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_event_type|re: (^|\.)(CreateAccessKey|CreateServiceAccountKey|AttachUserPolicy|GetSecretValue|AccessSecretVersion)$
+  s3:
+    security_result.action: ALLOW
+  condition: s1 and s2 and s3
+level: informational
+---
 title: "Newly created user receives permission for a key, privilege or secret operation within 15 minutes of creation"
 id: 6f3eae75-bfff-5ea0-9544-91f5e540c557
 status: experimental
-description: "A newly created user receives permission for a key, privilege or secret operation within 15 minutes of creation."
+description: A newly created user receives permission for a key, privilege or secret operation within 15 minutes of creation.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.t1136
+- attack.persistence
+- attack.t1136
 logsource:
-  product: ai_ml
-  service: audit
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "ai_synthetic_identity_rapid_sensitive_access"
-  timeframe: 15m
+    family: ai_synthetic_identity_rapid_sensitive_access
+    complete: true
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

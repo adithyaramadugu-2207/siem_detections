@@ -1,27 +1,27 @@
 # Rule name: New members of the CyberArk Vault Admins group
 # Prerequisites: Sigma backend | Secrets and PAM | CYBERARK_PAM event stream
-# Log source mapping: product=pam, service=audit
+# Log source mapping: flattened UDM | selection
 title: "New members of the CyberArk Vault Admins group"
 id: b2334ee9-9847-5dbf-8090-ba05e118495d
 status: experimental
-description: "pam vault admin added"
+description: Flags new members of the CyberArk Vault Admins group.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1098
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098
 logsource:
-  product: pam
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "CYBERARK_PAM"
-      - "add.member.vault admins"
-      - "vault admins.member added"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: CYBERARK_PAM
+  s3:
+    metadata.description|re: (?i)(add.*member.*vault admins|vault admins.*member added)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

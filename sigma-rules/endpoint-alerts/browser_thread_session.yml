@@ -1,29 +1,73 @@
 # Rule name: Temporary executable creates a remote thread in a browser with a recently active authenticated session
 # Prerequisites: Sigma backend | Endpoint alerts | Authenticated application activity attributed to browser instances and Sysmon event 8 with target process GUID.
-# Log source mapping: product=endpoint, service=edr_alert
+# Log source mapping: flattened UDM | window
+# Reference membership (ref.NAME): browser_session_collectors, authenticated_browser_activity, protected_browser_apps, sysmon_enriched_products
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Temporary executable creates a remote thread in a browser with a recently active authenticated session - input web
+name: browser_thread_session_web
+id: 97595833-73ce-55f0-a5a1-4eaeb7ea067e
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.process.product_specific_process_id|re: .+
+  s2:
+    principal.hostname|re: .+
+  s3:
+    ref.browser_session_collectors: true
+  s4:
+    ref.authenticated_browser_activity: true
+  s5:
+    ref.protected_browser_apps: true
+  s6:
+    network.session_id|re: .+
+  condition: s1 and s2 and s3 and s4 and s5 and s6
+level: informational
+---
+title: Temporary executable creates a remote thread in a browser with a recently active authenticated session - input thread
+name: browser_thread_session_thread
+id: 1361f3ae-f766-5668-8968-725a1a69717c
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.process.product_specific_process_id|re: .+
+  s2:
+    principal.hostname|re: .+
+  s3:
+    ref.sysmon_enriched_products: true
+  s4:
+    metadata.product_event_type|cased: '8'
+  s5:
+    target.process.file.full_path|re: (?i)\\(chrome|msedge|firefox)\.exe$
+  s6:
+    principal.process.file.full_path|re: (?i)\\(AppData\\Local\\Temp|Windows\\Temp|Users\\Public)\\.+\.exe$
+  condition: s1 and s2 and s3 and s4 and s5 and s6
+level: informational
+---
 title: "Temporary executable creates a remote thread in a browser with a recently active authenticated session"
 id: 5fd7b0d8-236d-591b-a0be-9dd34b5f4e1a
 status: experimental
-description: "A temporary executable creates a remote thread in a browser with a recently active authenticated session."
+description: A temporary executable creates a remote thread in a browser with a recently active authenticated session.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.collection
-  - attack.t1185
+- attack.collection
+- attack.t1185
 logsource:
-  product: endpoint
-  service: edr_alert
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "chrome"
-      - "msedge"
-      - "firefox.exe"
-      - "AppDataLocalTemp"
-      - "WindowsTemp"
-      - "UsersPublic..exe"
-  timeframe: 5m
+    family: browser_thread_session
+    complete: true
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

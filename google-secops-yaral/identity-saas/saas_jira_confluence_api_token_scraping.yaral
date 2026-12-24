@@ -1,0 +1,31 @@
+rule saas_jira_confluence_api_token_scraping {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects Atlassian Jira/Confluence API token creation followed by >=10 page/issue export or search API calls within 30m."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0009 Collection, TA0006 Credential Access"
+    mitre_attack_technique = "T1213, T1528"
+
+  events:
+    $tok.metadata.product_name = /Atlassian|Jira|Confluence/ nocase
+    $tok.metadata.description = /(api_token_created|create.*token)/ nocase
+    $tok.principal.user.userid = $user
+    $user != ""
+
+    $exp.metadata.product_name = /Atlassian|Jira|Confluence/ nocase
+    $exp.metadata.product_event_type = /(space_exported|issue_exported|search_rest_api)/ nocase
+    $exp.principal.user.userid = $user
+
+  match:
+    $user over 30m
+
+  outcome:
+    $risk_score = 86
+    $export_count = count($exp.metadata.id)
+
+  condition:
+    $tok and $export_count >= 10
+
+  options:
+    suppression_window = 2h
+}

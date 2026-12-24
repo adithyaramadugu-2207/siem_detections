@@ -1,24 +1,28 @@
 # Rule name: AppleScript runs a shell expression referencing a download utility
 # Prerequisites: Sigma backend | macOS | macOS process creation with full image, command line.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "AppleScript runs a shell expression referencing a download utility"
 id: 72c7a8b8-6244-5d57-8ecc-efbff5d53698
 status: experimental
-description: "AppleScript runs a shell expression referencing a download utility."
+description: AppleScript runs a shell expression referencing a download utility.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.t1059.002
+- attack.execution
+- attack.t1059.002
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "do shell script.curl"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])osascript$
+  s4:
+    target.process.command_line|re: (?i)do shell script.*curl
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

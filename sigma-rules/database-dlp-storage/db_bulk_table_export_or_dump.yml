@@ -1,27 +1,26 @@
 # Rule name: Launches of database dump or export utilities
 # Prerequisites: Sigma backend | Database, DLP and storage | Endpoint process creation with image and command line
-# Log source mapping: product=database, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Launches of database dump or export utilities"
 id: fde66321-2d12-50e7-bd8a-fcbe49b27ff1
 status: experimental
-description: "Database Bulk Data Export / Dump (mysqldump/pg_dump/bcp)"
+description: Flags launches of database dump or export utilities.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.collection
-  - attack.t1213.006
+- attack.collection
+- attack.t1213.006
 logsource:
-  product: database
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "mysqldump"
-      - "pg_dump"
-      - "bcp"
-      - "sqlcmd.exe"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(mysqldump|pg_dump|bcp|sqlcmd)(\.exe)?$
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

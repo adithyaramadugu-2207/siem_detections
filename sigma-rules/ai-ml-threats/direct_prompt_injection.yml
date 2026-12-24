@@ -1,24 +1,29 @@
 # Rule name: Gateway allows a positive injection finding attributed to user input
 # Prerequisites: Sigma backend | AI and ML | Gateway finding with separately verified injection origin and final disposition.
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): ai_gateway_products, ai_direct_injection_verdicts
 title: "Gateway allows a positive injection finding attributed to user input"
 id: 93d4fa2a-2d72-5ccf-b103-430c2cc43733
 status: experimental
-description: "A gateway allows a positive injection finding attributed to user input."
+description: A gateway allows a positive injection finding attributed to user input.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.t1699
+- attack.execution
+- attack.t1699
 logsource:
-  product: ai_ml
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "direct_prompt_injection"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    ref.ai_gateway_products: true
+  s3:
+    ref.ai_direct_injection_verdicts: true
+  s4:
+    security_result.action: ALLOW
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

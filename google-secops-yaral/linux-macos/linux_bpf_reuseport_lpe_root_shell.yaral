@@ -23,7 +23,7 @@ rule linux_root_shell_or_bpf_activity_from_user_writable_paths {
     $e.principal.hostname = $host
     $e.metadata.event_type = "PROCESS_LAUNCH"
     $e.principal.process.file.full_path = /^\/(tmp|dev\/shm|var\/tmp|home)\//
-    $e.principal.process.file.full_path != /(sudo|su|pkexec)$/
+    not $e.principal.process.file.full_path = /(sudo|su|pkexec)$/
     $e.target.user.userid = "root"
     $e.target.process.file.full_path = /\/(sh|bash|dash|zsh|python3?)$/
 

@@ -1,28 +1,30 @@
 # Rule name: Windows event log clearing commands or security audit log clear events
 # Prerequisites: Sigma backend | Windows | Endpoint process creation with image and command line or Windows audit log clearing events including Security 1102
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Windows event log clearing commands or security audit log clear events"
 id: 6f3e7b14-d141-5903-beb4-e565d41b8f8f
 status: experimental
-description: "Windows Security/System Event Log Cleared"
+description: Flags Windows event log clearing commands or security audit log clear events.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1685.005
+- attack.defense_evasion
+- attack.t1685.005
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "SYSTEM_AUDIT_LOG_WIPE"
-      - "1102"
-      - "wevtutilscl"
-      - "Clear-EventLog"
-      - "Remove-EventLog"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    metadata.event_type: SYSTEM_AUDIT_LOG_WIPE
+  s4:
+    target.process.command_line|re: (?i)(wevtutil\s+cl|Clear-EventLog|Remove-EventLog)
+  s5:
+    metadata.product_event_type|cased: '1102'
+  condition: s1 and (s2 or s3) and (s4 or s5)
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

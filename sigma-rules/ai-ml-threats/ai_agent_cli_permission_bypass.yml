@@ -1,21 +1,25 @@
 # Rule name: Claude Code CLI launch requests bypass of permission prompts
 # Prerequisites: Sigma backend | AI and ML | Endpoint process creation with image and command line
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Claude Code CLI launch requests bypass of permission prompts"
 id: 1b7e4912-a225-5505-83f8-79fe43ba806c
 status: experimental
-description: "Claude Code CLI launch requests bypass of permission prompts."
+description: Claude Code CLI launch requests bypass of permission prompts.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: ai_ml
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "s--dangerously-skip-permissionss"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])claude(\.exe)?$
+  s4:
+    target.process.command_line|re: (?i)\s--dangerously-skip-permissions(\s|$)
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

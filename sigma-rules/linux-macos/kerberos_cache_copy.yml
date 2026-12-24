@@ -1,25 +1,30 @@
 # Rule name: Kerberos file cache is copied from temporary storage to shared memory
 # Prerequisites: Sigma backend | Unix | Unix process creation with host, full executable path and original arguments.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Kerberos file cache is copied from temporary storage to shared memory"
 id: 316cf697-3f15-5764-9cc0-b2f35295c5b5
 status: experimental
-description: "A Kerberos file cache is copied from temporary storage to shared memory."
+description: A Kerberos file cache is copied from temporary storage to shared memory.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1558.005
+- attack.credential_access
+- attack.t1558.005
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "krb5cc_"
-      - "shm"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])cp$
+  s4:
+    target.process.command_line|re: (?i)\s/tmp/krb5cc_
+  s5:
+    target.process.command_line|re: (?i)\s/dev/shm/
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

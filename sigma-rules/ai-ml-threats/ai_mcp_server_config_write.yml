@@ -1,22 +1,27 @@
 # Rule name: Monitored MCP configuration file was created or modified
 # Prerequisites: Sigma backend | AI and ML | Endpoint file write events for MCP client configuration
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Monitored MCP configuration file was created or modified"
 id: f7141ded-d0d0-5ae9-8bed-feb6fdc876ef
 status: experimental
-description: "A monitored MCP configuration file was created or modified."
+description: A monitored MCP configuration file was created or modified.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: ai_ml
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "mcp.json"
-      - ".cursor"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    target.file.full_path|re: .+
+  s3:
+    metadata.event_type: FILE_CREATION
+  s4:
+    metadata.event_type: FILE_MODIFICATION
+  s5:
+    target.file.full_path|re: (?i)(^|[\\/])(\.mcp\.json|\.vscode[\\/]mcp\.json|\.cursor[\\/]mcp\.json|claude_desktop_config\.json)$
+  condition: s1 and s2 and (s3 or s4) and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

@@ -1,32 +1,28 @@
 # Rule name: Changes to identity provider access policies
 # Prerequisites: Sigma backend | Identity and SaaS | Directory or identity provider authentication audit
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | selection
 title: "Changes to identity provider access policies"
 id: 4a6c6201-1d5b-50ce-82b1-6d972c6cf9b8
 status: experimental
-description: "Conditional Access or IdP Policy Modified/Disabled"
+description: Flags changes to identity provider access policies.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.defense_evasion
-  - attack.credential_access
-  - attack.t1556.009
+- attack.persistence
+- attack.defense_evasion
+- attack.credential_access
+- attack.t1556.009
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Entra"
-      - "Azure AD"
-      - "Okta"
-      - "Conditional Access"
-      - "Policy.deactivated"
-      - "Update policy"
-      - "Delete policy"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_name|re: (?i)Entra|Azure AD|Okta
+  s3:
+    metadata.description|re: (?i)(Conditional Access|Policy.*deactivated|Update policy|Delete policy)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

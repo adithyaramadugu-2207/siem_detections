@@ -1,24 +1,43 @@
 # Rule name: Delegated partner identity grants a privileged role in a protected customer tenant
 # Prerequisites: Sigma backend | Identity and SaaS | Successful directory role assignment enriched with verified delegated partner origin and tenant.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): entra_directory_audit, delegated_partner_tenants, managed_customer_tenants, protected_directory_roles, authorized_partner_role_managers
 title: "Delegated partner identity grants a privileged role in a protected customer tenant"
 id: 117ce870-3479-54c7-97c6-61747bbd2393
 status: experimental
-description: "A delegated partner identity grants a privileged role in a protected customer tenant."
+description: A delegated partner identity grants a privileged role in a protected customer tenant.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.initial_access
-  - attack.t1199
+- attack.initial_access
+- attack.t1199
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Add member to role"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    target.administrative_domain|re: .+
+  s3:
+    target.user.userid|re: .+
+  s4:
+    ref.entra_directory_audit: true
+  s5:
+    metadata.product_event_type|cased: Add member to role
+  s6:
+    security_result.action: ALLOW
+  s7:
+    ref.delegated_partner_tenants: true
+  s8:
+    ref.managed_customer_tenants: true
+  s9:
+    principal.administrative_domain|fieldref: target.administrative_domain
+  s10:
+    ref.protected_directory_roles: true
+  s11:
+    ref.authorized_partner_role_managers: false
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8 and not s9 and s10 and s11
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

@@ -1,24 +1,75 @@
 # Rule name: Remote COM activation precedes a shell launched by the activated MMC process
 # Prerequisites: Sigma backend | Windows | Central DCOM activation audit with resolved server process ID plus destination process creation.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | window
+# Reference membership (ref.NAME): remote_com_auditors, completed_remote_mmc_activations, approved_com_clients
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Remote COM activation precedes a shell launched by the activated MMC process - input rpc
+name: remote_com_shell_rpc
+id: 19febb0a-8f02-54a4-856b-5351ef676118
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.hostname|re: .+
+  s2:
+    target.process.pid|re: .+
+  s3:
+    ref.remote_com_auditors: true
+  s4:
+    ref.completed_remote_mmc_activations: true
+  s5:
+    security_result.action: ALLOW
+  s6:
+    principal.hostname|re: .+
+  s7:
+    principal.hostname|fieldref: target.hostname
+  s8:
+    ref.approved_com_clients: false
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and not s7 and s8
+level: informational
+---
+title: Remote COM activation precedes a shell launched by the activated MMC process - input child
+name: remote_com_shell_child
+id: 76040fff-471e-54ba-84b4-22bf21c66c60
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.hostname|re: .+
+  s2:
+    principal.process.pid|re: .+
+  s3:
+    metadata.event_type: PROCESS_LAUNCH
+  s4:
+    principal.process.file.full_path|re: (?i)(^|[\\/])mmc\.exe$
+  s5:
+    target.process.file.full_path|re: (?i)(^|[\\/])(cmd|powershell|pwsh)\.exe$
+  condition: s1 and s2 and s3 and s4 and s5
+level: informational
+---
 title: "Remote COM activation precedes a shell launched by the activated MMC process"
 id: c5d668b0-7546-5800-9717-8e632cf69535
 status: experimental
-description: "Remote COM activation precedes a shell launched by the activated MMC process."
+description: Remote COM activation precedes a shell launched by the activated MMC process.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.lateral_movement
-  - attack.t1021.003
+- attack.lateral_movement
+- attack.t1021.003
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "remote_com_shell"
-  timeframe: 2m
+    family: remote_com_shell
+    complete: true
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

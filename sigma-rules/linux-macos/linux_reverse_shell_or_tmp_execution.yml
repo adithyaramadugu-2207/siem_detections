@@ -1,28 +1,28 @@
 # Rule name: Programs running from temporary directories or commands containing reverse shell indicators
 # Prerequisites: Sigma backend | Linux | Endpoint process creation with image and command line
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Programs running from temporary directories or commands containing reverse shell indicators"
 id: b160d141-3db0-5bde-b90a-171c55335a8f
 status: experimental
-description: "Linux/macOS Reverse Shell or /tmp Execution"
+description: Flags programs running from temporary directories or commands containing reverse shell indicators.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.t1059.004
+- attack.execution
+- attack.t1059.004
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "tmp"
-      - "dev"
-      - "nocase or e.target.process.command_line"
-      - "ncs-e"
-      - "python.pty.spawn"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)^/(tmp|dev/shm|var/tmp)/
+  s4:
+    target.process.command_line|re: (?i)(bash\s+-i|/dev/tcp/|nc\s+-e|python.*pty\.spawn)
+  condition: s1 and s2 and (s3 or s4)
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

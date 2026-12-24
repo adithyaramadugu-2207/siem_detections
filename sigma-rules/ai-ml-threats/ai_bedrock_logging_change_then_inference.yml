@@ -1,31 +1,64 @@
 # Rule name: Principal changes or removes Bedrock logging configuration then requests inference
 # Prerequisites: Sigma backend | AI and ML | AWS_CLOUDTRAIL event stream
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | temporal_ordered
+# Load all documents together. Alert only on the final correlation.
+title: Principal changes or removes Bedrock logging configuration then requests inference - input start
+name: ai_bedrock_logging_change_then_inference_start
+id: 0e9e7b28-326d-53dd-bbfe-ca99ca5c0b3d
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: AWS_CLOUDTRAIL
+  s3:
+    target.application|cased: bedrock.amazonaws.com
+  s4:
+    metadata.product_event_type|re: ^(PutModelInvocationLoggingConfiguration|DeleteModelInvocationLoggingConfiguration)$
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
+title: Principal changes or removes Bedrock logging configuration then requests inference - input next
+name: ai_bedrock_logging_change_then_inference_next
+id: 8e3bde64-1126-5b3b-9896-747221378261
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: AWS_CLOUDTRAIL
+  s3:
+    target.application|cased: bedrock.amazonaws.com
+  s4:
+    metadata.product_event_type|re: ^(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream)$
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "Principal changes or removes Bedrock logging configuration then requests inference"
 id: 6e9c50a2-df99-5f85-9f45-624db1502316
 status: experimental
-description: "A principal changes or removes Bedrock logging configuration then requests inference."
+description: A principal changes or removes Bedrock logging configuration then requests inference.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1685.002
-logsource:
-  product: ai_ml
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "AWS_CLOUDTRAIL"
-      - "bedrock.amazonaws.com"
-      - "AWS_CLOUDTRAIL"
-      - "bedrock.amazonaws.com"
-      - "PutModelInvocationLoggingConfiguration"
-      - "DeleteModelInvocationLoggingConfiguration"
-      - "InvokeModel"
-      - "InvokeModelWithResponseStream"
-  timeframe: 15m
-  condition: selection
+- attack.defense_evasion
+- attack.t1685.002
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: temporal_ordered
+  rules:
+  - ai_bedrock_logging_change_then_inference_start
+  - ai_bedrock_logging_change_then_inference_next
+  group-by:
+  - principal.user.userid
+  timespan: 15m

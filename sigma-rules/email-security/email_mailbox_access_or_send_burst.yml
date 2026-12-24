@@ -1,29 +1,43 @@
 # Rule name: At least 100 mailbox access or send events by one user
 # Prerequisites: Sigma backend | Email security | Mail service mailbox and configuration audit
-# Log source mapping: product=email, service=audit
+# Log source mapping: flattened UDM | event_count
+# Load all documents together. Alert only on the final correlation.
+title: At least 100 mailbox access or send events by one user - input e
+name: email_mailbox_access_or_send_burst_e
+id: c4e51e8a-9f69-57ee-860c-ff33f73d9ef1
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_name|re: (?i)Exchange|OWA|Office 365|M365
+  s3:
+    metadata.product_event_type|re: (?i)(MailItemsAccessed|Send)
+  condition: s1 and s2 and s3
+level: informational
+---
 title: "At least 100 mailbox access or send events by one user"
 id: 802bc451-a7cf-5ee5-be04-5774cdfbb25f
 status: experimental
-description: "Anomalous Mailbox Read/Send Burst (BEC / XSS Abuse)"
+description: Counts at least 100 mailbox access or send events by one user.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.collection
-  - attack.t1114.002
-logsource:
-  product: email
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "Exchange"
-      - "OWA"
-      - "Office 365"
-      - "M365"
-      - "MailItemsAccessed"
-      - "Send"
-  timeframe: 15m
-  condition: selection
+- attack.collection
+- attack.t1114.002
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: event_count
+  condition:
+    gte: 100
+  rules:
+  - email_mailbox_access_or_send_burst_e
+  group-by:
+  - principal.user.userid
+  timespan: 15m

@@ -1,28 +1,59 @@
 # Rule name: Agent access denials followed by privileged or data operations
 # Prerequisites: Sigma backend | Metrics aggregations | AI agent identity and cloud API authorization audit
-# Log source mapping: product=siem, service=aggregation
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Agent access denials followed by privileged or data operations - input err
+name: ai_agent_cross_plane_error_to_escalation_err
+id: ac40a524-f184-5482-afdb-6216758c0238
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    security_result.action: BLOCK
+  condition: s1 and s2
+level: informational
+---
+title: Agent access denials followed by privileged or data operations - input ok
+name: ai_agent_cross_plane_error_to_escalation_ok
+id: bf4b41c5-541e-59ab-aac4-003d4b0f889f
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_event_type|re: .+
+  s3:
+    security_result.action: ALLOW
+  s4:
+    metadata.product_event_type|re: (?i)(AssumeRole|GetSecretValue|CreateRole|AttachPolicy|SetIamPolicy|pods/exec)
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "Agent access denials followed by privileged or data operations"
 id: 98afceb0-c0c5-598f-9b45-a549b93ec75f
 status: experimental
-description: "Detects autonomous/AI agent or machine identities triggering >=5 access denials followed by >=2 distinct allowed privilege/data actions within 10m."
+description: Detects autonomous/AI agent or machine identities triggering >=5 access denials followed by >=2 distinct allowed privilege/data actions within 10m.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: siem
-  service: aggregation
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "$ok.principal.user.userid = $actor     $ok.security_result.action ="
-      - "BLOCK"
-      - "DENY"
-      - "AssumeRole"
-      - "GetSecretValue"
-      - "CreateRole"
-      - "AttachPolicy"
-      - "SetIamPolicy"
-  timeframe: 10m
+    family: ai_agent_cross_plane_error_to_escalation
+    complete: true
+    deny_count|gte: 5
+    distinct_ok_ops|gte: 2
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

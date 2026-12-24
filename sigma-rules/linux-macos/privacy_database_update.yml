@@ -1,27 +1,34 @@
 # Rule name: SQLite utility attempts to update an authorization decision in a macOS privacy database
 # Prerequisites: Sigma backend | Unix | Unix process creation with host, image path and complete arguments.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "SQLite utility attempts to update an authorization decision in a macOS privacy database"
 id: 89d171d0-40db-5fe9-8781-a806cb15a85b
 status: experimental
-description: "SQLite utility attempts to update an authorization decision in a macOS privacy database."
+description: SQLite utility attempts to update an authorization decision in a macOS privacy database.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.privilege_escalation
-  - attack.t1548.006
+- attack.privilege_escalation
+- attack.t1548.006
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "com.apple.TCC"
-      - "updatesaccess"
-      - "auth_value"
-      - "kTCCService"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])sqlite3$
+  s4:
+    target.process.command_line|re: (?i)com\.apple\.TCC/TCC\.db
+  s5:
+    target.process.command_line|re: (?i)update\s+access
+  s6:
+    target.process.command_line|re: (?i)auth_value
+  s7:
+    target.process.command_line|re: (?i)kTCCService
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

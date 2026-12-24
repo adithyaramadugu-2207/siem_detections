@@ -1,27 +1,48 @@
 # Rule name: Caller requests object listings across ten S3 buckets
 # Prerequisites: Sigma backend | Cloud infrastructure | CloudTrail S3 read data events with normalized bucket names.
-# Log source mapping: product=cloud, service=audit
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: Caller requests object listings across ten S3 buckets - input e
+name: aws_bucket_listing_e
+id: a4dd989d-e7ec-5b17-a36a-bc03d3f101ae
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: AWS_CLOUDTRAIL
+  s3:
+    target.application|cased: s3.amazonaws.com
+  s4:
+    metadata.product_event_type|re: ^(ListObjects|ListObjectsV2)$
+  s5:
+    target.resource.name|re: .+
+  condition: s1 and s2 and s3 and s4 and s5
+level: informational
+---
 title: "Caller requests object listings across ten S3 buckets"
 id: 845833ab-4f66-522b-a9a2-3f5612db3af9
 status: experimental
-description: "A caller requests object listings across ten S3 buckets."
+description: A caller requests object listings across ten S3 buckets.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.discovery
-  - attack.t1619
-logsource:
-  product: cloud
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "AWS_CLOUDTRAIL"
-      - "s3.amazonaws.com"
-      - "ListObjects"
-      - "ListObjectsV2"
-  timeframe: 5m
-  condition: selection
+- attack.discovery
+- attack.t1619
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium
+correlation:
+  type: value_count
+  condition:
+    gte: 10
+    field: target.resource.name
+  rules:
+  - aws_bucket_listing_e
+  group-by:
+  - principal.user.userid
+  timespan: 5m

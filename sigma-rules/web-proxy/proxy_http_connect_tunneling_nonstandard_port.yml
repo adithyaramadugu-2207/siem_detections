@@ -1,24 +1,28 @@
 # Rule name: HTTP CONNECT tunnels targeting ports other than 443
 # Prerequisites: Sigma backend | Web proxy | HTTP proxy access and transfer logs
-# Log source mapping: product=proxy, service=webserver
+# Log source mapping: flattened UDM | selection
 title: "HTTP CONNECT tunnels targeting ports other than 443"
 id: be55f6db-2f8c-5d8d-98d3-f8c64e31b353
 status: experimental
-description: "HTTP CONNECT Tunneling to Non-443 Port"
+description: Flags HTTP CONNECT tunnels targeting ports other than 443.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.command_and_control
-  - attack.t1572
+- attack.command_and_control
+- attack.t1572
 logsource:
-  product: proxy
-  service: webserver
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "CONNECT"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_HTTP
+  s3:
+    network.http.method|cased: CONNECT
+  s4:
+    target.port: 443
+  condition: s1 and s2 and s3 and not s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

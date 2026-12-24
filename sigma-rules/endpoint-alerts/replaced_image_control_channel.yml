@@ -1,27 +1,76 @@
 # Rule name: Sysmon reports image replacement before a network sensor identifies a control channel from the same process
 # Prerequisites: Sigma backend | Endpoint alerts | Sysmon 25 plus independently confirmed network activity enriched with the originating process GUID.
-# Log source mapping: product=endpoint, service=edr_alert
+# Log source mapping: flattened UDM | window
+# Reference membership (ref.NAME): c2_sensor_products, confirmed_c2_rules
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Sysmon reports image replacement before a network sensor identifies a control channel from the same process - input image
+name: replaced_image_control_channel_image
+id: 0da7acb8-f972-5035-8b3f-6a69aa1eb977
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.process.product_specific_process_id|re: .+
+  s2:
+    principal.hostname|re: .+
+  s3:
+    metadata.log_type: WINDOWS_SYSMON
+  s4:
+    metadata.product_event_type|cased: '25'
+  s5:
+    metadata.description|cased: Image is replaced
+  condition: s1 and s2 and s3 and s4 and s5
+level: informational
+---
+title: Sysmon reports image replacement before a network sensor identifies a control channel from the same process - input flow
+name: replaced_image_control_channel_flow
+id: 9f7a9e42-2dfa-5577-9db8-e8f8bfd52988
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.process.product_specific_process_id|re: .+
+  s2:
+    principal.hostname|re: .+
+  s3:
+    ref.c2_sensor_products: true
+  s4:
+    ref.confirmed_c2_rules: true
+  s5:
+    security_result.action: ALLOW
+  s6:
+    network.direction: OUTBOUND
+  s7:
+    network.sent_bytes|gt: 0
+  s8:
+    target.ip|re: .+
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8
+level: informational
+---
 title: "Sysmon reports image replacement before a network sensor identifies a control channel from the same process"
 id: a170d2ea-5728-520a-9005-ee84eef27a09
 status: experimental
-description: "Sysmon reports image replacement before a network sensor identifies a control channel from the same process."
+description: Sysmon reports image replacement before a network sensor identifies a control channel from the same process.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.privilege_escalation
-  - attack.defense_evasion
-  - attack.t1055.012
+- attack.privilege_escalation
+- attack.defense_evasion
+- attack.t1055.012
 logsource:
-  product: endpoint
-  service: edr_alert
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "WINDOWS_SYSMON"
-      - "25"
-      - "Image is replaced"
-  timeframe: 10m
+    family: replaced_image_control_channel
+    complete: true
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

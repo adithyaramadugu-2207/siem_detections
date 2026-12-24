@@ -1,28 +1,44 @@
 # Rule name: Multiple distinct users granting OAuth consent to the same application in a short window
 # Prerequisites: Sigma backend | Metrics aggregations | Identity provider OAuth application consent audit
-# Log source mapping: product=siem, service=aggregation
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: Multiple distinct users granting OAuth consent to the same application in a short window - input e
+name: identity_oauth_consent_phishing_multi_user_spike_e
+id: 67fa9056-d6e8-5900-8d73-e4a1af88c864
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.application|re: .+
+  s2:
+    principal.user.userid|re: .+
+  s3:
+    metadata.product_name|re: (?i)Entra|Azure AD|Office 365|Google Workspace
+  s4:
+    metadata.description|re: (?i)(Consent to application|OAuth2PermissionGrant|oauth.*grant)
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "Multiple distinct users granting OAuth consent to the same application in a short window"
 id: f835e39c-6c74-576a-9a8d-e44a9b7ec477
 status: experimental
-description: "Detects multiple distinct users granting OAuth consent to the same application in a short window. Addresses illicit OAuth consent phishing (e.g., device-code/SaaS token theft). Threshold (>=3 distinct users in 1h) flags rapid campaign spread. Assumes Entra ID or Google Workspace audit logs."
+description: Detects multiple distinct users granting OAuth consent to the same application in a short window. Addresses illicit OAuth consent phishing (e.g., device-code/SaaS token theft). Threshold
+  (>=3 distinct users in 1h) flags rapid campaign spread. Assumes Entra ID or Google Workspace audit logs.
 author: Detection Engineering
 date: 2026-12-23
-logsource:
-  product: siem
-  service: aggregation
-detection:
-  selection:
-    keywords|contains:
-      - "$user !="
-      - "Entra"
-      - "Azure AD"
-      - "Office 365"
-      - "Google Workspace"
-      - "Consent to application"
-      - "OAuth2PermissionGrant"
-      - "oauth.grant"
-  timeframe: 1h
-  condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 3
+    field: principal.user.userid
+  rules:
+  - identity_oauth_consent_phishing_multi_user_spike_e
+  group-by:
+  - target.application
+  timespan: 1h

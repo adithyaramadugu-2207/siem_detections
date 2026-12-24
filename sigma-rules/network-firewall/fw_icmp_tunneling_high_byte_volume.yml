@@ -1,24 +1,30 @@
 # Rule name: Outbound ICMP connections with more than 1 MiB sent
 # Prerequisites: Sigma backend | Network firewall | Firewall session and action logs with network connection logs
-# Log source mapping: product=firewall, service=network_connection
+# Log source mapping: flattened UDM | selection
 title: "Outbound ICMP connections with more than 1 MiB sent"
 id: 7ce7a0ea-0740-5295-814d-7df0dae8b24e
 status: experimental
-description: "High-Volume Outbound ICMP Traffic (ICMP Tunneling)"
+description: Flags outbound ICMP connections with more than 1 MiB sent.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.command_and_control
-  - attack.t1095
+- attack.command_and_control
+- attack.t1095
 logsource:
-  product: firewall
-  service: network_connection
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "ICMP"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_CONNECTION
+  s3:
+    network.ip_protocol: ICMP
+  s4:
+    network.direction: OUTBOUND
+  s5:
+    network.sent_bytes|gt: 1048576
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

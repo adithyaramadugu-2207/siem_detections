@@ -1,26 +1,35 @@
 # Rule name: Unapproved principal opens a Systems Manager session to a protected instance
 # Prerequisites: Sigma backend | Cloud infrastructure | CloudTrail management events with actor and service. Map the instance ID to target.resource.name.
-# Log source mapping: product=cloud, service=audit
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): protected_ssm_instances, authorized_ssm_operators
 title: "Unapproved principal opens a Systems Manager session to a protected instance"
 id: 18e49991-44f5-59fd-b976-d9ff5fc654fd
 status: experimental
-description: "An unapproved principal opens a Systems Manager session to a protected instance."
+description: An unapproved principal opens a Systems Manager session to a protected instance.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.lateral_movement
-  - attack.t1021.008
+- attack.lateral_movement
+- attack.t1021.008
 logsource:
-  product: cloud
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "AWS_CLOUDTRAIL"
-      - "ssm.amazonaws.com"
-      - "StartSession"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: AWS_CLOUDTRAIL
+  s3:
+    target.application|cased: ssm.amazonaws.com
+  s4:
+    metadata.product_event_type|cased: StartSession
+  s5:
+    security_result.action: ALLOW
+  s6:
+    ref.protected_ssm_instances: true
+  s7:
+    ref.authorized_ssm_operators: false
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

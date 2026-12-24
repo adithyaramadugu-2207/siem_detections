@@ -1,33 +1,30 @@
 # Rule name: Inbox rules that forward, redirect, hide or delete messages
 # Prerequisites: Sigma backend | Email security | Mail tenant activity, message trace and administration audit
-# Log source mapping: product=email, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Inbox rules that forward, redirect, hide or delete messages"
 id: be498569-5a6c-5be7-b227-8a383166f2c2
 status: experimental
-description: "Detects inbox rule creation that forwards mail externally or hides/deletes messages (M365/Exchange/GWS)."
+description: Flags inbox rules that forward, redirect, hide or delete messages.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.collection
-  - attack.t1114.003
-  - attack.t1564.008
+- attack.defense_evasion
+- attack.collection
+- attack.t1114.003
+- attack.t1564.008
 logsource:
-  product: email
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Office 365"
-      - "M365"
-      - "Exchange"
-      - "Google Workspace"
-      - "Gmail"
-      - "New-InboxRule"
-      - "Set-InboxRule"
-      - "Set-Mailbox"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_name|re: (?i)Office 365|M365|Exchange|Google Workspace|Gmail
+  s3:
+    metadata.product_event_type|re: (?i)(New-InboxRule|Set-InboxRule|Set-Mailbox|create_filter|forwarding)
+  s4:
+    metadata.description|re: (?i)(ForwardTo|RedirectTo|DeleteMessage|MoveToFolder.*RSS|MarkAsRead)
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

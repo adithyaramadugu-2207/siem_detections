@@ -1,27 +1,33 @@
 # Rule name: PowerShell combines explicit new credentials logon semantics with impersonation
 # Prerequisites: Sigma backend | Windows | Windows process creation with host, target image and arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "PowerShell combines explicit new credentials logon semantics with impersonation"
 id: 20eb53af-88d5-5ae5-8ca9-6196767e76e6
 status: experimental
-description: "PowerShell combines explicit new credentials logon semantics with impersonation."
+description: PowerShell combines explicit new credentials logon semantics with impersonation.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.privilege_escalation
-  - attack.defense_evasion
-  - attack.t1134.003
+- attack.privilege_escalation
+- attack.defense_evasion
+- attack.t1134.003
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "::LogonUser"
-      - "LOGON32_LOGON_NEW_CREDENTIALS"
-      - "::ImpersonateLoggedOnUser"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])powershell\.exe$
+  s4:
+    target.process.command_line|re: (?i)::LogonUser
+  s5:
+    target.process.command_line|re: (?i)LOGON32_LOGON_NEW_CREDENTIALS
+  s6:
+    target.process.command_line|re: (?i)::ImpersonateLoggedOnUser\(
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

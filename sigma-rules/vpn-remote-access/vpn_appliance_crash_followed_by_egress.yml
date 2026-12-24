@@ -1,28 +1,57 @@
 # Rule name: Gateway crash or reload events with outbound connections
 # Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs
-# Log source mapping: product=vpn, service=authentication
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Gateway crash or reload events with outbound connections - input crash
+name: vpn_appliance_crash_followed_by_egress_crash
+id: 717fa4a9-9ff7-5095-8a35-887033b9754e
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.product_name|re: (?i)GlobalProtect|NetScaler|ASA|FTD|FortiOS|Ivanti
+  s3:
+    metadata.description|re: (?i)(crash|traceback|segmentation|core dump|reload)
+  condition: s1 and s2 and s3
+level: informational
+---
+title: Gateway crash or reload events with outbound connections - input net
+name: vpn_appliance_crash_followed_by_egress_net
+id: 39e382c6-b3a0-5c60-9274-fefb5f4d60f8
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_CONNECTION
+  s3:
+    network.direction: OUTBOUND
+  condition: s1 and s2 and s3
+level: informational
+---
 title: "Gateway crash or reload events with outbound connections"
 id: 55fb2632-4dc7-5037-903f-46d713b77f06
 status: experimental
-description: "VPN Appliance Daemon Crash Followed by Outbound Egress"
+description: Correlates gateway crash or reload events with outbound connections.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: vpn
-  service: authentication
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "GlobalProtect"
-      - "NetScaler"
-      - "ASA"
-      - "FTD"
-      - "FortiOS"
-      - "Ivanti"
-      - "crash"
-      - "traceback"
-  timeframe: 15m
+    family: vpn_appliance_crash_followed_by_egress
+    complete: true
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

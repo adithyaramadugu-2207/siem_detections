@@ -1,33 +1,68 @@
 # Rule name: MFA or device-related events with a successful login from a different IP
 # Prerequisites: Sigma backend | Identity and SaaS | Identity provider sign-in and application audit
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: MFA or device-related events with a successful login from a different IP - input idp_chg
+name: vishing_oauth_aitm_token_theft_idp_chg
+id: 41a22d9b-e121-5849-8969-b5e255a274b5
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.user.userid|re: .+
+  s2:
+    metadata.product_name|re: (?i)Entra|Okta|Azure AD
+  s3:
+    metadata.event_type: USER_RESOURCE_UPDATE_CONTENT
+  s4:
+    metadata.event_type: USER_LOGIN
+  s5:
+    metadata.description|re: (?i)(MFA|device.?code|Register device|authenticator)
+  condition: s1 and s2 and (s3 or s4) and s5
+level: informational
+---
+title: MFA or device-related events with a successful login from a different IP - input sess
+name: vishing_oauth_aitm_token_theft_sess
+id: b8802b74-d774-58a2-91ea-40af8e9b3933
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_name|re: (?i)Entra|Okta|Office 365|M365
+  s3:
+    metadata.event_type: USER_LOGIN
+  s4:
+    security_result.action: ALLOW
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "MFA or device-related events with a successful login from a different IP"
 id: b02a3c3f-5e3f-59b9-bb28-25a3a500fff3
 status: experimental
-description: "Detects IdP MFA reset, rogue device registration, or device-code auth followed by sign-in from a different IP (UNC6661/UNC6671/UNC6240/Mutant Spider)."
+description: Correlates MFA or device-related events with a successful login from a different IP.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.defense_evasion
-  - attack.credential_access
-  - attack.t1556.006
+- attack.persistence
+- attack.defense_evasion
+- attack.credential_access
+- attack.t1556.006
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "USER_RESOURCE_UPDATE_CONTENT"
-      - "Entra"
-      - "Okta"
-      - "Azure AD"
-      - "MFA"
-      - "device.code"
-      - "Register device"
-      - "authenticator"
-  timeframe: 30m
+    family: vishing_oauth_aitm_token_theft
+    complete: true
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

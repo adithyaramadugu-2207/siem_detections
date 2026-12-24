@@ -1,27 +1,37 @@
 # Rule name: Unexpected principal creates a directory replication settings object on a domain controller
 # Prerequisites: Sigma backend | Identity and SaaS | DC Security 5137 with object class and distinguished name.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): domain_controllers, replica_provisioners
 title: "Unexpected principal creates a directory replication settings object on a domain controller"
 id: 9081c559-87fb-5105-8b0f-a5b87d803fde
 status: experimental
-description: "An unexpected principal creates a directory replication settings object on a domain controller."
+description: An unexpected principal creates a directory replication settings object on a domain controller.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1207
+- attack.defense_evasion
+- attack.t1207
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "WINEVTLOG"
-      - "5137"
-      - "sObjectClassnTDSDSAs"
-      - "CNNTDS SettingsCN.CNServersCN.CNSitesCNConfiguration"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    target.resource.name|re: .+
+  s3:
+    metadata.log_type: WINEVTLOG
+  s4:
+    metadata.product_event_type|cased: '5137'
+  s5:
+    ref.domain_controllers: true
+  s6:
+    metadata.description|re: (?i)(^|\s)ObjectClass=nTDSDSA(\s|$)
+  s7:
+    target.resource.name|re: (?i)^CN=NTDS Settings,CN=.+,CN=Servers,CN=.+,CN=Sites,CN=Configuration,
+  s8:
+    ref.replica_provisioners: false
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

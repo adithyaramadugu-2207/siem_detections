@@ -1,25 +1,31 @@
 # Rule name: Temporary file is copied over the system rc.local startup script
 # Prerequisites: Sigma backend | Unix | Unix process creation with host, image path and complete arguments.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Temporary file is copied over the system rc.local startup script"
 id: 26f49a06-ec14-5ff4-8acf-fc12b894fcda
 status: experimental
-description: "A temporary file is copied over the system rc.local startup script."
+description: A temporary file is copied over the system rc.local startup script.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1037.004
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1037.004
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "rc.locals"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])cp$
+  s4:
+    target.process.command_line|re: (?i)\s/tmp/
+  s5:
+    target.process.command_line|re: (?i)\s/etc/rc\.local\s*$
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

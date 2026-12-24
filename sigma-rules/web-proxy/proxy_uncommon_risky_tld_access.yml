@@ -1,31 +1,28 @@
 # Rule name: Executable or script requests on selected uncommon top-level domains
 # Prerequisites: Sigma backend | Web proxy | HTTP proxy access and transfer logs
-# Log source mapping: product=proxy, service=webserver
+# Log source mapping: flattened UDM | selection
 title: "Executable or script requests on selected uncommon top-level domains"
 id: 3d39d242-3ea6-5835-b392-750e5a24acdd
 status: experimental
-description: "Outbound HTTP Access to High-Risk / Uncommon TLDs (.top/.xyz/.tk/.zip)"
+description: Flags executable or script requests on selected uncommon top-level domains.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.command_and_control
-  - attack.t1105
+- attack.command_and_control
+- attack.t1105
 logsource:
-  product: proxy
-  service: webserver
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - ".top"
-      - "xyz"
-      - "zip"
-      - "mov"
-      - ".exe"
-      - "dll"
-      - "ps1"
-      - "vbs"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_HTTP
+  s3:
+    target.hostname|re: (?i)\.(top|xyz|tk|ml|ga|cf|zip|mov)$
+  s4:
+    target.url|re: (?i)\.(exe|dll|ps1|vbs|hta|scr|msi)(\?|$)
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

@@ -3,7 +3,7 @@
 // Rule name: Successful login after distributed authentication failures
 // Prerequisites: Google SecOps | Metrics aggregations | Directory or identity provider authentication audit with authentication logs
 // UDM events and products: USER_LOGIN
-// Required UDM fields: metadata.event_type, security_result.action, target.user.userid, principal.ip, metadata.id
+// Required UDM fields: metadata.event_type, security_result.action, target.user.userid, principal.ip, metadata.event_timestamp.seconds, metadata.id
 // Severity: CRITICAL
 // Original tags: T1110, T1078
 // MITRE ATT&CK: Unmapped
@@ -14,6 +14,8 @@ rule successful_login_after_distributed_authentication_failures {
     author = "Detection Engineering"
     description = "Detects adaptive/distributed brute-force break-ins where >=20 failures from >=2 distinct IPs culminate in a successful login for the same user."
     severity = "CRITICAL"
+
+    mitre_attack_tactic = "TA0007 Discovery"
 
   events:
     $fail.metadata.event_type = "USER_LOGIN"
@@ -28,6 +30,8 @@ rule successful_login_after_distributed_authentication_failures {
     $succ.target.user.userid = $user
     $succ.principal.ip = $succ_ip
     $succ_ip != ""
+
+    $succ.metadata.event_timestamp.seconds > $fail.metadata.event_timestamp.seconds
 
   match:
     $user over 1h

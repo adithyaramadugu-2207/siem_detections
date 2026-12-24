@@ -1,26 +1,28 @@
 # Rule name: Caller requests that CloudTrail logging stop
 # Prerequisites: Sigma backend | Cloud infrastructure | Organization CloudTrail management events forwarded separately.
-# Log source mapping: product=cloud, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Caller requests that CloudTrail logging stop"
 id: a4d9ec09-7da1-51ee-8d32-013fb9750c77
 status: experimental
-description: "A caller requests that CloudTrail logging stop."
+description: A caller requests that CloudTrail logging stop.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1685.002
+- attack.defense_evasion
+- attack.t1685.002
 logsource:
-  product: cloud
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "AWS_CLOUDTRAIL"
-      - "cloudtrail.amazonaws.com"
-      - "StopLogging"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: AWS_CLOUDTRAIL
+  s3:
+    target.application|cased: cloudtrail.amazonaws.com
+  s4:
+    metadata.product_event_type|cased: StopLogging
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

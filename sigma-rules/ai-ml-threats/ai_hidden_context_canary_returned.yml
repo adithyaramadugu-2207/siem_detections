@@ -1,21 +1,28 @@
 # Rule name: Gateway permits a model response containing a protected system instruction canary
 # Prerequisites: Sigma backend | AI and ML | AI gateway request, response or tool audit with policy verdicts
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): ai_gateway_products, ai_context_canary_rules
 title: "Gateway permits a model response containing a protected system instruction canary"
 id: 0c3bbbbf-8f6f-5e85-83ad-97eefed7438d
 status: experimental
-description: "A gateway permits a model response containing a protected system instruction canary."
+description: A gateway permits a model response containing a protected system instruction canary.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: ai_ml
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "ai_hidden_context_canary_returned"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.product_name|re: .+
+  s3:
+    ref.ai_gateway_products: true
+  s4:
+    ref.ai_context_canary_rules: true
+  s5:
+    security_result.action: ALLOW
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

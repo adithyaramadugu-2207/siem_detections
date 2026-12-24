@@ -1,29 +1,41 @@
 # Rule name: Registry utility arguments reference an LSA security package change and a DLL in the public profile
 # Prerequisites: Sigma backend | Windows | Windows process creation with host, target image and arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Registry utility arguments reference an LSA security package change and a DLL in the public profile"
 id: dfbad291-9b00-5eb2-a880-88c2c3031eab
 status: experimental
-description: "Registry utility arguments reference an LSA security package change and a DLL in the public profile."
+description: Registry utility arguments reference an LSA security package change and a DLL in the public profile.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1547.008
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1547.008
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "sadds"
-      - "CurrentControlSetControlLsa"
-      - "SecuritysPackages"
-      - "UsersPublic"
-      - ".dll"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])reg\.exe$
+  s4:
+    target.process.command_line|re: (?i)\s+add\s+
+  s5:
+    target.process.command_line|re: (?i)\\CurrentControlSet\\Control\\Lsa
+  s6:
+    target.process.command_line|re: (?i)\s+/v\s+
+  s7:
+    target.process.command_line|re: (?i)Security\s+Packages
+  s8:
+    target.process.command_line|re: (?i)\s+/d\s+
+  s9:
+    target.process.command_line|re: (?i)\\Users\\Public
+  s10:
+    target.process.command_line|re: (?i)\.dll
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8 and s9 and s10
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

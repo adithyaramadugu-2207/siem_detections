@@ -1,25 +1,26 @@
 # Rule name: Principal requests export of a Vertex AI model
 # Prerequisites: Sigma backend | AI and ML | GCP_CLOUDAUDIT event stream
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Principal requests export of a Vertex AI model"
 id: 89d732c2-7f9e-50fe-8d8a-eaa825e75089
 status: experimental
-description: "A principal requests export of a Vertex AI model."
+description: A principal requests export of a Vertex AI model.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.collection
-  - attack.t1530
+- attack.collection
+- attack.t1530
 logsource:
-  product: ai_ml
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "GCP_CLOUDAUDIT"
-      - "google.cloud.aiplatform.v1beta1.ModelService.ExportModel"
-  timeframe: 10m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: GCP_CLOUDAUDIT
+  s3:
+    metadata.product_event_type|re: ^(google\.cloud\.aiplatform\.v1(beta1)?\.ModelService\.ExportModel)$
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

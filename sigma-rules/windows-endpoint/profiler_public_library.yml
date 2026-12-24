@@ -1,27 +1,33 @@
 # Rule name: Persistent CLR profiler path references a library in a public directory
 # Prerequisites: Sigma backend | Windows | Windows process creation with host, image path and complete arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Persistent CLR profiler path references a library in a public directory"
 id: 12982147-7582-5743-a6fb-9e9097958d9c
 status: experimental
-description: "A persistent CLR profiler path references a library in a public directory."
+description: A persistent CLR profiler path references a library in a public directory.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.defense_evasion
-  - attack.t1574.012
+- attack.execution
+- attack.defense_evasion
+- attack.t1574.012
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "sCOR_PROFILER_PATHs"
-      - "UsersPublic"
-      - ".dllb"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])setx\.exe$
+  s4:
+    target.process.command_line|re: (?i)\s+COR_PROFILER_PATH\s+
+  s5:
+    target.process.command_line|re: (?i)\\Users\\Public
+  s6:
+    target.process.command_line|re: (?i)\.dll\b
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

@@ -1,28 +1,28 @@
 # Rule name: Policy deletion, rule disablement or broad firewall configuration changes
 # Prerequisites: Sigma backend | Network firewall | Firewall session and action logs
-# Log source mapping: product=firewall, service=network_connection
+# Log source mapping: flattened UDM | selection
 title: "Policy deletion, rule disablement or broad firewall configuration changes"
 id: 70482308-b6c9-56f1-b0fc-48921634de17
 status: experimental
-description: "Firewall Security Policy Disabled or Deleted"
+description: Flags policy deletion, rule disablement or broad firewall configuration changes.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1686
+- attack.defense_evasion
+- attack.t1686
 logsource:
-  product: firewall
-  service: network_connection
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "SYSTEM_AUDIT_LOG_WIPE"
-      - "policy.delete"
-      - "rule.disable"
-      - "any-any.allow"
-      - "nat.modify"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.event_type: SETTING_MODIFICATION
+  s3:
+    metadata.event_type: SYSTEM_AUDIT_LOG_WIPE
+  s4:
+    metadata.description|re: (?i)(policy.*delete|rule.*disable|any-any.*allow|nat.*modify)
+  condition: s1 and (s2 or s3) and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

@@ -1,29 +1,54 @@
 # Rule name: One unexpected principal lists pods, nodes and namespaces across a cluster in five minutes
 # Prerequisites: Sigma backend | Containers kubernetes | Kubernetes audit with cluster ID, user, canonical path and successful list operation.
-# Log source mapping: product=kubernetes, service=audit
+# Log source mapping: flattened UDM | value_count
+# Reference membership (ref.NAME): cluster_inventory_readers
+# Load all documents together. Alert only on the final correlation.
+title: One unexpected principal lists pods, nodes and namespaces across a cluster in five minutes - input e
+name: cluster_inventory_e
+id: 7d48d945-634d-5cf0-ab1f-e546f5c464f2
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    target.resource.name|re: .+
+  s3:
+    metadata.log_type: KUBERNETES_AUDIT
+  s4:
+    metadata.product_event_type|cased: list
+  s5:
+    security_result.action: ALLOW
+  s6:
+    target.url|re: ^/api/v1/(nodes|pods|namespaces)$
+  s7:
+    ref.cluster_inventory_readers: false
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
+level: informational
+---
 title: "One unexpected principal lists pods, nodes and namespaces across a cluster in five minutes"
 id: c8fbab3d-bd52-5186-a0f9-35554a3944d1
 status: experimental
-description: "One unexpected principal lists pods, nodes and namespaces across a cluster in five minutes."
+description: One unexpected principal lists pods, nodes and namespaces across a cluster in five minutes.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.discovery
-  - attack.t1613
-logsource:
-  product: kubernetes
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "KUBERNETES_AUDIT"
-      - "list"
-      - "api"
-      - "nodes"
-      - "pods"
-      - "namespaces"
-  timeframe: 5m
-  condition: selection
+- attack.discovery
+- attack.t1613
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium
+correlation:
+  type: value_count
+  condition:
+    eq: 3
+    field: target.url
+  rules:
+  - cluster_inventory_e
+  group-by:
+  - target.resource.name
+  - principal.user.userid
+  timespan: 5m

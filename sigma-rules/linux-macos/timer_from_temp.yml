@@ -1,28 +1,34 @@
 # Rule name: Systemd enables a timer unit from a temporary location
 # Prerequisites: Sigma backend | Unix | Unix process creation with host, full executable path and original arguments.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Systemd enables a timer unit from a temporary location"
 id: ddac7710-884f-528c-85f3-bd1b8b740678
 status: experimental
-description: "Systemd enables a timer unit from a temporary location."
+description: Systemd enables a timer unit from a temporary location.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1053.006
+- attack.execution
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1053.006
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "senables"
-      - "tmp"
-      - ".timerb"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])systemctl$
+  s4:
+    target.process.command_line|re: (?i)\s+enable\s+
+  s5:
+    target.process.command_line|re: (?i)/tmp/
+  s6:
+    target.process.command_line|re: (?i)\.timer\b
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

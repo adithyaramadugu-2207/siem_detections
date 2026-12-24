@@ -1,25 +1,26 @@
 # Rule name: Deletion of a GitHub repository
 # Prerequisites: Sigma backend | Source control | GITHUB event stream
-# Log source mapping: product=cicd, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Deletion of a GitHub repository"
 id: 69fe846f-1c22-5a43-983b-27e8569af2fd
 status: experimental
-description: "github repository destroyed"
+description: Flags deletion of a GitHub repository.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.impact
-  - attack.t1485
+- attack.impact
+- attack.t1485
 logsource:
-  product: cicd
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "GITHUB"
-      - "repo.destroy"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: GITHUB
+  s3:
+    metadata.product_event_type|re: (?i)^repo\.destroy$
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

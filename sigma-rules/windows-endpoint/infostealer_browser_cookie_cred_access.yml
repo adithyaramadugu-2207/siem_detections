@@ -1,32 +1,35 @@
 # Rule name: Non-browser access or command references to browser credential and session stores
 # Prerequisites: Sigma backend | Windows | Endpoint process creation with image and command line or browser credential store file opens and reads
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Non-browser access or command references to browser credential and session stores"
 id: c8b20dde-b70d-52d2-975d-ca50bfa757b5
 status: experimental
-description: "Detects non-browser processes accessing Chromium/Edge credential or cookie databases (Lumma, RedLine, StealC, Vidar 2.0, Acreed)."
+description: Flags non-browser access or command references to browser credential and session stores.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1539
-  - attack.t1555.003
+- attack.credential_access
+- attack.t1539
+- attack.t1555.003
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "chrome"
-      - "msedge"
-      - "firefox"
-      - "brave"
-      - "opera"
-      - "Code.exe"
-      - "Login Data"
-      - "Local State"
-  timeframe: 10m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: FILE_READ
+  s3:
+    metadata.event_type: FILE_OPEN
+  s4:
+    metadata.event_type: PROCESS_LAUNCH
+  s5:
+    principal.process.file.full_path|re: (?i)(chrome|msedge|firefox|brave|opera|Code)\.exe$
+  s6:
+    target.file.full_path|re: (?i)\\(Google\\Chrome|Microsoft\\Edge|BraveSoftware)\\User Data\\.*(Login Data|Cookies|Local State|Web Data)$
+  s7:
+    target.process.command_line|re: (?i)(Login Data|Local State|\\User Data\\.*Cookies)
+  condition: s1 and (s2 or s3 or s4) and not s5 and (s6 or s7)
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

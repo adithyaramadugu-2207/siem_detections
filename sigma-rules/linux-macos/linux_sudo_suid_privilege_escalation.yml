@@ -1,27 +1,33 @@
 # Rule name: Setuid mode changes or sudoers file modifications
 # Prerequisites: Sigma backend | Linux | Endpoint process creation with image and command line or file permission changes
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Setuid mode changes or sudoers file modifications"
 id: 53447d53-aa7d-5a00-b3da-d12cc757cfe4
 status: experimental
-description: "Linux Sudoers Modification or SUID Assignment"
+description: Flags setuid mode changes or sudoers file modifications.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.privilege_escalation
-  - attack.t1548.001
-  - attack.t1548.003
+- attack.privilege_escalation
+- attack.t1548.001
+- attack.t1548.003
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "chmod"
-      - "s40-73s"
-      - "etc"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    metadata.event_type: FILE_MODIFICATION
+  s4:
+    target.process.file.full_path|re: (?i)/chmod$
+  s5:
+    target.process.command_line|re: (\+s|u\+s|\s4[0-7]{3}\s)
+  s6:
+    target.file.full_path|re: (?i)^/etc/sudoers
+  condition: s1 and (s2 or s3) and ((s4 and s5) or s6)
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

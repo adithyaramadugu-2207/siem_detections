@@ -1,26 +1,50 @@
 # Rule name: One source requests successful Kerberos tickets without preauthentication for three accounts
 # Prerequisites: Sigma backend | Identity and SaaS | Windows DC event 4768 with target account and normalized PreAuthType in description.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: One source requests successful Kerberos tickets without preauthentication for three accounts - input e
+name: asrep_no_preauth_e
+id: 113c397a-4dd2-57be-aeb1-b8d86fb9a374
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.log_type: WINEVTLOG
+  s3:
+    metadata.product_event_type|cased: '4768'
+  s4:
+    security_result.action: ALLOW
+  s5:
+    metadata.description|re: (?i)\bPreAuthType\s*[:=]\s*(0x)?0+\b
+  s6:
+    target.user.userid|re: .+
+  condition: s1 and s2 and s3 and s4 and s5 and s6
+level: informational
+---
 title: "One source requests successful Kerberos tickets without preauthentication for three accounts"
 id: 7c399002-4569-5d3a-b2c1-7f2cdcddbbcc
 status: experimental
-description: "One source requests successful Kerberos tickets without preauthentication for three accounts."
+description: One source requests successful Kerberos tickets without preauthentication for three accounts.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1558.004
-logsource:
-  product: identity
-  service: authentication
-detection:
-  selection:
-    keywords|contains:
-      - "WINEVTLOG"
-      - "4768"
-      - "bPreAuthTypes:s0x0b"
-  timeframe: 10m
-  condition: selection
+- attack.credential_access
+- attack.t1558.004
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 3
+    field: target.user.userid
+  rules:
+  - asrep_no_preauth_e
+  group-by:
+  - principal.ip
+  timespan: 10m

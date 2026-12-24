@@ -1,24 +1,57 @@
 # Rule name: One user delivers sensitive data to the same unmanaged host in the same minute of three consecutive UTC hours
 # Prerequisites: Sigma backend | Database, DLP and storage | Completed DLP deliveries with original UTC timestamps and a stable transfer policy.
-# Log source mapping: product=database, service=audit
+# Log source mapping: flattened UDM | window
+# Reference membership (ref.NAME): transfer_dlp_products, completed_upload_events, sensitive_unmanaged_upload_policies, approved_scheduled_destinations
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: One user delivers sensitive data to the same unmanaged host in the same minute of three consecutive UTC hours - input e
+name: hourly_sensitive_transfer_e
+id: 5d0d174a-de72-531a-8c4d-cc5e40a938a5
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    security_result.rule_name|re: .+
+  s3:
+    target.hostname|re: .+
+  s4:
+    ref.transfer_dlp_products: true
+  s5:
+    ref.completed_upload_events: true
+  s6:
+    ref.sensitive_unmanaged_upload_policies: true
+  s7:
+    security_result.action: ALLOW
+  s8:
+    network.sent_bytes|gt: 0
+  s9:
+    ref.approved_scheduled_destinations: false
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8 and s9
+level: informational
+---
 title: "One user delivers sensitive data to the same unmanaged host in the same minute of three consecutive UTC hours"
 id: c2a17d91-3cb2-59b8-acfd-6766ce1c4041
 status: experimental
-description: "One user delivers sensitive data to the same unmanaged host in the same minute of three consecutive UTC hours."
+description: One user delivers sensitive data to the same unmanaged host in the same minute of three consecutive UTC hours.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.exfiltration
-  - attack.t1029
+- attack.exfiltration
+- attack.t1029
 logsource:
-  product: database
-  service: audit
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "hourly_sensitive_transfer"
-  timeframe: 150m
+    family: hourly_sensitive_transfer
+    complete: true
+    hours|gte: 3
+    minutes: 1
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

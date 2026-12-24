@@ -1,26 +1,31 @@
 # Rule name: MSBuild references a project under a temporary Windows path
 # Prerequisites: Sigma backend | Windows | Process creation with complete executable path, host and arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "MSBuild references a project under a temporary Windows path"
 id: a2aeebe9-69e1-5faf-9ad7-0528bc947c8e
 status: experimental
-description: "MSBuild references a project under a temporary Windows path."
+description: MSBuild references a project under a temporary Windows path.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.defense_evasion
-  - attack.t1127.001
+- attack.execution
+- attack.defense_evasion
+- attack.t1127.001
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Temp"
-      - ".proj"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])MSBuild\.exe$
+  s4:
+    target.process.command_line|re: (?i)\\Temp
+  s5:
+    target.process.command_line|re: (?i)\.proj
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

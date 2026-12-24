@@ -1,30 +1,56 @@
 # Rule name: One client successfully uses local administrator identities on three member computers in five minutes
 # Prerequisites: Sigma backend | Identity and SaaS | Windows Security 4624 with destination-local SAM identity verified as an administrator.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | value_count
+# Reference membership (ref.NAME): windows_member_hosts, admin_management_ips
+# Load all documents together. Alert only on the final correlation.
+title: One client successfully uses local administrator identities on three member computers in five minutes - input e
+name: local_admin_remote_fanout_e
+id: 790eeb2b-a5ad-5c37-82a4-a2548c9b1158
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.log_type: WINEVTLOG
+  s3:
+    metadata.product_event_type|cased: '4624'
+  s4:
+    metadata.description|re: ^LogonType=(3|10) AccountScope=Local IsAdmin=true$
+  s5:
+    ref.windows_member_hosts: true
+  s6:
+    target.user.userid|re: .+
+  s7:
+    ref.admin_management_ips: false
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
+level: informational
+---
 title: "One client successfully uses local administrator identities on three member computers in five minutes"
 id: 6dfa1e2c-1563-549e-8620-f462e9b41197
 status: experimental
-description: "One client successfully uses local administrator identities on three member computers in five minutes."
+description: One client successfully uses local administrator identities on three member computers in five minutes.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.initial_access
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.defense_evasion
-  - attack.t1078.003
-logsource:
-  product: identity
-  service: authentication
-detection:
-  selection:
-    keywords|contains:
-      - "WINEVTLOG"
-      - "4624"
-      - "LogonType3"
-      - "10 AccountScopeLocal IsAdmintrue"
-  timeframe: 5m
-  condition: selection
+- attack.initial_access
+- attack.persistence
+- attack.privilege_escalation
+- attack.defense_evasion
+- attack.t1078.003
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 3
+    field: target.hostname
+  rules:
+  - local_admin_remote_fanout_e
+  group-by:
+  - principal.ip
+  timespan: 5m

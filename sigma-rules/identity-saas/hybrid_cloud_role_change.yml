@@ -1,24 +1,78 @@
 # Rule name: Synchronized account enters a cloud administration portal and grants a privileged role in the same session
 # Prerequisites: Sigma backend | Identity and SaaS | Successful Entra portal sign-in and directory audit enriched with the same verified session ID.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | temporal_ordered
+# Reference membership (ref.NAME): entra_portal_signins, cloud_admin_portals, synchronized_directory_users, entra_directory_audit, protected_directory_roles, approved_cloud_role_managers
+# Load all documents together. Alert only on the final correlation.
+title: Synchronized account enters a cloud administration portal and grants a privileged role in the same session - input login
+name: hybrid_cloud_role_change_login
+id: 9a9ce64f-8c1d-5089-ae51-6a6f225c8208
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    network.session_id|re: .+
+  s3:
+    metadata.event_type: USER_LOGIN
+  s4:
+    ref.entra_portal_signins: true
+  s5:
+    ref.cloud_admin_portals: true
+  s6:
+    security_result.action: ALLOW
+  s7:
+    ref.synchronized_directory_users: true
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
+level: informational
+---
+title: Synchronized account enters a cloud administration portal and grants a privileged role in the same session - input grant
+name: hybrid_cloud_role_change_grant
+id: 56ca2629-1ab8-5916-9469-c881716237d7
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    network.session_id|re: .+
+  s3:
+    ref.entra_directory_audit: true
+  s4:
+    metadata.product_event_type|cased: Add member to role
+  s5:
+    security_result.action: ALLOW
+  s6:
+    ref.protected_directory_roles: true
+  s7:
+    ref.approved_cloud_role_managers: false
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
+level: informational
+---
 title: "Synchronized account enters a cloud administration portal and grants a privileged role in the same session"
 id: 3afaa217-515b-5f43-9f98-ec4f960c2ef3
 status: experimental
-description: "A synchronized account enters a cloud administration portal and grants a privileged role in the same session."
+description: A synchronized account enters a cloud administration portal and grants a privileged role in the same session.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.lateral_movement
-  - attack.t1021.007
-logsource:
-  product: identity
-  service: authentication
-detection:
-  selection:
-    keywords|contains:
-      - "Add member to role"
-  timeframe: 15m
-  condition: selection
+- attack.lateral_movement
+- attack.t1021.007
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: temporal_ordered
+  rules:
+  - hybrid_cloud_role_change_login
+  - hybrid_cloud_role_change_grant
+  group-by:
+  - principal.user.userid
+  - network.session_id
+  timespan: 15m

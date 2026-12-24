@@ -1,26 +1,26 @@
 # Rule name: Azure requests execution through VM Run Command
 # Prerequisites: Sigma backend | Cloud infrastructure | Azure Activity operation names for Compute virtual machines.
-# Log source mapping: product=cloud, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Azure requests execution through VM Run Command"
 id: d28d42ec-ba2e-5f9e-b287-57bf00cc4aae
 status: experimental
-description: "Azure requests execution through VM Run Command."
+description: Azure requests execution through VM Run Command.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.t1651
+- attack.execution
+- attack.t1651
 logsource:
-  product: cloud
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "AZURE_ACTIVITY"
-      - "Microsoft.Compute"
-      - "runCommand"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: AZURE_ACTIVITY
+  s3:
+    metadata.product_event_type|re: (?i)^Microsoft\.Compute/virtualMachines/runCommand/action$
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

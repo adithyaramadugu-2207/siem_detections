@@ -1,26 +1,63 @@
 # Rule name: GeoServer WFS injection indicators with outbound connections
 # Prerequisites: Sigma backend | WAF and load balancer | Inbound WAF or reverse proxy access logs with network connection logs
-# Log source mapping: product=webserver, service=http
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: GeoServer WFS injection indicators with outbound connections - input http
+name: geoserver_xml_injection_auth_bypass_ssrf_http
+id: 31c79c28-04a9-5963-8512-96e216c18007
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.hostname|re: .+
+  s2:
+    metadata.event_type: NETWORK_HTTP
+  s3:
+    target.url|re: (?i)(/geoserver/.*(GetFeatureById|ENTITY|file://|;/|\.\./))
+  condition: s1 and s2 and s3
+level: informational
+---
+title: GeoServer WFS injection indicators with outbound connections - input net
+name: geoserver_xml_injection_auth_bypass_ssrf_net
+id: 95ca3f58-035e-5913-9727-6f0efd2ec8e8
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: NETWORK_CONNECTION
+  s3:
+    network.direction: OUTBOUND
+  s4:
+    target.port: 53
+  s5:
+    target.port: 123
+  condition: s1 and s2 and s3 and not s4 and not s5
+level: informational
+---
 title: "GeoServer WFS injection indicators with outbound connections"
 id: f732bd55-a681-51cd-bbd7-9fdaee4718c3
 status: experimental
-description: "Detects OSGeo GeoServer WFS GetFeatureById XML injection or auth-bypass patterns correlated with outbound SSRF connections (CVE-2026-120705, CVE-2026-129243)."
+description: Detects OSGeo GeoServer WFS GetFeatureById XML injection or auth-bypass patterns correlated with outbound SSRF connections (CVE-2026-120705, CVE-2026-129243).
 references:
-  - "CVE-2026-120705, CVE-2026-129243"
+- CVE-2026-120705, CVE-2026-129243
 author: Detection Engineering
 date: 2026-12-24
 logsource:
-  product: webserver
-  service: http
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "/geoserver/"
-      - "GetFeatureById"
-      - "ENTITY"
-      - "file://"
-  timeframe: 15m
+    family: geoserver_xml_injection_auth_bypass_ssrf
+    complete: true
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

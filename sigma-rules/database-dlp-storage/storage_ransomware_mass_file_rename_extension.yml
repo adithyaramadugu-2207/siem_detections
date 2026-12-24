@@ -1,29 +1,45 @@
 # Rule name: At least 10 file changes or moves with extensions associated with ransomware
 # Prerequisites: Sigma backend | Database, DLP and storage | Database activity and administration audit
-# Log source mapping: product=database, service=audit
+# Log source mapping: flattened UDM | event_count
+# Load all documents together. Alert only on the final correlation.
+title: At least 10 file changes or moves with extensions associated with ransomware - input e
+name: storage_ransomware_mass_file_rename_extension_e
+id: 9870321f-0f9f-5560-8c7b-9d0417a561ef
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: FILE_MODIFICATION
+  s3:
+    metadata.event_type: FILE_MOVE
+  s4:
+    target.file.full_path|re: (?i)\.(locked|encrypted|enc|ransom|crypt)$
+  condition: s1 and (s2 or s3) and s4
+level: informational
+---
 title: "At least 10 file changes or moves with extensions associated with ransomware"
 id: cc01aede-6f01-5a22-8d10-421bea7d8d96
 status: experimental
-description: "Mass File Modification / Ransomware Extension Append"
+description: Counts at least 10 file changes or moves with extensions associated with ransomware.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.impact
-  - attack.t1486
-logsource:
-  product: database
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "FILE_MOVE"
-      - ".locked"
-      - "encrypted"
-      - "enc"
-      - "ransom"
-      - "crypt"
-  timeframe: 15m
-  condition: selection
+- attack.impact
+- attack.t1486
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical
+correlation:
+  type: event_count
+  condition:
+    gte: 10
+  rules:
+  - storage_ransomware_mass_file_rename_extension_e
+  group-by:
+  - principal.hostname
+  timespan: 15m

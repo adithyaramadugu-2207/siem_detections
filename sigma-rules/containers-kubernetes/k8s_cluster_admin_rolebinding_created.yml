@@ -1,31 +1,29 @@
 # Rule name: Role binding creation or patching that mentions cluster-admin
 # Prerequisites: Sigma backend | Containers kubernetes | Kubernetes API server audit including request objects and decisions
-# Log source mapping: product=kubernetes, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Role binding creation or patching that mentions cluster-admin"
 id: 7dd166c2-8cda-514a-9e10-f1564978be10
 status: experimental
-description: "Kubernetes ClusterRoleBinding to cluster-admin Created"
+description: Flags role binding creation or patching that mentions cluster-admin.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1098.006
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098.006
 logsource:
-  product: kubernetes
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Kubernetes"
-      - "EKS"
-      - "GKE"
-      - "AKS"
-      - "cluster-admin"
-      - "create"
-      - "patch.rolebindings"
-  timeframe: 15m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.product_name|re: (?i)Kubernetes|EKS|GKE|AKS
+  s3:
+    metadata.description|re: (?i)cluster-admin
+  s4:
+    metadata.product_event_type|re: (?i)(create|patch).*rolebindings
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

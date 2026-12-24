@@ -1,28 +1,34 @@
 # Rule name: Domain decoy account successfully authenticates to a Windows host
 # Prerequisites: Sigma backend | Identity and SaaS | Windows Security 4624 with qualified domain identity and destination computer.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): domain_decoy_accounts
 title: "Domain decoy account successfully authenticates to a Windows host"
 id: 20e5493d-b634-594f-99a9-dbc419521da1
 status: experimental
-description: "A domain decoy account successfully authenticates to a Windows host."
+description: A domain decoy account successfully authenticates to a Windows host.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.initial_access
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.defense_evasion
-  - attack.t1078.002
+- attack.initial_access
+- attack.persistence
+- attack.privilege_escalation
+- attack.defense_evasion
+- attack.t1078.002
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "WINEVTLOG"
-      - "4624"
-  timeframe: 5m
-  condition: selection
+  s1:
+    target.user.userid|re: .+
+  s2:
+    target.hostname|re: .+
+  s3:
+    metadata.log_type: WINEVTLOG
+  s4:
+    metadata.product_event_type|cased: '4624'
+  s5:
+    ref.domain_decoy_accounts: true
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

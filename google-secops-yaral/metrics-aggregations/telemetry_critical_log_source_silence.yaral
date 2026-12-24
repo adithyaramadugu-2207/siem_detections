@@ -1,0 +1,26 @@
+rule telemetry_critical_log_source_silence {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects sudden ingestion drop (<5 events in 1h) from critical security telemetry vendors (CrowdStrike, SentinelOne, Palo Alto, CloudTrail) indicative of sensor tampering or pipeline failure."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0005 Defense Evasion"
+    mitre_attack_technique = "T1562.008"
+
+  events:
+    $e.metadata.vendor_name = /(CrowdStrike|SentinelOne|Palo Alto Networks|Amazon)/ nocase
+    $e.metadata.vendor_name = $vendor
+    $vendor != ""
+
+  match:
+    $vendor over 1h
+
+  outcome:
+    $risk_score = 80
+    $event_count = count($e.metadata.id)
+
+  condition:
+    $event_count < 5
+
+  options:
+    suppression_window = 2h
+}

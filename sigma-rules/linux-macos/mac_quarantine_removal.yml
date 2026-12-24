@@ -1,27 +1,34 @@
 # Rule name: Extended attribute utility removes quarantine from a downloaded application
 # Prerequisites: Sigma backend | Unix | Unix process creation with host, full executable path and original arguments.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Extended attribute utility removes quarantine from a downloaded application"
 id: 776fb66b-a4fd-53af-8dec-f533ab468afa
 status: experimental
-description: "Extended attribute utility removes quarantine from a downloaded application."
+description: Extended attribute utility removes quarantine from a downloaded application.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1553.001
+- attack.defense_evasion
+- attack.t1553.001
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "s-ds"
-      - "com.apple.quarantine"
-      - "Downloads"
-      - ".appb"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])xattr$
+  s4:
+    target.process.command_line|re: (?i)\s-d\s
+  s5:
+    target.process.command_line|re: (?i)com\.apple\.quarantine
+  s6:
+    target.process.command_line|re: (?i)/Downloads/
+  s7:
+    target.process.command_line|re: (?i)\.app\b
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

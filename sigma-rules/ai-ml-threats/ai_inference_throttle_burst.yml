@@ -1,27 +1,54 @@
 # Rule name: One user receives at least 30 HTTP 429 responses to inference requests on one listed AI host in five minutes
 # Prerequisites: Sigma backend | AI and ML | Model inference request and throttling logs with HTTP access logs
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | value_count
+# Reference membership (ref.NAME): ai_llm_hosts
+# Load all documents together. Alert only on the final correlation.
+title: One user receives at least 30 HTTP 429 responses to inference requests on one listed AI host in five minutes - input e
+name: ai_inference_throttle_burst_e
+id: 2c0c8eee-a99f-5e16-8815-851fdc3e90f6
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    target.hostname|re: .+
+  s3:
+    metadata.event_type: NETWORK_HTTP
+  s4:
+    ref.ai_llm_hosts: true
+  s5:
+    network.http.method|cased: POST
+  s6:
+    network.http.response_code: 429
+  s7:
+    target.url|re: (?i)^[^?#]*/(v1/(chat/completions|responses|messages|completions)|[^/?#]+:(streamGenerateContent|generateContent))/?(\?|$)
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
+level: informational
+---
 title: "One user receives at least 30 HTTP 429 responses to inference requests on one listed AI host in five minutes"
 id: fb610069-6c71-5184-adc9-032a8ae17a57
 status: experimental
-description: "One user receives at least 30 HTTP 429 responses to inference requests on one listed AI host in five minutes."
+description: One user receives at least 30 HTTP 429 responses to inference requests on one listed AI host in five minutes.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.impact
-  - attack.t1496.004
-logsource:
-  product: ai_ml
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "POST"
-      - "chat"
-      - ":streamGenerateContent"
-      - "generateContent"
-  timeframe: 5m
-  condition: selection
+- attack.impact
+- attack.t1496.004
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium
+correlation:
+  type: value_count
+  condition:
+    gte: 30
+    field: metadata.id
+  rules:
+  - ai_inference_throttle_burst_e
+  group-by:
+  - principal.user.userid
+  - target.hostname
+  timespan: 5m

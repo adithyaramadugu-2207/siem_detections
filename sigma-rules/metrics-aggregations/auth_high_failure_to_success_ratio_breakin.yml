@@ -1,23 +1,63 @@
 # Rule name: Successful login after distributed authentication failures
 # Prerequisites: Sigma backend | Metrics aggregations | Directory or identity provider authentication audit with authentication logs
-# Log source mapping: product=siem, service=aggregation
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Successful login after distributed authentication failures - input fail
+name: auth_high_failure_to_success_ratio_breakin_fail
+id: 2d6aa8b8-e75f-5fdb-967f-bb19f91e0c8d
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    target.user.userid|re: .+
+  s3:
+    metadata.event_type: USER_LOGIN
+  s4:
+    security_result.action: BLOCK
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
+title: Successful login after distributed authentication failures - input succ
+name: auth_high_failure_to_success_ratio_breakin_succ
+id: c5c0f177-e56f-5adf-9c0b-cbe5e94eed21
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    target.user.userid|re: .+
+  s3:
+    metadata.event_type: USER_LOGIN
+  s4:
+    security_result.action: ALLOW
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "Successful login after distributed authentication failures"
 id: fa090c6b-4f16-5256-84ee-b5a407dc8f8f
 status: experimental
-description: "Detects adaptive/distributed brute-force break-ins where >=20 failures from >=2 distinct IPs culminate in a successful login for the same user."
+description: Detects adaptive/distributed brute-force break-ins where >=20 failures from >=2 distinct IPs culminate in a successful login for the same user.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: siem
-  service: aggregation
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "$fail_ip !="
-      - "$succ.metadata.event_type ="
-      - "$succ.security_result.action ="
-  timeframe: 1h
+    family: auth_high_failure_to_success_ratio_breakin
+    complete: true
+    fail_count|gte: 20
+    distinct_fail_ips|gte: 2
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

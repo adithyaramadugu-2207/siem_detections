@@ -1,28 +1,27 @@
 # Rule name: Command lines that clear history, stop auditing or delete audit rules
 # Prerequisites: Sigma backend | Linux | Endpoint process creation with image and command line
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Command lines that clear history, stop auditing or delete audit rules"
 id: 2293cd10-f084-5d96-bd2e-4fdab73864fb
 status: experimental
-description: "Linux Auditd Stop or Bash History Clearing"
+description: Flags command lines that clear history, stop auditing or delete audit rules.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1070.003
-  - attack.t1685.004
+- attack.defense_evasion
+- attack.t1070.003
+- attack.t1685.004
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "historys-c"
-      - "rm..bash_history"
-      - "systemctlsstopsauditd"
-      - "auditctls-D"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.command_line|re: (?i)(history\s+-c|rm.*\.bash_history|systemctl\s+stop\s+auditd|auditctl\s+-D)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

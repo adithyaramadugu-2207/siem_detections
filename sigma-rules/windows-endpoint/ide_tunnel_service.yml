@@ -1,26 +1,32 @@
 # Rule name: VS Code CLI requests persistent remote tunnel service installation
 # Prerequisites: Sigma backend | Windows | Process creation with complete executable path, host and arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "VS Code CLI requests persistent remote tunnel service installation"
 id: aeb9256d-dcbd-58ed-8ead-5cee436ba087
 status: experimental
-description: "VS Code CLI requests persistent remote tunnel service installation."
+description: VS Code CLI requests persistent remote tunnel service installation.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.command_and_control
-  - attack.t1219.001
+- attack.command_and_control
+- attack.t1219.001
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "tunnel"
-      - "service"
-      - "install"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])code\.exe$
+  s4:
+    target.process.command_line|re: (?i)tunnel
+  s5:
+    target.process.command_line|re: (?i)service
+  s6:
+    target.process.command_line|re: (?i)install
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

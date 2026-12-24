@@ -1,27 +1,28 @@
 # Rule name: Removal of the GitHub organization two-factor requirement
 # Prerequisites: Sigma backend | Source control | GITHUB event stream
-# Log source mapping: product=cicd, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Removal of the GitHub organization two-factor requirement"
 id: 2d953be7-af8f-5497-9072-7b65b14dc1a0
 status: experimental
-description: "github org mfa requirement removed"
+description: Flags removal of the GitHub organization two-factor requirement.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.defense_evasion
-  - attack.credential_access
-  - attack.t1556.006
+- attack.persistence
+- attack.defense_evasion
+- attack.credential_access
+- attack.t1556.006
 logsource:
-  product: cicd
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "GITHUB"
-      - "org.disable_two_factor_requirement"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: GITHUB
+  s3:
+    metadata.product_event_type|re: (?i)^org\.disable_two_factor_requirement$
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

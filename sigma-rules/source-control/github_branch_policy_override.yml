@@ -1,25 +1,26 @@
 # Rule name: GitHub protected branch policy override
 # Prerequisites: Sigma backend | Source control | GITHUB event stream
-# Log source mapping: product=cicd, service=audit
+# Log source mapping: flattened UDM | selection
 title: "GitHub protected branch policy override"
 id: fc4fee26-52ff-5396-bda2-4cf08fb74213
 status: experimental
-description: "github branch policy override"
+description: Flags a GitHub protected branch policy override.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.initial_access
-  - attack.t1195.002
+- attack.initial_access
+- attack.t1195.002
 logsource:
-  product: cicd
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "GITHUB"
-      - "protected_branch.policy_override"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: GITHUB
+  s3:
+    metadata.product_event_type|re: (?i)^protected_branch\.policy_override$
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

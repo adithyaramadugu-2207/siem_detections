@@ -1,26 +1,28 @@
 # Rule name: Domain audit records use of the replicate directory changes all right
 # Prerequisites: Sigma backend | Identity and SaaS | Domain controller 4662 records with directory access SACL and Properties GUIDs in description.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | selection
 title: "Domain audit records use of the replicate directory changes all right"
 id: d1f8af83-e08d-5aaf-9115-485ee220a995
 status: experimental
-description: "A domain audit records use of the replicate directory changes all right."
+description: A domain audit records use of the replicate directory changes all right.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1003.006
+- attack.credential_access
+- attack.t1003.006
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "WINEVTLOG"
-      - "4662"
-      - "1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: WINEVTLOG
+  s3:
+    metadata.product_event_type|cased: '4662'
+  s4:
+    metadata.description|re: (?i)1131f6ad-9c07-11d1-f79f-00c04fc2dcd2
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

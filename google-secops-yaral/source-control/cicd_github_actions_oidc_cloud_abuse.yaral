@@ -1,0 +1,30 @@
+rule cicd_github_actions_oidc_cloud_abuse {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects cloud IAM AssumeRoleWithWebIdentity calls from GitHub Actions OIDC tokens followed by IAM or secret access operations."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0001 Initial Access, TA0004 Privilege Escalation"
+    mitre_attack_technique = "T1078.004, T1195.002"
+
+  events:
+    $oidc.metadata.product_event_type = "AssumeRoleWithWebIdentity"
+    $oidc.metadata.description = /token\.actions\.githubusercontent\.com/ nocase
+    $oidc.principal.user.userid = $role
+    $role != ""
+
+    $act.principal.user.userid = $role
+    $act.metadata.product_event_type = /(CreateAccessKey|GetSecretValue|PutBucketPolicy|AttachRolePolicy)/ nocase
+
+  match:
+    $role over 15m
+
+  outcome:
+    $risk_score = 88
+    $ops = array_distinct($act.metadata.product_event_type)
+
+  condition:
+    $oidc and $act
+
+  options:
+    suppression_window = 1h
+}

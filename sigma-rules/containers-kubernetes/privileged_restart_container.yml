@@ -1,29 +1,35 @@
 # Rule name: Container CLI requests a privileged auto-restarting container with the host root mounted
 # Prerequisites: Sigma backend | Containers kubernetes | Unix process creation with host, image path and complete arguments.
-# Log source mapping: product=kubernetes, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Container CLI requests a privileged auto-restarting container with the host root mounted"
 id: fdec205b-dcd2-58ab-9d4d-c86725b3b5ac
 status: experimental
-description: "Container CLI requests a privileged auto-restarting container with the host root mounted."
+description: Container CLI requests a privileged auto-restarting container with the host root mounted.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1543.005
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1543.005
 logsource:
-  product: kubernetes
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "sruns"
-      - "--restartalways"
-      - "--privileged"
-      - "s-vs"
-      - "--volume"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])docker$
+  s4:
+    target.process.command_line|re: (?i)\s+run\s+
+  s5:
+    target.process.command_line|re: (?i)--restart=always
+  s6:
+    target.process.command_line|re: (?i)--privileged
+  s7:
+    target.process.command_line|re: (?i)\s(-v\s+|--volume=)/:/
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

@@ -1,27 +1,49 @@
 # Rule name: Actor outside approved ML readers requests at least 15 distinct training or model artifacts
 # Prerequisites: Sigma backend | AI and ML | ML registry and training data access audit
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | value_count
+# Reference membership (ref.NAME): ai_approved_readers
+# Load all documents together. Alert only on the final correlation.
+title: Actor outside approved ML readers requests at least 15 distinct training or model artifacts - input e
+name: ai_ml_registry_training_data_bulk_access_e
+id: 03ec8df0-db89-595b-9040-33f98e269cbe
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    ref.ai_approved_readers: false
+  s3:
+    target.resource.name|re: (?i)(^|[/_-])(training|corpus|weights|checkpoints|feature.store|model.registry)([/_.-]|$)
+  s4:
+    metadata.product_event_type|re: ^(GetObject|storage\.objects\.get|DownloadModel)$
+  s5:
+    security_result.action: BLOCK
+  condition: s1 and s2 and s3 and s4 and not s5
+level: informational
+---
 title: "Actor outside approved ML readers requests at least 15 distinct training or model artifacts"
 id: 2b9ba4b8-f4c5-5f0a-b928-1c81f8f3b5b0
 status: experimental
-description: "An actor outside approved ML readers requests at least 15 distinct training or model artifacts."
+description: An actor outside approved ML readers requests at least 15 distinct training or model artifacts.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.collection
-  - attack.t1530
-logsource:
-  product: ai_ml
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "_.-"
-      - "GetObject"
-      - "storage.objects.get"
-      - "DownloadModel"
-  timeframe: 10m
-  condition: selection
+- attack.collection
+- attack.t1530
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 15
+    field: target.resource.name
+  rules:
+  - ai_ml_registry_training_data_bulk_access_e
+  group-by:
+  - principal.user.userid
+  timespan: 10m

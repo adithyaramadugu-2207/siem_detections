@@ -1,32 +1,76 @@
 # Rule name: Script host creates a shell with an independently reported, different trusted parent
 # Prerequisites: Sigma backend | Endpoint alerts | Central correlation of Windows kernel creator events with assigned-parent process creation records.
-# Log source mapping: product=endpoint, service=edr_alert
+# Log source mapping: flattened UDM | window
+# Reference membership (ref.NAME): kernel_creator_sensors, actual_creator_events, assigned_parent_sensors, assigned_parent_events
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Script host creates a shell with an independently reported, different trusted parent - input kernel
+name: creator_parent_disagreement_kernel
+id: 40082b04-dfc4-565c-9cb3-4f0451c42088
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.process.product_specific_process_id|re: .+
+  s2:
+    principal.hostname|re: .+
+  s3:
+    ref.kernel_creator_sensors: true
+  s4:
+    ref.actual_creator_events: true
+  s5:
+    principal.process.product_specific_process_id|re: .+
+  s6:
+    principal.process.file.full_path|re: (?i)\\(wscript|cscript|mshta)\.exe$
+  s7:
+    target.process.file.full_path|re: (?i)\\(powershell|cmd|pwsh)\.exe$
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
+level: informational
+---
+title: Script host creates a shell with an independently reported, different trusted parent - input tree
+name: creator_parent_disagreement_tree
+id: fad8abe8-a4d7-5376-88a8-e967e12dedad
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.process.product_specific_process_id|re: .+
+  s2:
+    principal.hostname|re: .+
+  s3:
+    ref.assigned_parent_sensors: true
+  s4:
+    ref.assigned_parent_events: true
+  s5:
+    principal.process.product_specific_process_id|re: .+
+  s6:
+    principal.process.file.full_path|re: (?i)\\(explorer|services|winlogon)\.exe$
+  condition: s1 and s2 and s3 and s4 and s5 and s6
+level: informational
+---
 title: "Script host creates a shell with an independently reported, different trusted parent"
 id: 5f7272c0-5b55-5661-8bd2-ed36717d8fd2
 status: experimental
-description: "A script host creates a shell with an independently reported, different trusted parent."
+description: A script host creates a shell with an independently reported, different trusted parent.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.privilege_escalation
-  - attack.defense_evasion
-  - attack.t1134.004
+- attack.privilege_escalation
+- attack.defense_evasion
+- attack.t1134.004
 logsource:
-  product: endpoint
-  service: edr_alert
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "wscript"
-      - "cscript"
-      - "mshta.exe"
-      - "powershell"
-      - "cmd"
-      - "pwsh.exe"
-      - "explorer"
-      - "services"
-  timeframe: 1m
+    family: creator_parent_disagreement
+    complete: true
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

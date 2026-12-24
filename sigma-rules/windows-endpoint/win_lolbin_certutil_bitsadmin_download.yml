@@ -1,29 +1,30 @@
 # Rule name: Certutil or BITSAdmin commands with transfer or decoding indicators
 # Prerequisites: Sigma backend | Windows | Endpoint process creation with image and command line
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Certutil or BITSAdmin commands with transfer or decoding indicators"
 id: 7318cc74-73aa-5c89-889a-9bf603984f32
 status: experimental
-description: "LOLBin Remote Download via Certutil or Bitsadmin"
+description: Flags Certutil or BITSAdmin commands with transfer or decoding indicators.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.command_and_control
-  - attack.t1105
-  - attack.t1140
+- attack.defense_evasion
+- attack.command_and_control
+- attack.t1105
+- attack.t1140
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "certutil"
-      - "bitsadmin.exe"
-      - "-urlcache"
-      - "-decode"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(certutil|bitsadmin)\.exe$
+  s4:
+    target.process.command_line|re: (?i)(-urlcache|-decode|/transfer|http)
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

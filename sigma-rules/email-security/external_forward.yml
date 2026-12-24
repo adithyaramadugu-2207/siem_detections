@@ -1,27 +1,28 @@
 # Rule name: Exchange inbox rule forwards mail to a recipient outside the organization
 # Prerequisites: Sigma backend | Email security | Exchange audit enriched with external recipient classification and forwarding operation.
-# Log source mapping: product=email, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Exchange inbox rule forwards mail to a recipient outside the organization"
 id: 0f2c7e7c-a3ba-57e3-9600-942e60e4b97e
 status: experimental
-description: "An Exchange inbox rule forwards mail to a recipient outside the organization."
+description: An Exchange inbox rule forwards mail to a recipient outside the organization.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.collection
-  - attack.t1114.003
+- attack.collection
+- attack.t1114.003
 logsource:
-  product: email
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "OFFICE_365"
-      - "external_forward_recipient"
-      - "New"
-      - "Set-InboxRule"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: OFFICE_365
+  s3:
+    metadata.product_event_type|re: (?i)^(New|Set)-InboxRule$
+  s4:
+    security_result.rule_name|cased: external_forward_recipient
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

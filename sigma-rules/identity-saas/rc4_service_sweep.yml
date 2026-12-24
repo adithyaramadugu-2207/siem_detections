@@ -1,26 +1,48 @@
 # Rule name: One client requests RC4 tickets for ten distinct service accounts
 # Prerequisites: Sigma backend | Identity and SaaS | Domain controller 4769 with ServiceName mapped to target user and TicketEncryptionType in description.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: One client requests RC4 tickets for ten distinct service accounts - input e
+name: rc4_service_sweep_e
+id: 072b05fe-98cc-5165-aaa8-630f02fd19bc
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.log_type: WINEVTLOG
+  s3:
+    metadata.product_event_type|cased: '4769'
+  s4:
+    metadata.description|re: (?i)TicketEncryptionType.{0,12}0x17\b
+  s5:
+    target.user.userid|re: .+
+  condition: s1 and s2 and s3 and s4 and s5
+level: informational
+---
 title: "One client requests RC4 tickets for ten distinct service accounts"
 id: 48b2b220-7bc8-5553-b196-0a57466bb7b9
 status: experimental
-description: "One client requests RC4 tickets for ten distinct service accounts."
+description: One client requests RC4 tickets for ten distinct service accounts.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1558.003
-logsource:
-  product: identity
-  service: authentication
-detection:
-  selection:
-    keywords|contains:
-      - "WINEVTLOG"
-      - "4769"
-      - "TicketEncryptionType.0120x17b"
-  timeframe: 5m
-  condition: selection
+- attack.credential_access
+- attack.t1558.003
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 10
+    field: target.user.userid
+  rules:
+  - rc4_service_sweep_e
+  group-by:
+  - principal.ip
+  timespan: 5m

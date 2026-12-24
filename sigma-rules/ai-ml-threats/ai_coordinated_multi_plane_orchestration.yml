@@ -1,32 +1,84 @@
 # Rule name: Identity group change, a cloud IAM change and a shell running IAM commands share an actor
 # Prerequisites: Sigma backend | AI and ML | AWS_CLOUDTRAIL, GCP_CLOUDAUDIT event stream
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | temporal
+# Load all documents together. Alert only on the final correlation.
+title: Identity group change, a cloud IAM change and a shell running IAM commands share an actor - input idp
+name: ai_coordinated_multi_plane_orchestration_idp
+id: 307bd4b0-6d4e-5010-8534-4ef22555293c
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_name|re: (?i)Entra|Okta|Ping
+  s3:
+    metadata.event_type: GROUP_MODIFICATION
+  condition: s1 and s2 and s3
+level: informational
+---
+title: Identity group change, a cloud IAM change and a shell running IAM commands share an actor - input cloud
+name: ai_coordinated_multi_plane_orchestration_cloud
+id: 8d22bd8d-f336-5906-a7ce-9f7a2e687320
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: AWS_CLOUDTRAIL
+  s3:
+    metadata.log_type: GCP_CLOUDAUDIT
+  s4:
+    metadata.product_event_type|re: (?i)(^|\.)(AttachRolePolicy|PutRolePolicy|SetIamPolicy)$
+  condition: s1 and (s2 or s3) and s4
+level: informational
+---
+title: Identity group change, a cloud IAM change and a shell running IAM commands share an actor - input proc
+name: ai_coordinated_multi_plane_orchestration_proc
+id: cc32ff37-e4b7-53e2-a7e8-9ee4b1c2ed3a
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])(powershell|pwsh|cmd|bash|sh)(\.exe)?$
+  s4:
+    target.process.command_line|re: (?i)(aws\s+iam|az\s+ad|gcloud\s+iam|Connect-MgGraph)
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "Identity group change, a cloud IAM change and a shell running IAM commands share an actor"
 id: e9a23fac-02f5-58a7-9c9a-5e715ef28327
 status: experimental
-description: "An identity group change, a cloud IAM change and a shell running IAM commands share an actor."
+description: An identity group change, a cloud IAM change and a shell running IAM commands share an actor.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1098.003
-logsource:
-  product: ai_ml
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "AWS_CLOUDTRAIL"
-      - "GCP_CLOUDAUDIT"
-      - "Entra"
-      - "Okta"
-      - "Ping"
-      - ".AttachRolePolicy"
-      - "PutRolePolicy"
-      - "SetIamPolicy"
-  timeframe: 5m
-  condition: selection
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098.003
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: temporal
+  rules:
+  - ai_coordinated_multi_plane_orchestration_idp
+  - ai_coordinated_multi_plane_orchestration_cloud
+  - ai_coordinated_multi_plane_orchestration_proc
+  group-by:
+  - principal.user.userid
+  timespan: 5m

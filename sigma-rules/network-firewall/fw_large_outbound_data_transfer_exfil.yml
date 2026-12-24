@@ -1,21 +1,25 @@
 # Rule name: Outbound connections sending more than 500 MiB
 # Prerequisites: Sigma backend | Network firewall | Firewall session and action logs with network connection logs
-# Log source mapping: product=firewall, service=network_connection
+# Log source mapping: flattened UDM | selection
 title: "Outbound connections sending more than 500 MiB"
 id: 8d33138d-8bf6-57ee-ba3f-9c53837ddb87
 status: experimental
-description: "Large Outbound Data Transfer (>500MB Single Session)"
+description: Flags outbound connections sending more than 500 MiB.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: firewall
-  service: network_connection
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "fw_large_outbound_data_transfer_exfil"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_CONNECTION
+  s3:
+    network.direction: OUTBOUND
+  s4:
+    network.sent_bytes|gt: 524288000
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

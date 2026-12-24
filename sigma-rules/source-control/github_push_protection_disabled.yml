@@ -1,25 +1,26 @@
 # Rule name: Disablement of secret scanning push protection
 # Prerequisites: Sigma backend | Source control | GITHUB event stream
-# Log source mapping: product=cicd, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Disablement of secret scanning push protection"
 id: aaf19d7a-6eda-5820-b7c7-3cf1cfd509cf
 status: experimental
-description: "github push protection disabled"
+description: Flags disablement of secret scanning push protection.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1685
+- attack.defense_evasion
+- attack.t1685
 logsource:
-  product: cicd
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "GITHUB"
-      - "repository_secret_scanning_push_protection.disable"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: GITHUB
+  s3:
+    metadata.product_event_type|re: (?i)^repository_secret_scanning_push_protection\.disable$
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

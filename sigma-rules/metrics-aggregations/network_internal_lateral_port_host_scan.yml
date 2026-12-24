@@ -1,24 +1,64 @@
 # Rule name: Internal host probing >=15 distinct internal targets across >=3 lateral-movement ports within 10m
 # Prerequisites: Sigma backend | Metrics aggregations | Network flow records with per-connection counters
-# Log source mapping: product=siem, service=aggregation
+# Log source mapping: flattened UDM | window
+# Reference membership (ref.NAME): internal_source_networks, internal_target_networks
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Internal host probing >=15 distinct internal targets across >=3 lateral-movement ports within 10m - input e
+name: network_internal_lateral_port_host_scan_e
+id: fcd9be9e-0e91-5bde-b5a4-ad5a193168c3
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.ip|re: .+
+  s2:
+    principal.ip|re: .+
+  s3:
+    metadata.event_type: NETWORK_CONNECTION
+  s4:
+    ref.internal_source_networks: true
+  s5:
+    ref.internal_target_networks: true
+  s6:
+    target.port: 22
+  s7:
+    target.port: 135
+  s8:
+    target.port: 139
+  s9:
+    target.port: 445
+  s10:
+    target.port: 3389
+  s11:
+    target.port: 5985
+  s12:
+    target.port: 5986
+  condition: s1 and s2 and s3 and s4 and s5 and (s6 or s7 or s8 or s9 or s10 or s11 or s12)
+level: informational
+---
 title: "Internal host probing >=15 distinct internal targets across >=3 lateral-movement ports within 10m"
 id: 4c4e8608-4aae-53ea-88b1-80fa30d9ece6
 status: experimental
-description: "Detects an internal host probing >=15 distinct internal targets across >=3 lateral-movement ports within 10m. Addresses rapid internal discovery and lateral movement in <30m ransomware intrusions. Threshold separates normal file-server access from sweeps. Assumes internal firewall/NDR logs."
+description: Detects an internal host probing >=15 distinct internal targets across >=3 lateral-movement ports within 10m. Addresses rapid internal discovery and lateral movement in <30m ransomware
+  intrusions. Threshold separates normal file-server access from sweeps. Assumes internal firewall/NDR logs.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.discovery
-  - attack.t1046
+- attack.discovery
+- attack.t1046
 logsource:
-  product: siem
-  service: aggregation
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "$dst_ip !="
-  timeframe: 10m
+    family: network_internal_lateral_port_host_scan
+    complete: true
+    distinct_hosts|gte: 15
+    distinct_ports|gte: 3
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

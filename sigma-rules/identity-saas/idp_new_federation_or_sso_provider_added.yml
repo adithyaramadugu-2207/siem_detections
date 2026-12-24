@@ -1,30 +1,27 @@
 # Rule name: Creation of a federated domain or identity provider
 # Prerequisites: Sigma backend | Identity and SaaS | Directory or identity provider authentication audit
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | selection
 title: "Creation of a federated domain or identity provider"
 id: 2a0563a0-bde5-5e02-a764-a2c6f3d4af14
 status: experimental
-description: "Rogue Identity Federation / SAML IdP Added"
+description: Flags creation of a federated domain or identity provider.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.privilege_escalation
-  - attack.defense_evasion
-  - attack.t1484.002
+- attack.privilege_escalation
+- attack.defense_evasion
+- attack.t1484.002
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Entra"
-      - "Azure AD"
-      - "Okta"
-      - "Add.federated domain"
-      - "Set-MsolDomainAuthentication"
-      - "Create.Identity Provider"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_name|re: (?i)Entra|Azure AD|Okta
+  s3:
+    metadata.description|re: (?i)(Add.*federated domain|Set-MsolDomainAuthentication|Create.*Identity Provider)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

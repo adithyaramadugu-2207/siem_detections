@@ -1,26 +1,32 @@
 # Rule name: Environment utility starts interactive Bash with history directed to the null device
 # Prerequisites: Sigma backend | Unix | Unix process creation with host, full executable path and original arguments.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Environment utility starts interactive Bash with history directed to the null device"
 id: fd667c4b-9a0a-5202-b68e-c81fa0c8268e
 status: experimental
-description: "Environment utility starts interactive Bash with history directed to the null device."
+description: Environment utility starts interactive Bash with history directed to the null device.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1690
+- attack.defense_evasion
+- attack.t1690
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "HISTFILE"
-      - "null"
-      - "s-is"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])env$
+  s4:
+    target.process.command_line|re: (?i)HISTFILE=/dev/null
+  s5:
+    target.process.command_line|re: (?i)(\s|/)bash\s
+  s6:
+    target.process.command_line|re: (?i)\s-i(\s|$)
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

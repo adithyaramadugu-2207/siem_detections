@@ -1,25 +1,53 @@
 # Rule name: Mailbox receives at least 150 distinct inbound messages from 50 senders in five minutes
 # Prerequisites: Sigma backend | Email security | Final inbound mail delivery events with message ID, sender and single envelope recipient.
-# Log source mapping: product=email, service=audit
+# Log source mapping: flattened UDM | window
+# Reference membership (ref.NAME): inbound_delivery_gateways
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Mailbox receives at least 150 distinct inbound messages from 50 senders in five minutes - input e
+name: inbound_mail_flood_e
+id: b4c6e47e-f129-50f9-a673-082cbcba6667
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    network.email.to|re: .+
+  s2:
+    metadata.event_type: EMAIL_TRANSACTION
+  s3:
+    ref.inbound_delivery_gateways: true
+  s4:
+    network.direction: INBOUND
+  s5:
+    security_result.action: ALLOW
+  s6:
+    network.email.from|re: .+
+  s7:
+    network.email.mail_id|re: .+
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
+level: informational
+---
 title: "Mailbox receives at least 150 distinct inbound messages from 50 senders in five minutes"
 id: 6acfa81d-c343-5293-b420-6de16183ad8c
 status: experimental
-description: "A mailbox receives at least 150 distinct inbound messages from 50 senders in five minutes."
+description: A mailbox receives at least 150 distinct inbound messages from 50 senders in five minutes.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.impact
-  - attack.t1667
+- attack.impact
+- attack.t1667
 logsource:
-  product: email
-  service: audit
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "EMAIL_TRANSACTION"
-      - "$e.network.email.mail_id !="
-  timeframe: 5m
+    family: inbound_mail_flood
+    complete: true
+    messages|gte: 150
+    senders|gte: 50
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

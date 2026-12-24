@@ -1,26 +1,45 @@
 # Rule name: Host contacting >=15 distinct high-risk/uncategorized TLD domains with small average payloads (<4KB) in 15m
 # Prerequisites: Sigma backend | Metrics aggregations | HTTP proxy access and transfer logs
-# Log source mapping: product=siem, service=aggregation
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Host contacting >=15 distinct high-risk/uncategorized TLD domains with small average payloads (<4KB) in 15m - input e
+name: proxy_newly_observed_domain_burst_per_host_e
+id: 04970584-a24b-5847-9113-36aa1c5b51aa
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.hostname|re: .+
+  s2:
+    principal.ip|re: .+
+  s3:
+    metadata.event_type: NETWORK_HTTP
+  s4:
+    target.hostname|re: (?i)\.(top|xyz|tk|ml|ga|cf|zip|click|rest)$
+  s5:
+    network.sent_bytes|gt: 0
+  condition: s1 and s2 and s3 and s4 and s5
+level: informational
+---
 title: "Host contacting >=15 distinct high-risk/uncategorized TLD domains with small average payloads (<4KB) in 15m"
 id: dc78d170-2e05-5890-864e-95f1d791029e
 status: experimental
-description: "Detects a host contacting >=15 distinct high-risk/uncategorized TLD domains with small average payloads (<4KB) in 15m, indicating C2 fallback rotation."
+description: Detects a host contacting >=15 distinct high-risk/uncategorized TLD domains with small average payloads (<4KB) in 15m, indicating C2 fallback rotation.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: siem
-  service: aggregation
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "$dst_host !="
-      - ".top"
-      - "xyz"
-      - "zip"
-      - "click"
-      - "rest"
-  timeframe: 15m
+    family: proxy_newly_observed_domain_burst_per_host
+    complete: true
+    distinct_domains|gte: 15
+    avg_sent|lt: 4096
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

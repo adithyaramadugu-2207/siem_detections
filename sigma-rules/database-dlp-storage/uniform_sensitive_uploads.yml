@@ -1,24 +1,66 @@
 # Rule name: Equal-sized sensitive object parts sent to an unmanaged destination
 # Prerequisites: Sigma backend | Database, DLP and storage | DLP upload completion with stable source object ID, unique part ID and exact payload bytes per part.
-# Log source mapping: product=database, service=audit
+# Log source mapping: flattened UDM | value_count
+# Reference membership (ref.NAME): transfer_dlp_products, completed_upload_events, sensitive_unmanaged_upload_policies, approved_multipart_hosts
+# Load all documents together. Alert only on the final correlation.
+title: Equal-sized sensitive object parts sent to an unmanaged destination - input e
+name: uniform_sensitive_uploads_e
+id: 215b5442-269e-522e-9487-fad42310eb99
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    target.resource.name|re: .+
+  s3:
+    target.hostname|re: .+
+  s4:
+    network.sent_bytes|gt: 0
+  s5:
+    ref.transfer_dlp_products: true
+  s6:
+    ref.completed_upload_events: true
+  s7:
+    ref.sensitive_unmanaged_upload_policies: true
+  s8:
+    security_result.action: ALLOW
+  s9:
+    ref.approved_multipart_hosts: false
+  s10:
+    network.sent_bytes|gte: 65536
+  s11:
+    network.sent_bytes|lt: 1048576
+  s12:
+    metadata.product_log_id|re: .+
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8 and s9 and s10 and s11 and s12
+level: informational
+---
 title: "Equal-sized sensitive object parts sent to an unmanaged destination"
 id: aef1a0c4-520b-507f-8c2b-acaca050234a
 status: experimental
-description: "One actor delivers at least twelve distinct equal-sized sensitive parts of the same object to an unmanaged site."
+description: One actor delivers at least twelve distinct equal-sized sensitive parts of the same object to an unmanaged site.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.exfiltration
-  - attack.t1030
-logsource:
-  product: database
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "uniform_sensitive_uploads"
-  timeframe: 10m
-  condition: selection
+- attack.exfiltration
+- attack.t1030
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 12
+    field: metadata.product_log_id
+  rules:
+  - uniform_sensitive_uploads_e
+  group-by:
+  - principal.user.userid
+  - target.hostname
+  - target.resource.name
+  - network.sent_bytes
+  timespan: 10m

@@ -1,21 +1,44 @@
 # Rule name: Source sends at least 20 industrial write or setpoint events to an inventoried controller
 # Prerequisites: Sigma backend | AI and ML | Industrial protocol telemetry with controller targets and write operations
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | event_count
+# Reference membership (ref.NAME): ai_ot_controller_ips
+# Load all documents together. Alert only on the final correlation.
+title: Source sends at least 20 industrial write or setpoint events to an inventoried controller - input e
+name: ai_ot_ics_algorithmic_control_loop_anomaly_e
+id: 3ecf68d2-aae1-57f9-b454-7f7ac055c900
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.ip|re: .+
+  s2:
+    principal.ip|re: .+
+  s3:
+    ref.ai_ot_controller_ips: true
+  s4:
+    metadata.description|re: (?i)(modbus|dnp3|s7comm|opc.?ua|enip).*(write.{0,25}(coil|register|value)|modify.{0,16}setpoint|setpoint.{0,16}write)
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "Source sends at least 20 industrial write or setpoint events to an inventoried controller"
 id: c5f98cef-0668-5f80-99c7-bc61c6dfa387
 status: experimental
-description: "A source sends at least 20 industrial write or setpoint events to an inventoried controller."
+description: A source sends at least 20 industrial write or setpoint events to an inventoried controller.
 author: Detection Engineering
 date: 2026-12-23
-logsource:
-  product: ai_ml
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "ai_ot_ics_algorithmic_control_loop_anomaly"
-  timeframe: 5m
-  condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: event_count
+  condition:
+    gte: 20
+  rules:
+  - ai_ot_ics_algorithmic_control_loop_anomaly_e
+  group-by:
+  - principal.ip
+  - target.ip
+  timespan: 5m

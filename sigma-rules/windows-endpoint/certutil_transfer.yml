@@ -1,24 +1,28 @@
 # Rule name: Certificate utility references URL caching and an HTTPS source
 # Prerequisites: Sigma backend | Windows | Windows process creation with full image, command line.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Certificate utility references URL caching and an HTTPS source"
 id: 6815f058-e3ae-58c8-b6d5-8d2ac1e106bf
 status: experimental
-description: "Certificate utility references URL caching and an HTTPS source."
+description: Certificate utility references URL caching and an HTTPS source.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.command_and_control
-  - attack.t1105
+- attack.command_and_control
+- attack.t1105
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "-urlcache.https:"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])certutil\.exe$
+  s4:
+    target.process.command_line|re: (?i)\-urlcache.*https://
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

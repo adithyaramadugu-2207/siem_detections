@@ -1,33 +1,28 @@
 # Rule name: Database login creation or elevated role and privilege changes
 # Prerequisites: Sigma backend | Database, DLP and storage | Database activity and administration audit
-# Log source mapping: product=database, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Database login creation or elevated role and privilege changes"
 id: 55985193-f142-5509-a3a6-047494530930
 status: experimental
-description: "Database Sysadmin / Superuser Account Created"
+description: Flags database login creation or elevated role and privilege changes.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1098
-  - attack.t1136
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098
+- attack.t1136
 logsource:
-  product: database
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "SQL Server"
-      - "Oracle"
-      - "PostgreSQL"
-      - "MySQL"
-      - "CREATE LOGIN"
-      - "ALTER ROLE.sysadmin"
-      - "GRANT ALL PRIVILEGES"
-      - "CREATE ROLE.SUPERUSER"
-  timeframe: 15m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.product_name|re: (?i)SQL Server|Oracle|PostgreSQL|MySQL
+  s3:
+    metadata.description|re: (?i)(CREATE LOGIN|ALTER ROLE.*sysadmin|GRANT ALL PRIVILEGES|CREATE ROLE.*SUPERUSER)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

@@ -1,27 +1,32 @@
 # Rule name: Successful logins from a listed malicious IP
 # Prerequisites: Sigma backend | Threat intel | Authentication results with source IP indicator matching with authentication logs
-# Log source mapping: product=network, service=threat_intel
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): malicious_ips
 title: "Successful logins from a listed malicious IP"
 id: cab74887-7eb4-50c9-bcd5-70a05d687c3c
 status: experimental
-description: "ioc login success"
+description: Flags successful logins from a listed malicious IP.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.initial_access
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.defense_evasion
-  - attack.t1078
+- attack.initial_access
+- attack.persistence
+- attack.privilege_escalation
+- attack.defense_evasion
+- attack.t1078
 logsource:
-  product: network
-  service: threat_intel
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "ioc_login_success"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.event_type: USER_LOGIN
+  s3:
+    ref.malicious_ips: true
+  s4:
+    security_result.action: ALLOW
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

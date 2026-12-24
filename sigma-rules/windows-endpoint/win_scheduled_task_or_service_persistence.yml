@@ -1,33 +1,31 @@
 # Rule name: Task or service creation commands referencing user-writable paths
 # Prerequisites: Sigma backend | Windows | Endpoint process creation with image and command line
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Task or service creation commands referencing user-writable paths"
 id: b900edfa-5546-576c-a1b0-2f78ee118ed8
 status: experimental
-description: "Scheduled Task or Service Persistence in User Path"
+description: Flags task or service creation commands referencing user-writable paths.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1053.005
-  - attack.t1543.003
+- attack.execution
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1053.005
+- attack.t1543.003
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "schtasks"
-      - "sc.exe"
-      - "create"
-      - "creates.Users"
-      - "Temp"
-      - "ProgramData"
-      - "AppData"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(schtasks|sc)\.exe$
+  s4:
+    target.process.command_line|re: (?i)(/create|create\s+).*\\(Users|Temp|ProgramData|AppData)\\
+  condition: s1 and (s2) and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

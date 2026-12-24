@@ -1,26 +1,26 @@
 # Rule name: HTTP inspection messages indicating conflicting request lengths or request smuggling
 # Prerequisites: Sigma backend | WAF and load balancer | Inbound WAF or reverse proxy access logs
-# Log source mapping: product=waf, service=http
+# Log source mapping: flattened UDM | selection
 title: "HTTP inspection messages indicating conflicting request lengths or request smuggling"
 id: 0eae7c5c-8883-5273-8ecb-707228ade62e
 status: experimental
-description: "HTTP Request Smuggling / Malformed Header Anomaly"
+description: Flags HTTP inspection messages indicating conflicting request lengths or request smuggling.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.initial_access
-  - attack.t1190
+- attack.initial_access
+- attack.t1190
 logsource:
-  product: waf
-  service: http
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "request_smuggling"
-      - "invalid_content_length"
-      - "transfer_encoding_conflict"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_HTTP
+  s3:
+    security_result.description|re: (?i)(request_smuggling|invalid_content_length|transfer_encoding_conflict)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

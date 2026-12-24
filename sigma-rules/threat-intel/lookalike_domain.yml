@@ -1,24 +1,26 @@
 # Rule name: Brand monitoring reports a newly registered impersonation domain
 # Prerequisites: Sigma backend | Threat intel | Brand monitoring feed normalized with a confirmed new lookalike registration verdict and observed domain.
-# Log source mapping: product=network, service=threat_intel
+# Log source mapping: flattened UDM | selection
 title: "Brand monitoring reports a newly registered impersonation domain"
 id: 0a598128-edfb-5dd5-9df2-e6955de70cdc
 status: experimental
-description: "Brand monitoring reports a newly registered impersonation domain."
+description: Brand monitoring reports a newly registered impersonation domain.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.resource_development
-  - attack.t1583.001
+- attack.resource_development
+- attack.t1583.001
 logsource:
-  product: network
-  service: threat_intel
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "brand_new_lookalike_registration"
-  timeframe: 5m
-  condition: selection
+  s1:
+    target.hostname|re: .+
+  s2:
+    security_result.rule_name|cased: brand_new_lookalike_registration
+  s3:
+    target.hostname|re: (?i).+
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

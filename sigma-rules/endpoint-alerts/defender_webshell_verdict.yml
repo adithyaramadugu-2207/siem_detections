@@ -1,25 +1,26 @@
 # Rule name: Microsoft Defender threat name indicating a web shell
 # Prerequisites: Sigma backend | Endpoint alerts | MICROSOFT_DEFENDER_ENDPOINT event stream
-# Log source mapping: product=endpoint, service=edr_alert
+# Log source mapping: flattened UDM | selection
 title: "Microsoft Defender threat name indicating a web shell"
 id: a360262c-143a-5e02-96bb-622862de91f8
 status: experimental
-description: "defender webshell verdict"
+description: Flags a Microsoft Defender threat name indicating a web shell.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.t1505.003
+- attack.persistence
+- attack.t1505.003
 logsource:
-  product: endpoint
-  service: edr_alert
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "MICROSOFT_DEFENDER_ENDPOINT"
-      - "webshell"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: MICROSOFT_DEFENDER_ENDPOINT
+  s3:
+    security_result.threat_name|re: (?i)webshell
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

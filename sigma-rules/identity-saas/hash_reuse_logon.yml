@@ -1,26 +1,73 @@
 # Rule name: Identity sensor flags pass-the-hash activity matching a successful NTLM network logon
 # Prerequisites: Sigma backend | Identity and SaaS | Identity sensor finding plus Windows 4624 with canonical logon type and authentication package.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | temporal
+# Reference membership (ref.NAME): reuse_identity_sensors, confirmed_hash_reuse
+# Load all documents together. Alert only on the final correlation.
+title: Identity sensor flags pass-the-hash activity matching a successful NTLM network logon - input finding
+name: hash_reuse_logon_finding
+id: bbffb1fb-51ec-5df1-bea5-c4f7cef3f6d1
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.user.userid|re: .+
+  s2:
+    target.hostname|re: .+
+  s3:
+    principal.ip|re: .+
+  s4:
+    ref.reuse_identity_sensors: true
+  s5:
+    ref.confirmed_hash_reuse: true
+  condition: s1 and s2 and s3 and s4 and s5
+level: informational
+---
+title: Identity sensor flags pass-the-hash activity matching a successful NTLM network logon - input login
+name: hash_reuse_logon_login
+id: 8a8a3560-72ea-58f9-8ca7-ba7bbeda7003
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.user.userid|re: .+
+  s2:
+    target.hostname|re: .+
+  s3:
+    principal.ip|re: .+
+  s4:
+    metadata.log_type: WINEVTLOG
+  s5:
+    metadata.product_event_type|cased: '4624'
+  s6:
+    metadata.description|cased: LogonType=3 AuthenticationPackage=NTLM
+  condition: s1 and s2 and s3 and s4 and s5 and s6
+level: informational
+---
 title: "Identity sensor flags pass-the-hash activity matching a successful NTLM network logon"
 id: ad488b7f-535b-5dc3-ac82-7b27bbd45608
 status: experimental
-description: "An identity sensor flags pass-the-hash activity matching a successful NTLM network logon."
+description: An identity sensor flags pass-the-hash activity matching a successful NTLM network logon.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.lateral_movement
-  - attack.t1550.002
-logsource:
-  product: identity
-  service: authentication
-detection:
-  selection:
-    keywords|contains:
-      - "WINEVTLOG"
-      - "4624"
-      - "LogonType=3 AuthenticationPackage=NTLM"
-  timeframe: 10m
-  condition: selection
+- attack.lateral_movement
+- attack.t1550.002
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: temporal
+  rules:
+  - hash_reuse_logon_finding
+  - hash_reuse_logon_login
+  group-by:
+  - target.user.userid
+  - principal.ip
+  - target.hostname
+  timespan: 10m

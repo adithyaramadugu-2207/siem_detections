@@ -1,24 +1,28 @@
 # Rule name: Plink requests a reverse port forward without an interactive shell
 # Prerequisites: Sigma backend | VPN and remote access | Windows process creation with full image, command line.
-# Log source mapping: product=vpn, service=authentication
+# Log source mapping: flattened UDM | selection
 title: "Plink requests a reverse port forward without an interactive shell"
 id: 824e52f8-19eb-5aa1-a550-d4d87046a6bc
 status: experimental
-description: "Plink requests a reverse port forward without an interactive shell."
+description: Plink requests a reverse port forward without an interactive shell.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.command_and_control
-  - attack.t1572
+- attack.command_and_control
+- attack.t1572
 logsource:
-  product: vpn
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "-N. -R"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])plink\.exe$
+  s4:
+    target.process.command_line|re: (?i) \-N.* \-R
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

@@ -1,21 +1,28 @@
 # Rule name: Outbound port 53 connections to listed unapproved resolvers
 # Prerequisites: Sigma backend | DNS | Network egress with DNS or web destination details with network connection logs
-# Log source mapping: product=dns, service=query
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): unapproved_resolvers
 title: "Outbound port 53 connections to listed unapproved resolvers"
 id: f1b2436d-a028-55b5-9e98-e362ee690998
 status: experimental
-description: "Direct Outbound Port 53 Bypassing Internal DNS Servers"
+description: Flags outbound port 53 connections to listed unapproved resolvers.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: dns
-  service: query
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "dns_direct_outbound_port_53_bypass"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_CONNECTION
+  s3:
+    network.direction: OUTBOUND
+  s4:
+    target.port: 53
+  s5:
+    ref.unapproved_resolvers: true
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

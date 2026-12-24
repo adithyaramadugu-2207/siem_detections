@@ -1,22 +1,67 @@
 # Rule name: Ivanti gateway events with outbound connections outside selected infrastructure ports
 # Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs with authentication logs
-# Log source mapping: product=vpn, service=authentication
+# Log source mapping: flattened UDM | temporal
+# Load all documents together. Alert only on the final correlation.
+title: Ivanti gateway events with outbound connections outside selected infrastructure ports - input ivanti
+name: ivanti_connect_secure_chain_ivanti
+id: a8a0a961-8ea4-5efa-a46b-054908984b96
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.vendor_name|re: (?i)Ivanti|Pulse Secure
+  s3:
+    metadata.event_type: USER_LOGIN
+  s4:
+    metadata.event_type: STATUS_UPDATE
+  s5:
+    metadata.event_type: GENERIC_EVENT
+  condition: s1 and s2 and (s3 or s4 or s5)
+level: informational
+---
+title: Ivanti gateway events with outbound connections outside selected infrastructure ports - input egress
+name: ivanti_connect_secure_chain_egress
+id: 3a993642-1b1b-5369-a31f-da43c3d53c6d
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_CONNECTION
+  s3:
+    network.direction: OUTBOUND
+  s4:
+    target.port: 53
+  s5:
+    target.port: 123
+  s6:
+    target.port: 514
+  condition: s1 and s2 and s3 and not s4 and not s5 and not s6
+level: informational
+---
 title: "Ivanti gateway events with outbound connections outside selected infrastructure ports"
 id: d226a0c3-d036-5a4c-9c0e-f60475e95fa6
 status: experimental
-description: "ivanti connect secure chain"
+description: Correlates Ivanti gateway events with outbound connections outside selected infrastructure ports.
 author: Detection Engineering
 date: 2026-12-23
-logsource:
-  product: vpn
-  service: authentication
-detection:
-  selection:
-    keywords|contains:
-      - "Ivanti"
-      - "Pulse Secure"
-  timeframe: 20m
-  condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical
+correlation:
+  type: temporal
+  rules:
+  - ivanti_connect_secure_chain_ivanti
+  - ivanti_connect_secure_chain_egress
+  group-by:
+  - principal.ip
+  timespan: 20m

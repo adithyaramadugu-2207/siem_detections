@@ -1,29 +1,46 @@
 # Rule name: One CloudTrail principal issues 500 Bedrock inference requests
 # Prerequisites: Sigma backend | AI and ML | Bedrock runtime CloudTrail inference records with normalized caller identity.
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: One CloudTrail principal issues 500 Bedrock inference requests - input e
+name: bedrock_cost_e
+id: 6c956c91-fc6f-5884-8412-3a06d1d98320
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: AWS_CLOUDTRAIL
+  s3:
+    target.application|cased: bedrock.amazonaws.com
+  s4:
+    metadata.product_event_type|re: (?i)^(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream)$
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "One CloudTrail principal issues 500 Bedrock inference requests"
 id: ffe321b0-6795-5578-b737-8289f6058e64
 status: experimental
-description: "One CloudTrail principal issues 500 Bedrock inference requests."
+description: One CloudTrail principal issues 500 Bedrock inference requests.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.impact
-  - attack.t1496.004
-logsource:
-  product: ai_ml
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "AWS_CLOUDTRAIL"
-      - "bedrock.amazonaws.com"
-      - "InvokeModel"
-      - "InvokeModelWithResponseStream"
-      - "Converse"
-      - "ConverseStream"
-  timeframe: 5m
-  condition: selection
+- attack.impact
+- attack.t1496.004
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 500
+    field: metadata.id
+  rules:
+  - bedrock_cost_e
+  group-by:
+  - principal.user.userid
+  timespan: 5m

@@ -1,21 +1,40 @@
 # Rule name: At least 50 file creations on drive letters E through Z on one host
 # Prerequisites: Sigma backend | Database, DLP and storage | Database activity and administration audit
-# Log source mapping: product=database, service=audit
+# Log source mapping: flattened UDM | event_count
+# Load all documents together. Alert only on the final correlation.
+title: At least 50 file creations on drive letters E through Z on one host - input e
+name: storage_mass_writes_secondary_drive_e
+id: 60d1d7c7-2c39-560a-88c9-d4da7d5f0957
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: FILE_CREATION
+  s3:
+    target.file.full_path|re: (?i)^[E-Z]:\\
+  condition: s1 and s2 and s3
+level: informational
+---
 title: "At least 50 file creations on drive letters E through Z on one host"
 id: aaae5322-4c74-5eed-84d0-7861a7f05643
 status: experimental
-description: "storage mass writes secondary drive"
+description: Counts at least 50 file creations on drive letters E through Z on one host.
 author: Detection Engineering
 date: 2026-12-23
-logsource:
-  product: database
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "E-Z:"
-  timeframe: 15m
-  condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium
+correlation:
+  type: event_count
+  condition:
+    gte: 50
+  rules:
+  - storage_mass_writes_secondary_drive_e
+  group-by:
+  - principal.hostname
+  timespan: 15m

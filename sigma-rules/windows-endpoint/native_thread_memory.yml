@@ -1,26 +1,32 @@
 # Rule name: PowerShell references native memory allocation and writes alongside a native thread creation call
 # Prerequisites: Sigma backend | Windows | Windows process creation with host, target image and arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "PowerShell references native memory allocation and writes alongside a native thread creation call"
 id: f016b147-b372-5549-8769-8d3975d0bda0
 status: experimental
-description: "PowerShell references native memory allocation and writes alongside a native thread creation call."
+description: PowerShell references native memory allocation and writes alongside a native thread creation call.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.t1106
+- attack.execution
+- attack.t1106
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "NtAllocateVirtualMemory"
-      - "NtWriteVirtualMemory"
-      - "::NtCreateThreadEx"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])powershell\.exe$
+  s4:
+    target.process.command_line|re: (?i)NtAllocateVirtualMemory
+  s5:
+    target.process.command_line|re: (?i)NtWriteVirtualMemory
+  s6:
+    target.process.command_line|re: (?i)::NtCreateThreadEx\(
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

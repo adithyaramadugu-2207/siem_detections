@@ -1,26 +1,35 @@
 # Rule name: Unapproved principal creates an EC2 traffic mirror session
 # Prerequisites: Sigma backend | Cloud infrastructure | Successful CloudTrail EC2 management events with actor and mirror session ID.
-# Log source mapping: product=cloud, service=audit
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): network_mirror_operators
 title: "Unapproved principal creates an EC2 traffic mirror session"
 id: 1dd66e9d-aa40-53b0-91cb-8552913d3878
 status: experimental
-description: "An unapproved principal creates an EC2 traffic mirror session."
+description: An unapproved principal creates an EC2 traffic mirror session.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.exfiltration
-  - attack.t1020.001
+- attack.exfiltration
+- attack.t1020.001
 logsource:
-  product: cloud
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "AWS_CLOUDTRAIL"
-      - "ec2.amazonaws.com"
-      - "CreateTrafficMirrorSession"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    target.resource.name|re: .+
+  s3:
+    metadata.log_type: AWS_CLOUDTRAIL
+  s4:
+    target.application|cased: ec2.amazonaws.com
+  s5:
+    metadata.product_event_type|cased: CreateTrafficMirrorSession
+  s6:
+    security_result.action: ALLOW
+  s7:
+    ref.network_mirror_operators: false
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

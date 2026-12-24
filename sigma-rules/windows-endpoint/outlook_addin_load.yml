@@ -1,27 +1,36 @@
 # Rule name: Registry utility enables startup loading for an Outlook COM add-in
 # Prerequisites: Sigma backend | Windows | Windows process creation with host, image path and complete arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Registry utility enables startup loading for an Outlook COM add-in"
 id: 630eaaa2-1488-5c80-8470-e2093158e3e2
 status: experimental
-description: "Registry utility enables startup loading for an Outlook COM add-in."
+description: Registry utility enables startup loading for an Outlook COM add-in.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.t1137.006
+- attack.persistence
+- attack.t1137.006
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "sadds"
-      - "MicrosoftOfficeOutlookAddins"
-      - "vsLoadBehavior"
-      - "REG_DWORD"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])reg\.exe$
+  s4:
+    target.process.command_line|re: (?i)\s+add\s+
+  s5:
+    target.process.command_line|re: (?i)\\Microsoft\\Office\\Outlook\\Addins\\
+  s6:
+    target.process.command_line|re: (?i)/v\s+LoadBehavior
+  s7:
+    target.process.command_line|re: (?i)REG_DWORD
+  s8:
+    target.process.command_line|re: (?i)\s/d\s+3(\s|$)
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

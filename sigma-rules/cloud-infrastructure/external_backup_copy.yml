@@ -1,26 +1,41 @@
 # Rule name: AWS Backup reports a completed vault copy from a managed account to an unapproved external account
 # Prerequisites: Sigma backend | Cloud infrastructure | AWS Backup EventBridge copy completion with both vault owner IDs derived from their ARNs.
-# Log source mapping: product=cloud, service=audit
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): aws_backup_event_sources, managed_aws_accounts, verified_external_aws_accounts, approved_backup_partners
 title: "AWS Backup reports a completed vault copy from a managed account to an unapproved external account"
 id: 4b14c83b-ec46-5027-a6d2-24a5f9a98af8
 status: experimental
-description: "AWS Backup reports a completed vault copy from a managed account to an unapproved external account."
+description: AWS Backup reports a completed vault copy from a managed account to an unapproved external account.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.exfiltration
-  - attack.t1537
+- attack.exfiltration
+- attack.t1537
 logsource:
-  product: cloud
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Copy Job State Change"
-      - "state=COMPLETED"
-      - "0-912"
-  timeframe: 5m
-  condition: selection
+  s1:
+    target.resource.name|re: .+
+  s2:
+    principal.resource.name|re: .+
+  s3:
+    ref.aws_backup_event_sources: true
+  s4:
+    metadata.product_event_type|cased: Copy Job State Change
+  s5:
+    metadata.description|cased: state=COMPLETED
+  s6:
+    ref.managed_aws_accounts: true
+  s7:
+    target.resource.name|re: ^[0-9]{12}$
+  s8:
+    ref.verified_external_aws_accounts: true
+  s9:
+    ref.managed_aws_accounts: false
+  s10:
+    ref.approved_backup_partners: false
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8 and s9 and s10
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

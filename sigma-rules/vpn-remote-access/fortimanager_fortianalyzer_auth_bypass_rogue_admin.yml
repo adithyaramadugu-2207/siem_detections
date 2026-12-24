@@ -1,31 +1,72 @@
 # Rule name: FortiManager/FortiAnalyzer auth anomalies, rogue admin creation, or unexpected outbound egress
 # Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs
-# Log source mapping: product=vpn, service=authentication
+# Log source mapping: flattened UDM | temporal
+# Load all documents together. Alert only on the final correlation.
+title: FortiManager/FortiAnalyzer auth anomalies, rogue admin creation, or unexpected outbound egress - input fmg
+name: fortimanager_fortianalyzer_auth_bypass_rogue_admin_fmg
+id: f78b82a7-49c7-5ba1-9c21-8fc8f8943c57
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.vendor_name|cased: Fortinet
+  s3:
+    metadata.product_name|re: (?i)FortiManager|FortiAnalyzer
+  s4:
+    metadata.event_type: USER_CREATION
+  s5:
+    metadata.event_type: USER_LOGIN
+  s6:
+    metadata.description|re: (?i)(a_auth_keys\.bak|add admin|authorized_keys)
+  condition: s1 and s2 and s3 and ((s4 or s5) or s6)
+level: informational
+---
+title: FortiManager/FortiAnalyzer auth anomalies, rogue admin creation, or unexpected outbound egress - input net
+name: fortimanager_fortianalyzer_auth_bypass_rogue_admin_net
+id: 86f97c09-3d51-5d6c-9863-225535cb0d56
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_CONNECTION
+  s3:
+    network.direction: OUTBOUND
+  s4:
+    target.port: 53
+  s5:
+    target.port: 123
+  s6:
+    target.port: 514
+  condition: s1 and s2 and s3 and not s4 and not s5 and not s6
+level: informational
+---
 title: "FortiManager/FortiAnalyzer auth anomalies, rogue admin creation, or unexpected outbound egress"
 id: 8a319e1a-0ab2-5222-855d-451342a5b608
 status: experimental
-description: "Detects FortiManager/FortiAnalyzer auth anomalies, rogue admin creation, or unexpected outbound egress (CVE-2026-147577, FG-IR-26-290)."
+description: Detects FortiManager/FortiAnalyzer auth anomalies, rogue admin creation, or unexpected outbound egress (CVE-2026-147577, FG-IR-26-290).
 references:
-  - "CVE-2026-147577"
-  - "FG-IR-26-290"
+- CVE-2026-147577
+- FG-IR-26-290
 author: Detection Engineering
 date: 2026-12-23
-logsource:
-  product: vpn
-  service: authentication
-detection:
-  selection:
-    keywords|contains:
-      - "Fortinet"
-      - "FortiManager"
-      - "FortiAnalyzer"
-      - "USER_CREATION"
-      - "USER_LOGIN"
-      - "a_auth_keys.bak"
-      - "add admin"
-      - "authorized_keys"
-  timeframe: 20m
-  condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical
+correlation:
+  type: temporal
+  rules:
+  - fortimanager_fortianalyzer_auth_bypass_rogue_admin_fmg
+  - fortimanager_fortianalyzer_auth_bypass_rogue_admin_net
+  group-by:
+  - principal.ip
+  timespan: 20m

@@ -1,24 +1,28 @@
 # Rule name: SSH requests reverse forwarding with failure enforcement
 # Prerequisites: Sigma backend | Linux | Linux process creation with full image, command line.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "SSH requests reverse forwarding with failure enforcement"
 id: 1a10362d-c2b8-59e6-b5a3-ca67fa17d389
 status: experimental
-description: "SSH requests reverse forwarding with failure enforcement."
+description: SSH requests reverse forwarding with failure enforcement.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.command_and_control
-  - attack.t1572
+- attack.command_and_control
+- attack.t1572
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "ExitOnForwardFailureyes. -R"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])ssh$
+  s4:
+    target.process.command_line|re: (?i)ExitOnForwardFailure=yes.* \-R
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

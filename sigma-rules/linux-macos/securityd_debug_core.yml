@@ -1,25 +1,30 @@
 # Rule name: LLDB targets securityd by name with an explicit core capture request
 # Prerequisites: Sigma backend | macOS | macOS process creation with host, target image and arguments.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "LLDB targets securityd by name with an explicit core capture request"
 id: 07742c54-8d40-5c14-b886-6ae061c521b9
 status: experimental
-description: "LLDB targets securityd by name with an explicit core capture request."
+description: LLDB targets securityd by name with an explicit core capture request.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1555.002
+- attack.credential_access
+- attack.t1555.002
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "s-nssecurityds"
-      - "processssave-core"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])lldb$
+  s4:
+    target.process.command_line|re: (?i)\s+-n\s+securityd\s+
+  s5:
+    target.process.command_line|re: (?i)process\s+save-core
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

@@ -1,28 +1,33 @@
 # Rule name: Unapproved writer requests a write or deletion in protected S3 training storage
 # Prerequisites: Sigma backend | AI and ML | AWS_CLOUDTRAIL event stream
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): ai_training_writers, ai_training_resources
 title: "Unapproved writer requests a write or deletion in protected S3 training storage"
 id: 6c2d0099-3774-54ba-b07e-7e344c5d1730
 status: experimental
-description: "An unapproved writer requests a write or deletion in protected S3 training storage."
+description: An unapproved writer requests a write or deletion in protected S3 training storage.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.impact
-  - attack.t1565.001
+- attack.impact
+- attack.t1565.001
 logsource:
-  product: ai_ml
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "AWS_CLOUDTRAIL"
-      - "s3.amazonaws.com"
-      - "PutObject"
-      - "CopyObject"
-      - "DeleteObject"
-  timeframe: 10m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: AWS_CLOUDTRAIL
+  s3:
+    target.application|cased: s3.amazonaws.com
+  s4:
+    metadata.product_event_type|re: ^(PutObject|CopyObject|DeleteObject)$
+  s5:
+    ref.ai_training_writers: false
+  s6:
+    ref.ai_training_resources: true
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

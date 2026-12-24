@@ -1,24 +1,37 @@
 # Rule name: Different login identity opens a new channel through an active SSH master owned by a protected account
 # Prerequisites: Sigma backend | Endpoint alerts | Linux SSH multiplexing audit joined to socket ownership, original login identities and protected account inventory.
-# Log source mapping: product=endpoint, service=edr_alert
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): ssh_channel_auditors, accepted_ssh_mux_sessions, protected_ssh_master_owners
 title: "Different login identity opens a new channel through an active SSH master owned by a protected account"
 id: 9ebec8bc-96f0-5ea4-8ed4-9b432cbc0be0
 status: experimental
-description: "A different login identity opens a new channel through an active SSH master owned by a protected account."
+description: A different login identity opens a new channel through an active SSH master owned by a protected account.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.lateral_movement
-  - attack.t1563.001
+- attack.lateral_movement
+- attack.t1563.001
 logsource:
-  product: endpoint
-  service: edr_alert
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "ssh_cross_user_channel"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    principal.hostname|re: .+
+  s3:
+    target.user.userid|re: .+
+  s4:
+    network.session_id|re: .+
+  s5:
+    ref.ssh_channel_auditors: true
+  s6:
+    ref.accepted_ssh_mux_sessions: true
+  s7:
+    ref.protected_ssh_master_owners: true
+  s8:
+    principal.user.userid|fieldref: target.user.userid
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and not s8
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

@@ -1,26 +1,37 @@
 # Rule name: Unexpected administrator changes federation settings on a protected domain
 # Prerequisites: Sigma backend | Identity and SaaS | Entra directory audit with successful operation, domain and initiating identity.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): entra_directory_audit, protected_federated_domains, federation_change_operators
 title: "Unexpected administrator changes federation settings on a protected domain"
 id: f4cc2c05-8b17-5fbb-b046-f104fae5fdfd
 status: experimental
-description: "An unexpected administrator changes federation settings on a protected domain."
+description: An unexpected administrator changes federation settings on a protected domain.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.defense_evasion
-  - attack.credential_access
-  - attack.t1556.007
+- attack.persistence
+- attack.defense_evasion
+- attack.credential_access
+- attack.t1556.007
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Set federation settings on domain"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    target.administrative_domain|re: .+
+  s3:
+    ref.entra_directory_audit: true
+  s4:
+    metadata.product_event_type|cased: Set federation settings on domain
+  s5:
+    security_result.action: ALLOW
+  s6:
+    ref.protected_federated_domains: true
+  s7:
+    ref.federation_change_operators: false
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

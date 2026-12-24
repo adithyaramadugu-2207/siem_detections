@@ -1,31 +1,26 @@
 # Rule name: Workload descriptions containing cryptocurrency miner names
 # Prerequisites: Sigma backend | Containers kubernetes | Kubernetes API server audit including request objects and decisions
-# Log source mapping: product=kubernetes, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Workload descriptions containing cryptocurrency miner names"
 id: d72c21dc-55b0-53dd-8f29-4a0b09be6ca5
 status: experimental
-description: "Container Deployed From Public/Unapproved Registry"
+description: Flags workload descriptions containing cryptocurrency miner names.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.impact
-  - attack.t1496.001
+- attack.impact
+- attack.t1496.001
 logsource:
-  product: kubernetes
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Kubernetes"
-      - "Docker"
-      - "EKS"
-      - "GKE"
-      - "AKS"
-      - "xmrig"
-      - "cryptominer"
-      - "monero.miner"
-  timeframe: 15m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.product_name|re: (?i)Kubernetes|Docker|EKS|GKE|AKS
+  s3:
+    metadata.description|re: (?i)(xmrig|cryptominer|monero.miner)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

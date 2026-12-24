@@ -1,28 +1,47 @@
 # Rule name: One source sends industrial writes to multiple controllers
 # Prerequisites: Sigma backend | Metrics aggregations | Industrial protocol telemetry with controller targets and write operations
-# Log source mapping: product=siem, service=aggregation
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: One source sends industrial writes to multiple controllers - input e
+name: ot_ics_multi_plc_unscheduled_write_fanout_e
+id: 72fe7480-e31a-5d03-8102-12bf6d1ddea7
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.ip|re: .+
+  s2:
+    principal.ip|re: .+
+  s3:
+    network.application_protocol: MODBUS
+  s4:
+    network.application_protocol: DNP3
+  s5:
+    metadata.description|re: (?i)\b(modbus|dnp3|s7comm|opc.?ua|enip)\b
+  s6:
+    metadata.description|re: (?i)(write|setpoint|coil|register|modify)
+  condition: s1 and s2 and (s3 or s4 or s5) and s6
+level: informational
+---
 title: "One source sends industrial writes to multiple controllers"
 id: 6e31742c-bcd7-586d-a3e3-6f6e20590b19
 status: experimental
-description: "Detects coordinated OT/ICS sabotage where a single source IP issues industrial write/setpoint commands to >=3 distinct PLCs/RTUs within 10m."
+description: Detects coordinated OT/ICS sabotage where a single source IP issues industrial write/setpoint commands to >=3 distinct PLCs/RTUs within 10m.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: siem
-  service: aggregation
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "$plc_ip !="
-      - "MODBUS"
-      - "DNP3"
-      - "S7COMM"
-      - "OPCUA"
-      - "ENIP"
-      - "write"
-      - "setpoint"
-  timeframe: 10m
+    family: ot_ics_multi_plc_unscheduled_write_fanout
+    complete: true
+    distinct_plcs|gte: 3
+    write_count|gte: 15
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

@@ -1,34 +1,33 @@
 # Rule name: Acronis Backup or cPanel/WHM processes spawning shells or download utilities
 # Prerequisites: Sigma backend | Linux or macOS | Endpoint process creation with image and command line
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Acronis Backup or cPanel/WHM processes spawning shells or download utilities"
 id: 618a6728-170c-5c96-8f5b-a7cc655f0254
 status: experimental
-description: "Detects Acronis Backup or cPanel/WHM processes spawning shells or download utilities (CVE-2026-152070, CVE-2026-152079)."
+description: Detects Acronis Backup or cPanel/WHM processes spawning shells or download utilities (CVE-2026-152070, CVE-2026-152079).
 references:
-  - "CVE-2026-152070"
-  - "CVE-2026-152079"
+- CVE-2026-152070
+- CVE-2026-152079
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.t1059
+- attack.execution
+- attack.t1059
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "acronis"
-      - "cpsrvd"
-      - "whostmgr"
-      - "cpanel"
-      - "bash"
-      - "python3"
-      - "perl"
-      - "curl"
-  timeframe: 10m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    principal.process.file.full_path|re: (?i)(acronis|cpsrvd|whostmgr|cpanel)
+  s4:
+    target.process.file.full_path|re: /(sh|bash|python3?|perl|curl|wget)$
+  s5:
+    target.process.command_line|re: (?i)(id|whoami|/etc/shadow|chmod|curl|wget|base64)
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

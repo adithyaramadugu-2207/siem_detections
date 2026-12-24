@@ -1,29 +1,29 @@
 # Rule name: Identity administrator assigns a privileged Entra role
 # Prerequisites: Sigma backend | Identity and SaaS | Entra directory audit operation with target role in object name.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | selection
 title: "Identity administrator assigns a privileged Entra role"
 id: 9ab52114-2993-57e3-a6f7-ca14efd50c2e
 status: experimental
-description: "An identity administrator assigns a privileged Entra role."
+description: An identity administrator assigns a privileged Entra role.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1098.003
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098.003
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Entra"
-      - "Azure AD"
-      - "Add member to role"
-      - "Global Administrator"
-      - "Privileged Role Administrator"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.product_name|re: (?i)(Entra|Azure AD)
+  s3:
+    metadata.product_event_type|re: (?i)^Add member to role
+  s4:
+    target.resource.name|re: (?i)^(Global Administrator|Privileged Role Administrator)$
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

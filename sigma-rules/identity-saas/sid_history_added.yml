@@ -1,26 +1,34 @@
 # Rule name: Domain controller reports SID history addition by an actor outside the migration list
 # Prerequisites: Sigma backend | Identity and SaaS | DC Windows Security 4765 with actor and target identity.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): domain_controllers, sid_migration_operators
 title: "Domain controller reports SID history addition by an actor outside the migration list"
 id: 247358eb-24e0-53af-bf53-f468c96c83b2
 status: experimental
-description: "A domain controller reports SID history addition by an actor outside the migration list."
+description: A domain controller reports SID history addition by an actor outside the migration list.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.privilege_escalation
-  - attack.defense_evasion
-  - attack.t1134.005
+- attack.privilege_escalation
+- attack.defense_evasion
+- attack.t1134.005
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "WINEVTLOG"
-      - "4765"
-  timeframe: 5m
-  condition: selection
+  s1:
+    target.user.userid|re: .+
+  s2:
+    principal.user.userid|re: .+
+  s3:
+    metadata.log_type: WINEVTLOG
+  s4:
+    metadata.product_event_type|cased: '4765'
+  s5:
+    ref.domain_controllers: true
+  s6:
+    ref.sid_migration_operators: false
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

@@ -1,30 +1,37 @@
 # Rule name: Non-deployer creates a scheduled workload in a Kubernetes system namespace
 # Prerequisites: Sigma backend | Containers kubernetes | Kubernetes audit with successful create, actor and request URI.
-# Log source mapping: product=kubernetes, service=audit
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): system_workload_deployers
 title: "Non-deployer creates a scheduled workload in a Kubernetes system namespace"
 id: 9372dc59-8d43-58da-bbce-94a3b9250f7b
 status: experimental
-description: "A non-deployer creates a scheduled workload in a Kubernetes system namespace."
+description: A non-deployer creates a scheduled workload in a Kubernetes system namespace.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1053.007
+- attack.execution
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1053.007
 logsource:
-  product: kubernetes
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "KUBERNETES_AUDIT"
-      - "create"
-      - "apis"
-      - "kube-system"
-      - "dryRun"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: KUBERNETES_AUDIT
+  s3:
+    metadata.product_event_type|cased: create
+  s4:
+    security_result.action: ALLOW
+  s5:
+    target.url|re: ^/apis/batch/v1/namespaces/kube-system/cronjobs(\?|$)
+  s6:
+    target.url|re: '[?&]dryRun='
+  s7:
+    ref.system_workload_deployers: false
+  condition: s1 and s2 and s3 and s4 and s5 and not s6 and s7
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

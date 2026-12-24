@@ -1,24 +1,54 @@
 # Rule name: One account opens VNC sessions to three protected hosts through a remote access gateway in five minutes
 # Prerequisites: Sigma backend | VPN and remote access | Broker audit with successful VNC session establishment, canonical destination, client and user.
-# Log source mapping: product=vpn, service=authentication
+# Log source mapping: flattened UDM | value_count
+# Reference membership (ref.NAME): remote_access_brokers, established_vnc_sessions, vnc_support_staff, protected_vnc_hosts
+# Load all documents together. Alert only on the final correlation.
+title: One account opens VNC sessions to three protected hosts through a remote access gateway in five minutes - input e
+name: vnc_jump_fanout_e
+id: 7a036862-34ab-5b04-bc61-88c6ce02341d
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    principal.ip|re: .+
+  s3:
+    ref.remote_access_brokers: true
+  s4:
+    ref.established_vnc_sessions: true
+  s5:
+    security_result.action: ALLOW
+  s6:
+    ref.vnc_support_staff: false
+  s7:
+    ref.protected_vnc_hosts: true
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
+level: informational
+---
 title: "One account opens VNC sessions to three protected hosts through a remote access gateway in five minutes"
 id: fbce4467-d562-532c-a850-118e8335c98b
 status: experimental
-description: "One account opens VNC sessions to three protected hosts through a remote access gateway in five minutes."
+description: One account opens VNC sessions to three protected hosts through a remote access gateway in five minutes.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.lateral_movement
-  - attack.t1021.005
-logsource:
-  product: vpn
-  service: authentication
-detection:
-  selection:
-    keywords|contains:
-      - "vnc_jump_fanout"
-  timeframe: 5m
-  condition: selection
+- attack.lateral_movement
+- attack.t1021.005
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 3
+    field: target.hostname
+  rules:
+  - vnc_jump_fanout_e
+  group-by:
+  - principal.user.userid
+  - principal.ip
+  timespan: 5m

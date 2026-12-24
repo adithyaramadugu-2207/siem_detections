@@ -1,24 +1,48 @@
 # Rule name: At least 15 outbound SSH connections from a listed workstation
 # Prerequisites: Sigma backend | Network firewall | Firewall session and action logs with network connection logs
-# Log source mapping: product=firewall, service=network_connection
+# Log source mapping: flattened UDM | event_count
+# Reference membership (ref.NAME): workstation_ips
+# Load all documents together. Alert only on the final correlation.
+title: At least 15 outbound SSH connections from a listed workstation - input e
+name: fw_outbound_ssh_scp_from_workstation_e
+id: 109fc636-c06f-5c7c-9531-1cec32b366ba
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_CONNECTION
+  s3:
+    network.direction: OUTBOUND
+  s4:
+    target.port: 22
+  s5:
+    ref.workstation_ips: true
+  condition: s1 and s2 and s3 and s4 and s5
+level: informational
+---
 title: "At least 15 outbound SSH connections from a listed workstation"
 id: 6b2aa4e5-4e5b-5ef0-98b9-3ff851cd00b6
 status: experimental
-description: "Outbound SSH/SFTP (Port 22) From Non-IT Workstation"
+description: Counts at least 15 outbound SSH connections from a listed workstation.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.lateral_movement
-  - attack.t1021.004
-logsource:
-  product: firewall
-  service: network_connection
-detection:
-  selection:
-    keywords|contains:
-      - "fw_outbound_ssh_scp_from_workstation"
-  timeframe: 15m
-  condition: selection
+- attack.lateral_movement
+- attack.t1021.004
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium
+correlation:
+  type: event_count
+  condition:
+    gte: 15
+  rules:
+  - fw_outbound_ssh_scp_from_workstation_e
+  group-by:
+  - principal.ip
+  timespan: 15m

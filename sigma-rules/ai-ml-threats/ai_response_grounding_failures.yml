@@ -1,21 +1,47 @@
 # Rule name: One application permits five response events that failed grounding checks in ten minutes
 # Prerequisites: Sigma backend | AI and ML | AI gateway request, response or tool audit with policy verdicts
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | value_count
+# Reference membership (ref.NAME): ai_gateway_products, ai_grounding_failure_rules
+# Load all documents together. Alert only on the final correlation.
+title: One application permits five response events that failed grounding checks in ten minutes - input e
+name: ai_response_grounding_failures_e
+id: bcaf9ec2-dc02-51df-8984-d94442511c4c
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.application|re: .+
+  s2:
+    metadata.product_name|re: .+
+  s3:
+    ref.ai_gateway_products: true
+  s4:
+    ref.ai_grounding_failure_rules: true
+  s5:
+    security_result.action: ALLOW
+  condition: s1 and s2 and s3 and s4 and s5
+level: informational
+---
 title: "One application permits five response events that failed grounding checks in ten minutes"
 id: 27195e97-1982-5cf7-96bb-acdfe2cf803d
 status: experimental
-description: "One application permits five response events that failed grounding checks in ten minutes."
+description: One application permits five response events that failed grounding checks in ten minutes.
 author: Detection Engineering
 date: 2026-12-23
-logsource:
-  product: ai_ml
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "ai_response_grounding_failures"
-  timeframe: 10m
-  condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium
+correlation:
+  type: value_count
+  condition:
+    gte: 5
+    field: metadata.id
+  rules:
+  - ai_response_grounding_failures_e
+  group-by:
+  - metadata.product_name
+  - target.application
+  timespan: 10m

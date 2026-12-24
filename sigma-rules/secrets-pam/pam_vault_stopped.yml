@@ -1,27 +1,26 @@
 # Rule name: CyberArk vault server shutdown
 # Prerequisites: Sigma backend | Secrets and PAM | CYBERARK_PAM event stream
-# Log source mapping: product=pam, service=audit
+# Log source mapping: flattened UDM | selection
 title: "CyberArk vault server shutdown"
 id: 1799fff4-47a1-5a32-80eb-9c555e6f8321
 status: experimental
-description: "pam vault stopped"
+description: Flags a CyberArk vault server shutdown.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.impact
-  - attack.t1489
+- attack.impact
+- attack.t1489
 logsource:
-  product: pam
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "CYBERARK_PAM"
-      - "vault server.stopped"
-      - "shutdown"
-      - "stop.vault server"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: CYBERARK_PAM
+  s3:
+    metadata.description|re: (?i)(vault server.*(stopped|shutdown)|stop.*vault server)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

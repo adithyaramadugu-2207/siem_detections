@@ -1,28 +1,26 @@
 # Rule name: Web requests referencing cryptocurrency mining pools
 # Prerequisites: Sigma backend | Web proxy | HTTP proxy access and transfer logs
-# Log source mapping: product=proxy, service=webserver
+# Log source mapping: flattened UDM | selection
 title: "Web requests referencing cryptocurrency mining pools"
 id: 390456dc-dc9c-536d-a0c8-e1edbdc425d0
 status: experimental
-description: "Outbound HTTP/WebSocket Access to Cryptomining Pools"
+description: Flags web requests referencing cryptocurrency mining pools.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.impact
-  - attack.t1496.001
+- attack.impact
+- attack.t1496.001
 logsource:
-  product: proxy
-  service: webserver
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "minexmr"
-      - "nanopool"
-      - "f2pool"
-      - "supportxmr"
-      - "coinhive"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_HTTP
+  s3:
+    target.hostname|re: (?i)(minexmr|nanopool|f2pool|supportxmr|coinhive)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

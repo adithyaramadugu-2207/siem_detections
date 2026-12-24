@@ -1,28 +1,65 @@
 # Rule name: Unusual PingAM request paths with login or outbound connection events on the same host
 # Prerequisites: Sigma backend | Identity and SaaS | Identity provider sign-in and application audit with network connection logs with HTTP access logs
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | temporal
+# Reference membership (ref.NAME): 2e, 252e
+# Load all documents together. Alert only on the final correlation.
+title: Unusual PingAM request paths with login or outbound connection events on the same host - input http
+name: ping_identity_pingam_disallowed_inputs_http
+id: 08401ec1-1ae1-5ec2-b2d0-a615f2d44f61
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.hostname|re: .+
+  s2:
+    metadata.product_name|re: (?i)PingAM|OpenAM|Ping Identity
+  s3:
+    metadata.event_type: NETWORK_HTTP
+  s4:
+    target.url|re: (?i)(%2e%2e|%252e|;|\\|\.\.)
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
+title: Unusual PingAM request paths with login or outbound connection events on the same host - input post
+name: ping_identity_pingam_disallowed_inputs_post
+id: fe1b651c-b841-5acd-ad80-13bc23c5f9c5
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.hostname|re: .+
+  s2:
+    metadata.event_type: USER_LOGIN
+  s3:
+    metadata.event_type: NETWORK_CONNECTION
+  s4:
+    network.direction: OUTBOUND
+  condition: s1 and (s2 or (s3 and s4))
+level: informational
+---
 title: "Unusual PingAM request paths with login or outbound connection events on the same host"
 id: c55cac9d-7dad-5e9e-b9db-bd3bea774b88
 status: experimental
-description: "ping identity pingam disallowed inputs"
+description: Correlates unusual PingAM request paths with login or outbound connection events on the same host.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.initial_access
-  - attack.t1190
-logsource:
-  product: identity
-  service: authentication
-detection:
-  selection:
-    keywords|contains:
-      - "PingAM"
-      - "OpenAM"
-      - "Ping Identity"
-      - "2e2e"
-      - "252e"
-  timeframe: 15m
-  condition: selection
+- attack.initial_access
+- attack.t1190
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical
+correlation:
+  type: temporal
+  rules:
+  - ping_identity_pingam_disallowed_inputs_http
+  - ping_identity_pingam_disallowed_inputs_post
+  group-by:
+  - target.hostname
+  timespan: 15m

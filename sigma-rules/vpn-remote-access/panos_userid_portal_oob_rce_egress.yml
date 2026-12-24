@@ -1,30 +1,65 @@
 # Rule name: PAN-OS User-ID/Captive Portal daemon crash or error correlated with unexpected outbound egress
 # Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs
-# Log source mapping: product=vpn, service=authentication
+# Log source mapping: flattened UDM | temporal
+# Load all documents together. Alert only on the final correlation.
+title: PAN-OS User-ID/Captive Portal daemon crash or error correlated with unexpected outbound egress - input pan
+name: panos_userid_portal_oob_rce_egress_pan
+id: b87e9571-6805-521b-b1c3-372490e01a8a
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.vendor_name|cased: Palo Alto Networks
+  s3:
+    metadata.product_name|re: (?i)PAN-OS
+  s4:
+    metadata.description|re: (?i)(useridd|captive.?portal|appweb).*(crash|restart|signal|coredump|terminated)
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
+title: PAN-OS User-ID/Captive Portal daemon crash or error correlated with unexpected outbound egress - input net
+name: panos_userid_portal_oob_rce_egress_net
+id: 6d17918a-856e-524e-819b-4f37c0ab4a27
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_CONNECTION
+  s3:
+    network.direction: OUTBOUND
+  s4:
+    target.port: 53
+  s5:
+    target.port: 123
+  condition: s1 and s2 and s3 and not s4 and not s5
+level: informational
+---
 title: "PAN-OS User-ID/Captive Portal daemon crash or error correlated with unexpected outbound egress"
 id: c176e1a3-47bd-57d2-9ffc-22b2b6289651
 status: experimental
-description: "Detects PAN-OS User-ID/Captive Portal daemon crash or error correlated with unexpected outbound egress (CVE-2026-0300)."
+description: Detects PAN-OS User-ID/Captive Portal daemon crash or error correlated with unexpected outbound egress (CVE-2026-0300).
 references:
-  - "CVE-2026-0300"
+- CVE-2026-0300
 author: Detection Engineering
 date: 2026-12-23
-logsource:
-  product: vpn
-  service: authentication
-detection:
-  selection:
-    keywords|contains:
-      - "Palo Alto Networks"
-      - "PAN-OS"
-      - "useridd"
-      - "captive.portal"
-      - "appweb.crash"
-      - "restart"
-      - "signal"
-      - "coredump"
-  timeframe: 20m
-  condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical
+correlation:
+  type: temporal
+  rules:
+  - panos_userid_portal_oob_rce_egress_pan
+  - panos_userid_portal_oob_rce_egress_net
+  group-by:
+  - principal.ip
+  timespan: 20m

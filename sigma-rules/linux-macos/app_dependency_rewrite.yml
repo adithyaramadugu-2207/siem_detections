@@ -1,28 +1,34 @@
 # Rule name: Installed macOS application is referenced in a dependency rewrite from an rpath library to temporary storage
 # Prerequisites: Sigma backend | macOS | macOS process creation with host, target image and arguments.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Installed macOS application is referenced in a dependency rewrite from an rpath library to temporary storage"
 id: 9582b485-039a-5740-adb7-72606743597d
 status: experimental
-description: "An installed macOS application is referenced in a dependency rewrite from an rpath library to temporary storage."
+description: An installed macOS application is referenced in a dependency rewrite from an rpath library to temporary storage.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.t1554
+- attack.persistence
+- attack.t1554
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "s-changesrpath"
-      - ".dylibs"
-      - "Applications"
-      - ".app"
-      - "MacOS"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])install_name_tool$
+  s4:
+    target.process.command_line|re: (?i)\s+-change\s+@rpath/
+  s5:
+    target.process.command_line|re: (?i)\.dylib\s+/tmp/
+  s6:
+    target.process.command_line|re: (?i)/Applications/
+  s7:
+    target.process.command_line|re: (?i)\.app/Contents/MacOS/
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

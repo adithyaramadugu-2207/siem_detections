@@ -1,28 +1,28 @@
 # Rule name: Namespace utility launches with mount, PID or init process targeting options
 # Prerequisites: Sigma backend | Containers kubernetes | Endpoint process creation with image and command line
-# Log source mapping: product=kubernetes, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Namespace utility launches with mount, PID or init process targeting options"
 id: 03916434-a166-558d-9ba6-a9d0c522a998
 status: experimental
-description: "Container Escape Attempt via nsenter or chroot"
+description: Flags namespace utility launches with mount, PID or init process targeting options.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.privilege_escalation
-  - attack.t1611
+- attack.privilege_escalation
+- attack.t1611
 logsource:
-  product: kubernetes
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "nsenter"
-      - "chroot"
-      - "--mount"
-      - "--pid"
-      - "--targets1"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)/(nsenter|chroot)$
+  s4:
+    target.process.command_line|re: (--mount|--pid|--target\s+1)
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

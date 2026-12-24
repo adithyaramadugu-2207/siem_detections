@@ -1,22 +1,45 @@
 # Rule name: Multiple IPs access several SaaS applications under one identity
 # Prerequisites: Sigma backend | Metrics aggregations | Directory or identity provider authentication audit with authentication logs
-# Log source mapping: product=siem, service=aggregation
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Multiple IPs access several SaaS applications under one identity - input e
+name: saas_oauth_cross_app_token_abuse_fanout_e
+id: 0619c114-6db9-5c56-b8d0-f0d3a093391f
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.application|re: .+
+  s2:
+    principal.ip|re: .+
+  s3:
+    principal.user.userid|re: .+
+  s4:
+    metadata.event_type: USER_LOGIN
+  s5:
+    security_result.action: ALLOW
+  condition: s1 and s2 and s3 and s4 and s5
+level: informational
+---
 title: "Multiple IPs access several SaaS applications under one identity"
 id: c67a3596-aa4e-5fdd-8a50-f24ca730bb9e
 status: experimental
-description: "Detects stolen session/OAuth token replay where a user accesses >=4 distinct SaaS applications from >=2 distinct IPs within 20m."
+description: Detects stolen session/OAuth token replay where a user accesses >=4 distinct SaaS applications from >=2 distinct IPs within 20m.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: siem
-  service: aggregation
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "$app !="
-      - "$src_ip !="
-  timeframe: 20m
+    family: saas_oauth_cross_app_token_abuse_fanout
+    complete: true
+    distinct_apps|gte: 4
+    distinct_ips|gte: 2
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

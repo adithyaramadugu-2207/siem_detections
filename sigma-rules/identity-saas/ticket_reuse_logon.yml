@@ -1,26 +1,73 @@
 # Rule name: Identity sensor flags pass-the-ticket activity matching a successful Kerberos network logon
 # Prerequisites: Sigma backend | Identity and SaaS | Identity sensor finding plus Windows 4624 with canonical logon type and authentication package.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | temporal
+# Reference membership (ref.NAME): reuse_identity_sensors, confirmed_ticket_reuse
+# Load all documents together. Alert only on the final correlation.
+title: Identity sensor flags pass-the-ticket activity matching a successful Kerberos network logon - input finding
+name: ticket_reuse_logon_finding
+id: fb173f7f-b8cf-5ee4-8df8-b1819db9533b
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.user.userid|re: .+
+  s2:
+    target.hostname|re: .+
+  s3:
+    principal.ip|re: .+
+  s4:
+    ref.reuse_identity_sensors: true
+  s5:
+    ref.confirmed_ticket_reuse: true
+  condition: s1 and s2 and s3 and s4 and s5
+level: informational
+---
+title: Identity sensor flags pass-the-ticket activity matching a successful Kerberos network logon - input login
+name: ticket_reuse_logon_login
+id: 2ac5cc2a-6a41-5154-a4ed-4551aed2a529
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.user.userid|re: .+
+  s2:
+    target.hostname|re: .+
+  s3:
+    principal.ip|re: .+
+  s4:
+    metadata.log_type: WINEVTLOG
+  s5:
+    metadata.product_event_type|cased: '4624'
+  s6:
+    metadata.description|cased: LogonType=3 AuthenticationPackage=Kerberos
+  condition: s1 and s2 and s3 and s4 and s5 and s6
+level: informational
+---
 title: "Identity sensor flags pass-the-ticket activity matching a successful Kerberos network logon"
 id: 0d2b0a68-d8e6-5f5b-8e9a-4b7ac2acef26
 status: experimental
-description: "An identity sensor flags pass-the-ticket activity matching a successful Kerberos network logon."
+description: An identity sensor flags pass-the-ticket activity matching a successful Kerberos network logon.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.lateral_movement
-  - attack.t1550.003
-logsource:
-  product: identity
-  service: authentication
-detection:
-  selection:
-    keywords|contains:
-      - "WINEVTLOG"
-      - "4624"
-      - "LogonType=3 AuthenticationPackage=Kerberos"
-  timeframe: 10m
-  condition: selection
+- attack.lateral_movement
+- attack.t1550.003
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: temporal
+  rules:
+  - ticket_reuse_logon_finding
+  - ticket_reuse_logon_login
+  group-by:
+  - target.user.userid
+  - principal.ip
+  - target.hostname
+  timespan: 10m

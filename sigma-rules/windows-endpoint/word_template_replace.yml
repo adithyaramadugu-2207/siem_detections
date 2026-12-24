@@ -1,28 +1,36 @@
 # Rule name: PowerShell references Downloads and requests a forced overwrite of the default Word template
 # Prerequisites: Sigma backend | Windows | Windows process creation with host, image path and complete arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "PowerShell references Downloads and requests a forced overwrite of the default Word template"
 id: 3375e96b-ddad-50fa-af34-b7f744afa524
 status: experimental
-description: "PowerShell references Downloads and requests a forced overwrite of the default Word template."
+description: PowerShell references Downloads and requests a forced overwrite of the default Word template.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.t1137.001
+- attack.persistence
+- attack.t1137.001
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Copy-Item"
-      - "Downloads"
-      - "-DestinationsMicrosoftTemplatesNormal.dotmb"
-      - "MicrosoftTemplatesNormal.dotm"
-      - "-Force"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])powershell\.exe$
+  s4:
+    target.process.command_line|re: (?i)Copy-Item
+  s5:
+    target.process.command_line|re: (?i)\\Downloads
+  s6:
+    target.process.command_line|re: (?i)-Destination\s+[^;]*\\Microsoft\\Templates\\Normal\.dotm\b
+  s7:
+    target.process.command_line|re: (?i)\\Microsoft\\Templates\\Normal\.dotm
+  s8:
+    target.process.command_line|re: (?i)-Force
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

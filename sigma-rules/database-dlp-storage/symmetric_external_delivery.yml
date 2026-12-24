@@ -1,24 +1,39 @@
 # Rule name: Transfer sensor confirms sensitive data delivery to an unmanaged receiver using a shared-secret protocol
 # Prerequisites: Sigma backend | Database, DLP and storage | Completed transfer records enriched with actual protocol keying mode and pre-encryption classification.
-# Log source mapping: product=database, service=audit
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): transfer_dlp_products, completed_symmetric_only_transfers, sensitive_unmanaged_upload_policies, approved_shared_key_destinations
 title: "Transfer sensor confirms sensitive data delivery to an unmanaged receiver using a shared-secret protocol"
 id: 93654667-be2c-5606-af2a-94a7196d11eb
 status: experimental
-description: "A transfer sensor confirms sensitive data delivery to an unmanaged receiver using a shared-secret protocol."
+description: A transfer sensor confirms sensitive data delivery to an unmanaged receiver using a shared-secret protocol.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.exfiltration
-  - attack.t1048.001
+- attack.exfiltration
+- attack.t1048.001
 logsource:
-  product: database
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "symmetric_external_delivery"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    target.hostname|re: .+
+  s3:
+    ref.transfer_dlp_products: true
+  s4:
+    ref.completed_symmetric_only_transfers: true
+  s5:
+    security_result.action: ALLOW
+  s6:
+    ref.sensitive_unmanaged_upload_policies: true
+  s7:
+    network.direction: OUTBOUND
+  s8:
+    network.sent_bytes|gt: 0
+  s9:
+    ref.approved_shared_key_destinations: false
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8 and s9
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

@@ -1,28 +1,26 @@
 # Rule name: Launches of tunneling tools such as Chisel, Ligolo, Plink or ngrok
 # Prerequisites: Sigma backend | VPN and remote access | Endpoint process creation with image and command line
-# Log source mapping: product=vpn, service=authentication
+# Log source mapping: flattened UDM | selection
 title: "Launches of tunneling tools such as Chisel, Ligolo, Plink or ngrok"
 id: b912dc5c-217b-5243-983e-ee39cf249457
 status: experimental
-description: "Unauthorized Tunneling Tooling (Chisel/Ligolo/Plink/Ngrok)"
+description: Flags launches of tunneling tools such as Chisel, Ligolo, Plink or ngrok.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.command_and_control
-  - attack.t1572
+- attack.command_and_control
+- attack.t1572
 logsource:
-  product: vpn
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "chisel"
-      - "ligolo"
-      - "plink"
-      - "ngrok"
-      - "frpc.exe"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(chisel|ligolo|plink|ngrok|frpc)(\.exe)?$
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

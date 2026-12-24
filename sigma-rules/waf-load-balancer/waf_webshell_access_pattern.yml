@@ -1,29 +1,26 @@
 # Rule name: Requests passing command-like parameters to server-side scripts
 # Prerequisites: Sigma backend | WAF and load balancer | Inbound WAF or reverse proxy access logs
-# Log source mapping: product=waf, service=http
+# Log source mapping: flattened UDM | selection
 title: "Requests passing command-like parameters to server-side scripts"
 id: a7c0b881-cf3e-54b7-ba90-d59f81d2a30f
 status: experimental
-description: "WAF/Load Balancer Request to Suspicious Webshell URI"
+description: Flags requests passing command-like parameters to server-side scripts.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.t1505.003
+- attack.persistence
+- attack.t1505.003
 logsource:
-  product: waf
-  service: http
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - ".aspx"
-      - "php"
-      - "jspcmd"
-      - "exec"
-      - "pass"
-      - "shell"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_HTTP
+  s3:
+    target.url|re: (?i)\.(aspx|php|jsp)\?(cmd|exec|pass|shell)=
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

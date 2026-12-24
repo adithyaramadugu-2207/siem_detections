@@ -1,24 +1,26 @@
 # Rule name: External monitoring confirms a malicious payload staged on a brand lure
 # Prerequisites: Sigma backend | Threat intel | Digital risk feed with sandbox confirmation and a staging host.
-# Log source mapping: product=network, service=threat_intel
+# Log source mapping: flattened UDM | selection
 title: "External monitoring confirms a malicious payload staged on a brand lure"
 id: a5ed4427-45fb-59c0-9d18-d88d9ca2f3ad
 status: experimental
-description: "External monitoring confirms a malicious payload staged on a brand lure."
+description: External monitoring confirms a malicious payload staged on a brand lure.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.resource_development
-  - attack.t1608.001
+- attack.resource_development
+- attack.t1608.001
 logsource:
-  product: network
-  service: threat_intel
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "brand_lure_malware_hosted"
-  timeframe: 5m
-  condition: selection
+  s1:
+    target.hostname|re: .+
+  s2:
+    security_result.rule_name|cased: brand_lure_malware_hosted
+  s3:
+    target.hostname|re: (?i).+
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

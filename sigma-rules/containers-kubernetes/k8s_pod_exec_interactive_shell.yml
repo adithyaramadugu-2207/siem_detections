@@ -1,29 +1,28 @@
 # Rule name: Pod exec requests referencing a shell
 # Prerequisites: Sigma backend | Containers kubernetes | Kubernetes API server audit including request objects and decisions
-# Log source mapping: product=kubernetes, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Pod exec requests referencing a shell"
 id: d516310d-9cbc-5f68-86fa-543c9c97ed53
 status: experimental
-description: "Interactive Shell Executed Inside Running Container (kubectl exec)"
+description: Flags pod exec requests referencing a shell.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.t1609
+- attack.execution
+- attack.t1609
 logsource:
-  product: kubernetes
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "pods/exec"
-      - "Kubernetes"
-      - "EKS"
-      - "GKE"
-      - "AKS"
-      - "bin"
-  timeframe: 15m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.product_name|re: (?i)Kubernetes|EKS|GKE|AKS
+  s3:
+    metadata.product_event_type|cased: pods/exec
+  s4:
+    metadata.description|re: (/bin/sh|/bin/bash)
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

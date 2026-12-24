@@ -1,32 +1,28 @@
 # Rule name: Creation of cloud identities, access keys or service principal credentials
 # Prerequisites: Sigma backend | Cloud infrastructure | Cloud provider management and data access audit
-# Log source mapping: product=cloud, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Creation of cloud identities, access keys or service principal credentials"
 id: 69b183dd-cfb5-594b-8155-30c8a4691034
 status: experimental
-description: "New Cloud IAM User or Programmatic Access Key Created"
+description: Flags creation of cloud identities, access keys or service principal credentials.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1098.001
-  - attack.t1136.003
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098.001
+- attack.t1136.003
 logsource:
-  product: cloud
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Amazon"
-      - "Microsoft"
-      - "Google"
-      - "CreateUser"
-      - "CreateAccessKey"
-      - "AddServicePrincipalCredentials"
-      - "CreateServiceAccountKey"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.vendor_name|re: (?i)Amazon|Microsoft|Google
+  s3:
+    metadata.product_event_type|re: (?i)(CreateUser|CreateAccessKey|AddServicePrincipalCredentials|CreateServiceAccountKey)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

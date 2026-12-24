@@ -1,31 +1,42 @@
 # Rule name: Network provider library path is set under a user profile
 # Prerequisites: Sigma backend | Windows | Windows process creation with host, image path and complete arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Network provider library path is set under a user profile"
 id: bbff97ab-e126-5474-afb4-8121ce7525bd
 status: experimental
-description: "A network provider library path is set under a user profile."
+description: A network provider library path is set under a user profile.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.defense_evasion
-  - attack.credential_access
-  - attack.t1556.008
+- attack.persistence
+- attack.defense_evasion
+- attack.credential_access
+- attack.t1556.008
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "sadds"
-      - "Services"
-      - "NetworkProvider"
-      - "vsProviderPath"
-      - "Users"
-      - ".dllb"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])reg\.exe$
+  s4:
+    target.process.command_line|re: (?i)\s+add\s+
+  s5:
+    target.process.command_line|re: (?i)\\Services\\
+  s6:
+    target.process.command_line|re: (?i)\\NetworkProvider
+  s7:
+    target.process.command_line|re: (?i)/v\s+ProviderPath
+  s8:
+    target.process.command_line|re: (?i)\s+/d\s+
+  s9:
+    target.process.command_line|re: (?i)\\Users\\
+  s10:
+    target.process.command_line|re: (?i)\.dll\b
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8 and s9 and s10
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

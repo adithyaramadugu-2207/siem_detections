@@ -1,28 +1,38 @@
 # Rule name: Inventoried loader uses an unapproved version.dll from a public or temporary directory
 # Prerequisites: Sigma backend | Endpoint alerts | Sysmon image load events enriched with the loader digest from process creation and independent software inventory.
-# Log source mapping: product=endpoint, service=edr_alert
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): sysmon_enriched_products, system_version_dll_loaders, approved_version_dll_hashes
 title: "Inventoried loader uses an unapproved version.dll from a public or temporary directory"
 id: 66216d57-bc6e-596c-9040-3e41ebc3cdee
 status: experimental
-description: "An inventoried loader uses an unapproved version.dll from a public or temporary directory."
+description: An inventoried loader uses an unapproved version.dll from a public or temporary directory.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.defense_evasion
-  - attack.t1574.001
+- attack.execution
+- attack.defense_evasion
+- attack.t1574.001
 logsource:
-  product: endpoint
-  service: edr_alert
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "UsersPublic"
-      - "WindowsTemp"
-      - "AppDataLocalTempversion.dll"
-      - "a-f0-964"
-  timeframe: 5m
-  condition: selection
+  s1:
+    target.file.sha256|re: .+
+  s2:
+    principal.hostname|re: .+
+  s3:
+    ref.sysmon_enriched_products: true
+  s4:
+    metadata.product_event_type|cased: '7'
+  s5:
+    ref.system_version_dll_loaders: true
+  s6:
+    target.file.full_path|re: (?i)\\(Users\\Public|Windows\\Temp|AppData\\Local\\Temp)\\([^\\]+\\)*version\.dll$
+  s7:
+    target.file.sha256|re: ^[a-f0-9]{64}$
+  s8:
+    ref.approved_version_dll_hashes: false
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

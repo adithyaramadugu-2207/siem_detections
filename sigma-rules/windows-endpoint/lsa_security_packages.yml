@@ -1,28 +1,39 @@
 # Rule name: Registry console writes the LSA security package list
 # Prerequisites: Sigma backend | Windows | Windows process creation with host, full executable path and original arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Registry console writes the LSA security package list"
 id: 0944a740-6ae6-55dd-8009-4b20d2c3c790
 status: experimental
-description: "Registry console writes the LSA security package list."
+description: Registry console writes the LSA security package list.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1547.005
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1547.005
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "sadds"
-      - "ControlLsa"
-      - "SecuritysPackages"
-      - "REG_MULTI_SZ"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])reg\.exe$
+  s4:
+    target.process.command_line|re: (?i)\s+add\s+
+  s5:
+    target.process.command_line|re: (?i)\s+/d\s+
+  s6:
+    target.process.command_line|re: (?i)\\Control\\Lsa
+  s7:
+    target.process.command_line|re: (?i)/v\s+
+  s8:
+    target.process.command_line|re: (?i)Security\s+Packages
+  s9:
+    target.process.command_line|re: (?i)REG_MULTI_SZ
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8 and s9
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

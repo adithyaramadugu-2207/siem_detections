@@ -1,31 +1,64 @@
 # Rule name: Non-SYSTEM BLF file creation in a user-writable path with a SYSTEM shell or loader on the same host
 # Prerequisites: Sigma backend | Windows | Endpoint process creation with image and command line and BLF file creation
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | temporal
+# Load all documents together. Alert only on the final correlation.
+title: Non-SYSTEM BLF file creation in a user-writable path with a SYSTEM shell or loader on the same host - input blf
+name: windows_blf_write_and_system_shell_blf
+id: c245dfe9-2ebd-5114-bec0-b430fe006c67
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: FILE_CREATION
+  s3:
+    target.file.full_path|re: (?i)\\(Users|Temp|ProgramData)\\.*\.blf$
+  s4:
+    principal.user.userid|re: (?i)SYSTEM
+  condition: s1 and s2 and s3 and not s4
+level: informational
+---
+title: Non-SYSTEM BLF file creation in a user-writable path with a SYSTEM shell or loader on the same host - input sys
+name: windows_blf_write_and_system_shell_sys
+id: 241d9972-d5e4-516e-885c-d686c5087898
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    principal.user.userid|re: (?i)SYSTEM
+  s4:
+    target.process.file.full_path|re: (?i)(cmd|powershell|pwsh|rundll32|regsvr32)\.exe$
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "Non-SYSTEM BLF file creation in a user-writable path with a SYSTEM shell or loader on the same host"
 id: 52c2e76f-05d1-5e74-be0b-68d3029cd5df
 status: experimental
-description: "windows blf write and system shell"
+description: Correlates a non-SYSTEM BLF file creation in a user-writable path with a SYSTEM shell or loader on the same host.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.privilege_escalation
-  - attack.t1068
-logsource:
-  product: windows
-  service: process_creation
-detection:
-  selection:
-    keywords|contains:
-      - "Users"
-      - "Temp"
-      - "ProgramData..blf"
-      - "SYSTEM"
-      - "cmd"
-      - "powershell"
-      - "pwsh"
-      - "rundll32"
-  timeframe: 5m
-  condition: selection
+- attack.privilege_escalation
+- attack.t1068
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: temporal
+  rules:
+  - windows_blf_write_and_system_shell_blf
+  - windows_blf_write_and_system_shell_sys
+  group-by:
+  - principal.hostname
+  timespan: 5m

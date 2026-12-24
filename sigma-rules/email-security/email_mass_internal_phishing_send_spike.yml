@@ -1,28 +1,43 @@
 # Rule name: At least 50 send events by one user
 # Prerequisites: Sigma backend | Email security | Mail gateway delivery and threat verdicts
-# Log source mapping: product=email, service=audit
+# Log source mapping: flattened UDM | event_count
+# Load all documents together. Alert only on the final correlation.
+title: At least 50 send events by one user - input e
+name: email_mass_internal_phishing_send_spike_e
+id: d2786862-a4de-5751-b383-b9aa1c585787
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_name|re: (?i)Office 365|M365|Exchange|Gmail
+  s3:
+    metadata.product_event_type|cased: Send
+  condition: s1 and s2 and s3
+level: informational
+---
 title: "At least 50 send events by one user"
 id: a2c47cbd-faa2-5d9b-a888-da62ab101278
 status: experimental
-description: "High-Volume Outbound/Internal Email Spike From Single User"
+description: Counts at least 50 send events by one user.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.lateral_movement
-  - attack.t1534
-logsource:
-  product: email
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "Send"
-      - "Office 365"
-      - "M365"
-      - "Exchange"
-      - "Gmail"
-  timeframe: 15m
-  condition: selection
+- attack.lateral_movement
+- attack.t1534
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: event_count
+  condition:
+    gte: 50
+  rules:
+  - email_mass_internal_phishing_send_spike_e
+  group-by:
+  - principal.user.userid
+  timespan: 15m

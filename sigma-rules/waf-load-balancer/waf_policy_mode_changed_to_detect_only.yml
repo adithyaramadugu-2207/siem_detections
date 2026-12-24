@@ -1,31 +1,26 @@
 # Rule name: WAF configuration messages indicating simulation, detection-only mode or disablement
 # Prerequisites: Sigma backend | WAF and load balancer | Inbound WAF or reverse proxy access logs
-# Log source mapping: product=waf, service=http
+# Log source mapping: flattened UDM | selection
 title: "WAF configuration messages indicating simulation, detection-only mode or disablement"
 id: c1cec95d-d101-5eb7-be8f-2f307550e52b
 status: experimental
-description: "WAF Policy Switched From Block to Detect-Only"
+description: Flags WAF configuration messages indicating simulation, detection-only mode or disablement.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1685
+- attack.defense_evasion
+- attack.t1685
 logsource:
-  product: waf
-  service: http
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "WAF"
-      - "Cloudflare"
-      - "Imperva"
-      - "BIG-IP"
-      - "FortiWeb"
-      - "DetectionOnly"
-      - "mode.simulate"
-      - "waf.disabled"
-  timeframe: 15m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.product_name|re: (?i)WAF|Cloudflare|Imperva|BIG-IP|FortiWeb
+  s3:
+    metadata.description|re: (?i)(DetectionOnly|mode.*simulate|waf.*disabled)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

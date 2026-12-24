@@ -1,28 +1,37 @@
 # Rule name: Registry console sets an AppInit DLL path
 # Prerequisites: Sigma backend | Windows | Windows process creation with host, full executable path and original arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Registry console sets an AppInit DLL path"
 id: b895a808-3a8d-5507-acaa-459a6fe7dc39
 status: experimental
-description: "Registry console sets an AppInit DLL path."
+description: Registry console sets an AppInit DLL path.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1546.010
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1546.010
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "sadds"
-      - "WindowssNTCurrentVersionWindows"
-      - "vsAppInit_DLLs"
-      - ".dllb"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])reg\.exe$
+  s4:
+    target.process.command_line|re: (?i)\s+add\s+
+  s5:
+    target.process.command_line|re: (?i)\\Windows\s+NT\\CurrentVersion\\Windows
+  s6:
+    target.process.command_line|re: (?i)/v\s+AppInit_DLLs
+  s7:
+    target.process.command_line|re: (?i)\s+/d\s+
+  s8:
+    target.process.command_line|re: (?i)\.dll\b
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

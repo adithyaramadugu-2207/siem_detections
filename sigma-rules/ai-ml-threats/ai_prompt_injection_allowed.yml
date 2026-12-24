@@ -1,21 +1,26 @@
 # Rule name: AI gateway allowed a request carrying a positive prompt injection verdict
 # Prerequisites: Sigma backend | AI and ML | AI gateway request, response or tool audit with policy verdicts
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): ai_gateway_products, ai_injection_verdicts
 title: "AI gateway allowed a request carrying a positive prompt injection verdict"
 id: d0d59c6a-d9f3-561d-86a5-d937aa719f12
 status: experimental
-description: "An AI gateway allowed a request carrying a positive prompt injection verdict."
+description: An AI gateway allowed a request carrying a positive prompt injection verdict.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: ai_ml
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "ai_prompt_injection_allowed"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    ref.ai_gateway_products: true
+  s3:
+    ref.ai_injection_verdicts: true
+  s4:
+    security_result.action: ALLOW
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

@@ -1,26 +1,28 @@
 # Rule name: AWS principal requests deletion of a Bedrock guardrail or version
 # Prerequisites: Sigma backend | AI and ML | AWS_CLOUDTRAIL event stream
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | selection
 title: "AWS principal requests deletion of a Bedrock guardrail or version"
 id: 95b0ee2c-342d-5134-a21e-b1e6df51f030
 status: experimental
-description: "An AWS principal requests deletion of a Bedrock guardrail or version."
+description: An AWS principal requests deletion of a Bedrock guardrail or version.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1685
+- attack.defense_evasion
+- attack.t1685
 logsource:
-  product: ai_ml
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "AWS_CLOUDTRAIL"
-      - "bedrock.amazonaws.com"
-      - "DeleteGuardrail"
-  timeframe: 10m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: AWS_CLOUDTRAIL
+  s3:
+    target.application|cased: bedrock.amazonaws.com
+  s4:
+    metadata.product_event_type|re: ^(DeleteGuardrail)$
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

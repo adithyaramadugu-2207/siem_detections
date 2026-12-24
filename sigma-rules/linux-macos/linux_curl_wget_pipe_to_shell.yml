@@ -1,31 +1,28 @@
 # Rule name: Command lines piping curl or wget output to an interpreter
 # Prerequisites: Sigma backend | Linux | Endpoint process creation with image and command line
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Command lines piping curl or wget output to an interpreter"
 id: 133aad2f-cf55-5e00-9b75-9a4989cac44d
 status: experimental
-description: "Remote Script Downloaded and Piped to Shell (curl/wget | sh)"
+description: Flags command lines piping curl or wget output to an interpreter.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.command_and_control
-  - attack.t1059.004
-  - attack.t1105
+- attack.execution
+- attack.command_and_control
+- attack.t1059.004
+- attack.t1105
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "curl"
-      - "wget."
-      - "ssh"
-      - "bash"
-      - "python"
-      - "perl"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.command_line|re: (?i)(curl|wget).*\|\s*(sh|bash|python|perl)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

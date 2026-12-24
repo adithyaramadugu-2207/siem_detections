@@ -1,24 +1,36 @@
 # Rule name: Outbound connections on ports associated with proxies or Tor
 # Prerequisites: Sigma backend | Network firewall | Firewall session and action logs with network connection logs
-# Log source mapping: product=firewall, service=network_connection
+# Log source mapping: flattened UDM | selection
 title: "Outbound connections on ports associated with proxies or Tor"
 id: 1b584bad-005e-5002-9bfb-ec33d545a659
 status: experimental
-description: "Outbound Connection to Known Tor / SOCKS Ports (9001/9050/1080)"
+description: Flags outbound connections on ports associated with proxies or Tor.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.command_and_control
-  - attack.t1090
+- attack.command_and_control
+- attack.t1090
 logsource:
-  product: firewall
-  service: network_connection
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "fw_outbound_tor_or_anonymizer_port"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_CONNECTION
+  s3:
+    network.direction: OUTBOUND
+  s4:
+    target.port: 1080
+  s5:
+    target.port: 9001
+  s6:
+    target.port: 9030
+  s7:
+    target.port: 9050
+  s8:
+    target.port: 9150
+  condition: s1 and s2 and s3 and (s4 or s5 or s6 or s7 or s8)
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

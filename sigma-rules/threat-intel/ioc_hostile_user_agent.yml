@@ -1,21 +1,24 @@
 # Rule name: HTTP user agents against listed hostile clients
 # Prerequisites: Sigma backend | Threat intel | Web access logs with indicator matching with HTTP access logs
-# Log source mapping: product=network, service=threat_intel
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): malicious_agents
 title: "HTTP user agents against listed hostile clients"
 id: 826548cd-5570-5775-a0a8-efdcf55f8774
 status: experimental
-description: "ioc hostile user agent"
+description: Matches HTTP user agents against listed hostile clients.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: network
-  service: threat_intel
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "ioc_hostile_user_agent"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.event_type: NETWORK_HTTP
+  s3:
+    ref.malicious_agents: true
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

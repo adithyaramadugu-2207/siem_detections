@@ -1,24 +1,54 @@
 # Rule name: At least 50 allowed high-port connections between the same IP pair
 # Prerequisites: Sigma backend | Network firewall | Firewall session and action logs with network connection logs
-# Log source mapping: product=firewall, service=network_connection
+# Log source mapping: flattened UDM | event_count
+# Load all documents together. Alert only on the final correlation.
+title: At least 50 allowed high-port connections between the same IP pair - input e
+name: fw_outbound_nonstandard_port_c2_e
+id: 8126731d-0a6c-53c2-8811-2eb2f408750f
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.ip|re: .+
+  s2:
+    principal.ip|re: .+
+  s3:
+    metadata.event_type: NETWORK_CONNECTION
+  s4:
+    network.direction: OUTBOUND
+  s5:
+    security_result.action: ALLOW
+  s6:
+    target.port|gt: 1024
+  s7:
+    target.port: 8080
+  s8:
+    target.port: 8443
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and not s7 and not s8
+level: informational
+---
 title: "At least 50 allowed high-port connections between the same IP pair"
 id: 591fcdc2-d0a7-5f5b-bc1c-c0d547f18767
 status: experimental
-description: "Outbound Connection on Uncommon High Port From Server"
+description: Counts at least 50 allowed high-port connections between the same IP pair.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.command_and_control
-  - attack.t1571
-logsource:
-  product: firewall
-  service: network_connection
-detection:
-  selection:
-    keywords|contains:
-      - "fw_outbound_nonstandard_port_c2"
-  timeframe: 15m
-  condition: selection
+- attack.command_and_control
+- attack.t1571
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium
+correlation:
+  type: event_count
+  condition:
+    gte: 50
+  rules:
+  - fw_outbound_nonstandard_port_c2_e
+  group-by:
+  - principal.ip
+  - target.ip
+  timespan: 15m

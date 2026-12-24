@@ -1,26 +1,67 @@
 # Rule name: SonicWall SonicOS SSLVPN logins lacking correlated IdP SAML authentication
 # Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit with authentication logs
-# Log source mapping: product=firewall, service=vpn
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: SonicWall SonicOS SSLVPN logins lacking correlated IdP SAML authentication - input vpn
+name: sonicwall_sonicos_sslvpn_saml_mfa_bypass_vpn
+id: 636123e1-edf8-5c18-bdd7-ac54505f6e50
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    principal.user.userid|re: .+
+  s3:
+    metadata.vendor_name|cased: SonicWall
+  s4:
+    metadata.product_name|re: (?i)SonicOS|SSLVPN|Firewall
+  s5:
+    metadata.event_type: USER_LOGIN
+  s6:
+    security_result.action: ALLOW
+  condition: s1 and s2 and s3 and s4 and s5 and s6
+level: informational
+---
+title: SonicWall SonicOS SSLVPN logins lacking correlated IdP SAML authentication - input idp
+name: sonicwall_sonicos_sslvpn_saml_mfa_bypass_idp
+id: 5e35703e-435d-57a2-bd15-aa4b002f9570
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_name|re: (?i)Entra|Okta|Azure AD
+  s3:
+    metadata.event_type: USER_LOGIN
+  s4:
+    security_result.action: ALLOW
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "SonicWall SonicOS SSLVPN logins lacking correlated IdP SAML authentication"
 id: 981824a6-ebbf-5df2-ac65-b1e5c25681c9
 status: experimental
-description: "Detects SonicWall SonicOS SSLVPN logins lacking correlated IdP SAML authentication (CVE-2026-19868)."
+description: Detects SonicWall SonicOS SSLVPN logins lacking correlated IdP SAML authentication (CVE-2026-19868).
 references:
-  - "CVE-2026-19868"
+- CVE-2026-19868
 author: Detection Engineering
 date: 2026-12-24
 logsource:
-  product: firewall
-  service: vpn
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "SonicOS"
-      - "SSLVPN"
-      - "USER_LOGIN"
-      - "ALLOW"
-  timeframe: 15m
+    family: sonicwall_sonicos_sslvpn_saml_mfa_bypass
+    complete: true
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

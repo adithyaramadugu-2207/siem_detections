@@ -1,29 +1,27 @@
 # Rule name: Command lines referencing registry hive export or Active Directory database extraction
 # Prerequisites: Sigma backend | Windows | Endpoint process creation with image and command line
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Command lines referencing registry hive export or Active Directory database extraction"
 id: 6ad27923-db77-5f1d-8352-3af1849d7ded
 status: experimental
-description: "SAM / SYSTEM / NTDS.dit Credential Hive Extraction"
+description: Flags command lines referencing registry hive export or Active Directory database extraction.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1003.002
-  - attack.t1003.003
+- attack.credential_access
+- attack.t1003.002
+- attack.t1003.003
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "regssaveshklmsam"
-      - "system"
-      - "security"
-      - "ntdsutil.ifm"
-      - "esentutl.ntds.dit"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.command_line|re: (?i)(reg\s+save\s+hklm\\(sam|system|security)|ntdsutil.*ifm|esentutl.*ntds\.dit)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

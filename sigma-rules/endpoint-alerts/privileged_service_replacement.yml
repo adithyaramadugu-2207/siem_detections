@@ -1,29 +1,86 @@
 # Rule name: Low-privilege change to a tracked service executable precedes a matching SYSTEM launch by services.exe
 # Prerequisites: Sigma backend | Endpoint alerts | Central file integrity events enriched with effective token privileges, software inventory and Windows process launch hashes.
-# Log source mapping: product=endpoint, service=edr_alert
+# Log source mapping: flattened UDM | window
+# Reference membership (ref.NAME): protected_binary_fim_products, confirmed_low_privilege_writes, tracked_service_executables, approved_service_digests
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Low-privilege change to a tracked service executable precedes a matching SYSTEM launch by services.exe - input change
+name: privileged_service_replacement_change
+id: d7cfbdc5-c802-5501-ab14-9bf64e9a1f93
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.file.sha256|re: .+
+  s2:
+    principal.hostname|re: .+
+  s3:
+    target.file.full_path|re: .+
+  s4:
+    ref.protected_binary_fim_products: true
+  s5:
+    ref.confirmed_low_privilege_writes: true
+  s6:
+    metadata.event_type: FILE_MODIFICATION
+  s7:
+    metadata.event_type: FILE_CREATION
+  s8:
+    principal.user.userid|re: .+
+  s9:
+    principal.user.userid|cased: S-1-5-18
+  s10:
+    ref.tracked_service_executables: true
+  s11:
+    target.file.sha256|re: ^[a-f0-9]{64}$
+  s12:
+    ref.approved_service_digests: false
+  condition: s1 and s2 and s3 and s4 and s5 and (s6 or s7) and s8 and not s9 and s10 and s11 and s12
+level: informational
+---
+title: Low-privilege change to a tracked service executable precedes a matching SYSTEM launch by services.exe - input launch
+name: privileged_service_replacement_launch
+id: fbf958eb-b75c-5f1a-8df9-f8211149a1dc
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.process.file.sha256|re: .+
+  s2:
+    principal.hostname|re: .+
+  s3:
+    target.process.file.full_path|re: .+
+  s4:
+    metadata.event_type: PROCESS_LAUNCH
+  s5:
+    principal.process.file.full_path|re: (?i)^[a-z]:\\windows\\(system32|syswow64)\\services\.exe$
+  s6:
+    target.user.userid|cased: S-1-5-18
+  condition: s1 and s2 and s3 and s4 and s5 and s6
+level: informational
+---
 title: "Low-privilege change to a tracked service executable precedes a matching SYSTEM launch by services.exe"
 id: afe0b302-e65f-50c4-b2e5-f6f7fc0b841d
 status: experimental
-description: "A low-privilege change to a tracked service executable precedes a matching SYSTEM launch by services.exe."
+description: A low-privilege change to a tracked service executable precedes a matching SYSTEM launch by services.exe.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.defense_evasion
-  - attack.t1574.010
+- attack.execution
+- attack.defense_evasion
+- attack.t1574.010
 logsource:
-  product: endpoint
-  service: edr_alert
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "$change.principal.user.userid !="
-      - "S-1-5-18"
-      - "a-f0-964"
-      - "a-z:windowssystem32"
-      - "syswow64services.exe"
-  timeframe: 30m
+    family: privileged_service_replacement
+    complete: true
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

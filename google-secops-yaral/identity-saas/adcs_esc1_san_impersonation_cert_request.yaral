@@ -1,0 +1,27 @@
+rule adcs_esc1_san_impersonation_cert_request {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects Windows Event 4886/4887 ADCS certificate requests containing explicit SAN attributes indicative of ESC1 privilege escalation."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "TA0004 Privilege Escalation, TA0006 Credential Access"
+    mitre_attack_technique = "T1649"
+
+  events:
+    $e.metadata.product_event_type = /(4886|4887)/
+    $e.metadata.description = /(SAN:|Subject Alternative Name|szOID_SUBJECT_ALT_NAME2|upn=)/ nocase
+    $e.principal.user.userid = $requester
+    $requester != ""
+
+  match:
+    $requester over 15m
+
+  outcome:
+    $risk_score = 92
+    $req_count = count($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 1h
+}

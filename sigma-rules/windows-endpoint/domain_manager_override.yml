@@ -1,25 +1,31 @@
 # Rule name: Environment utility persists a machine-wide .NET domain manager assembly override
 # Prerequisites: Sigma backend | Windows | Windows process creation with host, image path and complete arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Environment utility persists a machine-wide .NET domain manager assembly override"
 id: fbc01d46-1637-5a42-b821-37ae75831546
 status: experimental
-description: "Environment utility persists a machine-wide .NET domain manager assembly override."
+description: Environment utility persists a machine-wide .NET domain manager assembly override.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.defense_evasion
-  - attack.t1574.014
+- attack.execution
+- attack.defense_evasion
+- attack.t1574.014
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "APPDOMAIN_MANAGER_ASM"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])setx\.exe$
+  s4:
+    target.process.command_line|re: (?i)APPDOMAIN_MANAGER_ASM
+  s5:
+    target.process.command_line|re: (?i)\s+/M
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

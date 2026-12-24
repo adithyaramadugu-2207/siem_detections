@@ -1,24 +1,41 @@
 # Rule name: Single cloud IAM principal executing API calls across >=4 distinct cloud regions within 30m
 # Prerequisites: Sigma backend | Metrics aggregations | Cloud provider management and data access audit
-# Log source mapping: product=siem, service=aggregation
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Single cloud IAM principal executing API calls across >=4 distinct cloud regions within 30m - input e
+name: cloud_cross_region_api_spike_anomaly_e
+id: e2d44b8c-e8d9-56c4-ad41-9d7d766760e0
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    principal.location.name|re: .+
+  s3:
+    metadata.vendor_name|re: (?i)Amazon|Microsoft|Google
+  condition: s1 and s2 and s3
+level: informational
+---
 title: "Single cloud IAM principal executing API calls across >=4 distinct cloud regions within 30m"
 id: e4e8eb45-c588-5755-abf2-e8e90c503bf1
 status: experimental
-description: "Detects a single cloud IAM principal executing API calls across >=4 distinct cloud regions within 30m, indicating automated multi-region recon or cryptomining."
+description: Detects a single cloud IAM principal executing API calls across >=4 distinct cloud regions within 30m, indicating automated multi-region recon or cryptomining.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: siem
-  service: aggregation
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "$region !="
-      - "Amazon"
-      - "Microsoft"
-      - "Google"
-  timeframe: 30m
+    family: cloud_cross_region_api_spike_anomaly
+    complete: true
+    distinct_regions|gte: 4
+    api_calls|gte: 20
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

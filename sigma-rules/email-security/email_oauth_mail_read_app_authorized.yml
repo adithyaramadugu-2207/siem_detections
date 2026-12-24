@@ -1,27 +1,23 @@
 # Rule name: Identity or mail audit records referencing OAuth mail permissions
 # Prerequisites: Sigma backend | Email security | Mail tenant activity, message trace and administration audit
-# Log source mapping: product=email, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Identity or mail audit records referencing OAuth mail permissions"
 id: e8c3d654-3cf8-58a2-b9d1-3b466fbefbb8
 status: experimental
-description: "Third-Party OAuth App Granted Mail.Read / Mail.Send"
+description: Flags identity or mail audit records referencing OAuth mail permissions.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: email
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Entra"
-      - "Office 365"
-      - "Google Workspace"
-      - "Mail.Read"
-      - "Mail.Send"
-      - "https:"
-      - "mail.google.com"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_name|re: (?i)Entra|Office 365|Google Workspace
+  s3:
+    metadata.description|re: (?i)(Mail\.Read|Mail\.Send|https://mail\.google\.com)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

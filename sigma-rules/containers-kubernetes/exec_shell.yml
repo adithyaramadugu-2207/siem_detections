@@ -1,26 +1,27 @@
 # Rule name: Kubernetes API receives an interactive shell exec request
 # Prerequisites: Sigma backend | Containers kubernetes | Kubernetes API audit request URI including command parameters.
-# Log source mapping: product=kubernetes, service=audit
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): 2f
 title: "Kubernetes API receives an interactive shell exec request"
 id: 0b41c52e-d0d3-5999-9b3b-8cb4bf3f9bd5
 status: experimental
-description: "Kubernetes API receives an interactive shell exec request."
+description: Kubernetes API receives an interactive shell exec request.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.t1609
+- attack.execution
+- attack.t1609
 logsource:
-  product: kubernetes
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "KUBERNETES_AUDIT"
-      - "pods"
-      - "bin2f"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: KUBERNETES_AUDIT
+  s3:
+    target.url|re: (?i)/pods/[^/?]+/exec\?.*command=(%2f|/)?(bin(%2f|/))?(ba|a|z)?sh(&|$)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

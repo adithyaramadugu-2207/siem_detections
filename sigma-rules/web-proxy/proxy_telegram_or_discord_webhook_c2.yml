@@ -1,25 +1,26 @@
 # Rule name: Requests to Telegram bot or Discord webhook endpoints
 # Prerequisites: Sigma backend | Web proxy | HTTP proxy access and transfer logs
-# Log source mapping: product=proxy, service=webserver
+# Log source mapping: flattened UDM | selection
 title: "Requests to Telegram bot or Discord webhook endpoints"
 id: 92974c4d-14c5-558e-a372-7e8c0329fdb1
 status: experimental
-description: "Outbound Traffic to Telegram Bot API or Discord Webhooks"
+description: Flags requests to Telegram bot or Discord webhook endpoints.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.command_and_control
-  - attack.t1102.002
+- attack.command_and_control
+- attack.t1102.002
 logsource:
-  product: proxy
-  service: webserver
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "api.telegram.org"
-      - "api"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_HTTP
+  s3:
+    target.url|re: (?i)(api\.telegram\.org/bot|discord\.com/api/webhooks)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

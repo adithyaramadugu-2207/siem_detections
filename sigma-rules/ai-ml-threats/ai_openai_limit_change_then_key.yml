@@ -1,29 +1,61 @@
 # Rule name: OpenAI actor changes or removes a rate limit then creates an API key
 # Prerequisites: Sigma backend | AI and ML | OPENAI_AUDITLOG event stream
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | temporal_ordered
+# Load all documents together. Alert only on the final correlation.
+title: OpenAI actor changes or removes a rate limit then creates an API key - input start
+name: ai_openai_limit_change_then_key_start
+id: 0c89fbd8-1b3c-58f5-bf05-ff61ab0ccff8
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: OPENAI_AUDITLOG
+  s3:
+    security_result.summary|re: ^(rate_limit\.(updated|deleted))$
+  condition: s1 and s2 and s3
+level: informational
+---
+title: OpenAI actor changes or removes a rate limit then creates an API key - input next
+name: ai_openai_limit_change_then_key_next
+id: f596bb96-c3f8-510a-9f9c-b4145a0ab0dc
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: OPENAI_AUDITLOG
+  s3:
+    security_result.summary|re: ^(api_key\.created)$
+  condition: s1 and s2 and s3
+level: informational
+---
 title: "OpenAI actor changes or removes a rate limit then creates an API key"
 id: 25f91e0f-a401-5661-beb8-b8a709a93328
 status: experimental
-description: "An OpenAI actor changes or removes a rate limit then creates an API key."
+description: An OpenAI actor changes or removes a rate limit then creates an API key.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1098.001
-logsource:
-  product: ai_ml
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "OPENAI_AUDITLOG"
-      - "OPENAI_AUDITLOG"
-      - "rate_limit.updated"
-      - "deleted"
-      - "api_key.created"
-  timeframe: 15m
-  condition: selection
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098.001
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: temporal_ordered
+  rules:
+  - ai_openai_limit_change_then_key_start
+  - ai_openai_limit_change_then_key_next
+  group-by:
+  - principal.user.userid
+  timespan: 15m

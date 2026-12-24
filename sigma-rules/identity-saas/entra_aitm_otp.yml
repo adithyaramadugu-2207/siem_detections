@@ -1,24 +1,35 @@
 # Rule name: Entra flags an attacker in the middle on a successful sign-in with a fresh one-time code challenge
 # Prerequisites: Sigma backend | Identity and SaaS | Entra risk detections joined to successful sign-ins and authentication details by tenant, request and user before ingestion.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): entra_enriched_products, entra_successful_otp_steps
 title: "Entra flags an attacker in the middle on a successful sign-in with a fresh one-time code challenge"
 id: 8f164f0f-35a8-5f30-966c-b37875dc1d70
 status: experimental
-description: "Entra flags an attacker in the middle on a successful sign-in with a fresh one-time code challenge."
+description: Entra flags an attacker in the middle on a successful sign-in with a fresh one-time code challenge.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1111
+- attack.credential_access
+- attack.t1111
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "attackerinTheMiddle"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.product_log_id|re: .+
+  s2:
+    target.user.userid|re: .+
+  s3:
+    ref.entra_enriched_products: true
+  s4:
+    metadata.product_event_type: attackerinTheMiddle
+  s5:
+    metadata.event_type: USER_LOGIN
+  s6:
+    security_result.action: ALLOW
+  s7:
+    ref.entra_successful_otp_steps: true
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

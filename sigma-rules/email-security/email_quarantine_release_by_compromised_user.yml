@@ -1,25 +1,23 @@
 # Rule name: Mail quarantine release activity attributed to a user
 # Prerequisites: Sigma backend | Email security | Mail tenant activity, message trace and administration audit
-# Log source mapping: product=email, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Mail quarantine release activity attributed to a user"
 id: 3c82a5b3-4616-5146-9674-0f044085453d
 status: experimental
-description: "Suspicious Quarantine Message Release or URL Click"
+description: Flags mail quarantine release activity attributed to a user.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: email
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Proofpoint"
-      - "Mimecast"
-      - "Defender for Office"
-      - "ReleaseMessage"
-      - "QuarantineRelease"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_name|re: (?i)Proofpoint|Mimecast|Defender for Office
+  s3:
+    metadata.product_event_type|re: (?i)(ReleaseMessage|QuarantineRelease)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

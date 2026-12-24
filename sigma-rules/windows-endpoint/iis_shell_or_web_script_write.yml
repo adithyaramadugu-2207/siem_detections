@@ -1,31 +1,32 @@
 # Rule name: IIS worker processes launching interpreters or writing scripts and libraries to web paths
 # Prerequisites: Sigma backend | Windows | Endpoint process creation with image and command line or IIS web content file creation
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "IIS worker processes launching interpreters or writing scripts and libraries to web paths"
 id: 390eb23c-505e-5a38-9e1e-171f16887973
 status: experimental
-description: "iis shell or web script write"
+description: Flags IIS worker processes launching interpreters or writing scripts and libraries to web paths.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.t1505.003
+- attack.persistence
+- attack.t1505.003
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "w3wp.exe"
-      - "cmd"
-      - "powershell"
-      - "pwsh"
-      - "wscript"
-      - "cscript"
-      - "certutil"
-      - "rundll32.exe"
-  timeframe: 10m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    metadata.event_type: FILE_CREATION
+  s4:
+    principal.process.file.full_path|re: (?i)w3wp\.exe$
+  s5:
+    target.process.file.full_path|re: (?i)(cmd|powershell|pwsh|wscript|cscript|certutil|rundll32)\.exe$
+  s6:
+    target.file.full_path|re: (?i)(_layouts|inetpub|WebServerExtensions).*\.(aspx|ashx|asmx|dll|ps1)$
+  condition: s1 and (s2 or s3) and s4 and (s5 or s6)
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

@@ -1,31 +1,26 @@
 # Rule name: Changes that may interrupt cloud audit trails, diagnostic settings or log sinks
 # Prerequisites: Sigma backend | Cloud infrastructure | Cloud provider management and data access audit
-# Log source mapping: product=cloud, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Changes that may interrupt cloud audit trails, diagnostic settings or log sinks"
 id: a1d36d36-2a5d-59a3-a0d0-8a1b26507c81
 status: experimental
-description: "Detects attempts to stop, delete, or disable CloudTrail, Azure Diagnostic Settings, or GCP Audit sinks."
+description: Flags changes that may interrupt cloud audit trails, diagnostic settings or log sinks.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1685.002
+- attack.defense_evasion
+- attack.t1685.002
 logsource:
-  product: cloud
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Amazon"
-      - "Microsoft"
-      - "Google"
-      - "StopLogging"
-      - "DeleteTrail"
-      - "UpdateTrail"
-      - "DeleteDiagnosticSetting"
-      - "DeleteSink"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.vendor_name|re: (?i)Amazon|Microsoft|Google
+  s3:
+    metadata.product_event_type|re: (?i)(StopLogging|DeleteTrail|UpdateTrail|DeleteDiagnosticSetting|DeleteSink|UpdateSink)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

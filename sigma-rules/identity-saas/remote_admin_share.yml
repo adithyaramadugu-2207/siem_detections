@@ -1,26 +1,51 @@
 # Rule name: One actor accesses administrative shares on five systems
 # Prerequisites: Sigma backend | Identity and SaaS | Forwarded Windows 5140 share access with server mapped to target hostname and ShareName to description.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: One actor accesses administrative shares on five systems - input e
+name: remote_admin_share_e
+id: 9727a8ff-6e2d-5565-a896-bc8286f1809b
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    principal.ip|re: .+
+  s3:
+    metadata.log_type: WINEVTLOG
+  s4:
+    metadata.product_event_type|cased: '5140'
+  s5:
+    metadata.description|re: (?i)\\(ADMIN|C)\$
+  s6:
+    target.hostname|re: .+
+  condition: s1 and s2 and s3 and s4 and s5 and s6
+level: informational
+---
 title: "One actor accesses administrative shares on five systems"
 id: 857d10c5-1e85-535d-97cb-314000c9f7a6
 status: experimental
-description: "One actor accesses administrative shares on five systems."
+description: One actor accesses administrative shares on five systems.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.lateral_movement
-  - attack.t1021.002
-logsource:
-  product: identity
-  service: authentication
-detection:
-  selection:
-    keywords|contains:
-      - "WINEVTLOG"
-      - "5140"
-      - "ADMIN"
-  timeframe: 10m
-  condition: selection
+- attack.lateral_movement
+- attack.t1021.002
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 5
+    field: target.hostname
+  rules:
+  - remote_admin_share_e
+  group-by:
+  - principal.user.userid
+  - principal.ip
+  timespan: 10m

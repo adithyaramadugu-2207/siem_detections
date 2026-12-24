@@ -1,25 +1,44 @@
 # Rule name: Five distinct rejected push notifications target one user in five minutes
 # Prerequisites: Sigma backend | Identity and SaaS | Okta System Log Classic with push rejection event type and receiving account mapped to target user.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: Five distinct rejected push notifications target one user in five minutes - input e
+name: mfa_push_denials_e
+id: f227da4b-6d02-5206-8e50-0f282d039b7e
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.user.userid|re: .+
+  s2:
+    metadata.product_name|re: (?i)Okta
+  s3:
+    metadata.product_event_type|cased: user.mfa.okta_verify.deny_push
+  condition: s1 and s2 and s3
+level: informational
+---
 title: "Five distinct rejected push notifications target one user in five minutes"
 id: 920d433a-0d91-51cf-b772-c57e36c4bbe9
 status: experimental
-description: "Five distinct rejected push notifications target one user in five minutes."
+description: Five distinct rejected push notifications target one user in five minutes.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1621
-logsource:
-  product: identity
-  service: authentication
-detection:
-  selection:
-    keywords|contains:
-      - "user.mfa.okta_verify.deny_push"
-      - "Okta"
-  timeframe: 5m
-  condition: selection
+- attack.credential_access
+- attack.t1621
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 5
+    field: metadata.id
+  rules:
+  - mfa_push_denials_e
+  group-by:
+  - target.user.userid
+  timespan: 5m

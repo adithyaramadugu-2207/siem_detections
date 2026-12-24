@@ -1,32 +1,65 @@
 # Rule name: Successful VPN logins without a matching successful identity provider login
 # Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit with authentication logs
-# Log source mapping: product=vpn, service=authentication
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Successful VPN logins without a matching successful identity provider login - input vpn
+name: vpn_login_without_correlated_idp_mfa_vpn
+id: d9171645-e134-5af1-9f19-2b4160c38da7
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_name|re: (?i)GlobalProtect|NetScaler|AnyConnect|FortiGate|Ivanti|SMA
+  s3:
+    metadata.event_type: USER_LOGIN
+  s4:
+    security_result.action: ALLOW
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
+title: Successful VPN logins without a matching successful identity provider login - input idp
+name: vpn_login_without_correlated_idp_mfa_idp
+id: f8d70e1c-6957-5f12-9dfb-149f78ee2d5a
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_name|re: (?i)Entra|Okta|Azure AD
+  s3:
+    metadata.event_type: USER_LOGIN
+  s4:
+    security_result.action: ALLOW
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "Successful VPN logins without a matching successful identity provider login"
 id: 3ba67d29-376c-5688-8318-b18faa547f03
 status: experimental
-description: "VPN Session Login Lacking Correlated IdP MFA/SSO"
+description: Flags successful VPN logins without a matching successful identity provider login.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.initial_access
-  - attack.persistence
-  - attack.t1133
+- attack.initial_access
+- attack.persistence
+- attack.t1133
 logsource:
-  product: vpn
-  service: authentication
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "$idp.security_result.action ="
-      - "GlobalProtect"
-      - "NetScaler"
-      - "AnyConnect"
-      - "FortiGate"
-      - "Ivanti"
-      - "SMA"
-      - "Entra"
-  timeframe: 15m
+    family: vpn_login_without_correlated_idp_mfa
+    complete: true
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

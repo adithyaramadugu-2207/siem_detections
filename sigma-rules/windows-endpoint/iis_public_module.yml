@@ -1,27 +1,34 @@
 # Rule name: IIS administration utility installs a native module from a public user directory
 # Prerequisites: Sigma backend | Windows | Windows process creation with host, image path and complete arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "IIS administration utility installs a native module from a public user directory"
 id: 08582ebf-303d-572a-98c9-822b33ff2184
 status: experimental
-description: "IIS administration utility installs a native module from a public user directory."
+description: IIS administration utility installs a native module from a public user directory.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.t1505.004
+- attack.persistence
+- attack.t1505.004
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "sinstallsmodules"
-      - "image:"
-      - "UsersPublic"
-      - ".dllb"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])appcmd\.exe$
+  s4:
+    target.process.command_line|re: (?i)\s+install\s+module\s+
+  s5:
+    target.process.command_line|re: '(?i)/image:'
+  s6:
+    target.process.command_line|re: (?i)\\Users\\Public\\
+  s7:
+    target.process.command_line|re: (?i)\.dll\b
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

@@ -1,24 +1,30 @@
 # Rule name: Successful outbound requests for Git configuration, credentials or production environment files
 # Prerequisites: Sigma backend | Web proxy | HTTP proxy access and transfer logs
-# Log source mapping: product=proxy, service=webserver
+# Log source mapping: flattened UDM | selection
 title: "Successful outbound requests for Git configuration, credentials or production environment files"
 id: 07d9fdd0-c323-53de-ad14-aabd2b9d9544
 status: experimental
-description: "proxy sensitive repository file success"
+description: Flags successful outbound requests for Git configuration, credentials or production environment files.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1552.001
+- attack.credential_access
+- attack.t1552.001
 logsource:
-  product: proxy
-  service: webserver
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - ".git"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.event_type: NETWORK_HTTP
+  s3:
+    network.direction: OUTBOUND
+  s4:
+    network.http.response_code: 200
+  s5:
+    target.url|re: (?i)/(\.git/(config|credentials)|\.env\.production)(\?|$)
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

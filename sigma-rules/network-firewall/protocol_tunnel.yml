@@ -1,24 +1,34 @@
 # Rule name: Application inspection permits SSH on an outbound TLS port
 # Prerequisites: Sigma backend | Network firewall | Application-aware firewall with protocol classification and ALLOW disposition.
-# Log source mapping: product=firewall, service=network_connection
+# Log source mapping: flattened UDM | selection
 title: "Application inspection permits SSH on an outbound TLS port"
 id: 74982623-0a30-5fc2-9b37-57a4d6d1944e
 status: experimental
-description: "Application inspection permits SSH on an outbound TLS port."
+description: Application inspection permits SSH on an outbound TLS port.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.command_and_control
-  - attack.t1571
+- attack.command_and_control
+- attack.t1571
 logsource:
-  product: firewall
-  service: network_connection
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "ssh"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.ip|re: .+
+  s2:
+    target.ip|re: .+
+  s3:
+    metadata.event_type: NETWORK_CONNECTION
+  s4:
+    network.direction: OUTBOUND
+  s5:
+    target.port: 443
+  s6:
+    security_result.action: ALLOW
+  s7:
+    target.application|re: (?i)^ssh$
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

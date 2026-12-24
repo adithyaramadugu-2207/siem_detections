@@ -1,32 +1,37 @@
 # Rule name: VPN gateway account or configuration changes from outside private IPv4 ranges
 # Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit
-# Log source mapping: product=vpn, service=authentication
+# Log source mapping: flattened UDM | selection
 title: "VPN gateway account or configuration changes from outside private IPv4 ranges"
 id: 5cacbe52-2d10-57e9-8ec7-2da91928a595
 status: experimental
-description: "VPN Gateway Admin Config Change From External IP"
+description: Flags VPN gateway account or configuration changes from outside private IPv4 ranges.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1098
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098
 logsource:
-  product: vpn
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "not (net.ip_in_range_cidr($e.principal.ip,"
-      - ") or net.ip_in_range_cidr($e.principal.ip,"
-      - ") or net.ip_in_range_cidr($e.principal.ip,"
-      - "GlobalProtect"
-      - "NetScaler"
-      - "ASA"
-      - "FortiOS"
-      - "Ivanti"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.product_name|re: (?i)GlobalProtect|NetScaler|ASA|FortiOS|Ivanti|SMA
+  s3:
+    metadata.event_type: SETTING_MODIFICATION
+  s4:
+    metadata.event_type: USER_CREATION
+  s5:
+    principal.ip|re: .+
+  s6:
+    principal.ip|cidr: 10.0.0.0/8
+  s7:
+    principal.ip|cidr: 172.16.0.0/12
+  s8:
+    principal.ip|cidr: 192.168.0.0/16
+  condition: s1 and s2 and (s3 or s4) and s5 and not (s6 or s7 or s8)
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

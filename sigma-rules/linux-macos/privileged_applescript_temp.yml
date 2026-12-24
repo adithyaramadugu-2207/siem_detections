@@ -1,26 +1,32 @@
 # Rule name: AppleScript requests administrator privileges for a shell action referencing a temporary path
 # Prerequisites: Sigma backend | Unix | Unix process creation with host, image path and complete arguments.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "AppleScript requests administrator privileges for a shell action referencing a temporary path"
 id: d9db0d93-4505-5870-8bad-a96fcbe71524
 status: experimental
-description: "AppleScript requests administrator privileges for a shell action referencing a temporary path."
+description: AppleScript requests administrator privileges for a shell action referencing a temporary path.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.privilege_escalation
-  - attack.t1548.004
+- attack.privilege_escalation
+- attack.t1548.004
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "dosshellsscript"
-      - "withsadministratorsprivileges"
-      - "tmp"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])osascript$
+  s4:
+    target.process.command_line|re: (?i)do\s+shell\s+script
+  s5:
+    target.process.command_line|re: (?i)with\s+administrator\s+privileges
+  s6:
+    target.process.command_line|re: (?i)/tmp/
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

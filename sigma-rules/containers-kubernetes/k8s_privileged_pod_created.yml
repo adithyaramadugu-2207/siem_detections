@@ -1,30 +1,26 @@
 # Rule name: Pod settings that enable privileged mode, host PID or host networking
 # Prerequisites: Sigma backend | Containers kubernetes | Kubernetes API server audit including request objects and decisions
-# Log source mapping: product=kubernetes, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Pod settings that enable privileged mode, host PID or host networking"
 id: 9d51fdc1-2224-53f7-8843-e11610a3789c
 status: experimental
-description: "Kubernetes Privileged Container or HostPID Pod Created"
+description: Flags pod settings that enable privileged mode, host PID or host networking.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.privilege_escalation
-  - attack.t1611
+- attack.privilege_escalation
+- attack.t1611
 logsource:
-  product: kubernetes
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Kubernetes"
-      - "EKS"
-      - "GKE"
-      - "AKS"
-      - "privileged.true"
-      - "hostPID.true"
-      - "hostNetwork.true"
-  timeframe: 15m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.product_name|re: (?i)Kubernetes|EKS|GKE|AKS
+  s3:
+    metadata.description|re: (?i)(privileged.*true|hostPID.*true|hostNetwork.*true)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

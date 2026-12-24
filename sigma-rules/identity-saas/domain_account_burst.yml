@@ -1,25 +1,51 @@
 # Rule name: Single actor creates at least three domain users outside the provisioning workflow
 # Prerequisites: Sigma backend | Identity and SaaS | Windows Security event 4720 on domain controllers with creator and created user IDs.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | value_count
+# Reference membership (ref.NAME): domain_controllers, domain_provisioners
+# Load all documents together. Alert only on the final correlation.
+title: Single actor creates at least three domain users outside the provisioning workflow - input e
+name: domain_account_burst_e
+id: 975f1400-427f-575c-9575-da310dabcc37
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: WINEVTLOG
+  s3:
+    metadata.product_event_type|cased: '4720'
+  s4:
+    ref.domain_controllers: true
+  s5:
+    ref.domain_provisioners: false
+  s6:
+    target.user.userid|re: .+
+  condition: s1 and s2 and s3 and s4 and s5 and s6
+level: informational
+---
 title: "Single actor creates at least three domain users outside the provisioning workflow"
 id: e1891416-1ce1-5bb0-8689-d88b6f141e3e
 status: experimental
-description: "A single actor creates at least three domain users outside the provisioning workflow."
+description: A single actor creates at least three domain users outside the provisioning workflow.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.t1136.002
-logsource:
-  product: identity
-  service: authentication
-detection:
-  selection:
-    keywords|contains:
-      - "WINEVTLOG"
-      - "4720"
-  timeframe: 5m
-  condition: selection
+- attack.persistence
+- attack.t1136.002
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 3
+    field: target.user.userid
+  rules:
+  - domain_account_burst_e
+  group-by:
+  - principal.user.userid
+  timespan: 5m

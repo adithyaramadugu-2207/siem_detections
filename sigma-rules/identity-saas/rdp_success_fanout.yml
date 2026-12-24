@@ -1,27 +1,53 @@
 # Rule name: One account and IP establish remote interactive logons to four Windows hosts
 # Prerequisites: Sigma backend | Identity and SaaS | Forwarded Windows 4624 records with normalized logon type 10, target user and destination hostname.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: One account and IP establish remote interactive logons to four Windows hosts - input e
+name: rdp_success_fanout_e
+id: 2e3471e9-a53a-5ce9-82bb-4bc68dc76d67
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.user.userid|re: .+
+  s2:
+    principal.ip|re: .+
+  s3:
+    metadata.log_type: WINEVTLOG
+  s4:
+    metadata.product_event_type|cased: '4624'
+  s5:
+    metadata.description|re: (?i)\bLogonType\s*[:=]\s*10\b
+  s6:
+    principal.ip|cased: '-'
+  s7:
+    target.hostname|re: .+
+  condition: s1 and s2 and s3 and s4 and s5 and not s6 and s7
+level: informational
+---
 title: "One account and IP establish remote interactive logons to four Windows hosts"
 id: 4d1a9bb6-988c-593e-a90e-bb6381a3e20e
 status: experimental
-description: "One account and IP establish remote interactive logons to four Windows hosts."
+description: One account and IP establish remote interactive logons to four Windows hosts.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.lateral_movement
-  - attack.t1021.001
-logsource:
-  product: identity
-  service: authentication
-detection:
-  selection:
-    keywords|contains:
-      - "WINEVTLOG"
-      - "4624"
-      - "$e.target.hostname !="
-      - "bLogonTypes:s10b"
-  timeframe: 10m
-  condition: selection
+- attack.lateral_movement
+- attack.t1021.001
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 4
+    field: target.hostname
+  rules:
+  - rdp_success_fanout_e
+  group-by:
+  - target.user.userid
+  - principal.ip
+  timespan: 10m

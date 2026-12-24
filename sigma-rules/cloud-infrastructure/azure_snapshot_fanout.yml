@@ -1,26 +1,46 @@
 # Rule name: Azure requests writes to five distinct snapshot resources within ten minutes
 # Prerequisites: Sigma backend | Cloud infrastructure | Azure Activity with full snapshot resource ID mapped to target resource name.
-# Log source mapping: product=cloud, service=audit
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: Azure requests writes to five distinct snapshot resources within ten minutes - input e
+name: azure_snapshot_fanout_e
+id: b06fd65c-f804-5ce1-92fe-b0fe538569b8
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: AZURE_ACTIVITY
+  s3:
+    metadata.product_event_type|re: (?i)^Microsoft\.Compute/snapshots/write$
+  s4:
+    target.resource.name|re: .+
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "Azure requests writes to five distinct snapshot resources within ten minutes"
 id: 62593470-f23b-5134-923a-a5a9dbd029c0
 status: experimental
-description: "Azure requests writes to five distinct snapshot resources within ten minutes."
+description: Azure requests writes to five distinct snapshot resources within ten minutes.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1578.001
-logsource:
-  product: cloud
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "AZURE_ACTIVITY"
-      - "Microsoft.Compute"
-      - "write"
-  timeframe: 10m
-  condition: selection
+- attack.defense_evasion
+- attack.t1578.001
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 5
+    field: target.resource.name
+  rules:
+  - azure_snapshot_fanout_e
+  group-by:
+  - principal.user.userid
+  timespan: 10m

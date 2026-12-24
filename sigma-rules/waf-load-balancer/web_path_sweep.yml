@@ -1,31 +1,51 @@
 # Rule name: One client hits 25 distinct missing administrative paths
 # Prerequisites: Sigma backend | WAF and load balancer | Internet-facing WAF HTTP requests with real client IP and status.
-# Log source mapping: product=waf, service=http
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: One client hits 25 distinct missing administrative paths - input e
+name: web_path_sweep_e
+id: fdde36e0-5883-5ea1-aa8c-d313eb4770b9
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    target.hostname|re: .+
+  s3:
+    metadata.event_type: NETWORK_HTTP
+  s4:
+    network.http.response_code: 404
+  s5:
+    target.url|re: (?i)/(admin|api|backup|config|debug|internal|manage|private|test|wp-)[^?]*$
+  s6:
+    target.url|re: .+
+  condition: s1 and s2 and s3 and s4 and s5 and s6
+level: informational
+---
 title: "One client hits 25 distinct missing administrative paths"
 id: 68408e91-a533-5036-9811-f0ecacb7c2c7
 status: experimental
-description: "One client hits 25 distinct missing administrative paths."
+description: One client hits 25 distinct missing administrative paths.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.reconnaissance
-  - attack.t1595.003
-logsource:
-  product: waf
-  service: http
-detection:
-  selection:
-    keywords|contains:
-      - "admin"
-      - "api"
-      - "backup"
-      - "config"
-      - "debug"
-      - "internal"
-      - "manage"
-      - "private"
-  timeframe: 5m
-  condition: selection
+- attack.reconnaissance
+- attack.t1595.003
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium
+correlation:
+  type: value_count
+  condition:
+    gte: 25
+    field: target.url
+  rules:
+  - web_path_sweep_e
+  group-by:
+  - principal.ip
+  - target.hostname
+  timespan: 5m

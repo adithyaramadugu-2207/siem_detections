@@ -1,25 +1,46 @@
 # Rule name: One operator powers off five distinct virtual machines
 # Prerequisites: Sigma backend | Virtualization | vCenter VmPoweredOffEvent with operator and unique VM name.
-# Log source mapping: product=virtualization, service=audit
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: One operator powers off five distinct virtual machines - input e
+name: mass_vm_shutdown_e
+id: 7c1d8ae7-a01f-5d60-9983-f23336a6e80c
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: VMWARE_VCENTER
+  s3:
+    metadata.product_event_type|re: (?i)(^|[.])VmPoweredOffEvent$
+  s4:
+    target.resource.name|re: .+
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "One operator powers off five distinct virtual machines"
 id: 06451e2b-5d11-544e-8677-3a2428aac266
 status: experimental
-description: "One operator powers off five distinct virtual machines."
+description: One operator powers off five distinct virtual machines.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.impact
-  - attack.t1529
-logsource:
-  product: virtualization
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "VMWARE_VCENTER"
-      - ".VmPoweredOffEvent"
-  timeframe: 10m
-  condition: selection
+- attack.impact
+- attack.t1529
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 5
+    field: target.resource.name
+  rules:
+  - mass_vm_shutdown_e
+  group-by:
+  - principal.user.userid
+  timespan: 10m

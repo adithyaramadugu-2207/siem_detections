@@ -1,31 +1,67 @@
 # Rule name: SonicWall API access with account or configuration changes
 # Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit
-# Log source mapping: product=vpn, service=authentication
+# Log source mapping: flattened UDM | temporal
+# Load all documents together. Alert only on the final correlation.
+title: SonicWall API access with account or configuration changes - input api
+name: sonicwall_sma1000_rest_api_auth_bypass_api
+id: 90659c5a-3ecd-5643-b47d-fa5ddd270dbc
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.hostname|re: .+
+  s2:
+    metadata.vendor_name|cased: SonicWall
+  s3:
+    metadata.product_name|re: (?i)SMA|1000
+  s4:
+    target.url|re: (?i)/api/|/rest/
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
+title: SonicWall API access with account or configuration changes - input cfg
+name: sonicwall_sma1000_rest_api_auth_bypass_cfg
+id: 781a9405-df0e-5e55-950a-0f40ca963c3d
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.hostname|re: .+
+  s2:
+    metadata.vendor_name|cased: SonicWall
+  s3:
+    metadata.event_type: SETTING_MODIFICATION
+  s4:
+    metadata.event_type: USER_CREATION
+  s5:
+    metadata.event_type: USER_RESOURCE_UPDATE_CONTENT
+  condition: s1 and s2 and (s3 or s4 or s5)
+level: informational
+---
 title: "SonicWall API access with account or configuration changes"
 id: 94440067-1f97-5511-b201-127661426e4a
 status: experimental
-description: "sonicwall sma1000 rest api auth bypass"
+description: Correlates SonicWall API access with account or configuration changes.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1098
-logsource:
-  product: vpn
-  service: authentication
-detection:
-  selection:
-    keywords|contains:
-      - "SonicWall"
-      - "SonicWall"
-      - "USER_RESOURCE_UPDATE_CONTENT"
-      - "SMA"
-      - "1000"
-      - "api"
-      - "rest"
-  timeframe: 20m
-  condition: selection
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: temporal
+  rules:
+  - sonicwall_sma1000_rest_api_auth_bypass_api
+  - sonicwall_sma1000_rest_api_auth_bypass_cfg
+  group-by:
+  - target.hostname
+  timespan: 20m

@@ -1,0 +1,29 @@
+rule adcs_esc8_web_enrollment_ntlm_relay {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects HTTP requests to ADCS web enrollment (/certsrv/certfnsh.asp) correlated with certificate issuance (4887) indicative of ESC8 NTLM relay."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "TA0004 Privilege Escalation, TA0006 Credential Access"
+    mitre_attack_technique = "T1649, T1557.001"
+
+  events:
+    $web.metadata.event_type = "NETWORK_HTTP"
+    $web.target.url = /\/certsrv\/(certfnsh\.asp|certnew\.cer)/ nocase
+    $web.principal.ip = $src_ip
+    $src_ip != ""
+
+    $cert.metadata.product_event_type = "4887"
+
+  match:
+    $src_ip over 10m
+
+  outcome:
+    $risk_score = 94
+    $urls = array_distinct($web.target.url)
+
+  condition:
+    $web and $cert
+
+  options:
+    suppression_window = 1h
+}

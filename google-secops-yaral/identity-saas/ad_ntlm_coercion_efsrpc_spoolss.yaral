@@ -1,0 +1,30 @@
+rule ad_ntlm_coercion_efsrpc_spoolss {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects Windows Event 5145 access to efsrpc, lsarpc, or spoolss named pipes on Domain Controllers indicative of NTLM coercion (PetitPotam/PrinterBug)."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0006 Credential Access, TA0008 Lateral Movement"
+    mitre_attack_technique = "T1187"
+
+  events:
+    $e.metadata.product_event_type = "5145"
+    $e.target.file.full_path = /(\\efsrpc|\\lsarpc|\\spoolss|\\netdfs)/ nocase
+    $e.principal.ip = $src_ip
+    $e.target.hostname = $dc_host
+    $src_ip != ""
+    $dc_host != ""
+
+  match:
+    $src_ip, $dc_host over 10m
+
+  outcome:
+    $risk_score = 88
+    $pipe_count = count($e.metadata.id)
+    $pipes = array_distinct($e.target.file.full_path)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

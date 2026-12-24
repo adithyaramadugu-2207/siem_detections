@@ -1,24 +1,28 @@
 # Rule name: Windows backup utility requests catalog deletion
 # Prerequisites: Sigma backend | Windows | Windows process creation with full image, command line.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Windows backup utility requests catalog deletion"
 id: 69908778-1651-5623-8a70-37a7174b69b7
 status: experimental
-description: "Windows backup utility requests catalog deletion."
+description: Windows backup utility requests catalog deletion.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.impact
-  - attack.t1490
+- attack.impact
+- attack.t1490
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "delete.catalog"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])wbadmin\.exe$
+  s4:
+    target.process.command_line|re: (?i)delete.*catalog
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

@@ -1,27 +1,29 @@
 # Rule name: IAM caller creates console credentials for an existing user
 # Prerequisites: Sigma backend | Cloud infrastructure | AWS CloudTrail IAM management events.
-# Log source mapping: product=cloud, service=audit
+# Log source mapping: flattened UDM | selection
 title: "IAM caller creates console credentials for an existing user"
 id: edd75203-20c5-5d90-b8cb-079d12ebefc1
 status: experimental
-description: "An IAM caller creates console credentials for an existing user."
+description: An IAM caller creates console credentials for an existing user.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1098.001
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098.001
 logsource:
-  product: cloud
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "AWS_CLOUDTRAIL"
-      - "iam.amazonaws.com"
-      - "CreateLoginProfile"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: AWS_CLOUDTRAIL
+  s3:
+    target.application|cased: iam.amazonaws.com
+  s4:
+    metadata.product_event_type|cased: CreateLoginProfile
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

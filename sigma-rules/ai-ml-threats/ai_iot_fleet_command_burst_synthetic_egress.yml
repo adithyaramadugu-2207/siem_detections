@@ -1,27 +1,69 @@
 # Rule name: Listed IoT device issues 30 command events and contacts three or more outbound destinations
 # Prerequisites: Sigma backend | AI and ML | IoT fleet command audit and network egress with network connection logs
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | window
+# Reference membership (ref.NAME): ai_iot_device_ips
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Listed IoT device issues 30 command events and contacts three or more outbound destinations - input cmd
+name: ai_iot_fleet_command_burst_synthetic_egress_cmd
+id: ab9dfe8c-8ba6-53f0-93e8-c2bd9bab6be1
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    ref.ai_iot_device_ips: true
+  s3:
+    metadata.description|re: (?i)(mqtt|coap).*(command|execute|ota update)
+  condition: s1 and s2 and s3
+level: informational
+---
+title: Listed IoT device issues 30 command events and contacts three or more outbound destinations - input net
+name: ai_iot_fleet_command_burst_synthetic_egress_net
+id: 437f5c9a-e3aa-520c-8731-f406ec0f9102
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_CONNECTION
+  s3:
+    network.direction: OUTBOUND
+  s4:
+    target.ip|re: .+
+  s5:
+    target.port: 123
+  s6:
+    target.port: 53
+  condition: s1 and s2 and s3 and s4 and not s5 and not s6
+level: informational
+---
 title: "Listed IoT device issues 30 command events and contacts three or more outbound destinations"
 id: 8717ca5f-a1de-5061-a160-53a41ef57dc9
 status: experimental
-description: "A listed IoT device issues 30 command events and contacts three or more outbound destinations."
+description: A listed IoT device issues 30 command events and contacts three or more outbound destinations.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.command_and_control
-  - attack.t1071.005
+- attack.command_and_control
+- attack.t1071.005
 logsource:
-  product: ai_ml
-  service: audit
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "mqtt"
-      - "coap.command"
-      - "execute"
-      - "ota update"
-  timeframe: 5m
+    family: ai_iot_fleet_command_burst_synthetic_egress
+    complete: true
+    commands|gte: 30
+    destinations|gte: 3
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

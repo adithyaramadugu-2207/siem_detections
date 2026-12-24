@@ -1,27 +1,30 @@
 # Rule name: Launch agent or launch daemon property list writes on macOS
 # Prerequisites: Sigma backend | Linux | Linux endpoint audit
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Launch agent or launch daemon property list writes on macOS"
 id: 879627be-ee46-5f04-981e-09c0db57054b
 status: experimental
-description: "macOS LaunchAgent or LaunchDaemon Creation"
+description: Flags launch agent or launch daemon property list writes on macOS.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1543.001
-  - attack.t1543.004
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1543.001
+- attack.t1543.004
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Library"
-      - "..plist"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: FILE_CREATION
+  s3:
+    metadata.event_type: FILE_MODIFICATION
+  s4:
+    target.file.full_path|re: (?i)/Library/(LaunchAgents|LaunchDaemons)/.*\.plist$
+  condition: s1 and (s2 or s3) and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

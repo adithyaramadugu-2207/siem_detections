@@ -1,25 +1,65 @@
 # Rule name: Vertex discovery followed by 50 inference requests by the same principal and IP
 # Prerequisites: Sigma backend | AI and ML | GCP_CLOUDAUDIT event stream
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Vertex discovery followed by 50 inference requests by the same principal and IP - input start
+name: ai_vertex_discovery_then_inference_start
+id: 471664b9-1d43-50da-9490-6780e80644e7
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    principal.ip|re: .+
+  s3:
+    metadata.log_type: GCP_CLOUDAUDIT
+  s4:
+    metadata.product_event_type|re: ^(google\.cloud\.aiplatform\.v1(beta1)?\.(ModelService\.ListModels|EndpointService\.ListEndpoints|PublisherModelService\.ListPublisherModels))$
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
+title: Vertex discovery followed by 50 inference requests by the same principal and IP - input next
+name: ai_vertex_discovery_then_inference_next
+id: c6ad306d-066c-570a-aa56-380cc0c6214a
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    principal.ip|re: .+
+  s3:
+    metadata.log_type: GCP_CLOUDAUDIT
+  s4:
+    metadata.product_event_type|re: ^(google\.cloud\.aiplatform\.v1(beta1)?\.PredictionService\.(GenerateContent|StreamGenerateContent|Predict))$
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "Vertex discovery followed by 50 inference requests by the same principal and IP"
 id: dfa4b62f-f751-58a0-844b-5b1077e80cae
 status: experimental
-description: "Vertex discovery followed by 50 inference requests by the same principal and IP."
+description: Vertex discovery followed by 50 inference requests by the same principal and IP.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.impact
-  - attack.t1496.004
+- attack.impact
+- attack.t1496.004
 logsource:
-  product: ai_ml
-  service: audit
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "GCP_CLOUDAUDIT"
-      - "GCP_CLOUDAUDIT"
-  timeframe: 10m
+    family: ai_vertex_discovery_then_inference
+    complete: true
+    subsequent|gte: 50
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

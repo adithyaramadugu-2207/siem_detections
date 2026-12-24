@@ -1,27 +1,33 @@
 # Rule name: Linux copy references temporary storage and an XDG autostart entry
 # Prerequisites: Sigma backend | Linux | Process creation with complete executable path, host and arguments.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Linux copy references temporary storage and an XDG autostart entry"
 id: c7941c81-aac8-582b-b395-43010792ad18
 status: experimental
-description: "Linux copy references temporary storage and an XDG autostart entry."
+description: Linux copy references temporary storage and an XDG autostart entry.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1547.013
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1547.013
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "tmp"
-      - ".desktop"
-      - ".config"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])cp$
+  s4:
+    target.process.command_line|re: (?i)/tmp/
+  s5:
+    target.process.command_line|re: (?i)\.desktop
+  s6:
+    target.process.command_line|re: (?i)/\.config/autostart
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

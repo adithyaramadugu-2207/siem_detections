@@ -1,25 +1,26 @@
 # Rule name: Removal of a vCenter permission assignment
 # Prerequisites: Sigma backend | Virtualization | VMWARE_VCENTER event stream
-# Log source mapping: product=virtualization, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Removal of a vCenter permission assignment"
 id: b4991ed4-bfbe-577b-8309-37be241f930f
 status: experimental
-description: "vcenter permission removed"
+description: Flags removal of a vCenter permission assignment.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.impact
-  - attack.t1531
+- attack.impact
+- attack.t1531
 logsource:
-  product: virtualization
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "VMWARE_VCENTER"
-      - "PermissionRemovedEvent"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: VMWARE_VCENTER
+  s3:
+    metadata.product_event_type|re: (?i)PermissionRemovedEvent
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

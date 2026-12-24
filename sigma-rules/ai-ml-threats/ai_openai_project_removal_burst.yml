@@ -1,26 +1,44 @@
 # Rule name: OpenAI actor generates at least three project archive or deletion events
 # Prerequisites: Sigma backend | AI and ML | OPENAI_AUDITLOG event stream
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: OpenAI actor generates at least three project archive or deletion events - input e
+name: ai_openai_project_removal_burst_e
+id: 2db84d77-8494-5453-aec3-994ce99a8463
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: OPENAI_AUDITLOG
+  s3:
+    security_result.summary|re: ^(project\.(archived|deleted))$
+  condition: s1 and s2 and s3
+level: informational
+---
 title: "OpenAI actor generates at least three project archive or deletion events"
 id: 6ba82d4a-dc4e-55cc-92f6-d94164425d08
 status: experimental
-description: "An OpenAI actor generates at least three project archive or deletion events."
+description: An OpenAI actor generates at least three project archive or deletion events.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.impact
-  - attack.t1485
-logsource:
-  product: ai_ml
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "OPENAI_AUDITLOG"
-      - "project.archived"
-      - "deleted"
-  timeframe: 10m
-  condition: selection
+- attack.impact
+- attack.t1485
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 3
+    field: metadata.id
+  rules:
+  - ai_openai_project_removal_burst_e
+  group-by:
+  - principal.user.userid
+  timespan: 10m

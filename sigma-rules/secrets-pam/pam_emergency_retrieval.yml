@@ -1,28 +1,26 @@
 # Rule name: Emergency password retrieval in CyberArk audit messages
 # Prerequisites: Sigma backend | Secrets and PAM | CYBERARK_PAM event stream
-# Log source mapping: product=pam, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Emergency password retrieval in CyberArk audit messages"
 id: daa3a66c-c516-5bc1-977b-a11376ed2192
 status: experimental
-description: "pam emergency retrieval"
+description: Flags emergency password retrieval in CyberArk audit messages.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1555.005
+- attack.credential_access
+- attack.t1555.005
 logsource:
-  product: pam
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "CYBERARK_PAM"
-      - "retrieve"
-      - "show"
-      - "use.password.emergency"
-      - "emergency.password.retriev"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: CYBERARK_PAM
+  s3:
+    metadata.description|re: (?i)(retrieve|show|use).*password.*emergency|emergency.*password.*retriev
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

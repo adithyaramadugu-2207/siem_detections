@@ -1,29 +1,30 @@
 # Rule name: Entra policy update includes a new disabled state
 # Prerequisites: Sigma backend | Identity and SaaS | Entra audit with changed properties normalized to newState in description.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | selection
 title: "Entra policy update includes a new disabled state"
 id: b52e39e6-df61-569e-9c2c-2474456d2036
 status: experimental
-description: "An Entra policy update includes a new disabled state."
+description: An Entra policy update includes a new disabled state.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.defense_evasion
-  - attack.credential_access
-  - attack.t1556.009
+- attack.persistence
+- attack.defense_evasion
+- attack.credential_access
+- attack.t1556.009
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Entra"
-      - "Azure AD"
-      - "update conditional access policy"
-      - "bnewStates:sdisabledb"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.product_name|re: (?i)(Entra|Azure AD)
+  s3:
+    metadata.product_event_type|re: (?i)update conditional access policy
+  s4:
+    metadata.description|re: (?i)\bnewState\s*[:=]\s*disabled\b
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

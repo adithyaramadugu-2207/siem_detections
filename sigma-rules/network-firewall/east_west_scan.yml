@@ -1,27 +1,50 @@
 # Rule name: Source reaches 25 distinct destinations on management port 5985
 # Prerequisites: Sigma backend | Network firewall | Internal firewall with east-west label in description.
-# Log source mapping: product=firewall, service=network_connection
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: Source reaches 25 distinct destinations on management port 5985 - input e
+name: east_west_scan_e
+id: 680657a4-e5d3-59ce-9d17-d9d6cc58f4d9
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_CONNECTION
+  s3:
+    target.port: 5985
+  s4:
+    metadata.product_name|re: (?i)(Firewall|FortiGate|PAN-OS)
+  s5:
+    metadata.description|re: (?i)east[- ]west
+  s6:
+    target.ip|re: .+
+  condition: s1 and s2 and s3 and s4 and s5 and s6
+level: informational
+---
 title: "Source reaches 25 distinct destinations on management port 5985"
 id: 41499778-f1c8-564b-9fcf-d91b4a1c01aa
 status: experimental
-description: "A source reaches 25 distinct destinations on management port 5985."
+description: A source reaches 25 distinct destinations on management port 5985.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.discovery
-  - attack.t1046
-logsource:
-  product: firewall
-  service: network_connection
-detection:
-  selection:
-    keywords|contains:
-      - "Firewall"
-      - "FortiGate"
-      - "PAN-OS"
-      - "east- west"
-  timeframe: 5m
-  condition: selection
+- attack.discovery
+- attack.t1046
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium
+correlation:
+  type: value_count
+  condition:
+    gte: 25
+    field: target.ip
+  rules:
+  - east_west_scan_e
+  group-by:
+  - principal.ip
+  timespan: 5m

@@ -1,30 +1,28 @@
 # Rule name: Mailbox or organization changes that disable Exchange auditing
 # Prerequisites: Sigma backend | Email security | Mail service mailbox and configuration audit
-# Log source mapping: product=email, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Mailbox or organization changes that disable Exchange auditing"
 id: 2197bd94-29fd-571b-a30d-18f125d3abac
 status: experimental
-description: "email mailbox auditing disabled"
+description: Flags mailbox or organization changes that disable Exchange auditing.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1685.002
+- attack.defense_evasion
+- attack.t1685.002
 logsource:
-  product: email
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Exchange"
-      - "Office 365"
-      - "M365"
-      - "Set-Mailbox"
-      - "Set-OrganizationConfig"
-      - "AuditEnabled.020false"
-      - "AuditDisabled.020true"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.product_name|re: (?i)Exchange|Office 365|M365
+  s3:
+    metadata.product_event_type|re: (?i)Set-Mailbox|Set-OrganizationConfig
+  s4:
+    metadata.description|re: (?i)AuditEnabled.{0,20}false|AuditDisabled.{0,20}true
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

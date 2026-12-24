@@ -1,0 +1,1498 @@
+{
+  "ai_agent_cross_plane_error_to_escalation": {
+    "window": "10m",
+    "keys": {
+      "err": [
+        "principal.user.userid"
+      ],
+      "ok": [
+        "principal.user.userid"
+      ]
+    },
+    "metrics": {
+      "deny_count": [
+        "err",
+        "count",
+        "metadata.id",
+        ""
+      ],
+      "distinct_ok_ops": [
+        "ok",
+        "count_distinct",
+        "metadata.product_event_type",
+        ""
+      ]
+    },
+    "thresholds": {
+      "deny_count": [
+        ">=",
+        5
+      ],
+      "distinct_ok_ops": [
+        ">=",
+        2
+      ]
+    },
+    "compare": [
+      [
+        "ok",
+        "metadata.event_timestamp.seconds",
+        ">",
+        "err",
+        "metadata.event_timestamp.seconds"
+      ]
+    ]
+  },
+  "ai_autonomous_adaptive_probing_loop": {
+    "window": "2m",
+    "keys": {
+      "err": [
+        "principal.user.userid",
+        "principal.ip"
+      ],
+      "ok": [
+        "principal.user.userid",
+        "principal.ip"
+      ]
+    },
+    "metrics": {
+      "err_events": [
+        "err",
+        "count",
+        "metadata.id",
+        ""
+      ],
+      "ok_events": [
+        "ok",
+        "count",
+        "metadata.id",
+        ""
+      ]
+    },
+    "thresholds": {
+      "err_events": [
+        ">=",
+        5
+      ],
+      "ok_events": [
+        ">=",
+        3
+      ]
+    }
+  },
+  "ai_bedrock_discovery_then_inference": {
+    "window": "10m",
+    "keys": {
+      "start": [
+        "principal.user.userid",
+        "principal.ip"
+      ],
+      "next": [
+        "principal.user.userid",
+        "principal.ip"
+      ]
+    },
+    "metrics": {
+      "subsequent": [
+        "next",
+        "count_distinct",
+        "metadata.id",
+        ""
+      ]
+    },
+    "thresholds": {
+      "subsequent": [
+        ">=",
+        50
+      ]
+    },
+    "anchor": "start"
+  },
+  "ai_iot_fleet_command_burst_synthetic_egress": {
+    "window": "5m",
+    "keys": {
+      "cmd": [
+        "principal.ip"
+      ],
+      "net": [
+        "principal.ip"
+      ]
+    },
+    "metrics": {
+      "commands": [
+        "cmd",
+        "count_distinct",
+        "metadata.id",
+        ""
+      ],
+      "destinations": [
+        "net",
+        "count_distinct",
+        "target.ip",
+        ""
+      ]
+    },
+    "thresholds": {
+      "commands": [
+        ">=",
+        30
+      ],
+      "destinations": [
+        ">=",
+        3
+      ]
+    }
+  },
+  "ai_synthetic_identity_rapid_sensitive_access": {
+    "window": "15m",
+    "keys": {
+      "created": [
+        "target.user.userid"
+      ],
+      "use": [
+        "principal.user.userid"
+      ]
+    },
+    "metrics": {},
+    "thresholds": {},
+    "anchor": "created"
+  },
+  "ai_vertex_discovery_then_inference": {
+    "window": "10m",
+    "keys": {
+      "start": [
+        "principal.user.userid",
+        "principal.ip"
+      ],
+      "next": [
+        "principal.user.userid",
+        "principal.ip"
+      ]
+    },
+    "metrics": {
+      "subsequent": [
+        "next",
+        "count_distinct",
+        "metadata.id",
+        ""
+      ]
+    },
+    "thresholds": {
+      "subsequent": [
+        ">=",
+        50
+      ]
+    },
+    "anchor": "start"
+  },
+  "auth_high_failure_to_success_ratio_breakin": {
+    "window": "1h",
+    "keys": {
+      "fail": [
+        "target.user.userid"
+      ],
+      "succ": [
+        "target.user.userid"
+      ]
+    },
+    "metrics": {
+      "fail_count": [
+        "fail",
+        "count",
+        "metadata.id",
+        ""
+      ],
+      "distinct_fail_ips": [
+        "fail",
+        "count_distinct",
+        "principal.ip",
+        ""
+      ]
+    },
+    "thresholds": {
+      "fail_count": [
+        ">=",
+        20
+      ],
+      "distinct_fail_ips": [
+        ">=",
+        2
+      ]
+    },
+    "compare": [
+      [
+        "succ",
+        "metadata.event_timestamp.seconds",
+        ">",
+        "fail",
+        "metadata.event_timestamp.seconds"
+      ]
+    ]
+  },
+  "browser_thread_session": {
+    "window": "5m",
+    "keys": {
+      "web": [
+        "principal.hostname",
+        "principal.process.product_specific_process_id"
+      ],
+      "thread": [
+        "principal.hostname",
+        "target.process.product_specific_process_id"
+      ]
+    },
+    "metrics": {},
+    "thresholds": {},
+    "compare": [
+      [
+        "thread",
+        "metadata.event_timestamp.seconds",
+        ">",
+        "web",
+        "metadata.event_timestamp.seconds"
+      ]
+    ],
+    "anchor": "web"
+  },
+  "c2_low_and_slow_periodic_beaconing_stddev": {
+    "window": "2h",
+    "keys": {
+      "e": [
+        "principal.ip",
+        "target.ip"
+      ]
+    },
+    "metrics": {
+      "flow_count": [
+        "e",
+        "count",
+        "metadata.id",
+        ""
+      ],
+      "byte_stddev": [
+        "e",
+        "stddev",
+        "network.sent_bytes",
+        ""
+      ]
+    },
+    "thresholds": {
+      "flow_count": [
+        ">=",
+        24
+      ],
+      "byte_stddev": [
+        "<",
+        50
+      ]
+    }
+  },
+  "chat_secret_reads": {
+    "window": "5m",
+    "keys": {
+      "e": [
+        "metadata.product_name",
+        "principal.user.userid"
+      ]
+    },
+    "metrics": {
+      "messages": [
+        "e",
+        "count_distinct",
+        "target.resource.name",
+        ""
+      ],
+      "conversations": [
+        "e",
+        "count_distinct",
+        "network.session_id",
+        ""
+      ]
+    },
+    "thresholds": {
+      "messages": [
+        ">=",
+        5
+      ],
+      "conversations": [
+        ">=",
+        2
+      ]
+    }
+  },
+  "citrix_netscaler_auth_bypass": {
+    "window": "15m",
+    "keys": {
+      "ns": [
+        "principal.user.userid"
+      ],
+      "idp": [
+        "principal.user.userid"
+      ]
+    },
+    "metrics": {},
+    "thresholds": {},
+    "absent": [
+      "idp"
+    ],
+    "partition": {
+      "ns": [
+        "principal.ip"
+      ],
+      "idp": []
+    }
+  },
+  "cloud_cross_region_api_spike_anomaly": {
+    "window": "30m",
+    "keys": {
+      "e": [
+        "principal.user.userid"
+      ]
+    },
+    "metrics": {
+      "distinct_regions": [
+        "e",
+        "count_distinct",
+        "principal.location.name",
+        ""
+      ],
+      "api_calls": [
+        "e",
+        "count",
+        "metadata.id",
+        ""
+      ]
+    },
+    "thresholds": {
+      "distinct_regions": [
+        ">=",
+        4
+      ],
+      "api_calls": [
+        ">=",
+        20
+      ]
+    }
+  },
+  "cloud_iam_discovery_enumeration_burst": {
+    "window": "15m",
+    "keys": {
+      "e": [
+        "principal.user.userid"
+      ]
+    },
+    "metrics": {
+      "distinct_apis": [
+        "e",
+        "count_distinct",
+        "metadata.product_event_type",
+        ""
+      ],
+      "total_calls": [
+        "e",
+        "count",
+        "metadata.id",
+        ""
+      ]
+    },
+    "thresholds": {
+      "distinct_apis": [
+        ">=",
+        6
+      ],
+      "total_calls": [
+        ">=",
+        25
+      ]
+    }
+  },
+  "cloud_nhi_anomalous_auth_discovery": {
+    "window": "15m",
+    "keys": {
+      "auth": [
+        "principal.user.userid",
+        "principal.ip"
+      ],
+      "act": [
+        "principal.user.userid",
+        "principal.ip"
+      ]
+    },
+    "metrics": {
+      "act_events": [
+        "act",
+        "count",
+        "metadata.id",
+        ""
+      ]
+    },
+    "thresholds": {
+      "act_events": [
+        ">=",
+        3
+      ]
+    }
+  },
+  "cloud_secrets_bulk_retrieval_burst": {
+    "window": "15m",
+    "keys": {
+      "e": [
+        "principal.user.userid"
+      ]
+    },
+    "metrics": {
+      "distinct_secrets": [
+        "e",
+        "count_distinct",
+        "target.resource.name",
+        ""
+      ],
+      "total_reads": [
+        "e",
+        "count",
+        "metadata.id",
+        ""
+      ]
+    },
+    "thresholds": {
+      "distinct_secrets": [
+        ">=",
+        10
+      ],
+      "total_reads": [
+        ">=",
+        15
+      ]
+    }
+  },
+  "cloud_storage_high_volume_egress_exfil": {
+    "window": "1h",
+    "keys": {
+      "e": [
+        "principal.user.userid",
+        "principal.ip"
+      ]
+    },
+    "metrics": {
+      "total_bytes": [
+        "e",
+        "sum",
+        "network.sent_bytes",
+        ""
+      ],
+      "read_count": [
+        "e",
+        "count",
+        "metadata.id",
+        ""
+      ]
+    },
+    "thresholds": {
+      "total_bytes": [
+        ">",
+        1073741824
+      ],
+      "read_count": [
+        ">=",
+        20
+      ]
+    }
+  },
+  "compromised_account_asp": {
+    "window": "24h",
+    "keys": {
+      "incident": [
+        "target.user.userid"
+      ],
+      "asp": [
+        "target.user.userid"
+      ]
+    },
+    "metrics": {},
+    "thresholds": {},
+    "compare": [
+      [
+        "asp",
+        "metadata.event_timestamp.seconds",
+        ">",
+        "incident",
+        "metadata.event_timestamp.seconds"
+      ]
+    ],
+    "anchor": "incident"
+  },
+  "cookie_subject_conflict": {
+    "window": "1h",
+    "keys": {
+      "issue": [
+        "target.application",
+        "network.session_id"
+      ],
+      "use": [
+        "target.application",
+        "network.session_id"
+      ]
+    },
+    "metrics": {},
+    "thresholds": {},
+    "compare": [
+      [
+        "issue",
+        "target.user.userid",
+        "!=",
+        "use",
+        "target.user.userid"
+      ]
+    ],
+    "anchor": "issue"
+  },
+  "creator_parent_disagreement": {
+    "window": "1m",
+    "keys": {
+      "kernel": [
+        "principal.hostname",
+        "target.process.product_specific_process_id"
+      ],
+      "tree": [
+        "principal.hostname",
+        "target.process.product_specific_process_id"
+      ]
+    },
+    "metrics": {},
+    "thresholds": {},
+    "compare": [
+      [
+        "kernel",
+        "principal.process.product_specific_process_id",
+        "!=",
+        "tree",
+        "principal.process.product_specific_process_id"
+      ]
+    ]
+  },
+  "defender_ui_conflict": {
+    "window": "15m",
+    "keys": {
+      "before_state": [
+        "principal.hostname"
+      ],
+      "ui": [
+        "principal.hostname"
+      ],
+      "after_state": [
+        "principal.hostname"
+      ]
+    },
+    "metrics": {},
+    "thresholds": {},
+    "compare": [
+      [
+        "ui",
+        "metadata.event_timestamp.seconds",
+        ">",
+        "before_state",
+        "metadata.event_timestamp.seconds"
+      ],
+      [
+        "after_state",
+        "metadata.event_timestamp.seconds",
+        ">",
+        "ui",
+        "metadata.event_timestamp.seconds"
+      ]
+    ],
+    "anchor": "before_state"
+  },
+  "drupal_core_missing_auth_privileged_change": {
+    "window": "15m",
+    "keys": {
+      "http": [
+        "target.hostname"
+      ],
+      "adm": [
+        "target.hostname"
+      ]
+    },
+    "metrics": {},
+    "thresholds": {},
+    "partition": {
+      "http": [
+        "principal.ip"
+      ],
+      "adm": []
+    }
+  },
+  "endpoint_living_off_the_land_entropy_burst": {
+    "window": "15m",
+    "keys": {
+      "e": [
+        "principal.hostname"
+      ]
+    },
+    "metrics": {
+      "distinct_children": [
+        "e",
+        "count_distinct",
+        "target.process.file.full_path",
+        ""
+      ],
+      "distinct_parents": [
+        "e",
+        "count_distinct",
+        "principal.process.file.full_path",
+        ""
+      ]
+    },
+    "thresholds": {
+      "distinct_children": [
+        ">=",
+        5
+      ],
+      "distinct_parents": [
+        ">=",
+        3
+      ]
+    }
+  },
+  "endpoint_lolbin_execution_burst": {
+    "window": "10m",
+    "keys": {
+      "e": [
+        "principal.hostname"
+      ]
+    },
+    "metrics": {
+      "distinct_lolbins": [
+        "e",
+        "count_distinct",
+        "target.process.file.full_path",
+        ""
+      ],
+      "lolbin_runs": [
+        "e",
+        "count",
+        "metadata.id",
+        ""
+      ]
+    },
+    "thresholds": {
+      "distinct_lolbins": [
+        ">=",
+        3
+      ],
+      "lolbin_runs": [
+        ">=",
+        8
+      ]
+    }
+  },
+  "endpoint_mass_file_directory_spread_ransomware": {
+    "window": "5m",
+    "keys": {
+      "e": [
+        "principal.hostname",
+        "principal.process.file.full_path"
+      ]
+    },
+    "metrics": {
+      "file_ops": [
+        "e",
+        "count",
+        "metadata.id",
+        ""
+      ],
+      "distinct_files": [
+        "e",
+        "count_distinct",
+        "target.file.full_path",
+        ""
+      ]
+    },
+    "thresholds": {
+      "file_ops": [
+        ">=",
+        30
+      ],
+      "distinct_files": [
+        ">=",
+        25
+      ]
+    }
+  },
+  "endpoint_ransomware_pre_encryption_staging": {
+    "window": "10m",
+    "keys": {
+      "e": [
+        "principal.hostname"
+      ]
+    },
+    "metrics": {
+      "event_count": [
+        "e",
+        "count",
+        "metadata.id",
+        ""
+      ],
+      "distinct_cmds": [
+        "e",
+        "count_distinct",
+        "target.process.command_line",
+        ""
+      ]
+    },
+    "thresholds": {
+      "event_count": [
+        ">=",
+        3
+      ],
+      "distinct_cmds": [
+        ">=",
+        2
+      ]
+    }
+  },
+  "geoserver_xml_injection_auth_bypass_ssrf": {
+    "window": "15m",
+    "keys": {
+      "http": [
+        "target.hostname"
+      ],
+      "net": [
+        "principal.hostname"
+      ]
+    },
+    "metrics": {},
+    "thresholds": {}
+  },
+  "hourly_sensitive_transfer": {
+    "window": "150m",
+    "keys": {
+      "e": [
+        "principal.user.userid",
+        "target.hostname",
+        "security_result.rule_name"
+      ]
+    },
+    "metrics": {
+      "hours": [
+        "e",
+        "count_distinct",
+        "metadata.event_timestamp.seconds",
+        "hour"
+      ],
+      "minutes": [
+        "e",
+        "count_distinct",
+        "metadata.event_timestamp.seconds",
+        "minute"
+      ]
+    },
+    "thresholds": {
+      "hours": [
+        ">=",
+        3
+      ],
+      "minutes": [
+        "=",
+        1
+      ]
+    }
+  },
+  "identity_credential_stuffing_high_failure_volume": {
+    "window": "10m",
+    "keys": {
+      "e": [
+        "principal.ip"
+      ]
+    },
+    "metrics": {
+      "total_failures": [
+        "e",
+        "count",
+        "metadata.id",
+        ""
+      ],
+      "distinct_users": [
+        "e",
+        "count_distinct",
+        "target.user.userid",
+        ""
+      ]
+    },
+    "thresholds": {
+      "total_failures": [
+        ">=",
+        50
+      ],
+      "distinct_users": [
+        ">=",
+        25
+      ]
+    }
+  },
+  "identity_password_spray_distinct_accounts": {
+    "window": "15m",
+    "keys": {
+      "e": [
+        "principal.ip"
+      ]
+    },
+    "metrics": {
+      "distinct_users": [
+        "e",
+        "count_distinct",
+        "target.user.userid",
+        ""
+      ],
+      "total_failures": [
+        "e",
+        "count",
+        "metadata.id",
+        ""
+      ]
+    },
+    "thresholds": {
+      "distinct_users": [
+        ">=",
+        10
+      ],
+      "total_failures": [
+        ">=",
+        15
+      ]
+    }
+  },
+  "idp_password_spray_followed_by_success": {
+    "window": "15m",
+    "keys": {
+      "fail": [
+        "principal.ip"
+      ],
+      "succ": [
+        "principal.ip"
+      ]
+    },
+    "metrics": {
+      "fail_events": [
+        "fail",
+        "count",
+        "metadata.id",
+        ""
+      ],
+      "accounts": [
+        "fail",
+        "count_distinct",
+        "target.user.userid",
+        ""
+      ]
+    },
+    "thresholds": {
+      "fail_events": [
+        ">=",
+        10
+      ],
+      "accounts": [
+        ">=",
+        5
+      ]
+    },
+    "compare": [
+      [
+        "succ",
+        "metadata.event_timestamp.seconds",
+        ">",
+        "fail",
+        "metadata.event_timestamp.seconds"
+      ]
+    ]
+  },
+  "inbound_mail_flood": {
+    "window": "5m",
+    "keys": {
+      "e": [
+        "network.email.to"
+      ]
+    },
+    "metrics": {
+      "messages": [
+        "e",
+        "count_distinct",
+        "network.email.mail_id",
+        ""
+      ],
+      "senders": [
+        "e",
+        "count_distinct",
+        "network.email.from",
+        ""
+      ]
+    },
+    "thresholds": {
+      "messages": [
+        ">=",
+        150
+      ],
+      "senders": [
+        ">=",
+        50
+      ]
+    }
+  },
+  "injection_defense_omission": {
+    "window": "30m",
+    "keys": {
+      "scan": [
+        "target.resource.name",
+        "target.file.sha256"
+      ],
+      "audit": [
+        "target.resource.name",
+        "target.file.sha256"
+      ]
+    },
+    "metrics": {},
+    "thresholds": {},
+    "compare": [
+      [
+        "audit",
+        "metadata.event_timestamp.seconds",
+        ">",
+        "scan",
+        "metadata.event_timestamp.seconds"
+      ]
+    ],
+    "anchor": "scan"
+  },
+  "internal_iis_exploit_then_shell": {
+    "window": "5m",
+    "keys": {
+      "probe": [
+        "target.hostname"
+      ],
+      "shell": [
+        "principal.hostname"
+      ]
+    },
+    "metrics": {},
+    "thresholds": {},
+    "anchor": "probe"
+  },
+  "k8s_exec_and_secrets_enum_burst": {
+    "window": "15m",
+    "keys": {
+      "e": [
+        "principal.user.userid"
+      ]
+    },
+    "metrics": {
+      "total_ops": [
+        "e",
+        "count",
+        "metadata.id",
+        ""
+      ],
+      "distinct_targets": [
+        "e",
+        "count_distinct",
+        "target.resource.name",
+        ""
+      ]
+    },
+    "thresholds": {
+      "total_ops": [
+        ">=",
+        10
+      ],
+      "distinct_targets": [
+        ">=",
+        5
+      ]
+    }
+  },
+  "k8s_multi_namespace_lateral_traversal": {
+    "window": "15m",
+    "keys": {
+      "e": [
+        "principal.user.userid"
+      ]
+    },
+    "metrics": {
+      "distinct_namespaces": [
+        "e",
+        "count_distinct",
+        "target.namespace",
+        ""
+      ],
+      "total_events": [
+        "e",
+        "count",
+        "metadata.id",
+        ""
+      ]
+    },
+    "thresholds": {
+      "distinct_namespaces": [
+        ">=",
+        3
+      ],
+      "total_events": [
+        ">=",
+        6
+      ]
+    }
+  },
+  "linux_automated_discovery_privesc_burst": {
+    "window": "10m",
+    "keys": {
+      "e": [
+        "principal.hostname"
+      ]
+    },
+    "metrics": {
+      "distinct_bins": [
+        "e",
+        "count_distinct",
+        "target.process.file.full_path",
+        ""
+      ],
+      "total_runs": [
+        "e",
+        "count",
+        "metadata.id",
+        ""
+      ]
+    },
+    "thresholds": {
+      "distinct_bins": [
+        ">=",
+        4
+      ],
+      "total_runs": [
+        ">=",
+        12
+      ]
+    }
+  },
+  "network_internal_lateral_port_host_scan": {
+    "window": "10m",
+    "keys": {
+      "e": [
+        "principal.ip"
+      ]
+    },
+    "metrics": {
+      "distinct_hosts": [
+        "e",
+        "count_distinct",
+        "target.ip",
+        ""
+      ],
+      "distinct_ports": [
+        "e",
+        "count_distinct",
+        "target.port",
+        ""
+      ]
+    },
+    "thresholds": {
+      "distinct_hosts": [
+        ">=",
+        15
+      ],
+      "distinct_ports": [
+        ">=",
+        3
+      ]
+    }
+  },
+  "ot_ics_multi_plc_unscheduled_write_fanout": {
+    "window": "10m",
+    "keys": {
+      "e": [
+        "principal.ip"
+      ]
+    },
+    "metrics": {
+      "distinct_plcs": [
+        "e",
+        "count_distinct",
+        "target.ip",
+        ""
+      ],
+      "write_count": [
+        "e",
+        "count",
+        "metadata.id",
+        ""
+      ]
+    },
+    "thresholds": {
+      "distinct_plcs": [
+        ">=",
+        3
+      ],
+      "write_count": [
+        ">=",
+        15
+      ]
+    }
+  },
+  "panos_globalprotect_auth_bypass": {
+    "window": "15m",
+    "keys": {
+      "vpn": [
+        "principal.user.userid"
+      ],
+      "idp": [
+        "principal.user.userid"
+      ]
+    },
+    "metrics": {},
+    "thresholds": {},
+    "absent": [
+      "idp"
+    ],
+    "partition": {
+      "vpn": [
+        "principal.ip"
+      ],
+      "idp": []
+    }
+  },
+  "privileged_installer_replacement": {
+    "window": "30m",
+    "keys": {
+      "change": [
+        "principal.hostname",
+        "target.file.full_path",
+        "target.file.sha256"
+      ],
+      "launch": [
+        "principal.hostname",
+        "target.process.file.full_path",
+        "target.process.file.sha256"
+      ]
+    },
+    "metrics": {},
+    "thresholds": {},
+    "compare": [
+      [
+        "launch",
+        "metadata.event_timestamp.seconds",
+        ">",
+        "change",
+        "metadata.event_timestamp.seconds"
+      ]
+    ],
+    "anchor": "change"
+  },
+  "privileged_service_replacement": {
+    "window": "30m",
+    "keys": {
+      "change": [
+        "principal.hostname",
+        "target.file.full_path",
+        "target.file.sha256"
+      ],
+      "launch": [
+        "principal.hostname",
+        "target.process.file.full_path",
+        "target.process.file.sha256"
+      ]
+    },
+    "metrics": {},
+    "thresholds": {},
+    "compare": [
+      [
+        "launch",
+        "metadata.event_timestamp.seconds",
+        ">",
+        "change",
+        "metadata.event_timestamp.seconds"
+      ]
+    ],
+    "anchor": "change"
+  },
+  "proxy_newly_observed_domain_burst_per_host": {
+    "window": "15m",
+    "keys": {
+      "e": [
+        "principal.ip"
+      ]
+    },
+    "metrics": {
+      "distinct_domains": [
+        "e",
+        "count_distinct",
+        "target.hostname",
+        ""
+      ],
+      "avg_sent": [
+        "e",
+        "avg",
+        "network.sent_bytes",
+        ""
+      ]
+    },
+    "thresholds": {
+      "distinct_domains": [
+        ">=",
+        15
+      ],
+      "avg_sent": [
+        "<",
+        4096
+      ]
+    }
+  },
+  "remote_com_shell": {
+    "window": "2m",
+    "keys": {
+      "rpc": [
+        "target.hostname",
+        "target.process.pid"
+      ],
+      "child": [
+        "principal.hostname",
+        "principal.process.pid"
+      ]
+    },
+    "metrics": {},
+    "thresholds": {},
+    "anchor": "rpc"
+  },
+  "replaced_image_control_channel": {
+    "window": "10m",
+    "keys": {
+      "image": [
+        "principal.hostname",
+        "target.process.product_specific_process_id"
+      ],
+      "flow": [
+        "principal.hostname",
+        "principal.process.product_specific_process_id"
+      ]
+    },
+    "metrics": {},
+    "thresholds": {},
+    "anchor": "image"
+  },
+  "saas_oauth_cross_app_token_abuse_fanout": {
+    "window": "20m",
+    "keys": {
+      "e": [
+        "principal.user.userid"
+      ]
+    },
+    "metrics": {
+      "distinct_apps": [
+        "e",
+        "count_distinct",
+        "target.application",
+        ""
+      ],
+      "distinct_ips": [
+        "e",
+        "count_distinct",
+        "principal.ip",
+        ""
+      ]
+    },
+    "thresholds": {
+      "distinct_apps": [
+        ">=",
+        4
+      ],
+      "distinct_ips": [
+        ">=",
+        2
+      ]
+    }
+  },
+  "saas_sharepoint_gdrive_mass_download": {
+    "window": "30m",
+    "keys": {
+      "e": [
+        "principal.user.userid"
+      ]
+    },
+    "metrics": {
+      "distinct_files": [
+        "e",
+        "count_distinct",
+        "target.file.full_path",
+        ""
+      ],
+      "download_count": [
+        "e",
+        "count",
+        "metadata.id",
+        ""
+      ]
+    },
+    "thresholds": {
+      "distinct_files": [
+        ">=",
+        50
+      ],
+      "download_count": [
+        ">=",
+        75
+      ]
+    }
+  },
+  "servicenow_unsafe_reflection_script_or_role_change": {
+    "window": "15m",
+    "keys": {
+      "http": [
+        "target.hostname"
+      ],
+      "aud": [
+        "target.hostname"
+      ]
+    },
+    "metrics": {},
+    "thresholds": {},
+    "partition": {
+      "http": [
+        "principal.ip"
+      ],
+      "aud": []
+    }
+  },
+  "sonicwall_sonicos_sslvpn_saml_mfa_bypass": {
+    "window": "15m",
+    "keys": {
+      "vpn": [
+        "principal.user.userid"
+      ],
+      "idp": [
+        "principal.user.userid"
+      ]
+    },
+    "metrics": {},
+    "thresholds": {},
+    "absent": [
+      "idp"
+    ],
+    "partition": {
+      "vpn": [
+        "principal.ip"
+      ],
+      "idp": []
+    }
+  },
+  "suspicious_voice_call_then_quick_assist": {
+    "window": "15m",
+    "keys": {
+      "call": [
+        "target.user.userid"
+      ],
+      "assist": [
+        "principal.user.userid"
+      ]
+    },
+    "metrics": {},
+    "thresholds": {},
+    "anchor": "call"
+  },
+  "unmanaged_remote_console": {
+    "window": "30m",
+    "keys": {
+      "device": [
+        "target.asset_id"
+      ],
+      "session": [
+        "principal.asset_id"
+      ]
+    },
+    "metrics": {},
+    "thresholds": {},
+    "anchor": "device"
+  },
+  "vdso_write_integrity": {
+    "window": "5m",
+    "keys": {
+      "poke": [
+        "principal.hostname",
+        "target.process.product_specific_process_id"
+      ],
+      "page": [
+        "principal.hostname",
+        "target.process.product_specific_process_id"
+      ]
+    },
+    "metrics": {},
+    "thresholds": {},
+    "compare": [
+      [
+        "page",
+        "metadata.event_timestamp.seconds",
+        ">",
+        "poke",
+        "metadata.event_timestamp.seconds"
+      ]
+    ],
+    "anchor": "poke"
+  },
+  "vishing_oauth_aitm_token_theft": {
+    "window": "30m",
+    "keys": {
+      "idp_chg": [
+        "target.user.userid"
+      ],
+      "sess": [
+        "principal.user.userid"
+      ]
+    },
+    "metrics": {},
+    "thresholds": {},
+    "compare": [
+      [
+        "sess",
+        "principal.ip",
+        "!=",
+        "idp_chg",
+        "principal.ip"
+      ]
+    ]
+  },
+  "vpn_appliance_crash_followed_by_egress": {
+    "window": "15m",
+    "keys": {
+      "crash": [
+        "principal.ip"
+      ],
+      "net": [
+        "principal.ip"
+      ]
+    },
+    "metrics": {},
+    "thresholds": {},
+    "compare": [
+      [
+        "net",
+        "metadata.event_timestamp.seconds",
+        ">",
+        "crash",
+        "metadata.event_timestamp.seconds"
+      ]
+    ]
+  },
+  "vpn_login_without_correlated_idp_mfa": {
+    "window": "15m",
+    "keys": {
+      "vpn": [
+        "principal.user.userid"
+      ],
+      "idp": [
+        "principal.user.userid"
+      ]
+    },
+    "metrics": {},
+    "thresholds": {},
+    "absent": [
+      "idp"
+    ]
+  }
+}

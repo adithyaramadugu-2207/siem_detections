@@ -1,32 +1,69 @@
 # Rule name: VCenter login or generic activity with account or group changes on the same host
 # Prerequisites: Sigma backend | Virtualization | Virtualization management audit with authentication logs
-# Log source mapping: product=virtualization, service=audit
+# Log source mapping: flattened UDM | temporal
+# Load all documents together. Alert only on the final correlation.
+title: VCenter login or generic activity with account or group changes on the same host - input auth
+name: vcenter_login_and_admin_change_auth
+id: 73b4bf34-7e77-5c88-b324-cc86c6744ce6
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.hostname|re: .+
+  s2:
+    metadata.vendor_name|re: (?i)VMware|Broadcom
+  s3:
+    metadata.product_name|re: (?i)vCenter|vmdir|SSO
+  s4:
+    metadata.event_type: USER_LOGIN
+  s5:
+    metadata.event_type: GENERIC_EVENT
+  condition: s1 and s2 and s3 and (s4 or s5)
+level: informational
+---
+title: VCenter login or generic activity with account or group changes on the same host - input adm
+name: vcenter_login_and_admin_change_adm
+id: ca96f9bc-920f-55b5-b377-5a04b25c5082
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.hostname|re: .+
+  s2:
+    metadata.vendor_name|re: (?i)VMware|Broadcom
+  s3:
+    metadata.event_type: USER_CREATION
+  s4:
+    metadata.event_type: GROUP_MODIFICATION
+  s5:
+    metadata.description|re: (?i)(Administrators|CAAdmins|vmdir.*add)
+  condition: s1 and s2 and ((s3 or s4) or s5)
+level: informational
+---
 title: "VCenter login or generic activity with account or group changes on the same host"
 id: dba8e286-1e66-510c-9c03-5e7be0c7fda6
 status: experimental
-description: "vcenter login and admin change"
+description: Correlates vCenter login or generic activity with account or group changes on the same host.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1098
-logsource:
-  product: virtualization
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "VMware"
-      - "Broadcom"
-      - "vCenter"
-      - "vmdir"
-      - "SSO"
-      - "Administrators"
-      - "CAAdmins"
-      - "vmdir.add"
-  timeframe: 20m
-  condition: selection
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical
+correlation:
+  type: temporal
+  rules:
+  - vcenter_login_and_admin_change_auth
+  - vcenter_login_and_admin_change_adm
+  group-by:
+  - target.hostname
+  timespan: 20m

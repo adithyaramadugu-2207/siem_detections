@@ -1,31 +1,45 @@
 # Rule name: At least five requests containing SQL injection patterns
 # Prerequisites: Sigma backend | WAF and load balancer | Inbound WAF or reverse proxy access logs
-# Log source mapping: product=waf, service=http
+# Log source mapping: flattened UDM | event_count
+# Load all documents together. Alert only on the final correlation.
+title: At least five requests containing SQL injection patterns - input e
+name: waf_sql_injection_probe_allowed_or_burst_e
+id: ce139fe8-9f2c-5dd0-a71c-1051f40e9678
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.product_name|re: (?i)WAF|Cloudflare|Imperva|BIG-IP|FortiWeb|AWS WAF
+  s3:
+    metadata.event_type: NETWORK_HTTP
+  s4:
+    target.url|re: (?i)(union.*select|information_schema|sleep\(\d+\)|benchmark\()
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "At least five requests containing SQL injection patterns"
 id: bed2558d-9d0b-5fb6-9527-65d9a6665e41
 status: experimental
-description: "WAF SQL Injection Probe Burst or Unblocked Payload"
+description: Counts at least five requests containing SQL injection patterns.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.initial_access
-  - attack.t1190
-logsource:
-  product: waf
-  service: http
-detection:
-  selection:
-    keywords|contains:
-      - "WAF"
-      - "Cloudflare"
-      - "Imperva"
-      - "BIG-IP"
-      - "FortiWeb"
-      - "AWS WAF"
-      - "union.select"
-      - "information_schema"
-  timeframe: 15m
-  condition: selection
+- attack.initial_access
+- attack.t1190
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: event_count
+  condition:
+    gte: 5
+  rules:
+  - waf_sql_injection_probe_allowed_or_burst_e
+  group-by:
+  - principal.ip
+  timespan: 15m

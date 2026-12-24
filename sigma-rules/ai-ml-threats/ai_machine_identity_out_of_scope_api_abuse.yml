@@ -1,25 +1,53 @@
 # Rule name: Listed agent makes three sensitive API calls from an IP outside the approved egress list
 # Prerequisites: Sigma backend | AI and ML | AWS_CLOUDTRAIL, GCP_CLOUDAUDIT event stream
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | event_count
+# Reference membership (ref.NAME): ai_agent_ids, ai_trusted_egress_ips
+# Load all documents together. Alert only on the final correlation.
+title: Listed agent makes three sensitive API calls from an IP outside the approved egress list - input e
+name: ai_machine_identity_out_of_scope_api_abuse_e
+id: 60e9a31e-f8ac-54cd-a083-7c7b66f2e4ca
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    principal.ip|re: .+
+  s3:
+    ref.ai_agent_ids: true
+  s4:
+    ref.ai_trusted_egress_ips: false
+  s5:
+    metadata.log_type: AWS_CLOUDTRAIL
+  s6:
+    metadata.log_type: GCP_CLOUDAUDIT
+  s7:
+    metadata.product_event_type|re: (^|\.)(GetSecretValue|AccessSecretVersion|AssumeRole|CreateAccessKey|CreateServiceAccountKey)$
+  condition: s1 and s2 and s3 and s4 and (s5 or s6) and s7
+level: informational
+---
 title: "Listed agent makes three sensitive API calls from an IP outside the approved egress list"
 id: f2dc04fc-e22c-5b4e-83a1-9be4fda4755d
 status: experimental
-description: "A listed agent makes three sensitive API calls from an IP outside the approved egress list."
+description: A listed agent makes three sensitive API calls from an IP outside the approved egress list.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1555.006
-logsource:
-  product: ai_ml
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "AWS_CLOUDTRAIL"
-      - "GCP_CLOUDAUDIT"
-  timeframe: 15m
-  condition: selection
+- attack.credential_access
+- attack.t1555.006
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: event_count
+  condition:
+    gte: 3
+  rules:
+  - ai_machine_identity_out_of_scope_api_abuse_e
+  group-by:
+  - principal.user.userid
+  - principal.ip
+  timespan: 15m

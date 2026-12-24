@@ -1,27 +1,67 @@
 # Rule name: Check Point Gaia OS dynamic_server/Mobile Access anomalies correlated with unexpected outbound egress
 # Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs
-# Log source mapping: product=firewall, service=checkpoint
+# Log source mapping: flattened UDM | temporal
+# Load all documents together. Alert only on the final correlation.
+title: Check Point Gaia OS dynamic_server/Mobile Access anomalies correlated with unexpected outbound egress - input cp
+name: checkpoint_gaia_dynamiccli_mobile_access_egress_cp
+id: 271f05bc-2123-50c9-98aa-180762b9dc0c
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.vendor_name|cased: Check Point
+  s3:
+    metadata.product_name|re: (?i)Gaia|Mobile Access|Security Gateway
+  s4:
+    metadata.description|re: (?i)(dynamic_server|dynamic_socket|Mobile Access|TSGA|TSProxy|clish)
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
+title: Check Point Gaia OS dynamic_server/Mobile Access anomalies correlated with unexpected outbound egress - input net
+name: checkpoint_gaia_dynamiccli_mobile_access_egress_net
+id: 37f7e780-5e99-541c-9f1f-9fba9cdf6771
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_CONNECTION
+  s3:
+    network.direction: OUTBOUND
+  s4:
+    target.port: 53
+  s5:
+    target.port: 123
+  s6:
+    target.port: 514
+  condition: s1 and s2 and s3 and not s4 and not s5 and not s6
+level: informational
+---
 title: "Check Point Gaia OS dynamic_server/Mobile Access anomalies correlated with unexpected outbound egress"
 id: 477c9c12-26d3-5fb6-b5fb-39d83eb806d1
 status: experimental
-description: "Detects Check Point Gaia OS dynamic_server/Mobile Access anomalies correlated with unexpected outbound egress (CVE-2026-123039, CVE-2026-109618, CVE-2026-109619)."
+description: Detects Check Point Gaia OS dynamic_server/Mobile Access anomalies correlated with unexpected outbound egress (CVE-2026-123039, CVE-2026-109618, CVE-2026-109619).
 references:
-  - "CVE-2026-123039, CVE-2026-109618, CVE-2026-109619"
+- CVE-2026-123039, CVE-2026-109618, CVE-2026-109619
 author: Detection Engineering
 date: 2026-12-24
-logsource:
-  product: firewall
-  service: checkpoint
-detection:
-  selection:
-    keywords|contains:
-      - "dynamic_server"
-      - "dynamic_socket"
-      - "TSGA"
-      - "TSProxy"
-      - "Mobile Access"
-  timeframe: 15m
-  condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical
+correlation:
+  type: temporal
+  rules:
+  - checkpoint_gaia_dynamiccli_mobile_access_egress_cp
+  - checkpoint_gaia_dynamiccli_mobile_access_egress_net
+  group-by:
+  - principal.ip
+  timespan: 20m

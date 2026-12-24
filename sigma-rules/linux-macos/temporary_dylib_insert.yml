@@ -1,28 +1,33 @@
 # Rule name: Mach-O editing utility requests adding a temporary dynamic library to an installed application
 # Prerequisites: Sigma backend | Unix | Unix process creation with host, image path and complete arguments.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Mach-O editing utility requests adding a temporary dynamic library to an installed application"
 id: 1403c22b-2f26-56bf-85d1-b2e6b2b8c90d
 status: experimental
-description: "Mach-O editing utility requests adding a temporary dynamic library to an installed application."
+description: Mach-O editing utility requests adding a temporary dynamic library to an installed application.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1546.006
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1546.006
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "tmp"
-      - "Applications"
-      - ".app"
-      - "MacOS"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])insert_dylib$
+  s4:
+    target.process.command_line|re: (?i)\s(/private)?/tmp/\S+\.dylib\s
+  s5:
+    target.process.command_line|re: (?i)/Applications/
+  s6:
+    target.process.command_line|re: (?i)\.app/Contents/MacOS/
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

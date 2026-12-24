@@ -1,26 +1,61 @@
 # Rule name: Fortinet cw_acd crash or restart with outbound network activity
 # Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs
-# Log source mapping: product=vpn, service=authentication
+# Log source mapping: flattened UDM | temporal
+# Load all documents together. Alert only on the final correlation.
+title: Fortinet cw_acd crash or restart with outbound network activity - input crash
+name: fortinet_cw_acd_rce_crash
+id: 81b9b7df-e5d8-5d65-b44b-20f1d04c63a3
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.vendor_name|cased: Fortinet
+  s3:
+    metadata.description|re: (?i)cw_acd.*(crash|segmentation|signal|restart|terminated)
+  condition: s1 and s2 and s3
+level: informational
+---
+title: Fortinet cw_acd crash or restart with outbound network activity - input net
+name: fortinet_cw_acd_rce_net
+id: 39e7fa9f-db41-5d26-b6cd-bb4a4e91a636
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_CONNECTION
+  s3:
+    network.direction: OUTBOUND
+  s4:
+    target.port: 53
+  s5:
+    target.port: 123
+  condition: s1 and s2 and s3 and not s4 and not s5
+level: informational
+---
 title: "Fortinet cw_acd crash or restart with outbound network activity"
 id: af3a824a-00ed-5350-a029-4c0446c9fe6e
 status: experimental
-description: "fortinet cw acd rce"
+description: Correlates a Fortinet cw_acd crash or restart with outbound network activity.
 author: Detection Engineering
 date: 2026-12-23
-logsource:
-  product: vpn
-  service: authentication
-detection:
-  selection:
-    keywords|contains:
-      - "Fortinet"
-      - "cw_acd.crash"
-      - "segmentation"
-      - "signal"
-      - "restart"
-      - "terminated"
-  timeframe: 30m
-  condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical
+correlation:
+  type: temporal
+  rules:
+  - fortinet_cw_acd_rce_crash
+  - fortinet_cw_acd_rce_net
+  group-by:
+  - principal.ip
+  timespan: 30m

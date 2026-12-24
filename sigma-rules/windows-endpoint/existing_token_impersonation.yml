@@ -1,27 +1,33 @@
 # Rule name: PowerShell references opening and duplicating a process token alongside impersonation
 # Prerequisites: Sigma backend | Windows | Windows process creation with host, target image and arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "PowerShell references opening and duplicating a process token alongside impersonation"
 id: 0a910ea7-5105-5118-9a43-bc4536f763e9
 status: experimental
-description: "PowerShell references opening and duplicating a process token alongside impersonation."
+description: PowerShell references opening and duplicating a process token alongside impersonation.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.privilege_escalation
-  - attack.defense_evasion
-  - attack.t1134.001
+- attack.privilege_escalation
+- attack.defense_evasion
+- attack.t1134.001
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "OpenProcessToken"
-      - "DuplicateTokenEx"
-      - "::ImpersonateLoggedOnUser"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])powershell\.exe$
+  s4:
+    target.process.command_line|re: (?i)OpenProcessToken
+  s5:
+    target.process.command_line|re: (?i)DuplicateTokenEx
+  s6:
+    target.process.command_line|re: (?i)::ImpersonateLoggedOnUser\(
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

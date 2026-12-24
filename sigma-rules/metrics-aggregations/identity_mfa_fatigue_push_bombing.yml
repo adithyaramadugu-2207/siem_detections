@@ -1,28 +1,45 @@
 # Rule name: High-frequency MFA push/prompt denials targeting a single user
 # Prerequisites: Sigma backend | Metrics aggregations | Identity provider MFA challenge and push response logs with authentication logs
-# Log source mapping: product=siem, service=aggregation
+# Log source mapping: flattened UDM | event_count
+# Load all documents together. Alert only on the final correlation.
+title: High-frequency MFA push/prompt denials targeting a single user - input e
+name: identity_mfa_fatigue_push_bombing_e
+id: 32d5d3f5-696b-5b58-ae63-fbcff8a9259c
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.user.userid|re: .+
+  s2:
+    metadata.product_name|re: (?i)Entra|Azure AD|Okta|Duo
+  s3:
+    metadata.event_type: USER_LOGIN
+  s4:
+    security_result.action: BLOCK
+  s5:
+    security_result.description|re: (?i)(MFA|push|prompt|denied|timeout)
+  condition: s1 and s2 and s3 and s4 and s5
+level: informational
+---
 title: "High-frequency MFA push/prompt denials targeting a single user"
 id: a6cc520a-1f97-5aed-a62d-c7073f14247c
 status: experimental
-description: "Detects high-frequency MFA push/prompt denials targeting a single user. Addresses MFA fatigue and help-desk vishing/social-engineering trends. Threshold (>=8 denials in 15m) exceeds normal user retry behavior. Assumes IdP MFA audit logs."
+description: Detects high-frequency MFA push/prompt denials targeting a single user. Addresses MFA fatigue and help-desk vishing/social-engineering trends. Threshold (>=8 denials in 15m) exceeds
+  normal user retry behavior. Assumes IdP MFA audit logs.
 author: Detection Engineering
 date: 2026-12-23
-logsource:
-  product: siem
-  service: aggregation
-detection:
-  selection:
-    keywords|contains:
-      - "Entra"
-      - "Azure AD"
-      - "Okta"
-      - "Duo"
-      - "MFA"
-      - "push"
-      - "prompt"
-      - "denied"
-  timeframe: 15m
-  condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: event_count
+  condition:
+    gte: 8
+  rules:
+  - identity_mfa_fatigue_push_bombing_e
+  group-by:
+  - target.user.userid
+  timespan: 15m

@@ -1,29 +1,39 @@
 # Rule name: Registry utility sets the driver for a print processor
 # Prerequisites: Sigma backend | Windows | Windows process creation with host, image path and complete arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Registry utility sets the driver for a print processor"
 id: 3b50b56b-485e-5aa3-831a-33252424f56c
 status: experimental
-description: "Registry utility sets the driver for a print processor."
+description: Registry utility sets the driver for a print processor.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1547.012
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1547.012
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "sadds"
-      - "ControlPrintEnvironments"
-      - "PrintsProcessors"
-      - "vsDriver"
-      - ".dllb"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])reg\.exe$
+  s4:
+    target.process.command_line|re: (?i)\s+add\s+
+  s5:
+    target.process.command_line|re: (?i)\\Control\\Print\\Environments
+  s6:
+    target.process.command_line|re: (?i)\\Print\s+Processors\\
+  s7:
+    target.process.command_line|re: (?i)/v\s+Driver
+  s8:
+    target.process.command_line|re: (?i)\s+/d\s+
+  s9:
+    target.process.command_line|re: (?i)\.dll\b
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8 and s9
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

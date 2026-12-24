@@ -1,28 +1,27 @@
 # Rule name: Chromium-based browsers spawning command/script interpreters or LOLBins
 # Prerequisites: Sigma backend | Windows | Endpoint process creation with image and command line
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Chromium-based browsers spawning command/script interpreters or LOLBins"
 id: 6f523277-d7e5-5d42-97a2-be3f8897eaf7
 status: experimental
-description: "Detects Chromium-based browsers spawning command/script interpreters or LOLBins indicative of post-exploit sandbox escape (CVE-2026-85046)."
+description: Detects Chromium-based browsers spawning command/script interpreters or LOLBins indicative of post-exploit sandbox escape (CVE-2026-85046).
 references:
-  - "CVE-2026-85046"
+- CVE-2026-85046
 author: Detection Engineering
 date: 2026-12-24
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "chrome.exe"
-      - "msedge.exe"
-      - "powershell.exe"
-      - "cmd.exe"
-      - "mshta.exe"
-      - "rundll32.exe"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    principal.process.file.full_path|re: (?i)(chrome|msedge|brave)(\.exe)?$
+  s4:
+    target.process.file.full_path|re: (?i)(cmd\.exe|powershell\.exe|pwsh\.exe|mshta\.exe|rundll32\.exe|wscript\.exe|/bin/sh|/bin/bash|curl)$
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

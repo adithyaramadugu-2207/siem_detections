@@ -1,24 +1,28 @@
 # Rule name: Rundll32 references the COM services library minidump export
 # Prerequisites: Sigma backend | Windows | Windows process creation with full image, command line.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Rundll32 references the COM services library minidump export"
 id: 8c25ebe5-01d7-5fa4-b2ed-db20b71bd745
 status: experimental
-description: "Rundll32 references the COM services library minidump export."
+description: Rundll32 references the COM services library minidump export.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1003.001
+- attack.credential_access
+- attack.t1003.001
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "comsvcs.dll.MiniDump"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])rundll32\.exe$
+  s4:
+    target.process.command_line|re: (?i)comsvcs\.dll.*MiniDump
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

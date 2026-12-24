@@ -1,0 +1,31 @@
+rule ntlm_relay_ldap_http_outbound_dc {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects Domain Controllers or sensitive servers initiating unexpected outbound HTTP/SMB connections to workstation subnets indicative of NTLM coercion/relay."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "TA0006 Credential Access, TA0008 Lateral Movement"
+    mitre_attack_technique = "T1557.001"
+
+  events:
+    $e.metadata.event_type = "NETWORK_CONNECTION"
+    $e.principal.hostname = /(^dc|dc0|adfs)/ nocase
+    $e.target.port in (80, 445, 8080)
+    $e.principal.ip = $dc_ip
+    $e.target.ip = $dst_ip
+    $dc_ip != ""
+    $dst_ip != ""
+
+  match:
+    $dc_ip, $dst_ip over 10m
+
+  outcome:
+    $risk_score = 90
+    $conn_count = count($e.metadata.id)
+    $ports = array_distinct($e.target.port)
+
+  condition:
+    $conn_count >= 3
+
+  options:
+    suppression_window = 1h
+}

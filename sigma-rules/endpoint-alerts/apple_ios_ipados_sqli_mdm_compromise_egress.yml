@@ -1,30 +1,65 @@
 # Rule name: iOS device integrity alert with anomalous outbound traffic
 # Prerequisites: Sigma backend | Endpoint alerts | iOS MDM or mobile threat defense alerts and network flows
-# Log source mapping: product=endpoint, service=edr_alert
+# Log source mapping: flattened UDM | temporal
+# Load all documents together. Alert only on the final correlation.
+title: iOS device integrity alert with anomalous outbound traffic - input mdm
+name: apple_ios_ipados_sqli_mdm_compromise_egress_mdm
+id: 0e27fedb-d03a-5a16-90d5-32ffb63c7017
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.product_name|re: (?i)(Intune|Jamf|Workspace ONE|MobileIron|Lookout|Zimperium)
+  s3:
+    principal.platform|re: (?i)IOS|IPADOS
+  s4:
+    security_result.severity: HIGH
+  s5:
+    security_result.severity: CRITICAL
+  condition: s1 and s2 and s3 and (s4 or s5)
+level: informational
+---
+title: iOS device integrity alert with anomalous outbound traffic - input net
+name: apple_ios_ipados_sqli_mdm_compromise_egress_net
+id: 8018004a-2e89-5244-866f-18c3db9f4a9a
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_CONNECTION
+  s3:
+    metadata.event_type: NETWORK_DNS
+  s4:
+    network.direction: OUTBOUND
+  condition: s1 and (s2 or s3) and s4
+level: informational
+---
 title: "iOS device integrity alert with anomalous outbound traffic"
 id: 6b40a03d-c5ad-59d6-a547-f31edc99ef97
 status: experimental
-description: "Detects MDM/MTD compromise or integrity alerts on iOS/iPadOS devices correlated with anomalous external network activity (CVE-2026-145459)."
+description: Detects MDM/MTD compromise or integrity alerts on iOS/iPadOS devices correlated with anomalous external network activity (CVE-2026-145459).
 references:
-  - "CVE-2026-145459"
+- CVE-2026-145459
 author: Detection Engineering
 date: 2026-12-23
-logsource:
-  product: endpoint
-  service: edr_alert
-detection:
-  selection:
-    keywords|contains:
-      - "Intune"
-      - "Jamf"
-      - "Workspace ONE"
-      - "MobileIron"
-      - "Lookout"
-      - "Zimperium"
-      - "IOS"
-      - "IPADOS"
-  timeframe: 30m
-  condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: temporal
+  rules:
+  - apple_ios_ipados_sqli_mdm_compromise_egress_mdm
+  - apple_ios_ipados_sqli_mdm_compromise_egress_net
+  group-by:
+  - principal.ip
+  timespan: 30m

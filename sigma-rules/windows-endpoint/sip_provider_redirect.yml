@@ -1,28 +1,38 @@
 # Rule name: Registry console assigns a signature retrieval provider to a public user path
 # Prerequisites: Sigma backend | Windows | Windows process creation with host, image path and complete arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Registry console assigns a signature retrieval provider to a public user path"
 id: 84cb38f8-1da5-5cd4-a668-d7180c7ffaa8
 status: experimental
-description: "Registry console assigns a signature retrieval provider to a public user path."
+description: Registry console assigns a signature retrieval provider to a public user path.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1553.003
+- attack.defense_evasion
+- attack.t1553.003
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "sadds"
-      - "CryptographyOIDEncodingTypes0CryptSIPDllGetSignedDataMsg"
-      - "vsDll"
-      - "UsersPublic"
-      - ".dllb"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])reg\.exe$
+  s4:
+    target.process.command_line|re: (?i)\s+add\s+
+  s5:
+    target.process.command_line|re: (?i)\\Cryptography\\OID\\EncodingType\s+0\\CryptSIPDllGetSignedDataMsg
+  s6:
+    target.process.command_line|re: (?i)/v\s+Dll
+  s7:
+    target.process.command_line|re: (?i)\s+/d\s+
+  s8:
+    target.process.command_line|re: (?i)\\Users\\Public
+  s9:
+    target.process.command_line|re: (?i)\.dll\b
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8 and s9
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

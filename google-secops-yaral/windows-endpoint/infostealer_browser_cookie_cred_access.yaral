@@ -20,7 +20,7 @@ rule non_browser_access_or_command_references_to_browser_credential_and_session_
   events:
     $e.principal.hostname = $host
     ($e.metadata.event_type = "FILE_READ" or $e.metadata.event_type = "FILE_OPEN" or $e.metadata.event_type = "PROCESS_LAUNCH")
-    $e.principal.process.file.full_path != /(chrome|msedge|firefox|brave|opera|Code)\.exe$/ nocase
+    not $e.principal.process.file.full_path = /(chrome|msedge|firefox|brave|opera|Code)\.exe$/ nocase
     (
       $e.target.file.full_path = /\\(Google\\Chrome|Microsoft\\Edge|BraveSoftware)\\User Data\\.*(Login Data|Cookies|Local State|Web Data)$/ nocase or
       $e.target.process.command_line = /(Login Data|Local State|\\User Data\\.*Cookies)/ nocase

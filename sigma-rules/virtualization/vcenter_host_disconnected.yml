@@ -1,22 +1,23 @@
 # Rule name: Managed host disconnect event in vCenter
 # Prerequisites: Sigma backend | Virtualization | VMWARE_VCENTER event stream
-# Log source mapping: product=virtualization, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Managed host disconnect event in vCenter"
 id: b4402453-5838-5ca7-b05f-88e218f08362
 status: experimental
-description: "vcenter host disconnected"
+description: Flags a managed host disconnect event in vCenter.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: virtualization
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "VMWARE_VCENTER"
-      - "HostDisconnectedEvent"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: VMWARE_VCENTER
+  s3:
+    metadata.product_event_type|re: (?i)HostDisconnectedEvent
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

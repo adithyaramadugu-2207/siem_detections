@@ -1,31 +1,74 @@
 # Rule name: Blocked Bedrock discovery and successful inference by the same identity and IP
 # Prerequisites: Sigma backend | AI and ML | AWS_CLOUDTRAIL event stream
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Blocked Bedrock discovery and successful inference by the same identity and IP - input err
+name: ai_autonomous_adaptive_probing_loop_err
+id: 7bed6d03-ca87-5fab-8a29-c0ece830ba1d
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    principal.ip|re: .+
+  s3:
+    metadata.log_type: AWS_CLOUDTRAIL
+  s4:
+    target.application|cased: bedrock.amazonaws.com
+  s5:
+    metadata.product_event_type|re: ^(ListFoundationModels|ListInferenceProfiles|GetFoundationModelAvailability)$
+  s6:
+    security_result.action: BLOCK
+  condition: s1 and s2 and s3 and s4 and s5 and s6
+level: informational
+---
+title: Blocked Bedrock discovery and successful inference by the same identity and IP - input ok
+name: ai_autonomous_adaptive_probing_loop_ok
+id: 84f30368-4629-56a6-a59b-2a3565aa9db2
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    principal.ip|re: .+
+  s3:
+    metadata.log_type: AWS_CLOUDTRAIL
+  s4:
+    target.application|cased: bedrock.amazonaws.com
+  s5:
+    metadata.product_event_type|re: ^(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream)$
+  s6:
+    security_result.action: ALLOW
+  condition: s1 and s2 and s3 and s4 and s5 and s6
+level: informational
+---
 title: "Blocked Bedrock discovery and successful inference by the same identity and IP"
 id: 27c400f9-f861-5982-ac48-2457de14006a
 status: experimental
-description: "Five blocked Bedrock discovery calls and three allowed inference calls by the same identity and IP within two minutes."
+description: Five blocked Bedrock discovery calls and three allowed inference calls by the same identity and IP within two minutes.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.discovery
-  - attack.t1526
+- attack.discovery
+- attack.t1526
 logsource:
-  product: ai_ml
-  service: audit
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "AWS_CLOUDTRAIL"
-      - "bedrock.amazonaws.com"
-      - "AWS_CLOUDTRAIL"
-      - "bedrock.amazonaws.com"
-      - "ListFoundationModels"
-      - "ListInferenceProfiles"
-      - "GetFoundationModelAvailability"
-      - "InvokeModel"
-  timeframe: 2m
+    family: ai_autonomous_adaptive_probing_loop
+    complete: true
+    err_events|gte: 5
+    ok_events|gte: 3
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

@@ -1,28 +1,27 @@
 # Rule name: ONLYOFFICE Workspace / DocumentServer processes spawning unexpected shells or download utilities
 # Prerequisites: Sigma backend | Linux or macOS | Endpoint process creation with image and command line
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "ONLYOFFICE Workspace / DocumentServer processes spawning unexpected shells or download utilities"
 id: 71219108-86f5-5fb3-bb47-904f109628fa
 status: experimental
-description: "Detects ONLYOFFICE Workspace / DocumentServer processes spawning unexpected shells or download utilities (CVE-2026-142119)."
+description: Detects ONLYOFFICE Workspace / DocumentServer processes spawning unexpected shells or download utilities (CVE-2026-142119).
 references:
-  - "CVE-2026-142119"
+- CVE-2026-142119
 author: Detection Engineering
 date: 2026-12-24
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "onlyoffice"
-      - "documentserver"
-      - "docservice"
-      - "bash"
-      - "curl"
-      - "wget"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    principal.process.file.full_path|re: (?i)(onlyoffice|documentserver|docservice)
+  s4:
+    target.process.file.full_path|re: (?i)(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe|curl|wget)$
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

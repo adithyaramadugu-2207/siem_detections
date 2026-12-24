@@ -1,33 +1,34 @@
 # Rule name: Linux root shell or BPF activity from user-writable paths
 # Prerequisites: Sigma backend | Linux | Endpoint process creation with image and command line
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Linux root shell or BPF activity from user-writable paths"
 id: d19a96a2-b202-573c-b3eb-0970e0f4f690
 status: experimental
-description: "Detects unprivileged Linux processes from user-writable paths spawning root shells or BPF privilege-escalation indicators (CVE-2026-52910)."
+description: Detects unprivileged Linux processes from user-writable paths spawning root shells or BPF privilege-escalation indicators (CVE-2026-52910).
 references:
-  - "CVE-2026-52910"
+- CVE-2026-52910
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.t1059
+- attack.execution
+- attack.t1059
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "root"
-      - "tmp"
-      - "dev"
-      - "home"
-      - "sudo"
-      - "pkexec"
-      - "bash"
-      - "dash"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    principal.process.file.full_path|re: ^/(tmp|dev/shm|var/tmp|home)/
+  s4:
+    principal.process.file.full_path|re: (sudo|su|pkexec)$
+  s5:
+    target.user.userid|cased: root
+  s6:
+    target.process.file.full_path|re: /(sh|bash|dash|zsh|python3?)$
+  condition: s1 and s2 and s3 and not s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

@@ -1,29 +1,36 @@
 # Rule name: Inventoried AI agent requests creation of a persistent cloud access key
 # Prerequisites: Sigma backend | AI and ML | AWS_CLOUDTRAIL, GCP_CLOUDAUDIT event stream
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): ai_agent_ids
 title: "Inventoried AI agent requests creation of a persistent cloud access key"
 id: 51ed4df9-1bda-5054-87a4-d3b61336ca34
 status: experimental
-description: "An inventoried AI agent requests creation of a persistent cloud access key."
+description: An inventoried AI agent requests creation of a persistent cloud access key.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1098.001
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098.001
 logsource:
-  product: ai_ml
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "AWS_CLOUDTRAIL"
-      - "iam.amazonaws.com"
-      - "CreateAccessKey"
-      - "GCP_CLOUDAUDIT"
-      - ".CreateServiceAccountKey"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    ref.ai_agent_ids: true
+  s3:
+    metadata.log_type: AWS_CLOUDTRAIL
+  s4:
+    target.application|cased: iam.amazonaws.com
+  s5:
+    metadata.product_event_type|cased: CreateAccessKey
+  s6:
+    metadata.log_type: GCP_CLOUDAUDIT
+  s7:
+    metadata.product_event_type|re: (^|\.)CreateServiceAccountKey$
+  condition: s1 and s2 and ((s3 and s4 and s5) or (s6 and s7))
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

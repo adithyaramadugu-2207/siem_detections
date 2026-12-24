@@ -1,26 +1,27 @@
 # Rule name: Disablement of GitHub organization SAML authentication
 # Prerequisites: Sigma backend | Source control | GITHUB event stream
-# Log source mapping: product=cicd, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Disablement of GitHub organization SAML authentication"
 id: cf4a92e1-309d-5f3e-b06f-99763717cbfc
 status: experimental
-description: "github org saml disabled"
+description: Flags disablement of GitHub organization SAML authentication.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.privilege_escalation
-  - attack.defense_evasion
-  - attack.t1484.002
+- attack.privilege_escalation
+- attack.defense_evasion
+- attack.t1484.002
 logsource:
-  product: cicd
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "GITHUB"
-      - "org.disable_saml"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: GITHUB
+  s3:
+    metadata.product_event_type|re: (?i)^org\.disable_saml$
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

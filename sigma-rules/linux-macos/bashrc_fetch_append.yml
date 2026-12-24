@@ -1,28 +1,37 @@
 # Rule name: Bash command references a remote download and appends to a Bash startup file
 # Prerequisites: Sigma backend | Unix | Unix process creation with host, full executable path and original arguments.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Bash command references a remote download and appends to a Bash startup file"
 id: 9184aa4a-8363-542a-a7a9-b0f743f678eb
 status: experimental
-description: "Bash command references a remote download and appends to a Bash startup file."
+description: Bash command references a remote download and appends to a Bash startup file.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1546.004
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1546.004
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "s-cs"
-      - "curls"
-      - "https:"
-      - ".bashrc"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])bash$
+  s4:
+    target.process.command_line|re: (?i)\s+-c\s+
+  s5:
+    target.process.command_line|re: (?i)curl\s+
+  s6:
+    target.process.command_line|re: (?i)https://
+  s7:
+    target.process.command_line|re: (?i)>>
+  s8:
+    target.process.command_line|re: (?i)\.bashrc
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

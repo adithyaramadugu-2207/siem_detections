@@ -1,27 +1,34 @@
 # Rule name: PowerShell combines recursive Downloads enumeration with file unblocking
 # Prerequisites: Sigma backend | Windows | Windows process creation with host, image path and complete arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "PowerShell combines recursive Downloads enumeration with file unblocking"
 id: 7a6629d2-93ed-5e8b-83ca-beda8d65c5d3
 status: experimental
-description: "PowerShell combines recursive Downloads enumeration with file unblocking."
+description: PowerShell combines recursive Downloads enumeration with file unblocking.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1553.005
+- attack.defense_evasion
+- attack.t1553.005
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Get-ChildItem"
-      - "Downloads"
-      - "-Recurse"
-      - "Unblock-File"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])powershell\.exe$
+  s4:
+    target.process.command_line|re: (?i)Get-ChildItem
+  s5:
+    target.process.command_line|re: (?i)\\Downloads
+  s6:
+    target.process.command_line|re: (?i)-Recurse
+  s7:
+    target.process.command_line|re: (?i)Unblock-File
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

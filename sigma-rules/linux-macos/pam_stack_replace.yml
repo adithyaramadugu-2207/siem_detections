@@ -1,26 +1,32 @@
 # Rule name: Copy utility replaces a protected PAM service configuration from temporary storage
 # Prerequisites: Sigma backend | Unix | Unix process creation with host, image path and complete arguments.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Copy utility replaces a protected PAM service configuration from temporary storage"
 id: 7f3ca6cf-c2ca-5bc6-8ef9-382b59550d6a
 status: experimental
-description: "Copy utility replaces a protected PAM service configuration from temporary storage."
+description: Copy utility replaces a protected PAM service configuration from temporary storage.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.defense_evasion
-  - attack.credential_access
-  - attack.t1556.003
+- attack.persistence
+- attack.defense_evasion
+- attack.credential_access
+- attack.t1556.003
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "pam.d"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])cp$
+  s4:
+    target.process.command_line|re: (?i)\s/tmp/
+  s5:
+    target.process.command_line|re: (?i)\s/etc/pam\.d/(sshd|login|sudo|common-auth)\s*$
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

@@ -1,31 +1,29 @@
 # Rule name: Web requests containing traversal markers or sensitive local file paths
 # Prerequisites: Sigma backend | WAF and load balancer | Inbound WAF or reverse proxy access logs
-# Log source mapping: product=waf, service=http
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): 2e
 title: "Web requests containing traversal markers or sensitive local file paths"
 id: 4afdef07-0ad0-593b-ac28-3f0fd2b6a396
 status: experimental
-description: "WAF Path Traversal / Local File Inclusion Attempt"
+description: Flags web requests containing traversal markers or sensitive local file paths.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.initial_access
-  - attack.t1190
+- attack.initial_access
+- attack.t1190
 logsource:
-  product: waf
-  service: http
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "WAF"
-      - "Cloudflare"
-      - "Imperva"
-      - "BIG-IP"
-      - "FortiWeb"
-      - "2e2e"
-      - "passwd"
-      - "web.config"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.product_name|re: (?i)WAF|Cloudflare|Imperva|BIG-IP|FortiWeb
+  s3:
+    metadata.event_type: NETWORK_HTTP
+  s4:
+    target.url|re: (?i)(\.\.|%2e%2e|/etc/passwd|web\.config|win\.ini)
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

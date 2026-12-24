@@ -1,30 +1,31 @@
 # Rule name: Event 4662 access or CLI/PowerShell enumeration of the AD FS DKM container
 # Prerequisites: Sigma backend | Windows | Endpoint process creation with image and command line or Windows Security 4662 directory service access
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Event 4662 access or CLI/PowerShell enumeration of the AD FS DKM container"
 id: 77a0a651-fb2d-502e-aed8-afd8f8a5c912
 status: experimental
-description: "Detects Event 4662 access or CLI/PowerShell enumeration of the AD FS DKM container (CVE-2026-56155)."
+description: Detects Event 4662 access or CLI/PowerShell enumeration of the AD FS DKM container (CVE-2026-56155).
 references:
-  - "CVE-2026-56155"
+- CVE-2026-56155
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "4662"
-      - "adfs"
-      - "gmsa"
-      - "CNADFS"
-      - "Program Data"
-      - "EncryptedPfx"
-      - "ADFSDump"
-      - "Get-AdfsCertificate"
-  timeframe: 10m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    principal.user.userid|re: (?i)(adfs|gmsa)
+  s3:
+    metadata.product_event_type|cased: '4662'
+  s4:
+    metadata.description|re: (?i)(CN=ADFS|Program Data|EncryptedPfx)
+  s5:
+    metadata.event_type: PROCESS_LAUNCH
+  s6:
+    target.process.command_line|re: (?i)(CN=ADFS|EncryptedPfx|ADFSDump|Get-AdfsCertificate)
+  condition: s1 and not s2 and ((s3 and s4) or (s5 and s6))
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

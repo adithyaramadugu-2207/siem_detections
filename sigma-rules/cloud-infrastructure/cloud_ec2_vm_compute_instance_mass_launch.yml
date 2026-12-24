@@ -1,29 +1,43 @@
 # Rule name: At least 10 compute launch operations by one actor
 # Prerequisites: Sigma backend | Cloud infrastructure | Cloud provider management and data access audit
-# Log source mapping: product=cloud, service=audit
+# Log source mapping: flattened UDM | event_count
+# Load all documents together. Alert only on the final correlation.
+title: At least 10 compute launch operations by one actor - input e
+name: cloud_ec2_vm_compute_instance_mass_launch_e
+id: 75e1e385-c758-5bb9-b206-2d8a6c2e716c
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.vendor_name|re: (?i)Amazon|Microsoft|Google
+  s3:
+    metadata.product_event_type|re: (?i)(RunInstances|CreateOrUpdateVirtualMachine|compute\.instances\.insert)
+  condition: s1 and s2 and s3
+level: informational
+---
 title: "At least 10 compute launch operations by one actor"
 id: 62f2f884-5d5e-5adf-9413-b3ab9f11be27
 status: experimental
-description: "Unusual Burst of Cloud Compute / GPU Instances Launched (Cryptojacking)"
+description: Counts at least 10 compute launch operations by one actor.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1578.002
-logsource:
-  product: cloud
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "Amazon"
-      - "Microsoft"
-      - "Google"
-      - "RunInstances"
-      - "CreateOrUpdateVirtualMachine"
-      - "compute.instances.insert"
-  timeframe: 15m
-  condition: selection
+- attack.defense_evasion
+- attack.t1578.002
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: event_count
+  condition:
+    gte: 10
+  rules:
+  - cloud_ec2_vm_compute_instance_mass_launch_e
+  group-by:
+  - principal.user.userid
+  timespan: 15m

@@ -1,26 +1,26 @@
 # Rule name: AD replication rights identifiers in directory service access event 4662
 # Prerequisites: Sigma backend | Identity and SaaS | Directory or identity provider authentication audit
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | selection
 title: "AD replication rights identifiers in directory service access event 4662"
 id: 1566e675-85db-5cc7-80c5-78ddf0b09c50
 status: experimental
-description: "Active Directory DCSync Directory Replication Abuse"
+description: Flags AD replication rights identifiers in directory service access event 4662.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1003.006
+- attack.credential_access
+- attack.t1003.006
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "4662"
-      - "1131f6aa-9c07-11d1-f79f-00c04fc2dcd2"
-      - "1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_event_type|cased: '4662'
+  s3:
+    metadata.description|re: (?i)(1131f6aa-9c07-11d1-f79f-00c04fc2dcd2|1131f6ad-9c07-11d1-f79f-00c04fc2dcd2)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

@@ -1,28 +1,44 @@
 # Rule name: One vault user generates ten password retrieval records
 # Prerequisites: Sigma backend | Secrets and PAM | CyberArk PAM English audit messages with operator identity.
-# Log source mapping: product=pam, service=audit
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: One vault user generates ten password retrieval records - input e
+name: vault_retrieval_e
+id: e7d93b53-4dca-5ced-98ee-50b8fa693432
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: CYBERARK_PAM
+  s3:
+    metadata.description|re: (?i)(retrieve|show|view)(d|ed)? (account )?password
+  condition: s1 and s2 and s3
+level: informational
+---
 title: "One vault user generates ten password retrieval records"
 id: 3fc60558-d879-5388-8689-465993a47728
 status: experimental
-description: "One vault user generates ten password retrieval records."
+description: One vault user generates ten password retrieval records.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1555.005
-logsource:
-  product: pam
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "CYBERARK_PAM"
-      - "retrieve"
-      - "show"
-      - "viewd"
-      - "ed account password"
-  timeframe: 5m
-  condition: selection
+- attack.credential_access
+- attack.t1555.005
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 10
+    field: metadata.id
+  rules:
+  - vault_retrieval_e
+  group-by:
+  - principal.user.userid
+  timespan: 5m

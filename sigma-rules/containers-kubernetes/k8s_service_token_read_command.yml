@@ -1,30 +1,26 @@
 # Rule name: Command lines referencing the mounted Kubernetes service account token with a file reading utility
 # Prerequisites: Sigma backend | Containers kubernetes | Endpoint process creation with image and command line
-# Log source mapping: product=kubernetes, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Command lines referencing the mounted Kubernetes service account token with a file reading utility"
 id: b5ad86c1-8a54-54a1-879d-f2dc023a1cba
 status: experimental
-description: "k8s service token read command"
+description: Flags command lines referencing the mounted Kubernetes service account token with a file reading utility.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.credential_access
-  - attack.t1552.001
+- attack.credential_access
+- attack.t1552.001
 logsource:
-  product: kubernetes
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "bcat"
-      - "base64"
-      - "head"
-      - "tails."
-      - "run"
-      - "kubernetes.io"
-      - "token"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.command_line|re: \b(cat|cp|base64|head|tail)\s+.*/var/run/secrets/kubernetes\.io/serviceaccount/token
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

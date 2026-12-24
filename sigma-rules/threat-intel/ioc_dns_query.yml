@@ -1,21 +1,24 @@
 # Rule name: Queried DNS names against listed malicious domains
 # Prerequisites: Sigma backend | Threat intel | DNS question or answer logs with indicator matching
-# Log source mapping: product=network, service=threat_intel
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): malicious_domains
 title: "Queried DNS names against listed malicious domains"
 id: 7b4ba30e-e560-580d-b7e2-d218ded03502
 status: experimental
-description: "ioc dns query"
+description: Matches queried DNS names against listed malicious domains.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: network
-  service: threat_intel
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "ioc_dns_query"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.event_type: NETWORK_DNS
+  s3:
+    ref.malicious_domains: true
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

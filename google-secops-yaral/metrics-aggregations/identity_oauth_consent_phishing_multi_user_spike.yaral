@@ -14,6 +14,8 @@ rule multiple_distinct_users_granting_oauth_consent_to_the_same_application_in_a
     description = "Detects multiple distinct users granting OAuth consent to the same application in a short window. Addresses illicit OAuth consent phishing (e.g., device-code/SaaS token theft). Threshold (>=3 distinct users in 1h) flags rapid campaign spread. Assumes Entra ID or Google Workspace audit logs."
     severity = "HIGH"
 
+    mitre_attack_tactic = "TA0007 Discovery"
+
   events:
     $e.metadata.product_name = /Entra|Azure AD|Office 365|Google Workspace/ nocase
     $e.metadata.description = /(Consent to application|OAuth2PermissionGrant|oauth.*grant)/ nocase

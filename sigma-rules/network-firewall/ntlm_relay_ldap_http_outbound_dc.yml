@@ -1,0 +1,26 @@
+title: "Domain Controller Outbound HTTP/LDAP Relay Connection Anomaly"
+id: 4f9ed325-4fc2-5a13-9e26-dd98c8ce0551
+status: experimental
+description: "Detects Domain Controller Outbound HTTP/LDAP Relay Connection Anomaly"
+author: Detection Engineering
+date: 2026-12-24
+tags:
+  - attack.credential_access
+  - attack.lateral_movement
+  - attack.t1557.001
+logsource:
+  product: firewall
+  service: network_connection
+detection:
+  selection:
+    src_hostname|contains:
+      - "dc"
+      - "adfs"
+    dst_port:
+      - 80
+      - 445
+      - 8080
+  condition: selection
+falsepositives:
+  - Authorized administrative or maintenance activity
+level: critical

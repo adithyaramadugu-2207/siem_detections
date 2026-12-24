@@ -1,27 +1,74 @@
 # Rule name: Successful ptrace write into a Linux VDSO precedes an unexpected executable mapping digest in the same process
 # Prerequisites: Sigma backend | Endpoint alerts | Linux syscall telemetry resolved to live mappings and independent executable page snapshots with kernel inventory.
-# Log source mapping: product=endpoint, service=edr_alert
+# Log source mapping: flattened UDM | window
+# Reference membership (ref.NAME): linux_trace_sensors, successful_ptrace_poke_operations, memory_integrity_collectors, vdso_executable_snapshots, trusted_vdso_hashes
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Successful ptrace write into a Linux VDSO precedes an unexpected executable mapping digest in the same process - input poke
+name: vdso_write_integrity_poke
+id: cbb4638b-79ce-589f-a57f-07f18ff587ff
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.hostname|re: .+
+  s2:
+    target.process.product_specific_process_id|re: .+
+  s3:
+    ref.linux_trace_sensors: true
+  s4:
+    ref.successful_ptrace_poke_operations: true
+  s5:
+    target.resource.name|cased: '[vdso]'
+  condition: s1 and s2 and s3 and s4 and s5
+level: informational
+---
+title: Successful ptrace write into a Linux VDSO precedes an unexpected executable mapping digest in the same process - input page
+name: vdso_write_integrity_page
+id: 6554954d-303e-5fdb-b404-67071fb7dc0b
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.hostname|re: .+
+  s2:
+    target.process.product_specific_process_id|re: .+
+  s3:
+    ref.memory_integrity_collectors: true
+  s4:
+    ref.vdso_executable_snapshots: true
+  s5:
+    target.resource.name|cased: '[vdso]'
+  s6:
+    target.file.sha256|re: ^[a-f0-9]{64}$
+  s7:
+    ref.trusted_vdso_hashes: false
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
+level: informational
+---
 title: "Successful ptrace write into a Linux VDSO precedes an unexpected executable mapping digest in the same process"
 id: 6f4983b8-ee5c-52f2-8da4-f77535c28994
 status: experimental
-description: "A successful ptrace write into a Linux VDSO precedes an unexpected executable mapping digest in the same process."
+description: A successful ptrace write into a Linux VDSO precedes an unexpected executable mapping digest in the same process.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.privilege_escalation
-  - attack.defense_evasion
-  - attack.t1055.014
+- attack.privilege_escalation
+- attack.defense_evasion
+- attack.t1055.014
 logsource:
-  product: endpoint
-  service: edr_alert
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "[vdso]"
-      - "[vdso]"
-      - "a-f0-964"
-  timeframe: 5m
+    family: vdso_write_integrity
+    complete: true
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

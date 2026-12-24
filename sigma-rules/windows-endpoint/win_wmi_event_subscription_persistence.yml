@@ -1,32 +1,31 @@
 # Rule name: WMI subscription artifacts or WMI provider child interpreters
 # Prerequisites: Sigma backend | Windows | Endpoint process creation with image and command line
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "WMI subscription artifacts or WMI provider child interpreters"
 id: c56e73e6-951e-5645-bf9e-1f4751364442
 status: experimental
-description: "WMI Event Subscription Persistence"
+description: Flags WMI subscription artifacts or WMI provider child interpreters.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1546.003
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1546.003
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "CommandLineEventConsumer"
-      - "__EventFilter"
-      - "__FilterToConsumerBinding"
-      - "wmiprvse.exe"
-      - "cmd"
-      - "powershell"
-      - "mshta"
-      - "wscript.exe"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.command_line|re: (?i)(CommandLineEventConsumer|__EventFilter|__FilterToConsumerBinding)
+  s4:
+    principal.process.file.full_path|re: (?i)wmiprvse\.exe$
+  s5:
+    target.process.file.full_path|re: (?i)(cmd|powershell|mshta|wscript)\.exe$
+  condition: s1 and (s2) and (s3 or s4 and s5)
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

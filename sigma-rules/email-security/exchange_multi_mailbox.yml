@@ -1,25 +1,46 @@
 # Rule name: One Exchange actor accesses five distinct mailboxes in fifteen minutes
 # Prerequisites: Sigma backend | Email security | Microsoft 365 MailItemsAccessed audit with actor and MailboxOwnerUPN mapped separately.
-# Log source mapping: product=email, service=audit
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: One Exchange actor accesses five distinct mailboxes in fifteen minutes - input e
+name: exchange_multi_mailbox_e
+id: a4f55456-458d-5532-ba87-4fff1d312ea0
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: OFFICE_365
+  s3:
+    metadata.product_event_type|cased: MailItemsAccessed
+  s4:
+    target.user.userid|re: .+
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "One Exchange actor accesses five distinct mailboxes in fifteen minutes"
 id: 440b3dfb-a294-5f6d-8921-f78364423192
 status: experimental
-description: "One Exchange actor accesses five distinct mailboxes in fifteen minutes."
+description: One Exchange actor accesses five distinct mailboxes in fifteen minutes.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.collection
-  - attack.t1114.002
-logsource:
-  product: email
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "OFFICE_365"
-      - "MailItemsAccessed"
-  timeframe: 15m
-  condition: selection
+- attack.collection
+- attack.t1114.002
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  condition:
+    gte: 5
+    field: target.user.userid
+  rules:
+  - exchange_multi_mailbox_e
+  group-by:
+  - principal.user.userid
+  timespan: 15m

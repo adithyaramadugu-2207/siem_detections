@@ -1,28 +1,47 @@
 # Rule name: Repeated blocked requests with explicit guardrail or prompt injection verdicts from one IP at one AI product
 # Prerequisites: Sigma backend | AI and ML | AI gateway request, response or tool audit with policy verdicts
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | event_count
+# Load all documents together. Alert only on the final correlation.
+title: Repeated blocked requests with explicit guardrail or prompt injection verdicts from one IP at one AI product - input e
+name: ai_model_manipulation_guardrail_probe_burst_e
+id: da6cebf0-f995-5df4-bc01-b00cb8f2ddee
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.product_name|re: .+
+  s3:
+    metadata.product_name|re: (?i)Bedrock|Vertex|Azure AI|OpenAI|SageMaker
+  s4:
+    security_result.action: BLOCK
+  s5:
+    security_result.summary|re: (?i)guardrail|prompt.?injection|jailbreak|content.?filter
+  s6:
+    security_result.description|re: (?i)guardrail|prompt.?injection|jailbreak|content.?filter
+  condition: s1 and s2 and s3 and s4 and (s5 or s6)
+level: informational
+---
 title: "Repeated blocked requests with explicit guardrail or prompt injection verdicts from one IP at one AI product"
 id: 5be08af3-8b28-5426-a2f6-8a8ff650ea50
 status: experimental
-description: "Repeated blocked requests with explicit guardrail or prompt injection verdicts from one IP at one AI product."
+description: Repeated blocked requests with explicit guardrail or prompt injection verdicts from one IP at one AI product.
 author: Detection Engineering
 date: 2026-12-23
-logsource:
-  product: ai_ml
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "Bedrock"
-      - "Vertex"
-      - "Azure AI"
-      - "OpenAI"
-      - "SageMaker"
-      - "guardrail"
-      - "prompt.injection"
-      - "jailbreak"
-  timeframe: 10m
-  condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: event_count
+  condition:
+    gte: 25
+  rules:
+  - ai_model_manipulation_guardrail_probe_burst_e
+  group-by:
+  - principal.ip
+  - metadata.product_name
+  timespan: 10m

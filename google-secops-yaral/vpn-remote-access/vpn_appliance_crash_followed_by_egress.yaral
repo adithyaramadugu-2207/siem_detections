@@ -3,7 +3,7 @@
 // Rule name: Gateway crash or reload events with outbound connections
 // Prerequisites: Google SecOps | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs
 // UDM events and products: NETWORK_CONNECTION
-// Required UDM fields: metadata.product_name, metadata.description, principal.ip, metadata.event_type, network.direction
+// Required UDM fields: metadata.product_name, metadata.description, principal.ip, metadata.event_type, network.direction, metadata.event_timestamp.seconds
 // Severity: CRITICAL
 // Match window: 15m
 // MITRE ATT&CK: Unmapped
@@ -15,6 +15,10 @@ rule gateway_crash_or_reload_events_with_outbound_connections {
     description = "VPN Appliance Daemon Crash Followed by Outbound Egress"
     severity = "CRITICAL"
 
+    mitre_attack_tactic = "TA0001 Initial Access"
+
+    mitre_attack_technique = "T1133"
+
   events:
     $crash.metadata.product_name = /GlobalProtect|NetScaler|ASA|FTD|FortiOS|Ivanti/ nocase
     $crash.metadata.description = /(crash|traceback|segmentation|core dump|reload)/ nocase
@@ -22,6 +26,8 @@ rule gateway_crash_or_reload_events_with_outbound_connections {
     $net.metadata.event_type = "NETWORK_CONNECTION"
     $net.principal.ip = $gw_ip
     $net.network.direction = "OUTBOUND"
+
+    $net.metadata.event_timestamp.seconds > $crash.metadata.event_timestamp.seconds
 
   match:
     $gw_ip over 15m

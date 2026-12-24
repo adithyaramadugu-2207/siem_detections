@@ -1,31 +1,69 @@
 # Rule name: Successful GlobalProtect logins without a matching successful identity provider login
 # Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit with authentication logs
-# Log source mapping: product=vpn, service=authentication
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Successful GlobalProtect logins without a matching successful identity provider login - input vpn
+name: panos_globalprotect_auth_bypass_vpn
+id: 5503fc4b-7e49-5f3e-a0e8-510f8f30c365
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    principal.user.userid|re: .+
+  s3:
+    metadata.vendor_name|cased: Palo Alto Networks
+  s4:
+    metadata.product_name|re: (?i)GlobalProtect|PAN-OS
+  s5:
+    metadata.event_type: USER_LOGIN
+  s6:
+    security_result.action: ALLOW
+  condition: s1 and s2 and s3 and s4 and s5 and s6
+level: informational
+---
+title: Successful GlobalProtect logins without a matching successful identity provider login - input idp
+name: panos_globalprotect_auth_bypass_idp
+id: ff2e6c49-af35-5047-8f26-12517dab5b96
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_name|re: (?i)Entra|Okta|Azure AD
+  s3:
+    metadata.event_type: USER_LOGIN
+  s4:
+    security_result.action: ALLOW
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "Successful GlobalProtect logins without a matching successful identity provider login"
 id: c03dea4f-6f23-56b3-993f-c406f16775c7
 status: experimental
-description: "panos globalprotect auth bypass"
+description: Flags successful GlobalProtect logins without a matching successful identity provider login.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.initial_access
-  - attack.persistence
-  - attack.t1133
+- attack.initial_access
+- attack.persistence
+- attack.t1133
 logsource:
-  product: vpn
-  service: authentication
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "Palo Alto Networks"
-      - "$src_ip !="
-      - "GlobalProtect"
-      - "PAN-OS"
-      - "Entra"
-      - "Okta"
-      - "Azure AD"
-  timeframe: 15m
+    family: panos_globalprotect_auth_bypass
+    complete: true
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

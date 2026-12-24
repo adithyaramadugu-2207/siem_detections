@@ -1,24 +1,67 @@
 # Rule name: Employee launches Quick Assist shortly after answering an external voice call flagged for impersonation
 # Prerequisites: Sigma backend | Identity and SaaS | Voice security records with recipient identity and answered call status plus Windows process creation.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | window
+# Reference membership (ref.NAME): voice_security_products, answered_external_voice_events, voice_impersonation_verdicts
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Employee launches Quick Assist shortly after answering an external voice call flagged for impersonation - input call
+name: suspicious_voice_call_then_quick_assist_call
+id: b50e082b-9754-5a84-ab4b-61edc1493882
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.user.userid|re: .+
+  s2:
+    metadata.event_type: USER_COMMUNICATION
+  s3:
+    ref.voice_security_products: true
+  s4:
+    ref.answered_external_voice_events: true
+  s5:
+    ref.voice_impersonation_verdicts: true
+  condition: s1 and s2 and s3 and s4 and s5
+level: informational
+---
+title: Employee launches Quick Assist shortly after answering an external voice call flagged for impersonation - input assist
+name: suspicious_voice_call_then_quick_assist_assist
+id: 685c77c8-9466-5fe0-aeb3-4f2009ea0088
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    principal.hostname|re: .+
+  s4:
+    target.process.file.full_path|re: (?i)(^|[\\/])quickassist\.exe$
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "Employee launches Quick Assist shortly after answering an external voice call flagged for impersonation"
 id: 9b5532c6-85fe-5032-bde7-2932af8f10a8
 status: experimental
-description: "An employee launches Quick Assist shortly after answering an external voice call flagged for impersonation."
+description: An employee launches Quick Assist shortly after answering an external voice call flagged for impersonation.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.initial_access
-  - attack.t1566.004
+- attack.initial_access
+- attack.t1566.004
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "USER_COMMUNICATION"
-  timeframe: 15m
+    family: suspicious_voice_call_then_quick_assist
+    complete: true
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

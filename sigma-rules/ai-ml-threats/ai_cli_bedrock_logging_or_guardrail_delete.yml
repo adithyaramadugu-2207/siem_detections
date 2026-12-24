@@ -1,26 +1,29 @@
 # Rule name: AWS CLI command requests deletion of Bedrock invocation logging or a guardrail
 # Prerequisites: Sigma backend | AI and ML | Endpoint process creation with image and command line
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | selection
 title: "AWS CLI command requests deletion of Bedrock invocation logging or a guardrail"
 id: e666fc3a-a288-51e0-91b5-2ebaca00900a
 status: experimental
-description: "AWS CLI command requests deletion of Bedrock invocation logging or a guardrail."
+description: AWS CLI command requests deletion of Bedrock invocation logging or a guardrail.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1685
-  - attack.t1685.002
+- attack.defense_evasion
+- attack.t1685
+- attack.t1685.002
 logsource:
-  product: ai_ml
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "bbedrocksdelete-model-invocation-logging-configuration"
-      - "guardrailb"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])aws(\.exe)?$
+  s4:
+    target.process.command_line|re: (?i)\bbedrock\s+delete-(model-invocation-logging-configuration|guardrail)\b
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

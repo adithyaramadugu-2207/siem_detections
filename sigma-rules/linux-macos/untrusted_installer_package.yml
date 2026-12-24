@@ -1,28 +1,33 @@
 # Rule name: Installer utility requests installation of an untrusted temporary package on the macOS system volume
 # Prerequisites: Sigma backend | Unix | Unix process creation with host, image path and complete arguments.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Installer utility requests installation of an untrusted temporary package on the macOS system volume"
 id: ef849370-9c69-547e-a5f9-b40601e6170e
 status: experimental
-description: "Installer utility requests installation of an untrusted temporary package on the macOS system volume."
+description: Installer utility requests installation of an untrusted temporary package on the macOS system volume.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1546.016
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1546.016
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "-allowUntrusted"
-      - "s-pkgs"
-      - "tmp"
-      - "s-targets"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])installer$
+  s4:
+    target.process.command_line|re: (?i)-allowUntrusted
+  s5:
+    target.process.command_line|re: (?i)\s-pkg\s+"?(/private)?/tmp/[^"]*\.pkg\b
+  s6:
+    target.process.command_line|re: (?i)\s-target\s+/(\s|$)
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

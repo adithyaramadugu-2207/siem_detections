@@ -1,27 +1,27 @@
 # Rule name: Changes to Windows Run or RunOnce persistence keys
 # Prerequisites: Sigma backend | Windows | Endpoint process and file activity
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Changes to Windows Run or RunOnce persistence keys"
 id: 360dbf6d-0554-555e-989d-e894c9d81d54
 status: experimental
-description: "Registry Run / RunOnce Persistence Modification"
+description: Flags changes to Windows Run or RunOnce persistence keys.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1547.001
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1547.001
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "REGISTRY_MODIFICATION"
-      - "SoftwareMicrosoftWindowsCurrentVersionRun"
-      - "RunOnce"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: REGISTRY_MODIFICATION
+  s3:
+    target.registry.registry_key|re: (?i)\\Software\\Microsoft\\Windows\\CurrentVersion\\(Run|RunOnce)$
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

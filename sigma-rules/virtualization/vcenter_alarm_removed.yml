@@ -1,25 +1,26 @@
 # Rule name: Removal of a vCenter monitoring alarm
 # Prerequisites: Sigma backend | Virtualization | VMWARE_VCENTER event stream
-# Log source mapping: product=virtualization, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Removal of a vCenter monitoring alarm"
 id: 343ed007-f88b-54d8-85f7-37956e8942a5
 status: experimental
-description: "vcenter alarm removed"
+description: Flags removal of a vCenter monitoring alarm.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1685
+- attack.defense_evasion
+- attack.t1685
 logsource:
-  product: virtualization
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "VMWARE_VCENTER"
-      - "AlarmRemovedEvent"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: VMWARE_VCENTER
+  s3:
+    metadata.product_event_type|re: (?i)AlarmRemovedEvent
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

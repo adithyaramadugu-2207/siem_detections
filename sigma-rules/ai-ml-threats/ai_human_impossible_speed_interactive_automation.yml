@@ -1,27 +1,48 @@
 # Rule name: At least 20 AI service CLI launches by one user on one host in a minute
 # Prerequisites: Sigma backend | AI and ML | Endpoint process creation with image and command line
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | event_count
+# Load all documents together. Alert only on the final correlation.
+title: At least 20 AI service CLI launches by one user on one host in a minute - input e
+name: ai_human_impossible_speed_interactive_automation_e
+id: 1d485019-3e5b-5b42-b1f9-124a87a96b46
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    principal.hostname|re: .+
+  s3:
+    metadata.event_type: PROCESS_LAUNCH
+  s4:
+    target.process.file.full_path|re: (?i)(^|[\\/])(aws|gcloud|az)(\.exe|\.cmd)?$
+  s5:
+    target.process.command_line|re: (?i)\b(bedrock|bedrock-runtime|aiplatform|cognitiveservices)\b
+  condition: s1 and s2 and s3 and s4 and s5
+level: informational
+---
 title: "At least 20 AI service CLI launches by one user on one host in a minute"
 id: 8723488d-f098-5377-803f-afe4eb8ab5da
 status: experimental
-description: "At least 20 AI service CLI launches by one user on one host in a minute."
+description: At least 20 AI service CLI launches by one user on one host in a minute.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.t1059.009
-logsource:
-  product: ai_ml
-  service: audit
-detection:
-  selection:
-    keywords|contains:
-      - "bbedrock"
-      - "bedrock-runtime"
-      - "aiplatform"
-      - "cognitiveservicesb"
-  timeframe: 1m
-  condition: selection
+- attack.execution
+- attack.t1059.009
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium
+correlation:
+  type: event_count
+  condition:
+    gte: 20
+  rules:
+  - ai_human_impossible_speed_interactive_automation_e
+  group-by:
+  - principal.user.userid
+  - principal.hostname
+  timespan: 1m

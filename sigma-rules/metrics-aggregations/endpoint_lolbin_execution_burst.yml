@@ -1,28 +1,44 @@
 # Rule name: Rapid chaining of multiple distinct Windows LOLBins on a single host
 # Prerequisites: Sigma backend | Metrics aggregations | Endpoint process creation with image and command line
-# Log source mapping: product=siem, service=aggregation
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Rapid chaining of multiple distinct Windows LOLBins on a single host - input e
+name: endpoint_lolbin_execution_burst_e
+id: ad1daf61-282a-5465-a467-b8b1bda6b081
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.hostname|re: .+
+  s2:
+    target.process.file.full_path|re: .+
+  s3:
+    metadata.event_type: PROCESS_LAUNCH
+  s4:
+    target.process.file.full_path|re: (?i)\\(certutil|bitsadmin|mshta|rundll32|regsvr32|wmic|cmstp|msiexec)\.exe$
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
 title: "Rapid chaining of multiple distinct Windows LOLBins on a single host"
 id: 3d93d99a-e7e6-52fc-b97d-31c85bda8ae1
 status: experimental
-description: "Detects rapid chaining of multiple distinct Windows LOLBins on a single host. Addresses living-off-the-land binary abuse in ClickFix, infostealer, and hands-on-keyboard intrusions. Threshold (>=3 distinct LOLBins and >=8 executions in 10m) avoids single benign admin commands. Assumes EDR/Sysmon process logs."
+description: Detects rapid chaining of multiple distinct Windows LOLBins on a single host. Addresses living-off-the-land binary abuse in ClickFix, infostealer, and hands-on-keyboard intrusions.
+  Threshold (>=3 distinct LOLBins and >=8 executions in 10m) avoids single benign admin commands. Assumes EDR/Sysmon process logs.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: siem
-  service: aggregation
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "$proc_path !="
-      - "certutil"
-      - "bitsadmin"
-      - "mshta"
-      - "rundll32"
-      - "regsvr32"
-      - "wmic"
-      - "cmstp"
-  timeframe: 10m
+    family: endpoint_lolbin_execution_burst
+    complete: true
+    distinct_lolbins|gte: 3
+    lolbin_runs|gte: 8
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

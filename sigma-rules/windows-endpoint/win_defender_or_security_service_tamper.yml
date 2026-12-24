@@ -1,24 +1,26 @@
 # Rule name: Defender exclusion changes or commands targeting endpoint protection services
 # Prerequisites: Sigma backend | Windows | Endpoint process creation with image and command line
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Defender exclusion changes or commands targeting endpoint protection services"
 id: 946fb83f-6818-512a-a993-818b5d73a00e
 status: experimental
-description: "Windows Defender or Security Tool Tampering"
+description: Flags Defender exclusion changes or commands targeting endpoint protection services.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1685
+- attack.defense_evasion
+- attack.t1685
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "win_defender_or_security_service_tamper"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.command_line|re: (?i)(Set-MpPreference.*DisableRealtimeMonitoring|Add-MpPreference.*ExclusionPath|sc\s+(stop|delete)\s+(WinDefend|Sense|CSFalconService))
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

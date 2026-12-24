@@ -1,29 +1,65 @@
 # Rule name: External access to privileged Drupal Core endpoints correlated with user/role or configuration changes
 # Prerequisites: Sigma backend | WAF and load balancer | Inbound WAF or reverse proxy access logs
-# Log source mapping: product=waf, service=http
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: External access to privileged Drupal Core endpoints correlated with user/role or configuration changes - input http
+name: drupal_core_missing_auth_privileged_change_http
+id: a88d7421-2e97-549d-a279-6121b2debf5b
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    target.hostname|re: .+
+  s3:
+    metadata.event_type: NETWORK_HTTP
+  s4:
+    target.url|re: (?i)(/admin/|/jsonapi/|/system/|/user/register)
+  s5:
+    network.http.response_code: 200
+  condition: s1 and s2 and s3 and s4 and s5
+level: informational
+---
+title: External access to privileged Drupal Core endpoints correlated with user/role or configuration changes - input adm
+name: drupal_core_missing_auth_privileged_change_adm
+id: d63cd382-bf07-5ed9-87e8-67d714df8148
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.hostname|re: .+
+  s2:
+    metadata.event_type: USER_CREATION
+  s3:
+    metadata.event_type: GROUP_MODIFICATION
+  s4:
+    metadata.event_type: SETTING_MODIFICATION
+  condition: s1 and (s2 or s3 or s4)
+level: informational
+---
 title: "External access to privileged Drupal Core endpoints correlated with user/role or configuration changes"
 id: 4ad30f86-f9c6-547b-a4a8-5a2c245a3ede
 status: experimental
-description: "Detects external access to privileged Drupal Core endpoints correlated with user/role or configuration changes (CVE-2026-154269)."
+description: Detects external access to privileged Drupal Core endpoints correlated with user/role or configuration changes (CVE-2026-154269).
 references:
-  - "CVE-2026-154269"
+- CVE-2026-154269
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: waf
-  service: http
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    keywords|contains:
-      - "admin"
-      - "jsonapi"
-      - "system"
-      - "user"
-      - "USER_CREATION"
-      - "GROUP_MODIFICATION"
-      - "SETTING_MODIFICATION"
-  timeframe: 15m
+    family: drupal_core_missing_auth_privileged_change
+    complete: true
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

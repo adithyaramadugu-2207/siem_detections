@@ -1,26 +1,27 @@
 # Rule name: VCenter records a permission addition on a managed resource
 # Prerequisites: Sigma backend | Virtualization | VMware vCenter event name and target object.
-# Log source mapping: product=virtualization, service=audit
+# Log source mapping: flattened UDM | selection
 title: "VCenter records a permission addition on a managed resource"
 id: 9f7d7b27-102d-55f2-beae-bf08ccf53308
 status: experimental
-description: "vCenter records a permission addition on a managed resource."
+description: vCenter records a permission addition on a managed resource.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1098
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1098
 logsource:
-  product: virtualization
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "VMWARE_VCENTER"
-      - ".PermissionAddedEvent"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: VMWARE_VCENTER
+  s3:
+    metadata.product_event_type|re: (?i)(^|[.])PermissionAddedEvent$
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

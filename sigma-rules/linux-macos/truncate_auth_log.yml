@@ -1,26 +1,30 @@
 # Rule name: File utility requests zero length for the active authentication log
 # Prerequisites: Sigma backend | Unix | Unix process creation with host, full executable path and original arguments.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "File utility requests zero length for the active authentication log"
 id: fb21fee3-cc5c-57df-88ce-e4e15441254d
 status: experimental
-description: "File utility requests zero length for the active authentication log."
+description: File utility requests zero length for the active authentication log.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1685.006
+- attack.defense_evasion
+- attack.t1685.006
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "s-ss0s"
-      - "var"
-      - "auth.logs"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])truncate$
+  s4:
+    target.process.command_line|re: (?i)\s-s\s*0\s
+  s5:
+    target.process.command_line|re: (?i)/var/log/auth\.log(\s|$)
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

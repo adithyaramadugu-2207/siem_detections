@@ -1,27 +1,32 @@
 # Rule name: Application virtualization injector targets a running process with a DLL
 # Prerequisites: Sigma backend | Windows | Windows process creation with host, full executable path and original arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Application virtualization injector targets a running process with a DLL"
 id: df4ed100-7128-5555-a075-851c919994a4
 status: experimental
-description: "Application virtualization injector targets a running process with a DLL."
+description: Application virtualization injector targets a running process with a DLL.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.privilege_escalation
-  - attack.defense_evasion
-  - attack.t1055.001
-  - attack.t1218.013
+- attack.privilege_escalation
+- attack.defense_evasion
+- attack.t1055.001
+- attack.t1218.013
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "INJECTRUNNING"
-      - ".dllb"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])mavinject\.exe$
+  s4:
+    target.process.command_line|re: (?i)/INJECTRUNNING
+  s5:
+    target.process.command_line|re: (?i)\.dll\b
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

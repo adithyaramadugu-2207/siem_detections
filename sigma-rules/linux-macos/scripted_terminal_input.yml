@@ -1,28 +1,36 @@
 # Rule name: AppleScript simulates keyboard input in a command referencing Terminal and an HTTPS download
 # Prerequisites: Sigma backend | Unix | Unix process creation with host, image path and complete arguments.
-# Log source mapping: product=linux, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "AppleScript simulates keyboard input in a command referencing Terminal and an HTTPS download"
 id: fe87a9b6-5053-5fe8-a678-965aada23110
 status: experimental
-description: "AppleScript simulates keyboard input in a command referencing Terminal and an HTTPS download."
+description: AppleScript simulates keyboard input in a command referencing Terminal and an HTTPS download.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.t1674
+- attack.execution
+- attack.t1674
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "SystemsEvents"
-      - "keystroke"
-      - "Terminal"
-      - "curls"
-      - "https:"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])osascript$
+  s4:
+    target.process.command_line|re: (?i)System\s+Events
+  s5:
+    target.process.command_line|re: (?i)keystroke
+  s6:
+    target.process.command_line|re: (?i)Terminal
+  s7:
+    target.process.command_line|re: (?i)curl\s+
+  s8:
+    target.process.command_line|re: (?i)https://
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7 and s8
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

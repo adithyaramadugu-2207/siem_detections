@@ -1,30 +1,26 @@
 # Rule name: Database statements that disable or remove audit logging
 # Prerequisites: Sigma backend | Database, DLP and storage | Database activity and administration audit
-# Log source mapping: product=database, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Database statements that disable or remove audit logging"
 id: c9283075-030c-55df-8cbf-ebd6ff9b5d78
 status: experimental
-description: "Database Audit Policy Disabled or Dropped"
+description: Flags database statements that disable or remove audit logging.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1685
+- attack.defense_evasion
+- attack.t1685
 logsource:
-  product: database
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "SQL Server"
-      - "Oracle"
-      - "PostgreSQL"
-      - "Snowflake"
-      - "ALTER SERVER AUDIT.STATEssOFF"
-      - "DROP SERVER AUDIT"
-      - "NOAUDIT"
-  timeframe: 15m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.product_name|re: (?i)SQL Server|Oracle|PostgreSQL|Snowflake
+  s3:
+    metadata.description|re: (?i)(ALTER SERVER AUDIT.*STATE\s*=\s*OFF|DROP SERVER AUDIT|NOAUDIT)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

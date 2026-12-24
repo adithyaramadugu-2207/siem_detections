@@ -1,28 +1,34 @@
 # Rule name: Certificate utility adds a temporary CER file to a root trust store
 # Prerequisites: Sigma backend | Windows | Windows process creation with host, full executable path and original arguments.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Certificate utility adds a temporary CER file to a root trust store"
 id: 4aba4055-f2cb-563c-b575-83e3db735c8f
 status: experimental
-description: "Certificate utility adds a temporary CER file to a root trust store."
+description: Certificate utility adds a temporary CER file to a root trust store.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1553.004
+- attack.defense_evasion
+- attack.t1553.004
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "?root"
-      - "-addstore"
-      - "sroots"
-      - "Temp"
-      - ".cerb"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(^|[\\/])certutil\.exe$
+  s4:
+    target.process.command_line|re: (?i)-addstore
+  s5:
+    target.process.command_line|re: (?i)\s"?root"?\s+
+  s6:
+    target.process.command_line|re: (?i)\\Temp\\
+  s7:
+    target.process.command_line|re: (?i)\.cer\b
+  condition: s1 and s2 and s3 and s4 and s5 and s6 and s7
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

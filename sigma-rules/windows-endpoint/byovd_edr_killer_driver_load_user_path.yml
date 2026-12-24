@@ -1,31 +1,33 @@
 # Rule name: Driver file creation or kernel service commands referencing user-writable paths
 # Prerequisites: Sigma backend | Windows | Endpoint process creation with image and command line or driver file creation
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: flattened UDM | selection
 title: "Driver file creation or kernel service commands referencing user-writable paths"
 id: be70d33b-c896-57d5-ba53-0727354193b7
 status: experimental
-description: "Detects kernel driver (.sys) loads or service creations from user-writable paths typical of BYOVD EDR-killer kits."
+description: Flags driver file creation or kernel service commands referencing user-writable paths.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.t1543.003
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1543.003
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Users"
-      - "Temp"
-      - "ProgramData"
-      - "AppData..sys"
-      - "sc.exe"
-      - "create"
-      - "config.type.kernel.Users"
-  timeframe: 10m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: FILE_CREATION
+  s3:
+    target.file.full_path|re: (?i)\\(Users|Temp|ProgramData|AppData)\\.*\.sys$
+  s4:
+    metadata.event_type: PROCESS_LAUNCH
+  s5:
+    target.process.file.full_path|re: (?i)sc\.exe$
+  s6:
+    target.process.command_line|re: (?i)(create|config).*type=.*kernel.*\\(Users|Temp|ProgramData)\\
+  condition: s1 and (((s2) and s3) or (s4 and s5 and s6))
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: critical

@@ -1,30 +1,28 @@
 # Rule name: Cloud ingress changes referencing the unrestricted IPv4 range
 # Prerequisites: Sigma backend | Cloud infrastructure | Cloud provider management and data access audit
-# Log source mapping: product=cloud, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Cloud ingress changes referencing the unrestricted IPv4 range"
 id: 354a7426-d223-5823-8981-ed9afc8bbef2
 status: experimental
-description: "Cloud Security Group / Firewall Opened to 0.0.0.0/0 on Sensitive Port"
+description: Flags cloud ingress changes referencing the unrestricted IPv4 range.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1686.001
+- attack.defense_evasion
+- attack.t1686.001
 logsource:
-  product: cloud
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Amazon"
-      - "Microsoft"
-      - "Google"
-      - "AuthorizeSecurityGroupIngress"
-      - "CreateOrUpdateSecurityRules"
-      - "compute.firewalls.insert"
-      - "0.0.0.0"
-  timeframe: 15m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.vendor_name|re: (?i)Amazon|Microsoft|Google
+  s3:
+    metadata.product_event_type|re: (?i)(AuthorizeSecurityGroupIngress|CreateOrUpdateSecurityRules|compute\.firewalls\.insert)
+  s4:
+    metadata.description|re: 0\.0\.0\.0/0
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

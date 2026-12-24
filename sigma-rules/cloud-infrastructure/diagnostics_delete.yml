@@ -1,26 +1,26 @@
 # Rule name: Azure deletes a diagnostic setting
 # Prerequisites: Sigma backend | Cloud infrastructure | Azure Activity administrative operations.
-# Log source mapping: product=cloud, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Azure deletes a diagnostic setting"
 id: e2c7c11e-e0f2-5419-b257-a430d3beb68f
 status: experimental
-description: "Azure deletes a diagnostic setting."
+description: Azure deletes a diagnostic setting.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.defense_evasion
-  - attack.t1685.002
+- attack.defense_evasion
+- attack.t1685.002
 logsource:
-  product: cloud
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "AZURE_ACTIVITY"
-      - "Microsoft.Insights"
-      - "delete"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.log_type: AZURE_ACTIVITY
+  s3:
+    metadata.product_event_type|re: (?i)^Microsoft\.Insights/diagnosticSettings/delete$
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

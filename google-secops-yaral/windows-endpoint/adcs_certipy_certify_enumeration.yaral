@@ -1,0 +1,27 @@
+rule adcs_certipy_certify_enumeration {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects endpoint execution of ADCS enumeration/exploitation tools (Certify, Certipy, ForgeCert) or suspicious certutil CA template queries."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0007 Discovery, TA0006 Credential Access"
+    mitre_attack_technique = "T1649"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.command_line = /(Certify\.exe|certipy|ForgeCert|certutil.*-template|certutil.*-ca)/ nocase
+    $host != ""
+
+  match:
+    $host over 10m
+
+  outcome:
+    $risk_score = 88
+    $cmds = array_distinct($e.target.process.command_line)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,27 +1,34 @@
 # Rule name: Temporary Linux executable successfully writes into a protected process with ptrace
 # Prerequisites: Sigma backend | Endpoint alerts | Central Linux syscall audit enriched with verified target image and successful decoded ptrace operation.
-# Log source mapping: product=endpoint, service=edr_alert
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): linux_trace_sensors, successful_ptrace_poke_operations, protected_linux_service_images
 title: "Temporary Linux executable successfully writes into a protected process with ptrace"
 id: d7594f17-0e8a-5513-9241-a6003b6934ae
 status: experimental
-description: "A temporary Linux executable successfully writes into a protected process with ptrace."
+description: A temporary Linux executable successfully writes into a protected process with ptrace.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.privilege_escalation
-  - attack.defense_evasion
-  - attack.t1055.008
+- attack.privilege_escalation
+- attack.defense_evasion
+- attack.t1055.008
 logsource:
-  product: endpoint
-  service: edr_alert
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "tmp"
-      - "var"
-      - "shm"
-  timeframe: 5m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    target.process.product_specific_process_id|re: .+
+  s3:
+    ref.linux_trace_sensors: true
+  s4:
+    ref.successful_ptrace_poke_operations: true
+  s5:
+    principal.process.file.full_path|re: ^/(tmp|var/tmp|dev/shm)/.+
+  s6:
+    ref.protected_linux_service_images: true
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

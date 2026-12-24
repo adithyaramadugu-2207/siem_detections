@@ -1,21 +1,23 @@
 # Rule name: DNS names containing a Punycode label
 # Prerequisites: Sigma backend | DNS | DNS resolver query and response logs
-# Log source mapping: product=dns, service=query
+# Log source mapping: flattened UDM | selection
 title: "DNS names containing a Punycode label"
 id: 4f0d8105-8c5b-58a2-8e5a-7190008eb009
 status: experimental
-description: "DNS Query to Punycode (xn--) Homograph Domain"
+description: Flags DNS names containing a Punycode label.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
-  product: dns
-  service: query
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - ".xn--"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_DNS
+  s3:
+    network.dns.questions.name|re: (?i)(^|\.)xn--
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

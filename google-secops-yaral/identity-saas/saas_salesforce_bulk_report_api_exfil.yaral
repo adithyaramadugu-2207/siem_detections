@@ -1,0 +1,27 @@
+rule saas_salesforce_bulk_report_api_exfil {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects >=10 Salesforce ReportExport or bulk ApiEvent queries by a single user within 30m."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0009 Collection, TA0010 Exfiltration"
+    mitre_attack_technique = "T1213, T1048"
+
+  events:
+    $e.metadata.product_name = /Salesforce/ nocase
+    $e.metadata.product_event_type = /(ReportExport|BulkApi|ApiEvent)/ nocase
+    $e.principal.user.userid = $user
+    $user != ""
+
+  match:
+    $user over 30m
+
+  outcome:
+    $risk_score = 85
+    $op_count = count($e.metadata.id)
+
+  condition:
+    $op_count >= 10
+
+  options:
+    suppression_window = 2h
+}

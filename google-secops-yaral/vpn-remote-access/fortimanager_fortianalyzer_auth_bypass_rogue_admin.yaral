@@ -17,11 +17,13 @@ rule fortimanager_fortianalyzer_auth_anomalies_rogue_admin_creation_or_unexpecte
     severity = "CRITICAL"
     reference = "CVE-2026-147577, FG-IR-26-290"
 
+    mitre_attack_tactic = "TA0001 Initial Access"
+
   events:
     $fmg.metadata.vendor_name = "Fortinet"
     $fmg.metadata.product_name = /FortiManager|FortiAnalyzer/ nocase
     $fmg.principal.ip = $fmg_ip
-    ($fmg.metadata.event_type = /USER_CREATION|USER_LOGIN/ or
+    (($fmg.metadata.event_type = "USER_CREATION" or $fmg.metadata.event_type = "USER_LOGIN") or
      $fmg.metadata.description = /(a_auth_keys\.bak|add admin|authorized_keys)/ nocase)
 
     $net.metadata.event_type = "NETWORK_CONNECTION"

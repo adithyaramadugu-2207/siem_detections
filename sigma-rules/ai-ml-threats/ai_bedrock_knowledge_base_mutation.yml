@@ -1,27 +1,31 @@
 # Rule name: Unapproved actor changes Bedrock knowledge base documents
 # Prerequisites: Sigma backend | AI and ML | AWS_CLOUDTRAIL event stream
-# Log source mapping: product=ai_ml, service=audit
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): ai_knowledge_writers
 title: "Unapproved actor changes Bedrock knowledge base documents"
 id: 8b65f361-271a-5bcf-8c33-6106289b4b66
 status: experimental
-description: "An actor outside the approved ingestion list requests direct ingestion or deletion of Bedrock knowledge base documents."
+description: An actor outside the approved ingestion list requests direct ingestion or deletion of Bedrock knowledge base documents.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.impact
-  - attack.t1565.001
+- attack.impact
+- attack.t1565.001
 logsource:
-  product: ai_ml
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "AWS_CLOUDTRAIL"
-      - "bedrock.amazonaws.com"
-      - "IngestKnowledgeBaseDocuments"
-      - "DeleteKnowledgeBaseDocuments"
-  timeframe: 10m
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.log_type: AWS_CLOUDTRAIL
+  s3:
+    target.application|cased: bedrock.amazonaws.com
+  s4:
+    metadata.product_event_type|re: ^(IngestKnowledgeBaseDocuments|DeleteKnowledgeBaseDocuments)$
+  s5:
+    ref.ai_knowledge_writers: false
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

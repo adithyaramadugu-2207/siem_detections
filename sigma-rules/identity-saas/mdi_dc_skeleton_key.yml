@@ -1,26 +1,35 @@
 # Rule name: Defender for Identity reports a suspected skeleton key downgrade on an inventoried domain controller
 # Prerequisites: Sigma backend | Identity and SaaS | Microsoft Defender for Identity alerts with normalized affected host, exact title and alert ID.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: flattened UDM | selection
+# Reference membership (ref.NAME): mdi_alert_products, mdi_alert_types, mdi_domain_controllers
 title: "Defender for Identity reports a suspected skeleton key downgrade on an inventoried domain controller"
 id: ac57a5fe-f7b4-5310-84b8-a8a0b2dd4c95
 status: experimental
-description: "Defender for Identity reports a suspected skeleton key downgrade on an inventoried domain controller."
+description: Defender for Identity reports a suspected skeleton key downgrade on an inventoried domain controller.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.persistence
-  - attack.defense_evasion
-  - attack.credential_access
-  - attack.t1556.001
+- attack.persistence
+- attack.defense_evasion
+- attack.credential_access
+- attack.t1556.001
 logsource:
-  product: identity
-  service: authentication
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Suspected skeleton key attack (encryption downgrade)"
-  timeframe: 5m
-  condition: selection
+  s1:
+    metadata.product_log_id|re: .+
+  s2:
+    target.hostname|re: .+
+  s3:
+    ref.mdi_alert_products: true
+  s4:
+    ref.mdi_alert_types: true
+  s5:
+    security_result.rule_name: Suspected skeleton key attack (encryption downgrade)
+  s6:
+    ref.mdi_domain_controllers: true
+  condition: s1 and s2 and s3 and s4 and s5 and s6
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

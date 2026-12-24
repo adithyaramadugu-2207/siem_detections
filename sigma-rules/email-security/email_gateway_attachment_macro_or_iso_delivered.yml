@@ -1,31 +1,28 @@
 # Rule name: Allowed messages with potentially dangerous attachment extensions
 # Prerequisites: Sigma backend | Email security | Mail gateway delivery and threat verdicts
-# Log source mapping: product=email, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Allowed messages with potentially dangerous attachment extensions"
 id: 34d44d57-53c6-5d60-bed6-adbfbd60b6c7
 status: experimental
-description: "Email Gateway Delivered Risky Attachment (.iso/.lnk/.html/.hta)"
+description: Flags allowed messages with potentially dangerous attachment extensions.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.initial_access
-  - attack.t1566.001
+- attack.initial_access
+- attack.t1566.001
 logsource:
-  product: email
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "Proofpoint"
-      - "Mimecast"
-      - "Barracuda"
-      - "Defender for Office"
-      - "Exchange"
-      - ".iso"
-      - "img"
-      - "lnk"
-  timeframe: 15m
-  condition: selection
+  s1:
+    metadata.id|re: .+
+  s2:
+    metadata.product_name|re: (?i)Proofpoint|Mimecast|Barracuda|Defender for Office|Exchange
+  s3:
+    security_result.action: ALLOW
+  s4:
+    target.file.full_path|re: (?i)\.(iso|img|lnk|hta|html|js|vbs|one)$
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

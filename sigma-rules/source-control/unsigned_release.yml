@@ -1,24 +1,26 @@
 # Rule name: Production deployment admits an artifact whose provenance check failed
 # Prerequisites: Sigma backend | Source control | CI admission decision joined to GitHub release metadata and repository name.
-# Log source mapping: product=cicd, service=audit
+# Log source mapping: flattened UDM | selection
 title: "Production deployment admits an artifact whose provenance check failed"
 id: a6b749be-47fc-5be5-939f-c71d70755105
 status: experimental
-description: "A production deployment admits an artifact whose provenance check failed."
+description: A production deployment admits an artifact whose provenance check failed.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.initial_access
-  - attack.t1195.002
+- attack.initial_access
+- attack.t1195.002
 logsource:
-  product: cicd
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "production_release_invalid_provenance"
-  timeframe: 5m
-  condition: selection
+  s1:
+    target.resource.name|re: .+
+  s2:
+    security_result.rule_name|cased: production_release_invalid_provenance
+  s3:
+    security_result.action: ALLOW
+  condition: s1 and s2 and s3
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
