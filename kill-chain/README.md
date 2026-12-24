@@ -47,7 +47,7 @@ Pre-access scanning maps to Reconnaissance. Internal fan-out after access is Dis
 
 ### Edge firewall
 
-**Inbound RDP traffic is blocked across 20 addresses on one port** · Partial · [Sigma](01-reconnaissance/edge-firewall/ckc_blocked_ip_sweep.yml) · [YARA-L](../google-secops-yaral/network-firewall/ckc_blocked_ip_sweep.yaral)
+**Inbound RDP traffic is blocked across 20 addresses on one port** · Partial · [Sigma](01-reconnaissance/edge-firewall/blocked_ip_sweep.yml) · [YARA-L](../google-secops-yaral/network-firewall/blocked_ip_sweep.yaral)
 
 - [T1595 Active Scanning → T1595.001 Scanning IP Blocks](https://attack.mitre.org/techniques/T1595/001/) · TA0043 Reconnaissance
 - **Medium** — A horizontal scan exposes targeting but the firewall denied access.
@@ -56,14 +56,14 @@ Pre-access scanning maps to Reconnaissance. Internal fan-out after access is Dis
 
 ### Public WAF
 
-**Scanner user agent requests ten distinct web resources** · Partial · [Sigma](01-reconnaissance/public-waf/ckc_vulnerability_probe.yml) · [YARA-L](../google-secops-yaral/waf-load-balancer/ckc_vulnerability_probe.yaral)
+**Scanner user agent requests ten distinct web resources** · Partial · [Sigma](01-reconnaissance/public-waf/vulnerability_probe.yml) · [YARA-L](../google-secops-yaral/waf-load-balancer/vulnerability_probe.yaral)
 
 - [T1595 Active Scanning → T1595.002 Vulnerability Scanning](https://attack.mitre.org/techniques/T1595/002/) · TA0043 Reconnaissance
 - **Medium** — A named scanner is useful evidence of intent but headers are spoofable.
 - **Source** — Public reverse proxy or WAF access logs with user agents. 10 distinct target.url values per principal.ip, target.hostname in 5m.
 - **False positives** — Approved vulnerability assessment. **Tune** — Exclude scheduled scanner identities and verify decoded paths.
 
-**One client hits 25 distinct missing administrative paths** · Partial · [Sigma](01-reconnaissance/public-waf/ckc_web_path_sweep.yml) · [YARA-L](../google-secops-yaral/waf-load-balancer/ckc_web_path_sweep.yaral)
+**One client hits 25 distinct missing administrative paths** · Partial · [Sigma](01-reconnaissance/public-waf/web_path_sweep.yml) · [YARA-L](../google-secops-yaral/waf-load-balancer/web_path_sweep.yaral)
 
 - [T1595 Active Scanning → T1595.003 Wordlist Scanning](https://attack.mitre.org/techniques/T1595/003/) · TA0043 Reconnaissance
 - **Medium** — Broad failed probing often precedes exploitation but may be research.
@@ -76,14 +76,14 @@ Resource Development is the closest fit. Both signals require external monitorin
 
 ### Threat intelligence
 
-**Brand monitoring reports a newly registered impersonation domain** · Partial · [Sigma](02-weaponization/threat-intelligence/ckc_lookalike_domain.yml) · [YARA-L](../google-secops-yaral/threat-intel/ckc_lookalike_domain.yaral)
+**Brand monitoring reports a newly registered impersonation domain** · Partial · [Sigma](02-weaponization/threat-intelligence/lookalike_domain.yml) · [YARA-L](../google-secops-yaral/threat-intel/lookalike_domain.yaral)
 
 - [T1583 Acquire Infrastructure → T1583.001 Domains](https://attack.mitre.org/techniques/T1583/001/) · TA0042 Resource Development
 - **Medium** — External staging warrants investigation but registration does not prove targeting.
 - **Source** — Brand monitoring feed normalized with a confirmed new lookalike registration verdict and observed domain. One matching event.
 - **False positives** — Defensive registrations by brand counsel. **Tune** — Exclude controlled domains and require verified registration time and similarity.
 
-**External monitoring confirms a malicious payload staged on a brand lure** · Partial · [Sigma](02-weaponization/threat-intelligence/ckc_staged_payload.yml) · [YARA-L](../google-secops-yaral/threat-intel/ckc_staged_payload.yaral)
+**External monitoring confirms a malicious payload staged on a brand lure** · Partial · [Sigma](02-weaponization/threat-intelligence/staged_payload.yml) · [YARA-L](../google-secops-yaral/threat-intel/staged_payload.yaral)
 
 - [T1608 Stage Capabilities → T1608.001 Upload Malware](https://attack.mitre.org/techniques/T1608/001/) · TA0042 Resource Development
 - **High** — A functioning hosted payload creates a near-term delivery risk.
@@ -96,7 +96,7 @@ Initial Access covers contact with a victim, including phishing and compromised 
 
 ### Email gateway
 
-**Mail gateway permits an executable disguised with a document extension** · Partial · [Sigma](03-delivery/email-gateway/ckc_delivered_archive_lure.yml) · [YARA-L](../google-secops-yaral/email-security/ckc_delivered_archive_lure.yaral)
+**Mail gateway permits an executable disguised with a document extension** · Partial · [Sigma](03-delivery/email-gateway/delivered_archive_lure.yml) · [YARA-L](../google-secops-yaral/email-security/delivered_archive_lure.yaral)
 
 - [T1566 Phishing → T1566.001 Spearphishing Attachment](https://attack.mitre.org/techniques/T1566/001/) · TA0001 Initial Access
 - **High** — A recipient can execute the disguised attachment.
@@ -105,7 +105,7 @@ Initial Access covers contact with a victim, including phishing and compromised 
 
 ### GitHub and CI
 
-**A production deployment admits an artifact whose provenance check failed** · Partial · [Sigma](03-delivery/github-and-ci/ckc_unsigned_release.yml) · [YARA-L](../google-secops-yaral/source-control/ckc_unsigned_release.yaral)
+**A production deployment admits an artifact whose provenance check failed** · Partial · [Sigma](03-delivery/github-and-ci/unsigned_release.yml) · [YARA-L](../google-secops-yaral/source-control/unsigned_release.yaral)
 
 - [T1195 Supply Chain Compromise → T1195.002 Compromise Software Supply Chain](https://attack.mitre.org/techniques/T1195/002/) · TA0001 Initial Access
 - **High** — A failed supply chain control permits delivery to downstream environments.
@@ -114,7 +114,7 @@ Initial Access covers contact with a victim, including phishing and compromised 
 
 ### Microsoft 365
 
-**Exchange delivers a message with a positive credential phishing URL finding** · Partial · [Sigma](03-delivery/microsoft-365/ckc_delivered_credential_link.yml) · [YARA-L](../google-secops-yaral/email-security/ckc_delivered_credential_link.yaral)
+**Exchange delivers a message with a positive credential phishing URL finding** · Partial · [Sigma](03-delivery/microsoft-365/delivered_credential_link.yml) · [YARA-L](../google-secops-yaral/email-security/delivered_credential_link.yaral)
 
 - [T1566 Phishing → T1566.002 Spearphishing Link](https://attack.mitre.org/techniques/T1566/002/) · TA0001 Initial Access
 - **High** — A known credential lure reached a mailbox.
@@ -123,7 +123,7 @@ Initial Access covers contact with a victim, including phishing and compromised 
 
 ### Web proxy
 
-**A proxy permits a response classified as a browser exploit landing page** · Partial · [Sigma](03-delivery/web-proxy/ckc_drive_by_verdict.yml) · [YARA-L](../google-secops-yaral/web-proxy/ckc_drive_by_verdict.yaral)
+**A proxy permits a response classified as a browser exploit landing page** · Partial · [Sigma](03-delivery/web-proxy/drive_by_verdict.yml) · [YARA-L](../google-secops-yaral/web-proxy/drive_by_verdict.yaral)
 
 - [T1189 Drive-by Compromise](https://attack.mitre.org/techniques/T1189/) · TA0001 Initial Access
 - **High** — The response reached the browser but endpoint execution remains unknown.
@@ -136,7 +136,7 @@ Use Initial Access when a service or account admits the adversary, and Execution
 
 ### AWS
 
-**CloudTrail records successful root console access** · Direct · [Sigma](04-exploitation/aws/ckc_root_access.yml) · [YARA-L](../google-secops-yaral/cloud-infrastructure/ckc_root_access.yaral)
+**CloudTrail records successful root console access** · Direct · [Sigma](04-exploitation/aws/root_access.yml) · [YARA-L](../google-secops-yaral/cloud-infrastructure/root_access.yaral)
 
 - [T1078 Valid Accounts → T1078.004 Cloud Accounts](https://attack.mitre.org/techniques/T1078/004/) · TA0005 Stealth, TA0003 Persistence, TA0004 Privilege Escalation, TA0001 Initial Access
 - **High** — Root access bypasses ordinary delegated role boundaries.
@@ -145,7 +145,7 @@ Use Initial Access when a service or account admits the adversary, and Execution
 
 ### Azure
 
-**Azure requests execution through VM Run Command** · Direct · [Sigma](04-exploitation/azure/ckc_vm_run_command.yml) · [YARA-L](../google-secops-yaral/cloud-infrastructure/ckc_vm_run_command.yaral)
+**Azure requests execution through VM Run Command** · Direct · [Sigma](04-exploitation/azure/vm_run_command.yml) · [YARA-L](../google-secops-yaral/cloud-infrastructure/vm_run_command.yaral)
 
 - [T1651 Cloud Administration Command](https://attack.mitre.org/techniques/T1651/) · TA0002 Execution
 - **High** — Control-plane execution can bypass interactive host access.
@@ -154,7 +154,7 @@ Use Initial Access when a service or account admits the adversary, and Execution
 
 ### Endpoint protection
 
-**Endpoint prevention reports a blocked client exploit** · Partial · [Sigma](04-exploitation/endpoint-protection/ckc_exploit_prevention.yml) · [YARA-L](../google-secops-yaral/endpoint-alerts/ckc_exploit_prevention.yaral)
+**Endpoint prevention reports a blocked client exploit** · Partial · [Sigma](04-exploitation/endpoint-protection/exploit_prevention.yml) · [YARA-L](../google-secops-yaral/endpoint-alerts/exploit_prevention.yaral)
 
 - [T1203 Exploitation for Client Execution](https://attack.mitre.org/techniques/T1203/) · TA0002 Execution
 - **High** — Blocking reduces immediate impact but nearby attempts may have succeeded.
@@ -163,7 +163,7 @@ Use Initial Access when a service or account admits the adversary, and Execution
 
 ### Entra ID and Okta
 
-**One IP generates rejected logins for 15 different users** · Partial · [Sigma](04-exploitation/entra-id-and-okta/ckc_idp_spray.yml) · [YARA-L](../google-secops-yaral/identity-saas/ckc_idp_spray.yaral)
+**One IP generates rejected logins for 15 different users** · Partial · [Sigma](04-exploitation/entra-id-and-okta/idp_spray.yml) · [YARA-L](../google-secops-yaral/identity-saas/idp_spray.yaral)
 
 - [T1110 Brute Force → T1110.003 Password Spraying](https://attack.mitre.org/techniques/T1110/003/) · TA0006 Credential Access
 - **High** — Multiple targeted accounts increase compromise likelihood even without known success.
@@ -172,7 +172,7 @@ Use Initial Access when a service or account admits the adversary, and Execution
 
 ### Kubernetes
 
-**Kubernetes API receives an interactive shell exec request** · Direct · [Sigma](04-exploitation/kubernetes/ckc_exec_shell.yml) · [YARA-L](../google-secops-yaral/containers-kubernetes/ckc_exec_shell.yaral)
+**Kubernetes API receives an interactive shell exec request** · Direct · [Sigma](04-exploitation/kubernetes/exec_shell.yml) · [YARA-L](../google-secops-yaral/containers-kubernetes/exec_shell.yaral)
 
 - [T1609 Container Administration Command](https://attack.mitre.org/techniques/T1609/) · TA0002 Execution
 - **High** — Direct workload shell access enables changes outside the delivery pipeline.
@@ -181,7 +181,7 @@ Use Initial Access when a service or account admits the adversary, and Execution
 
 ### Linux
 
-**A web worker launches a shell that references a remote download** · Direct · [Sigma](04-exploitation/linux/ckc_web_shell_fetch.yml) · [YARA-L](../google-secops-yaral/linux-macos/ckc_web_shell_fetch.yaral) · [CQL](../crowdstrike-cql/linux-macos/ckc_web_shell_fetch.cql) · [S1QL](../sentinelone-dv/linux-macos/ckc_web_shell_fetch.s1ql)
+**A web worker launches a shell that references a remote download** · Direct · [Sigma](04-exploitation/linux/web_shell_fetch.yml) · [YARA-L](../google-secops-yaral/linux-macos/web_shell_fetch.yaral) · [CQL](../crowdstrike-cql/linux-macos/web_shell_fetch.cql) · [S1QL](../sentinelone-dv/linux-macos/web_shell_fetch.s1ql)
 
 - [T1059 Command and Scripting Interpreter → T1059.004 Unix Shell](https://attack.mitre.org/techniques/T1059/004/) · TA0002 Execution
 - **High** — An internet service spawning a download shell suggests server-side execution.
@@ -190,7 +190,7 @@ Use Initial Access when a service or account admits the adversary, and Execution
 
 ### Public WAF
 
-**WAF permits an injection pattern on an externally served application** · Partial · [Sigma](04-exploitation/public-waf/ckc_allowed_injection.yml) · [YARA-L](../google-secops-yaral/waf-load-balancer/ckc_allowed_injection.yaral)
+**WAF permits an injection pattern on an externally served application** · Partial · [Sigma](04-exploitation/public-waf/allowed_injection.yml) · [YARA-L](../google-secops-yaral/waf-load-balancer/allowed_injection.yaral)
 
 - [T1190 Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190/) · TA0001 Initial Access
 - **High** — A reachable request bypassed filtering but a 200 does not prove compromise.
@@ -199,7 +199,7 @@ Use Initial Access when a service or account admits the adversary, and Execution
 
 ### SAP on Windows
 
-**SAP starts a command interpreter referencing PowerShell** · Direct · [Sigma](04-exploitation/sap-on-windows/ckc_sap_shell.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/ckc_sap_shell.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/ckc_sap_shell.cql) · [S1QL](../sentinelone-dv/windows-endpoint/ckc_sap_shell.s1ql)
+**SAP starts a command interpreter referencing PowerShell** · Direct · [Sigma](04-exploitation/sap-on-windows/sap_shell.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/sap_shell.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/sap_shell.cql) · [S1QL](../sentinelone-dv/windows-endpoint/sap_shell.s1ql)
 
 - [T1059 Command and Scripting Interpreter → T1059.003 Windows Command Shell](https://attack.mitre.org/techniques/T1059/003/) · TA0002 Execution
 - **High** — Chained interpreters under the service account can reach business data.
@@ -208,7 +208,7 @@ Use Initial Access when a service or account admits the adversary, and Execution
 
 ### SQL Server
 
-**SQL Server starts PowerShell with an encoded command option** · Direct · [Sigma](04-exploitation/sql-server/ckc_sql_encoded_ps.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/ckc_sql_encoded_ps.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/ckc_sql_encoded_ps.cql) · [S1QL](../sentinelone-dv/windows-endpoint/ckc_sql_encoded_ps.s1ql)
+**SQL Server starts PowerShell with an encoded command option** · Direct · [Sigma](04-exploitation/sql-server/sql_encoded_ps.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/sql_encoded_ps.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/sql_encoded_ps.cql) · [S1QL](../sentinelone-dv/windows-endpoint/sql_encoded_ps.s1ql)
 
 - [T1059 Command and Scripting Interpreter → T1059.001 PowerShell](https://attack.mitre.org/techniques/T1059/001/) · TA0002 Execution
 - **High** — Execution under a database service identity creates a high-impact pivot.
@@ -217,7 +217,7 @@ Use Initial Access when a service or account admits the adversary, and Execution
 
 ### VPN appliances
 
-**VPN appliance accepts a session flagged by its authentication risk engine** · Partial · [Sigma](04-exploitation/vpn-appliances/ckc_vpn_anonymous_login.yml) · [YARA-L](../google-secops-yaral/vpn-remote-access/ckc_vpn_anonymous_login.yaral)
+**VPN appliance accepts a session flagged by its authentication risk engine** · Partial · [Sigma](04-exploitation/vpn-appliances/vpn_anonymous_login.yml) · [YARA-L](../google-secops-yaral/vpn-remote-access/vpn_anonymous_login.yaral)
 
 - [T1133 External Remote Services](https://attack.mitre.org/techniques/T1133/) · TA0003 Persistence, TA0001 Initial Access
 - **High** — Remote access was granted from an unusual network.
@@ -226,14 +226,14 @@ Use Initial Access when a service or account admits the adversary, and Execution
 
 ### Windows
 
-**MSHTA launches with an HTTPS argument** · Direct · [Sigma](04-exploitation/windows/ckc_mshta_remote.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/ckc_mshta_remote.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/ckc_mshta_remote.cql) · [S1QL](../sentinelone-dv/windows-endpoint/ckc_mshta_remote.s1ql)
+**MSHTA launches with an HTTPS argument** · Direct · [Sigma](04-exploitation/windows/mshta_remote.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/mshta_remote.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/mshta_remote.cql) · [S1QL](../sentinelone-dv/windows-endpoint/mshta_remote.s1ql)
 
 - [T1218 System Binary Proxy Execution → T1218.005 Mshta](https://attack.mitre.org/techniques/T1218/005/) · TA0005 Stealth
 - **High** — A signed system utility can proxy execution of remote script content.
 - **Source** — Windows process creation with full image, command line. One matching event.
 - **False positives** — Legacy intranet help applications. **Tune** — Allow verified internal application paths and trusted parents.
 
-**Word launches PowerShell with an encoded command option** · Direct · [Sigma](04-exploitation/windows/ckc_word_encoded_ps.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/ckc_word_encoded_ps.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/ckc_word_encoded_ps.cql) · [S1QL](../sentinelone-dv/windows-endpoint/ckc_word_encoded_ps.s1ql)
+**Word launches PowerShell with an encoded command option** · Direct · [Sigma](04-exploitation/windows/word_encoded_ps.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/word_encoded_ps.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/word_encoded_ps.cql) · [S1QL](../sentinelone-dv/windows-endpoint/word_encoded_ps.s1ql)
 
 - [T1059 Command and Scripting Interpreter → T1059.001 PowerShell](https://attack.mitre.org/techniques/T1059/001/) · TA0002 Execution
 - **High** — Script execution from a document with obfuscated input is unusual.
@@ -242,7 +242,7 @@ Use Initial Access when a service or account admits the adversary, and Execution
 
 ### macOS
 
-**AppleScript runs a shell expression referencing a download utility** · Direct · [Sigma](04-exploitation/macos/ckc_apple_script_shell.yml) · [YARA-L](../google-secops-yaral/linux-macos/ckc_apple_script_shell.yaral) · [CQL](../crowdstrike-cql/linux-macos/ckc_apple_script_shell.cql) · [S1QL](../sentinelone-dv/linux-macos/ckc_apple_script_shell.s1ql)
+**AppleScript runs a shell expression referencing a download utility** · Direct · [Sigma](04-exploitation/macos/apple_script_shell.yml) · [YARA-L](../google-secops-yaral/linux-macos/apple_script_shell.yaral) · [CQL](../crowdstrike-cql/linux-macos/apple_script_shell.cql) · [S1QL](../sentinelone-dv/linux-macos/apple_script_shell.s1ql)
 
 - [T1059 Command and Scripting Interpreter → T1059.002 AppleScript](https://attack.mitre.org/techniques/T1059/002/) · TA0002 Execution
 - **High** — Scripted downloads bypass normal browser controls.
@@ -255,14 +255,14 @@ Persistence includes account grants, services and configuration changes. Privile
 
 ### AWS
 
-**An IAM caller creates console credentials for an existing user** · Direct · [Sigma](05-installation/aws/ckc_login_profile.yml) · [YARA-L](../google-secops-yaral/cloud-infrastructure/ckc_login_profile.yaral)
+**An IAM caller creates console credentials for an existing user** · Direct · [Sigma](05-installation/aws/login_profile.yml) · [YARA-L](../google-secops-yaral/cloud-infrastructure/login_profile.yaral)
 
 - [T1098 Account Manipulation → T1098.001 Additional Cloud Credentials](https://attack.mitre.org/techniques/T1098/001/) · TA0003 Persistence, TA0004 Privilege Escalation
 - **High** — A new authentication path permits durable interactive access.
 - **Source** — AWS CloudTrail IAM management events. One matching event.
 - **False positives** — Initial user provisioning. **Tune** — Correlate with the IAM lifecycle request and flag old API-only identities.
 
-**A caller requests that CloudTrail logging stop** · Direct · [Sigma](05-installation/aws/ckc_stop_trail.yml) · [YARA-L](../google-secops-yaral/cloud-infrastructure/ckc_stop_trail.yaral)
+**A caller requests that CloudTrail logging stop** · Direct · [Sigma](05-installation/aws/stop_trail.yml) · [YARA-L](../google-secops-yaral/cloud-infrastructure/stop_trail.yaral)
 
 - [T1685 Disable or Modify Tools → T1685.002 Disable or Modify Cloud Log](https://attack.mitre.org/techniques/T1685/002/) · TA0112 Defense Impairment
 - **High** — Loss of audit continuity can hide persistence and follow-on actions.
@@ -271,7 +271,7 @@ Persistence includes account grants, services and configuration changes. Privile
 
 ### Active Directory
 
-**Windows logs a member addition to a privileged domain group** · Direct · [Sigma](05-installation/active-directory/ckc_privileged_group_add.yml) · [YARA-L](../google-secops-yaral/identity-saas/ckc_privileged_group_add.yaral)
+**Windows logs a member addition to a privileged domain group** · Direct · [Sigma](05-installation/active-directory/privileged_group_add.yml) · [YARA-L](../google-secops-yaral/identity-saas/privileged_group_add.yaral)
 
 - [T1098 Account Manipulation → T1098.007 Additional Local or Domain Groups](https://attack.mitre.org/techniques/T1098/007/) · TA0003 Persistence, TA0004 Privilege Escalation
 - **High** — Membership can establish durable administrative control.
@@ -280,7 +280,7 @@ Persistence includes account grants, services and configuration changes. Privile
 
 ### Azure
 
-**Azure deletes a diagnostic setting** · Direct · [Sigma](05-installation/azure/ckc_diagnostics_delete.yml) · [YARA-L](../google-secops-yaral/cloud-infrastructure/ckc_diagnostics_delete.yaral)
+**Azure deletes a diagnostic setting** · Direct · [Sigma](05-installation/azure/diagnostics_delete.yml) · [YARA-L](../google-secops-yaral/cloud-infrastructure/diagnostics_delete.yaral)
 
 - [T1685 Disable or Modify Tools → T1685.002 Disable or Modify Cloud Log](https://attack.mitre.org/techniques/T1685/002/) · TA0112 Defense Impairment
 - **High** — Audit export may stop before downstream controls can respond.
@@ -289,14 +289,14 @@ Persistence includes account grants, services and configuration changes. Privile
 
 ### Entra ID
 
-**An Entra policy update includes a new disabled state** · Direct · [Sigma](05-installation/entra-id/ckc_disable_conditional_access.yml) · [YARA-L](../google-secops-yaral/identity-saas/ckc_disable_conditional_access.yaral)
+**An Entra policy update includes a new disabled state** · Direct · [Sigma](05-installation/entra-id/disable_conditional_access.yml) · [YARA-L](../google-secops-yaral/identity-saas/disable_conditional_access.yaral)
 
 - [T1556 Modify Authentication Process → T1556.009 Conditional Access Policies](https://attack.mitre.org/techniques/T1556/009/) · TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access
 - **High** — Disabling sign-in restrictions can expose a protected identity population.
 - **Source** — Entra audit with changed properties normalized to newState in description. One matching event.
 - **False positives** — Controlled replacement of a conditional access policy. **Tune** — Verify a replacement is enforcing the same population and controls.
 
-**An identity administrator assigns a privileged Entra role** · Direct · [Sigma](05-installation/entra-id/ckc_role_assignment.yml) · [YARA-L](../google-secops-yaral/identity-saas/ckc_role_assignment.yaral)
+**An identity administrator assigns a privileged Entra role** · Direct · [Sigma](05-installation/entra-id/role_assignment.yml) · [YARA-L](../google-secops-yaral/identity-saas/role_assignment.yaral)
 
 - [T1098 Account Manipulation → T1098.003 Additional Cloud Roles](https://attack.mitre.org/techniques/T1098/003/) · TA0003 Persistence, TA0004 Privilege Escalation
 - **High** — Administrative grants can persist after the original login ends.
@@ -305,7 +305,7 @@ Persistence includes account grants, services and configuration changes. Privile
 
 ### GCP
 
-**IAM creates or imports a service account key** · Direct · [Sigma](05-installation/gcp/ckc_service_account_key.yml) · [YARA-L](../google-secops-yaral/cloud-infrastructure/ckc_service_account_key.yaral)
+**IAM creates or imports a service account key** · Direct · [Sigma](05-installation/gcp/service_account_key.yml) · [YARA-L](../google-secops-yaral/cloud-infrastructure/service_account_key.yaral)
 
 - [T1098 Account Manipulation → T1098.001 Additional Cloud Credentials](https://attack.mitre.org/techniques/T1098/001/) · TA0003 Persistence, TA0004 Privilege Escalation
 - **High** — Long-lived service credentials can escape short-lived identity controls.
@@ -314,7 +314,7 @@ Persistence includes account grants, services and configuration changes. Privile
 
 ### Kubernetes
 
-**Audit shows a newly created cluster binding to cluster-admin** · Direct · [Sigma](05-installation/kubernetes/ckc_cluster_admin_binding.yml) · [YARA-L](../google-secops-yaral/containers-kubernetes/ckc_cluster_admin_binding.yaral)
+**Audit shows a newly created cluster binding to cluster-admin** · Direct · [Sigma](05-installation/kubernetes/cluster_admin_binding.yml) · [YARA-L](../google-secops-yaral/containers-kubernetes/cluster_admin_binding.yaral)
 
 - [T1098 Account Manipulation → T1098.006 Additional Container Cluster Roles](https://attack.mitre.org/techniques/T1098/006/) · TA0003 Persistence, TA0004 Privilege Escalation
 - **High** — A cluster-wide admin binding can preserve unrestricted access.
@@ -323,14 +323,14 @@ Persistence includes account grants, services and configuration changes. Privile
 
 ### Linux
 
-**A Bash command appends to an SSH authorized keys file** · Direct · [Sigma](05-installation/linux/ckc_ssh_key_append.yml) · [YARA-L](../google-secops-yaral/linux-macos/ckc_ssh_key_append.yaral) · [CQL](../crowdstrike-cql/linux-macos/ckc_ssh_key_append.cql) · [S1QL](../sentinelone-dv/linux-macos/ckc_ssh_key_append.s1ql)
+**A Bash command appends to an SSH authorized keys file** · Direct · [Sigma](05-installation/linux/ssh_key_append.yml) · [YARA-L](../google-secops-yaral/linux-macos/ssh_key_append.yaral) · [CQL](../crowdstrike-cql/linux-macos/ssh_key_append.cql) · [S1QL](../sentinelone-dv/linux-macos/ssh_key_append.s1ql)
 
 - [T1098 Account Manipulation → T1098.004 SSH Authorized Keys](https://attack.mitre.org/techniques/T1098/004/) · TA0003 Persistence, TA0004 Privilege Escalation
 - **High** — An added key may bypass account password rotation.
 - **Source** — Linux process creation with full image, command line. One matching event.
 - **False positives** — Infrastructure provisioning. **Tune** — Verify key fingerprint and approved provisioning windows.
 
-**Systemd links a service unit from temporary storage** · Direct · [Sigma](05-installation/linux/ckc_systemd_link_tmp.yml) · [YARA-L](../google-secops-yaral/linux-macos/ckc_systemd_link_tmp.yaral) · [CQL](../crowdstrike-cql/linux-macos/ckc_systemd_link_tmp.cql) · [S1QL](../sentinelone-dv/linux-macos/ckc_systemd_link_tmp.s1ql)
+**Systemd links a service unit from temporary storage** · Direct · [Sigma](05-installation/linux/systemd_link_tmp.yml) · [YARA-L](../google-secops-yaral/linux-macos/systemd_link_tmp.yaral) · [CQL](../crowdstrike-cql/linux-macos/systemd_link_tmp.cql) · [S1QL](../sentinelone-dv/linux-macos/systemd_link_tmp.s1ql)
 
 - [T1543 Create or Modify System Process → T1543.002 Systemd Service](https://attack.mitre.org/techniques/T1543/002/) · TA0003 Persistence, TA0004 Privilege Escalation
 - **High** — Linked untrusted unit files can control later service execution.
@@ -339,7 +339,7 @@ Persistence includes account grants, services and configuration changes. Privile
 
 ### Microsoft 365
 
-**Exchange adds recipient permissions for another principal** · Direct · [Sigma](05-installation/microsoft-365/ckc_mail_delegate.yml) · [YARA-L](../google-secops-yaral/email-security/ckc_mail_delegate.yaral)
+**Exchange adds recipient permissions for another principal** · Direct · [Sigma](05-installation/microsoft-365/mail_delegate.yml) · [YARA-L](../google-secops-yaral/email-security/mail_delegate.yaral)
 
 - [T1098 Account Manipulation → T1098.002 Additional Email Delegate Permissions](https://attack.mitre.org/techniques/T1098/002/) · TA0003 Persistence, TA0004 Privilege Escalation
 - **High** — Delegated access permits impersonation after password changes.
@@ -348,7 +348,7 @@ Persistence includes account grants, services and configuration changes. Privile
 
 ### Network appliances
 
-**A network administrator removes an access control list or detaches a packet filter** · Direct · [Sigma](05-installation/network-appliances/ckc_edge_filter_removal.yml) · [YARA-L](../google-secops-yaral/network-firewall/ckc_edge_filter_removal.yaral)
+**A network administrator removes an access control list or detaches a packet filter** · Direct · [Sigma](05-installation/network-appliances/edge_filter_removal.yml) · [YARA-L](../google-secops-yaral/network-firewall/edge_filter_removal.yaral)
 
 - [T1686 Disable or Modify System Firewall → T1686.002 Network Device Firewall](https://attack.mitre.org/techniques/T1686/002/) · TA0112 Defense Impairment
 - **High** — Removing a filter changes reachability across trust boundaries.
@@ -357,7 +357,7 @@ Persistence includes account grants, services and configuration changes. Privile
 
 ### OpenAI
 
-**An OpenAI actor creates three service accounts in five minutes** · Partial · [Sigma](05-installation/openai/ckc_openai_service_accounts.yml) · [YARA-L](../google-secops-yaral/ai-ml-threats/ckc_openai_service_accounts.yaral)
+**An OpenAI actor creates three service accounts in five minutes** · Partial · [Sigma](05-installation/openai/openai_service_accounts.yml) · [YARA-L](../google-secops-yaral/ai-ml-threats/openai_service_accounts.yaral)
 
 - [T1136 Create Account → T1136.003 Cloud Account](https://attack.mitre.org/techniques/T1136/003/) · TA0003 Persistence
 - **Medium** — Service identities can extend access but may be created during rollout.
@@ -366,7 +366,7 @@ Persistence includes account grants, services and configuration changes. Privile
 
 ### VMware vCenter
 
-**vCenter records a permission addition on a managed resource** · Partial · [Sigma](05-installation/vmware-vcenter/ckc_vcenter_permission.yml) · [YARA-L](../google-secops-yaral/virtualization/ckc_vcenter_permission.yaral)
+**vCenter records a permission addition on a managed resource** · Partial · [Sigma](05-installation/vmware-vcenter/vcenter_permission.yml) · [YARA-L](../google-secops-yaral/virtualization/vcenter_permission.yaral)
 
 - [T1098 Account Manipulation](https://attack.mitre.org/techniques/T1098/) · TA0003 Persistence, TA0004 Privilege Escalation
 - **Medium** — A permission was added but the role and scope still need verification.
@@ -375,21 +375,21 @@ Persistence includes account grants, services and configuration changes. Privile
 
 ### Windows
 
-**Windows event utility clears the Security log** · Direct · [Sigma](05-installation/windows/ckc_audit_clear.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/ckc_audit_clear.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/ckc_audit_clear.cql) · [S1QL](../sentinelone-dv/windows-endpoint/ckc_audit_clear.s1ql)
+**Windows event utility clears the Security log** · Direct · [Sigma](05-installation/windows/audit_clear.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/audit_clear.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/audit_clear.cql) · [S1QL](../sentinelone-dv/windows-endpoint/audit_clear.s1ql)
 
 - [T1685 Disable or Modify Tools → T1685.005 Clear Windows Event Logs](https://attack.mitre.org/techniques/T1685/005/) · TA0112 Defense Impairment
 - **High** — Loss of local evidence can conceal further activity.
 - **Source** — Windows process creation with full image, command line. One matching event.
 - **False positives** — Forensic lab resets. **Tune** — Limit to documented maintenance and confirm Windows event 1102.
 
-**Service Control creates a service referencing a temporary path** · Direct · [Sigma](05-installation/windows/ckc_service_temp.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/ckc_service_temp.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/ckc_service_temp.cql) · [S1QL](../sentinelone-dv/windows-endpoint/ckc_service_temp.s1ql)
+**Service Control creates a service referencing a temporary path** · Direct · [Sigma](05-installation/windows/service_temp.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/service_temp.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/service_temp.cql) · [S1QL](../sentinelone-dv/windows-endpoint/service_temp.s1ql)
 
 - [T1543 Create or Modify System Process → T1543.003 Windows Service](https://attack.mitre.org/techniques/T1543/003/) · TA0003 Persistence, TA0004 Privilege Escalation
 - **High** — A writable path can supply a privileged service executable.
 - **Source** — Windows process creation with full image, command line. One matching event.
 - **False positives** — Legacy update agents. **Tune** — Confirm signer and service binary ownership before tuning.
 
-**Task Scheduler receives a task creation command referencing encoded PowerShell** · Direct · [Sigma](05-installation/windows/ckc_task_encoded.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/ckc_task_encoded.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/ckc_task_encoded.cql) · [S1QL](../sentinelone-dv/windows-endpoint/ckc_task_encoded.s1ql)
+**Task Scheduler receives a task creation command referencing encoded PowerShell** · Direct · [Sigma](05-installation/windows/task_encoded.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/task_encoded.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/task_encoded.cql) · [S1QL](../sentinelone-dv/windows-endpoint/task_encoded.s1ql)
 
 - [T1053 Scheduled Task/Job → T1053.005 Scheduled Task](https://attack.mitre.org/techniques/T1053/005/) · TA0002 Execution, TA0003 Persistence, TA0004 Privilege Escalation
 - **High** — A recurring interpreter can restore access after reboot.
@@ -398,7 +398,7 @@ Persistence includes account grants, services and configuration changes. Privile
 
 ### macOS
 
-**Launchctl bootstraps a per-user launch agent** · Direct · [Sigma](05-installation/macos/ckc_launch_agent.yml) · [YARA-L](../google-secops-yaral/linux-macos/ckc_launch_agent.yaral) · [CQL](../crowdstrike-cql/linux-macos/ckc_launch_agent.cql) · [S1QL](../sentinelone-dv/linux-macos/ckc_launch_agent.s1ql)
+**Launchctl bootstraps a per-user launch agent** · Direct · [Sigma](05-installation/macos/launch_agent.yml) · [YARA-L](../google-secops-yaral/linux-macos/launch_agent.yaral) · [CQL](../crowdstrike-cql/linux-macos/launch_agent.cql) · [S1QL](../sentinelone-dv/linux-macos/launch_agent.s1ql)
 
 - [T1543 Create or Modify System Process → T1543.001 Launch Agent](https://attack.mitre.org/techniques/T1543/001/) · TA0003 Persistence, TA0004 Privilege Escalation
 - **High** — An agent can run again at user login.
@@ -411,7 +411,7 @@ Command and Control includes outbound channels and follow-on tools. Evaluate dir
 
 ### DNS resolvers
 
-**A client requests 30 distinct long TXT names** · Partial · [Sigma](06-command-and-control/dns-resolvers/ckc_dns_txt_fanout.yml) · [YARA-L](../google-secops-yaral/dns/ckc_dns_txt_fanout.yaral)
+**A client requests 30 distinct long TXT names** · Partial · [Sigma](06-command-and-control/dns-resolvers/dns_txt_fanout.yml) · [YARA-L](../google-secops-yaral/dns/dns_txt_fanout.yaral)
 
 - [T1071 Application Layer Protocol → T1071.004 DNS](https://attack.mitre.org/techniques/T1071/004/) · TA0011 Command and Control
 - **High** — Rapid distinct long labels can carry tasking or encoded data.
@@ -420,7 +420,7 @@ Command and Control includes outbound channels and follow-on tools. Evaluate dir
 
 ### Linux
 
-**SSH requests reverse forwarding with failure enforcement** · Direct · [Sigma](06-command-and-control/linux/ckc_ssh_reverse.yml) · [YARA-L](../google-secops-yaral/linux-macos/ckc_ssh_reverse.yaral) · [CQL](../crowdstrike-cql/linux-macos/ckc_ssh_reverse.cql) · [S1QL](../sentinelone-dv/linux-macos/ckc_ssh_reverse.s1ql)
+**SSH requests reverse forwarding with failure enforcement** · Direct · [Sigma](06-command-and-control/linux/ssh_reverse.yml) · [YARA-L](../google-secops-yaral/linux-macos/ssh_reverse.yaral) · [CQL](../crowdstrike-cql/linux-macos/ssh_reverse.cql) · [S1QL](../sentinelone-dv/linux-macos/ssh_reverse.s1ql)
 
 - [T1572 Protocol Tunneling](https://attack.mitre.org/techniques/T1572/) · TA0011 Command and Control
 - **High** — A persistent reverse tunnel may cross segmentation controls.
@@ -429,7 +429,7 @@ Command and Control includes outbound channels and follow-on tools. Evaluate dir
 
 ### Network firewall
 
-**Application inspection permits SSH on an outbound TLS port** · Direct · [Sigma](06-command-and-control/network-firewall/ckc_protocol_tunnel.yml) · [YARA-L](../google-secops-yaral/network-firewall/ckc_protocol_tunnel.yaral)
+**Application inspection permits SSH on an outbound TLS port** · Direct · [Sigma](06-command-and-control/network-firewall/protocol_tunnel.yml) · [YARA-L](../google-secops-yaral/network-firewall/protocol_tunnel.yaral)
 
 - [T1571 Non-Standard Port](https://attack.mitre.org/techniques/T1571/) · TA0011 Command and Control
 - **High** — A protocol mismatch can bypass network egress policy.
@@ -438,7 +438,7 @@ Command and Control includes outbound channels and follow-on tools. Evaluate dir
 
 ### Web proxy
 
-**A client repeatedly polls a messaging bot API** · Partial · [Sigma](06-command-and-control/web-proxy/ckc_bot_polling.yml) · [YARA-L](../google-secops-yaral/web-proxy/ckc_bot_polling.yaral)
+**A client repeatedly polls a messaging bot API** · Partial · [Sigma](06-command-and-control/web-proxy/bot_polling.yml) · [YARA-L](../google-secops-yaral/web-proxy/bot_polling.yaral)
 
 - [T1071 Application Layer Protocol → T1071.001 Web Protocols](https://attack.mitre.org/techniques/T1071/001/) · TA0011 Command and Control
 - **High** — Repeated bot update requests can receive remote instructions.
@@ -447,21 +447,21 @@ Command and Control includes outbound channels and follow-on tools. Evaluate dir
 
 ### Windows
 
-**Certificate utility references URL caching and an HTTPS source** · Direct · [Sigma](06-command-and-control/windows/ckc_certutil_transfer.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/ckc_certutil_transfer.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/ckc_certutil_transfer.cql) · [S1QL](../sentinelone-dv/windows-endpoint/ckc_certutil_transfer.s1ql)
+**Certificate utility references URL caching and an HTTPS source** · Direct · [Sigma](06-command-and-control/windows/certutil_transfer.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/certutil_transfer.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/certutil_transfer.cql) · [S1QL](../sentinelone-dv/windows-endpoint/certutil_transfer.s1ql)
 
 - [T1105 Ingress Tool Transfer](https://attack.mitre.org/techniques/T1105/) · TA0011 Command and Control
 - **High** — The utility may transfer a second stage without a browser.
 - **Source** — Windows process creation with full image, command line. One matching event.
 - **False positives** — Certificate chain validation and administrative troubleshooting. **Tune** — Review destinations against approved certificate authorities and verify written files.
 
-**Plink requests a reverse port forward without an interactive shell** · Direct · [Sigma](06-command-and-control/windows/ckc_plink_reverse.yml) · [YARA-L](../google-secops-yaral/vpn-remote-access/ckc_plink_reverse.yaral) · [CQL](../crowdstrike-cql/vpn-remote-access/ckc_plink_reverse.cql) · [S1QL](../sentinelone-dv/vpn-remote-access/ckc_plink_reverse.s1ql)
+**Plink requests a reverse port forward without an interactive shell** · Direct · [Sigma](06-command-and-control/windows/plink_reverse.yml) · [YARA-L](../google-secops-yaral/vpn-remote-access/plink_reverse.yaral) · [CQL](../crowdstrike-cql/vpn-remote-access/plink_reverse.cql) · [S1QL](../sentinelone-dv/vpn-remote-access/plink_reverse.s1ql)
 
 - [T1572 Protocol Tunneling](https://attack.mitre.org/techniques/T1572/) · TA0011 Command and Control
 - **High** — A reverse tunnel exposes internal services through an outbound session.
 - **Source** — Windows process creation with full image, command line. One matching event.
 - **False positives** — Vendor support sessions. **Tune** — Approve named support destinations and verified time windows.
 
-**AnyDesk installation requests automatic startup** · Partial · [Sigma](06-command-and-control/windows/ckc_rmm_unattended.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/ckc_rmm_unattended.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/ckc_rmm_unattended.cql) · [S1QL](../sentinelone-dv/windows-endpoint/ckc_rmm_unattended.s1ql)
+**AnyDesk installation requests automatic startup** · Partial · [Sigma](06-command-and-control/windows/rmm_unattended.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/rmm_unattended.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/rmm_unattended.cql) · [S1QL](../sentinelone-dv/windows-endpoint/rmm_unattended.s1ql)
 
 - [T1219 Remote Access Tools → T1219.002 Remote Desktop Software](https://attack.mitre.org/techniques/T1219/002/) · TA0011 Command and Control
 - **High** — Unapproved unattended access can provide durable remote control.
@@ -474,14 +474,14 @@ Discovery, credential theft and lateral movement are enabling steps without sepa
 
 ### Active Directory
 
-**One client requests RC4 tickets for ten distinct service accounts** · Partial · [Sigma](07-actions-on-objectives/active-directory/ckc_rc4_service_sweep.yml) · [YARA-L](../google-secops-yaral/identity-saas/ckc_rc4_service_sweep.yaral)
+**One client requests RC4 tickets for ten distinct service accounts** · Partial · [Sigma](07-actions-on-objectives/active-directory/rc4_service_sweep.yml) · [YARA-L](../google-secops-yaral/identity-saas/rc4_service_sweep.yaral)
 
 - [T1558 Steal or Forge Kerberos Tickets → T1558.003 Kerberoasting](https://attack.mitre.org/techniques/T1558/003/) · TA0006 Credential Access
 - **High** — Unusual ticket diversity can indicate collection for offline credential attacks.
 - **Source** — Domain controller 4769 with ServiceName mapped to target user and TicketEncryptionType in description. 10 distinct target.user.userid values per principal.ip in 5m.
 - **False positives** — Legacy application pools and RC4 compatibility. **Tune** — Exclude known legacy services and compare to the client baseline.
 
-**A domain audit records use of the replicate directory changes all right** · Partial · [Sigma](07-actions-on-objectives/active-directory/ckc_replication_rights.yml) · [YARA-L](../google-secops-yaral/identity-saas/ckc_replication_rights.yaral)
+**A domain audit records use of the replicate directory changes all right** · Partial · [Sigma](07-actions-on-objectives/active-directory/replication_rights.yml) · [YARA-L](../google-secops-yaral/identity-saas/replication_rights.yaral)
 
 - [T1003 OS Credential Dumping → T1003.006 DCSync](https://attack.mitre.org/techniques/T1003/006/) · TA0006 Credential Access
 - **High** — Unexpected replication access can expose domain credentials.
@@ -490,7 +490,7 @@ Discovery, credential theft and lateral movement are enabling steps without sepa
 
 ### Amazon Bedrock
 
-**One CloudTrail principal issues 500 Bedrock inference requests** · Partial · [Sigma](07-actions-on-objectives/amazon-bedrock/ckc_bedrock_cost.yml) · [YARA-L](../google-secops-yaral/ai-ml-threats/ckc_bedrock_cost.yaral)
+**One CloudTrail principal issues 500 Bedrock inference requests** · Partial · [Sigma](07-actions-on-objectives/amazon-bedrock/bedrock_cost.yml) · [YARA-L](../google-secops-yaral/ai-ml-threats/bedrock_cost.yaral)
 
 - [T1496 Resource Hijacking → T1496.004 Cloud Service Hijacking](https://attack.mitre.org/techniques/T1496/004/) · TA0040 Impact
 - **High** — High call volume can indicate unauthorized paid inference but does not prove charges.
@@ -499,7 +499,7 @@ Discovery, credential theft and lateral movement are enabling steps without sepa
 
 ### Cloud DLP
 
-**A sensitive outbound file upload to personal cloud storage is allowed** · Direct · [Sigma](07-actions-on-objectives/cloud-dlp/ckc_storage_dlp.yml) · [YARA-L](../google-secops-yaral/database-dlp-storage/ckc_storage_dlp.yaral)
+**A sensitive outbound file upload to personal cloud storage is allowed** · Direct · [Sigma](07-actions-on-objectives/cloud-dlp/storage_dlp.yml) · [YARA-L](../google-secops-yaral/database-dlp-storage/storage_dlp.yaral)
 
 - [T1567 Exfiltration Over Web Service → T1567.002 Exfiltration to Cloud Storage](https://attack.mitre.org/techniques/T1567/002/) · TA0010 Exfiltration
 - **High** — An observed sensitive transfer outside managed storage can be a breach.
@@ -508,7 +508,7 @@ Discovery, credential theft and lateral movement are enabling steps without sepa
 
 ### CyberArk
 
-**One vault user generates ten password retrieval records** · Partial · [Sigma](07-actions-on-objectives/cyberark/ckc_vault_retrieval.yml) · [YARA-L](../google-secops-yaral/secrets-pam/ckc_vault_retrieval.yaral)
+**One vault user generates ten password retrieval records** · Partial · [Sigma](07-actions-on-objectives/cyberark/vault_retrieval.yml) · [YARA-L](../google-secops-yaral/secrets-pam/vault_retrieval.yaral)
 
 - [T1555 Credentials from Password Stores → T1555.005 Password Managers](https://attack.mitre.org/techniques/T1555/005/) · TA0006 Credential Access
 - **High** — Interactive password retrieval at scale can enable privileged takeover.
@@ -517,7 +517,7 @@ Discovery, credential theft and lateral movement are enabling steps without sepa
 
 ### Database audit
 
-**A database statement exports rows to an external storage location** · Partial · [Sigma](07-actions-on-objectives/database-audit/ckc_sql_export.yml) · [YARA-L](../google-secops-yaral/database-dlp-storage/ckc_sql_export.yaral)
+**A database statement exports rows to an external storage location** · Partial · [Sigma](07-actions-on-objectives/database-audit/sql_export.yml) · [YARA-L](../google-secops-yaral/database-dlp-storage/sql_export.yaral)
 
 - [T1213 Data from Information Repositories → T1213.006 Databases](https://attack.mitre.org/techniques/T1213/006/) · TA0009 Collection
 - **High** — Database-native extraction can bypass endpoint visibility.
@@ -526,7 +526,7 @@ Discovery, credential theft and lateral movement are enabling steps without sepa
 
 ### GCP
 
-**Compute audit records a burst of snapshot deletion requests** · Direct · [Sigma](07-actions-on-objectives/gcp/ckc_delete_backup.yml) · [YARA-L](../google-secops-yaral/cloud-infrastructure/ckc_delete_backup.yaral)
+**Compute audit records a burst of snapshot deletion requests** · Direct · [Sigma](07-actions-on-objectives/gcp/delete_backup.yml) · [YARA-L](../google-secops-yaral/cloud-infrastructure/delete_backup.yaral)
 
 - [T1490 Inhibit System Recovery](https://attack.mitre.org/techniques/T1490/) · TA0040 Impact
 - **High** — Deletion across snapshots may remove recovery options.
@@ -535,7 +535,7 @@ Discovery, credential theft and lateral movement are enabling steps without sepa
 
 ### GitHub
 
-**One identity downloads archives of eight repositories** · Partial · [Sigma](07-actions-on-objectives/github/ckc_repo_archive.yml) · [YARA-L](../google-secops-yaral/source-control/ckc_repo_archive.yaral)
+**One identity downloads archives of eight repositories** · Partial · [Sigma](07-actions-on-objectives/github/repo_archive.yml) · [YARA-L](../google-secops-yaral/source-control/repo_archive.yaral)
 
 - [T1213 Data from Information Repositories → T1213.003 Code Repositories](https://attack.mitre.org/techniques/T1213/003/) · TA0009 Collection
 - **High** — Broad source code collection may expose secrets or IP.
@@ -544,7 +544,7 @@ Discovery, credential theft and lateral movement are enabling steps without sepa
 
 ### Google Vertex AI
 
-**One caller issues 500 Vertex generative inference requests** · Partial · [Sigma](07-actions-on-objectives/google-vertex-ai/ckc_vertex_cost.yml) · [YARA-L](../google-secops-yaral/ai-ml-threats/ckc_vertex_cost.yaral)
+**One caller issues 500 Vertex generative inference requests** · Partial · [Sigma](07-actions-on-objectives/google-vertex-ai/vertex_cost.yml) · [YARA-L](../google-secops-yaral/ai-ml-threats/vertex_cost.yaral)
 
 - [T1496 Resource Hijacking → T1496.004 Cloud Service Hijacking](https://attack.mitre.org/techniques/T1496/004/) · TA0040 Impact
 - **High** — Bursts can indicate quota abuse or hijacked credentials.
@@ -553,7 +553,7 @@ Discovery, credential theft and lateral movement are enabling steps without sepa
 
 ### Internal firewall
 
-**A source reaches 25 distinct destinations on management port 5985** · Partial · [Sigma](07-actions-on-objectives/internal-firewall/ckc_east_west_scan.yml) · [YARA-L](../google-secops-yaral/network-firewall/ckc_east_west_scan.yaral)
+**A source reaches 25 distinct destinations on management port 5985** · Partial · [Sigma](07-actions-on-objectives/internal-firewall/east_west_scan.yml) · [YARA-L](../google-secops-yaral/network-firewall/east_west_scan.yaral)
 
 - [T1046 Network Service Discovery](https://attack.mitre.org/techniques/T1046/) · TA0007 Discovery
 - **Medium** — Fan-out indicates discovery but does not show authentication.
@@ -562,7 +562,7 @@ Discovery, credential theft and lateral movement are enabling steps without sepa
 
 ### Linux
 
-**A Bash process explicitly references history clearing** · Direct · [Sigma](07-actions-on-objectives/linux/ckc_history_clear.yml) · [YARA-L](../google-secops-yaral/linux-macos/ckc_history_clear.yaral) · [CQL](../crowdstrike-cql/linux-macos/ckc_history_clear.cql) · [S1QL](../sentinelone-dv/linux-macos/ckc_history_clear.s1ql)
+**A Bash process explicitly references history clearing** · Direct · [Sigma](07-actions-on-objectives/linux/history_clear.yml) · [YARA-L](../google-secops-yaral/linux-macos/history_clear.yaral) · [CQL](../crowdstrike-cql/linux-macos/history_clear.cql) · [S1QL](../sentinelone-dv/linux-macos/history_clear.s1ql)
 
 - [T1070 Indicator Removal → T1070.003 Clear Command History](https://attack.mitre.org/techniques/T1070/003/) · TA0005 Stealth
 - **Medium** — Loss of command evidence can mask follow-on collection.
@@ -571,14 +571,14 @@ Discovery, credential theft and lateral movement are enabling steps without sepa
 
 ### Microsoft 365
 
-**An Exchange inbox rule forwards mail to a recipient outside the organization** · Direct · [Sigma](07-actions-on-objectives/microsoft-365/ckc_external_forward.yml) · [YARA-L](../google-secops-yaral/email-security/ckc_external_forward.yaral)
+**An Exchange inbox rule forwards mail to a recipient outside the organization** · Direct · [Sigma](07-actions-on-objectives/microsoft-365/external_forward.yml) · [YARA-L](../google-secops-yaral/email-security/external_forward.yaral)
 
 - [T1114 Email Collection → T1114.003 Email Forwarding Rule](https://attack.mitre.org/techniques/T1114/003/) · TA0009 Collection
 - **High** — A persistent rule can silently copy future messages.
 - **Source** — Exchange audit enriched with external recipient classification and forwarding operation. One matching event.
 - **False positives** — Approved help desk and partner mail flows. **Tune** — Verify recipient domain ownership and scope exceptions to named mailboxes.
 
-**One user downloads 60 distinct SharePoint objects** · Partial · [Sigma](07-actions-on-objectives/microsoft-365/ckc_sharepoint_download.yml) · [YARA-L](../google-secops-yaral/email-security/ckc_sharepoint_download.yaral)
+**One user downloads 60 distinct SharePoint objects** · Partial · [Sigma](07-actions-on-objectives/microsoft-365/sharepoint_download.yml) · [YARA-L](../google-secops-yaral/email-security/sharepoint_download.yaral)
 
 - [T1213 Data from Information Repositories → T1213.002 Sharepoint](https://attack.mitre.org/techniques/T1213/002/) · TA0009 Collection
 - **High** — Large collections can precede off-platform transfer.
@@ -587,7 +587,7 @@ Discovery, credential theft and lateral movement are enabling steps without sepa
 
 ### VMware vCenter
 
-**One operator powers off five distinct virtual machines** · Partial · [Sigma](07-actions-on-objectives/vmware-vcenter/ckc_mass_vm_shutdown.yml) · [YARA-L](../google-secops-yaral/virtualization/ckc_mass_vm_shutdown.yaral)
+**One operator powers off five distinct virtual machines** · Partial · [Sigma](07-actions-on-objectives/vmware-vcenter/mass_vm_shutdown.yml) · [YARA-L](../google-secops-yaral/virtualization/mass_vm_shutdown.yaral)
 
 - [T1529 System Shutdown/Reboot](https://attack.mitre.org/techniques/T1529/) · TA0040 Impact
 - **High** — Rapid shutdown can interrupt multiple dependent services.
@@ -596,14 +596,14 @@ Discovery, credential theft and lateral movement are enabling steps without sepa
 
 ### Windows
 
-**Windows backup utility requests catalog deletion** · Direct · [Sigma](07-actions-on-objectives/windows/ckc_delete_backup_catalog.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/ckc_delete_backup_catalog.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/ckc_delete_backup_catalog.cql) · [S1QL](../sentinelone-dv/windows-endpoint/ckc_delete_backup_catalog.s1ql)
+**Windows backup utility requests catalog deletion** · Direct · [Sigma](07-actions-on-objectives/windows/delete_backup_catalog.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/delete_backup_catalog.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/delete_backup_catalog.cql) · [S1QL](../sentinelone-dv/windows-endpoint/delete_backup_catalog.s1ql)
 
 - [T1490 Inhibit System Recovery](https://attack.mitre.org/techniques/T1490/) · TA0040 Impact
 - **High** — Catalog removal can frustrate recovery before destructive activity.
 - **Source** — Windows process creation with full image, command line. One matching event.
 - **False positives** — Recovery troubleshooting. **Tune** — Check backup operator and recovery ticket.
 
-**Rundll32 references the COM services library minidump export** · Partial · [Sigma](07-actions-on-objectives/windows/ckc_lsass_dump.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/ckc_lsass_dump.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/ckc_lsass_dump.cql) · [S1QL](../sentinelone-dv/windows-endpoint/ckc_lsass_dump.s1ql)
+**Rundll32 references the COM services library minidump export** · Partial · [Sigma](07-actions-on-objectives/windows/lsass_dump.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/lsass_dump.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/lsass_dump.cql) · [S1QL](../sentinelone-dv/windows-endpoint/lsass_dump.s1ql)
 
 - [T1003 OS Credential Dumping → T1003.001 LSASS Memory](https://attack.mitre.org/techniques/T1003/001/) · TA0006 Credential Access
 - **High** — The dump mechanism is consistent with credential access but the target must be confirmed.
@@ -612,7 +612,7 @@ Discovery, credential theft and lateral movement are enabling steps without sepa
 
 ### Windows security audit
 
-**One actor accesses administrative shares on five systems** · Partial · [Sigma](07-actions-on-objectives/windows-security-audit/ckc_remote_admin_share.yml) · [YARA-L](../google-secops-yaral/identity-saas/ckc_remote_admin_share.yaral)
+**One actor accesses administrative shares on five systems** · Partial · [Sigma](07-actions-on-objectives/windows-security-audit/remote_admin_share.yml) · [YARA-L](../google-secops-yaral/identity-saas/remote_admin_share.yaral)
 
 - [T1021 Remote Services → T1021.002 SMB/Windows Admin Shares](https://attack.mitre.org/techniques/T1021/002/) · TA0008 Lateral Movement
 - **High** — Rapid administrative share access may enable lateral movement.
@@ -627,69 +627,69 @@ The 64 families map to **58 distinct exact ATT&CK IDs**. 29 have at least one di
 
 | ATT&CK | Stage and implementation |
 |---|---|
-| [T1053.005 Scheduled Task](https://attack.mitre.org/techniques/T1053/005/) | 5 [ckc_task_encoded](05-installation/windows/ckc_task_encoded.yml) |
-| [T1059.001 PowerShell](https://attack.mitre.org/techniques/T1059/001/) | 4 [ckc_sql_encoded_ps](04-exploitation/sql-server/ckc_sql_encoded_ps.yml), 4 [ckc_word_encoded_ps](04-exploitation/windows/ckc_word_encoded_ps.yml) |
-| [T1059.002 AppleScript](https://attack.mitre.org/techniques/T1059/002/) | 4 [ckc_apple_script_shell](04-exploitation/macos/ckc_apple_script_shell.yml) |
-| [T1059.003 Windows Command Shell](https://attack.mitre.org/techniques/T1059/003/) | 4 [ckc_sap_shell](04-exploitation/sap-on-windows/ckc_sap_shell.yml) |
-| [T1059.004 Unix Shell](https://attack.mitre.org/techniques/T1059/004/) | 4 [ckc_web_shell_fetch](04-exploitation/linux/ckc_web_shell_fetch.yml) |
-| [T1070.003 Clear Command History](https://attack.mitre.org/techniques/T1070/003/) | 7 [ckc_history_clear](07-actions-on-objectives/linux/ckc_history_clear.yml) |
-| [T1078.004 Cloud Accounts](https://attack.mitre.org/techniques/T1078/004/) | 4 [ckc_root_access](04-exploitation/aws/ckc_root_access.yml) |
-| [T1098.001 Additional Cloud Credentials](https://attack.mitre.org/techniques/T1098/001/) | 5 [ckc_login_profile](05-installation/aws/ckc_login_profile.yml), 5 [ckc_service_account_key](05-installation/gcp/ckc_service_account_key.yml) |
-| [T1098.002 Additional Email Delegate Permissions](https://attack.mitre.org/techniques/T1098/002/) | 5 [ckc_mail_delegate](05-installation/microsoft-365/ckc_mail_delegate.yml) |
-| [T1098.003 Additional Cloud Roles](https://attack.mitre.org/techniques/T1098/003/) | 5 [ckc_role_assignment](05-installation/entra-id/ckc_role_assignment.yml) |
-| [T1098.004 SSH Authorized Keys](https://attack.mitre.org/techniques/T1098/004/) | 5 [ckc_ssh_key_append](05-installation/linux/ckc_ssh_key_append.yml) |
-| [T1098.006 Additional Container Cluster Roles](https://attack.mitre.org/techniques/T1098/006/) | 5 [ckc_cluster_admin_binding](05-installation/kubernetes/ckc_cluster_admin_binding.yml) |
-| [T1098.007 Additional Local or Domain Groups](https://attack.mitre.org/techniques/T1098/007/) | 5 [ckc_privileged_group_add](05-installation/active-directory/ckc_privileged_group_add.yml) |
-| [T1105 Ingress Tool Transfer](https://attack.mitre.org/techniques/T1105/) | 6 [ckc_certutil_transfer](06-command-and-control/windows/ckc_certutil_transfer.yml) |
-| [T1114.003 Email Forwarding Rule](https://attack.mitre.org/techniques/T1114/003/) | 7 [ckc_external_forward](07-actions-on-objectives/microsoft-365/ckc_external_forward.yml) |
-| [T1218.005 Mshta](https://attack.mitre.org/techniques/T1218/005/) | 4 [ckc_mshta_remote](04-exploitation/windows/ckc_mshta_remote.yml) |
-| [T1490 Inhibit System Recovery](https://attack.mitre.org/techniques/T1490/) | 7 [ckc_delete_backup](07-actions-on-objectives/gcp/ckc_delete_backup.yml), 7 [ckc_delete_backup_catalog](07-actions-on-objectives/windows/ckc_delete_backup_catalog.yml) |
-| [T1543.001 Launch Agent](https://attack.mitre.org/techniques/T1543/001/) | 5 [ckc_launch_agent](05-installation/macos/ckc_launch_agent.yml) |
-| [T1543.002 Systemd Service](https://attack.mitre.org/techniques/T1543/002/) | 5 [ckc_systemd_link_tmp](05-installation/linux/ckc_systemd_link_tmp.yml) |
-| [T1543.003 Windows Service](https://attack.mitre.org/techniques/T1543/003/) | 5 [ckc_service_temp](05-installation/windows/ckc_service_temp.yml) |
-| [T1556.009 Conditional Access Policies](https://attack.mitre.org/techniques/T1556/009/) | 5 [ckc_disable_conditional_access](05-installation/entra-id/ckc_disable_conditional_access.yml) |
-| [T1567.002 Exfiltration to Cloud Storage](https://attack.mitre.org/techniques/T1567/002/) | 7 [ckc_storage_dlp](07-actions-on-objectives/cloud-dlp/ckc_storage_dlp.yml) |
-| [T1571 Non-Standard Port](https://attack.mitre.org/techniques/T1571/) | 6 [ckc_protocol_tunnel](06-command-and-control/network-firewall/ckc_protocol_tunnel.yml) |
-| [T1572 Protocol Tunneling](https://attack.mitre.org/techniques/T1572/) | 6 [ckc_ssh_reverse](06-command-and-control/linux/ckc_ssh_reverse.yml), 6 [ckc_plink_reverse](06-command-and-control/windows/ckc_plink_reverse.yml) |
-| [T1609 Container Administration Command](https://attack.mitre.org/techniques/T1609/) | 4 [ckc_exec_shell](04-exploitation/kubernetes/ckc_exec_shell.yml) |
-| [T1651 Cloud Administration Command](https://attack.mitre.org/techniques/T1651/) | 4 [ckc_vm_run_command](04-exploitation/azure/ckc_vm_run_command.yml) |
-| [T1685.002 Disable or Modify Cloud Log](https://attack.mitre.org/techniques/T1685/002/) | 5 [ckc_stop_trail](05-installation/aws/ckc_stop_trail.yml), 5 [ckc_diagnostics_delete](05-installation/azure/ckc_diagnostics_delete.yml) |
-| [T1685.005 Clear Windows Event Logs](https://attack.mitre.org/techniques/T1685/005/) | 5 [ckc_audit_clear](05-installation/windows/ckc_audit_clear.yml) |
-| [T1686.002 Network Device Firewall](https://attack.mitre.org/techniques/T1686/002/) | 5 [ckc_edge_filter_removal](05-installation/network-appliances/ckc_edge_filter_removal.yml) |
+| [T1053.005 Scheduled Task](https://attack.mitre.org/techniques/T1053/005/) | 5 [task_encoded](05-installation/windows/task_encoded.yml) |
+| [T1059.001 PowerShell](https://attack.mitre.org/techniques/T1059/001/) | 4 [sql_encoded_ps](04-exploitation/sql-server/sql_encoded_ps.yml), 4 [word_encoded_ps](04-exploitation/windows/word_encoded_ps.yml) |
+| [T1059.002 AppleScript](https://attack.mitre.org/techniques/T1059/002/) | 4 [apple_script_shell](04-exploitation/macos/apple_script_shell.yml) |
+| [T1059.003 Windows Command Shell](https://attack.mitre.org/techniques/T1059/003/) | 4 [sap_shell](04-exploitation/sap-on-windows/sap_shell.yml) |
+| [T1059.004 Unix Shell](https://attack.mitre.org/techniques/T1059/004/) | 4 [web_shell_fetch](04-exploitation/linux/web_shell_fetch.yml) |
+| [T1070.003 Clear Command History](https://attack.mitre.org/techniques/T1070/003/) | 7 [history_clear](07-actions-on-objectives/linux/history_clear.yml) |
+| [T1078.004 Cloud Accounts](https://attack.mitre.org/techniques/T1078/004/) | 4 [root_access](04-exploitation/aws/root_access.yml) |
+| [T1098.001 Additional Cloud Credentials](https://attack.mitre.org/techniques/T1098/001/) | 5 [login_profile](05-installation/aws/login_profile.yml), 5 [service_account_key](05-installation/gcp/service_account_key.yml) |
+| [T1098.002 Additional Email Delegate Permissions](https://attack.mitre.org/techniques/T1098/002/) | 5 [mail_delegate](05-installation/microsoft-365/mail_delegate.yml) |
+| [T1098.003 Additional Cloud Roles](https://attack.mitre.org/techniques/T1098/003/) | 5 [role_assignment](05-installation/entra-id/role_assignment.yml) |
+| [T1098.004 SSH Authorized Keys](https://attack.mitre.org/techniques/T1098/004/) | 5 [ssh_key_append](05-installation/linux/ssh_key_append.yml) |
+| [T1098.006 Additional Container Cluster Roles](https://attack.mitre.org/techniques/T1098/006/) | 5 [cluster_admin_binding](05-installation/kubernetes/cluster_admin_binding.yml) |
+| [T1098.007 Additional Local or Domain Groups](https://attack.mitre.org/techniques/T1098/007/) | 5 [privileged_group_add](05-installation/active-directory/privileged_group_add.yml) |
+| [T1105 Ingress Tool Transfer](https://attack.mitre.org/techniques/T1105/) | 6 [certutil_transfer](06-command-and-control/windows/certutil_transfer.yml) |
+| [T1114.003 Email Forwarding Rule](https://attack.mitre.org/techniques/T1114/003/) | 7 [external_forward](07-actions-on-objectives/microsoft-365/external_forward.yml) |
+| [T1218.005 Mshta](https://attack.mitre.org/techniques/T1218/005/) | 4 [mshta_remote](04-exploitation/windows/mshta_remote.yml) |
+| [T1490 Inhibit System Recovery](https://attack.mitre.org/techniques/T1490/) | 7 [delete_backup](07-actions-on-objectives/gcp/delete_backup.yml), 7 [delete_backup_catalog](07-actions-on-objectives/windows/delete_backup_catalog.yml) |
+| [T1543.001 Launch Agent](https://attack.mitre.org/techniques/T1543/001/) | 5 [launch_agent](05-installation/macos/launch_agent.yml) |
+| [T1543.002 Systemd Service](https://attack.mitre.org/techniques/T1543/002/) | 5 [systemd_link_tmp](05-installation/linux/systemd_link_tmp.yml) |
+| [T1543.003 Windows Service](https://attack.mitre.org/techniques/T1543/003/) | 5 [service_temp](05-installation/windows/service_temp.yml) |
+| [T1556.009 Conditional Access Policies](https://attack.mitre.org/techniques/T1556/009/) | 5 [disable_conditional_access](05-installation/entra-id/disable_conditional_access.yml) |
+| [T1567.002 Exfiltration to Cloud Storage](https://attack.mitre.org/techniques/T1567/002/) | 7 [storage_dlp](07-actions-on-objectives/cloud-dlp/storage_dlp.yml) |
+| [T1571 Non-Standard Port](https://attack.mitre.org/techniques/T1571/) | 6 [protocol_tunnel](06-command-and-control/network-firewall/protocol_tunnel.yml) |
+| [T1572 Protocol Tunneling](https://attack.mitre.org/techniques/T1572/) | 6 [ssh_reverse](06-command-and-control/linux/ssh_reverse.yml), 6 [plink_reverse](06-command-and-control/windows/plink_reverse.yml) |
+| [T1609 Container Administration Command](https://attack.mitre.org/techniques/T1609/) | 4 [exec_shell](04-exploitation/kubernetes/exec_shell.yml) |
+| [T1651 Cloud Administration Command](https://attack.mitre.org/techniques/T1651/) | 4 [vm_run_command](04-exploitation/azure/vm_run_command.yml) |
+| [T1685.002 Disable or Modify Cloud Log](https://attack.mitre.org/techniques/T1685/002/) | 5 [stop_trail](05-installation/aws/stop_trail.yml), 5 [diagnostics_delete](05-installation/azure/diagnostics_delete.yml) |
+| [T1685.005 Clear Windows Event Logs](https://attack.mitre.org/techniques/T1685/005/) | 5 [audit_clear](05-installation/windows/audit_clear.yml) |
+| [T1686.002 Network Device Firewall](https://attack.mitre.org/techniques/T1686/002/) | 5 [edge_filter_removal](05-installation/network-appliances/edge_filter_removal.yml) |
 
 ### Partial visibility only
 
 | ATT&CK | Stage and implementation |
 |---|---|
-| [T1003.001 LSASS Memory](https://attack.mitre.org/techniques/T1003/001/) | 7 [ckc_lsass_dump](07-actions-on-objectives/windows/ckc_lsass_dump.yml) |
-| [T1003.006 DCSync](https://attack.mitre.org/techniques/T1003/006/) | 7 [ckc_replication_rights](07-actions-on-objectives/active-directory/ckc_replication_rights.yml) |
-| [T1021.002 SMB/Windows Admin Shares](https://attack.mitre.org/techniques/T1021/002/) | 7 [ckc_remote_admin_share](07-actions-on-objectives/windows-security-audit/ckc_remote_admin_share.yml) |
-| [T1046 Network Service Discovery](https://attack.mitre.org/techniques/T1046/) | 7 [ckc_east_west_scan](07-actions-on-objectives/internal-firewall/ckc_east_west_scan.yml) |
-| [T1071.001 Web Protocols](https://attack.mitre.org/techniques/T1071/001/) | 6 [ckc_bot_polling](06-command-and-control/web-proxy/ckc_bot_polling.yml) |
-| [T1071.004 DNS](https://attack.mitre.org/techniques/T1071/004/) | 6 [ckc_dns_txt_fanout](06-command-and-control/dns-resolvers/ckc_dns_txt_fanout.yml) |
-| [T1098 Account Manipulation](https://attack.mitre.org/techniques/T1098/) | 5 [ckc_vcenter_permission](05-installation/vmware-vcenter/ckc_vcenter_permission.yml) |
-| [T1110.003 Password Spraying](https://attack.mitre.org/techniques/T1110/003/) | 4 [ckc_idp_spray](04-exploitation/entra-id-and-okta/ckc_idp_spray.yml) |
-| [T1133 External Remote Services](https://attack.mitre.org/techniques/T1133/) | 4 [ckc_vpn_anonymous_login](04-exploitation/vpn-appliances/ckc_vpn_anonymous_login.yml) |
-| [T1136.003 Cloud Account](https://attack.mitre.org/techniques/T1136/003/) | 5 [ckc_openai_service_accounts](05-installation/openai/ckc_openai_service_accounts.yml) |
-| [T1189 Drive-by Compromise](https://attack.mitre.org/techniques/T1189/) | 3 [ckc_drive_by_verdict](03-delivery/web-proxy/ckc_drive_by_verdict.yml) |
-| [T1190 Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190/) | 4 [ckc_allowed_injection](04-exploitation/public-waf/ckc_allowed_injection.yml) |
-| [T1195.002 Compromise Software Supply Chain](https://attack.mitre.org/techniques/T1195/002/) | 3 [ckc_unsigned_release](03-delivery/github-and-ci/ckc_unsigned_release.yml) |
-| [T1203 Exploitation for Client Execution](https://attack.mitre.org/techniques/T1203/) | 4 [ckc_exploit_prevention](04-exploitation/endpoint-protection/ckc_exploit_prevention.yml) |
-| [T1213.002 Sharepoint](https://attack.mitre.org/techniques/T1213/002/) | 7 [ckc_sharepoint_download](07-actions-on-objectives/microsoft-365/ckc_sharepoint_download.yml) |
-| [T1213.003 Code Repositories](https://attack.mitre.org/techniques/T1213/003/) | 7 [ckc_repo_archive](07-actions-on-objectives/github/ckc_repo_archive.yml) |
-| [T1213.006 Databases](https://attack.mitre.org/techniques/T1213/006/) | 7 [ckc_sql_export](07-actions-on-objectives/database-audit/ckc_sql_export.yml) |
-| [T1219.002 Remote Desktop Software](https://attack.mitre.org/techniques/T1219/002/) | 6 [ckc_rmm_unattended](06-command-and-control/windows/ckc_rmm_unattended.yml) |
-| [T1496.004 Cloud Service Hijacking](https://attack.mitre.org/techniques/T1496/004/) | 7 [ckc_bedrock_cost](07-actions-on-objectives/amazon-bedrock/ckc_bedrock_cost.yml), 7 [ckc_vertex_cost](07-actions-on-objectives/google-vertex-ai/ckc_vertex_cost.yml) |
-| [T1529 System Shutdown/Reboot](https://attack.mitre.org/techniques/T1529/) | 7 [ckc_mass_vm_shutdown](07-actions-on-objectives/vmware-vcenter/ckc_mass_vm_shutdown.yml) |
-| [T1555.005 Password Managers](https://attack.mitre.org/techniques/T1555/005/) | 7 [ckc_vault_retrieval](07-actions-on-objectives/cyberark/ckc_vault_retrieval.yml) |
-| [T1558.003 Kerberoasting](https://attack.mitre.org/techniques/T1558/003/) | 7 [ckc_rc4_service_sweep](07-actions-on-objectives/active-directory/ckc_rc4_service_sweep.yml) |
-| [T1566.001 Spearphishing Attachment](https://attack.mitre.org/techniques/T1566/001/) | 3 [ckc_delivered_archive_lure](03-delivery/email-gateway/ckc_delivered_archive_lure.yml) |
-| [T1566.002 Spearphishing Link](https://attack.mitre.org/techniques/T1566/002/) | 3 [ckc_delivered_credential_link](03-delivery/microsoft-365/ckc_delivered_credential_link.yml) |
-| [T1583.001 Domains](https://attack.mitre.org/techniques/T1583/001/) | 2 [ckc_lookalike_domain](02-weaponization/threat-intelligence/ckc_lookalike_domain.yml) |
-| [T1595.001 Scanning IP Blocks](https://attack.mitre.org/techniques/T1595/001/) | 1 [ckc_blocked_ip_sweep](01-reconnaissance/edge-firewall/ckc_blocked_ip_sweep.yml) |
-| [T1595.002 Vulnerability Scanning](https://attack.mitre.org/techniques/T1595/002/) | 1 [ckc_vulnerability_probe](01-reconnaissance/public-waf/ckc_vulnerability_probe.yml) |
-| [T1595.003 Wordlist Scanning](https://attack.mitre.org/techniques/T1595/003/) | 1 [ckc_web_path_sweep](01-reconnaissance/public-waf/ckc_web_path_sweep.yml) |
-| [T1608.001 Upload Malware](https://attack.mitre.org/techniques/T1608/001/) | 2 [ckc_staged_payload](02-weaponization/threat-intelligence/ckc_staged_payload.yml) |
+| [T1003.001 LSASS Memory](https://attack.mitre.org/techniques/T1003/001/) | 7 [lsass_dump](07-actions-on-objectives/windows/lsass_dump.yml) |
+| [T1003.006 DCSync](https://attack.mitre.org/techniques/T1003/006/) | 7 [replication_rights](07-actions-on-objectives/active-directory/replication_rights.yml) |
+| [T1021.002 SMB/Windows Admin Shares](https://attack.mitre.org/techniques/T1021/002/) | 7 [remote_admin_share](07-actions-on-objectives/windows-security-audit/remote_admin_share.yml) |
+| [T1046 Network Service Discovery](https://attack.mitre.org/techniques/T1046/) | 7 [east_west_scan](07-actions-on-objectives/internal-firewall/east_west_scan.yml) |
+| [T1071.001 Web Protocols](https://attack.mitre.org/techniques/T1071/001/) | 6 [bot_polling](06-command-and-control/web-proxy/bot_polling.yml) |
+| [T1071.004 DNS](https://attack.mitre.org/techniques/T1071/004/) | 6 [dns_txt_fanout](06-command-and-control/dns-resolvers/dns_txt_fanout.yml) |
+| [T1098 Account Manipulation](https://attack.mitre.org/techniques/T1098/) | 5 [vcenter_permission](05-installation/vmware-vcenter/vcenter_permission.yml) |
+| [T1110.003 Password Spraying](https://attack.mitre.org/techniques/T1110/003/) | 4 [idp_spray](04-exploitation/entra-id-and-okta/idp_spray.yml) |
+| [T1133 External Remote Services](https://attack.mitre.org/techniques/T1133/) | 4 [vpn_anonymous_login](04-exploitation/vpn-appliances/vpn_anonymous_login.yml) |
+| [T1136.003 Cloud Account](https://attack.mitre.org/techniques/T1136/003/) | 5 [openai_service_accounts](05-installation/openai/openai_service_accounts.yml) |
+| [T1189 Drive-by Compromise](https://attack.mitre.org/techniques/T1189/) | 3 [drive_by_verdict](03-delivery/web-proxy/drive_by_verdict.yml) |
+| [T1190 Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190/) | 4 [allowed_injection](04-exploitation/public-waf/allowed_injection.yml) |
+| [T1195.002 Compromise Software Supply Chain](https://attack.mitre.org/techniques/T1195/002/) | 3 [unsigned_release](03-delivery/github-and-ci/unsigned_release.yml) |
+| [T1203 Exploitation for Client Execution](https://attack.mitre.org/techniques/T1203/) | 4 [exploit_prevention](04-exploitation/endpoint-protection/exploit_prevention.yml) |
+| [T1213.002 Sharepoint](https://attack.mitre.org/techniques/T1213/002/) | 7 [sharepoint_download](07-actions-on-objectives/microsoft-365/sharepoint_download.yml) |
+| [T1213.003 Code Repositories](https://attack.mitre.org/techniques/T1213/003/) | 7 [repo_archive](07-actions-on-objectives/github/repo_archive.yml) |
+| [T1213.006 Databases](https://attack.mitre.org/techniques/T1213/006/) | 7 [sql_export](07-actions-on-objectives/database-audit/sql_export.yml) |
+| [T1219.002 Remote Desktop Software](https://attack.mitre.org/techniques/T1219/002/) | 6 [rmm_unattended](06-command-and-control/windows/rmm_unattended.yml) |
+| [T1496.004 Cloud Service Hijacking](https://attack.mitre.org/techniques/T1496/004/) | 7 [bedrock_cost](07-actions-on-objectives/amazon-bedrock/bedrock_cost.yml), 7 [vertex_cost](07-actions-on-objectives/google-vertex-ai/vertex_cost.yml) |
+| [T1529 System Shutdown/Reboot](https://attack.mitre.org/techniques/T1529/) | 7 [mass_vm_shutdown](07-actions-on-objectives/vmware-vcenter/mass_vm_shutdown.yml) |
+| [T1555.005 Password Managers](https://attack.mitre.org/techniques/T1555/005/) | 7 [vault_retrieval](07-actions-on-objectives/cyberark/vault_retrieval.yml) |
+| [T1558.003 Kerberoasting](https://attack.mitre.org/techniques/T1558/003/) | 7 [rc4_service_sweep](07-actions-on-objectives/active-directory/rc4_service_sweep.yml) |
+| [T1566.001 Spearphishing Attachment](https://attack.mitre.org/techniques/T1566/001/) | 3 [delivered_archive_lure](03-delivery/email-gateway/delivered_archive_lure.yml) |
+| [T1566.002 Spearphishing Link](https://attack.mitre.org/techniques/T1566/002/) | 3 [delivered_credential_link](03-delivery/microsoft-365/delivered_credential_link.yml) |
+| [T1583.001 Domains](https://attack.mitre.org/techniques/T1583/001/) | 2 [lookalike_domain](02-weaponization/threat-intelligence/lookalike_domain.yml) |
+| [T1595.001 Scanning IP Blocks](https://attack.mitre.org/techniques/T1595/001/) | 1 [blocked_ip_sweep](01-reconnaissance/edge-firewall/blocked_ip_sweep.yml) |
+| [T1595.002 Vulnerability Scanning](https://attack.mitre.org/techniques/T1595/002/) | 1 [vulnerability_probe](01-reconnaissance/public-waf/vulnerability_probe.yml) |
+| [T1595.003 Wordlist Scanning](https://attack.mitre.org/techniques/T1595/003/) | 1 [web_path_sweep](01-reconnaissance/public-waf/web_path_sweep.yml) |
+| [T1608.001 Upload Malware](https://attack.mitre.org/techniques/T1608/001/) | 2 [staged_payload](02-weaponization/threat-intelligence/staged_payload.yml) |
 
 ### Priority blind spots
 

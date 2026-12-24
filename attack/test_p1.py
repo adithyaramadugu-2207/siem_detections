@@ -62,20 +62,19 @@ for kind, protocol in [('hash','NTLM'),('ticket','Kerberos')]:
     central[kind+'_reuse_logon'] = ['%confirmed_'+kind+'_reuse', 'AuthenticationPackage='+protocol,
                                   '$account, $source, $host over 10m', '$finding and $login']
 selected = {r['Family']: k for k, r in review.items() if r['Family']}
-assert set(selected) == {'p1_'+n for n in examples.keys() | central.keys()}
+assert set(selected) == (examples.keys() | central.keys())
 for name, key in selected.items():
     entry = families[name]
     assert entry['Enterprise IDs'] == key
     assert name in matrix[key][entry['Visibility']+' families'].split(', ')
     y = (root / entry['YARA-L']).read_text(encoding='utf8')
-    short = name.removeprefix('p1_')
-    if short in central:
+    if name in central:
         assert not entry['CQL'] and not entry['S1QL']
-        assert all(term in y for term in central[short]), name
-        if short.endswith('_reuse_logon'):
+        assert all(term in y for term in central[name]), name
+        if name.endswith('_reuse_logon'):
             for binding in ('principal.ip = $source','target.user.userid = $account','target.hostname = $host'):
                 assert y.count(binding) == 2
-        if short == 'agent_sensitive_delivery':
+        if name == 'agent_sensitive_delivery':
             for term in ('network.session_id = $run','principal.user.userid = $actor','action = "ALLOW"'):
                 assert y.count(term) == 2
         continue
@@ -83,16 +82,16 @@ for name, key in selected.items():
     s = (root / entry['S1QL']).read_text(encoding='utf8')
     patterns = re.findall(r'command_line = /(.+)/ nocase', y)
     assert patterns == re.findall(r'CommandLine=/(.+)/i', c)
-    assert len(patterns) == len(examples[short])
-    for pat, sample in zip(patterns, examples[short]):
+    assert len(patterns) == len(examples[name])
+    for pat, sample in zip(patterns, examples[name]):
         assert re.search(pat, sample, re.I) and not re.search(pat, 'neutral', re.I), (name, pat)
     image = re.search(r'TgtProcName = "([^"]+)"', s)[1]
     for pat in (re.search(r'full_path = /(.+)/ nocase', y)[1], re.search(r'ImageFileName=/(.+)/i', c)[1]):
         assert re.search(pat, image) and not re.search(pat, 'other'+image)
-    fragments = ''.join(examples[short]).lower()
+    fragments = ''.join(examples[name]).lower()
     literals = re.findall(r'AND TgtProcCmdLine ContainsCIS "([^"]+)"', s)
     assert literals and all(term.lower() in fragments for term in literals), name
-    if short == 'ssh_private_key_stage':
+    if name == 'ssh_private_key_stage':
         assert not re.search(patterns[0], '/.ssh/id_rsa.pub ')
         assert 'NOT (TgtProcCmdLine ContainsCIS "/.ssh/id_rsa.pub")' in s
 print('137 P1 decisions, 13 endpoint families and nine central selections checked')
