@@ -1,7 +1,11 @@
 // Description: Flags command lines referencing the mounted Kubernetes service account token with a file reading utility.
 // CVE: No specific CVE mapped
+// Rule name: Command lines referencing the mounted Kubernetes service account token with a file reading utility
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Containers kubernetes
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, CommandLine, @timestamp, cid, aid, ComputerName, ImageFileName
+// Related YARA-L rule: command_lines_referencing_the_mounted_kubernetes_service_account_token_with_a_file_reading_utility
 // Severity: HIGH
-// Related YARA-L rule: k8s_service_token_read_command
 // MITRE ATT&CK: T1552.001
 // Enterprise visibility: Partial
 

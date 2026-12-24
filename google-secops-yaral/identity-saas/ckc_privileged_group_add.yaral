@@ -1,15 +1,18 @@
 // Description: Windows logs a member addition to a privileged domain group.
 // CVE: No specific CVE mapped
+// Rule name: Windows logs a member addition to a privileged domain group
+// Prerequisites: Google SecOps | Identity and SaaS | Domain controller security group management events with resolved target group.
+// UDM events and products: WINEVTLOG
+// Required UDM fields: metadata.log_type, metadata.product_event_type, target.group.group_display_name, metadata.id
 // Severity: HIGH
 // Rationale: Membership can establish durable administrative control.
 // Kill chain: Installation | Active Directory | Direct
 // MITRE ATT&CK: T1098.007 Additional Local or Domain Groups | TA0003 Persistence, TA0004 Privilege Escalation
-// Data: Domain controller security group management events with resolved target group.
 // False positives: Help desk elevation and approved just-in-time access.
 // Tuning: Scope by group SID where localized and verify the membership expires.
 // Match: One matching event
 
-rule ckc_privileged_group_add {
+rule windows_logs_a_member_addition_to_a_privileged_domain_group {
   meta:
     author = "Detection Engineering"
     description = "Windows logs a member addition to a privileged domain group."

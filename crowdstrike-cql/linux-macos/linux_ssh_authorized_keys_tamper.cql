@@ -1,7 +1,11 @@
 // Description: Flags writes to SSH authorized_keys files.
 // CVE: No specific CVE mapped
+// Rule name: Writes to SSH authorized_keys files
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
+// Event streams: /FileWritten/
+// Query fields: #event_simpleName, TargetFileName, @timestamp, cid, ComputerName, UserName
+// Related YARA-L rule: writes_to_ssh_authorized_keys_files
 // Severity: HIGH
-// Related YARA-L rule: linux_ssh_authorized_keys_tamper
 // MITRE ATT&CK: T1098.004
 // Enterprise visibility: Partial
 

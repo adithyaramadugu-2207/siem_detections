@@ -1,14 +1,17 @@
 // Description: A user COM registration points to a library in a public user folder.
 // CVE: No specific CVE mapped
+// Rule name: User COM registration points to a library in a public user folder
+// Prerequisites: Google SecOps | Windows | Windows process creation with host, image path and complete arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: Per-user class resolution can redirect a trusted application to a writable location.
-// Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Compare the class ID with the machine registration and verify subsequent module loads.
 // MITRE ATT&CK: T1546.015
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule signal_user_com_library {
+rule user_com_registration_points_to_a_library_in_a_public_user_folder {
   meta:
     author = "Detection Engineering"
     description = "A user COM registration points to a library in a public user folder."

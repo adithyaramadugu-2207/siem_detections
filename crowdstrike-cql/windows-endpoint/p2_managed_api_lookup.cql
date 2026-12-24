@@ -1,12 +1,16 @@
 // Description: PowerShell references native procedure lookup and delegate conversion.
 // CVE: No specific CVE mapped
+// Rule name: PowerShell references native procedure lookup and delegate conversion
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: powershell_references_native_procedure_lookup_and_delegate_conversion
 // Severity: HIGH
 // Rationale: A dynamically resolved call can obscure the API used.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Check script block records, interop tooling and actual runtime invocation.
 // MITRE ATT&CK: T1027.007
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_managed_api_lookup
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)powershell\.exe$/i

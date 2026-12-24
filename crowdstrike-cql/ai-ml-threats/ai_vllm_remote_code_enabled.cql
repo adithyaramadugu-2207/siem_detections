@@ -1,9 +1,13 @@
 // Description: A vLLM serving process explicitly trusts model repository code.
 // CVE: No specific CVE mapped
+// Rule name: VLLM serving process explicitly trusts model repository code
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | AI and ML
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: vllm_serving_process_explicitly_trusts_model_repository_code
 // Severity: MEDIUM
 // OWASP LLM 2026: LLM04
 // MITRE ATLAS (related behavior): AML.T0010.003
-// Related YARA-L rule: ai_vllm_remote_code_enabled
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
 

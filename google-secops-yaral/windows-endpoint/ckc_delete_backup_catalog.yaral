@@ -1,15 +1,18 @@
 // Description: Windows backup utility requests catalog deletion.
 // CVE: No specific CVE mapped
+// Rule name: Windows backup utility requests catalog deletion
+// Prerequisites: Google SecOps | Windows | Windows process creation with full image, command line.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, target.process.file.full_path, target.process.command_line, principal.hostname, metadata.id
 // Severity: HIGH
 // Rationale: Catalog removal can frustrate recovery before destructive activity.
 // Kill chain: Actions on objectives | Windows | Direct
 // MITRE ATT&CK: T1490 Inhibit System Recovery | TA0040 Impact
-// Data: Windows process creation with full image, command line.
 // False positives: Recovery troubleshooting.
 // Tuning: Check backup operator and recovery ticket.
 // Match: One matching event
 
-rule ckc_delete_backup_catalog {
+rule windows_backup_utility_requests_catalog_deletion {
   meta:
     author = "Detection Engineering"
     description = "Windows backup utility requests catalog deletion."

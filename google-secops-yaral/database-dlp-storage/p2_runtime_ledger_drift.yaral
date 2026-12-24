@@ -1,14 +1,17 @@
 // Description: A ledger value changes inside a validated transaction before commit without an authorized mutation.
 // CVE: No specific CVE mapped
+// Rule name: Ledger value changes inside a validated transaction before commit without an authorized mutation
+// Prerequisites: Google SecOps | Database, DLP and storage | Normalized RuntimeInvariant evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+// UDM events and products: RuntimeInvariant
+// Required UDM fields: metadata.product_event_type, metadata.product_log_id, additional.fields["ObjectClass"], additional.fields["InputValidation"], additional.fields["RuntimeValueMatch"], additional.fields["AuthorizedMutation"], additional.fields["CommitResult"], additional.fields["RevisionMatch"], metadata.id
 // Severity: HIGH
 // Rationale: Runtime alteration may affect a financial outcome.
-// Source: Normalized RuntimeInvariant evidence with a unique EvidenceId. See attack/README.md for collection requirements.
 // Tuning: Exclude rounding and conversion rules and reconcile immutable transaction evidence.
 // MITRE ATT&CK: T1565.003
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_runtime_ledger_drift {
+rule ledger_value_changes_inside_a_validated_transaction_before_commit_without_an_authorized_mutation {
   meta:
     author = "Detection Engineering"
     description = "A ledger value changes inside a validated transaction before commit without an authorized mutation."

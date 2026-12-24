@@ -1,7 +1,11 @@
 // Description: AI service CLI launches. Investigate 20 or more by one user on one host within a minute.
 // CVE: No specific CVE mapped
+// Rule name: At least 20 AI service CLI launches by one user on one host in a minute
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | AI and ML
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, cid, aid, UserName
+// Related YARA-L rule: at_least_20_ai_service_cli_launches_by_one_user_on_one_host_in_a_minute
 // Severity: MEDIUM
-// Related YARA-L rule: ai_human_impossible_speed_interactive_automation
 // MITRE ATT&CK: T1059.009
 // Enterprise visibility: Partial
 

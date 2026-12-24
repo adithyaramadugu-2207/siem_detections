@@ -1,7 +1,11 @@
 // Description: Flags WMI subscription artifacts or WMI provider child interpreters.
 // CVE: No specific CVE mapped
+// Rule name: WMI subscription artifacts or WMI provider child interpreters
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, CommandLine, ParentBaseFileName, ImageFileName, @timestamp, cid, ComputerName, UserName
+// Related YARA-L rule: wmi_subscription_artifacts_or_wmi_provider_child_interpreters
 // Severity: HIGH
-// Related YARA-L rule: win_wmi_event_subscription_persistence
 // MITRE ATT&CK: T1546.003
 // Enterprise visibility: Partial
 

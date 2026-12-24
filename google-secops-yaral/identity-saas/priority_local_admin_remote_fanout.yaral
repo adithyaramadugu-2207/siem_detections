@@ -1,14 +1,18 @@
 // Description: One client successfully uses local administrator identities on three member computers in five minutes.
 // CVE: No specific CVE mapped
+// Rule name: One client successfully uses local administrator identities on three member computers in five minutes
+// Prerequisites: Google SecOps | Identity and SaaS | Windows Security 4624 with destination-local SAM identity verified as an administrator.
+// UDM events and products: WINEVTLOG, 4624
+// Required UDM fields: metadata.log_type, metadata.product_event_type, metadata.description, target.hostname, target.user.userid, principal.ip
+// Populate reference lists: %windows_member_hosts, %admin_management_ips
 // Severity: HIGH
 // Rationale: Rapid use of local administrators across machines can indicate lateral movement.
-// Source: Windows Security 4624 with destination-local SAM identity verified as an administrator.
 // Tuning: Validate approved fleet management sources, bastions and shared NAT before enabling.
 // MITRE ATT&CK: T1078.003
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule priority_local_admin_remote_fanout {
+rule one_client_successfully_uses_local_administrator_identities_on_three_member_computers_in_five_minutes {
   meta:
     author = "Detection Engineering"
     description = "One client successfully uses local administrator identities on three member computers in five minutes."

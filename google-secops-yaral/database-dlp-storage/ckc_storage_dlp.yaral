@@ -1,15 +1,17 @@
 // Description: A sensitive outbound file upload to personal cloud storage is allowed.
 // CVE: No specific CVE mapped
+// Rule name: Sensitive outbound file upload to personal cloud storage is allowed
+// Prerequisites: Google SecOps | Database, DLP and storage | DLP file transfer record with confirmed personal tenant and sensitive content policy.
+// Required UDM fields: security_result.rule_name, security_result.action, principal.user.userid, target.hostname, metadata.id
 // Severity: HIGH
 // Rationale: An observed sensitive transfer outside managed storage can be a breach.
 // Kill chain: Actions on objectives | Cloud DLP | Direct
 // MITRE ATT&CK: T1567.002 Exfiltration to Cloud Storage | TA0010 Exfiltration
-// Data: DLP file transfer record with confirmed personal tenant and sensitive content policy.
 // False positives: Approved legal exchanges and business partners.
 // Tuning: Require a final allowed upload and review recipient tenant exceptions.
 // Match: One matching event
 
-rule ckc_storage_dlp {
+rule sensitive_outbound_file_upload_to_personal_cloud_storage_is_allowed {
   meta:
     author = "Detection Engineering"
     description = "A sensitive outbound file upload to personal cloud storage is allowed."

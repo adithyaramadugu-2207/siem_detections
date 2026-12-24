@@ -1,12 +1,16 @@
 // Description: Office requests Volume Shadow Copy writer inventory.
 // CVE: No specific CVE mapped
+// Rule name: Office requests Volume Shadow Copy writer inventory
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, ParentBaseFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: office_requests_volume_shadow_copy_writer_inventory
 // Severity: MEDIUM
 // Rationale: Registered writers may reveal backup components.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Confirm observed writers and approved backup diagnostics.
 // MITRE ATT&CK: T1518.002
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_backup_writer_inventory
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)vssadmin\.exe$/i

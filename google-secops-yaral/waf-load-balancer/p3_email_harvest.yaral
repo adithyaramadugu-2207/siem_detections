@@ -1,16 +1,19 @@
 // Description: One client requests at least 60 distinct staff email records in five minutes with successful GET responses.
 // CVE: No specific CVE mapped
+// Rule name: One client requests at least 60 distinct staff email records in five minutes with successful GET responses
+// Prerequisites: Google SecOps | WAF and load balancer | Public site access logs with canonical paths
+// UDM events and products: NETWORK_HTTP
+// Required UDM fields: metadata.event_type, network.http.method, network.http.response_code, target.url, principal.ip, target.hostname
 // Severity: MEDIUM
 // Rationale: Rapid targeted retrieval suggests automated reconnaissance. Intent remains uncertain.
 // Kill chain: Reconnaissance
 // MITRE ATT&CK: T1589.002
 // Enterprise visibility: Partial
 // Reference: https://attack.mitre.org/techniques/T1589/002/
-// Data: Public site access logs with canonical paths
 // False positives: Authorized automation and shared egress.
 // Tuning: Exclude approved address book sync.
 
-rule p3_email_harvest {
+rule one_client_requests_at_least_60_distinct_staff_email_records_in_five_minutes_with_successful_get_responses {
   meta:
     author = "Detection Engineering"
     description = "One client requests at least 60 distinct staff email records in five minutes with successful GET responses."

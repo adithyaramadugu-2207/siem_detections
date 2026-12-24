@@ -1,15 +1,18 @@
 // Description: One IP generates rejected logins for 15 different users.
 // CVE: No specific CVE mapped
+// Rule name: One IP generates rejected logins for 15 different users
+// Prerequisites: Google SecOps | Identity and SaaS | Entra or Okta sign-in audit with failed target accounts.
+// UDM events and products: USER_LOGIN
+// Required UDM fields: metadata.event_type, metadata.product_name, security_result.action, principal.ip, target.user.userid
 // Severity: HIGH
 // Rationale: Multiple targeted accounts increase compromise likelihood even without known success.
 // Kill chain: Exploitation | Entra ID and Okta | Partial
 // MITRE ATT&CK: T1110.003 Password Spraying | TA0006 Credential Access
-// Data: Entra or Okta sign-in audit with failed target accounts.
 // False positives: Shared NAT addresses and broken enterprise SSO clients.
 // Tuning: Filter invalid-password failures upstream and separate proxy pools.
 // Match: 15 distinct target.user.userid values per principal.ip in 10m
 
-rule ckc_idp_spray {
+rule one_ip_generates_rejected_logins_for_15_different_users {
   meta:
     author = "Detection Engineering"
     description = "One IP generates rejected logins for 15 different users."

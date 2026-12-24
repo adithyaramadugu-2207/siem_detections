@@ -1,14 +1,17 @@
 // Description: PowerShell combines Base64 decoding with a managed assembly load and entry point invocation.
 // CVE: No specific CVE mapped
+// Rule name: PowerShell combines Base64 decoding with a managed assembly load and entry point invocation
+// Prerequisites: Google SecOps | Windows | Windows process creation with host, target image and arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: This combination suggests in-memory execution of decoded code.
-// Source: Windows process creation with host, target image and arguments.
 // Tuning: Review signed deployment wrappers and test harnesses. Confirm the decoded bytes flow into the loader using script block logs.
 // MITRE ATT&CK: T1620
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule review_managed_memory_load {
+rule powershell_combines_base64_decoding_with_a_managed_assembly_load_and_entry_point_invocation {
   meta:
     author = "Detection Engineering"
     description = "PowerShell combines Base64 decoding with a managed assembly load and entry point invocation."

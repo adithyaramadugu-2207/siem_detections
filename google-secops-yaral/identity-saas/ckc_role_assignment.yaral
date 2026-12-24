@@ -1,15 +1,17 @@
 // Description: An identity administrator assigns a privileged Entra role.
 // CVE: No specific CVE mapped
+// Rule name: Identity administrator assigns a privileged Entra role
+// Prerequisites: Google SecOps | Identity and SaaS | Entra directory audit operation with target role in object name.
+// Required UDM fields: metadata.product_name, metadata.product_event_type, target.resource.name, metadata.id
 // Severity: HIGH
 // Rationale: Administrative grants can persist after the original login ends.
 // Kill chain: Installation | Entra ID | Direct
 // MITRE ATT&CK: T1098.003 Additional Cloud Roles | TA0003 Persistence, TA0004 Privilege Escalation
-// Data: Entra directory audit operation with target role in object name.
 // False positives: Privileged identity management activations.
 // Tuning: Allow time-bound approved activations and verify role object mapping.
 // Match: One matching event
 
-rule ckc_role_assignment {
+rule identity_administrator_assigns_a_privileged_entra_role {
   meta:
     author = "Detection Engineering"
     description = "An identity administrator assigns a privileged Entra role."

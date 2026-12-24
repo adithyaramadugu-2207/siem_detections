@@ -1,14 +1,17 @@
 // Description: An installed macOS application is referenced in a dependency rewrite from an rpath library to temporary storage.
 // CVE: No specific CVE mapped
+// Rule name: Installed macOS application is referenced in a dependency rewrite from an rpath library to temporary storage
+// Prerequisites: Google SecOps | macOS | macOS process creation with host, target image and arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: Changing an installed executable to reference a writable location can persist across launches.
-// Source: macOS process creation with host, target image and arguments.
 // Tuning: Exclude verified packaging jobs. Compare load commands and code signatures with the approved release and confirm the changed dependency.
 // MITRE ATT&CK: T1554
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule review_app_dependency_rewrite {
+rule installed_macos_application_is_referenced_in_a_dependency_rewrite_from_an_rpath_library_to_temporary_storage {
   meta:
     author = "Detection Engineering"
     description = "An installed macOS application is referenced in a dependency rewrite from an rpath library to temporary storage."

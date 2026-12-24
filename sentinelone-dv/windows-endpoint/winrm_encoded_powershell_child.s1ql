@@ -1,12 +1,16 @@
 // Description: The WinRM provider host launches PowerShell with an encoded command.
 // CVE: No specific CVE mapped
+// Rule name: WinRM provider host launches PowerShell with an encoded command
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, SrcProcName, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: winrm_provider_host_launches_powershell_with_an_encoded_command
 // Severity: HIGH
 // Rationale: An opaque child command under a remoting host warrants immediate review of the session.
 // Source: Windows process creation with direct parent image, child image, command line and host.
 // Tuning: Baseline orchestration jobs by service account and script digest. Verify the logon source.
 // MITRE ATT&CK: T1021.006
 // Enterprise visibility: Direct
-// Related YARA-L rule: winrm_encoded_powershell_child
 
 ObjectType = "Process" AND EventType = "Process Creation"
 AND SrcProcName = "wsmprovhost.exe" AND TgtProcName In ("powershell.exe", "pwsh.exe")

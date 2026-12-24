@@ -1,12 +1,16 @@
 // Description: Steghide requests embedding a file in a carrier with temporary storage involved.
 // CVE: No specific CVE mapped
+// Rule name: Steghide requests embedding a file in a carrier with temporary storage involved
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: steghide_requests_embedding_a_file_in_a_carrier_with_temporary_storage_involved
 // Severity: HIGH
 // Rationale: Content can be concealed inside a benign-looking media file.
-// Source: linux process creation with host, target image and arguments.
+// Source: Linux process creation with host, target image and arguments.
 // Tuning: Review forensic training activity and verify carrier creation without projecting command arguments.
 // MITRE ATT&CK: T1027.003
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_temp_stego_embed
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\/)steghide$/i

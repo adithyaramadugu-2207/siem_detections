@@ -1,7 +1,11 @@
 // Description: Flags kernel module loaders referencing module files in temporary or home directories.
 // CVE: No specific CVE mapped
+// Rule name: Kernel module loaders referencing module files in temporary or home directories
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, ComputerName, UserName
+// Related YARA-L rule: kernel_module_loaders_referencing_module_files_in_temporary_or_home_directories
 // Severity: HIGH
-// Related YARA-L rule: linux_kernel_module_load_insmod
 // MITRE ATT&CK: T1547.006
 // Enterprise visibility: Partial
 

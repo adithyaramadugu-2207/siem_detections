@@ -1,12 +1,16 @@
 // Description: Office uses WMIC to enumerate local user names.
 // CVE: No specific CVE mapped
+// Rule name: Office uses WMIC to enumerate local user names
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, SrcProcName, TgtProcCmdLine
+// Related YARA-L rule: office_uses_wmic_to_enumerate_local_user_names
 // Severity: HIGH
 // Rationale: A document can identify candidate local accounts.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Review inventory macros and the filter.
 // MITRE ATT&CK: T1087.001
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_office_local_accounts
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "wmic.exe"
 AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")

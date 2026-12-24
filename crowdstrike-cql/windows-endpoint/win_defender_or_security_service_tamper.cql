@@ -1,7 +1,11 @@
 // Description: Flags Defender exclusion changes or commands targeting endpoint protection services.
 // CVE: No specific CVE mapped
+// Rule name: Defender exclusion changes or commands targeting endpoint protection services
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, CommandLine, @timestamp, cid, ComputerName, UserName, ImageFileName
+// Related YARA-L rule: defender_exclusion_changes_or_commands_targeting_endpoint_protection_services
 // Severity: CRITICAL
-// Related YARA-L rule: win_defender_or_security_service_tamper
 // MITRE ATT&CK: T1685
 // Enterprise visibility: Partial
 

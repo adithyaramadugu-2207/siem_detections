@@ -1,14 +1,17 @@
 // Description: Automated sign-in succeeds without a challenge required by site policy and with inconsistent browser signals.
 // CVE: No specific CVE mapped
+// Rule name: Automated sign-in succeeds without a challenge required by site policy and with inconsistent browser signals
+// Prerequisites: Google SecOps | WAF and load balancer | Normalized ChallengeReview evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+// UDM events and products: ChallengeReview
+// Required UDM fields: metadata.product_event_type, metadata.product_log_id, additional.fields["ExpectedPolicy"], additional.fields["Challenge"], additional.fields["Reason"], additional.fields["BrowserConsistency"], additional.fields["Exemption"], additional.fields["LoginResult"], metadata.id
 // Severity: MEDIUM
 // Rationale: A client may have avoided the expected verification step.
-// Source: Normalized ChallengeReview evidence with a unique EvidenceId. See attack/README.md for collection requirements.
 // Tuning: Review adaptive policy decisions and accessibility exceptions and exclude authorized tests.
 // MITRE ATT&CK: T1696.002
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_automated_unchallenged_login {
+rule automated_sign_in_succeeds_without_a_challenge_required_by_site_policy_and_with_inconsistent_browser_signals {
   meta:
     author = "Detection Engineering"
     description = "Automated sign-in succeeds without a challenge required by site policy and with inconsistent browser signals."

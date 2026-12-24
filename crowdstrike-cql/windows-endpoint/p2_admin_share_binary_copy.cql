@@ -1,12 +1,16 @@
 // Description: Robocopy references recursive executable copying and a Windows administrative share.
 // CVE: No specific CVE mapped
+// Rule name: Robocopy references recursive executable copying and a Windows administrative share
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: robocopy_references_recursive_executable_copying_and_a_windows_administrative_share
 // Severity: HIGH
 // Rationale: Executable movement over administrative shares can support lateral activity.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Verify source and destination, successful writes and authorized deployment tooling.
 // MITRE ATT&CK: T1570
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_admin_share_binary_copy
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)robocopy\.exe$/i

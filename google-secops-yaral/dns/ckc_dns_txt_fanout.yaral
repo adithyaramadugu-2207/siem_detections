@@ -1,15 +1,18 @@
 // Description: A client requests 30 distinct long TXT names.
 // CVE: No specific CVE mapped
+// Rule name: Client requests 30 distinct long TXT names
+// Prerequisites: Google SecOps | DNS | Recursive resolver questions retaining the originating client IP.
+// UDM events and products: NETWORK_DNS
+// Required UDM fields: metadata.event_type, network.dns.questions.type, network.dns.questions.name, principal.ip
 // Severity: HIGH
 // Rationale: Rapid distinct long labels can carry tasking or encoded data.
 // Kill chain: Command and control | DNS resolvers | Partial
 // MITRE ATT&CK: T1071.004 DNS | TA0011 Command and Control
-// Data: Recursive resolver questions retaining the originating client IP.
 // False positives: DKIM lookups and device telemetry.
 // Tuning: Exclude mail relays and stable approved domains then inspect shared suffixes.
 // Match: 30 distinct network.dns.questions.name values per principal.ip in 5m
 
-rule ckc_dns_txt_fanout {
+rule client_requests_30_distinct_long_txt_names {
   meta:
     author = "Detection Engineering"
     description = "A client requests 30 distinct long TXT names."

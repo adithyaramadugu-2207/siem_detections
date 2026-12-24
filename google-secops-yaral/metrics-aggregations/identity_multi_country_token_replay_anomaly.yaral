@@ -1,11 +1,15 @@
 // Description: Detects a single user authenticating from >=2 distinct countries and >=3 distinct IPs within 30m. Addresses AiTM and infostealer session-cookie replay bypassing MFA. Threshold balances travel impossibility against mobile roaming. Assumes IdP/SaaS sign-in logs with GeoIP enrichment.
 // CVE: No specific CVE mapped
+// Rule name: Single user authenticating from >=2 distinct countries and >=3 distinct IPs within 30m
+// Prerequisites: Google SecOps | Metrics aggregations | Identity provider authentication results with source IP and account with authentication logs
+// UDM events and products: USER_LOGIN
+// Required UDM fields: metadata.event_type, security_result.action, principal.user.userid, principal.location.country_or_region, principal.ip
 // Severity: HIGH
 // Original tags: T1550.004, T1078
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
 
-rule identity_multi_country_token_replay_anomaly {
+rule single_user_authenticating_from_at_least_2_distinct_countries_and_at_least_3_distinct_ips_within_30m {
   meta:
     author = "Detection Engineering"
     description = "Detects a single user authenticating from >=2 distinct countries and >=3 distinct IPs within 30m. Addresses AiTM and infostealer session-cookie replay bypassing MFA. Threshold balances travel impossibility against mobile roaming. Assumes IdP/SaaS sign-in logs with GeoIP enrichment."

@@ -1,15 +1,18 @@
 // Description: A Bash command appends to an SSH authorized keys file.
 // CVE: No specific CVE mapped
+// Rule name: Bash command appends to an SSH authorized keys file
+// Prerequisites: Google SecOps | Linux | Linux process creation with full image, command line.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, target.process.file.full_path, target.process.command_line, principal.hostname, metadata.id
 // Severity: HIGH
 // Rationale: An added key may bypass account password rotation.
 // Kill chain: Installation | Linux | Direct
 // MITRE ATT&CK: T1098.004 SSH Authorized Keys | TA0003 Persistence, TA0004 Privilege Escalation
-// Data: Linux process creation with full image, command line.
 // False positives: Infrastructure provisioning.
 // Tuning: Verify key fingerprint and approved provisioning windows.
 // Match: One matching event
 
-rule ckc_ssh_key_append {
+rule bash_command_appends_to_an_ssh_authorized_keys_file {
   meta:
     author = "Detection Engineering"
     description = "A Bash command appends to an SSH authorized keys file."

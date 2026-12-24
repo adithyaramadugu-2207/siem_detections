@@ -1,12 +1,16 @@
 // Description: WMIC requests security product display names from Security Center.
 // CVE: No specific CVE mapped
+// Rule name: WMIC requests security product display names from Security Center
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: wmic_requests_security_product_display_names_from_security_center
 // Severity: MEDIUM
 // Rationale: The query identifies defensive products.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Baseline endpoint inventory and verify the initiating process.
 // MITRE ATT&CK: T1518.001
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_securitycenter_inventory
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)wmic\.exe$/i

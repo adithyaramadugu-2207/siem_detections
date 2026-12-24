@@ -1,14 +1,17 @@
 // Description: DHCP snooping drops a server offer on an untrusted switch port.
 // CVE: No specific CVE mapped
+// Rule name: DHCP snooping drops a server offer on an untrusted switch port
+// Prerequisites: Google SecOps | Network firewall | Cisco IOS switch syslog with normalized event mnemonic, switch identity and original message.
+// UDM events and products: Cisco, DHCP_SNOOPING_UNTRUSTED_PORT
+// Required UDM fields: metadata.vendor_name, metadata.product_event_type, principal.hostname, additional.fields["interface"], metadata.description, metadata.id
 // Severity: MEDIUM
 // Rationale: An unexpected address assignment or binding may redirect client traffic.
-// Source: Cisco IOS switch syslog with normalized event mnemonic, switch identity and original message.
 // Tuning: Check temporary DHCP servers, relay paths and port trust configuration.
 // MITRE ATT&CK: T1557.003
 // Enterprise visibility: Partial
 // Match window: 1m
 
-rule p2_switch_rogue_offer {
+rule dhcp_snooping_drops_a_server_offer_on_an_untrusted_switch_port {
   meta:
     author = "Detection Engineering"
     description = "DHCP snooping drops a server offer on an untrusted switch port."

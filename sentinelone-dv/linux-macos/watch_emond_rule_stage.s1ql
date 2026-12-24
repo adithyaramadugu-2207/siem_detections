@@ -1,12 +1,16 @@
 // Description: A temporary property list is copied to the macOS event monitor rules directory.
 // CVE: No specific CVE mapped
+// Rule name: Temporary property list is copied to the macOS event monitor rules directory
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Unix
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: temporary_property_list_is_copied_to_the_macos_event_monitor_rules_directory
 // Severity: HIGH
 // Rationale: An active legacy event monitor may execute the staged rule.
 // Source: Unix process creation with host, image path and complete arguments.
 // Tuning: Restrict to hosts with emond present and check the loaded rule.
 // MITRE ATT&CK: T1546.014
 // Enterprise visibility: Partial
-// Related YARA-L rule: watch_emond_rule_stage
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "cp"
 AND TgtProcCmdLine ContainsCIS "/tmp/"

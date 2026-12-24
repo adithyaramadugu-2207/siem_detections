@@ -1,12 +1,16 @@
 // Description: UPX requests high compression on a temporary path.
 // CVE: No specific CVE mapped
+// Rule name: UPX requests high compression on a temporary path
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: upx_requests_high_compression_on_a_temporary_path
 // Severity: MEDIUM
 // Rationale: Packing can obscure executable structure outside the release pipeline.
-// Source: linux process creation with host, target image and arguments.
+// Source: Linux process creation with host, target image and arguments.
 // Tuning: Exclude verified build tooling and confirm the output is a packed executable.
 // MITRE ATT&CK: T1027.002
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_temp_upx_pack
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\/)upx$/i

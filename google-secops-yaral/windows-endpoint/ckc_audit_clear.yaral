@@ -1,15 +1,18 @@
 // Description: Windows event utility clears the Security log.
 // CVE: No specific CVE mapped
+// Rule name: Windows event utility clears the Security log
+// Prerequisites: Google SecOps | Windows | Windows process creation with full image, command line.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, target.process.file.full_path, target.process.command_line, principal.hostname, metadata.id
 // Severity: HIGH
 // Rationale: Loss of local evidence can conceal further activity.
 // Kill chain: Installation | Windows | Direct
 // MITRE ATT&CK: T1685.005 Clear Windows Event Logs | TA0112 Defense Impairment
-// Data: Windows process creation with full image, command line.
 // False positives: Forensic lab resets.
 // Tuning: Limit to documented maintenance and confirm Windows event 1102.
 // Match: One matching event
 
-rule ckc_audit_clear {
+rule windows_event_utility_clears_the_security_log {
   meta:
     author = "Detection Engineering"
     description = "Windows event utility clears the Security log."

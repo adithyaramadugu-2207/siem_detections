@@ -1,14 +1,17 @@
 // Description: An inbound HTML attachment produces a PE download from a locally constructed blob in detonation.
 // CVE: No specific CVE mapped
+// Rule name: Inbound HTML attachment produces a PE download from a locally constructed blob in detonation
+// Prerequisites: Google SecOps | Email security | Inbound mail sandbox with parent MIME type, blob provenance, child action and verified file type.
+// UDM events and products: InboundAttachmentDetonation
+// Required UDM fields: metadata.product_event_type, additional.fields["ParentMime"], additional.fields["ChildOrigin"], additional.fields["ChildAction"], additional.fields["ChildFormat"], target.file.sha256, metadata.id
 // Severity: HIGH
 // Rationale: Executable reconstruction inside a browser may bypass inspection of transferred files.
-// Source: Inbound mail sandbox with parent MIME type, blob provenance, child action and verified file type.
 // Tuning: Exclude approved packaging demos and verify the reconstructed file and message delivery.
 // MITRE ATT&CK: T1027.006
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_html_blob_executable {
+rule inbound_html_attachment_produces_a_pe_download_from_a_locally_constructed_blob_in_detonation {
   meta:
     author = "Detection Engineering"
     description = "An inbound HTML attachment produces a PE download from a locally constructed blob in detonation."

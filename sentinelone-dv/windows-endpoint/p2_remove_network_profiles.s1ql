@@ -1,12 +1,16 @@
 // Description: Forced registry deletion targets Windows network profiles.
 // CVE: No specific CVE mapped
+// Rule name: Forced registry deletion targets Windows network profiles
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: forced_registry_deletion_targets_windows_network_profiles
 // Severity: HIGH
 // Rationale: Historical network associations may be removed.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Review network reset jobs and confirm affected keys.
 // MITRE ATT&CK: T1070.007
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_remove_network_profiles
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "reg.exe"
 AND TgtProcCmdLine ContainsCIS " delete "

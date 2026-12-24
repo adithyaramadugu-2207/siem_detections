@@ -1,15 +1,18 @@
 // Description: A web worker directly launches dpkg with a package listing argument.
 // CVE: No specific CVE mapped
+// Rule name: Web worker directly launches dpkg with a package listing argument
+// Prerequisites: Google SecOps | Linux | Linux process launches with command line and parent image.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, principal.process.file.full_path, target.process.command_line, metadata.id
 // Severity: MEDIUM
 // Rationale: Direct inventory from a web worker can indicate unauthorized command execution. Success remains unverified.
 // MITRE ATT&CK: T1518
 // Enterprise visibility: Partial
 // Kill chain: Actions on Objectives
-// Data: Linux process launches with command line and parent image.
 // False positives and tuning: Exclude verified diagnostics by service and host. Check adjacent requests and process ancestry.
 // Reference: https://attack.mitre.org/techniques/T1518/
 
-rule parent_web_package_list {
+rule web_worker_directly_launches_dpkg_with_a_package_listing_argument {
   meta:
     author = "Detection Engineering"
     description = "A web worker directly launches dpkg with a package listing argument."

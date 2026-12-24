@@ -1,14 +1,18 @@
 // Description: A non-deployer creates a scheduled workload in a Kubernetes system namespace.
 // CVE: No specific CVE mapped
+// Rule name: Non-deployer creates a scheduled workload in a Kubernetes system namespace
+// Prerequisites: Google SecOps | Containers kubernetes | Kubernetes audit with successful create, actor and request URI.
+// UDM events and products: KUBERNETES_AUDIT, create
+// Required UDM fields: metadata.log_type, metadata.product_event_type, security_result.action, target.url, principal.user.userid, metadata.id
+// Populate reference lists: %system_workload_deployers
 // Severity: HIGH
 // Rationale: Recurring execution in a system namespace can persist privileged access.
-// Source: Kubernetes audit with successful create, actor and request URI.
 // Tuning: Validate cluster add-ons and emergency operations. Inspect the pod spec and service account.
 // MITRE ATT&CK: T1053.007
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule gap_kubernetes_cronjob {
+rule non_deployer_creates_a_scheduled_workload_in_a_kubernetes_system_namespace {
   meta:
     author = "Detection Engineering"
     description = "A non-deployer creates a scheduled workload in a Kubernetes system namespace."

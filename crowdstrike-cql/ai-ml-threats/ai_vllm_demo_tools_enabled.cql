@@ -1,8 +1,12 @@
 // Description: A vLLM serving process enables the built-in demo tool server with code execution capability.
 // CVE: No specific CVE mapped
+// Rule name: VLLM serving process enables the built-in demo tool server with code execution capability
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | AI and ML
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: vllm_serving_process_enables_the_built_in_demo_tool_server_with_code_execution_capability
 // Severity: HIGH
 // OWASP LLM 2026: LLM10
-// Related YARA-L rule: ai_vllm_demo_tools_enabled
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
 

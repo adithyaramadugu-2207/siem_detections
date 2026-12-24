@@ -1,12 +1,16 @@
 // Description: Environment utility persists a machine-wide .NET domain manager assembly override.
 // CVE: No specific CVE mapped
+// Rule name: Environment utility persists a machine-wide .NET domain manager assembly override
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: environment_utility_persists_a_machine_wide_net_domain_manager_assembly_override
 // Severity: HIGH
 // Rationale: Subsequent managed processes may load an unexpected assembly.
 // Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Check approved runtime instrumentation, type override and loaded assembly.
 // MITRE ATT&CK: T1574.014
 // Enterprise visibility: Partial
-// Related YARA-L rule: watch_domain_manager_override
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "setx.exe"
 AND TgtProcCmdLine ContainsCIS "APPDOMAIN_MANAGER_ASM"

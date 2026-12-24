@@ -1,14 +1,17 @@
 // Description: A client repeatedly retrieves a confirmed tasking resource on a public service without observed writes to that service.
 // CVE: No specific CVE mapped
+// Rule name: Repeated public service task retrieval without observed writes
+// Prerequisites: Google SecOps | Web proxy | Complete ten-minute web proxy windows with exact resource or relay enrichment processed by attack/proxy_windows.py.
+// UDM events and products: ServiceReadWindow
+// Required UDM fields: metadata.product_event_type, principal.hostname, target.hostname, additional.fields["ActiveMinutes"], additional.fields["Role"], additional.fields["OtherRequests"], additional.fields["RepeatedReads"], metadata.id
 // Severity: HIGH
 // Rationale: Read-only polling of a known malicious resource may deliver instructions without returning output.
-// Source: Complete ten-minute web proxy windows with exact resource or relay enrichment processed by attack/proxy_windows.py.
 // Tuning: Exclude sandbox and threat research clients and confirm payload contents and visibility across service aliases.
 // MITRE ATT&CK: T1102.003
 // Enterprise visibility: Partial
 // Match window: 10m
 
-rule p2_proxy_one_way_tasking {
+rule repeated_public_service_task_retrieval_without_observed_writes {
   meta:
     author = "Detection Engineering"
     description = "A client repeatedly retrieves a confirmed tasking resource on a public service without observed writes to that service."

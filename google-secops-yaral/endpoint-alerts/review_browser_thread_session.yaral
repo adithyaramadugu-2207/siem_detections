@@ -1,14 +1,18 @@
 // Description: A temporary executable creates a remote thread in a browser with a recently active authenticated session.
 // CVE: No specific CVE mapped
+// Rule name: Temporary executable creates a remote thread in a browser with a recently active authenticated session
+// Prerequisites: Google SecOps | Endpoint alerts | Authenticated application activity attributed to browser instances and Sysmon event 8 with target process GUID.
+// UDM events and products: 8
+// Required UDM fields: metadata.product_name, metadata.product_event_type, target.application, network.session_id, principal.hostname, principal.process.product_specific_process_id, target.process.product_specific_process_id, target.process.file.full_path, principal.process.file.full_path, metadata.event_timestamp.seconds
+// Populate reference lists: %browser_session_collectors, %authenticated_browser_activity, %protected_browser_apps, %sysmon_enriched_products
 // Severity: HIGH
 // Rationale: Injected code could observe or alter activity in a protected web application.
-// Source: Authenticated application activity attributed to browser instances and Sysmon event 8 with target process GUID.
 // Tuning: Check approved accessibility agents and browser instrumentation. Verify the thread start address and session activity.
 // MITRE ATT&CK: T1185
 // Enterprise visibility: Partial
 // Match window: 5m after $web
 
-rule review_browser_thread_session {
+rule temporary_executable_creates_a_remote_thread_in_a_browser_with_a_recently_active_authenticated_session {
   meta:
     author = "Detection Engineering"
     description = "A temporary executable creates a remote thread in a browser with a recently active authenticated session."

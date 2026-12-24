@@ -1,14 +1,17 @@
 // Description: The macOS security utility requests a decrypted keychain dump.
 // CVE: No specific CVE mapped
+// Rule name: MacOS security utility requests a decrypted keychain dump
+// Prerequisites: Google SecOps | macOS | Process creation with complete executable path, host and arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: Decrypted entries may expose multiple credentials.
-// Source: Process creation with complete executable path, host and arguments.
 // Tuning: Exclude supervised keychain migrations after reviewing parent identity.
 // MITRE ATT&CK: T1555.001
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule v20_keychain_dump {
+rule macos_security_utility_requests_a_decrypted_keychain_dump {
   meta:
     author = "Detection Engineering"
     description = "The macOS security utility requests a decrypted keychain dump."

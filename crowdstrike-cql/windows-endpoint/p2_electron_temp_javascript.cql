@@ -1,12 +1,16 @@
 // Description: Electron arguments reference JavaScript in temporary application storage.
 // CVE: No specific CVE mapped
+// Rule name: Electron arguments reference JavaScript in temporary application storage
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: electron_arguments_reference_javascript_in_temporary_application_storage
 // Severity: MEDIUM
 // Rationale: A trusted runtime may execute an unreviewed local application.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Check the actual entry point and signed development or update workflows.
 // MITRE ATT&CK: T1218.015
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_electron_temp_javascript
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)electron\.exe$/i

@@ -1,14 +1,17 @@
 // Description: Office or a script host creates a thread in a sensitive Windows process.
 // CVE: No specific CVE mapped
+// Rule name: Office or a script host creates a thread in a sensitive Windows process
+// Prerequisites: Google SecOps | Windows | Sysmon 8 or EDR remote thread telemetry with both image names and host identity.
+// UDM events and products: WINDOWS_SYSMON, 8
+// Required UDM fields: metadata.log_type, metadata.product_event_type, principal.hostname, principal.process.file.full_path, target.process.file.full_path
 // Severity: HIGH
 // Rationale: This cross-process execution edge can indicate injected code running under another identity.
-// Source: Sysmon 8 or EDR remote thread telemetry with both image names and host identity.
 // Tuning: Check signed add-ins, debugging and accessibility tools. Scope exceptions by image pair and host.
 // MITRE ATT&CK: T1055
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule script_or_office_remote_thread {
+rule office_or_a_script_host_creates_a_thread_in_a_sensitive_windows_process {
   meta:
     author = "Detection Engineering"
     description = "Office or a script host creates a thread in a sensitive Windows process."

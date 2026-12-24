@@ -1,14 +1,18 @@
 // Description: An unexpected administrator changes federation settings on a protected domain.
 // CVE: No specific CVE mapped
+// Rule name: Unexpected administrator changes federation settings on a protected domain
+// Prerequisites: Google SecOps | Identity and SaaS | Entra directory audit with successful operation, domain and initiating identity.
+// UDM events and products: Set federation settings on domain
+// Required UDM fields: metadata.product_name, metadata.product_event_type, security_result.action, target.administrative_domain, principal.user.userid, metadata.id
+// Populate reference lists: %entra_directory_audit, %protected_federated_domains, %federation_change_operators
 // Severity: HIGH
 // Rationale: Modified trust settings may redirect authentication to a different authority.
-// Source: Entra directory audit with successful operation, domain and initiating identity.
 // Tuning: Validate certificate rollover and review issuer, signing key and federation endpoint changes.
 // MITRE ATT&CK: T1556.007
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule signal_domain_federation_change {
+rule unexpected_administrator_changes_federation_settings_on_a_protected_domain {
   meta:
     author = "Detection Engineering"
     description = "An unexpected administrator changes federation settings on a protected domain."

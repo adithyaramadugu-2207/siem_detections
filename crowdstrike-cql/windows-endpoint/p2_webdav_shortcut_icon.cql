@@ -1,12 +1,16 @@
 // Description: PowerShell references saving a shortcut with a WebDAV icon path.
 // CVE: No specific CVE mapped
+// Rule name: PowerShell references saving a shortcut with a WebDAV icon path
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: powershell_references_saving_a_shortcut_with_a_webdav_icon_path
 // Severity: HIGH
 // Rationale: Icon resolution may trigger authentication to a remote system.
 // Source: Windows process creation with hostname, image path and full arguments.
 // Tuning: Exclude managed shortcuts and verify destination ownership and outbound authentication.
 // MITRE ATT&CK: T1187
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_webdav_shortcut_icon
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)powershell\.exe$/i

@@ -1,12 +1,16 @@
 // Description: Kubectl requests an interactive shell in the system namespace.
 // CVE: No specific CVE mapped
+// Rule name: Kubectl requests an interactive shell in the system namespace
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Containers kubernetes
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: kubectl_requests_an_interactive_shell_in_the_system_namespace
 // Severity: HIGH
 // Rationale: Interactive access can expose cluster control workloads.
-// Source: linux process creation with host, target image and arguments.
+// Source: Linux process creation with host, target image and arguments.
 // Tuning: Verify the explicit namespace and maintenance authorization in audit logs.
 // MITRE ATT&CK: T1059.013
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_container_interactive_exec
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\/)kubectl$/i

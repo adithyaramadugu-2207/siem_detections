@@ -1,14 +1,18 @@
 // Description: A mailbox receives at least 150 distinct inbound messages from 50 senders in five minutes.
 // CVE: No specific CVE mapped
+// Rule name: Mailbox receives at least 150 distinct inbound messages from 50 senders in five minutes
+// Prerequisites: Google SecOps | Email security | Final inbound mail delivery events with message ID, sender and single envelope recipient.
+// UDM events and products: EMAIL_TRANSACTION
+// Required UDM fields: metadata.event_type, metadata.product_name, network.direction, security_result.action, network.email.to, network.email.from, network.email.mail_id
+// Populate reference lists: %inbound_delivery_gateways
 // Severity: MEDIUM
 // Rationale: An abrupt flood can bury security notifications or precede support impersonation.
-// Source: Final inbound mail delivery events with message ID, sender and single envelope recipient.
 // Tuning: Exclude list servers and shared mailboxes. Baseline normal bursts per recipient.
 // MITRE ATT&CK: T1667
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule gap_inbound_mail_flood {
+rule mailbox_receives_at_least_150_distinct_inbound_messages_from_50_senders_in_five_minutes {
   meta:
     author = "Detection Engineering"
     description = "A mailbox receives at least 150 distinct inbound messages from 50 senders in five minutes."

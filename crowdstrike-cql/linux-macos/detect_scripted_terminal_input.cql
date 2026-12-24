@@ -1,12 +1,16 @@
 // Description: AppleScript simulates keyboard input in a command referencing Terminal and an HTTPS download.
 // CVE: No specific CVE mapped
+// Rule name: AppleScript simulates keyboard input in a command referencing Terminal and an HTTPS download
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: applescript_simulates_keyboard_input_in_a_command_referencing_terminal_and_an_https_download
 // Severity: HIGH
 // Rationale: Simulated input can cause actions in the logged-in desktop session.
 // Source: Unix process creation with host, image path and complete arguments.
 // Tuning: Review approved UI automation and accessibility permissions. Confirm actual input delivery.
 // MITRE ATT&CK: T1674
 // Enterprise visibility: Partial
-// Related YARA-L rule: detect_scripted_terminal_input
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\/)osascript$/i

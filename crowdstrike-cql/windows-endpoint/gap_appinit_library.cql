@@ -1,12 +1,16 @@
 // Description: Registry console sets an AppInit DLL path.
 // CVE: No specific CVE mapped
+// Rule name: Registry console sets an AppInit DLL path
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: registry_console_sets_an_appinit_dll_path
 // Severity: HIGH
 // Rationale: This registration can load code in many GUI processes.
 // Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Check legacy hooks and verify the load setting and Secure Boot state.
 // MITRE ATT&CK: T1546.010
 // Enterprise visibility: Direct
-// Related YARA-L rule: gap_appinit_library
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)reg\.exe$/i

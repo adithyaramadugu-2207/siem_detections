@@ -1,14 +1,17 @@
 // Description: Code signing utility requests replacement of an application signature in temporary storage using a Developer ID.
 // CVE: No specific CVE mapped
+// Rule name: Developer ID signature replacement on a temporary application
+// Prerequisites: Google SecOps | Unix | Unix process creation with host, image path and complete arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: Unexpected signing can give a staged application a trusted identity.
-// Source: Unix process creation with host, image path and complete arguments.
 // Tuning: Exclude approved build workers and verify the resulting certificate and artifact digest.
 // MITRE ATT&CK: T1553.002
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule detect_temporary_app_signing {
+rule developer_id_signature_replacement_on_a_temporary_application {
   meta:
     author = "Detection Engineering"
     description = "Code signing utility requests replacement of an application signature in temporary storage using a Developer ID."

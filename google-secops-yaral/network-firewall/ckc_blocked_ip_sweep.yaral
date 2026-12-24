@@ -1,15 +1,18 @@
 // Description: Inbound RDP traffic is blocked across 20 addresses on one port.
 // CVE: No specific CVE mapped
+// Rule name: Inbound RDP traffic is blocked across 20 addresses on one port
+// Prerequisites: Google SecOps | Network firewall | Per-flow perimeter firewall logs before destination NAT.
+// UDM events and products: NETWORK_CONNECTION
+// Required UDM fields: metadata.event_type, network.direction, target.port, security_result.action, principal.ip, target.ip
 // Severity: MEDIUM
 // Rationale: A horizontal scan exposes targeting but the firewall denied access.
 // Kill chain: Reconnaissance | Edge firewall | Partial
 // MITRE ATT&CK: T1595.001 Scanning IP Blocks | TA0043 Reconnaissance
-// Data: Per-flow perimeter firewall logs before destination NAT.
 // False positives: Provider health probes and internet measurement.
 // Tuning: Restrict to owned public addresses and verified external sources.
 // Match: 20 distinct target.ip values per principal.ip, target.port in 5m
 
-rule ckc_blocked_ip_sweep {
+rule inbound_rdp_traffic_is_blocked_across_20_addresses_on_one_port {
   meta:
     author = "Detection Engineering"
     description = "Inbound RDP traffic is blocked across 20 addresses on one port."

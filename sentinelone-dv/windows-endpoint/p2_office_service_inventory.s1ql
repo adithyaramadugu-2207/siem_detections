@@ -1,12 +1,16 @@
 // Description: Office starts a query for all service states.
 // CVE: No specific CVE mapped
+// Rule name: Office starts a query for all service states
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, SrcProcName, TgtProcCmdLine
+// Related YARA-L rule: office_starts_a_query_for_all_service_states
 // Severity: MEDIUM
 // Rationale: A document process rarely needs a full service inventory.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Check support macros and remote target arguments.
 // MITRE ATT&CK: T1007
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_office_service_inventory
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "sc.exe"
 AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")

@@ -1,15 +1,18 @@
 // Description: MSHTA launches with an HTTPS argument.
 // CVE: No specific CVE mapped
+// Rule name: MSHTA launches with an HTTPS argument
+// Prerequisites: Google SecOps | Windows | Windows process creation with full image, command line.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, target.process.file.full_path, target.process.command_line, principal.hostname, metadata.id
 // Severity: HIGH
 // Rationale: A signed system utility can proxy execution of remote script content.
 // Kill chain: Exploitation | Windows | Direct
 // MITRE ATT&CK: T1218.005 Mshta | TA0005 Stealth
-// Data: Windows process creation with full image, command line.
 // False positives: Legacy intranet help applications.
 // Tuning: Allow verified internal application paths and trusted parents.
 // Match: One matching event
 
-rule ckc_mshta_remote {
+rule mshta_launches_with_an_https_argument {
   meta:
     author = "Detection Engineering"
     description = "MSHTA launches with an HTTPS argument."

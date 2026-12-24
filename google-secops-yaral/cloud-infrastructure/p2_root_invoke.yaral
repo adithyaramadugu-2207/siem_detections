@@ -1,14 +1,17 @@
 // Description: AWS root identity requests lambda Invoke.
 // CVE: No specific CVE mapped
+// Rule name: AWS root identity requests lambda Invoke
+// Prerequisites: Google SecOps | Cloud infrastructure | CloudTrail with the full caller ARN in principal.user.userid. Lambda requires data events.
+// UDM events and products: AWS_CLOUDTRAIL, Invoke
+// Required UDM fields: metadata.log_type, target.application, metadata.product_event_type, principal.user.userid, metadata.id
 // Severity: HIGH
 // Rationale: Root invocation of a function can bypass normal workload governance.
-// Source: CloudTrail with the full caller ARN in principal.user.userid. Lambda requires data events.
 // Tuning: Validate emergency maintenance and error codes. Confirm resulting workload or volume state.
 // MITRE ATT&CK: T1648
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule p2_root_invoke {
+rule aws_root_identity_requests_lambda_invoke {
   meta:
     author = "Detection Engineering"
     description = "AWS root identity requests lambda Invoke."

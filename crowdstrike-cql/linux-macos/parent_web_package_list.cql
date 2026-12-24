@@ -1,5 +1,10 @@
 // Description: A web worker directly launches dpkg with a package listing argument.
 // CVE: No specific CVE mapped
+// Rule name: Web worker directly launches dpkg with a package listing argument
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, event_platform, ImageFileName, ParentBaseFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: web_worker_directly_launches_dpkg_with_a_package_listing_argument
 // Severity: MEDIUM
 // Rationale: Direct inventory from a web worker can indicate unauthorized command execution. Success remains unverified.
 // MITRE ATT&CK: T1518

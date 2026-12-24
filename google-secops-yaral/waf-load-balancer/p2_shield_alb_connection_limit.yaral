@@ -1,14 +1,17 @@
 // Description: A Shield request flood overlaps connection limit rejections on the same Application Load Balancer.
 // CVE: No specific CVE mapped
+// Rule name: Shield request flood overlaps connection limit rejections on the same Application Load Balancer
+// Prerequisites: Google SecOps | WAF and load balancer | AWS Shield attack vectors joined to Application Load Balancer CloudWatch metrics.
+// UDM events and products: ShieldAttackVector, AWS
+// Required UDM fields: metadata.product_event_type, additional.fields["VectorType"], additional.fields["ResourceKind"], metadata.product_log_id, metadata.vendor_name, target.resource.name, additional.fields["RejectedConnectionCount"], metadata.id
 // Severity: HIGH
 // Rationale: The listener may reject legitimate connections during service saturation.
-// Source: AWS Shield attack vectors joined to Application Load Balancer CloudWatch metrics.
 // Tuning: Exclude load tests and verify the CloudWatch dimension and rejection timeline.
 // MITRE ATT&CK: T1499.002
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_shield_alb_connection_limit {
+rule shield_request_flood_overlaps_connection_limit_rejections_on_the_same_application_load_balancer {
   meta:
     author = "Detection Engineering"
     description = "A Shield request flood overlaps connection limit rejections on the same Application Load Balancer."

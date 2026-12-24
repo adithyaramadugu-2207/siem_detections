@@ -1,12 +1,16 @@
 // Description: PowerShell arguments request unattended removal of disk partition information.
 // CVE: No specific CVE mapped
+// Rule name: PowerShell arguments request unattended removal of disk partition information
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: powershell_arguments_request_unattended_removal_of_disk_partition_information
 // Severity: HIGH
 // Rationale: The operation can make an entire volume inaccessible.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Check provisioning authorization and verify disk state before declaring impact.
 // MITRE ATT&CK: T1561.002
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_disk_clear_request
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)powershell\.exe$/i

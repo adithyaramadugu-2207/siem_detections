@@ -1,12 +1,16 @@
 // Description: Office starts PowerShell referencing COM shell execution.
 // CVE: No specific CVE mapped
+// Rule name: Office starts PowerShell referencing COM shell execution
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, SrcProcName, TgtProcCmdLine
+// Related YARA-L rule: office_starts_powershell_referencing_com_shell_execution
 // Severity: HIGH
 // Rationale: An unexpected document may delegate a launch to the shell.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Inspect script blocks and the resulting process before excluding document integrations.
 // MITRE ATT&CK: T1559.001
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_office_shell_com
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
 AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")

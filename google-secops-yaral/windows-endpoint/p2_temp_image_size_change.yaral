@@ -1,14 +1,17 @@
 // Description: The filesystem utility requests a size change for an executable in user temporary storage.
 // CVE: No specific CVE mapped
+// Rule name: Filesystem utility requests a size change for an executable in user temporary storage
+// Prerequisites: Google SecOps | Windows | Windows process creation with host, target image and arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: MEDIUM
 // Rationale: Extending an image can conceal its original representation.
-// Source: Windows process creation with host, target image and arguments.
 // Tuning: Verify file growth, unchanged executable sections and appended bytes and exclude installers.
 // MITRE ATT&CK: T1027.001
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_temp_image_size_change {
+rule filesystem_utility_requests_a_size_change_for_an_executable_in_user_temporary_storage {
   meta:
     author = "Detection Engineering"
     description = "The filesystem utility requests a size change for an executable in user temporary storage."

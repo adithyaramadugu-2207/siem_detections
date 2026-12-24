@@ -1,14 +1,17 @@
 // Description: An unapproved configuration change disables healthy cryptographic hardware.
 // CVE: No specific CVE mapped
+// Rule name: Unapproved configuration change disables healthy cryptographic hardware
+// Prerequisites: Google SecOps | Network firewall | Normalized DevicePolicyAudit evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+// UDM events and products: DevicePolicyAudit
+// Required UDM fields: metadata.product_event_type, metadata.product_log_id, additional.fields["Setting"], additional.fields["Before"], additional.fields["After"], additional.fields["ChangeApproval"], additional.fields["HardwareHealth"], additional.fields["EffectiveState"], metadata.id
 // Severity: HIGH
 // Rationale: A security function may have lost hardware protection.
-// Source: Normalized DevicePolicyAudit evidence with a unique EvidenceId. See attack/README.md for collection requirements.
 // Tuning: Check maintenance and hardware failover and confirm the effective protection state.
 // MITRE ATT&CK: T1600.002
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_appliance_hardware_policy_loss {
+rule unapproved_configuration_change_disables_healthy_cryptographic_hardware {
   meta:
     author = "Detection Engineering"
     description = "An unapproved configuration change disables healthy cryptographic hardware."

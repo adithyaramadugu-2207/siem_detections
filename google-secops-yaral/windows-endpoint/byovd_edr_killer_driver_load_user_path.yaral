@@ -1,11 +1,15 @@
 // Description: Flags driver file creation or kernel service commands referencing user-writable paths.
 // CVE: No specific CVE mapped
+// Rule name: Driver file creation or kernel service commands referencing user-writable paths
+// Prerequisites: Google SecOps | Windows | Endpoint process creation with image and command line or driver file creation
+// UDM events and products: FILE_CREATION, PROCESS_LAUNCH
+// Required UDM fields: principal.hostname, metadata.event_type, target.file.full_path, target.process.file.full_path, target.process.command_line
 // Severity: CRITICAL
 // Match window: 10m
 // MITRE ATT&CK: T1543.003
 // Enterprise visibility: Partial
 
-rule byovd_edr_killer_driver_load_user_path {
+rule driver_file_creation_or_kernel_service_commands_referencing_user_writable_paths {
   meta:
     author = "Detection Engineering (@author)"
     description = "Detects kernel driver (.sys) loads or service creations from user-writable paths typical of BYOVD EDR-killer kits."

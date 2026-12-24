@@ -1,15 +1,18 @@
 // Description: Launchctl bootstraps a per-user launch agent.
 // CVE: No specific CVE mapped
+// Rule name: Launchctl bootstraps a per-user launch agent
+// Prerequisites: Google SecOps | macOS | macOS process creation with full image, command line.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, target.process.file.full_path, target.process.command_line, principal.hostname, metadata.id
 // Severity: HIGH
 // Rationale: An agent can run again at user login.
 // Kill chain: Installation | macOS | Direct
 // MITRE ATT&CK: T1543.001 Launch Agent | TA0003 Persistence, TA0004 Privilege Escalation
-// Data: macOS process creation with full image, command line.
 // False positives: User application installation.
 // Tuning: Scope exclusions to signed applications and expected plist paths.
 // Match: One matching event
 
-rule ckc_launch_agent {
+rule launchctl_bootstraps_a_per_user_launch_agent {
   meta:
     author = "Detection Engineering"
     description = "Launchctl bootstraps a per-user launch agent."

@@ -1,5 +1,10 @@
 // Description: Task Scheduler receives a task creation command referencing encoded PowerShell.
 // CVE: No specific CVE mapped
+// Rule name: Task Scheduler receives a task creation command referencing encoded PowerShell
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, ParentBaseFileName, TargetProcessId
+// Related YARA-L rule: task_scheduler_receives_a_task_creation_command_referencing_encoded_powershell
 // Severity: HIGH
 // Rationale: A recurring interpreter can restore access after reboot.
 // Kill chain: Installation | Windows | Direct

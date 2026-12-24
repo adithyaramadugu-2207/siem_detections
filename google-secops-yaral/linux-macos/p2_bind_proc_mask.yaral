@@ -1,14 +1,17 @@
 // Description: Bind mount references the null device and a procfs path.
 // CVE: No specific CVE mapped
+// Rule name: Bind mount references the null device and a procfs path
+// Prerequisites: Google SecOps | Linux | Linux process creation with host, target image and arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: A procfs entry may become hidden from inspection.
-// Source: linux process creation with host, target image and arguments.
 // Tuning: Check mount direction, namespaces and legitimate container isolation.
 // MITRE ATT&CK: T1564.013
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_bind_proc_mask {
+rule bind_mount_references_the_null_device_and_a_procfs_path {
   meta:
     author = "Detection Engineering"
     description = "Bind mount references the null device and a procfs path."

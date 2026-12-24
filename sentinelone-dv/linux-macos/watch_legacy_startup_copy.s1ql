@@ -1,12 +1,16 @@
 // Description: A temporary directory is recursively copied into legacy macOS StartupItems.
 // CVE: No specific CVE mapped
+// Rule name: Temporary directory is recursively copied into legacy macOS StartupItems
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Unix
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: temporary_directory_is_recursively_copied_into_legacy_macos_startupitems
 // Severity: HIGH
 // Rationale: A startup bundle can run during boot on supported systems.
 // Source: Unix process creation with host, image path and complete arguments.
 // Tuning: Check legacy support and actual bundle contents against installer history.
 // MITRE ATT&CK: T1037.005
 // Enterprise visibility: Partial
-// Related YARA-L rule: watch_legacy_startup_copy
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "cp"
 AND TgtProcCmdLine ContainsCIS " -R "

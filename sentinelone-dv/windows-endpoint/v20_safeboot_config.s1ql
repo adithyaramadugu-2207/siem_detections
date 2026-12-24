@@ -1,11 +1,15 @@
 // Description: Boot configuration requests minimal Safe Mode.
 // CVE: No specific CVE mapped
+// Rule name: Boot configuration requests minimal Safe Mode
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: boot_configuration_requests_minimal_safe_mode
 // Severity: HIGH
 // Rationale: Minimal boot can interrupt security monitoring.
 // Source: Process creation with complete executable path, host and arguments.
 // Tuning: Exclude approved repair windows and verify subsequent boot state.
 // MITRE ATT&CK: T1688
 // Enterprise visibility: Direct
-// Related YARA-L rule: v20_safeboot_config
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "bcdedit.exe" AND TgtProcCmdLine ContainsCIS "/set" AND TgtProcCmdLine ContainsCIS "safeboot" AND TgtProcCmdLine ContainsCIS "minimal"

@@ -1,14 +1,17 @@
 // Description: The SSH private key path is copied to temporary storage.
 // CVE: No specific CVE mapped
+// Rule name: SSH private key path is copied to temporary storage
+// Prerequisites: Google SecOps | Unix | Unix process creation with host, full executable path and original arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: Moving key material outside its normal directory increases exposure.
-// Source: Unix process creation with host, full executable path and original arguments.
 // Tuning: Validate backup tooling and verify key type without collecting key contents.
 // MITRE ATT&CK: T1552.004
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p1_ssh_private_key_stage {
+rule ssh_private_key_path_is_copied_to_temporary_storage {
   meta:
     author = "Detection Engineering"
     description = "The SSH private key path is copied to temporary storage."

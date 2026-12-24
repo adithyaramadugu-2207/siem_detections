@@ -1,14 +1,17 @@
 // Description: Cloudflare reports automated login traffic with a header order inconsistent with the claimed browser.
 // CVE: No specific CVE mapped
+// Rule name: Cloudflare reports automated login traffic with a header order inconsistent with the claimed browser
+// Prerequisites: Google SecOps | WAF and load balancer | Cloudflare HTTP request logs enriched with tenant verified detection ID meanings and route inventory.
+// UDM events and products: EdgeRequest
+// Required UDM fields: metadata.product_event_type, additional.fields["RouteClass"], additional.fields["ClientRequestMethod"], additional.fields["BotScore"], additional.fields["DetectionReason"], additional.fields["ApprovedAutomation"], metadata.product_log_id, principal.ip, metadata.id
 // Severity: MEDIUM
 // Rationale: A client may impersonate a browser to conceal automated sign-in attempts.
-// Source: Cloudflare HTTP request logs enriched with tenant verified detection ID meanings and route inventory.
 // Tuning: Exclude trusted synthetic tests and inspect intermediaries that reorder headers.
 // MITRE ATT&CK: T1036.012
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_edge_browser_header_mismatch {
+rule cloudflare_reports_automated_login_traffic_with_a_header_order_inconsistent_with_the_claimed_browser {
   meta:
     author = "Detection Engineering"
     description = "Cloudflare reports automated login traffic with a header order inconsistent with the claimed browser."

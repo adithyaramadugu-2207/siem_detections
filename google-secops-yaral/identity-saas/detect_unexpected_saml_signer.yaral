@@ -1,14 +1,18 @@
 // Description: A protected service accepts a privileged SAML login signed by a key outside the verified issuer inventory.
 // CVE: No specific CVE mapped
+// Rule name: Protected service accepts a privileged SAML login signed by a key outside the verified issuer inventory
+// Prerequisites: Google SecOps | Identity and SaaS | Service provider authentication with validated signing certificate fingerprint and issuer-specific inventory.
+// UDM events and products: USER_LOGIN
+// Required UDM fields: metadata.event_type, metadata.product_name, metadata.product_event_type, security_result.action, target.application, target.user.userid, target.resource.name, metadata.id
+// Populate reference lists: %saml_service_providers, %successful_signed_saml_logins, %protected_saml_apps, %privileged_saml_users, %authorized_saml_signers
 // Severity: HIGH
 // Rationale: An unexpected signer can indicate assertion forgery or unauthorized federation trust.
-// Source: Service provider authentication with validated signing certificate fingerprint and issuer-specific inventory.
 // Tuning: Check recent certificate rotation and compare the accepted assertion with independent issuance records.
 // MITRE ATT&CK: T1606.002
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule detect_unexpected_saml_signer {
+rule protected_service_accepts_a_privileged_saml_login_signed_by_a_key_outside_the_verified_issuer_inventory {
   meta:
     author = "Detection Engineering"
     description = "A protected service accepts a privileged SAML login signed by a key outside the verified issuer inventory."

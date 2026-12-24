@@ -1,14 +1,18 @@
 // Description: An unexpected principal creates a directory replication settings object on a domain controller.
 // CVE: No specific CVE mapped
+// Rule name: Unexpected principal creates a directory replication settings object on a domain controller
+// Prerequisites: Google SecOps | Identity and SaaS | DC Security 5137 with object class and distinguished name.
+// UDM events and products: WINEVTLOG, 5137
+// Required UDM fields: metadata.log_type, metadata.product_event_type, principal.hostname, metadata.description, target.resource.name, principal.user.userid, metadata.id
+// Populate reference lists: %domain_controllers, %replica_provisioners
 // Severity: HIGH
 // Rationale: An unauthorized replica can change directory trust and replication behavior.
-// Source: DC Security 5137 with object class and distinguished name.
 // Tuning: Verify domain controller promotion and recovery tickets. Check subsequent replication activity.
 // MITRE ATT&CK: T1207
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule priority_directory_replica_creation {
+rule unexpected_principal_creates_a_directory_replication_settings_object_on_a_domain_controller {
   meta:
     author = "Detection Engineering"
     description = "An unexpected principal creates a directory replication settings object on a domain controller."

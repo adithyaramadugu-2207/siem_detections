@@ -1,15 +1,18 @@
 // Description: Certificate utility references URL caching and an HTTPS source.
 // CVE: No specific CVE mapped
+// Rule name: Certificate utility references URL caching and an HTTPS source
+// Prerequisites: Google SecOps | Windows | Windows process creation with full image, command line.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, target.process.file.full_path, target.process.command_line, principal.hostname, metadata.id
 // Severity: HIGH
 // Rationale: The utility may transfer a second stage without a browser.
 // Kill chain: Command and control | Windows | Direct
 // MITRE ATT&CK: T1105 Ingress Tool Transfer | TA0011 Command and Control
-// Data: Windows process creation with full image, command line.
 // False positives: Certificate chain validation and administrative troubleshooting.
 // Tuning: Review destinations against approved certificate authorities and verify written files.
 // Match: One matching event
 
-rule ckc_certutil_transfer {
+rule certificate_utility_references_url_caching_and_an_https_source {
   meta:
     author = "Detection Engineering"
     description = "Certificate utility references URL caching and an HTTPS source."

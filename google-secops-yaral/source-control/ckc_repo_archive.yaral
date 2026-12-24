@@ -1,15 +1,18 @@
 // Description: One identity downloads archives of eight repositories.
 // CVE: No specific CVE mapped
+// Rule name: One identity downloads archives of eight repositories
+// Prerequisites: Google SecOps | Source control | GitHub JSON enterprise audit with action and repository full name.
+// UDM events and products: GITHUB, repo.download_zip
+// Required UDM fields: metadata.log_type, metadata.product_event_type, principal.user.userid, target.resource.name
 // Severity: HIGH
 // Rationale: Broad source code collection may expose secrets or IP.
 // Kill chain: Actions on objectives | GitHub | Partial
 // MITRE ATT&CK: T1213.003 Code Repositories | TA0009 Collection
-// Data: GitHub JSON enterprise audit with action and repository full name.
 // False positives: Scheduled repository backups.
 // Tuning: Exclude backup apps by verified identity and source.
 // Match: 8 distinct target.resource.name values per principal.user.userid in 15m
 
-rule ckc_repo_archive {
+rule one_identity_downloads_archives_of_eight_repositories {
   meta:
     author = "Detection Engineering"
     description = "One identity downloads archives of eight repositories."

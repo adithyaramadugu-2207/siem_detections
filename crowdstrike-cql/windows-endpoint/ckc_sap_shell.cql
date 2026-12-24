@@ -1,5 +1,10 @@
 // Description: SAP starts a command interpreter referencing PowerShell.
 // CVE: No specific CVE mapped
+// Rule name: SAP starts a command interpreter referencing PowerShell
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, ParentBaseFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: sap_starts_a_command_interpreter_referencing_powershell
 // Severity: HIGH
 // Rationale: Chained interpreters under the service account can reach business data.
 // Kill chain: Exploitation | SAP on Windows | Direct

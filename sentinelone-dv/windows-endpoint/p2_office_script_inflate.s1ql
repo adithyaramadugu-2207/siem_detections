@@ -1,12 +1,16 @@
 // Description: Office starts PowerShell referencing decoded compressed data and decompression.
 // CVE: No specific CVE mapped
+// Rule name: Office starts PowerShell referencing decoded compressed data and decompression
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, SrcProcName, TgtProcCmdLine
+// Related YARA-L rule: office_starts_powershell_referencing_decoded_compressed_data_and_decompression
 // Severity: HIGH
 // Rationale: An embedded payload may be expanded during document execution.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Check approved document integrations and inspect decoded content safely.
 // MITRE ATT&CK: T1027.015
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_office_script_inflate
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
 AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")

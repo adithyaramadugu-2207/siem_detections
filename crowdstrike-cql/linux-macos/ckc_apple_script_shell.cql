@@ -1,5 +1,10 @@
 // Description: AppleScript runs a shell expression referencing a download utility.
 // CVE: No specific CVE mapped
+// Rule name: AppleScript runs a shell expression referencing a download utility
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | macOS
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, ParentBaseFileName, TargetProcessId
+// Related YARA-L rule: applescript_runs_a_shell_expression_referencing_a_download_utility
 // Severity: HIGH
 // Rationale: Scripted downloads bypass normal browser controls.
 // Kill chain: Exploitation | macOS | Direct

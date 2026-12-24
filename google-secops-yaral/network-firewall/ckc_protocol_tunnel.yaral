@@ -1,15 +1,18 @@
 // Description: Application inspection permits SSH on an outbound TLS port.
 // CVE: No specific CVE mapped
+// Rule name: Application inspection permits SSH on an outbound TLS port
+// Prerequisites: Google SecOps | Network firewall | Application-aware firewall with protocol classification and ALLOW disposition.
+// UDM events and products: NETWORK_CONNECTION
+// Required UDM fields: metadata.event_type, network.direction, target.port, security_result.action, target.application, principal.ip, target.ip, metadata.id
 // Severity: HIGH
 // Rationale: A protocol mismatch can bypass network egress policy.
 // Kill chain: Command and control | Network firewall | Direct
 // MITRE ATT&CK: T1571 Non-Standard Port | TA0011 Command and Control
-// Data: Application-aware firewall with protocol classification and ALLOW disposition.
 // False positives: Authorized bastions and developer proxies.
 // Tuning: Verify protocol fingerprint and exclude approved tunnel endpoints.
 // Match: One matching event
 
-rule ckc_protocol_tunnel {
+rule application_inspection_permits_ssh_on_an_outbound_tls_port {
   meta:
     author = "Detection Engineering"
     description = "Application inspection permits SSH on an outbound TLS port."

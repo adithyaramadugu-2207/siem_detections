@@ -1,12 +1,16 @@
 // Description: Registry utility assigns an HTTP home page to the Outlook Inbox.
 // CVE: No specific CVE mapped
+// Rule name: Registry utility assigns an HTTP home page to the Outlook Inbox
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: registry_utility_assigns_an_http_home_page_to_the_outlook_inbox
 // Severity: HIGH
 // Rationale: Classic Outlook can load remote content when a user views the folder.
 // Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Check legacy Outlook policy, intranet portals and effective rendering settings.
 // MITRE ATT&CK: T1137.004
 // Enterprise visibility: Direct
-// Related YARA-L rule: detect_outlook_remote_homepage
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "reg.exe"
 AND TgtProcCmdLine ContainsCIS " add "

@@ -1,14 +1,17 @@
 // Description: Azure requests writes to five distinct snapshot resources within ten minutes.
 // CVE: No specific CVE mapped
+// Rule name: Azure requests writes to five distinct snapshot resources within ten minutes
+// Prerequisites: Google SecOps | Cloud infrastructure | Azure Activity with full snapshot resource ID mapped to target resource name.
+// UDM events and products: AZURE_ACTIVITY
+// Required UDM fields: metadata.log_type, metadata.product_event_type, target.resource.name, principal.user.userid
 // Severity: HIGH
 // Rationale: Unplanned snapshots can expose many disks.
-// Source: Azure Activity with full snapshot resource ID mapped to target resource name.
 // Tuning: Review approved backup schedules and distinguish updates from creations.
 // MITRE ATT&CK: T1578.001
 // Enterprise visibility: Partial
 // Match window: 10m
 
-rule v20_azure_snapshot_fanout {
+rule azure_requests_writes_to_five_distinct_snapshot_resources_within_ten_minutes {
   meta:
     author = "Detection Engineering"
     description = "Azure requests writes to five distinct snapshot resources within ten minutes."

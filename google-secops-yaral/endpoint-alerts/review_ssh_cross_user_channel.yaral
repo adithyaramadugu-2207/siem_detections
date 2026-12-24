@@ -1,14 +1,17 @@
 // Description: A different login identity opens a new channel through an active SSH master owned by a protected account.
 // CVE: No specific CVE mapped
+// Rule name: Different login identity opens a new channel through an active SSH master owned by a protected account
+// Prerequisites: Google SecOps | Endpoint alerts | Linux SSH multiplexing audit joined to socket ownership, original login identities and protected account inventory.
+// Required UDM fields: metadata.product_name, metadata.product_event_type, principal.hostname, principal.user.userid, target.user.userid, network.session_id, metadata.id
+// Populate reference lists: %ssh_channel_auditors, %accepted_ssh_mux_sessions, %protected_ssh_master_owners
 // Severity: HIGH
 // Rationale: An existing authenticated connection can grant access under the original session identity.
-// Source: Linux SSH multiplexing audit joined to socket ownership, original login identities and protected account inventory.
 // Tuning: Check authorized privilege transitions, support sessions and shared bastion workflows. Confirm the remote channel opened.
 // MITRE ATT&CK: T1563.001
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule review_ssh_cross_user_channel {
+rule different_login_identity_opens_a_new_channel_through_an_active_ssh_master_owned_by_a_protected_account {
   meta:
     author = "Detection Engineering"
     description = "A different login identity opens a new channel through an active SSH master owned by a protected account."

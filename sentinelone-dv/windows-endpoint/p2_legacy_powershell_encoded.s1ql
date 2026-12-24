@@ -1,12 +1,16 @@
 // Description: PowerShell requests version two alongside hidden encoded execution.
 // CVE: No specific CVE mapped
+// Rule name: PowerShell requests version two alongside hidden encoded execution
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: powershell_requests_version_two_alongside_hidden_encoded_execution
 // Severity: MEDIUM
 // Rationale: A legacy engine request may reduce modern logging coverage.
 // Source: Windows process creation with full image path, host and command line.
 // Tuning: Check legacy automation and confirm actual engine startup and version.
 // MITRE ATT&CK: T1689
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_legacy_powershell_encoded
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
 AND TgtProcCmdLine ContainsCIS "-Version 2"

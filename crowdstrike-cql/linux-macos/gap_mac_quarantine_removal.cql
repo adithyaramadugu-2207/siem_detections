@@ -1,12 +1,16 @@
 // Description: Extended attribute utility removes quarantine from a downloaded application.
 // CVE: No specific CVE mapped
+// Rule name: Extended attribute utility removes quarantine from a downloaded application
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: extended_attribute_utility_removes_quarantine_from_a_downloaded_application
 // Severity: MEDIUM
 // Rationale: This can bypass the normal first-run security assessment.
 // Source: Unix process creation with host, full executable path and original arguments.
 // Tuning: Verify notarization and exclude approved developer workflows.
 // MITRE ATT&CK: T1553.001
 // Enterprise visibility: Direct
-// Related YARA-L rule: gap_mac_quarantine_removal
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\/)xattr$/i

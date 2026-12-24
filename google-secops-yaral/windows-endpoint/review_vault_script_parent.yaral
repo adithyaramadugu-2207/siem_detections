@@ -1,14 +1,17 @@
 // Description: Office or a script host launches the Windows vault utility to enumerate credentials.
 // CVE: No specific CVE mapped
+// Rule name: Office or a script host launches the Windows vault utility to enumerate credentials
+// Prerequisites: Google SecOps | Windows | Windows process creation with host, parent image, target image and arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, principal.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: This parent and child combination may signal credential collection.
-// Source: Windows process creation with host, parent image, target image and arguments.
 // Tuning: Review approved inventory scripts and check for subsequent vault reads. Enumeration alone cannot establish secret retrieval.
 // MITRE ATT&CK: T1555.004
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule review_vault_script_parent {
+rule office_or_a_script_host_launches_the_windows_vault_utility_to_enumerate_credentials {
   meta:
     author = "Detection Engineering"
     description = "Office or a script host launches the Windows vault utility to enumerate credentials."

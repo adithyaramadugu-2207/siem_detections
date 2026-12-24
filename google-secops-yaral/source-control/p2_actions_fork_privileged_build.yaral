@@ -1,14 +1,17 @@
 // Description: A privileged GitHub Actions job executes a build script changed in an untrusted fork before approval.
 // CVE: No specific CVE mapped
+// Rule name: Privileged GitHub Actions job executes a build script changed in an untrusted fork before approval
+// Prerequisites: Google SecOps | Source control | GitHub Actions run and job logs joined to pull request revision, review and effective permissions.
+// UDM events and products: ActionsJobExecution
+// Required UDM fields: metadata.product_event_type, additional.fields["Trigger"], additional.fields["SourceTrust"], additional.fields["CheckoutRevision"], additional.fields["BuildScript"], additional.fields["ScriptExecution"], additional.fields["ContentsPermission"], additional.fields["ReviewState"], metadata.product_log_id, target.resource.name, metadata.id
 // Severity: HIGH
 // Rationale: Unreviewed build logic can act with repository write privileges.
-// Source: GitHub Actions run and job logs joined to pull request revision, review and effective permissions.
 // Tuning: Verify the exact executed revision and review trusted bot and maintenance exceptions.
 // MITRE ATT&CK: T1677
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_actions_fork_privileged_build {
+rule privileged_github_actions_job_executes_a_build_script_changed_in_an_untrusted_fork_before_approval {
   meta:
     author = "Detection Engineering"
     description = "A privileged GitHub Actions job executes a build script changed in an untrusted fork before approval."

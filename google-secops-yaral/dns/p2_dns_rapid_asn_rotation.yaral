@@ -1,14 +1,17 @@
 // Description: Short lived DNS answers rotate across many addresses and networks in ten minutes outside known delivery providers.
 // CVE: No specific CVE mapped
+// Rule name: Short-lived DNS answers rotate across addresses and networks
+// Prerequisites: Google SecOps | DNS | Ten-minute resolver summaries with answer TTL, address history, ASN and provider enrichment.
+// UDM events and products: DnsAnswerWindow
+// Required UDM fields: metadata.product_event_type, additional.fields["Window"], additional.fields["ProviderClass"], additional.fields["RecordType"], target.hostname, additional.fields["DistinctIPs"], additional.fields["DistinctASNs"], additional.fields["MaxTTL"], additional.fields["ChangedSets"], metadata.id
 // Severity: MEDIUM
 // Rationale: Rapid cross-network rotation may conceal control infrastructure.
-// Source: Ten-minute resolver summaries with answer TTL, address history, ASN and provider enrichment.
 // Tuning: Review CDN inventory and exclude authorized global traffic management and verify client connections.
 // MITRE ATT&CK: T1568.001
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_dns_rapid_asn_rotation {
+rule short_lived_dns_answers_rotate_across_addresses_and_networks {
   meta:
     author = "Detection Engineering"
     description = "Short lived DNS answers rotate across many addresses and networks in ten minutes outside known delivery providers."

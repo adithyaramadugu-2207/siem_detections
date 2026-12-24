@@ -1,12 +1,16 @@
 // Description: Search utility looks for password references in a numbered process environment.
 // CVE: No specific CVE mapped
+// Rule name: Search utility looks for password references in a numbered process environment
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: search_utility_looks_for_password_references_in_a_numbered_process_environment
 // Severity: HIGH
 // Rationale: Process environment data may expose application credentials.
 // Source: Unix process creation with host, image path and complete arguments.
 // Tuning: Review authorized diagnostics and compare process owners. Keep search results private.
 // MITRE ATT&CK: T1003.007
 // Enterprise visibility: Partial
-// Related YARA-L rule: priority_proc_environment_password
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\/)grep$/i

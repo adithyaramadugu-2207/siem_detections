@@ -1,14 +1,17 @@
 // Description: DLP records delivery of sensitive content to an external text sharing site.
 // CVE: No specific CVE mapped
+// Rule name: DLP records delivery of sensitive content to an external text sharing site
+// Prerequisites: Google SecOps | Database, DLP and storage | Inline DLP delivery event with a verified sensitive-data policy and normalized destination hostname.
+// Required UDM fields: metadata.product_name, metadata.product_event_type, security_result.rule_name, security_result.action, target.hostname, principal.user.userid, network.sent_bytes, metadata.id
+// Populate reference lists: %transfer_dlp_products, %completed_upload_events, %sensitive_transfer_policies, %external_paste_hosts
 // Severity: HIGH
 // Rationale: Completed public paste uploads can expose confidential content outside managed storage.
-// Source: Inline DLP delivery event with a verified sensitive-data policy and normalized destination hostname.
 // Tuning: Exclude approved private paste deployments. Review data classification without exporting payloads.
 // MITRE ATT&CK: T1567.003
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule p1_sensitive_paste_delivery {
+rule dlp_records_delivery_of_sensitive_content_to_an_external_text_sharing_site {
   meta:
     author = "Detection Engineering"
     description = "DLP records delivery of sensitive content to an external text sharing site."

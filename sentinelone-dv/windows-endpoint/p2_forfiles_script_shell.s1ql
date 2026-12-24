@@ -1,12 +1,16 @@
 // Description: Forfiles references encoded PowerShell in a command action.
 // CVE: No specific CVE mapped
+// Rule name: Forfiles references encoded PowerShell in a command action
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: forfiles_references_encoded_powershell_in_a_command_action
 // Severity: HIGH
 // Rationale: A file selection utility can obscure script execution.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Inspect child telemetry and approved maintenance jobs.
 // MITRE ATT&CK: T1202
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_forfiles_script_shell
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "forfiles.exe"
 AND TgtProcCmdLine ContainsCIS " /c "

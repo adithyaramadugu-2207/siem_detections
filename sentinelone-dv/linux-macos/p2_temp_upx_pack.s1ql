@@ -1,12 +1,16 @@
 // Description: UPX requests high compression on a temporary path.
 // CVE: No specific CVE mapped
+// Rule name: UPX requests high compression on a temporary path
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Linux
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: upx_requests_high_compression_on_a_temporary_path
 // Severity: MEDIUM
 // Rationale: Packing can obscure executable structure outside the release pipeline.
-// Source: linux process creation with host, target image and arguments.
+// Source: Linux process creation with host, target image and arguments.
 // Tuning: Exclude verified build tooling and confirm the output is a packed executable.
 // MITRE ATT&CK: T1027.002
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_temp_upx_pack
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "upx"
 AND TgtProcCmdLine ContainsCIS "--best"

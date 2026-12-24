@@ -1,14 +1,17 @@
 // Description: One user delivers sensitive data to the same unmanaged host in the same minute of three consecutive UTC hours.
 // CVE: No specific CVE mapped
+// Rule name: One user delivers sensitive data to the same unmanaged host in the same minute of three consecutive UTC hours
+// Prerequisites: Google SecOps | Database, DLP and storage | Completed DLP deliveries with original UTC timestamps and a stable transfer policy.
+// Required UDM fields: metadata.product_name, metadata.product_event_type, security_result.rule_name, security_result.action, network.sent_bytes, principal.user.userid, target.hostname, metadata.event_timestamp.seconds
+// Populate reference lists: %transfer_dlp_products, %completed_upload_events, %sensitive_unmanaged_upload_policies, %approved_scheduled_destinations
 // Severity: HIGH
 // Rationale: Repeated timed delivery may indicate scheduled data removal.
-// Source: Completed DLP deliveries with original UTC timestamps and a stable transfer policy.
 // Tuning: Exclude verified synchronization jobs and check scheduling records and data ownership.
 // MITRE ATT&CK: T1029
 // Enterprise visibility: Partial
 // Match window: 150m
 
-rule watch_hourly_sensitive_transfer {
+rule one_user_delivers_sensitive_data_to_the_same_unmanaged_host_in_the_same_minute_of_three_consecutive_utc_hours {
   meta:
     author = "Detection Engineering"
     description = "One user delivers sensitive data to the same unmanaged host in the same minute of three consecutive UTC hours."

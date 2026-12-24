@@ -1,15 +1,18 @@
 // Description: SQL Server starts PowerShell with an encoded command option.
 // CVE: No specific CVE mapped
+// Rule name: SQL Server starts PowerShell with an encoded command option
+// Prerequisites: Google SecOps | Windows | SQL Server process creation with full image, command line and parent image.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, target.process.file.full_path, principal.process.file.full_path, target.process.command_line, principal.hostname, metadata.id
 // Severity: HIGH
 // Rationale: Execution under a database service identity creates a high-impact pivot.
 // Kill chain: Exploitation | SQL Server | Direct
 // MITRE ATT&CK: T1059.001 PowerShell | TA0002 Execution
-// Data: SQL Server process creation with full image, command line and parent image.
 // False positives: Database maintenance automation.
 // Tuning: Verify SQL Agent ownership and approved job definitions.
 // Match: One matching event
 
-rule ckc_sql_encoded_ps {
+rule sql_server_starts_powershell_with_an_encoded_command_option {
   meta:
     author = "Detection Engineering"
     description = "SQL Server starts PowerShell with an encoded command option."

@@ -1,12 +1,16 @@
 // Description: Certificate utility adds a temporary CER file to a root trust store.
 // CVE: No specific CVE mapped
+// Rule name: Certificate utility adds a temporary CER file to a root trust store
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: certificate_utility_adds_a_temporary_cer_file_to_a_root_trust_store
 // Severity: HIGH
 // Rationale: An unapproved root can enable trusted interception.
 // Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Verify enterprise PKI deployment and certificate fingerprint.
 // MITRE ATT&CK: T1553.004
 // Enterprise visibility: Direct
-// Related YARA-L rule: gap_temp_root_certificate
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)certutil\.exe$/i

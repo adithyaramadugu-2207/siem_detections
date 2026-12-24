@@ -1,14 +1,18 @@
 // Description: An inventoried loader uses an unapproved version.dll from a public or temporary directory.
 // CVE: No specific CVE mapped
+// Rule name: Inventoried loader uses an unapproved version.dll from a public or temporary directory
+// Prerequisites: Google SecOps | Endpoint alerts | Sysmon image load events enriched with the loader digest from process creation and independent software inventory.
+// UDM events and products: 7
+// Required UDM fields: metadata.product_name, metadata.product_event_type, principal.hostname, principal.process.file.sha256, target.file.full_path, target.file.sha256, metadata.id
+// Populate reference lists: %sysmon_enriched_products, %system_version_dll_loaders, %approved_version_dll_hashes
 // Severity: HIGH
 // Rationale: A trusted program may execute substituted library code from a writable path.
-// Source: Sysmon image load events enriched with the loader digest from process creation and independent software inventory.
 // Tuning: Check packaging and upgrade jobs. Confirm loader identity, file provenance and the expected library for this release.
 // MITRE ATT&CK: T1574.001
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule review_unexpected_version_library {
+rule inventoried_loader_uses_an_unapproved_version_dll_from_a_public_or_temporary_directory {
   meta:
     author = "Detection Engineering"
     description = "An inventoried loader uses an unapproved version.dll from a public or temporary directory."

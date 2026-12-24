@@ -1,5 +1,10 @@
 // Description: A web worker directly adds an OpenRC service to the default runlevel.
 // CVE: No specific CVE mapped
+// Rule name: Web worker directly adds an OpenRC service to the default runlevel
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, event_platform, ImageFileName, ParentBaseFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: web_worker_directly_adds_an_openrc_service_to_the_default_runlevel
 // Severity: MEDIUM
 // Rationale: An unexpected boot registration can persist after restart. Success remains unverified.
 // MITRE ATT&CK: T1547

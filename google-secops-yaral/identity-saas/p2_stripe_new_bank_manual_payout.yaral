@@ -1,14 +1,17 @@
 // Description: A live manual Stripe Connect payout is marked paid to a newly added bank destination outside the approved inventory.
 // CVE: No specific CVE mapped
+// Rule name: Manual Stripe payout to a new unapproved bank destination
+// Prerequisites: Google SecOps | Identity and SaaS | Stripe Connect payout and external account events joined to treasury approvals.
+// UDM events and products: payout.paid
+// Required UDM fields: metadata.product_event_type, additional.fields["livemode"], additional.fields["automatic"], additional.fields["DestinationType"], additional.fields["BankEvent"], additional.fields["BeneficiaryApproval"], metadata.product_log_id, additional.fields["BankAgeMinutes"], target.resource.name, metadata.id
 // Severity: HIGH
 // Rationale: An unauthorized beneficiary change can redirect funds.
-// Source: Stripe Connect payout and external account events joined to treasury approvals.
 // Tuning: Reconcile treasury approvals and check later reversals and payout failure events before declaring loss.
 // MITRE ATT&CK: T1657
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_stripe_new_bank_manual_payout {
+rule manual_stripe_payout_to_a_new_unapproved_bank_destination {
   meta:
     author = "Detection Engineering"
     description = "A live manual Stripe Connect payout is marked paid to a newly added bank destination outside the approved inventory."

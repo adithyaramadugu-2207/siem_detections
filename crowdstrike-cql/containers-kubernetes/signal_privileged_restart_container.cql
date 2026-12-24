@@ -1,12 +1,16 @@
 // Description: Container CLI requests a privileged auto-restarting container with the host root mounted.
 // CVE: No specific CVE mapped
+// Rule name: Container CLI requests a privileged auto-restarting container with the host root mounted
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Containers kubernetes
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: container_cli_requests_a_privileged_auto_restarting_container_with_the_host_root_mounted
 // Severity: HIGH
 // Rationale: A persistent workload may retain access to the host filesystem across reboots.
 // Source: Unix process creation with host, image path and complete arguments.
 // Tuning: Review authorized node agents and verify the actual Docker context, mount flags and restart policy.
 // MITRE ATT&CK: T1543.005
 // Enterprise visibility: Direct
-// Related YARA-L rule: signal_privileged_restart_container
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\/)docker$/i

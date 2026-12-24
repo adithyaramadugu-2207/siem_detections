@@ -1,14 +1,17 @@
 // Description: Registry console points Winlogon Userinit at a public user path.
 // CVE: No specific CVE mapped
+// Rule name: Registry console points Winlogon Userinit at a public user path
+// Prerequisites: Google SecOps | Windows | Windows process creation with host, full executable path and original arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: User-writable logon components can execute at each sign-in.
-// Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Review kiosk customization and validate the resulting value and ACLs.
 // MITRE ATT&CK: T1547.004
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule p1_winlogon_userinit {
+rule registry_console_points_winlogon_userinit_at_a_public_user_path {
   meta:
     author = "Detection Engineering"
     description = "Registry console points Winlogon Userinit at a public user path."

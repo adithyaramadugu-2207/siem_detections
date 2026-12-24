@@ -1,7 +1,11 @@
 // Description: Flags task or service creation commands referencing user-writable paths.
 // CVE: No specific CVE mapped
+// Rule name: Task or service creation commands referencing user-writable paths
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, ComputerName, UserName
+// Related YARA-L rule: task_or_service_creation_commands_referencing_user_writable_paths
 // Severity: HIGH
-// Related YARA-L rule: win_scheduled_task_or_service_persistence
 // MITRE ATT&CK: T1053.005, T1543.003
 // Enterprise visibility: Partial
 

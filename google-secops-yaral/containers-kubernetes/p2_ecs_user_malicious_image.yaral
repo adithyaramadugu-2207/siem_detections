@@ -1,14 +1,17 @@
 // Description: An interactive ECS RunTask request starts a container whose exact image digest has a malicious verdict.
 // CVE: No specific CVE mapped
+// Rule name: Interactive ECS RunTask request starts a container whose exact image digest has a malicious verdict
+// Prerequisites: Google SecOps | Containers kubernetes | CloudTrail RunTask and ECS task state changes joined to interactive session and image reputation.
+// UDM events and products: EcsContainerStart
+// Required UDM fields: metadata.product_event_type, additional.fields["ApiAction"], additional.fields["Initiator"], additional.fields["ContainerStatus"], additional.fields["ImageVerdict"], target.resource.name, principal.user.userid, additional.fields["ImageDigest"], metadata.id
 // Severity: HIGH
 // Rationale: A user launched a workload containing independently identified malware.
-// Source: CloudTrail RunTask and ECS task state changes joined to interactive session and image reputation.
 // Tuning: Exclude isolated malware labs and verify the task initiator and container digest against the original finding.
 // MITRE ATT&CK: T1204.003
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_ecs_user_malicious_image {
+rule interactive_ecs_runtask_request_starts_a_container_whose_exact_image_digest_has_a_malicious_verdict {
   meta:
     author = "Detection Engineering"
     description = "An interactive ECS RunTask request starts a container whose exact image digest has a malicious verdict."

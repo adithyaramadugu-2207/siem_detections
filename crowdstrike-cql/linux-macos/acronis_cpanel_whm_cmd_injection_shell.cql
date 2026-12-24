@@ -1,5 +1,10 @@
 // Description: Detects Acronis Backup or cPanel/WHM processes spawning shells or download utilities (CVE-2026-152070, CVE-2026-152079).
 // CVE: CVE-2026-152070, CVE-2026-152079
+// Rule name: Acronis Backup or cPanel/WHM processes spawning shells or download utilities
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux or macOS
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, event_platform, ParentBaseFileName, ImageFileName, CommandLine, @timestamp, cid, ComputerName, UserName
+// Related YARA-L rule: acronis_backup_or_cpanel_whm_processes_spawning_shells_or_download_utilities
 // Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-152070
 // Original tags: T1068, T1059
 // Severity: CRITICAL

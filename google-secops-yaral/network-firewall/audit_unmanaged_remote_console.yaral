@@ -1,14 +1,17 @@
 // Description: An unapproved hardware console identified by NAC establishes an external remote control session.
 // CVE: No specific CVE mapped
+// Rule name: Unapproved hardware console identified by NAC establishes an external remote control session
+// Prerequisites: Google SecOps | Network firewall | NAC hardware fingerprint plus confirmed remote console session telemetry joined by stable asset ID.
+// Required UDM fields: metadata.product_name, metadata.product_event_type, target.asset_id, security_result.action, principal.asset_id, target.hostname
+// Populate reference lists: %nac_inventory_sources, %verified_remote_kvm_attachments, %approved_console_devices, %console_session_sources, %established_external_console_sessions
 // Severity: HIGH
 // Rationale: Hardware-mediated remote access can operate independently of endpoint security agents.
-// Source: NAC hardware fingerprint plus confirmed remote console session telemetry joined by stable asset ID.
 // Tuning: Check authorized out-of-band management devices, ownership and address reassignment.
 // MITRE ATT&CK: T1219.003
 // Enterprise visibility: Partial
 // Match window: 30m after $device
 
-rule audit_unmanaged_remote_console {
+rule unapproved_hardware_console_identified_by_nac_establishes_an_external_remote_control_session {
   meta:
     author = "Detection Engineering"
     description = "An unapproved hardware console identified by NAC establishes an external remote control session."

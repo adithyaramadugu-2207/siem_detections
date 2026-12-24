@@ -1,15 +1,18 @@
 // Description: Apache startup arguments reference a temporary shared object in a module directive.
 // CVE: No specific CVE mapped
+// Rule name: Apache startup arguments reference a temporary shared object in a module directive
+// Prerequisites: Google SecOps | Linux | Linux process launches with command line and parent image.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: MEDIUM
 // Rationale: A module in writable storage can run inside the server. Success remains unverified.
 // MITRE ATT&CK: T1505
 // Enterprise visibility: Partial
 // Kill chain: Installation
-// Data: Linux process launches with command line and parent image.
 // False positives and tuning: Exclude development servers and verify the loaded module path and startup configuration.
 // Reference: https://attack.mitre.org/techniques/T1505/
 
-rule parent_apache_tmp_module {
+rule apache_startup_arguments_reference_a_temporary_shared_object_in_a_module_directive {
   meta:
     author = "Detection Engineering"
     description = "Apache startup arguments reference a temporary shared object in a module directive."

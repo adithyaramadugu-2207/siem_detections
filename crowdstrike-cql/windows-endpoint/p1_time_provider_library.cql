@@ -1,12 +1,16 @@
 // Description: Registry console sets a time provider DLL.
 // CVE: No specific CVE mapped
+// Rule name: Registry console sets a time provider DLL
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: registry_console_sets_a_time_provider_dll
 // Severity: HIGH
 // Rationale: The time service may load the new provider with service privileges.
 // Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Baseline hypervisor guest tools and time synchronization agents.
 // MITRE ATT&CK: T1547.003
 // Enterprise visibility: Direct
-// Related YARA-L rule: p1_time_provider_library
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)reg\.exe$/i

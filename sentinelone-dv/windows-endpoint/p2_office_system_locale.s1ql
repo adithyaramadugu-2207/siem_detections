@@ -1,12 +1,16 @@
 // Description: Office opens PowerShell with a system locale query.
 // CVE: No specific CVE mapped
+// Rule name: Office opens PowerShell with a system locale query
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, SrcProcName, TgtProcCmdLine
+// Related YARA-L rule: office_opens_powershell_with_a_system_locale_query
 // Severity: MEDIUM
 // Rationale: Document behavior may depend on the system language.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Review localization workflows and confirm the query ran.
 // MITRE ATT&CK: T1614.001
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_office_system_locale
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
 AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")

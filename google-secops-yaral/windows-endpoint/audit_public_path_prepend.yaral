@@ -1,14 +1,17 @@
 // Description: Environment utility places a public user subdirectory first in the machine search path.
 // CVE: No specific CVE mapped
+// Rule name: Environment utility places a public user subdirectory first in the machine search path
+// Prerequisites: Google SecOps | Windows | Windows process creation with host, image path and complete arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: A writable directory can influence how later processes resolve executable names.
-// Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Check effective PATH order, directory ACLs and subsequent image resolution.
 // MITRE ATT&CK: T1574.007
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule audit_public_path_prepend {
+rule environment_utility_places_a_public_user_subdirectory_first_in_the_machine_search_path {
   meta:
     author = "Detection Engineering"
     description = "Environment utility places a public user subdirectory first in the machine search path."

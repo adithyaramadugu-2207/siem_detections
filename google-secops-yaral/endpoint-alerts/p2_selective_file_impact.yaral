@@ -1,14 +1,17 @@
 // Description: A ransomware sample deliberately skips writable system files while modifying documents.
 // CVE: No specific CVE mapped
+// Rule name: Ransomware sample deliberately skips writable system files while modifying documents
+// Prerequisites: Google SecOps | Endpoint alerts | Normalized SandboxFileTrace evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+// UDM events and products: SandboxFileTrace
+// Required UDM fields: metadata.product_event_type, metadata.product_log_id, additional.fields["SampleVerdict"], additional.fields["ChangedDocuments"], additional.fields["SkippedSystemFiles"], additional.fields["ExclusionBranch"], additional.fields["SkippedFilesWritable"], metadata.id
 // Severity: HIGH
 // Rationale: Selective exclusions may preserve system operation during impact.
-// Source: Normalized SandboxFileTrace evidence with a unique EvidenceId. See attack/README.md for collection requirements.
 // Tuning: Verify the exclusion branch and exclude permission failures or locked files.
 // MITRE ATT&CK: T1679
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_selective_file_impact {
+rule ransomware_sample_deliberately_skips_writable_system_files_while_modifying_documents {
   meta:
     author = "Detection Engineering"
     description = "A ransomware sample deliberately skips writable system files while modifying documents."

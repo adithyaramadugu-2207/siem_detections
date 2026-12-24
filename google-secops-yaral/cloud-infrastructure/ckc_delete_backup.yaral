@@ -1,15 +1,18 @@
 // Description: Compute audit records a burst of snapshot deletion requests.
 // CVE: No specific CVE mapped
+// Rule name: Compute audit records a burst of snapshot deletion requests
+// Prerequisites: Google SecOps | Cloud infrastructure | GCP Compute Admin Activity snapshot delete methods.
+// UDM events and products: GCP_CLOUDAUDIT
+// Required UDM fields: metadata.log_type, metadata.product_event_type, principal.user.userid, target.resource.name
 // Severity: HIGH
 // Rationale: Deletion across snapshots may remove recovery options.
 // Kill chain: Actions on objectives | GCP | Direct
 // MITRE ATT&CK: T1490 Inhibit System Recovery | TA0040 Impact
-// Data: GCP Compute Admin Activity snapshot delete methods.
 // False positives: Automated retention and snapshot consolidation.
 // Tuning: Validate resource names and permit only expected retention identities.
 // Match: 5 distinct target.resource.name values per principal.user.userid in 10m
 
-rule ckc_delete_backup {
+rule compute_audit_records_a_burst_of_snapshot_deletion_requests {
   meta:
     author = "Detection Engineering"
     description = "Compute audit records a burst of snapshot deletion requests."

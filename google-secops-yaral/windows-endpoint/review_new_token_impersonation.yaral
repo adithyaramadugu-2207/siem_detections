@@ -1,14 +1,17 @@
 // Description: PowerShell combines explicit new credentials logon semantics with impersonation.
 // CVE: No specific CVE mapped
+// Rule name: PowerShell combines explicit new credentials logon semantics with impersonation
+// Prerequisites: Google SecOps | Windows | Windows process creation with host, target image and arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: An alternate outbound security context can mask access under another identity.
-// Source: Windows process creation with host, target image and arguments.
 // Tuning: Check approved deployment wrappers and correlate type 9 logon sessions with subsequent remote access.
 // MITRE ATT&CK: T1134.003
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule review_new_token_impersonation {
+rule powershell_combines_explicit_new_credentials_logon_semantics_with_impersonation {
   meta:
     author = "Detection Engineering"
     description = "PowerShell combines explicit new credentials logon semantics with impersonation."

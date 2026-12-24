@@ -1,14 +1,17 @@
 // Description: An out-of-band BIOS live scan reports an integrity mismatch after a clean scan without an approved update.
 // CVE: No specific CVE mapped
+// Rule name: Out-of-band BIOS live scan reports an integrity mismatch after a clean scan without an approved update
+// Prerequisites: Google SecOps | Endpoint alerts | Dell iDRAC BIOS live scan results with prior scan and change history.
+// UDM events and products: BiosLiveScan
+// Required UDM fields: metadata.product_event_type, additional.fields["CollectionStatus"], additional.fields["IntegrityResult"], additional.fields["PreviousResult"], additional.fields["ChangeApproval"], principal.hostname, metadata.id
 // Severity: HIGH
 // Rationale: Unexpected system firmware changes may survive operating system recovery.
-// Source: Dell iDRAC BIOS live scan results with prior scan and change history.
 // Tuning: Verify the iDRAC scan result and check recent BIOS maintenance and hardware faults.
 // MITRE ATT&CK: T1542.001
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_idrac_bios_live_scan_failure {
+rule out_of_band_bios_live_scan_reports_an_integrity_mismatch_after_a_clean_scan_without_an_approved_update {
   meta:
     author = "Detection Engineering"
     description = "An out-of-band BIOS live scan reports an integrity mismatch after a clean scan without an approved update."

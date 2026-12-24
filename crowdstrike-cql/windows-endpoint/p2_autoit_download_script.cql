@@ -1,12 +1,16 @@
 // Description: AutoIt runs with a downloaded script path.
 // CVE: No specific CVE mapped
+// Rule name: AutoIt runs with a downloaded script path
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: autoit_runs_with_a_downloaded_script_path
 // Severity: MEDIUM
 // Rationale: Downloaded automation can perform unattended desktop actions.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Verify the script origin and exclude approved software packaging.
 // MITRE ATT&CK: T1059.010
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_autoit_download_script
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)AutoIt3\.exe$/i

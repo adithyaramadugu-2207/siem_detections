@@ -1,14 +1,18 @@
 // Description: An identity sensor flags pass-the-hash activity matching a successful NTLM network logon.
 // CVE: No specific CVE mapped
+// Rule name: Identity sensor flags pass-the-hash activity matching a successful NTLM network logon
+// Prerequisites: Google SecOps | Identity and SaaS | Identity sensor finding plus Windows 4624 with canonical logon type and authentication package.
+// UDM events and products: WINEVTLOG, 4624
+// Required UDM fields: metadata.product_name, security_result.rule_name, target.user.userid, principal.ip, target.hostname, metadata.log_type, metadata.product_event_type, metadata.description
+// Populate reference lists: %reuse_identity_sensors, %confirmed_hash_reuse
 // Severity: HIGH
 // Rationale: Independent reuse evidence and matching destination access warrant rapid containment review.
-// Source: Identity sensor finding plus Windows 4624 with canonical logon type and authentication package.
 // Tuning: Check authorized simulations, source NAT and sensor clock offset. Inspect the original authentication chain.
 // MITRE ATT&CK: T1550.002
 // Enterprise visibility: Partial
 // Match window: 10m
 
-rule p1_hash_reuse_logon {
+rule identity_sensor_flags_pass_the_hash_activity_matching_a_successful_ntlm_network_logon {
   meta:
     author = "Detection Engineering"
     description = "An identity sensor flags pass-the-hash activity matching a successful NTLM network logon."

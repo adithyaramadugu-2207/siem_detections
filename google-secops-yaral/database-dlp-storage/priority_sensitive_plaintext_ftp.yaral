@@ -1,14 +1,17 @@
 // Description: DLP confirms a sensitive file transfer to an unmanaged external host using cleartext FTP.
 // CVE: No specific CVE mapped
+// Rule name: DLP confirms a sensitive file transfer to an unmanaged external host using cleartext FTP
+// Prerequisites: Google SecOps | Database, DLP and storage | File transfer DLP with completed plaintext FTP upload classification and external destination.
+// Required UDM fields: metadata.product_name, metadata.product_event_type, security_result.rule_name, security_result.action, network.direction, network.sent_bytes, principal.user.userid, target.hostname, metadata.id
+// Populate reference lists: %transfer_dlp_products, %completed_cleartext_ftp_uploads, %external_sensitive_ftp_policies, %approved_ftp_partners
 // Severity: HIGH
 // Rationale: Cleartext delivery to an unmanaged destination can expose classified files.
-// Source: File transfer DLP with completed plaintext FTP upload classification and external destination.
 // Tuning: Review partner exceptions and confirm the absence of a control channel and transport protection.
 // MITRE ATT&CK: T1048.003
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule priority_sensitive_plaintext_ftp {
+rule dlp_confirms_a_sensitive_file_transfer_to_an_unmanaged_external_host_using_cleartext_ftp {
   meta:
     author = "Detection Engineering"
     description = "DLP confirms a sensitive file transfer to an unmanaged external host using cleartext FTP."

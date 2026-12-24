@@ -1,7 +1,11 @@
 // Description: Flags namespace utility launches with mount, PID or init process targeting options.
 // CVE: No specific CVE mapped
+// Rule name: Namespace utility launches with mount, PID or init process targeting options
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Containers kubernetes
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, ComputerName
+// Related YARA-L rule: namespace_utility_launches_with_mount_pid_or_init_process_targeting_options
 // Severity: CRITICAL
-// Related YARA-L rule: k8s_container_escape_nsenter_or_mount
 // MITRE ATT&CK: T1611
 // Enterprise visibility: Partial
 

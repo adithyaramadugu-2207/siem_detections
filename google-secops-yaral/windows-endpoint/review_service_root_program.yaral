@@ -1,14 +1,17 @@
 // Description: Windows Service Control Manager launches Program.exe at the volume root.
 // CVE: No specific CVE mapped
+// Rule name: Windows Service Control Manager launches Program.exe at the volume root
+// Prerequisites: Google SecOps | Windows | Windows process creation with host, parent image, target image and arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, principal.process.file.full_path, target.process.file.full_path, metadata.id
 // Severity: HIGH
 // Rationale: This path can be selected during resolution of an unquoted service executable.
-// Source: Windows process creation with host, parent image, target image and arguments.
 // Tuning: Verify the service ImagePath, original file location and binary signer. Confirm device volume mapping.
 // MITRE ATT&CK: T1574.009
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule review_service_root_program {
+rule windows_service_control_manager_launches_program_exe_at_the_volume_root {
   meta:
     author = "Detection Engineering"
     description = "Windows Service Control Manager launches Program.exe at the volume root."

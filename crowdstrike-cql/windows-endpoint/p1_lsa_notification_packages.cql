@@ -1,12 +1,16 @@
 // Description: Registry console writes the LSA notification package list.
 // CVE: No specific CVE mapped
+// Rule name: Registry console writes the LSA notification package list
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: registry_console_writes_the_lsa_notification_package_list
 // Severity: HIGH
 // Rationale: A password filter registration can expose future password changes.
 // Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Validate domain password policy components and confirm new modules.
 // MITRE ATT&CK: T1556.002
 // Enterprise visibility: Partial
-// Related YARA-L rule: p1_lsa_notification_packages
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)reg\.exe$/i

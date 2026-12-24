@@ -1,14 +1,17 @@
 // Description: Explorer launches an executable ending in .pdf.exe from a Downloads path.
 // CVE: No specific CVE mapped
+// Rule name: Explorer launches an executable ending in .pdf.exe from a Downloads path
+// Prerequisites: Google SecOps | Windows | Windows process creation with immediate parent image and full child image path.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, principal.process.file.full_path, target.process.file.full_path, metadata.id
 // Severity: HIGH
 // Rationale: A double extension may disguise a program as a document during user activation.
-// Source: Windows process creation with immediate parent image and full child image path.
 // Tuning: Check download provenance and signature and exclude verified self-extracting document packages.
 // MITRE ATT&CK: T1204.002
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_explorer_pdf_executable {
+rule explorer_launches_an_executable_ending_in_pdf_exe_from_a_downloads_path {
   meta:
     author = "Detection Engineering"
     description = "Explorer launches an executable ending in .pdf.exe from a Downloads path."

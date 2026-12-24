@@ -1,14 +1,17 @@
 // Description: A network device boots an older verified OS image below the approved release floor without a change approval.
 // CVE: No specific CVE mapped
+// Rule name: Network device boots an older verified OS image below the approved release floor without a change approval
+// Prerequisites: Google SecOps | Network firewall | Network device post-boot image inventory joined to release catalog and change control.
+// UDM events and products: NetworkDeviceBoot
+// Required UDM fields: metadata.product_event_type, additional.fields["ActiveImageVerification"], additional.fields["ReleaseOrder"], additional.fields["MinimumRelease"], additional.fields["ChangeApproval"], principal.hostname, target.file.sha256, metadata.id
 // Severity: HIGH
 // Rationale: Rollback can restore security weaknesses removed by updates.
-// Source: Network device post-boot image inventory joined to release catalog and change control.
 // Tuning: Check emergency recovery records and verify release ordering against the vendor catalog.
 // MITRE ATT&CK: T1601.002
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_network_os_unapproved_rollback {
+rule network_device_boots_an_older_verified_os_image_below_the_approved_release_floor_without_a_change_approval {
   meta:
     author = "Detection Engineering"
     description = "A network device boots an older verified OS image below the approved release floor without a change approval."

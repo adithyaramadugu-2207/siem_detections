@@ -1,14 +1,17 @@
 // Description: A Shield request flood coincides with a surge on a costly route and application worker saturation.
 // CVE: No specific CVE mapped
+// Rule name: Shield request flood coincides with a surge on a costly route and application worker saturation
+// Prerequisites: Google SecOps | WAF and load balancer | AWS Shield DescribeAttack correlated with route metrics and worker utilization.
+// UDM events and products: ShieldAttackVector, AWS
+// Required UDM fields: metadata.product_event_type, additional.fields["VectorType"], additional.fields["RouteCost"], additional.fields["RouteRate"], additional.fields["WorkerPool"], metadata.product_log_id, metadata.vendor_name, target.resource.name, metadata.id
 // Severity: HIGH
 // Rationale: Concurrent overload on a costly route may exhaust the application.
-// Source: AWS Shield DescribeAttack correlated with route metrics and worker utilization.
 // Tuning: Check releases and flash crowds and confirm the route consumed the affected workers.
 // MITRE ATT&CK: T1499.003
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_shield_costly_route_flood {
+rule shield_request_flood_coincides_with_a_surge_on_a_costly_route_and_application_worker_saturation {
   meta:
     author = "Detection Engineering"
     description = "A Shield request flood coincides with a surge on a costly route and application worker saturation."

@@ -1,11 +1,15 @@
 // Description: Detects OSGeo GeoServer WFS GetFeatureById XML injection or auth-bypass patterns correlated with outbound SSRF connections (CVE-2026-120705, CVE-2026-129243).
 // CVE: CVE-2026-120705, CVE-2026-129243
+// Rule name: GeoServer WFS injection indicators with outbound connections
+// Prerequisites: Google SecOps | WAF and load balancer | Inbound WAF or reverse proxy access logs with network connection logs
+// UDM events and products: NETWORK_HTTP, NETWORK_CONNECTION
+// Required UDM fields: metadata.event_type, target.hostname, target.url, principal.hostname, network.direction, target.port, target.ip
 // Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-120705
 // MITRE ATT&CK: T1190
 // Enterprise visibility: Partial
 // Severity: HIGH
 
-rule geoserver_xml_injection_auth_bypass_ssrf {
+rule geoserver_wfs_injection_indicators_with_outbound_connections {
   meta:
     author = "Detection Engineering (@author)"
     description = "Detects OSGeo GeoServer WFS GetFeatureById XML injection or auth-bypass patterns correlated with outbound SSRF connections (CVE-2026-120705, CVE-2026-129243)."

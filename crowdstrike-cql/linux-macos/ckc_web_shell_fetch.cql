@@ -1,5 +1,10 @@
 // Description: A web worker launches a shell that references a remote download.
 // CVE: No specific CVE mapped
+// Rule name: Web worker launches a shell that references a remote download
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, ParentBaseFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: web_worker_launches_a_shell_that_references_a_remote_download
 // Severity: HIGH
 // Rationale: An internet service spawning a download shell suggests server-side execution.
 // Kill chain: Exploitation | Linux | Direct

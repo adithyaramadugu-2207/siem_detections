@@ -6,6 +6,14 @@ Multi-platform threat detection repository organized by **technology** and **fea
 - **CrowdStrike Falcon (`crowdstrike-cql/`):** **330** host/endpoint-feasible CQL queries.
 - **SentinelOne (`sentinelone-dv/`):** **330** host/endpoint-feasible Deep Visibility queries.
 
+### Find and deploy a rule
+
+Search the [rule name and prerequisite catalog](attack/rule-names.csv) by behavior, log source or existing family ID. The family ID is the stable filename and the previous YARA-L name. The Google SecOps column gives the new declaration. Update references and retire the previous deployment when migrating to avoid duplicate alerts. Sigma UUIDs and correlation references are unchanged.
+
+- **Google SecOps** — Verify parser output against the listed UDM fields and populate the named reference lists. Check that joined events share the expected keys. Specialized evidence streams require upstream collection.
+- **CrowdStrike and SentinelOne** — Confirm the sensor sends the listed events and query fields. Save the query under the name in its header.
+- **Sigma** — Map the log source and fields to the target backend. Convert linked documents together when a correlation is listed. The Kill Chain pack and standalone translations can use different schemas.
+
 ## Enterprise ATT&CK v20.1
 
 [Coverage matrix](kill-chain/coverage.csv) · [Navigator](kill-chain/navigator.json) · [P2 decisions](attack/p2-29.csv) · [Deployment guide](attack/README.md#review-of-29-p2-gaps) · [Complete rule index](#complete-rule-index)

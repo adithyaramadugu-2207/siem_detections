@@ -1,12 +1,16 @@
 // Description: Office requests system information in CSV format.
 // CVE: No specific CVE mapped
+// Rule name: Office requests system information in CSV format
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, SrcProcName, TgtProcCmdLine
+// Related YARA-L rule: office_requests_system_information_in_csv_format
 // Severity: MEDIUM
 // Rationale: A document may gather machine and patch details.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Verify authorized asset reporting templates.
 // MITRE ATT&CK: T1082
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_office_system_inventory
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "systeminfo.exe"
 AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")

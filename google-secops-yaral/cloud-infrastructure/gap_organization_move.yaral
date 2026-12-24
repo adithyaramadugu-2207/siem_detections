@@ -1,14 +1,18 @@
 // Description: An unexpected AWS principal moves an account between organizational units.
 // CVE: No specific CVE mapped
+// Rule name: Unexpected AWS principal moves an account between organizational units
+// Prerequisites: Google SecOps | Cloud infrastructure | CloudTrail management events with actor and service. Validate successful account moves.
+// UDM events and products: AWS_CLOUDTRAIL, MoveAccount
+// Required UDM fields: metadata.log_type, target.application, metadata.product_event_type, principal.user.userid, security_result.action, metadata.id
+// Populate reference lists: %organization_movers
 // Severity: HIGH
 // Rationale: Moving accounts can change inherited controls.
-// Source: CloudTrail management events with actor and service. Validate successful account moves.
 // Tuning: Check landing-zone migrations and delegated administration.
 // MITRE ATT&CK: T1666
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule gap_organization_move {
+rule unexpected_aws_principal_moves_an_account_between_organizational_units {
   meta:
     author = "Detection Engineering"
     description = "An unexpected AWS principal moves an account between organizational units."

@@ -1,14 +1,17 @@
 // Description: One delegated access token authorizes protected API requests from distinct devices and IP addresses.
 // CVE: No specific CVE mapped
+// Rule name: One delegated access token authorizes protected API requests from distinct devices and IP addresses
+// Prerequisites: Google SecOps | Identity and SaaS | API authorization logs with a stable opaque access token ID, verified device, client IP and principal.
+// Required UDM fields: metadata.product_name, metadata.product_event_type, security_result.action, target.application, principal.user.userid, network.session_id, principal.asset_id, principal.ip, metadata.id
+// Populate reference lists: %api_authorization_sources, %accepted_delegated_token_events, %protected_api_audiences
 // Severity: HIGH
 // Rationale: Concurrent use across verified devices may indicate token replay.
-// Source: API authorization logs with a stable opaque access token ID, verified device, client IP and principal.
 // Tuning: Exclude shared service credentials and proxy brokers. Confirm issuance, audience and client binding.
 // MITRE ATT&CK: T1550.001
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule watch_access_token_device_conflict {
+rule one_delegated_access_token_authorizes_protected_api_requests_from_distinct_devices_and_ip_addresses {
   meta:
     author = "Detection Engineering"
     description = "One delegated access token authorizes protected API requests from distinct devices and IP addresses."

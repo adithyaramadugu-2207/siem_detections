@@ -1,14 +1,17 @@
 // Description: A script host creates a shell with an independently reported, different trusted parent.
 // CVE: No specific CVE mapped
+// Rule name: Script host creates a shell with an independently reported, different trusted parent
+// Prerequisites: Google SecOps | Endpoint alerts | Central correlation of Windows kernel creator events with assigned-parent process creation records.
+// Required UDM fields: metadata.product_name, metadata.product_event_type, principal.hostname, target.process.product_specific_process_id, principal.process.product_specific_process_id, principal.process.file.full_path, target.process.file.full_path, metadata.id
+// Populate reference lists: %kernel_creator_sensors, %actual_creator_events, %assigned_parent_sensors, %assigned_parent_events
 // Severity: HIGH
 // Rationale: Conflicting process lineage can hide shell execution behind a trusted process.
-// Source: Central correlation of Windows kernel creator events with assigned-parent process creation records.
 // Tuning: Exclude verified elevation brokers, compatibility shims and authorized launchers. Require stable process keys across feeds.
 // MITRE ATT&CK: T1134.004
 // Enterprise visibility: Partial
 // Match window: 1m
 
-rule review_creator_parent_disagreement {
+rule script_host_creates_a_shell_with_an_independently_reported_different_trusted_parent {
   meta:
     author = "Detection Engineering"
     description = "A script host creates a shell with an independently reported, different trusted parent."

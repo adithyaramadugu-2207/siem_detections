@@ -1,5 +1,10 @@
 // Description: A D-Bus transient unit request references a shell.
 // CVE: No specific CVE mapped
+// Rule name: D-Bus transient unit request references a shell
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, event_platform, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, ParentBaseFileName, TargetProcessId
+// Related YARA-L rule: d_bus_transient_unit_request_references_a_shell
 // Severity: MEDIUM
 // Rationale: A system manager IPC call can launch a shell outside the original process tree. Success remains unverified.
 // MITRE ATT&CK: T1559

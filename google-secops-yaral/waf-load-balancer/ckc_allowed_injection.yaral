@@ -1,15 +1,19 @@
 // Description: WAF permits an injection pattern on an externally served application.
 // CVE: No specific CVE mapped
+// Rule name: WAF permits an injection pattern on an externally served application
+// Prerequisites: Google SecOps | WAF and load balancer | WAF transactions with decoded URI and upstream response status.
+// UDM events and products: NETWORK_HTTP
+// Required UDM fields: metadata.event_type, security_result.action, network.http.response_code, target.url, principal.ip, target.hostname, metadata.id
+// Populate reference lists: %20, %2e, %2f, %2fpasswd
 // Severity: HIGH
 // Rationale: A reachable request bypassed filtering but a 200 does not prove compromise.
 // Kill chain: Exploitation | Public WAF | Partial
 // MITRE ATT&CK: T1190 Exploit Public-Facing Application | TA0001 Initial Access
-// Data: WAF transactions with decoded URI and upstream response status.
 // False positives: Security validation and query demo applications.
 // Tuning: Exclude approved assessments and inspect server traces for execution.
 // Match: One matching event
 
-rule ckc_allowed_injection {
+rule waf_permits_an_injection_pattern_on_an_externally_served_application {
   meta:
     author = "Detection Engineering"
     description = "WAF permits an injection pattern on an externally served application."

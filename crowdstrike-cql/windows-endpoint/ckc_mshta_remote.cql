@@ -1,5 +1,10 @@
 // Description: MSHTA launches with an HTTPS argument.
 // CVE: No specific CVE mapped
+// Rule name: MSHTA launches with an HTTPS argument
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, ParentBaseFileName, TargetProcessId
+// Related YARA-L rule: mshta_launches_with_an_https_argument
 // Severity: HIGH
 // Rationale: A signed system utility can proxy execution of remote script content.
 // Kill chain: Exploitation | Windows | Direct

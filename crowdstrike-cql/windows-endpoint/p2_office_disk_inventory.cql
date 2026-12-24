@@ -1,12 +1,16 @@
 // Description: Office requests local disk capacity and free space.
 // CVE: No specific CVE mapped
+// Rule name: Office requests local disk capacity and free space
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, ParentBaseFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: office_requests_local_disk_capacity_and_free_space
 // Severity: MEDIUM
 // Rationale: Available space can guide data staging.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Exclude authorized capacity reporting and confirm the queried host.
 // MITRE ATT&CK: T1680
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_office_disk_inventory
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)wmic\.exe$/i

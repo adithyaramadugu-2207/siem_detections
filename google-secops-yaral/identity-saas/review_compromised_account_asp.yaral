@@ -1,14 +1,17 @@
 // Description: A newly created Google Workspace application password shows use after a confirmed account compromise.
 // CVE: No specific CVE mapped
+// Rule name: Newly created Google Workspace application password shows use after a confirmed account compromise
+// Prerequisites: Google SecOps | Identity and SaaS | Confirmed identity incident timeline and Google Directory ASP inventory deltas with creation and use timestamps.
+// Required UDM fields: metadata.product_name, metadata.product_event_type, target.user.userid, target.resource.name, metadata.event_timestamp.seconds
+// Populate reference lists: %identity_incident_sources, %confirmed_account_compromises, %workspace_asp_collectors, %new_used_asp_events
 // Severity: HIGH
 // Rationale: An intruder may generate a second credential that permits access without an interactive MFA prompt.
-// Source: Confirmed identity incident timeline and Google Directory ASP inventory deltas with creation and use timestamps.
 // Tuning: Check approved legacy client enrollment, account recovery and incident timing. Reconcile the credential ID with the owner.
 // MITRE ATT&CK: T1697
 // Enterprise visibility: Partial
 // Match window: 24h after $incident
 
-rule review_compromised_account_asp {
+rule newly_created_google_workspace_application_password_shows_use_after_a_confirmed_account_compromise {
   meta:
     author = "Detection Engineering"
     description = "A newly created Google Workspace application password shows use after a confirmed account compromise."

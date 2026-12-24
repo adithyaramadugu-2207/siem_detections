@@ -1,12 +1,16 @@
 // Description: A numbered terminal session is redirected to the console.
 // CVE: No specific CVE mapped
+// Rule name: Numbered terminal session is redirected to the console
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: numbered_terminal_session_is_redirected_to_the_console
 // Severity: MEDIUM
 // Rationale: A session switch can expose another user desktop.
 // Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Compare caller and session owner. Exclude approved kiosk recovery.
 // MITRE ATT&CK: T1563.002
 // Enterprise visibility: Partial
-// Related YARA-L rule: gap_rdp_console_redirect
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "tscon.exe"
 AND TgtProcCmdLine ContainsCIS "/dest:console"

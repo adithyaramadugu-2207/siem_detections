@@ -1,14 +1,17 @@
 // Description: Lua references a script in shared memory.
 // CVE: No specific CVE mapped
+// Rule name: Lua references a script in shared memory
+// Prerequisites: Google SecOps | Linux | Linux process creation with host, target image and arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: An ephemeral script can execute outside managed application paths.
-// Source: linux process creation with host, target image and arguments.
 // Tuning: Confirm the script argument and exclude development containers.
 // MITRE ATT&CK: T1059.011
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule p2_lua_shared_script {
+rule lua_references_a_script_in_shared_memory {
   meta:
     author = "Detection Engineering"
     description = "Lua references a script in shared memory."

@@ -1,12 +1,16 @@
 // Description: Office invokes an unrestricted mailbox enumeration query.
 // CVE: No specific CVE mapped
+// Rule name: Office invokes an unrestricted mailbox enumeration query
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, ParentBaseFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: office_invokes_an_unrestricted_mailbox_enumeration_query
 // Severity: HIGH
 // Rationale: Document-driven directory collection may expose organization-wide email identities.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Verify the Exchange session and authorized reporting workbooks.
 // MITRE ATT&CK: T1087.003
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_office_mail_inventory
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)powershell\.exe$/i

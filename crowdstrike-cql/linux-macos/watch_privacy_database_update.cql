@@ -1,12 +1,16 @@
 // Description: SQLite utility attempts to update an authorization decision in a macOS privacy database.
 // CVE: No specific CVE mapped
+// Rule name: SQLite utility attempts to update an authorization decision in a macOS privacy database
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: sqlite_utility_attempts_to_update_an_authorization_decision_in_a_macos_privacy_database
 // Severity: HIGH
 // Rationale: An altered decision could give software access to protected resources.
 // Source: Unix process creation with host, image path and complete arguments.
 // Tuning: Confirm database write success and compare service grants against managed policy.
 // MITRE ATT&CK: T1548.006
 // Enterprise visibility: Partial
-// Related YARA-L rule: watch_privacy_database_update
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\/)sqlite3$/i

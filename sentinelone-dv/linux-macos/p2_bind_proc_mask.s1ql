@@ -1,12 +1,16 @@
 // Description: Bind mount references the null device and a procfs path.
 // CVE: No specific CVE mapped
+// Rule name: Bind mount references the null device and a procfs path
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Linux
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: bind_mount_references_the_null_device_and_a_procfs_path
 // Severity: HIGH
 // Rationale: A procfs entry may become hidden from inspection.
-// Source: linux process creation with host, target image and arguments.
+// Source: Linux process creation with host, target image and arguments.
 // Tuning: Check mount direction, namespaces and legitimate container isolation.
 // MITRE ATT&CK: T1564.013
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_bind_proc_mask
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "mount"
 AND TgtProcCmdLine ContainsCIS "--bind"

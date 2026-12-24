@@ -1,14 +1,17 @@
 // Description: An enabled Outlook rule has a decoded program-launch or script action.
 // CVE: No specific CVE mapped
+// Rule name: Enabled Outlook rule has a decoded program-launch or script action
+// Prerequisites: Google SecOps | Email security | Mailbox rule change audit enriched with decoded enabled client rule actions and mailbox identity.
+// Required UDM fields: metadata.product_name, metadata.product_event_type, security_result.action, security_result.rule_name, target.user.userid, target.resource.name, metadata.id
+// Populate reference lists: %mailbox_rule_auditors, %committed_inbox_rule_changes, %enabled_executable_rule_findings
 // Severity: HIGH
 // Rationale: Incoming mail can trigger client-side execution in supported Outlook configurations.
-// Source: Mailbox rule change audit enriched with decoded enabled client rule actions and mailbox identity.
 // Tuning: Check legacy automation, the actual action and whether client policies permit execution.
 // MITRE ATT&CK: T1137.005
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule review_outlook_executable_rule {
+rule enabled_outlook_rule_has_a_decoded_program_launch_or_script_action {
   meta:
     author = "Detection Engineering"
     description = "An enabled Outlook rule has a decoded program-launch or script action."

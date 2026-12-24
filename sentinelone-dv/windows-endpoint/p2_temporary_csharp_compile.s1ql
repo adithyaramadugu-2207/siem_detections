@@ -1,12 +1,16 @@
 // Description: C sharp compilation references temporary storage and executable output.
 // CVE: No specific CVE mapped
+// Rule name: C sharp compilation references temporary storage and executable output
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: c_sharp_compilation_references_temporary_storage_and_executable_output
 // Severity: MEDIUM
 // Rationale: Unexpected local compilation can avoid prebuilt artifact inspection.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Exclude build systems and verify source delivery and output execution.
 // MITRE ATT&CK: T1027.004
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_temporary_csharp_compile
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "csc.exe"
 AND TgtProcCmdLine ContainsCIS "/out:"

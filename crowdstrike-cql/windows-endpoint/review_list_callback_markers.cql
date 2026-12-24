@@ -1,12 +1,16 @@
 // Description: PowerShell references list view sorting messages alongside remote memory writing.
 // CVE: No specific CVE mapped
+// Rule name: PowerShell references list view sorting messages alongside remote memory writing
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: powershell_references_list_view_sorting_messages_alongside_remote_memory_writing
 // Severity: HIGH
 // Rationale: A foreign sort callback can execute inside the list owner.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Check UI automation and trace the sort callback address to the remote write.
 // MITRE ATT&CK: T1055.015
 // Enterprise visibility: Partial
-// Related YARA-L rule: review_list_callback_markers
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)powershell\.exe$/i

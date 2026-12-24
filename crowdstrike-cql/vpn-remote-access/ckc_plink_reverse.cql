@@ -1,5 +1,10 @@
 // Description: Plink requests a reverse port forward without an interactive shell.
 // CVE: No specific CVE mapped
+// Rule name: Plink requests a reverse port forward without an interactive shell
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | VPN and remote access
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, ParentBaseFileName, TargetProcessId
+// Related YARA-L rule: plink_requests_a_reverse_port_forward_without_an_interactive_shell
 // Severity: HIGH
 // Rationale: A reverse tunnel exposes internal services through an outbound session.
 // Kill chain: Command and control | Windows | Direct

@@ -1,12 +1,16 @@
 // Description: Registry console requests a user logon script assignment.
 // CVE: No specific CVE mapped
+// Rule name: Registry console requests a user logon script assignment
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: registry_console_requests_a_user_logon_script_assignment
 // Severity: HIGH
 // Rationale: Future interactive logons can execute the configured script.
 // Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Check workstation bootstrap policy and verify the actual script owner.
 // MITRE ATT&CK: T1037.001
 // Enterprise visibility: Direct
-// Related YARA-L rule: p1_user_logon_script
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)reg\.exe$/i

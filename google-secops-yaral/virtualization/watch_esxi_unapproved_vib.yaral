@@ -1,14 +1,17 @@
 // Description: A protected ESXi host installs a VIB outside the approved inventory through a verification override.
 // CVE: No specific CVE mapped
+// Rule name: Protected ESXi host installs a VIB outside the approved inventory through a verification override
+// Prerequisites: Google SecOps | Virtualization | Central vSphere lifecycle audit with successful installation, signature override and package digest.
+// Required UDM fields: metadata.product_name, metadata.product_event_type, security_result.action, target.hostname, target.file.sha256, metadata.id
+// Populate reference lists: %vsphere_lifecycle_sources, %completed_vib_signature_overrides, %protected_esxi_hosts, %approved_vib_sha256
 // Severity: HIGH
 // Rationale: An unverified hypervisor component may persist across reboots.
-// Source: Central vSphere lifecycle audit with successful installation, signature override and package digest.
 // Tuning: Confirm emergency driver updates against the vendor package digest and change ticket.
 // MITRE ATT&CK: T1505.006
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule watch_esxi_unapproved_vib {
+rule protected_esxi_host_installs_a_vib_outside_the_approved_inventory_through_a_verification_override {
   meta:
     author = "Detection Engineering"
     description = "A protected ESXi host installs a VIB outside the approved inventory through a verification override."

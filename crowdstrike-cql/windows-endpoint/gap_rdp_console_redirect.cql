@@ -1,12 +1,16 @@
 // Description: A numbered terminal session is redirected to the console.
 // CVE: No specific CVE mapped
+// Rule name: Numbered terminal session is redirected to the console
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: numbered_terminal_session_is_redirected_to_the_console
 // Severity: MEDIUM
 // Rationale: A session switch can expose another user desktop.
 // Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Compare caller and session owner. Exclude approved kiosk recovery.
 // MITRE ATT&CK: T1563.002
 // Enterprise visibility: Partial
-// Related YARA-L rule: gap_rdp_console_redirect
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)tscon\.exe$/i

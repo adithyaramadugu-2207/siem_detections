@@ -1,15 +1,18 @@
 // Description: A proxy permits a response classified as a browser exploit landing page.
 // CVE: No specific CVE mapped
+// Rule name: Proxy permits a response classified as a browser exploit landing page
+// Prerequisites: Google SecOps | Web proxy | Secure web gateway response verdict and transaction disposition.
+// UDM events and products: NETWORK_HTTP
+// Required UDM fields: metadata.event_type, security_result.rule_name, security_result.action, network.http.response_code, principal.ip, target.hostname, metadata.id
 // Severity: HIGH
 // Rationale: The response reached the browser but endpoint execution remains unknown.
 // Kill chain: Delivery | Web proxy | Partial
 // MITRE ATT&CK: T1189 Drive-by Compromise | TA0001 Initial Access
-// Data: Secure web gateway response verdict and transaction disposition.
 // False positives: Security testing and sandbox egress.
 // Tuning: Separate analyst browsing and verify final response was not replaced.
 // Match: One matching event
 
-rule ckc_drive_by_verdict {
+rule proxy_permits_a_response_classified_as_a_browser_exploit_landing_page {
   meta:
     author = "Detection Engineering"
     description = "A proxy permits a response classified as a browser exploit landing page."

@@ -1,15 +1,18 @@
 // Description: SAP starts a command interpreter referencing PowerShell.
 // CVE: No specific CVE mapped
+// Rule name: SAP starts a command interpreter referencing PowerShell
+// Prerequisites: Google SecOps | Windows | SAP on Windows process creation with full image, command line and parent image.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, target.process.file.full_path, principal.process.file.full_path, target.process.command_line, principal.hostname, metadata.id
 // Severity: HIGH
 // Rationale: Chained interpreters under the service account can reach business data.
 // Kill chain: Exploitation | SAP on Windows | Direct
 // MITRE ATT&CK: T1059.003 Windows Command Shell | TA0002 Execution
-// Data: SAP on Windows process creation with full image, command line and parent image.
 // False positives: Approved application support wrappers.
 // Tuning: Review signed support utilities and expected SAP instance baselines.
 // Match: One matching event
 
-rule ckc_sap_shell {
+rule sap_starts_a_command_interpreter_referencing_powershell {
   meta:
     author = "Detection Engineering"
     description = "SAP starts a command interpreter referencing PowerShell."

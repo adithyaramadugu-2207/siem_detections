@@ -1,14 +1,17 @@
 // Description: A sandbox observes a command line buffer changed before a child resumes.
 // CVE: No specific CVE mapped
+// Rule name: Sandbox observes a command line buffer changed before a child resumes
+// Prerequisites: Google SecOps | Endpoint alerts | Normalized SandboxProcessTrace evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+// UDM events and products: SandboxProcessTrace
+// Required UDM fields: metadata.product_event_type, metadata.product_log_id, additional.fields["SampleVerdict"], additional.fields["TargetField"], additional.fields["RemoteWrite"], additional.fields["InitialArgsMatch"], additional.fields["ThreadResumed"], metadata.id
 // Severity: HIGH
 // Rationale: The recorded arguments may differ from what the child uses.
-// Source: Normalized SandboxProcessTrace evidence with a unique EvidenceId. See attack/README.md for collection requirements.
 // Tuning: Exclude approved instrumentation and compare process creation and resume snapshots.
 // MITRE ATT&CK: T1564.010
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_argument_buffer_rewrite {
+rule sandbox_observes_a_command_line_buffer_changed_before_a_child_resumes {
   meta:
     author = "Detection Engineering"
     description = "A sandbox observes a command line buffer changed before a child resumes."

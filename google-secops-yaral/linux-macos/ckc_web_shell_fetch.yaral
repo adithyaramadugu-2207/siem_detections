@@ -1,15 +1,18 @@
 // Description: A web worker launches a shell that references a remote download.
 // CVE: No specific CVE mapped
+// Rule name: Web worker launches a shell that references a remote download
+// Prerequisites: Google SecOps | Linux | Linux process creation with full image, command line and parent image.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, target.process.file.full_path, principal.process.file.full_path, target.process.command_line, principal.hostname, metadata.id
 // Severity: HIGH
 // Rationale: An internet service spawning a download shell suggests server-side execution.
 // Kill chain: Exploitation | Linux | Direct
 // MITRE ATT&CK: T1059.004 Unix Shell | TA0002 Execution
-// Data: Linux process creation with full image, command line and parent image.
 // False positives: Application build hooks and approved health checks.
 // Tuning: Allow reviewed service paths and job schedules only.
 // Match: One matching event
 
-rule ckc_web_shell_fetch {
+rule web_worker_launches_a_shell_that_references_a_remote_download {
   meta:
     author = "Detection Engineering"
     description = "A web worker launches a shell that references a remote download."

@@ -1,12 +1,16 @@
 // Description: Office directly starts the service control utility with a start request.
 // CVE: No specific CVE mapped
+// Rule name: Office directly starts the service control utility with a start request
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, SrcProcName, TgtProcCmdLine
+// Related YARA-L rule: office_directly_starts_the_service_control_utility_with_a_start_request
 // Severity: HIGH
 // Rationale: Document-driven service execution is unusual on user workstations.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Verify service image, effective start and approved administrative add-ins.
 // MITRE ATT&CK: T1569.002
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_office_service_start
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "sc.exe"
 AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")

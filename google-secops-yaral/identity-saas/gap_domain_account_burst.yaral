@@ -1,14 +1,18 @@
 // Description: A single actor creates at least three domain users outside the provisioning workflow.
 // CVE: No specific CVE mapped
+// Rule name: Single actor creates at least three domain users outside the provisioning workflow
+// Prerequisites: Google SecOps | Identity and SaaS | Windows Security event 4720 on domain controllers with creator and created user IDs.
+// UDM events and products: WINEVTLOG, 4720
+// Required UDM fields: metadata.log_type, metadata.product_event_type, principal.hostname, principal.user.userid, target.user.userid
+// Populate reference lists: %domain_controllers, %domain_provisioners
 // Severity: HIGH
 // Rationale: Rapid domain account creation may provide redundant access.
-// Source: Windows Security event 4720 on domain controllers with creator and created user IDs.
 // Tuning: Review bulk onboarding and migration jobs. Exclude local account events.
 // MITRE ATT&CK: T1136.002
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule gap_domain_account_burst {
+rule single_actor_creates_at_least_three_domain_users_outside_the_provisioning_workflow {
   meta:
     author = "Detection Engineering"
     description = "A single actor creates at least three domain users outside the provisioning workflow."

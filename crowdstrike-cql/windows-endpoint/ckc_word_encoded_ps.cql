@@ -1,5 +1,10 @@
 // Description: Word launches PowerShell with an encoded command option.
 // CVE: No specific CVE mapped
+// Rule name: Word launches PowerShell with an encoded command option
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, ParentBaseFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: word_launches_powershell_with_an_encoded_command_option
 // Severity: HIGH
 // Rationale: Script execution from a document with obfuscated input is unusual.
 // Kill chain: Exploitation | Windows | Direct

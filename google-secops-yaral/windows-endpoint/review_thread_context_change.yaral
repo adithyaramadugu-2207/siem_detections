@@ -1,14 +1,17 @@
 // Description: PowerShell references a thread context change with suspension, remote memory writing and resumption.
 // CVE: No specific CVE mapped
+// Rule name: PowerShell references a thread context change with suspension, remote memory writing and resumption
+// Prerequisites: Google SecOps | Windows | Windows process creation with host, target image and arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: This combination can indicate an attempt to redirect execution in a live thread.
-// Source: Windows process creation with host, target image and arguments.
 // Tuning: Exclude approved debugger tests. Confirm the target thread existed before the write and resumed at the modified address.
 // MITRE ATT&CK: T1055.003
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule review_thread_context_change {
+rule powershell_references_a_thread_context_change_with_suspension_remote_memory_writing_and_resumption {
   meta:
     author = "Detection Engineering"
     description = "PowerShell references a thread context change with suspension, remote memory writing and resumption."

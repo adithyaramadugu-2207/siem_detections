@@ -1,15 +1,18 @@
 // Description: An IAM caller creates console credentials for an existing user.
 // CVE: No specific CVE mapped
+// Rule name: IAM caller creates console credentials for an existing user
+// Prerequisites: Google SecOps | Cloud infrastructure | AWS CloudTrail IAM management events.
+// UDM events and products: AWS_CLOUDTRAIL, CreateLoginProfile
+// Required UDM fields: metadata.log_type, target.application, metadata.product_event_type, metadata.id
 // Severity: HIGH
 // Rationale: A new authentication path permits durable interactive access.
 // Kill chain: Installation | AWS | Direct
 // MITRE ATT&CK: T1098.001 Additional Cloud Credentials | TA0003 Persistence, TA0004 Privilege Escalation
-// Data: AWS CloudTrail IAM management events.
 // False positives: Initial user provisioning.
 // Tuning: Correlate with the IAM lifecycle request and flag old API-only identities.
 // Match: One matching event
 
-rule ckc_login_profile {
+rule iam_caller_creates_console_credentials_for_an_existing_user {
   meta:
     author = "Detection Engineering"
     description = "An IAM caller creates console credentials for an existing user."

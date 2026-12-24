@@ -1,14 +1,18 @@
 // Description: Remote COM activation precedes a shell launched by the activated MMC process.
 // CVE: No specific CVE mapped
+// Rule name: Remote COM activation precedes a shell launched by the activated MMC process
+// Prerequisites: Google SecOps | Windows | Central DCOM activation audit with resolved server process ID plus destination process creation.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.product_name, metadata.product_event_type, security_result.action, principal.hostname, target.hostname, target.process.pid, metadata.event_type, principal.process.pid, principal.process.file.full_path, target.process.file.full_path
+// Populate reference lists: %remote_com_auditors, %completed_remote_mmc_activations, %approved_com_clients
 // Severity: HIGH
 // Rationale: Remote object activation coupled with server-side execution suggests lateral movement.
-// Source: Central DCOM activation audit with resolved server process ID plus destination process creation.
 // Tuning: Verify management automation and match the requesting client to the remote session.
 // MITRE ATT&CK: T1021.003
 // Enterprise visibility: Partial
 // Match window: 2m after $rpc
 
-rule audit_remote_com_shell {
+rule remote_com_activation_precedes_a_shell_launched_by_the_activated_mmc_process {
   meta:
     author = "Detection Engineering"
     description = "Remote COM activation precedes a shell launched by the activated MMC process."

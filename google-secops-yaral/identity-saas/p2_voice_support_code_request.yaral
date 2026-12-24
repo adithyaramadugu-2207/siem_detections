@@ -1,14 +1,17 @@
 // Description: An employee reports an inbound caller claiming IT support requested a verification code and the real support team denies the call.
 // CVE: No specific CVE mapped
+// Rule name: Caller posing as IT requests a verification code and support denies the call
+// Prerequisites: Google SecOps | Identity and SaaS | Inbound call detail records joined to employee incident reports and independent service desk verification.
+// UDM events and products: VerifiedCallReport
+// Required UDM fields: metadata.product_event_type, additional.fields["Direction"], additional.fields["CallStatus"], additional.fields["CallerClaim"], additional.fields["RequestedData"], additional.fields["SupportConfirmation"], additional.fields["Exercise"], metadata.product_log_id, metadata.id
 // Severity: HIGH
 // Rationale: A verified impersonation attempt may expose authentication information.
-// Source: Inbound call detail records joined to employee incident reports and independent service desk verification.
 // Tuning: Exclude authorized exercises and check outsourced support records without collecting the code.
 // MITRE ATT&CK: T1598.004
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_voice_support_code_request {
+rule caller_posing_as_it_requests_a_verification_code_and_support_denies_the_call {
   meta:
     author = "Detection Engineering"
     description = "An employee reports an inbound caller claiming IT support requested a verification code and the real support team denies the call."

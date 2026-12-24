@@ -1,12 +1,16 @@
 // Description: Registry console points Winlogon Userinit at a public user path.
 // CVE: No specific CVE mapped
+// Rule name: Registry console points Winlogon Userinit at a public user path
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: registry_console_points_winlogon_userinit_at_a_public_user_path
 // Severity: HIGH
 // Rationale: User-writable logon components can execute at each sign-in.
 // Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Review kiosk customization and validate the resulting value and ACLs.
 // MITRE ATT&CK: T1547.004
 // Enterprise visibility: Direct
-// Related YARA-L rule: p1_winlogon_userinit
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)reg\.exe$/i

@@ -1,7 +1,11 @@
 // Description: Flags non-browser command lines referencing browser credential or session stores.
 // CVE: No specific CVE mapped
+// Rule name: Non-browser access or command references to browser credential and session stores
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName
+// Related YARA-L rule: non_browser_access_or_command_references_to_browser_credential_and_session_stores
 // Severity: CRITICAL
-// Related YARA-L rule: infostealer_browser_cookie_cred_access
 // MITRE ATT&CK: T1555.003, T1539
 // Enterprise visibility: Partial
 

@@ -1,14 +1,17 @@
 // Description: A client sustains high bidirectional traffic to a confirmed residential proxy relay without authorization.
 // CVE: No specific CVE mapped
+// Rule name: Client sustains high bidirectional traffic to a confirmed residential proxy relay without authorization
+// Prerequisites: Google SecOps | Web proxy | Complete ten-minute web proxy windows with exact resource or relay enrichment processed by attack/proxy_windows.py.
+// UDM events and products: RelayTrafficWindow
+// Required UDM fields: metadata.product_event_type, principal.hostname, target.hostname, additional.fields["ActiveMinutes"], additional.fields["Role"], additional.fields["Approval"], additional.fields["BidirectionalVolume"], metadata.id
 // Severity: HIGH
 // Rationale: Sustained relay traffic can consume enterprise bandwidth for third parties.
-// Source: Complete ten-minute web proxy windows with exact resource or relay enrichment processed by attack/proxy_windows.py.
 // Tuning: Verify proxy inventory and exclude authorized bandwidth tests and investigate client process ownership.
 // MITRE ATT&CK: T1496.002
 // Enterprise visibility: Partial
 // Match window: 10m
 
-rule p2_proxy_unauthorized_relay_volume {
+rule client_sustains_high_bidirectional_traffic_to_a_confirmed_residential_proxy_relay_without_authorization {
   meta:
     author = "Detection Engineering"
     description = "A client sustains high bidirectional traffic to a confirmed residential proxy relay without authorization."

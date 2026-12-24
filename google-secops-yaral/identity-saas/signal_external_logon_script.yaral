@@ -1,14 +1,18 @@
 // Description: Directory audit records a user logon script assigned to an unapproved network share.
 // CVE: No specific CVE mapped
+// Rule name: Directory audit records a user logon script assigned to an unapproved network share
+// Prerequisites: Google SecOps | Identity and SaaS | DC Security 5136 scriptPath value addition with parsed UNC server and target account.
+// UDM events and products: WINEVTLOG, 5136
+// Required UDM fields: metadata.log_type, metadata.product_event_type, principal.hostname, metadata.description, target.hostname, target.user.userid, principal.user.userid, metadata.id
+// Populate reference lists: %domain_controllers, %approved_logon_script_hosts
 // Severity: HIGH
 // Rationale: Central logon policy can trigger remote script execution on multiple clients.
-// Source: DC Security 5136 scriptPath value addition with parsed UNC server and target account.
 // Tuning: Validate planned migration and resolve the share owner and effective logon configuration.
 // MITRE ATT&CK: T1037.003
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule signal_external_logon_script {
+rule directory_audit_records_a_user_logon_script_assigned_to_an_unapproved_network_share {
   meta:
     author = "Detection Engineering"
     description = "Directory audit records a user logon script assigned to an unapproved network share."

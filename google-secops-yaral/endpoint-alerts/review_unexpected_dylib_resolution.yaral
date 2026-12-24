@@ -1,14 +1,17 @@
 // Description: A tracked macOS application loads an unapproved libcrypto dylib from shared or temporary storage.
 // CVE: No specific CVE mapped
+// Rule name: Tracked macOS application loads an unapproved libcrypto dylib from shared or temporary storage
+// Prerequisites: Google SecOps | Endpoint alerts | Confirmed macOS image loads joined to the application release inventory and loaded file hashes.
+// Required UDM fields: metadata.product_name, metadata.product_event_type, principal.hostname, principal.process.file.sha256, target.file.full_path, target.file.sha256, metadata.id
+// Populate reference lists: %mac_image_sensors, %confirmed_dylib_loads, %tracked_libcrypto_consumers, %approved_libcrypto_hashes
 // Severity: HIGH
 // Rationale: A library with an expected dependency name can execute within the trusted application.
-// Source: Confirmed macOS image loads joined to the application release inventory and loaded file hashes.
 // Tuning: Check development builds, package managers and approved updates. Verify the actual dyld resolution and code signature.
 // MITRE ATT&CK: T1574.004
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule review_unexpected_dylib_resolution {
+rule tracked_macos_application_loads_an_unapproved_libcrypto_dylib_from_shared_or_temporary_storage {
   meta:
     author = "Detection Engineering"
     description = "A tracked macOS application loads an unapproved libcrypto dylib from shared or temporary storage."

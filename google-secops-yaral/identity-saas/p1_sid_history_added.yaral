@@ -1,14 +1,18 @@
 // Description: A domain controller reports SID history addition by an actor outside the migration list.
 // CVE: No specific CVE mapped
+// Rule name: Domain controller reports SID history addition by an actor outside the migration list
+// Prerequisites: Google SecOps | Identity and SaaS | DC Windows Security 4765 with actor and target identity.
+// UDM events and products: WINEVTLOG, 4765
+// Required UDM fields: metadata.log_type, metadata.product_event_type, principal.hostname, principal.user.userid, target.user.userid, metadata.id
+// Populate reference lists: %domain_controllers, %sid_migration_operators
 // Severity: HIGH
 // Rationale: An added SID can confer permissions assigned to a different principal.
-// Source: DC Windows Security 4765 with actor and target identity.
 // Tuning: Check forest migrations, the originating SID and effective group rights.
 // MITRE ATT&CK: T1134.005
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule p1_sid_history_added {
+rule domain_controller_reports_sid_history_addition_by_an_actor_outside_the_migration_list {
   meta:
     author = "Detection Engineering"
     description = "A domain controller reports SID history addition by an actor outside the migration list."

@@ -1,7 +1,11 @@
 // Description: Flags driver file creation or kernel service commands referencing user-writable paths.
 // CVE: No specific CVE mapped
+// Rule name: Driver file creation or kernel service commands referencing user-writable paths
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: DriverLoad, ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, ComputerName, UserName, TargetFileName
+// Related YARA-L rule: driver_file_creation_or_kernel_service_commands_referencing_user_writable_paths
 // Severity: CRITICAL
-// Related YARA-L rule: byovd_edr_killer_driver_load_user_path
 // MITRE ATT&CK: T1543.003
 // Enterprise visibility: Partial
 

@@ -1,7 +1,11 @@
 // Description: Flags PowerShell launches with encoding, hidden window or policy bypass options.
 // CVE: No specific CVE mapped
+// Rule name: PowerShell launches with encoding, hidden window or policy bypass options
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, ComputerName, UserName
+// Related YARA-L rule: powershell_launches_with_encoding_hidden_window_or_policy_bypass_options
 // Severity: MEDIUM
-// Related YARA-L rule: win_suspicious_encoded_powershell
 // MITRE ATT&CK: T1059.001
 // Enterprise visibility: Direct
 

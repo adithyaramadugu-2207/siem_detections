@@ -1,16 +1,19 @@
 // Description: One client requests at least 40 distinct sensitive internal-topic search paths in five minutes with successful GET responses.
 // CVE: No specific CVE mapped
+// Rule name: Rapid searches across sensitive internal topics
+// Prerequisites: Google SecOps | WAF and load balancer | Public site access logs with canonical paths
+// UDM events and products: NETWORK_HTTP
+// Required UDM fields: metadata.event_type, network.http.method, network.http.response_code, target.url, principal.ip, target.hostname
 // Severity: MEDIUM
 // Rationale: Rapid targeted retrieval suggests automated reconnaissance. Intent remains uncertain.
 // Kill chain: Reconnaissance
 // MITRE ATT&CK: T1594
 // Enterprise visibility: Partial
 // Reference: https://attack.mitre.org/techniques/T1594/
-// Data: Public site access logs with canonical paths
 // False positives: Authorized automation and shared egress.
 // Tuning: Exclude approved search indexers.
 
-rule p3_site_search_sweep {
+rule rapid_searches_across_sensitive_internal_topics {
   meta:
     author = "Detection Engineering"
     description = "One client requests at least 40 distinct sensitive internal-topic search paths in five minutes with successful GET responses."

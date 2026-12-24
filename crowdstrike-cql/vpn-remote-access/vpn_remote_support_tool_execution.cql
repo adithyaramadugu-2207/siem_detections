@@ -1,7 +1,11 @@
 // Description: Flags remote support tools running from user or temporary directories.
 // CVE: No specific CVE mapped
+// Rule name: Remote support tools running from user or temporary directories
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | VPN and remote access
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, @timestamp, cid, ComputerName, UserName, CommandLine
+// Related YARA-L rule: remote_support_tools_running_from_user_or_temporary_directories
 // Severity: HIGH
-// Related YARA-L rule: vpn_remote_support_tool_execution
 // MITRE ATT&CK: T1219.002
 // Enterprise visibility: Partial
 

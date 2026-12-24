@@ -1,14 +1,17 @@
 // Description: PowerShell references token duplication and token-based process creation alongside a command shell.
 // CVE: No specific CVE mapped
+// Rule name: PowerShell references token duplication and token-based process creation alongside a command shell
+// Prerequisites: Google SecOps | Windows | Windows process creation with host, target image and arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: This combination warrants investigation for execution in another security context.
-// Source: Windows process creation with host, target image and arguments.
 // Tuning: Check authorized management wrappers and verify the child token SID and logon session against the caller.
 // MITRE ATT&CK: T1134.002
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule review_token_shell_markers {
+rule powershell_references_token_duplication_and_token_based_process_creation_alongside_a_command_shell {
   meta:
     author = "Detection Engineering"
     description = "PowerShell references token duplication and token-based process creation alongside a command shell."

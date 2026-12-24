@@ -1,14 +1,17 @@
 // Description: A temporary Linux executable successfully writes into a protected process with ptrace.
 // CVE: No specific CVE mapped
+// Rule name: Temporary Linux executable successfully writes into a protected process with ptrace
+// Prerequisites: Google SecOps | Endpoint alerts | Central Linux syscall audit enriched with verified target image and successful decoded ptrace operation.
+// Required UDM fields: metadata.product_name, metadata.product_event_type, principal.hostname, principal.process.file.full_path, target.process.file.full_path, target.process.product_specific_process_id, metadata.id
+// Populate reference lists: %linux_trace_sensors, %successful_ptrace_poke_operations, %protected_linux_service_images
 // Severity: HIGH
 // Rationale: An unexpected tracer can modify a privileged service in memory.
-// Source: Central Linux syscall audit enriched with verified target image and successful decoded ptrace operation.
 // Tuning: Check approved live patching and debugging. Verify target identity, subsequent execution and namespace boundaries.
 // MITRE ATT&CK: T1055.008
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule review_protected_ptrace_write {
+rule temporary_linux_executable_successfully_writes_into_a_protected_process_with_ptrace {
   meta:
     author = "Detection Engineering"
     description = "A temporary Linux executable successfully writes into a protected process with ptrace."

@@ -1,11 +1,15 @@
 // Description: Flags non-browser access or command references to browser credential and session stores.
 // CVE: No specific CVE mapped
+// Rule name: Non-browser access or command references to browser credential and session stores
+// Prerequisites: Google SecOps | Windows | Endpoint process creation with image and command line or browser credential store file opens and reads
+// UDM events and products: FILE_READ, FILE_OPEN, PROCESS_LAUNCH
+// Required UDM fields: principal.hostname, metadata.event_type, principal.process.file.full_path, target.file.full_path, target.process.command_line
 // Severity: CRITICAL
 // Match window: 10m
 // MITRE ATT&CK: T1555.003, T1539
 // Enterprise visibility: Partial
 
-rule infostealer_browser_cookie_cred_access {
+rule non_browser_access_or_command_references_to_browser_credential_and_session_stores {
   meta:
     author = "Detection Engineering (@author)"
     description = "Detects non-browser processes accessing Chromium/Edge credential or cookie databases (Lumma, RedLine, StealC, Vidar 2.0, Acreed)."

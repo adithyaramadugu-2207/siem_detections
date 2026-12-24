@@ -1,14 +1,17 @@
 // Description: An intruder disables the original entry service while retaining a separate session.
 // CVE: No specific CVE mapped
+// Rule name: Intruder disables the original entry service while retaining a separate session
+// Prerequisites: Google SecOps | Network firewall | Normalized IncidentChange evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+// UDM events and products: IncidentChange
+// Required UDM fields: metadata.product_event_type, metadata.product_log_id, additional.fields["SessionVerdict"], additional.fields["OriginalAccess"], additional.fields["SameActor"], additional.fields["EntryService"], additional.fields["AlternateSession"], additional.fields["ChangeApproval"], metadata.id
 // Severity: HIGH
 // Rationale: The actor may be excluding competing access.
-// Source: Normalized IncidentChange evidence with a unique EvidenceId. See attack/README.md for collection requirements.
 // Tuning: Exclude incident response containment and verify both sessions belong to the same actor.
 // MITRE ATT&CK: T1668
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_intruder_closes_entry {
+rule intruder_disables_the_original_entry_service_while_retaining_a_separate_session {
   meta:
     author = "Detection Engineering"
     description = "An intruder disables the original entry service while retaining a separate session."

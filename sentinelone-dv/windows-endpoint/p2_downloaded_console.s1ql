@@ -1,12 +1,16 @@
 // Description: Management console receives a downloaded snap-in document.
 // CVE: No specific CVE mapped
+// Rule name: Management console receives a downloaded snap-in document
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: management_console_receives_a_downloaded_snap_in_document
 // Severity: MEDIUM
 // Rationale: A console document can trigger unexpected active content.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Check document origin and resulting child processes.
 // MITRE ATT&CK: T1218.014
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_downloaded_console
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "mmc.exe"
 AND TgtProcCmdLine ContainsCIS "\Downloads\"

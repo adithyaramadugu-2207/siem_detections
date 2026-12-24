@@ -1,14 +1,18 @@
 // Description: Sysmon reports image replacement before a network sensor identifies a control channel from the same process.
 // CVE: No specific CVE mapped
+// Rule name: Sysmon reports image replacement before a network sensor identifies a control channel from the same process
+// Prerequisites: Google SecOps | Endpoint alerts | Sysmon 25 plus independently confirmed network activity enriched with the originating process GUID.
+// UDM events and products: WINDOWS_SYSMON, 25
+// Required UDM fields: metadata.log_type, metadata.product_event_type, metadata.description, principal.hostname, target.process.product_specific_process_id, metadata.product_name, security_result.rule_name, security_result.action, network.direction, network.sent_bytes, principal.process.product_specific_process_id, target.ip
+// Populate reference lists: %c2_sensor_products, %confirmed_c2_rules
 // Severity: HIGH
 // Rationale: A replaced image communicating with a control server warrants immediate memory investigation.
-// Source: Sysmon 25 plus independently confirmed network activity enriched with the originating process GUID.
 // Tuning: Exclude approved simulations and verify process identity, image contents and thread history.
 // MITRE ATT&CK: T1055.012
 // Enterprise visibility: Partial
 // Match window: 10m after $image
 
-rule detect_replaced_image_control_channel {
+rule sysmon_reports_image_replacement_before_a_network_sensor_identifies_a_control_channel_from_the_same_process {
   meta:
     author = "Detection Engineering"
     description = "Sysmon reports image replacement before a network sensor identifies a control channel from the same process."

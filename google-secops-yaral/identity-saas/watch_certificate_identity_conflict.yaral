@@ -1,14 +1,18 @@
 // Description: A CA issues an authentication certificate for a protected identity to a different requester.
 // CVE: No specific CVE mapped
+// Rule name: CA issues an authentication certificate for a protected identity to a different requester
+// Prerequisites: Google SecOps | Identity and SaaS | AD CS Security 4887 enriched from issued certificate and CA request records by CA and request ID.
+// UDM events and products: WINEVTLOG, 4887
+// Required UDM fields: metadata.log_type, metadata.product_event_type, principal.hostname, target.resource.name, target.user.userid, principal.user.userid, metadata.id
+// Populate reference lists: %issuing_ca_hosts, %authentication_templates, %protected_certificate_subjects, %delegated_enrollment_agents
 // Severity: HIGH
 // Rationale: A mismatched request may grant access as the protected subject.
-// Source: AD CS Security 4887 enriched from issued certificate and CA request records by CA and request ID.
 // Tuning: Check delegated enrollment, template restrictions and subsequent certificate authentication.
 // MITRE ATT&CK: T1649
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule watch_certificate_identity_conflict {
+rule ca_issues_an_authentication_certificate_for_a_protected_identity_to_a_different_requester {
   meta:
     author = "Detection Engineering"
     description = "A CA issues an authentication certificate for a protected identity to a different requester."

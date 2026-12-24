@@ -1,14 +1,17 @@
 // Description: A Shield SYN flood coincides with TCP request queue drops on the directly addressed Linux server.
 // CVE: No specific CVE mapped
+// Rule name: Shield SYN flood coincides with TCP request queue drops on the directly addressed Linux server
+// Prerequisites: Google SecOps | Network firewall | AWS Shield attack vectors joined to Linux TCP counters by Elastic IP and time.
+// UDM events and products: ShieldAttackVector, AWS
+// Required UDM fields: metadata.product_event_type, additional.fields["VectorType"], additional.fields["ResourceKind"], additional.fields["AddressBinding"], metadata.product_log_id, metadata.vendor_name, target.resource.name, additional.fields["TCPReqQFullDropDelta"], metadata.id
 // Severity: HIGH
 // Rationale: Queue exhaustion can prevent the operating system from accepting new connections.
-// Source: AWS Shield attack vectors joined to Linux TCP counters by Elastic IP and time.
 // Tuning: Check listener sizing and planned tests and validate the historic public IP association.
 // MITRE ATT&CK: T1499.001
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_shield_syn_queue_drops {
+rule shield_syn_flood_coincides_with_tcp_request_queue_drops_on_the_directly_addressed_linux_server {
   meta:
     author = "Detection Engineering"
     description = "A Shield SYN flood coincides with TCP request queue drops on the directly addressed Linux server."

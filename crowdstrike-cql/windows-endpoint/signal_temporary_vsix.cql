@@ -1,12 +1,16 @@
 // Description: VS Code requests a forced extension install from a temporary VSIX package.
 // CVE: No specific CVE mapped
+// Rule name: VS Code requests a forced extension install from a temporary VSIX package
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: vs_code_requests_a_forced_extension_install_from_a_temporary_vsix_package
 // Severity: MEDIUM
 // Rationale: Locally staged extensions can run under the developer identity.
 // Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Check enterprise extension deployment and verify the installed publisher.
 // MITRE ATT&CK: T1176.002
 // Enterprise visibility: Direct
-// Related YARA-L rule: signal_temporary_vsix
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)code\.exe$/i

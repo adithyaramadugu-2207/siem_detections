@@ -1,16 +1,19 @@
 // Description: One client requests at least 3 distinct authoritative zones in five minutes via AXFR.
 // CVE: No specific CVE mapped
+// Rule name: One client requests at least 3 distinct authoritative zones in five minutes via AXFR
+// Prerequisites: Google SecOps | DNS | Authoritative inbound DNS questions
+// UDM events and products: NETWORK_DNS
+// Required UDM fields: metadata.event_type, network.dns.questions.type, network.dns.questions.name, principal.ip, target.ip
 // Severity: MEDIUM
 // Rationale: Bulk zone transfer requests may expose DNS inventory. Intent remains uncertain.
 // Kill chain: Reconnaissance
 // MITRE ATT&CK: T1590.002
 // Enterprise visibility: Partial
 // Reference: https://attack.mitre.org/techniques/T1590/002/
-// Data: Authoritative inbound DNS questions
 // False positives: Authorized automation and shared egress.
 // Tuning: Exclude authorized secondary servers and test resolvers.
 
-rule p3_zone_transfer_sweep {
+rule one_client_requests_at_least_3_distinct_authoritative_zones_in_five_minutes_via_axfr {
   meta:
     author = "Detection Engineering"
     description = "One client requests at least 3 distinct authoritative zones in five minutes via AXFR."

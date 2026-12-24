@@ -1,14 +1,17 @@
 // Description: AWS root identity requests IAM ListGroups.
 // CVE: No specific CVE mapped
+// Rule name: AWS root identity requests IAM ListGroups
+// Prerequisites: Google SecOps | Cloud infrastructure | AWS CloudTrail management events with the full caller ARN in principal.user.userid.
+// UDM events and products: AWS_CLOUDTRAIL, ListGroups
+// Required UDM fields: metadata.log_type, target.application, metadata.product_event_type, principal.user.userid, metadata.id
 // Severity: HIGH
 // Rationale: Routine identity inventory should rarely require unrestricted account credentials.
-// Source: AWS CloudTrail management events with the full caller ARN in principal.user.userid.
 // Tuning: Check authorized emergency root activity, user agent and subsequent IAM changes.
 // MITRE ATT&CK: T1069.003
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule p2_root_listgroups {
+rule aws_root_identity_requests_iam_listgroups {
   meta:
     author = "Detection Engineering"
     description = "AWS root identity requests IAM ListGroups."

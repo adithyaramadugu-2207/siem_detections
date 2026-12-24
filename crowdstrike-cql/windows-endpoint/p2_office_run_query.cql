@@ -1,12 +1,16 @@
 // Description: Office queries startup registry entries.
 // CVE: No specific CVE mapped
+// Rule name: Office queries startup registry entries
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, ParentBaseFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: office_queries_startup_registry_entries
 // Severity: MEDIUM
 // Rationale: The query can reveal existing persistence locations.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Verify legitimate startup diagnostics and requested values.
 // MITRE ATT&CK: T1012
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_office_run_query
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)reg\.exe$/i

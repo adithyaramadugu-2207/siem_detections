@@ -1,14 +1,18 @@
 // Description: A verified factory administrator signs in remotely to a production appliance.
 // CVE: No specific CVE mapped
+// Rule name: Verified factory administrator signs in remotely to a production appliance
+// Prerequisites: Google SecOps | Network firewall | Device AAA remote administrator login with inventory-confirmed factory identity and original source.
+// UDM events and products: USER_LOGIN
+// Required UDM fields: metadata.event_type, metadata.product_name, metadata.product_event_type, security_result.action, target.hostname, target.user.userid, principal.ip, metadata.id
+// Populate reference lists: %appliance_aaa_products, %factory_admin_remote_logins, %production_appliances, %appliance_admin_bastions
 // Severity: HIGH
 // Rationale: Use of a built-in administrator can bypass individual operator accountability.
-// Source: Device AAA remote administrator login with inventory-confirmed factory identity and original source.
 // Tuning: Check break-glass maintenance and commissioning records. Confirm the actual authentication method.
 // MITRE ATT&CK: T1078.001
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule signal_factory_admin_session {
+rule verified_factory_administrator_signs_in_remotely_to_a_production_appliance {
   meta:
     author = "Detection Engineering"
     description = "A verified factory administrator signs in remotely to a production appliance."

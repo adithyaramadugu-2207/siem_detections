@@ -1,15 +1,18 @@
 // Description: A domain audit records use of the replicate directory changes all right.
 // CVE: No specific CVE mapped
+// Rule name: Domain audit records use of the replicate directory changes all right
+// Prerequisites: Google SecOps | Identity and SaaS | Domain controller 4662 records with directory access SACL and Properties GUIDs in description.
+// UDM events and products: WINEVTLOG, 4662
+// Required UDM fields: metadata.log_type, metadata.product_event_type, metadata.description, principal.user.userid, metadata.id
 // Severity: HIGH
 // Rationale: Unexpected replication access can expose domain credentials.
 // Kill chain: Actions on objectives | Active Directory | Partial
 // MITRE ATT&CK: T1003.006 DCSync | TA0006 Credential Access
-// Data: Domain controller 4662 records with directory access SACL and Properties GUIDs in description.
 // False positives: Domain controllers and approved directory synchronization.
 // Tuning: Check subject SID and device against replication inventory and confirm domain root access.
 // Match: One matching event
 
-rule ckc_replication_rights {
+rule domain_audit_records_use_of_the_replicate_directory_changes_all_right {
   meta:
     author = "Detection Engineering"
     description = "A domain audit records use of the replicate directory changes all right."

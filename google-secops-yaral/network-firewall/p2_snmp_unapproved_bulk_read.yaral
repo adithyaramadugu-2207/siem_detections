@@ -1,14 +1,17 @@
 // Description: Zeek observes a large SNMP bulk read from an unapproved manager to a network device.
 // CVE: No specific CVE mapped
+// Rule name: Zeek observes a large SNMP bulk read from an unapproved manager to a network device
+// Prerequisites: Google SecOps | Network firewall | Zeek snmp.log enriched with network asset and authorized manager inventories.
+// UDM events and products: SnmpSession
+// Required UDM fields: metadata.product_event_type, additional.fields["ManagerApproval"], additional.fields["TargetClass"], principal.ip, target.ip, additional.fields["get_bulk_requests"], additional.fields["get_responses"], metadata.id
 // Severity: HIGH
 // Rationale: Extensive MIB responses may disclose network topology and device configuration.
-// Source: Zeek snmp.log enriched with network asset and authorized manager inventories.
 // Tuning: Check discovery jobs and inventory freshness and verify returned object identifiers.
 // MITRE ATT&CK: T1602.001
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_snmp_unapproved_bulk_read {
+rule zeek_observes_a_large_snmp_bulk_read_from_an_unapproved_manager_to_a_network_device {
   meta:
     author = "Detection Engineering"
     description = "Zeek observes a large SNMP bulk read from an unapproved manager to a network device."

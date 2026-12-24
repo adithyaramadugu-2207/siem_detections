@@ -1,12 +1,16 @@
 // Description: A file copy references local profile documents and PDF selection.
 // CVE: No specific CVE mapped
+// Rule name: File copy references local profile documents and PDF selection
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: file_copy_references_local_profile_documents_and_pdf_selection
 // Severity: MEDIUM
 // Rationale: Bulk reads of local documents can expose sensitive material.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Confirm source path and exclude approved backups.
 // MITRE ATT&CK: T1005
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_local_document_export
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)robocopy\.exe$/i

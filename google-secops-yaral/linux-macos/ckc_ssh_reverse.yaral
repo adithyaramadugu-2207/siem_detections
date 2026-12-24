@@ -1,15 +1,18 @@
 // Description: SSH requests reverse forwarding with failure enforcement.
 // CVE: No specific CVE mapped
+// Rule name: SSH requests reverse forwarding with failure enforcement
+// Prerequisites: Google SecOps | Linux | Linux process creation with full image, command line.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, target.process.file.full_path, target.process.command_line, principal.hostname, metadata.id
 // Severity: HIGH
 // Rationale: A persistent reverse tunnel may cross segmentation controls.
 // Kill chain: Command and control | Linux | Direct
 // MITRE ATT&CK: T1572 Protocol Tunneling | TA0011 Command and Control
-// Data: Linux process creation with full image, command line.
 // False positives: Managed reverse tunnels.
 // Tuning: Restrict to documented bastions and automation identities.
 // Match: One matching event
 
-rule ckc_ssh_reverse {
+rule ssh_requests_reverse_forwarding_with_failure_enforcement {
   meta:
     author = "Detection Engineering"
     description = "SSH requests reverse forwarding with failure enforcement."

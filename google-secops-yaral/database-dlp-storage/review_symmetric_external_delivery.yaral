@@ -1,14 +1,17 @@
 // Description: A transfer sensor confirms sensitive data delivery to an unmanaged receiver using a shared-secret protocol.
 // CVE: No specific CVE mapped
+// Rule name: Transfer sensor confirms sensitive data delivery to an unmanaged receiver using a shared-secret protocol
+// Prerequisites: Google SecOps | Database, DLP and storage | Completed transfer records enriched with actual protocol keying mode and pre-encryption classification.
+// Required UDM fields: metadata.product_name, metadata.product_event_type, security_result.action, security_result.rule_name, network.direction, network.sent_bytes, principal.user.userid, target.hostname, metadata.id
+// Populate reference lists: %transfer_dlp_products, %completed_symmetric_only_transfers, %sensitive_unmanaged_upload_policies, %approved_shared_key_destinations
 // Severity: HIGH
 // Rationale: An independently encrypted transfer can obscure sensitive outbound data.
-// Source: Completed transfer records enriched with actual protocol keying mode and pre-encryption classification.
 // Tuning: Verify the protocol and control channel independently. Check authorized business exchanges.
 // MITRE ATT&CK: T1048.001
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule review_symmetric_external_delivery {
+rule transfer_sensor_confirms_sensitive_data_delivery_to_an_unmanaged_receiver_using_a_shared_secret_protocol {
   meta:
     author = "Detection Engineering"
     description = "A transfer sensor confirms sensitive data delivery to an unmanaged receiver using a shared-secret protocol."

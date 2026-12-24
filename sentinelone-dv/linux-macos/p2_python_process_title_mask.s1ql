@@ -1,12 +1,16 @@
 // Description: Python references a kernel worker title and shared memory.
 // CVE: No specific CVE mapped
+// Rule name: Python references a kernel worker title and shared memory
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Linux
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: python_references_a_kernel_worker_title_and_shared_memory
 // Severity: MEDIUM
 // Rationale: A user process may overwrite its visible identity.
 // Source: Linux process creation with full image path, host and command line.
 // Tuning: Compare the original image with the live title and exclude test fixtures.
 // MITRE ATT&CK: T1036.011
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_python_process_title_mask
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "python3"
 AND TgtProcCmdLine ContainsCIS "setproctitle("

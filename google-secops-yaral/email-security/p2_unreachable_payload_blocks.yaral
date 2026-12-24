@@ -1,14 +1,17 @@
 // Description: A malicious attachment adds unreachable blocks around an unchanged execution path.
 // CVE: No specific CVE mapped
+// Rule name: Malicious attachment adds unreachable blocks around an unchanged execution path
+// Prerequisites: Google SecOps | Email security | Normalized AttachmentComparison evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+// UDM events and products: AttachmentComparison
+// Required UDM fields: metadata.product_event_type, metadata.product_log_id, additional.fields["SandboxVerdict"], additional.fields["ReferenceMatch"], additional.fields["NewBlocks"], additional.fields["AddedBlockCount"], additional.fields["ReachableTrace"], metadata.id
 // Severity: MEDIUM
 // Rationale: Extra code may mislead static analysis.
-// Source: Normalized AttachmentComparison evidence with a unique EvidenceId. See attack/README.md for collection requirements.
 // Tuning: Validate control flow and exclude compiler padding and instrumentation.
 // MITRE ATT&CK: T1027.016
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_unreachable_payload_blocks {
+rule malicious_attachment_adds_unreachable_blocks_around_an_unchanged_execution_path {
   meta:
     author = "Detection Engineering"
     description = "A malicious attachment adds unreachable blocks around an unchanged execution path."

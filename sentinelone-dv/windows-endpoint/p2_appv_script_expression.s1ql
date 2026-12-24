@@ -1,12 +1,16 @@
 // Description: App-V publishing arguments reference PowerShell and a download method.
 // CVE: No specific CVE mapped
+// Rule name: App-V publishing arguments reference PowerShell and a download method
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: app_v_publishing_arguments_reference_powershell_and_a_download_method
 // Severity: HIGH
 // Rationale: Publishing utilities rarely need inline script retrieval.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Verify management scripts and network activity.
 // MITRE ATT&CK: T1216.002
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_appv_script_expression
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "SyncAppvPublishingServer.exe"
 AND TgtProcCmdLine ContainsCIS "powershell"

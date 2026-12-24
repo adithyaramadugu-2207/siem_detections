@@ -1,5 +1,10 @@
 // Description: Systemd links a service unit from temporary storage.
 // CVE: No specific CVE mapped
+// Rule name: Systemd links a service unit from temporary storage
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, ParentBaseFileName, TargetProcessId
+// Related YARA-L rule: systemd_links_a_service_unit_from_temporary_storage
 // Severity: HIGH
 // Rationale: Linked untrusted unit files can control later service execution.
 // Kill chain: Installation | Linux | Direct

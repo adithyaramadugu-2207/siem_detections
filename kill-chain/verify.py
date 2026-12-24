@@ -11,6 +11,8 @@ fixtures = json.loads((base / "fixtures.json").read_text(encoding="utf8"))
 with (base / "inventory.csv").open(encoding="utf8") as f:
     rows = list(csv.DictReader(f))
 assert set(fixtures) == {r["rule"] for r in rows}
+with (base.parent / "attack" / "rule-names.csv").open(encoding="utf8") as f:
+    deployed = {r["Family"]: r["Google SecOps rule"] for r in csv.DictReader(f)}
 ids = set()
 counts = {"predicates": 0, "correlations": 0, "endpoint pairs": 0}
 for row in rows:
@@ -28,7 +30,7 @@ for row in rows:
     sel = docs[0]["detection"]["selection"]
     assert sel == json.loads(row["selection"]), name
     y = paths["yaral"].read_text(encoding="utf8")
-    assert "rule " + name + " {" in y and docs[0]["attack_technique"] in y, name
+    assert "rule " + deployed[name] + " {" in y and docs[0]["attack_technique"] in y, name
     assert ("cql" in paths) == ("s1ql" in paths) == (sel.get("metadata.event_type") == "PROCESS_LAUNCH"), name
     if "cql" in paths:
         counts["endpoint pairs"] += 1

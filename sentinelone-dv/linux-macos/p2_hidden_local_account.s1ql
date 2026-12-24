@@ -1,12 +1,16 @@
 // Description: Directory Service marks a local account as hidden.
 // CVE: No specific CVE mapped
+// Rule name: Directory Service marks a local account as hidden
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Linux or macOS
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: directory_service_marks_a_local_account_as_hidden
 // Severity: HIGH
 // Rationale: Hiding an account can conceal persistent access.
 // Source: macos process creation with host, target image and arguments.
 // Tuning: Validate management service accounts against provisioning records.
 // MITRE ATT&CK: T1564.002
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_hidden_local_account
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "dscl"
 AND TgtProcCmdLine ContainsCIS " -create "

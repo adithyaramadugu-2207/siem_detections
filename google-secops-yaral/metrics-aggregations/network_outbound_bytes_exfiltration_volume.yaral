@@ -1,11 +1,15 @@
 // Description: Detects high cumulative outbound byte transfers (>500MB) with large average flow sizes (>10MB) to a single external IP. Addresses bulk exfiltration over C2 or cloud-sync channels. Thresholds filter normal web browsing. Assumes firewall/NetFlow logs with sent_bytes.
 // CVE: No specific CVE mapped
+// Rule name: High cumulative outbound byte transfers (>500MB) with large average flow sizes (>10MB) to a single external IP
+// Prerequisites: Google SecOps | Metrics aggregations | Network flow records with per-connection counters
+// UDM events and products: NETWORK_CONNECTION
+// Required UDM fields: metadata.event_type, network.direction, network.sent_bytes, principal.ip, target.ip, metadata.id
 // Severity: HIGH
 // Original tags: T1048
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
 
-rule network_outbound_bytes_exfiltration_volume {
+rule high_cumulative_outbound_byte_transfers_above_500mb_with_large_average_flow_sizes_above_10mb_to_a_single_external_ip {
   meta:
     author = "Detection Engineering"
     description = "Detects high cumulative outbound byte transfers (>500MB) with large average flow sizes (>10MB) to a single external IP. Addresses bulk exfiltration over C2 or cloud-sync channels. Thresholds filter normal web browsing. Assumes firewall/NetFlow logs with sent_bytes."

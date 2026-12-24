@@ -1,12 +1,16 @@
 // Description: PowerShell references Downloads and requests a forced overwrite of the default Word template.
 // CVE: No specific CVE mapped
+// Rule name: PowerShell references Downloads and requests a forced overwrite of the default Word template
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: powershell_references_downloads_and_requests_a_forced_overwrite_of_the_default_word_template
 // Severity: HIGH
 // Rationale: A replacement template may introduce recurring macro execution.
 // Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Check copy direction and macro contents. Exclude approved Office deployments.
 // MITRE ATT&CK: T1137.001
 // Enterprise visibility: Partial
-// Related YARA-L rule: audit_word_template_replace
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)powershell\.exe$/i

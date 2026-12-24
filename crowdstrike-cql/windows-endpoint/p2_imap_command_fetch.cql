@@ -1,12 +1,16 @@
 // Description: PowerShell combines an IMAP message body fetch with decoding and dynamic execution.
 // CVE: No specific CVE mapped
+// Rule name: PowerShell combines an IMAP message body fetch with decoding and dynamic execution
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: powershell_combines_an_imap_message_body_fetch_with_decoding_and_dynamic_execution
 // Severity: HIGH
 // Rationale: Mailbox contents may supply remote instructions.
 // Source: Windows process creation with hostname, image path and full arguments.
 // Tuning: Exclude mail security tests and confirm mailbox access and message to process data flow.
 // MITRE ATT&CK: T1071.003
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_imap_command_fetch
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)powershell\.exe$/i

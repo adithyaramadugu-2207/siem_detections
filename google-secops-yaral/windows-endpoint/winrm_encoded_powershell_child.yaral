@@ -1,14 +1,17 @@
 // Description: The WinRM provider host launches PowerShell with an encoded command.
 // CVE: No specific CVE mapped
+// Rule name: WinRM provider host launches PowerShell with an encoded command
+// Prerequisites: Google SecOps | Windows | Windows process creation with direct parent image, child image, command line and host.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, principal.process.file.full_path, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: An opaque child command under a remoting host warrants immediate review of the session.
-// Source: Windows process creation with direct parent image, child image, command line and host.
 // Tuning: Baseline orchestration jobs by service account and script digest. Verify the logon source.
 // MITRE ATT&CK: T1021.006
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule winrm_encoded_powershell_child {
+rule winrm_provider_host_launches_powershell_with_an_encoded_command {
   meta:
     author = "Detection Engineering"
     description = "The WinRM provider host launches PowerShell with an encoded command."

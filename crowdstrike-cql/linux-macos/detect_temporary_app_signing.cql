@@ -1,12 +1,16 @@
 // Description: Code signing utility requests replacement of an application signature in temporary storage using a Developer ID.
 // CVE: No specific CVE mapped
+// Rule name: Developer ID signature replacement on a temporary application
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: developer_id_signature_replacement_on_a_temporary_application
 // Severity: HIGH
 // Rationale: Unexpected signing can give a staged application a trusted identity.
 // Source: Unix process creation with host, image path and complete arguments.
 // Tuning: Exclude approved build workers and verify the resulting certificate and artifact digest.
 // MITRE ATT&CK: T1553.002
 // Enterprise visibility: Partial
-// Related YARA-L rule: detect_temporary_app_signing
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\/)codesign$/i

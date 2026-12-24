@@ -1,5 +1,10 @@
 // Description: SSH requests reverse forwarding with failure enforcement.
 // CVE: No specific CVE mapped
+// Rule name: SSH requests reverse forwarding with failure enforcement
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, ParentBaseFileName, TargetProcessId
+// Related YARA-L rule: ssh_requests_reverse_forwarding_with_failure_enforcement
 // Severity: HIGH
 // Rationale: A persistent reverse tunnel may cross segmentation controls.
 // Kill chain: Command and control | Linux | Direct

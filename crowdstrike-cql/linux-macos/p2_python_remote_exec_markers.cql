@@ -1,12 +1,16 @@
 // Description: Inline Python combines network retrieval with dynamic execution markers.
 // CVE: No specific CVE mapped
+// Rule name: Inline Python combines network retrieval with dynamic execution markers
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: inline_python_combines_network_retrieval_with_dynamic_execution_markers
 // Severity: HIGH
 // Rationale: The interpreter may execute unreviewed remote content.
-// Source: linux process creation with host, target image and arguments.
+// Source: Linux process creation with host, target image and arguments.
 // Tuning: Confirm data flow and approved bootstrap tooling.
 // MITRE ATT&CK: T1059.006
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_python_remote_exec_markers
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\/)python3$/i

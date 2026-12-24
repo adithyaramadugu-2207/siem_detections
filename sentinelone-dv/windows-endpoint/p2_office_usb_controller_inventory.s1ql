@@ -1,12 +1,16 @@
 // Description: Office requests USB controller device associations.
 // CVE: No specific CVE mapped
+// Rule name: Office requests USB controller device associations
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, SrcProcName, TgtProcCmdLine
+// Related YARA-L rule: office_requests_usb_controller_device_associations
 // Severity: MEDIUM
 // Rationale: A document may identify attached devices.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Validate approved inventory workbooks and WMI results.
 // MITRE ATT&CK: T1120
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_office_usb_controller_inventory
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "wmic.exe"
 AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")

@@ -1,14 +1,17 @@
 // Description: A numbered terminal session is redirected to the console.
 // CVE: No specific CVE mapped
+// Rule name: Numbered terminal session is redirected to the console
+// Prerequisites: Google SecOps | Windows | Windows process creation with host, full executable path and original arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: MEDIUM
 // Rationale: A session switch can expose another user desktop.
-// Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Compare caller and session owner. Exclude approved kiosk recovery.
 // MITRE ATT&CK: T1563.002
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule gap_rdp_console_redirect {
+rule numbered_terminal_session_is_redirected_to_the_console {
   meta:
     author = "Detection Engineering"
     description = "A numbered terminal session is redirected to the console."

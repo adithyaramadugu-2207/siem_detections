@@ -1,12 +1,16 @@
 // Description: An installed macOS application is referenced in a dependency rewrite from an rpath library to temporary storage.
 // CVE: No specific CVE mapped
+// Rule name: Installed macOS application is referenced in a dependency rewrite from an rpath library to temporary storage
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | macOS
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: installed_macos_application_is_referenced_in_a_dependency_rewrite_from_an_rpath_library_to_temporary_storage
 // Severity: HIGH
 // Rationale: Changing an installed executable to reference a writable location can persist across launches.
 // Source: macOS process creation with host, target image and arguments.
 // Tuning: Exclude verified packaging jobs. Compare load commands and code signatures with the approved release and confirm the changed dependency.
 // MITRE ATT&CK: T1554
 // Enterprise visibility: Partial
-// Related YARA-L rule: review_app_dependency_rewrite
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "install_name_tool"
 AND TgtProcCmdLine ContainsCIS " -change @rpath/"

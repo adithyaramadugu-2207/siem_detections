@@ -1,15 +1,18 @@
 // Description: A Bash process explicitly references history clearing.
 // CVE: No specific CVE mapped
+// Rule name: Bash process explicitly references history clearing
+// Prerequisites: Google SecOps | Linux | Linux process creation with full image, command line.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, target.process.file.full_path, target.process.command_line, principal.hostname, metadata.id
 // Severity: MEDIUM
 // Rationale: Loss of command evidence can mask follow-on collection.
 // Kill chain: Actions on objectives | Linux | Direct
 // MITRE ATT&CK: T1070.003 Clear Command History | TA0005 Stealth
-// Data: Linux process creation with full image, command line.
 // False positives: Disposable CI environments.
 // Tuning: Check interactive sessions and exclude only ephemeral build pools.
 // Match: One matching event
 
-rule ckc_history_clear {
+rule bash_process_explicitly_references_history_clearing {
   meta:
     author = "Detection Engineering"
     description = "A Bash process explicitly references history clearing."

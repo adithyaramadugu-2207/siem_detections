@@ -1,14 +1,17 @@
 // Description: An allowed outbound Discord webhook POST sends at least one MiB and receives a success status.
 // CVE: No specific CVE mapped
+// Rule name: Allowed outbound Discord webhook POST sends at least one MiB and receives a success status
+// Prerequisites: Google SecOps | Web proxy | Decrypted web proxy with host, URL path, HTTP method, disposition, status and request bytes.
+// UDM events and products: NETWORK_HTTP
+// Required UDM fields: metadata.event_type, network.direction, target.hostname, target.url, network.http.method, network.http.response_code, security_result.action, network.sent_bytes, principal.ip, metadata.id
 // Severity: HIGH
 // Rationale: Large successful webhook submissions may carry business data.
-// Source: Decrypted web proxy with host, URL path, HTTP method, disposition, status and request bytes.
 // Tuning: Verify integration owners and redact webhook tokens in the source.
 // MITRE ATT&CK: T1567.004
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule v20_webhook_upload {
+rule allowed_outbound_discord_webhook_post_sends_at_least_one_mib_and_receives_a_success_status {
   meta:
     author = "Detection Engineering"
     description = "An allowed outbound Discord webhook POST sends at least one MiB and receives a success status."

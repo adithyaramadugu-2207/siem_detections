@@ -1,14 +1,18 @@
 // Description: An allowed outbound flow sends at least 10 MiB on a channel independently flagged as C2.
 // CVE: No specific CVE mapped
+// Rule name: Allowed outbound flow sends at least 10 MiB on a channel independently flagged as C2
+// Prerequisites: Google SecOps | Network firewall | NDR verdicts in %confirmed_c2_rules and firewall flow summaries in %egress_flow_products with a common flow ID.
+// UDM events and products: NETWORK_CONNECTION
+// Required UDM fields: security_result.rule_name, metadata.product_name, network.session_id, principal.ip, target.ip, target.port, metadata.event_type, network.direction, security_result.action, network.sent_bytes
+// Populate reference lists: %confirmed_c2_rules, %c2_sensor_products, %egress_flow_products
 // Severity: HIGH
 // Rationale: Substantial outbound traffic on an identified control channel suggests possible data loss.
-// Source: NDR verdicts in %confirmed_c2_rules and firewall flow summaries in %egress_flow_products with a common flow ID.
 // Tuning: Exclude authorized simulations. Validate byte direction and tune the threshold against normal beacon sizes.
 // MITRE ATT&CK: T1041
 // Enterprise visibility: Partial
 // Match window: 15m
 
-rule c2_flow_large_egress {
+rule allowed_outbound_flow_sends_at_least_10_mib_on_a_channel_independently_flagged_as_c2 {
   meta:
     author = "Detection Engineering"
     description = "An allowed outbound flow sends at least 10 MiB on a channel independently flagged as C2."

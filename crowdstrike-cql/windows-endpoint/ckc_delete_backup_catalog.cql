@@ -1,5 +1,10 @@
 // Description: Windows backup utility requests catalog deletion.
 // CVE: No specific CVE mapped
+// Rule name: Windows backup utility requests catalog deletion
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, ParentBaseFileName, TargetProcessId
+// Related YARA-L rule: windows_backup_utility_requests_catalog_deletion
 // Severity: HIGH
 // Rationale: Catalog removal can frustrate recovery before destructive activity.
 // Kill chain: Actions on objectives | Windows | Direct

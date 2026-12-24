@@ -1,14 +1,17 @@
 // Description: An allowed injection verdict precedes a completed sensitive agent upload to an external destination.
 // CVE: No specific CVE mapped
+// Rule name: Allowed injection verdict precedes a completed sensitive agent upload to an external destination
+// Prerequisites: Google SecOps | AI and ML | AI gateway verdict and agent-aware DLP delivery with a shared run identifier and actor.
+// Required UDM fields: metadata.product_name, security_result.rule_name, security_result.action, principal.user.userid, network.session_id, metadata.product_event_type, target.hostname, network.sent_bytes
+// Populate reference lists: %ai_gateway_products, %ai_injection_verdicts, %transfer_dlp_products, %agent_completed_upload_events, %agent_sensitive_external_policies
 // Severity: HIGH
 // Rationale: An AI agent may have used delegated privileges to disclose protected data.
-// Source: AI gateway verdict and agent-aware DLP delivery with a shared run identifier and actor.
 // Tuning: Exclude authorized evaluations. Trace the tool action and recipient without logging prompt contents.
 // MITRE ATT&CK: T1700
 // Enterprise visibility: Partial
 // Match window: 10m after $prompt
 
-rule p1_agent_sensitive_delivery {
+rule allowed_injection_verdict_precedes_a_completed_sensitive_agent_upload_to_an_external_destination {
   meta:
     author = "Detection Engineering"
     description = "An allowed injection verdict precedes a completed sensitive agent upload to an external destination."

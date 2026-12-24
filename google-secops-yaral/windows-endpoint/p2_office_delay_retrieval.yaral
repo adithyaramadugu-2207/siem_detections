@@ -1,14 +1,17 @@
 // Description: Office starts PowerShell referencing both delay and remote retrieval.
 // CVE: No specific CVE mapped
+// Rule name: Office starts PowerShell referencing both delay and remote retrieval
+// Prerequisites: Google SecOps | Windows | Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, principal.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: A delay can move external activity outside short observation windows.
-// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Verify order and duration using timestamps and exclude signed retry workflows.
 // MITRE ATT&CK: T1678
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_office_delay_retrieval {
+rule office_starts_powershell_referencing_both_delay_and_remote_retrieval {
   meta:
     author = "Detection Engineering"
     description = "Office starts PowerShell referencing both delay and remote retrieval."

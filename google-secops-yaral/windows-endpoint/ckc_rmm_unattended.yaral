@@ -1,15 +1,18 @@
 // Description: AnyDesk installation requests automatic startup.
 // CVE: No specific CVE mapped
+// Rule name: AnyDesk installation requests automatic startup
+// Prerequisites: Google SecOps | Windows | Windows process creation with full image, command line.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, target.process.file.full_path, target.process.command_line, principal.hostname, metadata.id
 // Severity: HIGH
 // Rationale: Unapproved unattended access can provide durable remote control.
 // Kill chain: Command and control | Windows | Partial
 // MITRE ATT&CK: T1219.002 Remote Desktop Software | TA0011 Command and Control
-// Data: Windows process creation with full image, command line.
 // False positives: Authorized remote support installation.
 // Tuning: Check deployment agent, signer and support ticket.
 // Match: One matching event
 
-rule ckc_rmm_unattended {
+rule anydesk_installation_requests_automatic_startup {
   meta:
     author = "Detection Engineering"
     description = "AnyDesk installation requests automatic startup."

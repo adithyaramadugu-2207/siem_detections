@@ -1,14 +1,17 @@
 // Description: A managed transfer accepts a different digest for the same immutable file revision without an approved transformation.
 // CVE: No specific CVE mapped
+// Rule name: Accepted transfer changes the digest of an immutable file revision
+// Prerequisites: Google SecOps | Database, DLP and storage | Managed transfer sender and receiver evidence with revision, digest and acceptance status.
+// UDM events and products: BoundaryComparison
+// Required UDM fields: metadata.product_event_type, metadata.product_log_id, target.resource.name, additional.fields["TransformPolicy"], additional.fields["DigestChanged"], additional.fields["Kind"], additional.fields["Result"], additional.fields["Immutable"], metadata.id
 // Severity: HIGH
 // Rationale: A recipient may consume changed data despite a successful transfer.
-// Source: Managed transfer sender and receiver evidence with revision, digest and acceptance status.
 // Tuning: Check content conversion and transfer retries and compare canonical bytes before attributing intent.
 // MITRE ATT&CK: T1565.002
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_transfer_accepted_digest_change {
+rule accepted_transfer_changes_the_digest_of_an_immutable_file_revision {
   meta:
     author = "Detection Engineering"
     description = "A managed transfer accepts a different digest for the same immutable file revision without an approved transformation."

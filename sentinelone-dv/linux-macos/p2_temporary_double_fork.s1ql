@@ -1,12 +1,16 @@
 // Description: Python references daemonization and subprocess activity in shared memory.
 // CVE: No specific CVE mapped
+// Rule name: Python references daemonization and subprocess activity in shared memory
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Linux
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: python_references_daemonization_and_subprocess_activity_in_shared_memory
 // Severity: MEDIUM
 // Rationale: A detached descendant can lose its original process ancestry.
 // Source: Linux process creation with full image path, host and command line.
 // Tuning: Exclude approved daemons and verify fork and adoption history.
 // MITRE ATT&CK: T1036.009
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_temporary_double_fork
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "python3"
 AND TgtProcCmdLine ContainsCIS "os.fork("

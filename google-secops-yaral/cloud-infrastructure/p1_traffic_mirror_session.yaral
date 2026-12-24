@@ -1,14 +1,18 @@
 // Description: An unapproved principal creates an EC2 traffic mirror session.
 // CVE: No specific CVE mapped
+// Rule name: Unapproved principal creates an EC2 traffic mirror session
+// Prerequisites: Google SecOps | Cloud infrastructure | Successful CloudTrail EC2 management events with actor and mirror session ID.
+// UDM events and products: AWS_CLOUDTRAIL, CreateTrafficMirrorSession
+// Required UDM fields: metadata.log_type, target.application, metadata.product_event_type, security_result.action, principal.user.userid, target.resource.name, metadata.id
+// Populate reference lists: %network_mirror_operators
 // Severity: HIGH
 // Rationale: Traffic copies can expose workload communications outside normal collection paths.
-// Source: Successful CloudTrail EC2 management events with actor and mirror session ID.
 // Tuning: Verify security appliances and the mirror source, filters and destination owner.
 // MITRE ATT&CK: T1020.001
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p1_traffic_mirror_session {
+rule unapproved_principal_creates_an_ec2_traffic_mirror_session {
   meta:
     author = "Detection Engineering"
     description = "An unapproved principal creates an EC2 traffic mirror session."

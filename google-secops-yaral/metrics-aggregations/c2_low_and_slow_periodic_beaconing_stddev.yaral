@@ -1,11 +1,15 @@
 // Description: Detects low-and-slow C2 beaconing using low standard deviation (stddev) in outbound byte sizes across repeated flows to a single external IP over 2h.
 // CVE: No specific CVE mapped
+// Rule name: Repeated outbound flows with unusually uniform byte counts
+// Prerequisites: Google SecOps | Metrics aggregations | Network flow records with per-connection counters
+// UDM events and products: NETWORK_CONNECTION
+// Required UDM fields: metadata.event_type, network.direction, network.sent_bytes, principal.ip, target.ip, metadata.id
 // Severity: HIGH
 // Original tags: T1071, T1573
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
 
-rule c2_low_and_slow_periodic_beaconing_stddev {
+rule repeated_outbound_flows_with_unusually_uniform_byte_counts {
   meta:
     author = "Detection Engineering"
     description = "Detects low-and-slow C2 beaconing using low standard deviation (stddev) in outbound byte sizes across repeated flows to a single external IP over 2h."

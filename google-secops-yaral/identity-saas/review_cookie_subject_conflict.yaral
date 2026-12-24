@@ -1,14 +1,17 @@
 // Description: An application accepts a signed cookie for a privileged identity different from the recorded issuance subject.
 // CVE: No specific CVE mapped
+// Rule name: Application accepts a signed cookie for a privileged identity different from the recorded issuance subject
+// Prerequisites: Google SecOps | Identity and SaaS | Independent cookie issuance ledger and accepted application sessions with an opaque immutable issuance ID.
+// Required UDM fields: metadata.product_name, metadata.product_event_type, target.application, network.session_id, target.user.userid, security_result.action
+// Populate reference lists: %cookie_issuers, %successful_cookie_issuance, %cookie_validators, %accepted_signed_cookie_events, %privileged_cookie_subjects
 // Severity: HIGH
 // Rationale: Conflicting identity claims on one immutable issuance identifier can indicate a forged session.
-// Source: Independent cookie issuance ledger and accepted application sessions with an opaque immutable issuance ID.
 // Tuning: Review impersonation workflows and identity canonicalization. Confirm the original issuer record.
 // MITRE ATT&CK: T1606.001
 // Enterprise visibility: Partial
 // Match window: 1h after $issue
 
-rule review_cookie_subject_conflict {
+rule application_accepts_a_signed_cookie_for_a_privileged_identity_different_from_the_recorded_issuance_subject {
   meta:
     author = "Detection Engineering"
     description = "An application accepts a signed cookie for a privileged identity different from the recorded issuance subject."

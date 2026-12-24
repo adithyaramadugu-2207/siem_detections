@@ -1,12 +1,16 @@
 // Description: Jam receives a downloaded build definition through a file argument.
 // CVE: No specific CVE mapped
+// Rule name: Jam receives a downloaded build definition through a file argument
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: jam_receives_a_downloaded_build_definition_through_a_file_argument
 // Severity: MEDIUM
 // Rationale: A build tool may execute instructions from outside a trusted source tree.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Verify the executable is JamPlus and review approved developer builds.
 // MITRE ATT&CK: T1127.003
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_jamplus_downloaded_build
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "jam.exe"
 AND TgtProcCmdLine ContainsCIS " -f "

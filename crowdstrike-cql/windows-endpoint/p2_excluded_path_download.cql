@@ -1,12 +1,16 @@
 // Description: PowerShell combines Defender path exclusion discovery with an executable download request.
 // CVE: No specific CVE mapped
+// Rule name: PowerShell combines Defender path exclusion discovery with an executable download request
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: powershell_combines_defender_path_exclusion_discovery_with_an_executable_download_request
 // Severity: MEDIUM
 // Rationale: The destination may exploit a preexisting scan exclusion.
 // Source: Windows process creation with hostname, image path and full arguments.
 // Tuning: Exclude approved provisioning and compare the actual written path to effective exclusions.
 // MITRE ATT&CK: T1564.012
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_excluded_path_download
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)powershell\.exe$/i

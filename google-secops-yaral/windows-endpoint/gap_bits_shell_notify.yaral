@@ -1,14 +1,17 @@
 // Description: BITS job notification configured to launch PowerShell.
 // CVE: No specific CVE mapped
+// Rule name: BITS job notification configured to launch PowerShell
+// Prerequisites: Google SecOps | Windows | Windows process creation with host, full executable path and original arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: A queued job can launch a shell independently of the original caller.
-// Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Validate software distribution jobs by owner and job ID.
 // MITRE ATT&CK: T1197
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule gap_bits_shell_notify {
+rule bits_job_notification_configured_to_launch_powershell {
   meta:
     author = "Detection Engineering"
     description = "BITS job notification configured to launch PowerShell."

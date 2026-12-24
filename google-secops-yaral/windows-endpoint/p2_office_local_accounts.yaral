@@ -1,14 +1,17 @@
 // Description: Office uses WMIC to enumerate local user names.
 // CVE: No specific CVE mapped
+// Rule name: Office uses WMIC to enumerate local user names
+// Prerequisites: Google SecOps | Windows | Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, principal.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: A document can identify candidate local accounts.
-// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Review inventory macros and the filter.
 // MITRE ATT&CK: T1087.001
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule p2_office_local_accounts {
+rule office_uses_wmic_to_enumerate_local_user_names {
   meta:
     author = "Detection Engineering"
     description = "Office uses WMIC to enumerate local user names."

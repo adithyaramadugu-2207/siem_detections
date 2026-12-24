@@ -1,5 +1,10 @@
 // Description: Launchctl bootstraps a per-user launch agent.
 // CVE: No specific CVE mapped
+// Rule name: Launchctl bootstraps a per-user launch agent
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | macOS
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, ParentBaseFileName, TargetProcessId
+// Related YARA-L rule: launchctl_bootstraps_a_per_user_launch_agent
 // Severity: HIGH
 // Rationale: An agent can run again at user login.
 // Kill chain: Installation | macOS | Direct

@@ -1,15 +1,18 @@
 // Description: Mail gateway permits an executable disguised with a document extension.
 // CVE: No specific CVE mapped
+// Rule name: Mail gateway permits an executable disguised with a document extension
+// Prerequisites: Google SecOps | Email security | Inbound mail gateway delivery records with attachment path and final disposition.
+// UDM events and products: EMAIL_TRANSACTION
+// Required UDM fields: metadata.event_type, security_result.action, target.file.full_path, metadata.id
 // Severity: HIGH
 // Rationale: A recipient can execute the disguised attachment.
 // Kill chain: Delivery | Email gateway | Partial
 // MITRE ATT&CK: T1566.001 Spearphishing Attachment | TA0001 Initial Access
-// Data: Inbound mail gateway delivery records with attachment path and final disposition.
 // False positives: Internal training mail and old software distribution.
 // Tuning: Scope to external senders and allow known simulation message IDs.
 // Match: One matching event
 
-rule ckc_delivered_archive_lure {
+rule mail_gateway_permits_an_executable_disguised_with_a_document_extension {
   meta:
     author = "Detection Engineering"
     description = "Mail gateway permits an executable disguised with a document extension."

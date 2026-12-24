@@ -1,15 +1,18 @@
 // Description: A source reaches 25 distinct destinations on management port 5985.
 // CVE: No specific CVE mapped
+// Rule name: Source reaches 25 distinct destinations on management port 5985
+// Prerequisites: Google SecOps | Network firewall | Internal firewall with east-west label in description.
+// UDM events and products: NETWORK_CONNECTION
+// Required UDM fields: metadata.event_type, target.port, metadata.product_name, metadata.description, principal.ip, target.ip
 // Severity: MEDIUM
 // Rationale: Fan-out indicates discovery but does not show authentication.
 // Kill chain: Actions on objectives | Internal firewall | Partial
 // MITRE ATT&CK: T1046 Network Service Discovery | TA0007 Discovery
-// Data: Internal firewall with east-west label in description.
 // False positives: Patch orchestration and vulnerability management.
 // Tuning: Exclude verified management subnets and check direction at the sensor.
 // Match: 25 distinct target.ip values per principal.ip in 5m
 
-rule ckc_east_west_scan {
+rule source_reaches_25_distinct_destinations_on_management_port_5985 {
   meta:
     author = "Detection Engineering"
     description = "A source reaches 25 distinct destinations on management port 5985."

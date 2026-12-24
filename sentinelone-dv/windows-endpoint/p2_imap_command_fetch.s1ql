@@ -1,12 +1,16 @@
 // Description: PowerShell combines an IMAP message body fetch with decoding and dynamic execution.
 // CVE: No specific CVE mapped
+// Rule name: PowerShell combines an IMAP message body fetch with decoding and dynamic execution
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: powershell_combines_an_imap_message_body_fetch_with_decoding_and_dynamic_execution
 // Severity: HIGH
 // Rationale: Mailbox contents may supply remote instructions.
 // Source: Windows process creation with hostname, image path and full arguments.
 // Tuning: Exclude mail security tests and confirm mailbox access and message to process data flow.
 // MITRE ATT&CK: T1071.003
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_imap_command_fetch
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
 AND TgtProcCmdLine ContainsCIS "SslStream"

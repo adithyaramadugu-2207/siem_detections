@@ -1,14 +1,17 @@
 // Description: A verified network boot report shows an unexpected OS image measurement for the same release while the loader matches.
 // CVE: No specific CVE mapped
+// Rule name: Network OS image measurement differs despite matching boot loader
+// Prerequisites: Google SecOps | Network firewall | Cisco boot integrity measurements verified against a model and release specific manifest and change inventory.
+// UDM events and products: BootIntegrityMeasurement
+// Required UDM fields: metadata.product_event_type, additional.fields["ReportVerification"], additional.fields["BaselineScope"], additional.fields["MeasurementStatus"], additional.fields["ChangeApproval"], additional.fields["BootStage"], additional.fields["LoaderStatus"], principal.hostname, additional.fields["MeasuredDigest"], metadata.id
 // Severity: HIGH
 // Rationale: An altered system image may change device behavior without changing the reported version.
-// Source: Cisco boot integrity measurements verified against a model and release specific manifest and change inventory.
 // Tuning: Check package mode and approved hotfixes and independently compare the active image with the release manifest.
 // MITRE ATT&CK: T1601.001
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_network_os_image_drift {
+rule network_os_image_measurement_differs_despite_matching_boot_loader {
   meta:
     author = "Detection Engineering"
     description = "A verified network boot report shows an unexpected OS image measurement for the same release while the loader matches."

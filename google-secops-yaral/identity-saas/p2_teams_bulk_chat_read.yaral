@@ -1,14 +1,17 @@
 // Description: A nonapproved application receives a large successful Microsoft Graph response from the Teams chat export endpoint.
 // CVE: No specific CVE mapped
+// Rule name: Unapproved application receives a large Teams chat export
+// Prerequisites: Google SecOps | Identity and SaaS | MicrosoftGraphActivityLogs enriched with tenant-specific export app approval status.
+// UDM events and products: MicrosoftGraphActivityLogs, Microsoft
+// Required UDM fields: metadata.product_event_type, metadata.vendor_name, network.http.method, network.http.response_code, additional.fields["ResponseSizeBytes"], additional.fields["ExportApproval"], principal.application, target.url, metadata.id
 // Severity: HIGH
 // Rationale: An application outside the export allowlist may be collecting private conversations.
-// Source: MicrosoftGraphActivityLogs enriched with tenant-specific export app approval status.
 // Tuning: Verify the application owner and consent and exclude sanctioned migration and compliance services.
 // MITRE ATT&CK: T1213.005
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_teams_bulk_chat_read {
+rule unapproved_application_receives_a_large_teams_chat_export {
   meta:
     author = "Detection Engineering"
     description = "A nonapproved application receives a large successful Microsoft Graph response from the Teams chat export endpoint."

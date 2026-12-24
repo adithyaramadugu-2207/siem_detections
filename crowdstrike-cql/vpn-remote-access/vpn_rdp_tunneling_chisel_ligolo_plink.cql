@@ -1,7 +1,11 @@
 // Description: Flags launches of tunneling tools such as Chisel, Ligolo, Plink or ngrok.
 // CVE: No specific CVE mapped
+// Rule name: Launches of tunneling tools such as Chisel, Ligolo, Plink or ngrok
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | VPN and remote access
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, @timestamp, cid, ComputerName, UserName, CommandLine
+// Related YARA-L rule: launches_of_tunneling_tools_such_as_chisel_ligolo_plink_or_ngrok
 // Severity: CRITICAL
-// Related YARA-L rule: vpn_rdp_tunneling_chisel_ligolo_plink
 // MITRE ATT&CK: T1572
 // Enterprise visibility: Partial
 

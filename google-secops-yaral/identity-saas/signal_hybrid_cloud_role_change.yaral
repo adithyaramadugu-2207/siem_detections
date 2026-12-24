@@ -1,14 +1,18 @@
 // Description: A synchronized account enters a cloud administration portal and grants a privileged role in the same session.
 // CVE: No specific CVE mapped
+// Rule name: Synchronized account enters a cloud administration portal and grants a privileged role in the same session
+// Prerequisites: Google SecOps | Identity and SaaS | Successful Entra portal sign-in and directory audit enriched with the same verified session ID.
+// UDM events and products: USER_LOGIN, Add member to role
+// Required UDM fields: metadata.event_type, metadata.product_name, target.application, security_result.action, principal.user.userid, network.session_id, metadata.product_event_type, target.resource.name
+// Populate reference lists: %entra_portal_signins, %cloud_admin_portals, %synchronized_directory_users, %entra_directory_audit, %protected_directory_roles, %approved_cloud_role_managers
 // Severity: HIGH
 // Rationale: An unexpected hybrid identity crosses into cloud administration and changes access.
-// Source: Successful Entra portal sign-in and directory audit enriched with the same verified session ID.
 // Tuning: Review authorized elevation workflows and confirm the linked cloud session and sign-in risk.
 // MITRE ATT&CK: T1021.007
 // Enterprise visibility: Partial
 // Match window: 15m after $login
 
-rule signal_hybrid_cloud_role_change {
+rule synchronized_account_enters_a_cloud_administration_portal_and_grants_a_privileged_role_in_the_same_session {
   meta:
     author = "Detection Engineering"
     description = "A synchronized account enters a cloud administration portal and grants a privileged role in the same session."

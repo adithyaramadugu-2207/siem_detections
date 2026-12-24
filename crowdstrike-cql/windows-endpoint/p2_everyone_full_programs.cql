@@ -1,12 +1,16 @@
 // Description: Recursive ACL change under Program Files references Everyone and full access.
 // CVE: No specific CVE mapped
+// Rule name: Recursive ACL change under Program Files references Everyone and full access
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: recursive_acl_change_under_program_files_references_everyone_and_full_access
 // Severity: HIGH
 // Rationale: Broad write rights can compromise executable integrity.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Review effective ACL and approved installer changes.
 // MITRE ATT&CK: T1222.001
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_everyone_full_programs
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)icacls\.exe$/i

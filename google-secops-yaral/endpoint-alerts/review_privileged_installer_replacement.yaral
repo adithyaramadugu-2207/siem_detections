@@ -1,14 +1,18 @@
 // Description: A low-privilege change to a tracked installer executable precedes a matching SYSTEM launch by msiexec.exe.
 // CVE: No specific CVE mapped
+// Rule name: Low-privilege change to a tracked installer executable precedes a matching SYSTEM launch by msiexec.exe
+// Prerequisites: Google SecOps | Endpoint alerts | Central file integrity events enriched with effective token privileges, software inventory and Windows process launch hashes.
+// UDM events and products: FILE_MODIFICATION, FILE_CREATION, PROCESS_LAUNCH
+// Required UDM fields: metadata.product_name, metadata.product_event_type, metadata.event_type, principal.hostname, principal.user.userid, target.file.full_path, target.file.sha256, principal.process.file.full_path, target.user.userid, target.process.file.full_path, target.process.file.sha256, metadata.event_timestamp.seconds
+// Populate reference lists: %protected_binary_fim_products, %confirmed_low_privilege_writes, %tracked_installer_executables, %approved_installer_digests
 // Severity: HIGH
 // Rationale: A privileged process consumed the same unapproved file version written under a weaker token.
-// Source: Central file integrity events enriched with effective token privileges, software inventory and Windows process launch hashes.
 // Tuning: Verify effective write permissions, parent provenance and deployment history. Check authorized repairs and software updates.
 // MITRE ATT&CK: T1574.005
 // Enterprise visibility: Partial
 // Match window: 30m after $change
 
-rule review_privileged_installer_replacement {
+rule low_privilege_change_to_a_tracked_installer_executable_precedes_a_matching_system_launch_by_msiexec_exe {
   meta:
     author = "Detection Engineering"
     description = "A low-privilege change to a tracked installer executable precedes a matching SYSTEM launch by msiexec.exe."

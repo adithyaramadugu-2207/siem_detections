@@ -1,12 +1,16 @@
 // Description: Nohup references an executable in shared memory.
 // CVE: No specific CVE mapped
+// Rule name: Nohup references an executable in shared memory
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: nohup_references_an_executable_in_shared_memory
 // Severity: MEDIUM
 // Rationale: A temporary process may survive a session disconnect.
-// Source: linux process creation with host, target image and arguments.
+// Source: Linux process creation with host, target image and arguments.
 // Tuning: Confirm executable position and exclude approved batch jobs.
 // MITRE ATT&CK: T1564.011
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_nohup_shared_exec
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\/)nohup$/i

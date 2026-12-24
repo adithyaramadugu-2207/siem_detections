@@ -1,11 +1,15 @@
 // Description: Netsh requests registration of a helper library.
 // CVE: No specific CVE mapped
+// Rule name: Netsh requests registration of a helper library
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: netsh_requests_registration_of_a_helper_library
 // Severity: HIGH
 // Rationale: A registered helper can execute when the network utility starts.
 // Source: Process creation with complete executable path, host and arguments.
 // Tuning: Validate approved networking software and signed helper locations.
 // MITRE ATT&CK: T1546.007
 // Enterprise visibility: Direct
-// Related YARA-L rule: v20_netsh_helper
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "netsh.exe" AND TgtProcCmdLine ContainsCIS "add helper" AND TgtProcCmdLine ContainsCIS ".dll"

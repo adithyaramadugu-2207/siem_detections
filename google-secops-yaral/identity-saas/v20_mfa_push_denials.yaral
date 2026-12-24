@@ -1,14 +1,17 @@
 // Description: Five distinct rejected push notifications target one user in five minutes.
 // CVE: No specific CVE mapped
+// Rule name: Five distinct rejected push notifications target one user in five minutes
+// Prerequisites: Google SecOps | Identity and SaaS | Okta System Log Classic with push rejection event type and receiving account mapped to target user.
+// UDM events and products: user.mfa.okta_verify.deny_push
+// Required UDM fields: metadata.product_name, metadata.product_event_type, target.user.userid, metadata.id
 // Severity: HIGH
 // Rationale: Repeated denials suggest pressure to approve a sign-in.
-// Source: Okta System Log Classic with push rejection event type and receiving account mapped to target user.
 // Tuning: Exclude service incidents and deduplicate delivery retries using original event IDs.
 // MITRE ATT&CK: T1621
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule v20_mfa_push_denials {
+rule five_distinct_rejected_push_notifications_target_one_user_in_five_minutes {
   meta:
     author = "Detection Engineering"
     description = "Five distinct rejected push notifications target one user in five minutes."

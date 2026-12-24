@@ -1,12 +1,16 @@
 // Description: ODBC configuration utility requests registration of a DLL from a temporary path.
 // CVE: No specific CVE mapped
+// Rule name: ODBC configuration utility requests registration of a DLL from a temporary path
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: odbc_configuration_utility_requests_registration_of_a_dll_from_a_temporary_path
 // Severity: HIGH
 // Rationale: The trusted utility can load untrusted code.
 // Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Verify signed database client installers and staging folders.
 // MITRE ATT&CK: T1218.008
 // Enterprise visibility: Direct
-// Related YARA-L rule: gap_odbc_temp_library
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "odbcconf.exe"
 AND TgtProcCmdLine ContainsCIS "REGSVR"

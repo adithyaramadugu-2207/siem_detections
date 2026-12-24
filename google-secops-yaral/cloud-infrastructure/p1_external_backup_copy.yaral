@@ -1,14 +1,18 @@
 // Description: AWS Backup reports a completed vault copy from a managed account to an unapproved external account.
 // CVE: No specific CVE mapped
+// Rule name: AWS Backup reports a completed vault copy from a managed account to an unapproved external account
+// Prerequisites: Google SecOps | Cloud infrastructure | AWS Backup EventBridge copy completion with both vault owner IDs derived from their ARNs.
+// UDM events and products: Copy Job State Change
+// Required UDM fields: metadata.product_name, metadata.product_event_type, metadata.description, principal.resource.name, target.resource.name, metadata.id
+// Populate reference lists: %aws_backup_event_sources, %managed_aws_accounts, %verified_external_aws_accounts, %approved_backup_partners
 // Severity: HIGH
 // Rationale: An external vault owner may retain organizational recovery data.
-// Source: AWS Backup EventBridge copy completion with both vault owner IDs derived from their ARNs.
 // Tuning: Validate disaster recovery partners and verify the destination recovery point.
 // MITRE ATT&CK: T1537
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule p1_external_backup_copy {
+rule aws_backup_reports_a_completed_vault_copy_from_a_managed_account_to_an_unapproved_external_account {
   meta:
     author = "Detection Engineering"
     description = "AWS Backup reports a completed vault copy from a managed account to an unapproved external account."

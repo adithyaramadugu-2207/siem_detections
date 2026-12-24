@@ -1,12 +1,16 @@
 // Description: Chrome policy forces an extension with a cleartext update URL.
 // CVE: No specific CVE mapped
+// Rule name: Chrome policy forces an extension with a cleartext update URL
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: chrome_policy_forces_an_extension_with_a_cleartext_update_url
 // Severity: HIGH
 // Rationale: Forced extensions can receive browser privileges without an interactive install.
 // Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Validate managed extension policy, extension ID, effective browser policy and publisher.
 // MITRE ATT&CK: T1176.001
 // Enterprise visibility: Direct
-// Related YARA-L rule: signal_extension_insecure_update
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)reg\.exe$/i

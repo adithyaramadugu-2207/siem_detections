@@ -1,7 +1,11 @@
 // Description: AWS CLI requests deletion of Bedrock logging or a guardrail.
 // CVE: No specific CVE mapped
+// Rule name: AWS CLI command requests deletion of Bedrock invocation logging or a guardrail
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | AI and ML
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName
+// Related YARA-L rule: aws_cli_command_requests_deletion_of_bedrock_invocation_logging_or_a_guardrail
 // Severity: HIGH
-// Related YARA-L rule: ai_cli_bedrock_logging_or_guardrail_delete
 // MITRE ATT&CK: T1685, T1685.002
 // Enterprise visibility: Partial
 

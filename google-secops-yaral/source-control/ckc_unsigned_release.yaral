@@ -1,15 +1,17 @@
 // Description: A production deployment admits an artifact whose provenance check failed.
 // CVE: No specific CVE mapped
+// Rule name: Production deployment admits an artifact whose provenance check failed
+// Prerequisites: Google SecOps | Source control | CI admission decision joined to GitHub release metadata and repository name.
+// Required UDM fields: security_result.rule_name, security_result.action, target.resource.name, metadata.id
 // Severity: HIGH
 // Rationale: A failed supply chain control permits delivery to downstream environments.
 // Kill chain: Delivery | GitHub and CI | Partial
 // MITRE ATT&CK: T1195.002 Compromise Software Supply Chain | TA0001 Initial Access
-// Data: CI admission decision joined to GitHub release metadata and repository name.
 // False positives: Emergency builds and signing key rotation.
 // Tuning: Require production scope in the mapped policy and match reviewed emergency releases.
 // Match: One matching event
 
-rule ckc_unsigned_release {
+rule production_deployment_admits_an_artifact_whose_provenance_check_failed {
   meta:
     author = "Detection Engineering"
     description = "A production deployment admits an artifact whose provenance check failed."

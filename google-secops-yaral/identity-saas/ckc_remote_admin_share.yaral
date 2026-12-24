@@ -1,15 +1,18 @@
 // Description: One actor accesses administrative shares on five systems.
 // CVE: No specific CVE mapped
+// Rule name: One actor accesses administrative shares on five systems
+// Prerequisites: Google SecOps | Identity and SaaS | Forwarded Windows 5140 share access with server mapped to target hostname and ShareName to description.
+// UDM events and products: WINEVTLOG, 5140
+// Required UDM fields: metadata.log_type, metadata.product_event_type, metadata.description, principal.user.userid, principal.ip, target.hostname
 // Severity: HIGH
 // Rationale: Rapid administrative share access may enable lateral movement.
 // Kill chain: Actions on objectives | Windows security audit | Partial
 // MITRE ATT&CK: T1021.002 SMB/Windows Admin Shares | TA0008 Lateral Movement
-// Data: Forwarded Windows 5140 share access with server mapped to target hostname and ShareName to description.
 // False positives: Help desk software and endpoint deployment.
 // Tuning: Exclude approved management servers and verify related logon events.
 // Match: 5 distinct target.hostname values per principal.user.userid, principal.ip in 10m
 
-rule ckc_remote_admin_share {
+rule one_actor_accesses_administrative_shares_on_five_systems {
   meta:
     author = "Detection Engineering"
     description = "One actor accesses administrative shares on five systems."

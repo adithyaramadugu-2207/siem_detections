@@ -1,15 +1,18 @@
 // Description: Service Control creates a service referencing a temporary path.
 // CVE: No specific CVE mapped
+// Rule name: Service Control creates a service referencing a temporary path
+// Prerequisites: Google SecOps | Windows | Windows process creation with full image, command line.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, target.process.file.full_path, target.process.command_line, principal.hostname, metadata.id
 // Severity: HIGH
 // Rationale: A writable path can supply a privileged service executable.
 // Kill chain: Installation | Windows | Direct
 // MITRE ATT&CK: T1543.003 Windows Service | TA0003 Persistence, TA0004 Privilege Escalation
-// Data: Windows process creation with full image, command line.
 // False positives: Legacy update agents.
 // Tuning: Confirm signer and service binary ownership before tuning.
 // Match: One matching event
 
-rule ckc_service_temp {
+rule service_control_creates_a_service_referencing_a_temporary_path {
   meta:
     author = "Detection Engineering"
     description = "Service Control creates a service referencing a temporary path."

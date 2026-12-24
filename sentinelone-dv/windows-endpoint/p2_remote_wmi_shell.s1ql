@@ -1,12 +1,16 @@
 // Description: Remote WMI process creation references PowerShell.
 // CVE: No specific CVE mapped
+// Rule name: Remote WMI process creation references PowerShell
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: remote_wmi_process_creation_references_powershell
 // Severity: HIGH
 // Rationale: Remote execution may cross administrative boundaries.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Check destination process logs and authorized orchestration.
 // MITRE ATT&CK: T1047
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_remote_wmi_shell
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "wmic.exe"
 AND TgtProcCmdLine ContainsCIS "/node:"

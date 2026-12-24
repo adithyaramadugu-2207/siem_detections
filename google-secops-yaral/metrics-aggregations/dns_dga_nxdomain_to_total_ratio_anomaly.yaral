@@ -1,11 +1,15 @@
 // Description: Detects Domain Generation Algorithm (DGA) malware families by identifying >=40 NXDOMAIN responses across >=30 distinct domains from one host in 15m.
 // CVE: No specific CVE mapped
+// Rule name: High NXDOMAIN volume across distinct domains from one host
+// Prerequisites: Google SecOps | Metrics aggregations | DNS resolver query and response logs
+// UDM events and products: NETWORK_DNS
+// Required UDM fields: metadata.event_type, network.dns.response_code, principal.ip, network.dns.questions.name, metadata.id
 // Severity: HIGH
 // Original tags: T1568.002
 // MITRE ATT&CK: T1568.002
 // Enterprise visibility: Partial
 
-rule dns_dga_nxdomain_to_total_ratio_anomaly {
+rule high_nxdomain_volume_across_distinct_domains_from_one_host {
   meta:
     author = "Detection Engineering"
     description = "Detects Domain Generation Algorithm (DGA) malware families by identifying >=40 NXDOMAIN responses across >=30 distinct domains from one host in 15m."

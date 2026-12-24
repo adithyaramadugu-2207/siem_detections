@@ -1,12 +1,16 @@
 // Description: AppleScript requests a hidden login item referencing temporary storage.
 // CVE: No specific CVE mapped
+// Rule name: AppleScript requests a hidden login item referencing temporary storage
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: applescript_requests_a_hidden_login_item_referencing_temporary_storage
 // Severity: HIGH
 // Rationale: A staged application may start at subsequent sign-ins.
 // Source: Unix process creation with host, image path and complete arguments.
 // Tuning: Check device enrollment scripts and inspect effective login items.
 // MITRE ATT&CK: T1547.015
 // Enterprise visibility: Direct
-// Related YARA-L rule: watch_temporary_login_item
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\/)osascript$/i

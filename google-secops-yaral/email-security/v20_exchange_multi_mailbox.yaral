@@ -1,14 +1,17 @@
 // Description: One Exchange actor accesses five distinct mailboxes in fifteen minutes.
 // CVE: No specific CVE mapped
+// Rule name: One Exchange actor accesses five distinct mailboxes in fifteen minutes
+// Prerequisites: Google SecOps | Email security | Microsoft 365 MailItemsAccessed audit with actor and MailboxOwnerUPN mapped separately.
+// UDM events and products: OFFICE_365, MailItemsAccessed
+// Required UDM fields: metadata.log_type, metadata.product_event_type, principal.user.userid, target.user.userid
 // Severity: HIGH
 // Rationale: Cross-mailbox access can indicate broad collection.
-// Source: Microsoft 365 MailItemsAccessed audit with actor and MailboxOwnerUPN mapped separately.
 // Tuning: Exclude approved eDiscovery accounts and delegated mail support after tenant validation.
 // MITRE ATT&CK: T1114.002
 // Enterprise visibility: Direct
 // Match window: 15m
 
-rule v20_exchange_multi_mailbox {
+rule one_exchange_actor_accesses_five_distinct_mailboxes_in_fifteen_minutes {
   meta:
     author = "Detection Engineering"
     description = "One Exchange actor accesses five distinct mailboxes in fifteen minutes."

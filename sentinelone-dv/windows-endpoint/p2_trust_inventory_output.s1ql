@@ -1,12 +1,16 @@
 // Description: NLTest requests a comprehensive domain trust listing.
 // CVE: No specific CVE mapped
+// Rule name: NLTest requests a comprehensive domain trust listing
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: nltest_requests_a_comprehensive_domain_trust_listing
 // Severity: MEDIUM
 // Rationale: Trust inventory identifies potential movement paths.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Review help desk diagnostics and caller history.
 // MITRE ATT&CK: T1482
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_trust_inventory_output
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "nltest.exe"
 AND TgtProcCmdLine ContainsCIS "/domain_trusts"

@@ -1,14 +1,18 @@
 // Description: An unexpected actor installs an unapproved GitHub App in a protected organization.
 // CVE: No specific CVE mapped
+// Rule name: Unexpected actor installs an unapproved GitHub App in a protected organization
+// Prerequisites: Google SecOps | Source control | Organization audit integration installation with immutable app ID, organization and installer.
+// UDM events and products: integration_installation.create
+// Required UDM fields: metadata.product_name, metadata.product_event_type, target.administrative_domain, target.resource.name, principal.user.userid, metadata.id
+// Populate reference lists: %github_org_audit_sources, %protected_github_orgs, %approved_github_app_ids, %github_integration_admins
 // Severity: HIGH
 // Rationale: Persistent third-party integration can expose source and privileged automation.
-// Source: Organization audit integration installation with immutable app ID, organization and installer.
 // Tuning: Check approved integrations, application ID, repository scope and effective permissions.
 // MITRE ATT&CK: T1671
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule priority_unapproved_github_app {
+rule unexpected_actor_installs_an_unapproved_github_app_in_a_protected_organization {
   meta:
     author = "Detection Engineering"
     description = "An unexpected actor installs an unapproved GitHub App in a protected organization."

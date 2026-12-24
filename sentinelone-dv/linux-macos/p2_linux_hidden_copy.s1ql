@@ -1,12 +1,16 @@
 // Description: Copy arguments reference shared memory and a hidden temporary path.
 // CVE: No specific CVE mapped
+// Rule name: Copy arguments reference shared memory and a hidden temporary path
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Linux
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: copy_arguments_reference_shared_memory_and_a_hidden_temporary_path
 // Severity: MEDIUM
 // Rationale: A hidden destination can conceal staged material.
-// Source: linux process creation with host, target image and arguments.
+// Source: Linux process creation with host, target image and arguments.
 // Tuning: Verify source and destination ordering and exclude build jobs.
 // MITRE ATT&CK: T1564.001
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_linux_hidden_copy
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "cp"
 AND TgtProcCmdLine ContainsCIS "/dev/shm/"

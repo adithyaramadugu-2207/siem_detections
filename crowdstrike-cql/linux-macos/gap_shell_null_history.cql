@@ -1,12 +1,16 @@
 // Description: Environment utility starts interactive Bash with history directed to the null device.
 // CVE: No specific CVE mapped
+// Rule name: Environment utility starts interactive Bash with history directed to the null device
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: environment_utility_starts_interactive_bash_with_history_directed_to_the_null_device
 // Severity: MEDIUM
 // Rationale: Interactive commands may leave no persistent shell history.
 // Source: Unix process creation with host, full executable path and original arguments.
 // Tuning: Exclude ephemeral lab shells and documented privacy controls.
 // MITRE ATT&CK: T1690
 // Enterprise visibility: Direct
-// Related YARA-L rule: gap_shell_null_history
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\/)env$/i

@@ -1,12 +1,16 @@
 // Description: Systemctl requests immediate enablement of a temporary service unit.
 // CVE: No specific CVE mapped
+// Rule name: Systemctl requests immediate enablement of a temporary service unit
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: systemctl_requests_immediate_enablement_of_a_temporary_service_unit
 // Severity: HIGH
 // Rationale: A service manager can start unreviewed privileged code.
-// Source: linux process creation with host, target image and arguments.
+// Source: Linux process creation with host, target image and arguments.
 // Tuning: Verify the effective unit and exclude provisioning workflows.
 // MITRE ATT&CK: T1569.003
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_start_temp_unit
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\/)systemctl$/i

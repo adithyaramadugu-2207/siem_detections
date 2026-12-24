@@ -1,12 +1,16 @@
 // Description: PowerShell references creating an administrator lookalike and changing local administrator membership.
 // CVE: No specific CVE mapped
+// Rule name: PowerShell references creating an administrator lookalike and changing local administrator membership
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: powershell_references_creating_an_administrator_lookalike_and_changing_local_administrator_membership
 // Severity: HIGH
 // Rationale: A near duplicate privileged identity can evade visual review.
 // Source: Windows process creation with hostname, image path and full arguments.
 // Tuning: Check approved recovery accounts and confirm the exact new name and group member SID.
 // MITRE ATT&CK: T1036.010
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_lookalike_admin_creation
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
 AND TgtProcCmdLine ContainsCIS "New-LocalUser"

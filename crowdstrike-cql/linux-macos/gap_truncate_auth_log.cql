@@ -1,12 +1,16 @@
 // Description: File utility requests zero length for the active authentication log.
 // CVE: No specific CVE mapped
+// Rule name: File utility requests zero length for the active authentication log
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: file_utility_requests_zero_length_for_the_active_authentication_log
 // Severity: HIGH
 // Rationale: This can destroy login history.
 // Source: Unix process creation with host, full executable path and original arguments.
 // Tuning: Check approved retention jobs and correlate file size changes.
 // MITRE ATT&CK: T1685.006
 // Enterprise visibility: Direct
-// Related YARA-L rule: gap_truncate_auth_log
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\/)truncate$/i

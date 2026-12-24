@@ -1,12 +1,16 @@
 // Description: Bash command references a remote download and appends to a Bash startup file.
 // CVE: No specific CVE mapped
+// Rule name: Bash command references a remote download and appends to a Bash startup file
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: bash_command_references_a_remote_download_and_appends_to_a_bash_startup_file
 // Severity: HIGH
 // Rationale: A profile change can persist code across interactive sessions.
 // Source: Unix process creation with host, full executable path and original arguments.
 // Tuning: Inspect the resulting file and verify developer bootstrap scripts.
 // MITRE ATT&CK: T1546.004
 // Enterprise visibility: Partial
-// Related YARA-L rule: gap_bashrc_fetch_append
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\/)bash$/i

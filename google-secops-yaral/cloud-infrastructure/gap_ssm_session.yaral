@@ -1,14 +1,18 @@
 // Description: An unapproved principal opens a Systems Manager session to a protected instance.
 // CVE: No specific CVE mapped
+// Rule name: Unapproved principal opens a Systems Manager session to a protected instance
+// Prerequisites: Google SecOps | Cloud infrastructure | CloudTrail management events with actor and service. Map the instance ID to target.resource.name.
+// UDM events and products: AWS_CLOUDTRAIL, StartSession
+// Required UDM fields: metadata.log_type, target.application, metadata.product_event_type, principal.user.userid, security_result.action, target.resource.name, metadata.id
+// Populate reference lists: %protected_ssm_instances, %authorized_ssm_operators
 // Severity: HIGH
 // Rationale: Managed sessions can reach private hosts without ordinary inbound login traffic.
-// Source: CloudTrail management events with actor and service. Map the instance ID to target.resource.name.
 // Tuning: Validate incident response access and map role sessions to stable principals.
 // MITRE ATT&CK: T1021.008
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule gap_ssm_session {
+rule unapproved_principal_opens_a_systems_manager_session_to_a_protected_instance {
   meta:
     author = "Detection Engineering"
     description = "An unapproved principal opens a Systems Manager session to a protected instance."

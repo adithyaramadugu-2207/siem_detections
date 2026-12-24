@@ -1,15 +1,19 @@
 // Description: Kubernetes API receives an interactive shell exec request.
 // CVE: No specific CVE mapped
+// Rule name: Kubernetes API receives an interactive shell exec request
+// Prerequisites: Google SecOps | Containers kubernetes | Kubernetes API audit request URI including command parameters.
+// UDM events and products: KUBERNETES_AUDIT
+// Required UDM fields: metadata.log_type, target.url, metadata.id
+// Populate reference lists: %2f
 // Severity: HIGH
 // Rationale: Direct workload shell access enables changes outside the delivery pipeline.
 // Kill chain: Exploitation | Kubernetes | Direct
 // MITRE ATT&CK: T1609 Container Administration Command | TA0002 Execution
-// Data: Kubernetes API audit request URI including command parameters.
 // False positives: On-call troubleshooting.
 // Tuning: Scope by namespace and link to approved support sessions.
 // Match: One matching event
 
-rule ckc_exec_shell {
+rule kubernetes_api_receives_an_interactive_shell_exec_request {
   meta:
     author = "Detection Engineering"
     description = "Kubernetes API receives an interactive shell exec request."

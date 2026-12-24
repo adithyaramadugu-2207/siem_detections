@@ -1,5 +1,10 @@
 // Description: SQL Server starts PowerShell with an encoded command option.
 // CVE: No specific CVE mapped
+// Rule name: SQL Server starts PowerShell with an encoded command option
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, ParentBaseFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: sql_server_starts_powershell_with_an_encoded_command_option
 // Severity: HIGH
 // Rationale: Execution under a database service identity creates a high-impact pivot.
 // Kill chain: Exploitation | SQL Server | Direct

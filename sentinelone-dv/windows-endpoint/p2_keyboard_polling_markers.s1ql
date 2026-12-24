@@ -1,12 +1,16 @@
 // Description: PowerShell references keyboard polling, foreground window inspection and file appends.
 // CVE: No specific CVE mapped
+// Rule name: PowerShell references keyboard polling, foreground window inspection and file appends
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: powershell_references_keyboard_polling_foreground_window_inspection_and_file_appends
 // Severity: HIGH
 // Rationale: The combination may record user input with window context.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Check accessibility tooling and confirm runtime behavior without collecting keystrokes.
 // MITRE ATT&CK: T1056.001
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_keyboard_polling_markers
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
 AND TgtProcCmdLine ContainsCIS "GetAsyncKeyState"

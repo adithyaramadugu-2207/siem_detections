@@ -1,12 +1,16 @@
 // Description: Preferences utility writes a macOS login hook.
 // CVE: No specific CVE mapped
+// Rule name: Preferences utility writes a macOS login hook
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Unix
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: preferences_utility_writes_a_macos_login_hook
 // Severity: HIGH
 // Rationale: Legacy login hooks can provide recurring privileged execution.
 // Source: Unix process creation with host, full executable path and original arguments.
 // Tuning: Scope to systems supporting login hooks and verify device management jobs.
 // MITRE ATT&CK: T1037.002
 // Enterprise visibility: Direct
-// Related YARA-L rule: p1_mac_login_hook
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "defaults"
 AND TgtProcCmdLine ContainsCIS " write "

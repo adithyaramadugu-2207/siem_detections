@@ -1,11 +1,15 @@
 // Description: Detects asymmetric data exfiltration (>250MB sent vs <10MB received) to a single external IP over 1h, independent of application protocol.
 // CVE: No specific CVE mapped
+// Rule name: Large outbound transfer with little return traffic
+// Prerequisites: Google SecOps | Metrics aggregations | Network flow records with per-connection counters
+// UDM events and products: NETWORK_CONNECTION
+// Required UDM fields: metadata.event_type, network.direction, network.sent_bytes, network.received_bytes, principal.ip, target.ip, metadata.id
 // Severity: HIGH
 // Original tags: T1048
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
 
-rule exfil_asymmetric_outbound_vs_inbound_bytes {
+rule large_outbound_transfer_with_little_return_traffic {
   meta:
     author = "Detection Engineering"
     description = "Detects asymmetric data exfiltration (>250MB sent vs <10MB received) to a single external IP over 1h, independent of application protocol."

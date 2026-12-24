@@ -1,12 +1,16 @@
 // Description: Registry utility sets the driver for a print processor.
 // CVE: No specific CVE mapped
+// Rule name: Registry utility sets the driver for a print processor
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: registry_utility_sets_the_driver_for_a_print_processor
 // Severity: HIGH
 // Rationale: A new print processor library can load inside the privileged spooler.
 // Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Review print management jobs and compare the loaded module against the signed print package.
 // MITRE ATT&CK: T1547.012
 // Enterprise visibility: Direct
-// Related YARA-L rule: signal_print_processor_library
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "reg.exe"
 AND TgtProcCmdLine ContainsCIS " add "

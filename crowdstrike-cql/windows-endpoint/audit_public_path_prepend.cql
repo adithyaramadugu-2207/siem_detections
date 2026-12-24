@@ -1,12 +1,16 @@
 // Description: Environment utility places a public user subdirectory first in the machine search path.
 // CVE: No specific CVE mapped
+// Rule name: Environment utility places a public user subdirectory first in the machine search path
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: environment_utility_places_a_public_user_subdirectory_first_in_the_machine_search_path
 // Severity: HIGH
 // Rationale: A writable directory can influence how later processes resolve executable names.
 // Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Check effective PATH order, directory ACLs and subsequent image resolution.
 // MITRE ATT&CK: T1574.007
 // Enterprise visibility: Partial
-// Related YARA-L rule: audit_public_path_prepend
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)setx\.exe$/i

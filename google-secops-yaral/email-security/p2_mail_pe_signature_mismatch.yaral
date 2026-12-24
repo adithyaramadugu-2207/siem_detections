@@ -1,14 +1,17 @@
 // Description: A delivered inbound executable claims a trusted publisher but fails the Authenticode digest check.
 // CVE: No specific CVE mapped
+// Rule name: Delivered inbound executable claims a trusted publisher but fails the Authenticode digest check
+// Prerequisites: Google SecOps | Email security | Inbound mail delivery joined to static PE signature verification by attachment digest.
+// UDM events and products: MailAttachmentAnalysis
+// Required UDM fields: metadata.product_event_type, additional.fields["Direction"], additional.fields["Delivery"], additional.fields["AttachmentFormat"], additional.fields["SignatureType"], additional.fields["PublisherClaim"], additional.fields["SignatureStatus"], target.file.sha256, metadata.product_log_id, metadata.id
 // Severity: HIGH
 // Rationale: A modified executable may exploit the appearance of a familiar signer.
-// Source: Inbound mail delivery joined to static PE signature verification by attachment digest.
 // Tuning: Exclude transport corruption and approved repackaging and independently verify the attachment bytes.
 // MITRE ATT&CK: T1036.001
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_mail_pe_signature_mismatch {
+rule delivered_inbound_executable_claims_a_trusted_publisher_but_fails_the_authenticode_digest_check {
   meta:
     author = "Detection Engineering"
     description = "A delivered inbound executable claims a trusted publisher but fails the Authenticode digest check."

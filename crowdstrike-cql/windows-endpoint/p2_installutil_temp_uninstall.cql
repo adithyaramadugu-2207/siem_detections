@@ -1,12 +1,16 @@
 // Description: InstallUtil requests uninstallation of a temporary assembly.
 // CVE: No specific CVE mapped
+// Rule name: InstallUtil requests uninstallation of a temporary assembly
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: installutil_requests_uninstallation_of_a_temporary_assembly
 // Severity: HIGH
 // Rationale: Installer callbacks can execute untrusted code.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Verify publisher and exclude approved repair jobs.
 // MITRE ATT&CK: T1218.004
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_installutil_temp_uninstall
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)InstallUtil\.exe$/i

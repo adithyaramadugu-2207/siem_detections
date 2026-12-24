@@ -1,14 +1,17 @@
 // Description: AWS root identity requests ec2 CreateReplaceRootVolumeTask.
 // CVE: No specific CVE mapped
+// Rule name: AWS root identity requests ec2 CreateReplaceRootVolumeTask
+// Prerequisites: Google SecOps | Cloud infrastructure | CloudTrail with the full caller ARN in principal.user.userid. Lambda requires data events.
+// UDM events and products: AWS_CLOUDTRAIL, CreateReplaceRootVolumeTask
+// Required UDM fields: metadata.log_type, target.application, metadata.product_event_type, principal.user.userid, metadata.id
 // Severity: HIGH
 // Rationale: Replacing a root volume can revert the host and remove local evidence.
-// Source: CloudTrail with the full caller ARN in principal.user.userid. Lambda requires data events.
 // Tuning: Validate emergency maintenance and error codes. Confirm resulting workload or volume state.
 // MITRE ATT&CK: T1578.004
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_root_createreplacerootvolumetask {
+rule aws_root_identity_requests_ec2_createreplacerootvolumetask {
   meta:
     author = "Detection Engineering"
     description = "AWS root identity requests ec2 CreateReplaceRootVolumeTask."

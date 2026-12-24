@@ -1,7 +1,11 @@
 // Description: Flags command lines that clear history, stop auditing or delete audit rules.
 // CVE: No specific CVE mapped
+// Rule name: Command lines that clear history, stop auditing or delete audit rules
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, CommandLine, @timestamp, cid, ComputerName, UserName
+// Related YARA-L rule: command_lines_that_clear_history_stop_auditing_or_delete_audit_rules
 // Severity: HIGH
-// Related YARA-L rule: linux_auditd_or_history_log_tamper
 // MITRE ATT&CK: T1070.003, T1685.004
 // Enterprise visibility: Direct
 

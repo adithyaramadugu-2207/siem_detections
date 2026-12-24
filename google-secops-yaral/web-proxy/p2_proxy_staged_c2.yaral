@@ -1,14 +1,17 @@
 // Description: A client reaches a tasking domain after a successful bootstrap request for the same campaign.
 // CVE: No specific CVE mapped
+// Rule name: Client reaches a tasking domain after a successful bootstrap request for the same campaign
+// Prerequisites: Google SecOps | Web proxy | Proxy HTTP decisions with stable client identity and current high confidence campaign and role enrichment. Sigma requires attack/proxy_channels.py.
+// UDM events and products: ProxyCampaignHit
+// Required UDM fields: metadata.product_event_type, principal.hostname, security_result.rule_name, additional.fields["Confidence"], additional.fields["Role"], security_result.action, target.hostname, network.http.response_code, metadata.event_timestamp.seconds
 // Severity: HIGH
 // Rationale: Two distinct infrastructure roles may indicate progression to active command delivery.
-// Source: Proxy HTTP decisions with stable client identity and current high confidence campaign and role enrichment. Sigma requires attack/proxy_channels.py.
 // Tuning: Exclude sandbox fetches and verify independent role attribution and the original session timeline.
 // MITRE ATT&CK: T1104
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_proxy_staged_c2 {
+rule client_reaches_a_tasking_domain_after_a_successful_bootstrap_request_for_the_same_campaign {
   meta:
     author = "Detection Engineering"
     description = "A client reaches a tasking domain after a successful bootstrap request for the same campaign."

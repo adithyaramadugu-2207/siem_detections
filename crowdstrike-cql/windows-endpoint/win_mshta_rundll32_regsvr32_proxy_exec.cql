@@ -1,7 +1,11 @@
 // Description: Flags signed Windows utilities invoked with remote URLs or script execution indicators.
 // CVE: No specific CVE mapped
+// Rule name: Signed Windows utilities invoked with remote URLs or script execution indicators
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, ComputerName, UserName
+// Related YARA-L rule: signed_windows_utilities_invoked_with_remote_urls_or_script_execution_indicators
 // Severity: HIGH
-// Related YARA-L rule: win_mshta_rundll32_regsvr32_proxy_exec
 // MITRE ATT&CK: T1218.005, T1218.010, T1218.011
 // Enterprise visibility: Partial
 

@@ -1,14 +1,18 @@
 // Description: A tracked Windows parent starts a bare net.exe command resolved to an unapproved public or temporary executable.
 // CVE: No specific CVE mapped
+// Rule name: Tracked Windows parent starts a bare net.exe command resolved to an unapproved public or temporary executable
+// Prerequisites: Google SecOps | Endpoint alerts | Windows process creation with original arguments and parent and child digests joined to the release inventory.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, principal.process.file.sha256, target.process.command_line, target.process.file.full_path, target.process.file.sha256, metadata.id
+// Populate reference lists: %tracked_system_net_callers, %approved_system_net_hashes
 // Severity: HIGH
 // Rationale: A trusted caller may have selected a substituted executable ahead of the expected Windows utility.
-// Source: Windows process creation with original arguments and parent and child digests joined to the release inventory.
 // Tuning: Check application wrappers and approved test harnesses. Confirm the original invocation, working directory and search order.
 // MITRE ATT&CK: T1574.008
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule review_unexpected_net_resolution {
+rule tracked_windows_parent_starts_a_bare_net_exe_command_resolved_to_an_unapproved_public_or_temporary_executable {
   meta:
     author = "Detection Engineering"
     description = "A tracked Windows parent starts a bare net.exe command resolved to an unapproved public or temporary executable."

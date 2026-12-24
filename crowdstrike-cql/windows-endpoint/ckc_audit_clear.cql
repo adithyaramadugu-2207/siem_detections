@@ -1,5 +1,10 @@
 // Description: Windows event utility clears the Security log.
 // CVE: No specific CVE mapped
+// Rule name: Windows event utility clears the Security log
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, ParentBaseFileName, TargetProcessId
+// Related YARA-L rule: windows_event_utility_clears_the_security_log
 // Severity: HIGH
 // Rationale: Loss of local evidence can conceal further activity.
 // Kill chain: Installation | Windows | Direct

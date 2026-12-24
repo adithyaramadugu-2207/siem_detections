@@ -1,12 +1,16 @@
 // Description: MSBuild references a project under a temporary Windows path.
 // CVE: No specific CVE mapped
+// Rule name: MSBuild references a project under a temporary Windows path
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: msbuild_references_a_project_under_a_temporary_windows_path
 // Severity: HIGH
 // Rationale: Build tasks can execute content from writable locations.
 // Source: Process creation with complete executable path, host and arguments.
 // Tuning: Exclude approved build agents and inspect the complete project path.
 // MITRE ATT&CK: T1127.001
 // Enterprise visibility: Partial
-// Related YARA-L rule: v20_msbuild_temp_project
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|[\\\/])MSBuild\.exe$/i

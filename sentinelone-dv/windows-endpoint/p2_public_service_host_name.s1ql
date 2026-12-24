@@ -1,12 +1,16 @@
 // Description: A copy command references a system service host name under the public profile.
 // CVE: No specific CVE mapped
+// Rule name: Copy command references a system service host name under the public profile
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: copy_command_references_a_system_service_host_name_under_the_public_profile
 // Severity: HIGH
 // Rationale: A trusted filename in a shared folder may conceal a substituted executable.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Verify the destination, signature and actual execution and exclude forensic copies.
 // MITRE ATT&CK: T1036.005
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_public_service_host_name
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "cmd.exe"
 AND TgtProcCmdLine ContainsCIS " copy "

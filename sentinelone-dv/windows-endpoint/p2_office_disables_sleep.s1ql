@@ -1,12 +1,16 @@
 // Description: Office requests disabling the AC standby timeout.
 // CVE: No specific CVE mapped
+// Rule name: Office requests disabling the AC standby timeout
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, SrcProcName, TgtProcCmdLine
+// Related YARA-L rule: office_requests_disabling_the_ac_standby_timeout
 // Severity: HIGH
 // Rationale: An unattended workstation may remain accessible for longer.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Confirm the active plan changed and exclude approved presentation workflows.
 // MITRE ATT&CK: T1653
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_office_disables_sleep
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powercfg.exe"
 AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")

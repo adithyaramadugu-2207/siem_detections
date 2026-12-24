@@ -1,5 +1,10 @@
 // Description: A Bash command appends to an SSH authorized keys file.
 // CVE: No specific CVE mapped
+// Rule name: Bash command appends to an SSH authorized keys file
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, ParentBaseFileName, TargetProcessId
+// Related YARA-L rule: bash_command_appends_to_an_ssh_authorized_keys_file
 // Severity: HIGH
 // Rationale: An added key may bypass account password rotation.
 // Kill chain: Installation | Linux | Direct

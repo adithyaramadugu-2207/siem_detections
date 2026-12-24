@@ -1,14 +1,17 @@
 // Description: Inline Python references a ctypes library load and a shared object under shared memory.
 // CVE: No specific CVE mapped
+// Rule name: Inline Python references a ctypes library load and a shared object under shared memory
+// Prerequisites: Google SecOps | Linux | Linux process creation with host, target image and arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: MEDIUM
 // Rationale: A native module in shared memory can execute outside managed software locations.
-// Source: Linux process creation with host, target image and arguments.
 // Tuning: Review JIT tooling and build workers. Verify actual loaded library path and process mappings.
 // MITRE ATT&CK: T1129
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule review_python_shm_module {
+rule inline_python_references_a_ctypes_library_load_and_a_shared_object_under_shared_memory {
   meta:
     author = "Detection Engineering"
     description = "Inline Python references a ctypes library load and a shared object under shared memory."

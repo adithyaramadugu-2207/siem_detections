@@ -1,12 +1,16 @@
 // Description: Registry console points Winlogon Userinit at a public user path.
 // CVE: No specific CVE mapped
+// Rule name: Registry console points Winlogon Userinit at a public user path
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: registry_console_points_winlogon_userinit_at_a_public_user_path
 // Severity: HIGH
 // Rationale: User-writable logon components can execute at each sign-in.
 // Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Review kiosk customization and validate the resulting value and ACLs.
 // MITRE ATT&CK: T1547.004
 // Enterprise visibility: Direct
-// Related YARA-L rule: p1_winlogon_userinit
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "reg.exe"
 AND TgtProcCmdLine ContainsCIS " add "

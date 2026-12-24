@@ -1,12 +1,16 @@
 // Description: PowerShell requests version two alongside hidden encoded execution.
 // CVE: No specific CVE mapped
+// Rule name: PowerShell requests version two alongside hidden encoded execution
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, event_platform, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: powershell_requests_version_two_alongside_hidden_encoded_execution
 // Severity: MEDIUM
 // Rationale: A legacy engine request may reduce modern logging coverage.
 // Source: Windows process creation with full image path, host and command line.
 // Tuning: Check legacy automation and confirm actual engine startup and version.
 // MITRE ATT&CK: T1689
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_legacy_powershell_encoded
 
 #event_simpleName=ProcessRollup2 event_platform=Win
 | ImageFileName=/(^|[\\\/])powershell\.exe$/i

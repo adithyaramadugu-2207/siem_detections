@@ -1,15 +1,18 @@
 // Description: Audit shows a newly created cluster binding to cluster-admin.
 // CVE: No specific CVE mapped
+// Rule name: Audit shows a newly created cluster binding to cluster-admin
+// Prerequisites: Google SecOps | Containers kubernetes | Kubernetes audit with verb mapped to operation, stage to description and requestBody.roleRef.name to target group.
+// UDM events and products: KUBERNETES_AUDIT, create
+// Required UDM fields: metadata.log_type, target.url, metadata.description, target.group.group_display_name, metadata.product_event_type, metadata.id
 // Severity: HIGH
 // Rationale: A cluster-wide admin binding can preserve unrestricted access.
 // Kill chain: Installation | Kubernetes | Direct
 // MITRE ATT&CK: T1098.006 Additional Container Cluster Roles | TA0003 Persistence, TA0004 Privilege Escalation
-// Data: Kubernetes audit with verb mapped to operation, stage to description and requestBody.roleRef.name to target group.
 // False positives: Platform bootstrap and break-glass operations.
 // Tuning: Exclude known cluster bootstrap identities after confirming binding subjects.
 // Match: One matching event
 
-rule ckc_cluster_admin_binding {
+rule audit_shows_a_newly_created_cluster_binding_to_cluster_admin {
   meta:
     author = "Detection Engineering"
     description = "Audit shows a newly created cluster binding to cluster-admin."

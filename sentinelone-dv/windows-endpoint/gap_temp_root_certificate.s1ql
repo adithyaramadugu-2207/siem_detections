@@ -1,12 +1,16 @@
 // Description: Certificate utility adds a temporary CER file to a root trust store.
 // CVE: No specific CVE mapped
+// Rule name: Certificate utility adds a temporary CER file to a root trust store
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: certificate_utility_adds_a_temporary_cer_file_to_a_root_trust_store
 // Severity: HIGH
 // Rationale: An unapproved root can enable trusted interception.
 // Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Verify enterprise PKI deployment and certificate fingerprint.
 // MITRE ATT&CK: T1553.004
 // Enterprise visibility: Direct
-// Related YARA-L rule: gap_temp_root_certificate
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "certutil.exe"
 AND TgtProcCmdLine ContainsCIS "-addstore"

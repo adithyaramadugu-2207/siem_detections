@@ -1,12 +1,16 @@
 // Description: PowerShell references the user domain alongside key derivation and in-memory assembly loading.
 // CVE: No specific CVE mapped
+// Rule name: PowerShell references the user domain alongside key derivation and in-memory assembly loading
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: powershell_references_the_user_domain_alongside_key_derivation_and_in_memory_assembly_loading
 // Severity: HIGH
 // Rationale: A loader may bind payload decryption to a target domain.
 // Source: Windows process creation with hostname, image path and full arguments.
 // Tuning: Exclude enterprise licensing and confirm the domain actually contributes to the decryption key.
 // MITRE ATT&CK: T1480.001
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_domain_bound_decryption
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
 AND TgtProcCmdLine ContainsCIS "$env:USERDOMAIN"

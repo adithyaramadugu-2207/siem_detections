@@ -1,12 +1,16 @@
 // Description: Office references a recursive bare directory listing under the public profile.
 // CVE: No specific CVE mapped
+// Rule name: Office references a recursive bare directory listing under the public profile
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, ParentBaseFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: office_references_a_recursive_bare_directory_listing_under_the_public_profile
 // Severity: MEDIUM
 // Rationale: Bulk path discovery can precede collection of sensitive files.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Verify the effective directory and approved reporting templates.
 // MITRE ATT&CK: T1083
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_office_recursive_listing
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)cmd\.exe$/i

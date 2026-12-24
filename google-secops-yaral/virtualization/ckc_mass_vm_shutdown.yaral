@@ -1,15 +1,18 @@
 // Description: One operator powers off five distinct virtual machines.
 // CVE: No specific CVE mapped
+// Rule name: One operator powers off five distinct virtual machines
+// Prerequisites: Google SecOps | Virtualization | vCenter VmPoweredOffEvent with operator and unique VM name.
+// UDM events and products: VMWARE_VCENTER
+// Required UDM fields: metadata.log_type, metadata.product_event_type, principal.user.userid, target.resource.name
 // Severity: HIGH
 // Rationale: Rapid shutdown can interrupt multiple dependent services.
 // Kill chain: Actions on objectives | VMware vCenter | Partial
 // MITRE ATT&CK: T1529 System Shutdown/Reboot | TA0040 Impact
-// Data: vCenter VmPoweredOffEvent with operator and unique VM name.
 // False positives: Cluster maintenance or disaster recovery.
 // Tuning: Correlate with approved change windows and distinguish HA failover.
 // Match: 5 distinct target.resource.name values per principal.user.userid in 10m
 
-rule ckc_mass_vm_shutdown {
+rule one_operator_powers_off_five_distinct_virtual_machines {
   meta:
     author = "Detection Engineering"
     description = "One operator powers off five distinct virtual machines."

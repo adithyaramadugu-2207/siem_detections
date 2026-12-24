@@ -1,8 +1,12 @@
 // Description: Flags BLF file writes in user-writable Windows directories.
 // CVE: CVE-2025-29824 (CLFS activity, exploitation unconfirmed)
+// Rule name: Non-SYSTEM BLF file creation in a user-writable path with a SYSTEM shell or loader on the same host
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: /FileWritten$/
+// Query fields: #event_simpleName, TargetFileName, @timestamp, cid, aid, ComputerName
+// Related YARA-L rule: non_system_blf_file_creation_in_a_user_writable_path_with_a_system_shell_or_loader_on_the_same_host
 // Reference: https://www.microsoft.com/en-us/security/blog/2025/04/08/exploitation-of-clfs-zero-day-leads-to-ransomware-activity/
 // Severity: HIGH
-// Related YARA-L rule: windows_blf_write_and_system_shell
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
 

@@ -1,12 +1,16 @@
 // Description: Registry console writes the LSA security package list.
 // CVE: No specific CVE mapped
+// Rule name: Registry console writes the LSA security package list
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: registry_console_writes_the_lsa_security_package_list
 // Severity: HIGH
 // Rationale: Security support providers may receive sensitive authentication material.
 // Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Check VPN or SSO installations and verify package signatures.
 // MITRE ATT&CK: T1547.005
 // Enterprise visibility: Direct
-// Related YARA-L rule: p1_lsa_security_packages
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)reg\.exe$/i

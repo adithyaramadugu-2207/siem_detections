@@ -1,14 +1,17 @@
 // Description: S3 lifecycle configuration references one-day expiration.
 // CVE: No specific CVE mapped
+// Rule name: S3 lifecycle configuration references one-day expiration
+// Prerequisites: Google SecOps | Cloud infrastructure | CloudTrail PutBucketLifecycle with parsed expiration days normalized in description.
+// UDM events and products: AWS_CLOUDTRAIL
+// Required UDM fields: metadata.log_type, target.application, metadata.product_event_type, metadata.description, metadata.id
 // Severity: HIGH
 // Rationale: Short expiry can place production objects at risk of deletion.
-// Source: CloudTrail PutBucketLifecycle with parsed expiration days normalized in description.
 // Tuning: Exclude temporary test buckets and check scope and version recovery.
 // MITRE ATT&CK: T1485.001
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule v20_s3_lifecycle_expiry {
+rule s3_lifecycle_configuration_references_one_day_expiration {
   meta:
     author = "Detection Engineering"
     description = "S3 lifecycle configuration references one-day expiration."

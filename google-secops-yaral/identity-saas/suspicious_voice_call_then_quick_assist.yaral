@@ -1,14 +1,18 @@
 // Description: An employee launches Quick Assist shortly after answering an external voice call flagged for impersonation.
 // CVE: No specific CVE mapped
+// Rule name: Employee launches Quick Assist shortly after answering an external voice call flagged for impersonation
+// Prerequisites: Google SecOps | Identity and SaaS | Voice security records with recipient identity and answered call status plus Windows process creation.
+// UDM events and products: USER_COMMUNICATION, PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, metadata.product_name, metadata.product_event_type, security_result.rule_name, target.user.userid, principal.user.userid, principal.hostname, target.process.file.full_path
+// Populate reference lists: %voice_security_products, %answered_external_voice_events, %voice_impersonation_verdicts
 // Severity: HIGH
 // Rationale: An impersonator may be persuading the recipient to grant interactive access.
-// Source: Voice security records with recipient identity and answered call status plus Windows process creation.
 // Tuning: Verify the support case using a trusted channel. Review contracted help desks and simulations.
 // MITRE ATT&CK: T1566.004
 // Enterprise visibility: Partial
 // Match window: 15m after $call
 
-rule suspicious_voice_call_then_quick_assist {
+rule employee_launches_quick_assist_shortly_after_answering_an_external_voice_call_flagged_for_impersonation {
   meta:
     author = "Detection Engineering"
     description = "An employee launches Quick Assist shortly after answering an external voice call flagged for impersonation."

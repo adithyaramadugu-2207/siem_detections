@@ -1,15 +1,17 @@
 // Description: A database statement exports rows to an external storage location.
 // CVE: No specific CVE mapped
+// Rule name: Database statement exports rows to an external storage location
+// Prerequisites: Google SecOps | Database, DLP and storage | SQL audit normalized statement description with actor identity.
+// Required UDM fields: metadata.product_name, metadata.description, principal.user.userid, metadata.id
 // Severity: HIGH
 // Rationale: Database-native extraction can bypass endpoint visibility.
 // Kill chain: Actions on objectives | Database audit | Partial
 // MITRE ATT&CK: T1213.006 Databases | TA0009 Collection
-// Data: SQL audit normalized statement description with actor identity.
 // False positives: Data warehouse exports and analytics pipelines.
 // Tuning: Exclude scheduled roles and validate destination ownership.
 // Match: One matching event
 
-rule ckc_sql_export {
+rule database_statement_exports_rows_to_an_external_storage_location {
   meta:
     author = "Detection Engineering"
     description = "A database statement exports rows to an external storage location."

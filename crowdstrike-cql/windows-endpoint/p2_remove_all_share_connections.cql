@@ -1,12 +1,16 @@
 // Description: Net requests unattended removal of all network connections.
 // CVE: No specific CVE mapped
+// Rule name: Net requests unattended removal of all network connections
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: net_requests_unattended_removal_of_all_network_connections
 // Severity: MEDIUM
 // Rationale: Bulk disconnection can remove evidence of remote share use.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Exclude managed logoff scripts and confirm recent share access.
 // MITRE ATT&CK: T1070.005
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_remove_all_share_connections
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)net\.exe$/i

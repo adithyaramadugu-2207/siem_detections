@@ -1,14 +1,17 @@
 // Description: PowerShell appends to a profile in a command referencing Base64 decoding.
 // CVE: No specific CVE mapped
+// Rule name: PowerShell appends to a profile in a command referencing Base64 decoding
+// Prerequisites: Google SecOps | Windows | Windows process creation with host, image path and complete arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: A profile change may persist code across interactive sessions.
-// Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Confirm the actual file write and inspect managed profile bootstrap tasks.
 // MITRE ATT&CK: T1546.013
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule signal_profile_append {
+rule powershell_appends_to_a_profile_in_a_command_referencing_base64_decoding {
   meta:
     author = "Detection Engineering"
     description = "PowerShell appends to a profile in a command referencing Base64 decoding."

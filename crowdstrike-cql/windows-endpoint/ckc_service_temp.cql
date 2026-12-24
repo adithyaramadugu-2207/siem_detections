@@ -1,5 +1,10 @@
 // Description: Service Control creates a service referencing a temporary path.
 // CVE: No specific CVE mapped
+// Rule name: Service Control creates a service referencing a temporary path
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, ParentBaseFileName, TargetProcessId
+// Related YARA-L rule: service_control_creates_a_service_referencing_a_temporary_path
 // Severity: HIGH
 // Rationale: A writable path can supply a privileged service executable.
 // Kill chain: Installation | Windows | Direct

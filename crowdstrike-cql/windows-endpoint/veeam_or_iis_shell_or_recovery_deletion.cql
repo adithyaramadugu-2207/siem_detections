@@ -1,7 +1,11 @@
 // Description: Flags Veeam or IIS child commands and commands targeting backup or recovery services.
 // CVE: No specific CVE mapped
+// Rule name: Veeam or IIS child commands and commands targeting backup or recovery services
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ParentBaseFileName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName
+// Related YARA-L rule: veeam_or_iis_child_commands_and_commands_targeting_backup_or_recovery_services
 // Severity: CRITICAL
-// Related YARA-L rule: veeam_or_iis_shell_or_recovery_deletion
 // MITRE ATT&CK: T1490
 // Enterprise visibility: Partial
 

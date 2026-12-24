@@ -1,12 +1,16 @@
 // Description: Launchctl requests a system bootstrap using a temporary property list.
 // CVE: No specific CVE mapped
+// Rule name: Launchctl requests a system bootstrap using a temporary property list
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Linux or macOS
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: launchctl_requests_a_system_bootstrap_using_a_temporary_property_list
 // Severity: HIGH
 // Rationale: A writable service definition may execute with elevated rights.
 // Source: macos process creation with host, target image and arguments.
 // Tuning: Review management deployments and actual launchd jobs.
 // MITRE ATT&CK: T1569.001
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_launchctl_tmp_bootstrap
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "launchctl"
 AND TgtProcCmdLine ContainsCIS " bootstrap "

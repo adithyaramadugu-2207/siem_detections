@@ -1,14 +1,17 @@
 // Description: Registry console requests a numbered cached domain logon value.
 // CVE: No specific CVE mapped
+// Rule name: Registry console requests a numbered cached domain logon value
+// Prerequisites: Google SecOps | Windows | Windows process creation with host, image path and complete arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: This protected value can contain cached domain credential material.
-// Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Check approved forensics. Confirm access status and token privileges without exporting values.
 // MITRE ATT&CK: T1003.005
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule priority_domain_cache_query {
+rule registry_console_requests_a_numbered_cached_domain_logon_value {
   meta:
     author = "Detection Engineering"
     description = "Registry console requests a numbered cached domain logon value."

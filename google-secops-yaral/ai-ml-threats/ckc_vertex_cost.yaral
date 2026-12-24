@@ -1,15 +1,18 @@
 // Description: One caller issues 500 Vertex generative inference requests.
 // CVE: No specific CVE mapped
+// Rule name: One caller issues 500 Vertex generative inference requests
+// Prerequisites: Google SecOps | AI and ML | GCP Data Access audit PredictionService calls with per-request identity.
+// UDM events and products: GCP_CLOUDAUDIT
+// Required UDM fields: metadata.log_type, metadata.product_event_type, principal.user.userid, metadata.id
 // Severity: HIGH
 // Rationale: Bursts can indicate quota abuse or hijacked credentials.
 // Kill chain: Actions on objectives | Google Vertex AI | Partial
 // MITRE ATT&CK: T1496.004 Cloud Service Hijacking | TA0040 Impact
-// Data: GCP Data Access audit PredictionService calls with per-request identity.
 // False positives: Planned batch evaluation.
 // Tuning: Tune by project and correlate with spend and service quotas.
 // Match: 500 distinct metadata.id values per principal.user.userid in 5m
 
-rule ckc_vertex_cost {
+rule one_caller_issues_500_vertex_generative_inference_requests {
   meta:
     author = "Detection Engineering"
     description = "One caller issues 500 Vertex generative inference requests."

@@ -1,15 +1,18 @@
 // Description: VPN appliance accepts a session flagged by its authentication risk engine.
 // CVE: No specific CVE mapped
+// Rule name: VPN appliance accepts a session flagged by its authentication risk engine
+// Prerequisites: Google SecOps | VPN and remote access | GlobalProtect, FortiGate or NetScaler VPN decision with anonymizer finding.
+// UDM events and products: USER_LOGIN
+// Required UDM fields: metadata.event_type, metadata.product_name, security_result.rule_name, security_result.action, principal.user.userid, principal.ip, metadata.id
 // Severity: HIGH
 // Rationale: Remote access was granted from an unusual network.
 // Kill chain: Exploitation | VPN appliances | Partial
 // MITRE ATT&CK: T1133 External Remote Services | TA0003 Persistence, TA0001 Initial Access
-// Data: GlobalProtect, FortiGate or NetScaler VPN decision with anonymizer finding.
 // False positives: Travelers using legitimate privacy relays.
 // Tuning: Exclude sanctioned relays after confirming device assurance and MFA.
 // Match: One matching event
 
-rule ckc_vpn_anonymous_login {
+rule vpn_appliance_accepts_a_session_flagged_by_its_authentication_risk_engine {
   meta:
     author = "Detection Engineering"
     description = "VPN appliance accepts a session flagged by its authentication risk engine."

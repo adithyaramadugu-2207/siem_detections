@@ -1,7 +1,11 @@
 // Description: Flags changes to Windows Run or RunOnce persistence keys.
 // CVE: No specific CVE mapped
+// Rule name: Changes to Windows Run or RunOnce persistence keys
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: /RegValueUpdate/
+// Query fields: #event_simpleName, RegObjectName, @timestamp, cid, ComputerName, UserName, RegStringValue
+// Related YARA-L rule: changes_to_windows_run_or_runonce_persistence_keys
 // Severity: MEDIUM
-// Related YARA-L rule: win_registry_run_key_modification
 // MITRE ATT&CK: T1547.001
 // Enterprise visibility: Direct
 

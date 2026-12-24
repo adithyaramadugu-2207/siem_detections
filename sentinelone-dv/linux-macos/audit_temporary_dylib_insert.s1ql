@@ -1,12 +1,16 @@
 // Description: Mach-O editing utility requests adding a temporary dynamic library to an installed application.
 // CVE: No specific CVE mapped
+// Rule name: Mach-O editing utility requests adding a temporary dynamic library to an installed application
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Unix
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: mach_o_editing_utility_requests_adding_a_temporary_dynamic_library_to_an_installed_application
 // Severity: HIGH
 // Rationale: An added library load command can execute code at application startup.
 // Source: Unix process creation with host, image path and complete arguments.
 // Tuning: Verify approved instrumentation, actual load commands and application signing state.
 // MITRE ATT&CK: T1546.006
 // Enterprise visibility: Direct
-// Related YARA-L rule: audit_temporary_dylib_insert
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "insert_dylib"
 AND TgtProcCmdLine ContainsCIS "/tmp/"

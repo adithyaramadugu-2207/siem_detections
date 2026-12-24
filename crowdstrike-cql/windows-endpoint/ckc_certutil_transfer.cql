@@ -1,5 +1,10 @@
 // Description: Certificate utility references URL caching and an HTTPS source.
 // CVE: No specific CVE mapped
+// Rule name: Certificate utility references URL caching and an HTTPS source
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, ParentBaseFileName, TargetProcessId
+// Related YARA-L rule: certificate_utility_references_url_caching_and_an_https_source
 // Severity: HIGH
 // Rationale: The utility may transfer a second stage without a browser.
 // Kill chain: Command and control | Windows | Direct

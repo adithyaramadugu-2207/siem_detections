@@ -1,14 +1,17 @@
 // Description: Repeated control frames contain mostly nonsemantic padding.
 // CVE: No specific CVE mapped
+// Rule name: Repeated control frames contain mostly nonsemantic padding
+// Prerequisites: Google SecOps | Web proxy | Normalized ProtocolTrace evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+// UDM events and products: ProtocolTrace
+// Required UDM fields: metadata.product_event_type, metadata.product_log_id, additional.fields["PeerVerdict"], additional.fields["Decoder"], additional.fields["Padding"], additional.fields["PaddingPercent"], additional.fields["DistinctFrames"], metadata.id
 // Severity: HIGH
 // Rationale: Padding can obscure a known command stream.
-// Source: Normalized ProtocolTrace evidence with a unique EvidenceId. See attack/README.md for collection requirements.
 // Tuning: Exclude documented framing and confirm decoded message boundaries.
 // MITRE ATT&CK: T1001.001
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_padded_control_frames {
+rule repeated_control_frames_contain_mostly_nonsemantic_padding {
   meta:
     author = "Detection Engineering"
     description = "Repeated control frames contain mostly nonsemantic padding."

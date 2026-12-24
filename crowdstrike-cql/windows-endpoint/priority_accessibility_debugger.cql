@@ -1,12 +1,16 @@
 // Description: Registry console sets a debugger for the Sticky Keys executable.
 // CVE: No specific CVE mapped
+// Rule name: Registry console sets a debugger for the Sticky Keys executable
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: registry_console_sets_a_debugger_for_the_sticky_keys_executable
 // Severity: HIGH
 // Rationale: Accessibility program redirection may enable unexpected execution at sign-in.
 // Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Validate authorized debugging and check effective debugger data. Deduplicate the broader IFEO alert.
 // MITRE ATT&CK: T1546.008
 // Enterprise visibility: Direct
-// Related YARA-L rule: priority_accessibility_debugger
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)reg\.exe$/i

@@ -1,15 +1,18 @@
 // Description: One vault user generates ten password retrieval records.
 // CVE: No specific CVE mapped
+// Rule name: One vault user generates ten password retrieval records
+// Prerequisites: Google SecOps | Secrets and PAM | CyberArk PAM English audit messages with operator identity.
+// UDM events and products: CYBERARK_PAM
+// Required UDM fields: metadata.log_type, metadata.description, principal.user.userid, metadata.id
 // Severity: HIGH
 // Rationale: Interactive password retrieval at scale can enable privileged takeover.
 // Kill chain: Actions on objectives | CyberArk | Partial
 // MITRE ATT&CK: T1555.005 Password Managers | TA0006 Credential Access
-// Data: CyberArk PAM English audit messages with operator identity.
 // False positives: Automated rotation and connection brokers.
 // Tuning: Exclude verified CPM and broker users and check unique account targets.
 // Match: 10 distinct metadata.id values per principal.user.userid in 5m
 
-rule ckc_vault_retrieval {
+rule one_vault_user_generates_ten_password_retrieval_records {
   meta:
     author = "Detection Engineering"
     description = "One vault user generates ten password retrieval records."

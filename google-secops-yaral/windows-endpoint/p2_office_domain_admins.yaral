@@ -1,14 +1,17 @@
 // Description: Office invokes Net against the Domain Admins group.
 // CVE: No specific CVE mapped
+// Rule name: Office invokes Net against the Domain Admins group
+// Prerequisites: Google SecOps | Windows | Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, principal.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: Domain privilege discovery can precede targeting.
-// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Verify read versus membership modification and approved administration.
 // MITRE ATT&CK: T1069.002
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_office_domain_admins {
+rule office_invokes_net_against_the_domain_admins_group {
   meta:
     author = "Detection Engineering"
     description = "Office invokes Net against the Domain Admins group."

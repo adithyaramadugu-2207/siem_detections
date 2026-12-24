@@ -1,14 +1,17 @@
 // Description: One source requests successful Kerberos tickets without preauthentication for three accounts.
 // CVE: No specific CVE mapped
+// Rule name: One source requests successful Kerberos tickets without preauthentication for three accounts
+// Prerequisites: Google SecOps | Identity and SaaS | Windows DC event 4768 with target account and normalized PreAuthType in description.
+// UDM events and products: WINEVTLOG, 4768
+// Required UDM fields: metadata.log_type, metadata.product_event_type, security_result.action, metadata.description, target.user.userid, principal.ip
 // Severity: HIGH
 // Rationale: A cluster of preauthentication exemptions is unusual and puts credentials at risk.
-// Source: Windows DC event 4768 with target account and normalized PreAuthType in description.
 // Tuning: Exclude explicitly authorized legacy accounts and verify the DC source address.
 // MITRE ATT&CK: T1558.004
 // Enterprise visibility: Partial
 // Match window: 10m
 
-rule v20_asrep_no_preauth {
+rule one_source_requests_successful_kerberos_tickets_without_preauthentication_for_three_accounts {
   meta:
     author = "Detection Engineering"
     description = "One source requests successful Kerberos tickets without preauthentication for three accounts."

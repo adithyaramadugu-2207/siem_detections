@@ -1,14 +1,17 @@
 // Description: A stream with a TLS preamble carries independently decoded control traffic without a valid handshake.
 // CVE: No specific CVE mapped
+// Rule name: Stream with a TLS preamble carries independently decoded control traffic without a valid handshake
+// Prerequisites: Google SecOps | Web proxy | Normalized ProtocolTrace evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+// UDM events and products: ProtocolTrace
+// Required UDM fields: metadata.product_event_type, metadata.product_log_id, additional.fields["PeerVerdict"], additional.fields["ClaimedProtocol"], additional.fields["Handshake"], additional.fields["DecodedProtocol"], additional.fields["Bidirectional"], metadata.id
 // Severity: HIGH
 // Rationale: A false protocol identity can hide command traffic.
-// Source: Normalized ProtocolTrace evidence with a unique EvidenceId. See attack/README.md for collection requirements.
 // Tuning: Exclude incomplete captures and approved protocol multiplexers.
 // MITRE ATT&CK: T1001.003
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_protocol_claim_conflict {
+rule stream_with_a_tls_preamble_carries_independently_decoded_control_traffic_without_a_valid_handshake {
   meta:
     author = "Detection Engineering"
     description = "A stream with a TLS preamble carries independently decoded control traffic without a valid handshake."

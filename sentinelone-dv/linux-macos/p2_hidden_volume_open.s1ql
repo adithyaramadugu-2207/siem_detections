@@ -1,12 +1,16 @@
 // Description: A volume utility references a hidden container in temporary storage.
 // CVE: No specific CVE mapped
+// Rule name: Volume utility references a hidden container in temporary storage
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Linux
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: volume_utility_references_a_hidden_container_in_temporary_storage
 // Severity: MEDIUM
 // Rationale: A concealed volume can hide staged artifacts.
 // Source: Linux process creation with full image path, host and command line.
 // Tuning: Exclude authorized forensic mounts and verify the resulting device mapping.
 // MITRE ATT&CK: T1564.005
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_hidden_volume_open
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "cryptsetup"
 AND TgtProcCmdLine ContainsCIS "open"

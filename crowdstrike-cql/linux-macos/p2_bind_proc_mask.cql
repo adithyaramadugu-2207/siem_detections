@@ -1,12 +1,16 @@
 // Description: Bind mount references the null device and a procfs path.
 // CVE: No specific CVE mapped
+// Rule name: Bind mount references the null device and a procfs path
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: bind_mount_references_the_null_device_and_a_procfs_path
 // Severity: HIGH
 // Rationale: A procfs entry may become hidden from inspection.
-// Source: linux process creation with host, target image and arguments.
+// Source: Linux process creation with host, target image and arguments.
 // Tuning: Check mount direction, namespaces and legitimate container isolation.
 // MITRE ATT&CK: T1564.013
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_bind_proc_mask
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\/)mount$/i

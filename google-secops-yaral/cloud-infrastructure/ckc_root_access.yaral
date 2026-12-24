@@ -1,15 +1,18 @@
 // Description: CloudTrail records successful root console access.
 // CVE: No specific CVE mapped
+// Rule name: CloudTrail records successful root console access
+// Prerequisites: Google SecOps | Cloud infrastructure | AWS CloudTrail sign-in records with root ARN and ALLOW result.
+// UDM events and products: AWS_CLOUDTRAIL, ConsoleLogin
+// Required UDM fields: metadata.log_type, metadata.product_event_type, principal.user.userid, security_result.action, metadata.id
 // Severity: HIGH
 // Rationale: Root access bypasses ordinary delegated role boundaries.
 // Kill chain: Exploitation | AWS | Direct
 // MITRE ATT&CK: T1078.004 Cloud Accounts | TA0005 Stealth, TA0003 Persistence, TA0004 Privilege Escalation, TA0001 Initial Access
-// Data: AWS CloudTrail sign-in records with root ARN and ALLOW result.
 // False positives: Emergency account recovery.
 // Tuning: Require a corresponding approved incident and review root MFA.
 // Match: One matching event
 
-rule ckc_root_access {
+rule cloudtrail_records_successful_root_console_access {
   meta:
     author = "Detection Engineering"
     description = "CloudTrail records successful root console access."

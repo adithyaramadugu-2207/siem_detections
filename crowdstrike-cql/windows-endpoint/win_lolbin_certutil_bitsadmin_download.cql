@@ -1,7 +1,11 @@
 // Description: Flags Certutil or BITSAdmin commands with transfer or decoding indicators.
 // CVE: No specific CVE mapped
+// Rule name: Certutil or BITSAdmin commands with transfer or decoding indicators
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, ComputerName, UserName
+// Related YARA-L rule: certutil_or_bitsadmin_commands_with_transfer_or_decoding_indicators
 // Severity: HIGH
-// Related YARA-L rule: win_lolbin_certutil_bitsadmin_download
 // MITRE ATT&CK: T1105, T1140
 // Enterprise visibility: Partial
 

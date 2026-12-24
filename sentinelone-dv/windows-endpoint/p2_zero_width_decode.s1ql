@@ -1,12 +1,16 @@
 // Description: PowerShell references two zero width characters alongside decoding and dynamic execution.
 // CVE: No specific CVE mapped
+// Rule name: PowerShell references two zero width characters alongside decoding and dynamic execution
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: powershell_references_two_zero_width_characters_alongside_decoding_and_dynamic_execution
 // Severity: HIGH
 // Rationale: A decoder may recover executable content hidden in text.
 // Source: Windows process creation with hostname, image path and full arguments.
 // Tuning: Exclude encoding tests and verify character use and decoded script content.
 // MITRE ATT&CK: T1027.018
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_zero_width_decode
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
 AND TgtProcCmdLine ContainsCIS "[char]0x200B"

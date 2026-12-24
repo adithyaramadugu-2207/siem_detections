@@ -1,14 +1,17 @@
 // Description: An unmanaged destination receives a sensitive SFTP upload through a verified public-key exchange.
 // CVE: No specific CVE mapped
+// Rule name: Unmanaged destination receives a sensitive SFTP upload through a verified public-key exchange
+// Prerequisites: Google SecOps | Database, DLP and storage | Transfer DLP with final status and SSH session enrichment for key exchange and destination ownership.
+// Required UDM fields: metadata.product_name, metadata.product_event_type, security_result.rule_name, security_result.action, network.direction, network.sent_bytes, target.hostname, principal.user.userid, metadata.id
+// Populate reference lists: %transfer_dlp_products, %completed_sftp_public_key_exchange, %sensitive_unmanaged_upload_policies, %approved_sftp_partners
 // Severity: HIGH
 // Rationale: Classified data leaving through a separate encrypted channel may evade normal monitoring.
-// Source: Transfer DLP with final status and SSH session enrichment for key exchange and destination ownership.
 // Tuning: Verify the transfer was independent of any control channel and review partner approvals.
 // MITRE ATT&CK: T1048.002
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule audit_external_sftp_delivery {
+rule unmanaged_destination_receives_a_sensitive_sftp_upload_through_a_verified_public_key_exchange {
   meta:
     author = "Detection Engineering"
     description = "An unmanaged destination receives a sensitive SFTP upload through a verified public-key exchange."

@@ -1,15 +1,18 @@
 // Description: One CloudTrail principal issues 500 Bedrock inference requests.
 // CVE: No specific CVE mapped
+// Rule name: One CloudTrail principal issues 500 Bedrock inference requests
+// Prerequisites: Google SecOps | AI and ML | Bedrock runtime CloudTrail inference records with normalized caller identity.
+// UDM events and products: AWS_CLOUDTRAIL
+// Required UDM fields: metadata.log_type, target.application, metadata.product_event_type, principal.user.userid, metadata.id
 // Severity: HIGH
 // Rationale: High call volume can indicate unauthorized paid inference but does not prove charges.
 // Kill chain: Actions on objectives | Amazon Bedrock | Partial
 // MITRE ATT&CK: T1496.004 Cloud Service Hijacking | TA0040 Impact
-// Data: Bedrock runtime CloudTrail inference records with normalized caller identity.
 // False positives: Load tests and production batch inference.
 // Tuning: Baseline by workload and check token usage, errors and actual cost.
 // Match: 500 distinct metadata.id values per principal.user.userid in 5m
 
-rule ckc_bedrock_cost {
+rule one_cloudtrail_principal_issues_500_bedrock_inference_requests {
   meta:
     author = "Detection Engineering"
     description = "One CloudTrail principal issues 500 Bedrock inference requests."

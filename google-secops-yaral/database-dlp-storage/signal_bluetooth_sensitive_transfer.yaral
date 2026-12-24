@@ -1,14 +1,17 @@
 // Description: DLP records a completed sensitive file transfer to an unmanaged Bluetooth receiver.
 // CVE: No specific CVE mapped
+// Rule name: DLP records a completed sensitive file transfer to an unmanaged Bluetooth receiver
+// Prerequisites: Google SecOps | Database, DLP and storage | Central device DLP verdict with transfer status, content classification and validated receiver ID.
+// Required UDM fields: metadata.product_name, metadata.product_event_type, security_result.action, security_result.rule_name, principal.user.userid, target.asset_id, target.file.size, metadata.id
+// Populate reference lists: %transfer_dlp_products, %completed_bluetooth_sends, %sensitive_unmanaged_bluetooth_policies
 // Severity: HIGH
 // Rationale: Short-range file delivery can bypass monitored enterprise egress paths.
-// Source: Central device DLP verdict with transfer status, content classification and validated receiver ID.
 // Tuning: Validate authorized peripheral workflows and verify transfer completion and receiver ownership.
 // MITRE ATT&CK: T1011.001
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule signal_bluetooth_sensitive_transfer {
+rule dlp_records_a_completed_sensitive_file_transfer_to_an_unmanaged_bluetooth_receiver {
   meta:
     author = "Detection Engineering"
     description = "DLP records a completed sensitive file transfer to an unmanaged Bluetooth receiver."

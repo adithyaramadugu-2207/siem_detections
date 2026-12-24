@@ -1,14 +1,17 @@
 // Description: Kubectl requests an interactive shell in the system namespace.
 // CVE: No specific CVE mapped
+// Rule name: Kubectl requests an interactive shell in the system namespace
+// Prerequisites: Google SecOps | Containers kubernetes | Linux process creation with host, target image and arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: Interactive access can expose cluster control workloads.
-// Source: linux process creation with host, target image and arguments.
 // Tuning: Verify the explicit namespace and maintenance authorization in audit logs.
 // MITRE ATT&CK: T1059.013
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule p2_container_interactive_exec {
+rule kubectl_requests_an_interactive_shell_in_the_system_namespace {
   meta:
     author = "Detection Engineering"
     description = "Kubectl requests an interactive shell in the system namespace."

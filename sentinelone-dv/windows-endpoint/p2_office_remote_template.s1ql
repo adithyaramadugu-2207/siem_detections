@@ -1,12 +1,16 @@
 // Description: Office starts PowerShell referencing a remote Word document template.
 // CVE: No specific CVE mapped
+// Rule name: Office starts PowerShell referencing a remote Word document template
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, SrcProcName, TgtProcCmdLine
+// Related YARA-L rule: office_starts_powershell_referencing_a_remote_word_document_template
 // Severity: HIGH
 // Rationale: A remote template can change document behavior after delivery.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Confirm the template assignment and check approved document management domains.
 // MITRE ATT&CK: T1221
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_office_remote_template
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
 AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")

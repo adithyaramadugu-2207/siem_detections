@@ -1,11 +1,15 @@
 // Description: Linux copy references temporary storage and an XDG autostart entry.
 // CVE: No specific CVE mapped
+// Rule name: Linux copy references temporary storage and an XDG autostart entry
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Linux
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: linux_copy_references_temporary_storage_and_an_xdg_autostart_entry
 // Severity: HIGH
 // Rationale: User startup files can run on subsequent desktop logins.
 // Source: Process creation with complete executable path, host and arguments.
 // Tuning: Verify managed desktop provisioning and inspect the destination entry.
 // MITRE ATT&CK: T1547.013
 // Enterprise visibility: Partial
-// Related YARA-L rule: v20_xdg_autostart_copy
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "cp" AND TgtProcCmdLine ContainsCIS "/tmp/" AND TgtProcCmdLine ContainsCIS ".desktop" AND TgtProcCmdLine ContainsCIS "/.config/autostart"

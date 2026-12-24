@@ -1,15 +1,18 @@
 // Description: A web worker directly adds an OpenRC service to the default runlevel.
 // CVE: No specific CVE mapped
+// Rule name: Web worker directly adds an OpenRC service to the default runlevel
+// Prerequisites: Google SecOps | Linux | Linux process launches with command line and parent image.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, principal.process.file.full_path, target.process.command_line, metadata.id
 // Severity: MEDIUM
 // Rationale: An unexpected boot registration can persist after restart. Success remains unverified.
 // MITRE ATT&CK: T1547
 // Enterprise visibility: Partial
 // Kill chain: Installation
-// Data: Linux process launches with command line and parent image.
 // False positives and tuning: Exclude approved management portals and verify runlevel membership.
 // Reference: https://attack.mitre.org/techniques/T1547/
 
-rule parent_web_openrc_boot {
+rule web_worker_directly_adds_an_openrc_service_to_the_default_runlevel {
   meta:
     author = "Detection Engineering"
     description = "A web worker directly adds an OpenRC service to the default runlevel."

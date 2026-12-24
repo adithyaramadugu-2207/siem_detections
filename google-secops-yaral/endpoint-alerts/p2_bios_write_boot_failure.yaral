@@ -1,14 +1,17 @@
 // Description: An unapproved BIOS write precedes a failed integrity check and halted boot on the same server.
 // CVE: No specific CVE mapped
+// Rule name: Unapproved BIOS write precedes a failed integrity check and halted boot on the same server
+// Prerequisites: Google SecOps | Endpoint alerts | Out-of-band BIOS update audit and boot diagnostics joined to change control.
+// UDM events and products: FirmwareBootSequence
+// Required UDM fields: metadata.product_event_type, additional.fields["Component"], additional.fields["WriteResult"], additional.fields["NextBootIntegrity"], additional.fields["BootOutcome"], additional.fields["ChangeApproval"], principal.hostname, metadata.id
 // Severity: HIGH
 // Rationale: The sequence may indicate destructive firmware corruption and loss of availability.
-// Source: Out-of-band BIOS update audit and boot diagnostics joined to change control.
 // Tuning: Check failed maintenance and power events and confirm the failure from an independent management controller.
 // MITRE ATT&CK: T1495
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_bios_write_boot_failure {
+rule unapproved_bios_write_precedes_a_failed_integrity_check_and_halted_boot_on_the_same_server {
   meta:
     author = "Detection Engineering"
     description = "An unapproved BIOS write precedes a failed integrity check and halted boot on the same server."

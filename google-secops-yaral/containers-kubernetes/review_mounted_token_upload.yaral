@@ -1,14 +1,17 @@
 // Description: Curl arguments reference a mounted Kubernetes service account token as binary request data.
 // CVE: No specific CVE mapped
+// Rule name: Curl arguments reference a mounted Kubernetes service account token as binary request data
+// Prerequisites: Google SecOps | Containers kubernetes | Linux container process creation with host, target image and arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: A service credential may be disclosed to an unintended recipient.
-// Source: Linux container process creation with host, target image and arguments.
 // Tuning: Verify file access and destination ownership. Exclude approved token validation workflows and avoid logging credential contents.
 // MITRE ATT&CK: T1528
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule review_mounted_token_upload {
+rule curl_arguments_reference_a_mounted_kubernetes_service_account_token_as_binary_request_data {
   meta:
     author = "Detection Engineering"
     description = "Curl arguments reference a mounted Kubernetes service account token as binary request data."

@@ -1,14 +1,17 @@
 // Description: An observed Defender healthy display conflicts with independent disabled protection readings before and after it.
 // CVE: No specific CVE mapped
+// Rule name: Observed Defender healthy display conflicts with independent disabled protection readings before and after it
+// Prerequisites: Google SecOps | Endpoint alerts | Independent Windows Defender runtime probes and attested desktop observations on managed hosts.
+// Required UDM fields: metadata.product_name, metadata.product_event_type, principal.hostname, metadata.event_timestamp.seconds, metadata.id
+// Populate reference lists: %defender_runtime_probes, %defender_inactive_readings, %defender_active_required_hosts, %desktop_state_collectors, %defender_ui_protected_readings
 // Severity: HIGH
 // Rationale: A misleading security display may conceal an ongoing protection outage.
-// Source: Independent Windows Defender runtime probes and attested desktop observations on managed hosts.
 // Tuning: Check stale dashboards, passive mode and maintenance. Confirm UI process identity, signing and service state.
 // MITRE ATT&CK: T1685.003
 // Enterprise visibility: Partial
 // Match window: 15m after $before_state
 
-rule review_defender_ui_conflict {
+rule observed_defender_healthy_display_conflicts_with_independent_disabled_protection_readings_before_and_after_it {
   meta:
     author = "Detection Engineering"
     description = "An observed Defender healthy display conflicts with independent disabled protection readings before and after it."

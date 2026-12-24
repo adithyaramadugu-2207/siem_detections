@@ -1,14 +1,17 @@
 // Description: A sandbox observes a malicious caller completing an unexpected operation through a privileged XPC service.
 // CVE: No specific CVE mapped
+// Rule name: Sandbox observes a malicious caller completing an unexpected operation through a privileged XPC service
+// Prerequisites: Google SecOps | Endpoint alerts | Normalized SandboxXpcTrace evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+// UDM events and products: SandboxXpcTrace
+// Required UDM fields: metadata.product_event_type, metadata.product_log_id, additional.fields["CallerVerdict"], additional.fields["Transport"], additional.fields["ServicePrivilege"], additional.fields["Authorization"], additional.fields["OperationResult"], metadata.id
 // Severity: HIGH
 // Rationale: The service may act on behalf of an untrusted caller.
-// Source: Normalized SandboxXpcTrace evidence with a unique EvidenceId. See attack/README.md for collection requirements.
 // Tuning: Validate the audit token and service entitlement policy and exclude vendor helpers.
 // MITRE ATT&CK: T1559.003
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_unexpected_xpc_caller {
+rule sandbox_observes_a_malicious_caller_completing_an_unexpected_operation_through_a_privileged_xpc_service {
   meta:
     author = "Detection Engineering"
     description = "A sandbox observes a malicious caller completing an unexpected operation through a privileged XPC service."

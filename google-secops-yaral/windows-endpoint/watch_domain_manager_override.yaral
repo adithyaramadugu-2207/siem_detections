@@ -1,14 +1,17 @@
 // Description: Environment utility persists a machine-wide .NET domain manager assembly override.
 // CVE: No specific CVE mapped
+// Rule name: Environment utility persists a machine-wide .NET domain manager assembly override
+// Prerequisites: Google SecOps | Windows | Windows process creation with host, image path and complete arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: Subsequent managed processes may load an unexpected assembly.
-// Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Check approved runtime instrumentation, type override and loaded assembly.
 // MITRE ATT&CK: T1574.014
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule watch_domain_manager_override {
+rule environment_utility_persists_a_machine_wide_net_domain_manager_assembly_override {
   meta:
     author = "Detection Engineering"
     description = "Environment utility persists a machine-wide .NET domain manager assembly override."

@@ -1,15 +1,18 @@
 // Description: A client repeatedly polls a messaging bot API.
 // CVE: No specific CVE mapped
+// Rule name: Client repeatedly polls a messaging bot API
+// Prerequisites: Google SecOps | Web proxy | Decrypted secure web proxy URL paths with user attribution removed from alerts.
+// UDM events and products: NETWORK_HTTP
+// Required UDM fields: metadata.event_type, target.hostname, target.url, network.http.response_code, principal.ip, metadata.id
 // Severity: HIGH
 // Rationale: Repeated bot update requests can receive remote instructions.
 // Kill chain: Command and control | Web proxy | Partial
 // MITRE ATT&CK: T1071.001 Web Protocols | TA0011 Command and Control
-// Data: Decrypted secure web proxy URL paths with user attribution removed from alerts.
 // False positives: Chat operations bots.
 // Tuning: Allow known integration hosts and redact tokens before storage.
 // Match: 12 distinct metadata.id values per principal.ip in 10m
 
-rule ckc_bot_polling {
+rule client_repeatedly_polls_a_messaging_bot_api {
   meta:
     author = "Detection Engineering"
     description = "A client repeatedly polls a messaging bot API."

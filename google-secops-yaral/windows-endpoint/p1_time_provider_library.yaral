@@ -1,14 +1,17 @@
 // Description: Registry console sets a time provider DLL.
 // CVE: No specific CVE mapped
+// Rule name: Registry console sets a time provider DLL
+// Prerequisites: Google SecOps | Windows | Windows process creation with host, full executable path and original arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: The time service may load the new provider with service privileges.
-// Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Baseline hypervisor guest tools and time synchronization agents.
 // MITRE ATT&CK: T1547.003
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule p1_time_provider_library {
+rule registry_console_sets_a_time_provider_dll {
   meta:
     author = "Detection Engineering"
     description = "Registry console sets a time provider DLL."

@@ -1,14 +1,17 @@
 // Description: A client reaches a second tasking domain after a blocked tasking request for the same campaign.
 // CVE: No specific CVE mapped
+// Rule name: Client reaches a second tasking domain after a blocked tasking request for the same campaign
+// Prerequisites: Google SecOps | Web proxy | Proxy HTTP decisions with stable client identity and current high confidence campaign and role enrichment. Sigma requires attack/proxy_channels.py.
+// UDM events and products: ProxyCampaignHit
+// Required UDM fields: metadata.product_event_type, principal.hostname, security_result.rule_name, additional.fields["Confidence"], additional.fields["Role"], security_result.action, target.hostname, network.http.response_code, metadata.event_timestamp.seconds
 // Severity: HIGH
 // Rationale: An alternate control channel may remain usable after blocking the first destination.
-// Source: Proxy HTTP decisions with stable client identity and current high confidence campaign and role enrichment. Sigma requires attack/proxy_channels.py.
 // Tuning: Exclude controlled replay and security crawlers and verify the block and subsequent successful response.
 // MITRE ATT&CK: T1008
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_proxy_c2_fallback {
+rule client_reaches_a_second_tasking_domain_after_a_blocked_tasking_request_for_the_same_campaign {
   meta:
     author = "Detection Engineering"
     description = "A client reaches a second tasking domain after a blocked tasking request for the same campaign."

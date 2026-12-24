@@ -1,14 +1,17 @@
 // Description: A previously blocked TCP port is allowed after three other distinct blocked ports in one minute.
 // CVE: No specific CVE mapped
+// Rule name: Previously blocked TCP port is allowed after three other distinct blocked ports in one minute
+// Prerequisites: Google SecOps | Network firewall | Ordered firewall TCP decisions grouped by sensor and address pair using attack/firewall_sequence.py.
+// UDM events and products: FirewallPortSequence
+// Required UDM fields: metadata.product_event_type, additional.fields["FinalAction"], additional.fields["PriorAction"], additional.fields["DistinctIntermediatePorts"], additional.fields["Window"], principal.ip, target.ip, target.port, metadata.id
 // Severity: MEDIUM
 // Rationale: A sequence of denied probes may have triggered a hidden access rule.
-// Source: Ordered firewall TCP decisions grouped by sensor and address pair using attack/firewall_sequence.py.
 // Tuning: Exclude approved access brokers and test scans and confirm the firewall transition and remote service activity.
 // MITRE ATT&CK: T1205.001
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_firewall_denials_then_access {
+rule previously_blocked_tcp_port_is_allowed_after_three_other_distinct_blocked_ports_in_one_minute {
   meta:
     author = "Detection Engineering"
     description = "A previously blocked TCP port is allowed after three other distinct blocked ports in one minute."

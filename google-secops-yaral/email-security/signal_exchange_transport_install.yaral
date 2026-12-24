@@ -1,14 +1,18 @@
 // Description: An unexpected administrator registers a transport agent on a protected Exchange server.
 // CVE: No specific CVE mapped
+// Rule name: Unexpected administrator registers a transport agent on a protected Exchange server
+// Prerequisites: Google SecOps | Email security | On-premises Exchange administrative audit with successful cmdlet result and agent identity.
+// UDM events and products: Install-TransportAgent
+// Required UDM fields: metadata.product_name, metadata.product_event_type, security_result.action, target.hostname, target.resource.name, principal.user.userid, metadata.id
+// Populate reference lists: %exchange_server_audit, %protected_exchange_servers, %transport_deployers
 // Severity: HIGH
 // Rationale: A new transport component can inspect or modify messages passing through the server.
-// Source: On-premises Exchange administrative audit with successful cmdlet result and agent identity.
 // Tuning: Validate security gateway upgrades and inspect the registered assembly and enablement state.
 // MITRE ATT&CK: T1505.002
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule signal_exchange_transport_install {
+rule unexpected_administrator_registers_a_transport_agent_on_a_protected_exchange_server {
   meta:
     author = "Detection Engineering"
     description = "An unexpected administrator registers a transport agent on a protected Exchange server."

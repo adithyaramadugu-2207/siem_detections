@@ -1,12 +1,16 @@
 // Description: Systemctl requests immediate enablement of a temporary service unit.
 // CVE: No specific CVE mapped
+// Rule name: Systemctl requests immediate enablement of a temporary service unit
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Linux
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: systemctl_requests_immediate_enablement_of_a_temporary_service_unit
 // Severity: HIGH
 // Rationale: A service manager can start unreviewed privileged code.
-// Source: linux process creation with host, target image and arguments.
+// Source: Linux process creation with host, target image and arguments.
 // Tuning: Verify the effective unit and exclude provisioning workflows.
 // MITRE ATT&CK: T1569.003
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_start_temp_unit
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "systemctl"
 AND TgtProcCmdLine ContainsCIS " enable "

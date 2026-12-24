@@ -1,7 +1,11 @@
 // Description: Flags package tools or Node launching shells or transfer utilities with suspicious arguments.
 // CVE: No specific CVE mapped
+// Rule name: Package tools or Node launching shells or transfer utilities with suspicious arguments
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux or macOS
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ParentBaseFileName, ImageFileName, CommandLine, @timestamp, cid, ComputerName, UserName
+// Related YARA-L rule: package_tools_or_node_launching_shells_or_transfer_utilities_with_suspicious_arguments
 // Severity: HIGH
-// Related YARA-L rule: cicd_package_manager_spawning_shell_or_exfil
 // MITRE ATT&CK: T1195.001
 // Enterprise visibility: Partial
 

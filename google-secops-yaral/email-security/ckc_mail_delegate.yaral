@@ -1,15 +1,18 @@
 // Description: Exchange adds recipient permissions for another principal.
 // CVE: No specific CVE mapped
+// Rule name: Exchange adds recipient permissions for another principal
+// Prerequisites: Google SecOps | Email security | Microsoft 365 unified audit Exchange admin records.
+// UDM events and products: OFFICE_365, Add-RecipientPermission
+// Required UDM fields: metadata.log_type, metadata.product_event_type, metadata.id
 // Severity: HIGH
 // Rationale: Delegated access permits impersonation after password changes.
 // Kill chain: Installation | Microsoft 365 | Direct
 // MITRE ATT&CK: T1098.002 Additional Email Delegate Permissions | TA0003 Persistence, TA0004 Privilege Escalation
-// Data: Microsoft 365 unified audit Exchange admin records.
 // False positives: Shared mailbox provisioning.
 // Tuning: Verify the trustee and suppress approved service desk changes by mailbox.
 // Match: One matching event
 
-rule ckc_mail_delegate {
+rule exchange_adds_recipient_permissions_for_another_principal {
   meta:
     author = "Detection Engineering"
     description = "Exchange adds recipient permissions for another principal."

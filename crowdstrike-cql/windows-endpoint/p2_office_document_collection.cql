@@ -1,12 +1,16 @@
 // Description: Office references recursive spreadsheet collection and copying with public storage.
 // CVE: No specific CVE mapped
+// Rule name: Office references recursive spreadsheet collection and copying with public storage
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, ParentBaseFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: office_references_recursive_spreadsheet_collection_and_copying_with_public_storage
 // Severity: HIGH
 // Rationale: Automated document copying can collect sensitive records at scale.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Confirm source and destination, volume and approved export workflows.
 // MITRE ATT&CK: T1119
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_office_document_collection
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)powershell\.exe$/i

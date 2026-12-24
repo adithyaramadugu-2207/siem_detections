@@ -1,12 +1,16 @@
 // Description: Docker build arguments reference a tagged image and shared memory.
 // CVE: No specific CVE mapped
+// Rule name: Docker build arguments reference a tagged image and shared memory
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Containers kubernetes
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: docker_build_arguments_reference_a_tagged_image_and_shared_memory
 // Severity: MEDIUM
 // Rationale: An ephemeral build context can obscure image provenance.
-// Source: linux process creation with host, target image and arguments.
+// Source: Linux process creation with host, target image and arguments.
 // Tuning: Check the actual build context and approved CI agents.
 // MITRE ATT&CK: T1612
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_docker_build_temp
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\/)docker$/i

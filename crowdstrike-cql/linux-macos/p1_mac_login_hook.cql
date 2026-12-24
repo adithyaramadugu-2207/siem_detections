@@ -1,12 +1,16 @@
 // Description: Preferences utility writes a macOS login hook.
 // CVE: No specific CVE mapped
+// Rule name: Preferences utility writes a macOS login hook
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: preferences_utility_writes_a_macos_login_hook
 // Severity: HIGH
 // Rationale: Legacy login hooks can provide recurring privileged execution.
 // Source: Unix process creation with host, full executable path and original arguments.
 // Tuning: Scope to systems supporting login hooks and verify device management jobs.
 // MITRE ATT&CK: T1037.002
 // Enterprise visibility: Direct
-// Related YARA-L rule: p1_mac_login_hook
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\/)defaults$/i

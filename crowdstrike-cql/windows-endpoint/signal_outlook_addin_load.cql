@@ -1,12 +1,16 @@
 // Description: Registry utility enables startup loading for an Outlook COM add-in.
 // CVE: No specific CVE mapped
+// Rule name: Registry utility enables startup loading for an Outlook COM add-in
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: registry_utility_enables_startup_loading_for_an_outlook_com_add_in
 // Severity: HIGH
 // Rationale: An add-in configured for startup can persist code under the mailbox user.
 // Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Verify the add-in publisher and confirm actual loading in classic Outlook.
 // MITRE ATT&CK: T1137.006
 // Enterprise visibility: Direct
-// Related YARA-L rule: signal_outlook_addin_load
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)reg\.exe$/i

@@ -1,12 +1,16 @@
 // Description: A one-time scheduler reads a temporary job file for immediate or relative execution.
 // CVE: No specific CVE mapped
+// Rule name: One-time scheduler reads a temporary job file for immediate or relative execution
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Unix
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: one_time_scheduler_reads_a_temporary_job_file_for_immediate_or_relative_execution
 // Severity: MEDIUM
 // Rationale: Staged scripts can execute outside the original interactive session.
 // Source: Unix process creation with host, image path and complete arguments.
 // Tuning: Review batch automation and confirm the scheduler accepted the job.
 // MITRE ATT&CK: T1053.002
 // Enterprise visibility: Direct
-// Related YARA-L rule: priority_at_temp_job
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "at"
 AND TgtProcCmdLine ContainsCIS "-f /tmp/"

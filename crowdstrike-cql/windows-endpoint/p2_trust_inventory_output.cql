@@ -1,12 +1,16 @@
 // Description: NLTest requests a comprehensive domain trust listing.
 // CVE: No specific CVE mapped
+// Rule name: NLTest requests a comprehensive domain trust listing
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: nltest_requests_a_comprehensive_domain_trust_listing
 // Severity: MEDIUM
 // Rationale: Trust inventory identifies potential movement paths.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Review help desk diagnostics and caller history.
 // MITRE ATT&CK: T1482
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_trust_inventory_output
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)nltest\.exe$/i

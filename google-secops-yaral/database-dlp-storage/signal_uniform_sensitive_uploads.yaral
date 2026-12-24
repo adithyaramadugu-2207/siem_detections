@@ -1,14 +1,17 @@
 // Description: One actor delivers at least twelve distinct equal-sized sensitive parts of the same object to an unmanaged site.
 // CVE: No specific CVE mapped
+// Rule name: Equal-sized sensitive object parts sent to an unmanaged destination
+// Prerequisites: Google SecOps | Database, DLP and storage | DLP upload completion with stable source object ID, unique part ID and exact payload bytes per part.
+// Required UDM fields: metadata.product_name, metadata.product_event_type, security_result.rule_name, security_result.action, principal.user.userid, target.hostname, target.resource.name, network.sent_bytes, metadata.product_log_id
+// Populate reference lists: %transfer_dlp_products, %completed_upload_events, %sensitive_unmanaged_upload_policies, %approved_multipart_hosts
 // Severity: HIGH
 // Rationale: Repeated bounded transfers may indicate deliberate splitting below inspection thresholds.
-// Source: DLP upload completion with stable source object ID, unique part ID and exact payload bytes per part.
 // Tuning: Exclude authorized multipart backup and synchronization clients. Verify actual transfer boundaries.
 // MITRE ATT&CK: T1030
 // Enterprise visibility: Partial
 // Match window: 10m
 
-rule signal_uniform_sensitive_uploads {
+rule equal_sized_sensitive_object_parts_sent_to_an_unmanaged_destination {
   meta:
     author = "Detection Engineering"
     description = "One actor delivers at least twelve distinct equal-sized sensitive parts of the same object to an unmanaged site."

@@ -1,11 +1,15 @@
 // Description: Detects high-volume DNS queries with unusually long domain names (>65 chars) from a single host. Addresses DNS tunneling C2 and data exfiltration. Note: YARA-L filters strings.length > 65 in events: and aggregates count/count_distinct in outcome:. Assumes DNS query logs.
 // CVE: No specific CVE mapped
+// Rule name: High-volume DNS queries with unusually long domain names (>65 chars) from a single host
+// Prerequisites: Google SecOps | Metrics aggregations | DNS resolver query and response logs
+// UDM events and products: NETWORK_DNS
+// Required UDM fields: metadata.event_type, principal.ip, network.dns.questions.name, metadata.id
 // Severity: MEDIUM
 // Original tags: T1071.004, T1048.003
 // MITRE ATT&CK: T1071.004
 // Enterprise visibility: Partial
 
-rule dns_tunneling_long_label_query_volume {
+rule high_volume_dns_queries_with_unusually_long_domain_names_above_65_chars_from_a_single_host {
   meta:
     author = "Detection Engineering"
     description = "Detects high-volume DNS queries with unusually long domain names (>65 chars) from a single host. Addresses DNS tunneling C2 and data exfiltration. Note: YARA-L filters strings.length > 65 in events: and aggregates count/count_distinct in outcome:. Assumes DNS query logs."

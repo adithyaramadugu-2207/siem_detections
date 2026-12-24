@@ -1,16 +1,19 @@
 // Description: One requester probes at least 128 distinct IPv4 reverse names on one authoritative server in five minutes.
 // CVE: No specific CVE mapped
+// Rule name: One requester probes at least 128 distinct IPv4 reverse names on one authoritative server in five minutes
+// Prerequisites: Google SecOps | DNS | Authoritative inbound DNS questions
+// UDM events and products: NETWORK_DNS
+// Required UDM fields: metadata.event_type, network.dns.questions.type, network.dns.questions.name, principal.ip, target.ip
 // Severity: MEDIUM
 // Rationale: Rapid reverse lookups can enumerate address allocations. Intent remains uncertain.
 // Kill chain: Reconnaissance
 // MITRE ATT&CK: T1590.005
 // Enterprise visibility: Partial
 // Reference: https://attack.mitre.org/techniques/T1590/005/
-// Data: Authoritative inbound DNS questions
 // False positives: Authorized automation and shared egress.
 // Tuning: Exclude approved inventories and shared resolvers.
 
-rule p3_reverse_inventory {
+rule one_requester_probes_at_least_128_distinct_ipv4_reverse_names_on_one_authoritative_server_in_five_minutes {
   meta:
     author = "Detection Engineering"
     description = "One requester probes at least 128 distinct IPv4 reverse names on one authoritative server in five minutes."

@@ -2,6 +2,15 @@
 from pathlib import Path
 from collections import Counter
 import re
+import csv
+import json
+
+with Path('attack/rule-names.csv').open(encoding='utf8') as stream:
+    catalog = list(csv.DictReader(stream))
+names = {r['Family']: r['Google SecOps rule'] for r in catalog}
+titles = {r['Family']: r['Rule name'] for r in catalog}
+assert len(catalog) == len(names) == len(set(names.values()))
+assert all(re.fullmatch(r'[a-z][a-z0-9_]*', name) for name in names.values())
 
 roots = ['google-secops-yaral', 'crowdstrike-cql', 'sentinelone-dv']
 sets = []
@@ -24,9 +33,14 @@ for root, ext in zip(roots, ['yaral', 'cql', 's1ql']):
             # Parentheses inside quoted command fragments are literal text.
             clean = re.sub(r'"[^"]*"', '', s)
         assert clean.count('(') == clean.count(')'), p
+        assert '// Rule name: ' + titles[p.stem] in header.splitlines(), p
+        assert '// Prerequisites: ' in header, p
+        if ext != 'yaral':
+            assert '// Related YARA-L rule: ' + names[p.stem] in header.splitlines(), p
         if ext == 'yaral':
+            assert '// Required UDM fields: ' in header, p
             counts[p.parent.name] += 1
-            assert s.startswith('rule ' + p.stem + ' {') and s.strip().endswith('}'), p
+            assert s.startswith('rule ' + names[p.stem] + ' {') and s.strip().endswith('}'), p
             assert not re.search(r'mssp_|\$tenant\b|metadata.customer_id', s), p
             meta, events, match, outcome, condition, options = re.split(
                 r'(?m)^  (?:events|match|outcome|condition|options):\s*', s)
@@ -58,6 +72,12 @@ assert sets[1] == sets[2] <= sets[0]
 assert min(counts.values()) >= 10
 readme = Path('README.md').read_text(encoding='utf8')
 sigma = {(p.parent.name, p.stem) for p in Path('sigma-rules').rglob('*.yml')}
+assert set(names) == {name for _, name in sigma}
+for folder in ('sigma-rules', 'kill-chain'):
+    for p in Path(folder).rglob('*.yml'):
+        text = p.read_text(encoding='utf8')
+        assert text.startswith('# Rule name: ' + titles[p.stem] + '\n# Prerequisites: '), p
+        assert 'title: ' + json.dumps(titles[p.stem], ensure_ascii=False) in text.splitlines(), p
 assert sigma == sets[0], sigma ^ sets[0]
 indexed = re.findall(r'^\| `(\w+)` \| `([\w-]+)` \| (SIEM Only|SIEM \+ EDR) \|',readme,re.M)
 assert len(indexed) == len(sets[0])

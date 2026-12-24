@@ -1,15 +1,18 @@
 // Description: A D-Bus transient unit request references a shell.
 // CVE: No specific CVE mapped
+// Rule name: D-Bus transient unit request references a shell
+// Prerequisites: Google SecOps | Linux | Linux process launches with command line and parent image.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: MEDIUM
 // Rationale: A system manager IPC call can launch a shell outside the original process tree. Success remains unverified.
 // MITRE ATT&CK: T1559
 // Enterprise visibility: Partial
 // Kill chain: Exploitation
-// Data: Linux process launches with command line and parent image.
 // False positives and tuning: Exclude approved orchestration and verify the bus reply and unit journal.
 // Reference: https://attack.mitre.org/techniques/T1559/
 
-rule parent_bus_transient_shell {
+rule d_bus_transient_unit_request_references_a_shell {
   meta:
     author = "Detection Engineering"
     description = "A D-Bus transient unit request references a shell."

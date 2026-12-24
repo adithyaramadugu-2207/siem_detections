@@ -1,12 +1,16 @@
 // Description: Recursive copy arguments reference user documents and public storage.
 // CVE: No specific CVE mapped
+// Rule name: Recursive copy arguments reference user documents and public storage
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: recursive_copy_arguments_reference_user_documents_and_public_storage
 // Severity: HIGH
 // Rationale: Sensitive documents can be staged in shared local storage.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Verify direction, copied files and approved migration jobs.
 // MITRE ATT&CK: T1074.001
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_local_archive_stage
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "robocopy.exe"
 AND TgtProcCmdLine ContainsCIS "\Documents"

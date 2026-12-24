@@ -1,14 +1,17 @@
 // Description: PowerShell references the user domain alongside key derivation and in-memory assembly loading.
 // CVE: No specific CVE mapped
+// Rule name: PowerShell references the user domain alongside key derivation and in-memory assembly loading
+// Prerequisites: Google SecOps | Windows | Windows process creation with hostname, image path and full arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: A loader may bind payload decryption to a target domain.
-// Source: Windows process creation with hostname, image path and full arguments.
 // Tuning: Exclude enterprise licensing and confirm the domain actually contributes to the decryption key.
 // MITRE ATT&CK: T1480.001
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_domain_bound_decryption {
+rule powershell_references_the_user_domain_alongside_key_derivation_and_in_memory_assembly_loading {
   meta:
     author = "Detection Engineering"
     description = "PowerShell references the user domain alongside key derivation and in-memory assembly loading."

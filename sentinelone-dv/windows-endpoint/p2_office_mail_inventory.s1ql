@@ -1,12 +1,16 @@
 // Description: Office invokes an unrestricted mailbox enumeration query.
 // CVE: No specific CVE mapped
+// Rule name: Office invokes an unrestricted mailbox enumeration query
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, SrcProcName, TgtProcCmdLine
+// Related YARA-L rule: office_invokes_an_unrestricted_mailbox_enumeration_query
 // Severity: HIGH
 // Rationale: Document-driven directory collection may expose organization-wide email identities.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Verify the Exchange session and authorized reporting workbooks.
 // MITRE ATT&CK: T1087.003
 // Enterprise visibility: Direct
-// Related YARA-L rule: p2_office_mail_inventory
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
 AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")

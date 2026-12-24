@@ -1,12 +1,16 @@
 // Description: A headless virtual machine command references a drive and shared memory.
 // CVE: No specific CVE mapped
+// Rule name: Headless virtual machine command references a drive and shared memory
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Linux
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: headless_virtual_machine_command_references_a_drive_and_shared_memory
 // Severity: HIGH
 // Rationale: Temporary guest storage may hide activity from host-only monitoring.
-// Source: linux process creation with host, target image and arguments.
+// Source: Linux process creation with host, target image and arguments.
 // Tuning: Check guest start, actual drive location and approved test runners.
 // MITRE ATT&CK: T1564.006
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_shared_memory_guest
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "qemu-system-x86_64"
 AND TgtProcCmdLine ContainsCIS "-nographic"

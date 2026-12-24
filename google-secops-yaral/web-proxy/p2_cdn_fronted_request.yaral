@@ -1,14 +1,17 @@
 // Description: A successful CDN request pairs a trusted TLS name with a malicious HTTP authority in a different registered domain.
 // CVE: No specific CVE mapped
+// Rule name: Trusted CDN TLS name with malicious HTTP authority in another domain
+// Prerequisites: Google SecOps | Web proxy | Decrypted proxy transactions with paired TLS and HTTP names and reputation.
+// UDM events and products: DecryptedCdnRequest
+// Required UDM fields: metadata.product_event_type, additional.fields["NameRelation"], additional.fields["SniTrust"], additional.fields["AuthorityVerdict"], additional.fields["ConnectionReuse"], additional.fields["StatusClass"], target.hostname, principal.ip, additional.fields["SNI"], metadata.id
 // Severity: HIGH
 // Rationale: A trusted outer name may conceal a connection to malicious infrastructure.
-// Source: Decrypted proxy transactions with paired TLS and HTTP names and reputation.
 // Tuning: Exclude sanctioned aliases and HTTP connection reuse and confirm the inner host verdict.
 // MITRE ATT&CK: T1090.004
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_cdn_fronted_request {
+rule trusted_cdn_tls_name_with_malicious_http_authority_in_another_domain {
   meta:
     author = "Detection Engineering"
     description = "A successful CDN request pairs a trusted TLS name with a malicious HTTP authority in a different registered domain."

@@ -1,12 +1,16 @@
 // Description: WMIC references a remote HTTPS stylesheet.
 // CVE: No specific CVE mapped
+// Rule name: WMIC references a remote HTTPS stylesheet
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: wmic_references_a_remote_https_stylesheet
 // Severity: HIGH
 // Rationale: Remote transformation code may execute locally.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Verify successful retrieval and exclude approved reporting endpoints.
 // MITRE ATT&CK: T1220
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_wmic_remote_stylesheet
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "wmic.exe"
 AND TgtProcCmdLine ContainsCIS "/format:https://"

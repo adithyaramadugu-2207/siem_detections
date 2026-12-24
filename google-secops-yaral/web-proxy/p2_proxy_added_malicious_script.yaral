@@ -1,14 +1,17 @@
 // Description: A delivered HTML response contains a known malicious script absent at the upstream boundary.
 // CVE: No specific CVE mapped
+// Rule name: Delivered HTML response contains a known malicious script absent at the upstream boundary
+// Prerequisites: Google SecOps | Web proxy | Independent proxy observations of the same response with script hashes and verified malware intelligence.
+// UDM events and products: BoundaryComparison
+// Required UDM fields: metadata.product_event_type, metadata.product_log_id, target.resource.name, additional.fields["TransformPolicy"], additional.fields["DigestChanged"], additional.fields["Kind"], additional.fields["Result"], additional.fields["NewMaliciousScript"], metadata.id
 // Severity: HIGH
 // Rationale: A new malicious script in the same transaction may indicate content injection in transit.
-// Source: Independent proxy observations of the same response with script hashes and verified malware intelligence.
 // Tuning: Check approved edge transformations and verify the script verdict and paired captures.
 // MITRE ATT&CK: T1659
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_proxy_added_malicious_script {
+rule delivered_html_response_contains_a_known_malicious_script_absent_at_the_upstream_boundary {
   meta:
     author = "Detection Engineering"
     description = "A delivered HTML response contains a known malicious script absent at the upstream boundary."

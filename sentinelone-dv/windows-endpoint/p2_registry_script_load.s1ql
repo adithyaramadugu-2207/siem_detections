@@ -1,12 +1,16 @@
 // Description: PowerShell references a user registry read, decoding and expression evaluation.
 // CVE: No specific CVE mapped
+// Rule name: PowerShell references a user registry read, decoding and expression evaluation
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: powershell_references_a_user_registry_read_decoding_and_expression_evaluation
 // Severity: HIGH
 // Rationale: Registry-backed code can run without a script on disk.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Confirm registry value provenance and data flow in approved automation.
 // MITRE ATT&CK: T1027.011
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_registry_script_load
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
 AND TgtProcCmdLine ContainsCIS "Get-ItemProperty"

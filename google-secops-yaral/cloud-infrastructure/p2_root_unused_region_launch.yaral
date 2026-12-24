@@ -1,14 +1,17 @@
 // Description: CloudTrail records a root EC2 launch with an instance ID in an account region classified as unused.
 // CVE: No specific CVE mapped
+// Rule name: CloudTrail records a root EC2 launch with an instance ID in an account region classified as unused
+// Prerequisites: Google SecOps | Cloud infrastructure | CloudTrail management events enriched with per-account region history.
+// UDM events and products: AWS CloudTrail, RunInstances
+// Required UDM fields: metadata.product_name, metadata.product_event_type, additional.fields["eventSource"], additional.fields["userIdentity.type"], additional.fields["regionHistory"], target.resource.name, metadata.id
 // Severity: HIGH
 // Rationale: Root provisioning outside established regions may bypass normal monitoring.
-// Source: CloudTrail management events enriched with per-account region history.
 // Tuning: Check regional rollout approvals and policy freshness and confirm the instance state.
 // MITRE ATT&CK: T1535
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_root_unused_region_launch {
+rule cloudtrail_records_a_root_ec2_launch_with_an_instance_id_in_an_account_region_classified_as_unused {
   meta:
     author = "Detection Engineering"
     description = "CloudTrail records a root EC2 launch with an instance ID in an account region classified as unused."

@@ -1,14 +1,17 @@
 // Description: An inbound shortcut icon fetch returns a portable executable during attachment analysis.
 // CVE: No specific CVE mapped
+// Rule name: Inbound shortcut icon fetch returns a portable executable during attachment analysis
+// Prerequisites: Google SecOps | Email security | Inbound mail sandbox with parsed shortcut icon URL and linked download analysis.
+// UDM events and products: InboundAttachmentDetonation
+// Required UDM fields: metadata.product_event_type, additional.fields["ParentFormat"], additional.fields["ChildOrigin"], additional.fields["ChildAction"], additional.fields["ChildFormat"], target.file.sha256, target.url, metadata.id
 // Severity: HIGH
 // Rationale: A remote icon can deliver an executable under the guise of a resource lookup.
-// Source: Inbound mail sandbox with parsed shortcut icon URL and linked download analysis.
 // Tuning: Exclude approved shortcut packages and inspect the returned PE and shortcut target.
 // MITRE ATT&CK: T1027.012
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_mail_lnk_icon_pe {
+rule inbound_shortcut_icon_fetch_returns_a_portable_executable_during_attachment_analysis {
   meta:
     author = "Detection Engineering"
     description = "An inbound shortcut icon fetch returns a portable executable during attachment analysis."

@@ -1,12 +1,16 @@
 // Description: Recursive spreadsheet copy arguments reference documents and a remote public profile.
 // CVE: No specific CVE mapped
+// Rule name: Recursive spreadsheet copy arguments reference documents and a remote public profile
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: recursive_spreadsheet_copy_arguments_reference_documents_and_a_remote_public_profile
 // Severity: HIGH
 // Rationale: An administrative share can aggregate sensitive data from multiple workstations.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Check source order, file transfer direction and approved migrations.
 // MITRE ATT&CK: T1074.002
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_admin_share_stage
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "robocopy.exe"
 AND TgtProcCmdLine ContainsCIS "\Documents"

@@ -1,15 +1,18 @@
 // Description: Word launches PowerShell with an encoded command option.
 // CVE: No specific CVE mapped
+// Rule name: Word launches PowerShell with an encoded command option
+// Prerequisites: Google SecOps | Windows | Windows process creation with full image, command line and parent image.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, target.process.file.full_path, principal.process.file.full_path, target.process.command_line, principal.hostname, metadata.id
 // Severity: HIGH
 // Rationale: Script execution from a document with obfuscated input is unusual.
 // Kill chain: Exploitation | Windows | Direct
 // MITRE ATT&CK: T1059.001 PowerShell | TA0002 Execution
-// Data: Windows process creation with full image, command line and parent image.
 // False positives: Signed document automation.
 // Tuning: Verify the parent signer and exclude only approved document workflows.
 // Match: One matching event
 
-rule ckc_word_encoded_ps {
+rule word_launches_powershell_with_an_encoded_command_option {
   meta:
     author = "Detection Engineering"
     description = "Word launches PowerShell with an encoded command option."

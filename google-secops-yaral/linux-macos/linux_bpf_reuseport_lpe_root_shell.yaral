@@ -1,12 +1,16 @@
 // Description: Detects unprivileged Linux processes from user-writable paths spawning root shells or BPF privilege-escalation indicators (CVE-2026-52910).
 // CVE: CVE-2026-52910
+// Rule name: Linux root shell or BPF activity from user-writable paths
+// Prerequisites: Google SecOps | Linux | Endpoint process creation with image and command line
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: principal.hostname, metadata.event_type, principal.process.file.full_path, target.user.userid, target.process.file.full_path, target.process.command_line
 // Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-52910
 // Original tags: T1068
 // Severity: CRITICAL
 // MITRE ATT&CK: T1059
 // Enterprise visibility: Partial
 
-rule linux_bpf_reuseport_lpe_root_shell {
+rule linux_root_shell_or_bpf_activity_from_user_writable_paths {
   meta:
     author = "Detection Engineering (@author)"
     description = "Detects unprivileged Linux processes from user-writable paths spawning root shells or BPF privilege-escalation indicators (CVE-2026-52910)."

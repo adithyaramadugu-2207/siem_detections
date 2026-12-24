@@ -1,15 +1,18 @@
 // Description: Systemd links a service unit from temporary storage.
 // CVE: No specific CVE mapped
+// Rule name: Systemd links a service unit from temporary storage
+// Prerequisites: Google SecOps | Linux | Linux process creation with full image, command line.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, target.process.file.full_path, target.process.command_line, principal.hostname, metadata.id
 // Severity: HIGH
 // Rationale: Linked untrusted unit files can control later service execution.
 // Kill chain: Installation | Linux | Direct
 // MITRE ATT&CK: T1543.002 Systemd Service | TA0003 Persistence, TA0004 Privilege Escalation
-// Data: Linux process creation with full image, command line.
 // False positives: Short-lived development sandboxes.
 // Tuning: Exclude disposable build hosts and inspect backing units.
 // Match: One matching event
 
-rule ckc_systemd_link_tmp {
+rule systemd_links_a_service_unit_from_temporary_storage {
   meta:
     author = "Detection Engineering"
     description = "Systemd links a service unit from temporary storage."

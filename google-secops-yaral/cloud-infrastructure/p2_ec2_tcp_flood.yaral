@@ -1,14 +1,17 @@
 // Description: GuardDuty identifies an EC2 instance as a possible source of an outbound TCP flood.
 // CVE: No specific CVE mapped
+// Rule name: GuardDuty identifies an EC2 instance as a possible source of an outbound TCP flood
+// Prerequisites: Google SecOps | Cloud infrastructure | Active AWS GuardDuty findings with finding type, archive state, account and instance identity.
+// UDM events and products: GuardDuty
+// Required UDM fields: metadata.product_name, security_result.rule_name, additional.fields["archived"], additional.fields["accountId"], target.resource.name, metadata.id
 // Severity: HIGH
 // Rationale: Unexpected outbound activity may indicate a compromised cloud workload.
-// Source: Active AWS GuardDuty findings with finding type, archive state, account and instance identity.
 // Tuning: Exclude load tests and verify packet rate, destination and originating process.
 // MITRE ATT&CK: T1498.001
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_ec2_tcp_flood {
+rule guardduty_identifies_an_ec2_instance_as_a_possible_source_of_an_outbound_tcp_flood {
   meta:
     author = "Detection Engineering"
     description = "GuardDuty identifies an EC2 instance as a possible source of an outbound TCP flood."

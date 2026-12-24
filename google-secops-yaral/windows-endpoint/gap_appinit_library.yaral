@@ -1,14 +1,17 @@
 // Description: Registry console sets an AppInit DLL path.
 // CVE: No specific CVE mapped
+// Rule name: Registry console sets an AppInit DLL path
+// Prerequisites: Google SecOps | Windows | Windows process creation with host, full executable path and original arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: This registration can load code in many GUI processes.
-// Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Check legacy hooks and verify the load setting and Secure Boot state.
 // MITRE ATT&CK: T1546.010
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule gap_appinit_library {
+rule registry_console_sets_an_appinit_dll_path {
   meta:
     author = "Detection Engineering"
     description = "Registry console sets an AppInit DLL path."

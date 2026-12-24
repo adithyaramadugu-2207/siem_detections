@@ -1,14 +1,17 @@
 // Description: A commercial AWS root identity requests ECR image publication.
 // CVE: No specific CVE mapped
+// Rule name: Commercial AWS root identity requests ECR image publication
+// Prerequisites: Google SecOps | Cloud infrastructure | AWS CloudTrail management events with the full root ARN.
+// UDM events and products: AWS_CLOUDTRAIL, PutImage
+// Required UDM fields: metadata.log_type, target.application, metadata.product_event_type, principal.user.userid, metadata.id
 // Severity: HIGH
 // Rationale: Out-of-pipeline publishing can change a trusted application image.
-// Source: AWS CloudTrail management events with the full root ARN.
 // Tuning: Review emergency root use, CloudTrail errors and digest provenance. Confirm whether a new image was published and deployed.
 // MITRE ATT&CK: T1525
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_root_ecr_image {
+rule commercial_aws_root_identity_requests_ecr_image_publication {
   meta:
     author = "Detection Engineering"
     description = "A commercial AWS root identity requests ECR image publication."

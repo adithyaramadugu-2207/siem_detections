@@ -1,7 +1,11 @@
 // Description: Flags programs running from temporary directories or commands containing reverse shell indicators.
 // CVE: No specific CVE mapped
+// Rule name: Programs running from temporary directories or commands containing reverse shell indicators
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, ComputerName, UserName
+// Related YARA-L rule: programs_running_from_temporary_directories_or_commands_containing_reverse_shell_indicators
 // Severity: HIGH
-// Related YARA-L rule: linux_reverse_shell_or_tmp_execution
 // MITRE ATT&CK: T1059.004
 // Enterprise visibility: Partial
 

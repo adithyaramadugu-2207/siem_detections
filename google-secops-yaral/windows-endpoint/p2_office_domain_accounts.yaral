@@ -1,14 +1,17 @@
 // Description: Office invokes a domain account operation using Net.
 // CVE: No specific CVE mapped
+// Rule name: Office invokes a domain account operation using Net
+// Prerequisites: Google SecOps | Windows | Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, principal.process.file.full_path, target.process.command_line, metadata.id
 // Severity: HIGH
 // Rationale: The request may identify domain accounts.
-// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Check for user changes and authorized directory lookups.
 // MITRE ATT&CK: T1087.002
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_office_domain_accounts {
+rule office_invokes_a_domain_account_operation_using_net {
   meta:
     author = "Detection Engineering"
     description = "Office invokes a domain account operation using Net."

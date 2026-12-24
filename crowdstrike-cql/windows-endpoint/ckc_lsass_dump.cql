@@ -1,5 +1,10 @@
 // Description: Rundll32 references the COM services library minidump export.
 // CVE: No specific CVE mapped
+// Rule name: Rundll32 references the COM services library minidump export
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, ParentBaseFileName, TargetProcessId
+// Related YARA-L rule: rundll32_references_the_com_services_library_minidump_export
 // Severity: HIGH
 // Rationale: The dump mechanism is consistent with credential access but the target must be confirmed.
 // Kill chain: Actions on objectives | Windows | Partial

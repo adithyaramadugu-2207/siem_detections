@@ -1,12 +1,16 @@
 // Description: Recursive spreadsheet copy arguments reference documents and a remote public profile.
 // CVE: No specific CVE mapped
+// Rule name: Recursive spreadsheet copy arguments reference documents and a remote public profile
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: recursive_spreadsheet_copy_arguments_reference_documents_and_a_remote_public_profile
 // Severity: HIGH
 // Rationale: An administrative share can aggregate sensitive data from multiple workstations.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Check source order, file transfer direction and approved migrations.
 // MITRE ATT&CK: T1074.002
 // Enterprise visibility: Partial
-// Related YARA-L rule: p2_admin_share_stage
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)robocopy\.exe$/i

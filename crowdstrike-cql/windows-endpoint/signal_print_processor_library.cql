@@ -1,12 +1,16 @@
 // Description: Registry utility sets the driver for a print processor.
 // CVE: No specific CVE mapped
+// Rule name: Registry utility sets the driver for a print processor
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
+// Related YARA-L rule: registry_utility_sets_the_driver_for_a_print_processor
 // Severity: HIGH
 // Rationale: A new print processor library can load inside the privileged spooler.
 // Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Review print management jobs and compare the loaded module against the signed print package.
 // MITRE ATT&CK: T1547.012
 // Enterprise visibility: Direct
-// Related YARA-L rule: signal_print_processor_library
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|\\)reg\.exe$/i

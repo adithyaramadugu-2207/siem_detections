@@ -1,11 +1,14 @@
 // Description: Detects a non-browser process accessing >=3 distinct browser credential, cookie, or state files within 5m. Addresses Lumma/RedLine/StealC/Vidar infostealers harvesting session cookies. Threshold (>=3 distinct files) separates systematic harvesting from single-file locks. Assumes EDR file-access telemetry.
 // CVE: No specific CVE mapped
+// Rule name: Non-browser process accessing >=3 distinct browser credential, cookie, or state files within 5m
+// Prerequisites: Google SecOps | Metrics aggregations | Endpoint process and file activity
+// Required UDM fields: metadata.event_type, principal.hostname, principal.process.file.full_path, target.file.full_path, metadata.id
 // Severity: CRITICAL
 // Original tags: T1555.003, T1539
 // MITRE ATT&CK: T1555.003, T1539
 // Enterprise visibility: Partial
 
-rule endpoint_infostealer_multi_store_access {
+rule non_browser_process_accessing_at_least_3_distinct_browser_credential_cookie_or_state_files_within_5m {
   meta:
     author = "Detection Engineering"
     description = "Detects a non-browser process accessing >=3 distinct browser credential, cookie, or state files within 5m. Addresses Lumma/RedLine/StealC/Vidar infostealers harvesting session cookies. Threshold (>=3 distinct files) separates systematic harvesting from single-file locks. Assumes EDR file-access telemetry."

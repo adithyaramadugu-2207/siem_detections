@@ -1,5 +1,10 @@
 // Description: Apache startup arguments reference a temporary shared object in a module directive.
 // CVE: No specific CVE mapped
+// Rule name: Apache startup arguments reference a temporary shared object in a module directive
+// Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
+// Event streams: ProcessRollup2
+// Query fields: #event_simpleName, event_platform, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, ParentBaseFileName, TargetProcessId
+// Related YARA-L rule: apache_startup_arguments_reference_a_temporary_shared_object_in_a_module_directive
 // Severity: MEDIUM
 // Rationale: A module in writable storage can run inside the server. Success remains unverified.
 // MITRE ATT&CK: T1505

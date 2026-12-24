@@ -1,14 +1,17 @@
 // Description: Salesforce records an export with an email column and at least 10000 rows processed.
 // CVE: No specific CVE mapped
+// Rule name: Salesforce records an export with an email column and at least 10000 rows processed
+// Prerequisites: Google SecOps | Identity and SaaS | Salesforce ReportEvent with export format, headers, processed rows and user.
+// UDM events and products: Salesforce, ReportEvent
+// Required UDM fields: metadata.vendor_name, metadata.product_event_type, additional.fields["ExportFileFormat"], additional.fields["ColumnHeaders"], additional.fields["RowsProcessed"], principal.user.userid, metadata.id
 // Severity: MEDIUM
 // Rationale: Bulk retrieval could expose customer contact data.
-// Source: Salesforce ReportEvent with export format, headers, processed rows and user.
 // Tuning: Baseline scheduled exports and confirm report scope and actual rows delivered.
 // MITRE ATT&CK: T1213.004
 // Enterprise visibility: Partial
 // Match window: 5m
 
-rule p2_crm_bulk_email_export {
+rule salesforce_records_an_export_with_an_email_column_and_at_least_10000_rows_processed {
   meta:
     author = "Detection Engineering"
     description = "Salesforce records an export with an email column and at least 10000 rows processed."

@@ -1,14 +1,17 @@
 // Description: An EC2 instance metadata configuration request permits tokenless access.
 // CVE: No specific CVE mapped
+// Rule name: EC2 instance metadata configuration request permits tokenless access
+// Prerequisites: Google SecOps | Cloud infrastructure | CloudTrail management events with actor and service. Normalize requestParameters.httpTokens into the documented description marker.
+// UDM events and products: AWS_CLOUDTRAIL, ModifyInstanceMetadataOptions
+// Required UDM fields: metadata.log_type, target.application, metadata.product_event_type, principal.user.userid, security_result.action, metadata.description, metadata.id
 // Severity: HIGH
 // Rationale: Optional tokens can weaken workload credential safeguards.
-// Source: CloudTrail management events with actor and service. Normalize requestParameters.httpTokens into the documented description marker.
 // Tuning: Review legacy compatibility exceptions and confirm the previous settings.
 // MITRE ATT&CK: T1578.005
 // Enterprise visibility: Direct
 // Match window: 5m
 
-rule gap_instance_token_downgrade {
+rule ec2_instance_metadata_configuration_request_permits_tokenless_access {
   meta:
     author = "Detection Engineering"
     description = "An EC2 instance metadata configuration request permits tokenless access."
