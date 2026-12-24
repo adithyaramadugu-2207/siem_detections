@@ -1,0 +1,41 @@
+// Description: Safe Links records a permitted Teams click on a phishing-classified URL.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A user may have reached a malicious destination. The verdict does not establish execution or credential loss.
+// Source: Microsoft Defender XDR UrlClickEvents with workload, threat classification, click action and user.
+// Tuning: Exclude authorized simulations and scanner accounts. Review message provenance and subsequent session activity.
+// MITRE ATT&CK: T1566.003
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_teams_phish_click {
+  meta:
+    author = "Detection Engineering"
+    description = "Safe Links records a permitted Teams click on a phishing-classified URL."
+    severity = "HIGH"
+    mitre_attack_technique = "T1566.003"
+    mitre_attack_tactic = "TA0001 Initial Access"
+
+  events:
+    $e.metadata.product_name = "Microsoft Defender XDR" nocase
+    $e.metadata.product_event_type = "UrlClickEvents"
+    $e.target.application = "Teams" nocase
+    $e.security_result.rule_name = "Phish" nocase
+    $e.security_result.action_details = "ClickAllowed" nocase
+    $e.principal.user.userid = $user
+    $e.metadata.product_log_id = $report
+    $e.target.url != ""
+
+  match:
+    $user, $report over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

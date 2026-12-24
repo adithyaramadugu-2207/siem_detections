@@ -1,0 +1,37 @@
+// Description: Twilio Verify reports a Fraud Guard SMS prefix block.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: A fraud block may indicate automated verification requests generating SMS costs.
+// Source: Twilio Verify API errors normalized with service SID and error code.
+// Tuning: Exclude controlled enrollment tests and check destination concentration and billable sends.
+// MITRE ATT&CK: T1496.003
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_verify_fraud_guard_block {
+  meta:
+    author = "Detection Engineering"
+    description = "Twilio Verify reports a Fraud Guard SMS prefix block."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1496.003"
+    mitre_attack_tactic = "TA0040 Impact"
+
+  events:
+    $e.metadata.vendor_name = "Twilio" nocase
+    $e.metadata.product_name = "Verify" nocase
+    $e.metadata.product_event_type = "60410"
+    $e.target.resource.name = $service
+
+  match:
+    $service over 5m
+
+  outcome:
+    $risk_score = 60
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

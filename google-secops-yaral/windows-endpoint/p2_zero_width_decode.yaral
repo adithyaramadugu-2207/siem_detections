@@ -1,0 +1,40 @@
+// Description: PowerShell references two zero width characters alongside decoding and dynamic execution.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A decoder may recover executable content hidden in text.
+// Source: Windows process creation with hostname, image path and full arguments.
+// Tuning: Exclude encoding tests and verify character use and decoded script content.
+// MITRE ATT&CK: T1027.018
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_zero_width_decode {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell references two zero width characters alongside decoding and dynamic execution."
+    severity = "HIGH"
+    mitre_attack_technique = "T1027.018"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /\[char\]0x200B/ nocase
+    $e.target.process.command_line = /\[char\]0x200C/ nocase
+    $e.target.process.command_line = /FromBase64String/ nocase
+    $e.target.process.command_line = /Invoke\-Expression/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

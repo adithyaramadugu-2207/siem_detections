@@ -1,0 +1,41 @@
+// Description: PowerShell references FTP downloads and uploads alongside dynamic execution and a sleep interval.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: The combination suggests repeated task retrieval and result transfer.
+// Source: Windows process creation with hostname, image path and full arguments.
+// Tuning: Exclude managed transfer agents and verify FTP commands and repeated traffic to the same peer.
+// MITRE ATT&CK: T1071.002
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_ftp_command_poll {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell references FTP downloads and uploads alongside dynamic execution and a sleep interval."
+    severity = "HIGH"
+    mitre_attack_technique = "T1071.002"
+    mitre_attack_tactic = "TA0011 Command and Control"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /ftp:\/\// nocase
+    $e.target.process.command_line = /DownloadString/ nocase
+    $e.target.process.command_line = /Invoke-Expression/ nocase
+    $e.target.process.command_line = /UploadString/ nocase
+    $e.target.process.command_line = /Start-Sleep/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

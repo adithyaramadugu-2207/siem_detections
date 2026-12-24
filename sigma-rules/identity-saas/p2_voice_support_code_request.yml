@@ -1,0 +1,29 @@
+# Description: An employee reports an inbound caller claiming IT support requested a verification code and the real support team denies the call.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: A verified impersonation attempt may expose authentication information.
+# Source: Inbound call detail records joined to employee incident reports and independent service desk verification.
+# Tuning: Exclude authorized exercises and check outsourced support records without collecting the code.
+# MITRE ATT&CK: T1598.004
+# Enterprise visibility: Partial
+title: "An employee reports an inbound caller claiming IT support requested a verification code and the real support team denies the call"
+id: 390c7f54-6e6a-5691-9233-38080db8e51b
+status: experimental
+description: "An employee reports an inbound caller claiming IT support requested a verification code and the real support team denies the call."
+author: Detection Engineering
+tags: ["attack.t1598.004"]
+logsource: {"product": "telephony", "service": "incident_review"}
+detection:
+    selection:
+        EventType: "VerifiedCallReport"
+        Direction: "inbound"
+        CallStatus: "answered"
+        CallerClaim: "IT_support"
+        RequestedData: "verification_code"
+        SupportConfirmation: "denied"
+        Exercise: "false"
+        CallId|re: ".+"
+    condition: selection
+falsepositives:
+    - "Exclude authorized exercises and check outsourced support records without collecting the code."
+level: high

@@ -1,0 +1,26 @@
+# Description: CloudTrail records a root EC2 launch with an instance ID in an account region classified as unused.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: Root provisioning outside established regions may bypass normal monitoring.
+# Source: CloudTrail management events enriched with per-account region history.
+# Tuning: Check regional rollout approvals and policy freshness and confirm the instance state.
+# MITRE ATT&CK: T1535
+# Enterprise visibility: Partial
+title: "CloudTrail records a root EC2 launch with an instance ID in an account region classified as unused"
+id: a91ea3af-6318-547a-b735-bd57c31455ad
+status: experimental
+description: "CloudTrail records a root EC2 launch with an instance ID in an account region classified as unused."
+author: Detection Engineering
+tags: ["attack.t1535"]
+logsource: {"product": "aws", "service": "cloudtrail"}
+detection:
+    selection:
+        eventName: "RunInstances"
+        eventSource: "ec2.amazonaws.com"
+        userIdentity.type: "Root"
+        regionHistory: "unused"
+        instanceId|re: "^i-[0-9a-f]+$"
+    condition: selection
+falsepositives:
+    - "Check regional rollout approvals and policy freshness and confirm the instance state."
+level: high

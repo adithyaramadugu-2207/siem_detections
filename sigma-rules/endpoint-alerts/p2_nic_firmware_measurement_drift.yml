@@ -1,0 +1,30 @@
+# Description: An authenticated NIC firmware measurement differs from the approved reference for its exact hardware and release.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: Altered adapter firmware can persist independently of the host operating system.
+# Source: Out-of-band SPDM device measurements with NIC inventory and trusted reference manifest.
+# Tuning: Check adapter replacements and OEM release variants and repeat attestation before escalation.
+# MITRE ATT&CK: T1542.002
+# Enterprise visibility: Partial
+title: "An authenticated NIC firmware measurement differs from the approved reference for its exact hardware and release"
+id: 94e35145-c017-596f-8935-8b3c80666c16
+status: experimental
+description: "An authenticated NIC firmware measurement differs from the approved reference for its exact hardware and release."
+author: Detection Engineering
+tags: ["attack.t1542.002"]
+logsource: {"product": "hardware", "service": "spdm"}
+detection:
+    selection:
+        EventType: "ComponentMeasurement"
+        ComponentType: "NIC"
+        EvidenceVerification: "verified"
+        MeasurementType: "firmware"
+        ReferenceScope: "exact_release"
+        DigestComparison: "mismatch"
+        ChangeApproval: "unapproved"
+        DeviceName|re: ".+"
+        ComponentId|re: ".+"
+    condition: selection
+falsepositives:
+    - "Check adapter replacements and OEM release variants and repeat attestation before escalation."
+level: high

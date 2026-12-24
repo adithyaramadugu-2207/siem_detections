@@ -1,0 +1,38 @@
+// Description: GuardDuty identifies an EC2 instance as a possible source of an outbound TCP flood.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Unexpected outbound activity may indicate a compromised cloud workload.
+// Source: Active AWS GuardDuty findings with finding type, archive state, account and instance identity.
+// Tuning: Exclude load tests and verify packet rate, destination and originating process.
+// MITRE ATT&CK: T1498.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_ec2_tcp_flood {
+  meta:
+    author = "Detection Engineering"
+    description = "GuardDuty identifies an EC2 instance as a possible source of an outbound TCP flood."
+    severity = "HIGH"
+    mitre_attack_technique = "T1498.001"
+    mitre_attack_tactic = "TA0040 Impact"
+
+  events:
+    $e.metadata.product_name = "GuardDuty" nocase
+    $e.security_result.rule_name = "Backdoor:EC2/DenialOfService.Tcp"
+    $e.additional.fields["archived"] = "false"
+    $e.additional.fields["accountId"] != ""
+    $e.target.resource.name = $instance
+
+  match:
+    $instance over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

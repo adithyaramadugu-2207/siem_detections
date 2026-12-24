@@ -1,0 +1,23 @@
+# Description: PowerShell references creating an administrator lookalike and changing local administrator membership.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: A near duplicate privileged identity can evade visual review.
+# Source: Windows process creation with hostname, image path and full arguments.
+# Tuning: Check approved recovery accounts and confirm the exact new name and group member SID.
+# MITRE ATT&CK: T1036.010
+# Enterprise visibility: Partial
+title: "PowerShell references creating an administrator lookalike and changing local administrator membership"
+id: 7626bd74-e129-54f8-8200-f81c1ae4ce01
+status: experimental
+description: "PowerShell references creating an administrator lookalike and changing local administrator membership."
+author: Detection Engineering
+tags: ["attack.t1036.010"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: ["New-LocalUser", "-Name Administrat0r", "Add-LocalGroupMember", "Administrators"]
+    condition: selection
+falsepositives:
+    - "Check approved recovery accounts and confirm the exact new name and group member SID."
+level: high

@@ -1,0 +1,42 @@
+// Description: An employee reports an inbound caller claiming IT support requested a verification code and the real support team denies the call.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A verified impersonation attempt may expose authentication information.
+// Source: Inbound call detail records joined to employee incident reports and independent service desk verification.
+// Tuning: Exclude authorized exercises and check outsourced support records without collecting the code.
+// MITRE ATT&CK: T1598.004
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_voice_support_code_request {
+  meta:
+    author = "Detection Engineering"
+    description = "An employee reports an inbound caller claiming IT support requested a verification code and the real support team denies the call."
+    severity = "HIGH"
+    mitre_attack_technique = "T1598.004"
+    mitre_attack_tactic = "TA0043 Reconnaissance"
+
+  events:
+    $e.metadata.product_event_type = "VerifiedCallReport"
+    $e.additional.fields["Direction"] = "inbound" nocase
+    $e.additional.fields["CallStatus"] = "answered" nocase
+    $e.additional.fields["CallerClaim"] = "IT_support" nocase
+    $e.additional.fields["RequestedData"] = "verification_code" nocase
+    $e.additional.fields["SupportConfirmation"] = "denied" nocase
+    $e.additional.fields["Exercise"] = "false" nocase
+    $e.metadata.product_log_id = $call
+    $e.metadata.product_log_id = /.+/
+
+  match:
+    $call over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

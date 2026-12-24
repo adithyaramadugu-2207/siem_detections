@@ -1,0 +1,30 @@
+# Description: Independent public probes observe the same unauthorized homepage replacement with a takeover message.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: Visitors may be seeing attacker supplied content on a public site.
+# Source: External HTTP integrity probes joined to a release manifest and change approvals.
+# Tuning: Check authorized campaigns and maintenance pages and compare origin and edge responses.
+# MITRE ATT&CK: T1491.002
+# Enterprise visibility: Partial
+title: "Independent public probes observe the same unauthorized homepage replacement with a takeover message"
+id: b6a631b5-3c27-592a-92e2-c75b5e0ba54e
+status: experimental
+description: "Independent public probes observe the same unauthorized homepage replacement with a takeover message."
+author: Detection Engineering
+tags: ["attack.t1491.002"]
+logsource: {"category": "webserver", "service": "public_integrity"}
+detection:
+    selection:
+        EventType: "PublicPageComparison"
+        PageRole: "homepage"
+        ResponseStatus: "200"
+        BaselineMatch: "false"
+        ChangeApproval: "unapproved"
+        ProbeAgreement: "independent_match"
+        Hostname|re: ".+"
+        Headline|re: "^(hacked|defaced|owned) by .+"
+        VisibleTextHash|re: "^[a-f0-9]{64}$"
+    condition: selection
+falsepositives:
+    - "Check authorized campaigns and maintenance pages and compare origin and edge responses."
+level: high

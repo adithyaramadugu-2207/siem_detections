@@ -1,0 +1,44 @@
+// Description: A privileged GitHub Actions job executes a build script changed in an untrusted fork before approval.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Unreviewed build logic can act with repository write privileges.
+// Source: GitHub Actions run and job logs joined to pull request revision, review and effective permissions.
+// Tuning: Verify the exact executed revision and review trusted bot and maintenance exceptions.
+// MITRE ATT&CK: T1677
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_actions_fork_privileged_build {
+  meta:
+    author = "Detection Engineering"
+    description = "A privileged GitHub Actions job executes a build script changed in an untrusted fork before approval."
+    severity = "HIGH"
+    mitre_attack_technique = "T1677"
+    mitre_attack_tactic = "TA0002 Execution"
+
+  events:
+    $e.metadata.product_event_type = "ActionsJobExecution"
+    $e.additional.fields["Trigger"] = "pull_request_target" nocase
+    $e.additional.fields["SourceTrust"] = "untrusted_fork" nocase
+    $e.additional.fields["CheckoutRevision"] = "pr_head" nocase
+    $e.additional.fields["BuildScript"] = "modified_in_pr" nocase
+    $e.additional.fields["ScriptExecution"] = "observed" nocase
+    $e.additional.fields["ContentsPermission"] = "write" nocase
+    $e.additional.fields["ReviewState"] = "unapproved" nocase
+    $e.metadata.product_log_id = $run
+    $e.metadata.product_log_id = /^[1-9][0-9]*$/
+    $e.target.resource.name = $repo
+
+  match:
+    $run, $repo over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

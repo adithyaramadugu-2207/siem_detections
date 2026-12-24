@@ -1,0 +1,28 @@
+# Description: An unauthorized device authenticates to a corporate wireless network and receives a production address.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: A successful connection can expose internal services to an unapproved client.
+# Source: Wireless controller authentication and DHCP lease correlated with NAC authorization.
+# Tuning: Verify enrollment changes and exclude guest access and stale asset records.
+# MITRE ATT&CK: T1669
+# Enterprise visibility: Partial
+title: "An unauthorized device authenticates to a corporate wireless network and receives a production address"
+id: 05fea11b-0bae-53dd-9f7b-9a6ed1ce3465
+status: experimental
+description: "An unauthorized device authenticates to a corporate wireless network and receives a production address."
+author: Detection Engineering
+tags: ["attack.t1669"]
+logsource: {"product": "network", "service": "wlan"}
+detection:
+    selection:
+        EventType: "WirelessLease"
+        NetworkScope: "corporate"
+        Authentication: "success"
+        DeviceApproval: "unauthorized"
+        LeaseScope: "production"
+        ClientMac|re: ".+"
+        LeaseIp|re: ".+"
+    condition: selection
+falsepositives:
+    - "Verify enrollment changes and exclude guest access and stale asset records."
+level: high

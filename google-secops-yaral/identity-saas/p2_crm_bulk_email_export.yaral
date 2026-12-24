@@ -1,0 +1,39 @@
+// Description: Salesforce records an export with an email column and at least 10000 rows processed.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Bulk retrieval could expose customer contact data.
+// Source: Salesforce ReportEvent with export format, headers, processed rows and user.
+// Tuning: Baseline scheduled exports and confirm report scope and actual rows delivered.
+// MITRE ATT&CK: T1213.004
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_crm_bulk_email_export {
+  meta:
+    author = "Detection Engineering"
+    description = "Salesforce records an export with an email column and at least 10000 rows processed."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1213.004"
+    mitre_attack_tactic = "TA0009 Collection"
+
+  events:
+    $e.metadata.vendor_name = "Salesforce" nocase
+    $e.metadata.product_event_type = "ReportEvent"
+    $e.additional.fields["ExportFileFormat"] != ""
+    $e.additional.fields["ColumnHeaders"] = /Email/ nocase
+    $e.additional.fields["RowsProcessed"] = /^[1-9][0-9]{4,}$/
+    $e.principal.user.userid = $user
+
+  match:
+    $user over 5m
+
+  outcome:
+    $risk_score = 60
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

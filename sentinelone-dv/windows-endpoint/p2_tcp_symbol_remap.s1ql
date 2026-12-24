@@ -1,0 +1,18 @@
+// Description: PowerShell references TCP access and six-bit symbol reconstruction alongside dynamic execution.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: A script may decode tasking with a custom character map.
+// Source: Windows process creation with hostname, image path and full arguments.
+// Tuning: Exclude encoding tests and confirm the alphabet is nonstandard and applied to received bytes.
+// MITRE ATT&CK: T1132.002
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_tcp_symbol_remap
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
+AND TgtProcCmdLine ContainsCIS "TcpClient"
+AND TgtProcCmdLine ContainsCIS "GetStream"
+AND TgtProcCmdLine ContainsCIS "ToCharArray"
+AND TgtProcCmdLine ContainsCIS "IndexOf("
+AND TgtProcCmdLine ContainsCIS " -shl 6"
+AND TgtProcCmdLine ContainsCIS " -bor "
+AND TgtProcCmdLine ContainsCIS "Invoke-Expression"

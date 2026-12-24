@@ -1,0 +1,24 @@
+# Description: Explorer launches an executable ending in .pdf.exe from a Downloads path.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: A double extension may disguise a program as a document during user activation.
+# Source: Windows process creation with immediate parent image and full child image path.
+# Tuning: Check download provenance and signature and exclude verified self-extracting document packages.
+# MITRE ATT&CK: T1204.002
+# Enterprise visibility: Partial
+title: "Explorer launches an executable ending in .pdf.exe from a Downloads path"
+id: 6ed8dafb-c2ca-5751-951f-65376e502231
+status: experimental
+description: "Explorer launches an executable ending in .pdf.exe from a Downloads path."
+author: Detection Engineering
+tags: ["attack.t1204.002"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        ParentImage|endswith: "\\explorer.exe"
+        Image|contains: "\\Downloads"
+        Image|endswith: ".pdf.exe"
+    condition: selection
+falsepositives:
+    - "Check download provenance and signature and exclude verified self-extracting document packages."
+level: high

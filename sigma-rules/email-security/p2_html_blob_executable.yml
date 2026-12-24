@@ -1,0 +1,27 @@
+# Description: An inbound HTML attachment produces a PE download from a locally constructed blob in detonation.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: Executable reconstruction inside a browser may bypass inspection of transferred files.
+# Source: Inbound mail sandbox with parent MIME type, blob provenance, child action and verified file type.
+# Tuning: Exclude approved packaging demos and verify the reconstructed file and message delivery.
+# MITRE ATT&CK: T1027.006
+# Enterprise visibility: Partial
+title: "An inbound HTML attachment produces a PE download from a locally constructed blob in detonation"
+id: ef67776e-26cc-50cc-a418-25dfe09dc9d9
+status: experimental
+description: "An inbound HTML attachment produces a PE download from a locally constructed blob in detonation."
+author: Detection Engineering
+tags: ["attack.t1027.006"]
+logsource: {"category": "antivirus", "service": "mail_sandbox"}
+detection:
+    selection:
+        EventType: "InboundAttachmentDetonation"
+        ParentMime: "text/html"
+        ChildOrigin: "blob"
+        ChildAction: "download"
+        ChildFormat: "PE"
+        ChildSHA256|re: "^[a-fA-F0-9]{64}$"
+    condition: selection
+falsepositives:
+    - "Exclude approved packaging demos and verify the reconstructed file and message delivery."
+level: high

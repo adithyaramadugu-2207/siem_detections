@@ -1,0 +1,43 @@
+// Description: PowerShell references TCP access and six-bit symbol reconstruction alongside dynamic execution.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: A script may decode tasking with a custom character map.
+// Source: Windows process creation with hostname, image path and full arguments.
+// Tuning: Exclude encoding tests and confirm the alphabet is nonstandard and applied to received bytes.
+// MITRE ATT&CK: T1132.002
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_tcp_symbol_remap {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell references TCP access and six-bit symbol reconstruction alongside dynamic execution."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1132.002"
+    mitre_attack_tactic = "TA0011 Command and Control"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /TcpClient/ nocase
+    $e.target.process.command_line = /GetStream/ nocase
+    $e.target.process.command_line = /ToCharArray/ nocase
+    $e.target.process.command_line = /IndexOf\(/ nocase
+    $e.target.process.command_line = / -shl 6/ nocase
+    $e.target.process.command_line = / -bor / nocase
+    $e.target.process.command_line = /Invoke-Expression/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 60
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

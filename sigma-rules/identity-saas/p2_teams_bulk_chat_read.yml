@@ -1,0 +1,27 @@
+# Description: A nonapproved application receives a large successful Microsoft Graph response from the Teams chat export endpoint.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: An application outside the export allowlist may be collecting private conversations.
+# Source: MicrosoftGraphActivityLogs enriched with tenant-specific export app approval status.
+# Tuning: Verify the application owner and consent and exclude sanctioned migration and compliance services.
+# MITRE ATT&CK: T1213.005
+# Enterprise visibility: Partial
+title: "A nonapproved application receives a large successful Microsoft Graph response from the Teams chat export endpoint"
+id: 23118998-04ec-5934-a7ea-cea90b4f4a6f
+status: experimental
+description: "A nonapproved application receives a large successful Microsoft Graph response from the Teams chat export endpoint."
+author: Detection Engineering
+tags: ["attack.t1213.005"]
+logsource: {"product": "azure", "service": "microsoftgraphactivitylogs"}
+detection:
+    selection:
+        RequestUri|re: "^https://graph\\.microsoft\\.com/v1\\.0/users/[^/?]+/chats/getAllMessages(\\?|$)"
+        RequestMethod: "GET"
+        ResponseStatusCode: 200
+        ResponseSizeBytes|gte: 100000
+        ExportApproval: "unapproved"
+        AppId|exists: true
+    condition: selection
+falsepositives:
+    - "Verify the application owner and consent and exclude sanctioned migration and compliance services."
+level: high

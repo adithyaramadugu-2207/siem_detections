@@ -1,0 +1,42 @@
+// Description: CloudTrail records a successful CloudWatch dashboard read using root console session credentials.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Unusual root access to a monitoring dashboard may reveal deployed infrastructure.
+// Source: CloudTrail read management events for CloudWatch with console session and root identity fields.
+// Tuning: Check emergency access tickets and verify the session source and dashboard sensitivity.
+// MITRE ATT&CK: T1538
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_root_console_dashboard_read {
+  meta:
+    author = "Detection Engineering"
+    description = "CloudTrail records a successful CloudWatch dashboard read using root console session credentials."
+    severity = "HIGH"
+    mitre_attack_technique = "T1538"
+    mitre_attack_tactic = "TA0007 Discovery"
+
+  events:
+    $e.metadata.product_event_type = "GetDashboard"
+    $e.additional.fields["eventSource"] = "monitoring.amazonaws.com" nocase
+    $e.additional.fields["userIdentity.type"] = "Root" nocase
+    $e.additional.fields["sessionCredentialFromConsole"] = "true" nocase
+    $e.additional.fields["ReadResult"] = "success" nocase
+    $e.principal.user.userid = $actor
+    $e.principal.user.userid = /^arn:aws:iam::[0-9]{12}:root$/
+    $e.metadata.product_name = "AWS CloudTrail" nocase
+    $e.target.resource.name = $dashboard
+
+  match:
+    $actor, $dashboard over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

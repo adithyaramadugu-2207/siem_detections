@@ -1,0 +1,18 @@
+# Description: Office launches PowerShell referencing Excel DDE channel initiation and command execution.
+# CVE: No specific CVE mapped
+title: "Office launches PowerShell referencing Excel DDE channel initiation and command execution"
+id: bdbf0bd0-07bb-58a1-b62c-2487eca692be
+status: experimental
+description: "Office launches PowerShell referencing Excel DDE channel initiation and command execution."
+author: Detection Engineering
+tags: ["attack.t1559.002"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: ["Excel.Application", "DDEInitiate", "DDEExecute"]
+        ParentImage|endswith: ["\\winword.exe", "\\excel.exe", "\\powerpnt.exe", "\\outlook.exe"]
+    condition: selection
+falsepositives:
+    - "Check approved finance workflows, actual DDE traffic and downstream process activity"
+level: high

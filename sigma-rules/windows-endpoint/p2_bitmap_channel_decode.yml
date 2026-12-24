@@ -1,0 +1,23 @@
+# Description: PowerShell combines downloaded data with bitmap bit extraction and dynamic execution.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: Low bit extraction alongside execution can indicate a concealed command channel.
+# Source: Windows process creation with hostname, image path and full arguments.
+# Tuning: Exclude image analysis labs and verify the downloaded bitmap and decoded instructions.
+# MITRE ATT&CK: T1001.002
+# Enterprise visibility: Partial
+title: "PowerShell combines downloaded data with bitmap bit extraction and dynamic execution"
+id: 55450d02-7b9d-5acd-b95a-c3d943300759
+status: experimental
+description: "PowerShell combines downloaded data with bitmap bit extraction and dynamic execution."
+author: Detection Engineering
+tags: ["attack.t1001.002"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: ["System.Drawing.Bitmap", "GetPixel", " -band 1", "DownloadData", "Invoke-Expression"]
+    condition: selection
+falsepositives:
+    - "Exclude image analysis labs and verify the downloaded bitmap and decoded instructions."
+level: high

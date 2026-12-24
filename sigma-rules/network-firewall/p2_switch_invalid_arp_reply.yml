@@ -1,0 +1,18 @@
+# Description: Dynamic ARP inspection rejects a reply that conflicts with the switch binding database.
+# CVE: No specific CVE mapped
+title: "Dynamic ARP inspection rejects a reply that conflicts with the switch binding database"
+id: cfd446d1-1a78-5eed-941a-05215a72c063
+status: experimental
+description: "Dynamic ARP inspection rejects a reply that conflicts with the switch binding database."
+author: Detection Engineering
+tags: ["attack.t1557.002"]
+logsource: {"product": "cisco", "service": "ios"}
+detection:
+    selection:
+        EventType: "SW_DAI-4-DHCP_SNOOPING_DENY"
+        Message|contains: "Invalid ARPs (Rep)"
+        Interface|exists: true
+    condition: selection
+falsepositives:
+    - "Check stale leases, static hosts, failover and recent VLAN changes."
+level: medium

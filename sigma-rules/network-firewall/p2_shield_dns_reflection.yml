@@ -1,0 +1,25 @@
+# Description: AWS Shield identifies a DNS reflection vector against a protected resource.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: Reflected DNS traffic can saturate network capacity.
+# Source: AWS Shield DescribeAttack with resource ARN, attack ID and flattened attack vectors.
+# Tuning: Exclude coordinated resilience tests and validate inbound packet rates and mitigation status.
+# MITRE ATT&CK: T1498.002
+# Enterprise visibility: Partial
+title: "AWS Shield identifies a DNS reflection vector against a protected resource"
+id: 67d60480-e999-5abc-908b-4a2f900ba4ef
+status: experimental
+description: "AWS Shield identifies a DNS reflection vector against a protected resource."
+author: Detection Engineering
+tags: ["attack.t1498.002"]
+logsource: {"product": "aws", "service": "shield"}
+detection:
+    selection:
+        EventType: "ShieldAttackVector"
+        VectorType: "DNS_REFLECTION"
+        AttackId|re: ".+"
+        ResourceArn|re: "^arn:.+"
+    condition: selection
+falsepositives:
+    - "Exclude coordinated resilience tests and validate inbound packet rates and mitigation status."
+level: high

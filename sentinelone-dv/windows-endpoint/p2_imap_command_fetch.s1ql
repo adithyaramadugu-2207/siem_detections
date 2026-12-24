@@ -1,0 +1,16 @@
+// Description: PowerShell combines an IMAP message body fetch with decoding and dynamic execution.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Mailbox contents may supply remote instructions.
+// Source: Windows process creation with hostname, image path and full arguments.
+// Tuning: Exclude mail security tests and confirm mailbox access and message to process data flow.
+// MITRE ATT&CK: T1071.003
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_imap_command_fetch
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
+AND TgtProcCmdLine ContainsCIS "SslStream"
+AND TgtProcCmdLine ContainsCIS " FETCH "
+AND TgtProcCmdLine ContainsCIS "BODY.PEEK["
+AND TgtProcCmdLine ContainsCIS "FromBase64String"
+AND TgtProcCmdLine ContainsCIS "Invoke-Expression"

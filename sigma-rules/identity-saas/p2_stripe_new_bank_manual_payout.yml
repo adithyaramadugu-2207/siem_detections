@@ -1,0 +1,30 @@
+# Description: A live manual Stripe Connect payout is marked paid to a newly added bank destination outside the approved inventory.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: An unauthorized beneficiary change can redirect funds.
+# Source: Stripe Connect payout and external account events joined to treasury approvals.
+# Tuning: Reconcile treasury approvals and check later reversals and payout failure events before declaring loss.
+# MITRE ATT&CK: T1657
+# Enterprise visibility: Partial
+title: "A live manual Stripe Connect payout is marked paid to a newly added bank destination outside the approved inventory"
+id: 263bfaed-f356-5c40-9591-4919436fe7d2
+status: experimental
+description: "A live manual Stripe Connect payout is marked paid to a newly added bank destination outside the approved inventory."
+author: Detection Engineering
+tags: ["attack.t1657"]
+logsource: {"product": "stripe", "service": "connect"}
+detection:
+    selection:
+        EventType: "payout.paid"
+        livemode: "true"
+        automatic: "false"
+        DestinationType: "bank_account"
+        BankEvent: "account.external_account.created"
+        BeneficiaryApproval: "unapproved"
+        PayoutId|re: ".+"
+        BankAgeMinutes|re: "^([1-9]|[1-5][0-9]|60)$"
+        ConnectedAccountId|re: ".+"
+    condition: selection
+falsepositives:
+    - "Reconcile treasury approvals and check later reversals and payout failure events before declaring loss."
+level: high

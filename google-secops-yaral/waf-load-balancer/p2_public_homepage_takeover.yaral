@@ -1,0 +1,43 @@
+// Description: Independent public probes observe the same unauthorized homepage replacement with a takeover message.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Visitors may be seeing attacker supplied content on a public site.
+// Source: External HTTP integrity probes joined to a release manifest and change approvals.
+// Tuning: Check authorized campaigns and maintenance pages and compare origin and edge responses.
+// MITRE ATT&CK: T1491.002
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_public_homepage_takeover {
+  meta:
+    author = "Detection Engineering"
+    description = "Independent public probes observe the same unauthorized homepage replacement with a takeover message."
+    severity = "HIGH"
+    mitre_attack_technique = "T1491.002"
+    mitre_attack_tactic = "TA0040 Impact"
+
+  events:
+    $e.metadata.product_event_type = "PublicPageComparison"
+    $e.additional.fields["PageRole"] = "homepage" nocase
+    $e.additional.fields["ResponseStatus"] = "200" nocase
+    $e.additional.fields["BaselineMatch"] = "false" nocase
+    $e.additional.fields["ChangeApproval"] = "unapproved" nocase
+    $e.additional.fields["ProbeAgreement"] = "independent_match" nocase
+    $e.target.hostname = $site
+    $e.target.hostname = /.+/
+    $e.additional.fields["VisibleTextHash"] = /^[a-f0-9]{64}$/
+    $e.additional.fields["Headline"] = /^(hacked|defaced|owned) by .+/ nocase
+
+  match:
+    $site over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

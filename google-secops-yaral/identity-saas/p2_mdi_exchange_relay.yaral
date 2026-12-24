@@ -1,0 +1,37 @@
+// Description: Defender for Identity reports suspected NTLM relay involving an Exchange account.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Relayed machine credentials may permit unauthorized directory changes.
+// Source: Microsoft Defender XDR AlertInfo with Defender for Identity classic alert title and alert ID.
+// Tuning: Check sanctioned assessments and correlate the Exchange account with authentication and directory change records.
+// MITRE ATT&CK: T1557.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_mdi_exchange_relay {
+  meta:
+    author = "Detection Engineering"
+    description = "Defender for Identity reports suspected NTLM relay involving an Exchange account."
+    severity = "HIGH"
+    mitre_attack_technique = "T1557.001"
+    mitre_attack_tactic = "TA0006 Credential Access, TA0009 Collection"
+
+  events:
+    $e.metadata.product_name = "Microsoft Defender for Identity" nocase
+    $e.security_result.rule_name = "Suspected NTLM relay attack (Exchange account)" nocase
+    $e.metadata.product_log_id = $alert
+    $e.metadata.product_log_id = /.+/
+
+  match:
+    $alert over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

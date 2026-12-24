@@ -1,0 +1,39 @@
+// Description: The filesystem utility requests a size change for an executable in user temporary storage.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Extending an image can conceal its original representation.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Verify file growth, unchanged executable sections and appended bytes and exclude installers.
+// MITRE ATT&CK: T1027.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_temp_image_size_change {
+  meta:
+    author = "Detection Engineering"
+    description = "The filesystem utility requests a size change for an executable in user temporary storage."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1027.001"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])fsutil\.exe$/ nocase
+    $e.target.process.command_line = /file\s+seteof/ nocase
+    $e.target.process.command_line = /\\AppData\\Local\\Temp/ nocase
+    $e.target.process.command_line = /\.exe\s+/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

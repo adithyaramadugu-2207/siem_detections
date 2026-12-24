@@ -1,0 +1,28 @@
+# Description: A network device boots an older verified OS image below the approved release floor without a change approval.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: Rollback can restore security weaknesses removed by updates.
+# Source: Network device post-boot image inventory joined to release catalog and change control.
+# Tuning: Check emergency recovery records and verify release ordering against the vendor catalog.
+# MITRE ATT&CK: T1601.002
+# Enterprise visibility: Partial
+title: "A network device boots an older verified OS image below the approved release floor without a change approval"
+id: 5214e77d-13f7-5274-95af-147f4328d3ee
+status: experimental
+description: "A network device boots an older verified OS image below the approved release floor without a change approval."
+author: Detection Engineering
+tags: ["attack.t1601.002"]
+logsource: {"product": "network", "service": "image_inventory"}
+detection:
+    selection:
+        EventType: "NetworkDeviceBoot"
+        ActiveImageVerification: "digest_match"
+        ReleaseOrder: "older"
+        MinimumRelease: "below_floor"
+        ChangeApproval: "unapproved"
+        DeviceName|re: ".+"
+        ActiveImageSHA256|re: "^[a-fA-F0-9]{64}$"
+    condition: selection
+falsepositives:
+    - "Check emergency recovery records and verify release ordering against the vendor catalog."
+level: high

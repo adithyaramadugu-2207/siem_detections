@@ -1,0 +1,17 @@
+// Description: PowerShell references TCP communication and AES transforms alongside dynamic evaluation.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A script may conceal command traffic in an encrypted stream.
+// Source: Windows process creation with hostname, image path and full arguments.
+// Tuning: Exclude approved diagnostics and verify AES transforms operate on the socket data.
+// MITRE ATT&CK: T1573.001
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_aes_stream_tasking
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
+AND TgtProcCmdLine ContainsCIS "TcpClient"
+AND TgtProcCmdLine ContainsCIS "GetStream"
+AND TgtProcCmdLine ContainsCIS "Aes]::Create"
+AND TgtProcCmdLine ContainsCIS "CreateDecryptor"
+AND TgtProcCmdLine ContainsCIS "CreateEncryptor"
+AND TgtProcCmdLine ContainsCIS "Invoke-Expression"

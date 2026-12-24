@@ -1,0 +1,30 @@
+# Description: A delivered inbound executable claims a trusted publisher but fails the Authenticode digest check.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: A modified executable may exploit the appearance of a familiar signer.
+# Source: Inbound mail delivery joined to static PE signature verification by attachment digest.
+# Tuning: Exclude transport corruption and approved repackaging and independently verify the attachment bytes.
+# MITRE ATT&CK: T1036.001
+# Enterprise visibility: Partial
+title: "A delivered inbound executable claims a trusted publisher but fails the Authenticode digest check"
+id: 033bbe4e-8a5a-5005-84f5-3d14835408fa
+status: experimental
+description: "A delivered inbound executable claims a trusted publisher but fails the Authenticode digest check."
+author: Detection Engineering
+tags: ["attack.t1036.001"]
+logsource: {"category": "email", "service": "attachment_sandbox"}
+detection:
+    selection:
+        EventType: "MailAttachmentAnalysis"
+        Direction: "inbound"
+        Delivery: "delivered"
+        AttachmentFormat: "PE"
+        SignatureType: "embedded"
+        PublisherClaim: "allowlisted"
+        SignatureStatus: "HashMismatch"
+        AttachmentSHA256|re: "^[a-fA-F0-9]{64}$"
+        MessageId|re: ".+"
+    condition: selection
+falsepositives:
+    - "Exclude transport corruption and approved repackaging and independently verify the attachment bytes."
+level: high

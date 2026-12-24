@@ -1,0 +1,41 @@
+// Description: A network device boots an older verified OS image below the approved release floor without a change approval.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Rollback can restore security weaknesses removed by updates.
+// Source: Network device post-boot image inventory joined to release catalog and change control.
+// Tuning: Check emergency recovery records and verify release ordering against the vendor catalog.
+// MITRE ATT&CK: T1601.002
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_network_os_unapproved_rollback {
+  meta:
+    author = "Detection Engineering"
+    description = "A network device boots an older verified OS image below the approved release floor without a change approval."
+    severity = "HIGH"
+    mitre_attack_technique = "T1601.002"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+
+  events:
+    $e.metadata.product_event_type = "NetworkDeviceBoot"
+    $e.additional.fields["ActiveImageVerification"] = "digest_match" nocase
+    $e.additional.fields["ReleaseOrder"] = "older" nocase
+    $e.additional.fields["MinimumRelease"] = "below_floor" nocase
+    $e.additional.fields["ChangeApproval"] = "unapproved" nocase
+    $e.principal.hostname = $device
+    $e.principal.hostname = /.+/
+    $e.target.file.sha256 = /^[a-fA-F0-9]{64}$/
+
+  match:
+    $device over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

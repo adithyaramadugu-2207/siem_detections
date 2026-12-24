@@ -1,0 +1,41 @@
+// Description: An inbound shortcut icon fetch returns a portable executable during attachment analysis.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A remote icon can deliver an executable under the guise of a resource lookup.
+// Source: Inbound mail sandbox with parsed shortcut icon URL and linked download analysis.
+// Tuning: Exclude approved shortcut packages and inspect the returned PE and shortcut target.
+// MITRE ATT&CK: T1027.012
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_mail_lnk_icon_pe {
+  meta:
+    author = "Detection Engineering"
+    description = "An inbound shortcut icon fetch returns a portable executable during attachment analysis."
+    severity = "HIGH"
+    mitre_attack_technique = "T1027.012"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.product_event_type = "InboundAttachmentDetonation"
+    $e.additional.fields["ParentFormat"] = "LNK" nocase
+    $e.additional.fields["ChildOrigin"] = "IconLocation" nocase
+    $e.additional.fields["ChildAction"] = "download" nocase
+    $e.additional.fields["ChildFormat"] = "PE" nocase
+    $e.target.file.sha256 = $digest
+    $e.target.file.sha256 = /^[a-fA-F0-9]{64}$/
+    $e.target.url = /^https?:\/\/[^\/]+/ nocase
+
+  match:
+    $digest over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

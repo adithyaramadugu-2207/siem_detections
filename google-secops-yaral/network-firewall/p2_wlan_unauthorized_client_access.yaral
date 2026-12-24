@@ -1,0 +1,42 @@
+// Description: An unauthorized device authenticates to a corporate wireless network and receives a production address.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A successful connection can expose internal services to an unapproved client.
+// Source: Wireless controller authentication and DHCP lease correlated with NAC authorization.
+// Tuning: Verify enrollment changes and exclude guest access and stale asset records.
+// MITRE ATT&CK: T1669
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_wlan_unauthorized_client_access {
+  meta:
+    author = "Detection Engineering"
+    description = "An unauthorized device authenticates to a corporate wireless network and receives a production address."
+    severity = "HIGH"
+    mitre_attack_technique = "T1669"
+    mitre_attack_tactic = "TA0001 Initial Access"
+
+  events:
+    $e.metadata.product_event_type = "WirelessLease"
+    $e.additional.fields["NetworkScope"] = "corporate" nocase
+    $e.additional.fields["Authentication"] = "success" nocase
+    $e.additional.fields["DeviceApproval"] = "unauthorized" nocase
+    $e.additional.fields["LeaseScope"] = "production" nocase
+    $e.principal.mac = $client
+    $e.principal.mac = /.+/
+    $e.principal.ip = $lease
+    $e.principal.ip = /.+/
+
+  match:
+    $client, $lease over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

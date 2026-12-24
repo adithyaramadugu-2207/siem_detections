@@ -1,0 +1,18 @@
+// Description: PowerShell queries removable volumes and references copying Word documents into temporary storage.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Bulk collection into temporary storage may precede transfer.
+// Source: Windows process creation with hostname, image path and full arguments.
+// Tuning: Exclude managed imports and verify source volume identity and actual reads.
+// MITRE ATT&CK: T1025
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_removable_document_stage
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
+AND TgtProcCmdLine ContainsCIS "Get-CimInstance"
+AND TgtProcCmdLine ContainsCIS "Win32_LogicalDisk"
+AND TgtProcCmdLine ContainsCIS "DriveType=2"
+AND TgtProcCmdLine ContainsCIS "DeviceID"
+AND TgtProcCmdLine ContainsCIS "Copy-Item"
+AND TgtProcCmdLine ContainsCIS "*.docx"
+AND TgtProcCmdLine ContainsCIS "-Destination $env:TEMP"

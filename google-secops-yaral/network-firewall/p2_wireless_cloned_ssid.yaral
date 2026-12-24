@@ -1,0 +1,43 @@
+// Description: A managed client associates with an unauthorized open access point advertising an enterprise protected SSID.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: The weaker clone may divert client traffic through an attacker controlled network.
+// Source: Wireless intrusion detection and association telemetry joined to site and client inventories.
+// Tuning: Validate controller inventory and exclude temporary migration networks and approved wireless tests.
+// MITRE ATT&CK: T1557.004
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_wireless_cloned_ssid {
+  meta:
+    author = "Detection Engineering"
+    description = "A managed client associates with an unauthorized open access point advertising an enterprise protected SSID."
+    severity = "HIGH"
+    mitre_attack_technique = "T1557.004"
+    mitre_attack_tactic = "TA0006 Credential Access, TA0009 Collection"
+
+  events:
+    $e.metadata.product_event_type = "WirelessAssociation"
+    $e.additional.fields["AssociationResult"] = "success" nocase
+    $e.additional.fields["ClientInventory"] = "managed" nocase
+    $e.additional.fields["BssidApproval"] = "unauthorized" nocase
+    $e.additional.fields["ExpectedSecurity"] = "enterprise" nocase
+    $e.additional.fields["ObservedSecurity"] = "open" nocase
+    $e.target.mac = $radio
+    $e.target.mac = /^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$/
+    $e.principal.mac = $client
+    $e.additional.fields["SSID"] != ""
+
+  match:
+    $radio, $client over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

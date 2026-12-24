@@ -1,0 +1,37 @@
+// Description: Cisco IOS records a request to configure a TFTP boot image.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An external boot image may replace the expected operating system on restart.
+// Source: Cisco IOS configuration archive syslog with hostname, mnemonic and command text.
+// Tuning: Allow approved recovery servers during maintenance and check saved boot order and loaded image identity.
+// MITRE ATT&CK: T1542.005
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_ios_tftp_boot {
+  meta:
+    author = "Detection Engineering"
+    description = "Cisco IOS records a request to configure a TFTP boot image."
+    severity = "HIGH"
+    mitre_attack_technique = "T1542.005"
+    mitre_attack_tactic = "TA0005 Stealth, TA0003 Persistence"
+
+  events:
+    $e.metadata.vendor_name = "Cisco" nocase
+    $e.metadata.product_event_type = "CFGLOG_LOGGEDCMD" nocase
+    $e.principal.hostname = $host
+    $e.metadata.description = /logged command: boot system tftp / nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

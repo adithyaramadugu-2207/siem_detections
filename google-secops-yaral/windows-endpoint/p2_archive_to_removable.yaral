@@ -1,0 +1,44 @@
+// Description: PowerShell combines USB disk and partition discovery with an archive copy request.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Archives may leave the host on removable media.
+// Source: Windows process creation with hostname, image path and full arguments.
+// Tuning: Exclude backup workflows and verify USB bus type and destination writes before declaring exfiltration.
+// MITRE ATT&CK: T1052.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_archive_to_removable {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell combines USB disk and partition discovery with an archive copy request."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1052.001"
+    mitre_attack_tactic = "TA0010 Exfiltration"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /Get\-Disk/ nocase
+    $e.target.process.command_line = /BusType/ nocase
+    $e.target.process.command_line = /USB/ nocase
+    $e.target.process.command_line = /Get\-Partition/ nocase
+    $e.target.process.command_line = /DriveLetter/ nocase
+    $e.target.process.command_line = /Copy\-Item/ nocase
+    $e.target.process.command_line = /\*\.zip/ nocase
+    $e.target.process.command_line = /\-Destination/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 60
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

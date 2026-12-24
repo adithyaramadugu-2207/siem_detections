@@ -1,0 +1,29 @@
+# Description: Cloudflare reports automated login traffic with a header order inconsistent with the claimed browser.
+# CVE: No specific CVE mapped
+# Severity: MEDIUM
+# Rationale: A client may impersonate a browser to conceal automated sign-in attempts.
+# Source: Cloudflare HTTP request logs enriched with tenant verified detection ID meanings and route inventory.
+# Tuning: Exclude trusted synthetic tests and inspect intermediaries that reorder headers.
+# MITRE ATT&CK: T1036.012
+# Enterprise visibility: Partial
+title: "Cloudflare reports automated login traffic with a header order inconsistent with the claimed browser"
+id: 526b47ab-ec83-5378-bb65-368df0df4d28
+status: experimental
+description: "Cloudflare reports automated login traffic with a header order inconsistent with the claimed browser."
+author: Detection Engineering
+tags: ["attack.t1036.012"]
+logsource: {"product": "cloudflare", "service": "http_requests"}
+detection:
+    selection:
+        EventType: "EdgeRequest"
+        RouteClass: "login"
+        ClientRequestMethod: "POST"
+        BotScore: "1"
+        DetectionReason: "browser_header_order_mismatch"
+        ApprovedAutomation: "false"
+        RayID|re: ".+"
+        ClientIP|re: ".+"
+    condition: selection
+falsepositives:
+    - "Exclude trusted synthetic tests and inspect intermediaries that reorder headers."
+level: medium

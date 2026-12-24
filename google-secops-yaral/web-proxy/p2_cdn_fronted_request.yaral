@@ -1,0 +1,43 @@
+// Description: A successful CDN request pairs a trusted TLS name with a malicious HTTP authority in a different registered domain.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A trusted outer name may conceal a connection to malicious infrastructure.
+// Source: Decrypted proxy transactions with paired TLS and HTTP names and reputation.
+// Tuning: Exclude sanctioned aliases and HTTP connection reuse and confirm the inner host verdict.
+// MITRE ATT&CK: T1090.004
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_cdn_fronted_request {
+  meta:
+    author = "Detection Engineering"
+    description = "A successful CDN request pairs a trusted TLS name with a malicious HTTP authority in a different registered domain."
+    severity = "HIGH"
+    mitre_attack_technique = "T1090.004"
+    mitre_attack_tactic = "TA0011 Command and Control"
+
+  events:
+    $e.metadata.product_event_type = "DecryptedCdnRequest"
+    $e.additional.fields["NameRelation"] = "different_registered_domains" nocase
+    $e.additional.fields["SniTrust"] = "trusted" nocase
+    $e.additional.fields["AuthorityVerdict"] = "malicious" nocase
+    $e.additional.fields["ConnectionReuse"] = "false" nocase
+    $e.additional.fields["StatusClass"] = "2xx" nocase
+    $e.target.hostname = $authority
+    $e.target.hostname = /^[a-z0-9.-]+$/
+    $e.principal.ip = $client
+    $e.additional.fields["SNI"] != ""
+
+  match:
+    $authority, $client over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

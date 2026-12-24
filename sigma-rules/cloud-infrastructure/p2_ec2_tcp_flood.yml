@@ -1,0 +1,19 @@
+# Description: GuardDuty identifies an EC2 instance as a possible source of an outbound TCP flood.
+# CVE: No specific CVE mapped
+title: "GuardDuty identifies an EC2 instance as a possible source of an outbound TCP flood"
+id: dcdf5134-baca-5998-91f1-e2bd27d4cd52
+status: experimental
+description: "GuardDuty identifies an EC2 instance as a possible source of an outbound TCP flood."
+author: Detection Engineering
+tags: ["attack.t1498.001"]
+logsource: {"product": "aws", "service": "guardduty"}
+detection:
+    selection:
+        type: "Backdoor:EC2/DenialOfService.Tcp"
+        service.archived: false
+        accountId|exists: true
+        resource.instanceDetails.instanceId|exists: true
+    condition: selection
+falsepositives:
+    - "Exclude load tests and verify packet rate, destination and originating process."
+level: high

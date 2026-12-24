@@ -1,0 +1,41 @@
+// Description: PowerShell references the user domain alongside key derivation and in-memory assembly loading.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A loader may bind payload decryption to a target domain.
+// Source: Windows process creation with hostname, image path and full arguments.
+// Tuning: Exclude enterprise licensing and confirm the domain actually contributes to the decryption key.
+// MITRE ATT&CK: T1480.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_domain_bound_decryption {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell references the user domain alongside key derivation and in-memory assembly loading."
+    severity = "HIGH"
+    mitre_attack_technique = "T1480.001"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /\x24env:USERDOMAIN/ nocase
+    $e.target.process.command_line = /Rfc2898DeriveBytes/ nocase
+    $e.target.process.command_line = /CreateDecryptor/ nocase
+    $e.target.process.command_line = /TransformFinalBlock/ nocase
+    $e.target.process.command_line = /Assembly\]::Load/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

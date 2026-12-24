@@ -1,0 +1,18 @@
+// Description: PowerShell combines Defender path exclusion discovery with an executable download request.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: The destination may exploit a preexisting scan exclusion.
+// Source: Windows process creation with hostname, image path and full arguments.
+// Tuning: Exclude approved provisioning and compare the actual written path to effective exclusions.
+// MITRE ATT&CK: T1564.012
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_excluded_path_download
+
+#event_simpleName=ProcessRollup2
+| ImageFileName=/(^|\\)powershell\.exe$/i
+| CommandLine=/Get\-MpPreference/i
+| CommandLine=/ExclusionPath/i
+| CommandLine=/Invoke\-WebRequest/i
+| CommandLine=/\-OutFile/i
+| CommandLine=/\.exe/i
+| table([@timestamp, cid, aid, ComputerName, UserName, ImageFileName, TargetProcessId])

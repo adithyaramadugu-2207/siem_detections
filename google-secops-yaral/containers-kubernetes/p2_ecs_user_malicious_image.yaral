@@ -1,0 +1,43 @@
+// Description: An interactive ECS RunTask request starts a container whose exact image digest has a malicious verdict.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A user launched a workload containing independently identified malware.
+// Source: CloudTrail RunTask and ECS task state changes joined to interactive session and image reputation.
+// Tuning: Exclude isolated malware labs and verify the task initiator and container digest against the original finding.
+// MITRE ATT&CK: T1204.003
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_ecs_user_malicious_image {
+  meta:
+    author = "Detection Engineering"
+    description = "An interactive ECS RunTask request starts a container whose exact image digest has a malicious verdict."
+    severity = "HIGH"
+    mitre_attack_technique = "T1204.003"
+    mitre_attack_tactic = "TA0002 Execution"
+
+  events:
+    $e.metadata.product_event_type = "EcsContainerStart"
+    $e.additional.fields["ApiAction"] = "RunTask" nocase
+    $e.additional.fields["Initiator"] = "interactive_user" nocase
+    $e.additional.fields["ContainerStatus"] = "RUNNING" nocase
+    $e.additional.fields["ImageVerdict"] = "malicious" nocase
+    $e.target.resource.name = $task
+    $e.target.resource.name = /.+/
+    $e.principal.user.userid = $actor
+    $e.principal.user.userid = /.+/
+    $e.additional.fields["ImageDigest"] = /^sha256:[a-f0-9]{64}$/
+
+  match:
+    $task, $actor over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

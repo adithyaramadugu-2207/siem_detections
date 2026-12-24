@@ -1,0 +1,38 @@
+// Description: An inbound Office attachment has an olevba VBA Stomping finding.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Different source and compiled macro content may conceal executable logic.
+// Source: Inbound email attachment inspection with olevba findings and SHA-256.
+// Tuning: Exclude known compiler artifacts and review the compiled macro and delivery outcome.
+// MITRE ATT&CK: T1564.007
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_mail_vba_stomping {
+  meta:
+    author = "Detection Engineering"
+    description = "An inbound Office attachment has an olevba VBA Stomping finding."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1564.007"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.product_name = "olevba" nocase
+    $e.metadata.product_event_type = "InboundAttachment"
+    $e.security_result.rule_name = "VBA Stomping" nocase
+    $e.target.file.sha256 = $digest
+    $e.target.file.sha256 = /^[0-9a-f]{64}$/ nocase
+
+  match:
+    $digest over 5m
+
+  outcome:
+    $risk_score = 60
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,54 @@
+// Description: A client reaches a tasking domain after a successful bootstrap request for the same campaign.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Two distinct infrastructure roles may indicate progression to active command delivery.
+// Source: Proxy HTTP decisions with stable client identity and current high confidence campaign and role enrichment. Sigma requires attack/proxy_channels.py.
+// Tuning: Exclude sandbox fetches and verify independent role attribution and the original session timeline.
+// MITRE ATT&CK: T1104
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_proxy_staged_c2 {
+  meta:
+    author = "Detection Engineering"
+    description = "A client reaches a tasking domain after a successful bootstrap request for the same campaign."
+    severity = "HIGH"
+    mitre_attack_technique = "T1104"
+    mitre_attack_tactic = "TA0011 Command and Control"
+
+  events:
+    $first.metadata.product_event_type = "ProxyCampaignHit"
+    $first.principal.hostname = $client
+    $first.security_result.rule_name = $campaign
+    $first.additional.fields["Confidence"] = "high"
+    $first.additional.fields["Role"] = "bootstrap"
+    $first.security_result.action = "ALLOW"
+    $first.target.hostname != ""
+    $first.network.http.response_code >= 200
+    $first.network.http.response_code < 300
+    $next_event.metadata.product_event_type = "ProxyCampaignHit"
+    $next_event.principal.hostname = $client
+    $next_event.security_result.rule_name = $campaign
+    $next_event.additional.fields["Confidence"] = "high"
+    $next_event.additional.fields["Role"] = "tasking"
+    $next_event.security_result.action = "ALLOW"
+    $next_event.target.hostname != ""
+    $next_event.network.http.response_code >= 200
+    $next_event.network.http.response_code < 300
+    $first.target.hostname != $next_event.target.hostname
+    $first.metadata.event_timestamp.seconds < $next_event.metadata.event_timestamp.seconds
+
+  match:
+    $client, $campaign over 5m after $first
+
+  outcome:
+    $risk_score = 85
+    $first_domains = array_distinct($first.target.hostname)
+    $next_domains = array_distinct($next_event.target.hostname)
+
+  condition:
+    $first and $next_event
+
+  options:
+    suppression_window = 30m
+}

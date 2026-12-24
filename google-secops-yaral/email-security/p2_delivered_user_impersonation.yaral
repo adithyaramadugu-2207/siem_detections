@@ -1,0 +1,43 @@
+// Description: Defender reports an inbound phishing message delivered to the inbox with a user impersonation verdict.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A trusted identity lure reached a mailbox despite detection.
+// Source: Microsoft Defender XDR EmailEvents with normalized detection methods.
+// Tuning: Exclude phishing simulations and verify sender identity and post-delivery remediation.
+// MITRE ATT&CK: T1684.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_delivered_user_impersonation {
+  meta:
+    author = "Detection Engineering"
+    description = "Defender reports an inbound phishing message delivered to the inbox with a user impersonation verdict."
+    severity = "HIGH"
+    mitre_attack_technique = "T1684.001"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.product_event_type = "EmailEvents"
+    $e.additional.fields["EmailDirection"] = "Inbound" nocase
+    $e.additional.fields["ThreatTypes"] = "Phish" nocase
+    $e.additional.fields["DetectionMethod"] = "Impersonation user" nocase
+    $e.additional.fields["DeliveryAction"] = "Delivered" nocase
+    $e.additional.fields["DeliveryLocation"] = "Inbox/folder" nocase
+    $e.metadata.product_log_id = $message
+    $e.metadata.product_log_id = /.+/
+    $e.metadata.vendor_name = "Microsoft" nocase
+    $e.target.user.email_addresses = $recipient
+
+  match:
+    $message, $recipient over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

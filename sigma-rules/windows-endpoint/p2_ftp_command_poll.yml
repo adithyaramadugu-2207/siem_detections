@@ -1,0 +1,23 @@
+# Description: PowerShell references FTP downloads and uploads alongside dynamic execution and a sleep interval.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: The combination suggests repeated task retrieval and result transfer.
+# Source: Windows process creation with hostname, image path and full arguments.
+# Tuning: Exclude managed transfer agents and verify FTP commands and repeated traffic to the same peer.
+# MITRE ATT&CK: T1071.002
+# Enterprise visibility: Partial
+title: "PowerShell references FTP downloads and uploads alongside dynamic execution and a sleep interval"
+id: bdbd7996-3ce9-5001-a5d2-332b4f2f4bcf
+status: experimental
+description: "PowerShell references FTP downloads and uploads alongside dynamic execution and a sleep interval."
+author: Detection Engineering
+tags: ["attack.t1071.002"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: ["ftp://", "DownloadString", "Invoke-Expression", "UploadString", "Start-Sleep"]
+    condition: selection
+falsepositives:
+    - "Exclude managed transfer agents and verify FTP commands and repeated traffic to the same peer."
+level: high

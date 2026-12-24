@@ -1,0 +1,30 @@
+# Description: A client reaches a tasking domain after a successful bootstrap request for the same campaign.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: Two distinct infrastructure roles may indicate progression to active command delivery.
+# Source: Proxy HTTP decisions with stable client identity and current high confidence campaign and role enrichment. Sigma requires attack/proxy_channels.py.
+# Tuning: Exclude sandbox fetches and verify independent role attribution and the original session timeline.
+# MITRE ATT&CK: T1104
+# Enterprise visibility: Partial
+title: "A client reaches a tasking domain after a successful bootstrap request for the same campaign"
+id: 77879320-1620-50a1-bf58-1e4bfc44b37f
+status: experimental
+description: "A client reaches a tasking domain after a successful bootstrap request for the same campaign."
+author: Detection Engineering
+tags: ["attack.t1104"]
+logsource: {"category": "proxy", "service": "proxy_channels"}
+detection:
+    selection:
+        EventType: "ProxyChannelPair"
+        FirstRole: "bootstrap"
+        FirstAction: "ALLOW"
+        NextRole: "tasking"
+        NextAction: "ALLOW"
+        Confidence: "high"
+        NextResult: "2xx"
+        DistinctDomains: "true"
+        FirstResult: "2xx"
+    condition: selection
+falsepositives:
+    - "Exclude sandbox fetches and verify independent role attribution and the original session timeline."
+level: high

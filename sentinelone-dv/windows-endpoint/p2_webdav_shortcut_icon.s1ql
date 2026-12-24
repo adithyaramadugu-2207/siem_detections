@@ -1,0 +1,17 @@
+// Description: PowerShell references saving a shortcut with a WebDAV icon path.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Icon resolution may trigger authentication to a remote system.
+// Source: Windows process creation with hostname, image path and full arguments.
+// Tuning: Exclude managed shortcuts and verify destination ownership and outbound authentication.
+// MITRE ATT&CK: T1187
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_webdav_shortcut_icon
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
+AND TgtProcCmdLine ContainsCIS "CreateShortcut"
+AND TgtProcCmdLine ContainsCIS ".lnk"
+AND TgtProcCmdLine ContainsCIS "IconLocation"
+AND TgtProcCmdLine ContainsCIS "@SSL"
+AND TgtProcCmdLine ContainsCIS "DavWWWRoot"
+AND TgtProcCmdLine ContainsCIS ".Save("

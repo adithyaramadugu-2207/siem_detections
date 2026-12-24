@@ -1,0 +1,28 @@
+# Description: A Shield SYN flood coincides with TCP request queue drops on the directly addressed Linux server.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: Queue exhaustion can prevent the operating system from accepting new connections.
+# Source: AWS Shield attack vectors joined to Linux TCP counters by Elastic IP and time.
+# Tuning: Check listener sizing and planned tests and validate the historic public IP association.
+# MITRE ATT&CK: T1499.001
+# Enterprise visibility: Partial
+title: "A Shield SYN flood coincides with TCP request queue drops on the directly addressed Linux server"
+id: 05ac9d84-eaf9-53c0-b256-3f6667a09222
+status: experimental
+description: "A Shield SYN flood coincides with TCP request queue drops on the directly addressed Linux server."
+author: Detection Engineering
+tags: ["attack.t1499.001"]
+logsource: {"product": "aws", "service": "shield"}
+detection:
+    selection:
+        EventType: "ShieldAttackVector"
+        VectorType: "SYN_FLOOD"
+        ResourceKind: "elastic_ip"
+        AddressBinding: "direct_linux_host"
+        AttackId|re: ".+"
+        ResourceArn|re: "^arn:.+"
+        TCPReqQFullDropDelta|re: "^[1-9][0-9]*$"
+    condition: selection
+falsepositives:
+    - "Check listener sizing and planned tests and validate the historic public IP association."
+level: high

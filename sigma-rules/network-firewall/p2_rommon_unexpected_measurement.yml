@@ -1,0 +1,29 @@
+# Description: A verified network boot report shows an unexpected ROMMON measurement outside an approved change.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: A modified boot monitor may persist before the network operating system starts.
+# Source: Cisco boot integrity measurements verified against a model and release specific manifest and change inventory.
+# Tuning: Verify the hardware revision and ROMMON release catalog and check recent vendor maintenance.
+# MITRE ATT&CK: T1542.004
+# Enterprise visibility: Partial
+title: "A verified network boot report shows an unexpected ROMMON measurement outside an approved change"
+id: 1b2e2ef4-fd79-54f0-bf45-0728cff6ec0c
+status: experimental
+description: "A verified network boot report shows an unexpected ROMMON measurement outside an approved change."
+author: Detection Engineering
+tags: ["attack.t1542.004"]
+logsource: {"product": "cisco", "service": "boot_integrity"}
+detection:
+    selection:
+        EventType: "BootIntegrityMeasurement"
+        ReportVerification: "verified"
+        BaselineScope: "exact_release"
+        MeasurementStatus: "mismatch"
+        ChangeApproval: "unapproved"
+        BootStage: "ROMMON"
+        DeviceName|re: ".+"
+        MeasuredDigest|re: "^([a-fA-F0-9]{64}|[a-fA-F0-9]{128})$"
+    condition: selection
+falsepositives:
+    - "Verify the hardware revision and ROMMON release catalog and check recent vendor maintenance."
+level: high

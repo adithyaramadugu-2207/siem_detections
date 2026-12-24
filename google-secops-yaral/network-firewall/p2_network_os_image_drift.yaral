@@ -1,0 +1,43 @@
+// Description: A verified network boot report shows an unexpected OS image measurement for the same release while the loader matches.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An altered system image may change device behavior without changing the reported version.
+// Source: Cisco boot integrity measurements verified against a model and release specific manifest and change inventory.
+// Tuning: Check package mode and approved hotfixes and independently compare the active image with the release manifest.
+// MITRE ATT&CK: T1601.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_network_os_image_drift {
+  meta:
+    author = "Detection Engineering"
+    description = "A verified network boot report shows an unexpected OS image measurement for the same release while the loader matches."
+    severity = "HIGH"
+    mitre_attack_technique = "T1601.001"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+
+  events:
+    $e.metadata.product_event_type = "BootIntegrityMeasurement"
+    $e.additional.fields["ReportVerification"] = "verified" nocase
+    $e.additional.fields["BaselineScope"] = "exact_release" nocase
+    $e.additional.fields["MeasurementStatus"] = "mismatch" nocase
+    $e.additional.fields["ChangeApproval"] = "unapproved" nocase
+    $e.additional.fields["BootStage"] = "OS" nocase
+    $e.additional.fields["LoaderStatus"] = "match" nocase
+    $e.principal.hostname = $device
+    $e.principal.hostname = /.+/
+    $e.additional.fields["MeasuredDigest"] = /^([a-fA-F0-9]{64}|[a-fA-F0-9]{128})$/
+
+  match:
+    $device over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,17 @@
+# Description: PowerShell references a right-to-left override in an executable rename operation.
+# CVE: No specific CVE mapped
+title: "PowerShell references a right-to-left override in an executable rename operation"
+id: 501a445e-2d4f-5185-b1aa-9d30fcf65ca3
+status: experimental
+description: "PowerShell references a right-to-left override in an executable rename operation."
+author: Detection Engineering
+tags: ["attack.t1036.002"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: ["Rename-Item", "[char]0x202E", ".exe"]
+    condition: selection
+falsepositives:
+    - "Verify original Unicode code points and actual filename changes and exclude test suites"
+level: high

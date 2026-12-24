@@ -1,0 +1,15 @@
+// Description: Office launches PowerShell referencing Excel DDE channel initiation and command execution.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An unexpected document may dispatch commands through an automation channel.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Check approved finance workflows, actual DDE traffic and downstream process activity.
+// MITRE ATT&CK: T1559.002
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_office_dde_call
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
+AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe")
+AND TgtProcCmdLine ContainsCIS "Excel.Application"
+AND TgtProcCmdLine ContainsCIS "DDEInitiate"
+AND TgtProcCmdLine ContainsCIS "DDEExecute"

@@ -1,0 +1,40 @@
+// Description: An out-of-band BIOS live scan reports an integrity mismatch after a clean scan without an approved update.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Unexpected system firmware changes may survive operating system recovery.
+// Source: Dell iDRAC BIOS live scan results with prior scan and change history.
+// Tuning: Verify the iDRAC scan result and check recent BIOS maintenance and hardware faults.
+// MITRE ATT&CK: T1542.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_idrac_bios_live_scan_failure {
+  meta:
+    author = "Detection Engineering"
+    description = "An out-of-band BIOS live scan reports an integrity mismatch after a clean scan without an approved update."
+    severity = "HIGH"
+    mitre_attack_technique = "T1542.001"
+    mitre_attack_tactic = "TA0005 Stealth, TA0003 Persistence"
+
+  events:
+    $e.metadata.product_event_type = "BiosLiveScan"
+    $e.additional.fields["CollectionStatus"] = "complete" nocase
+    $e.additional.fields["IntegrityResult"] = "mismatch" nocase
+    $e.additional.fields["PreviousResult"] = "pass" nocase
+    $e.additional.fields["ChangeApproval"] = "unapproved" nocase
+    $e.principal.hostname = $device
+    $e.principal.hostname = /.+/
+
+  match:
+    $device over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

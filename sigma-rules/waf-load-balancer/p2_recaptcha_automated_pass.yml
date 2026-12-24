@@ -1,0 +1,28 @@
+# Description: A valid login reCAPTCHA assessment reports a passed challenge and automation with a low score.
+# CVE: No specific CVE mapped
+# Severity: MEDIUM
+# Rationale: An automated client may have completed a challenge protecting sign-in.
+# Source: Google reCAPTCHA Enterprise assessments with challenge, reason, score and validated login action.
+# Tuning: Exclude sanctioned testing and check subsequent login outcomes and session behavior.
+# MITRE ATT&CK: T1696.001
+# Enterprise visibility: Partial
+title: "A valid login reCAPTCHA assessment reports a passed challenge and automation with a low score"
+id: 25930715-bdf9-5cdc-841b-59f0d2386777
+status: experimental
+description: "A valid login reCAPTCHA assessment reports a passed challenge and automation with a low score."
+author: Detection Engineering
+tags: ["attack.t1696.001"]
+logsource: {"product": "gcp", "service": "recaptcha"}
+detection:
+    selection:
+        EventType: "RecaptchaAssessment"
+        tokenProperties.valid: "true"
+        tokenProperties.action: "login"
+        riskAnalysis.challenge: "PASSED"
+        riskAnalysis.reasons: "AUTOMATION"
+        AssessmentName|re: ".+"
+        riskAnalysis.score|re: "^0[.][0-3]$"
+    condition: selection
+falsepositives:
+    - "Exclude sanctioned testing and check subsequent login outcomes and session behavior."
+level: medium

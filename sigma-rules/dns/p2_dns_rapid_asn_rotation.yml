@@ -1,0 +1,30 @@
+# Description: Short lived DNS answers rotate across many addresses and networks in ten minutes outside known delivery providers.
+# CVE: No specific CVE mapped
+# Severity: MEDIUM
+# Rationale: Rapid cross-network rotation may conceal control infrastructure.
+# Source: Ten-minute resolver summaries with answer TTL, address history, ASN and provider enrichment.
+# Tuning: Review CDN inventory and exclude authorized global traffic management and verify client connections.
+# MITRE ATT&CK: T1568.001
+# Enterprise visibility: Partial
+title: "Short lived DNS answers rotate across many addresses and networks in ten minutes outside known delivery providers"
+id: e11a2a79-be17-5039-ad6f-f54a3c2d0708
+status: experimental
+description: "Short lived DNS answers rotate across many addresses and networks in ten minutes outside known delivery providers."
+author: Detection Engineering
+tags: ["attack.t1568.001"]
+logsource: {"category": "dns", "service": "resolver_summary"}
+detection:
+    selection:
+        EventType: "DnsAnswerWindow"
+        Window: "10m"
+        ProviderClass: "non_cdn"
+        RecordType: "A"
+        QueryName|re: ".+"
+        DistinctIPs|re: "^([2-9][0-9]|[1-9][0-9]{2,})$"
+        DistinctASNs|re: "^([5-9]|[1-9][0-9]+)$"
+        MaxTTL|re: "^([1-9]|[1-5][0-9]|60)$"
+        ChangedSets|re: "^([4-9]|[1-9][0-9]+)$"
+    condition: selection
+falsepositives:
+    - "Review CDN inventory and exclude authorized global traffic management and verify client connections."
+level: medium

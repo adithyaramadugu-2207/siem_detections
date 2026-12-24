@@ -1,0 +1,23 @@
+# Description: Cisco IOS records a request to configure a TFTP boot image.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: An external boot image may replace the expected operating system on restart.
+# Source: Cisco IOS configuration archive syslog with hostname, mnemonic and command text.
+# Tuning: Allow approved recovery servers during maintenance and check saved boot order and loaded image identity.
+# MITRE ATT&CK: T1542.005
+# Enterprise visibility: Partial
+title: "Cisco IOS records a request to configure a TFTP boot image"
+id: d20d85f2-c47d-5703-82e6-e0060fa67896
+status: experimental
+description: "Cisco IOS records a request to configure a TFTP boot image."
+author: Detection Engineering
+tags: ["attack.t1542.005"]
+logsource: {"product": "cisco", "service": "ios"}
+detection:
+    selection:
+        EventType: "CFGLOG_LOGGEDCMD"
+        Message|contains: "logged command: boot system tftp "
+    condition: selection
+falsepositives:
+    - "Allow approved recovery servers during maintenance and check saved boot order and loaded image identity."
+level: high

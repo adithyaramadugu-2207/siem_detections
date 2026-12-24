@@ -1,0 +1,42 @@
+// Description: PowerShell references saving a shortcut with a WebDAV icon path.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Icon resolution may trigger authentication to a remote system.
+// Source: Windows process creation with hostname, image path and full arguments.
+// Tuning: Exclude managed shortcuts and verify destination ownership and outbound authentication.
+// MITRE ATT&CK: T1187
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_webdav_shortcut_icon {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell references saving a shortcut with a WebDAV icon path."
+    severity = "HIGH"
+    mitre_attack_technique = "T1187"
+    mitre_attack_tactic = "TA0006 Credential Access"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /CreateShortcut/ nocase
+    $e.target.process.command_line = /\.lnk/ nocase
+    $e.target.process.command_line = /IconLocation/ nocase
+    $e.target.process.command_line = /@SSL/ nocase
+    $e.target.process.command_line = /DavWWWRoot/ nocase
+    $e.target.process.command_line = /\.Save\(/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

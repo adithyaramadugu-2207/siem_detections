@@ -6,11 +6,11 @@
 
 ## Current coverage
 
-**438 of 706 active Enterprise IDs** have evidence across 663 detection families. Of those IDs, 183 have direct evidence and 255 have partial evidence only. The 268 unmapped IDs comprise 111 P2, 72 P3 and 85 parents. All P1 IDs now have at least one mapping. Check the [specialized collection requirements](#review-of-3-p1-gaps) before counting the last three as operational.
+**516 of 706 active Enterprise IDs** have evidence across 746 detection families. Of those IDs, 183 have direct evidence and 333 have partial evidence only. The 190 unmapped IDs comprise 33 P2, 72 P3 and 85 parents. All P1 IDs now have at least one mapping. Check the [specialized collection requirements](#review-of-3-p1-gaps) before counting the last three as operational.
 
 - **Direct** means the selection observes the named act or attempt. A command line indicates intent to execute. An API event can be a request. Neither guarantees success.
 - **Partial** means a proxy, a vendor verdict, an ambiguous condition or only one branch matches the technique. Review the raw event. A direct family takes precedence for an exact ID.
-- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 663 families include 209 direct, 364 partial and 90 context-only. No ATT&CK ID is inferred from a filename.
+- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 746 families include 209 direct, 446 partial and 91 context-only. No ATT&CK ID is inferred from a filename.
 - Each exact ID counts once. A child never credits its parent or siblings. Tactics overlap. Read the native rule and platform counts for each ID. EDR searches may see a subset of the original behavior. A translation cannot independently promote the SIEM family. [Pack-only counts](../kill-chain/pack-coverage.csv) and [pack layer](../kill-chain/pack-navigator.json) remain separate.
 
 ## Deployment
@@ -31,7 +31,7 @@
 | Medium | Voice phishing outside Quick Assist | Link verified calls to help desk identity resets or other remote support sessions. |
 | Structural | External preparation T1587.001 and passive research T1593.003 | Enterprise sensors rarely observe adversary infrastructure. Use external reporting without assuming the absence of activity. |
 
-All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 50 uncredited IDs and lateral movement has 4. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
+All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 26 uncredited IDs and lateral movement has 2. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
 
 ## Scope and counting
 
@@ -74,14 +74,369 @@ Each row is a snapshot at the end of that review. Follow the review links for th
 | [After the 164-ID P2 review](#review-of-164-p2-gaps) | 175 | 230 | 301 | 405 |
 | [After the 144-ID P2 review](#review-of-144-p2-gaps) | 180 | 243 | 283 | 423 |
 | [After the 126-ID P2 review](#review-of-126-p2-gaps) | 183 | 255 | 268 | 438 |
+| [After the 111-ID P2 review](#review-of-111-p2-gaps) | 183 | 266 | 257 | 449 |
+| [After the 100-ID P2 review](#review-of-100-p2-gaps) | 183 | 275 | 248 | 458 |
+| [After the 91-ID P2 review](#review-of-91-p2-gaps) | 183 | 282 | 241 | 465 |
+| [After the 84-ID P2 review](#review-of-84-p2-gaps) | 183 | 288 | 235 | 471 |
+| [After the 78-ID P2 review](#review-of-78-p2-gaps) | 183 | 293 | 230 | 476 |
+| [After the 73-ID P2 review](#review-of-73-p2-gaps) | 183 | 297 | 226 | 480 |
+| [After the 69-ID P2 review](#review-of-69-p2-gaps) | 183 | 301 | 222 | 484 |
+| [After the 65-ID P2 review](#review-of-65-p2-gaps) | 183 | 305 | 218 | 488 |
+| [After the 61-ID P2 review](#review-of-61-p2-gaps) | 183 | 308 | 215 | 491 |
+| [After the 58-ID P2 review](#review-of-58-p2-gaps) | 183 | 311 | 212 | 494 |
+| [After the 55-ID P2 review](#review-of-55-p2-gaps) | 183 | 314 | 209 | 497 |
+| [After the 52-ID P2 review](#review-of-52-p2-gaps) | 183 | 317 | 206 | 500 |
+| [After the 49-ID P2 review](#review-of-49-p2-gaps) | 183 | 320 | 203 | 503 |
+| [After the 46-ID P2 review](#review-of-46-p2-gaps) | 183 | 323 | 200 | 506 |
+| [After the 43-ID P2 review](#review-of-43-p2-gaps) | 183 | 326 | 197 | 509 |
+| [After the 40-ID P2 review](#review-of-40-p2-gaps) | 183 | 329 | 194 | 512 |
+| [After the 37-ID P2 review](#review-of-37-p2-gaps) | 183 | 331 | 192 | 514 |
+| [After the 35-ID P2 review](#review-of-35-p2-gaps) | 183 | 333 | 190 | 516 |
 
 ## Corrections and priorities
 
 The review revised technique sets on 151 of 245 non-pack families and aligned tactic metadata across active mappings. Examples include Windows log clearing T1685.005, cloud log impairment T1685.002, firewall changes T1686 and Linux audit impairment T1685.004. Use the [current Stealth](https://attack.mitre.org/tactics/TA0005/) and [Defense Impairment](https://attack.mitre.org/tactics/TA0112/) tactics. A lookup of a dynamic DNS service cannot establish fast flux. The generic AI gateway signal cannot distinguish T1698 from T1699. Unmapped family notes explain the excluded evidence.
 
+### Review of 35 P2 gaps
+
+The [register](p2-35.csv) covers all 35 IDs deferred in the [37-ID review](p2-37.csv). Two SIEM-only families add partial evidence. The remaining 33 need stronger attribution. Direct coverage is unchanged.
+
+Both rules need enriched proxy decisions. Supply a stable endpoint hostname and a current, high-confidence intelligence match for the exact destination and campaign. Derive the infrastructure role independently of event order. Exclude expired indicators, shared-hosting ambiguity and automated analysis traffic. Scope each stream to one tenant. Missing campaign or role information is a blind spot.
+
+- **Fallback**. A blocked tasking request precedes an allowed 2xx tasking response from another registered domain for the same client and campaign within five minutes.
+- **Multi-stage**. A successful bootstrap request precedes a successful tasking request to a different registered domain under the same constraints. Require origin responses, not proxy-generated block pages or CONNECT status. Neither sequence proves a common process or command execution.
+- **SecOps**. Ingest one ProxyCampaignHit per enriched transaction. The native rules correlate these events directly. Use a single matching security result per record. Normalize client names consistently and Domain to lowercase registrable domain without a trailing dot. Group by client and campaign with 30-minute suppression.
+- **Sigma**. Run python attack/proxy_channels.py on enriched JSON lines in nondecreasing integer Unix seconds, using standard input and output. Route the emitted ProxyChannelPair records to both Sigma rules. The adapter keeps five minutes of state in memory and emits the most recent qualifying predecessor per role per successful tasking event. Restarting loses pending pairs. Configure downstream deduplication by client, campaign and rule.
+
+| JSON input | UDM field | Required value |
+|---|---|---|
+| EventType | metadata.product_event_type | ProxyCampaignHit |
+| Timestamp | metadata.event_timestamp.seconds | Unix seconds, strictly increasing within a pair |
+| Client | principal.hostname | Stable endpoint identity |
+| Campaign | security_result.rule_name | Campaign-specific intelligence label |
+| Domain | target.hostname | Normalized registered domain |
+| Action | security_result.action | BLOCK or ALLOW |
+| Status | network.http.response_code | Integer 200–299 for ALLOW |
+| Confidence | additional.fields["Confidence"] | high |
+| Role | additional.fields["Role"] | bootstrap or tasking |
+
+Run python attack/test_p2_35.py and replay positive and negative controls in the deployment consoles. Verify domain normalization, action mapping, response provenance and suppression.
+
+| ID | Partial signal | Platforms | Validation and tuning |
+|---|---|---|---|
+| T1008 | [A client reaches a second tasking domain after a blocked tasking request for the same campaign](../google-secops-yaral/web-proxy/p2_proxy_c2_fallback.yaral) | SIEM Only | Exclude controlled replay and security crawlers and verify the block and subsequent successful response. |
+| T1104 | [A client reaches a tasking domain after a successful bootstrap request for the same campaign](../google-secops-yaral/web-proxy/p2_proxy_staged_c2.yaral) | SIEM Only | Exclude sandbox fetches and verify independent role attribution and the original session timeline. |
+
+### Review of 37 P2 gaps
+
+The [register](p2-37.csv) covers all IDs deferred by the [40-ID review](p2-40.csv). Two additions provide partial evidence. The 35 deferred at that stage needed stronger attribution. Direct coverage is unchanged.
+
+- **macOS**. Collect process creation with the original executable path and endpoint hostname. Map Image to target.process.file.full_path and the endpoint to principal.hostname. Preserve the single ASCII space immediately after .pdf in the filename and rule literals. Only Downloads paths under /Users/ are targeted. SentinelOne uses a contains test for /Users/ and may also match mounted paths. Check raw sensor events before enabling. Trimming filenames defeats the rule. Verify executable identity before attributing deception.
+- **Firewall**. The [adapter](firewall_sequence.py) reads newline-delimited JSON from standard input and writes candidate records to standard output. Run python attack/firewall_sequence.py with one tenant per stream. Supply Timestamp as integer Unix seconds in nondecreasing order, Sensor as a stable firewall ID, SourceIp and DestinationIp from the same side of NAT, Protocol as TCP, DestinationPort as an integer and Action as BLOCK or ALLOW. Feed all decisions, not just denials. State is in memory and resets on restart.
+- **Sequence**. For one sensor and address pair, the four most recent consecutive TCP blocks must target four distinct ports. The next allowed connection must target the first port within 60 seconds of its denial. Timestamps must strictly increase. Ties, missing initial denials and other sequence lengths can cause misses. Check for approved access brokers, scanning, NAT and policy deployments. An allow decision cannot establish service access.
+- **Mapping**. Use adapter output directly for Sigma. For SecOps map EventType to metadata.product_event_type, Timestamp to event time, SourceIp to principal.ip, DestinationIp and DestinationPort to target.ip and target.port. Preserve PriorAction, FinalAction, DistinctIntermediatePorts and Window as additional strings. Keep Sensor for triage. The five-minute grouping and 30-minute suppression apply after sequence detection.
+- **Validation**. Run python attack/test_p2_37.py and replay both matching and negative samples in each console. Include trimmed filenames, interleaved traffic and delayed firewall events.
+
+| ID | Partial signal | Platforms | Validation and tuning |
+|---|---|---|---|
+| T1036.006 | [A process image under a macOS user Downloads directory ends with a PDF extension and one space](../google-secops-yaral/linux-macos/p2_mac_download_pdf_trailing_space.yaral) | SIEM + EDR | Verify raw filename bytes and image identity and exclude approved test fixtures. |
+| T1205.001 | [A previously blocked TCP port is allowed after three other distinct blocked ports in one minute](../google-secops-yaral/network-firewall/p2_firewall_denials_then_access.yaral) | SIEM Only | Exclude approved access brokers and test scans and confirm the firewall transition and remote service activity. |
+
+### Review of 40 P2 gaps
+
+The [register](p2-40.csv) covers all 40 IDs deferred by the [43-ID review](p2-43.csv). Three SIEM-only selections add partial evidence. The 37 deferred at that stage required stronger attribution. Direct coverage is unchanged.
+
+These rules select normalized records after enrichment. No endpoint process event alone establishes the required context. Map EventType to metadata.product_event_type and ActorId to principal.user.userid. Preserve remaining classification fields as same-named additional strings. Scope joins by tenant. Leave missing evidence unset. For the first two rules, require a trusted malware finding for the exact digest. A tag, version, vulnerability or low reputation score is insufficient.
+
+- **EcsContainerStart**. Join a successful CloudTrail RunTask response to the [ECS task state change](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs_task_events.html) by account, region and TaskArn (target.resource.name). Verify interactive session attribution independently. Emit one record per container whose own lastStatus is RUNNING. Preserve its imageDigest as ImageDigest including the sha256 prefix. Do not mix sidecar status and another container's digest. Missing digests and scheduled service starts are blind spots.
+- **WorkflowPackageInstall**. Join a human-initiated GitHub Actions workflow_dispatch run to its successful non-dry-run [pip installation report](https://pip.pypa.io/en/stable/reference/installation-report/). Map RunId to metadata.product_log_id. Match the selected package and version to a requested wheel in the same run attempt and job. Require the downloaded wheel SHA-256 from archive metadata and exclude source builds, transitive dependencies and cache entries without matching provenance. A dispatch event alone does not establish human action. Installation does not prove library execution.
+- **EdgeRequest**. Map Cloudflare RayID to metadata.product_log_id and ClientIP to principal.ip. Require login POST traffic with BotScore 1. Populate DetectionReason only for an observed [Cloudflare detection ID](https://developers.cloudflare.com/bots/additional-configurations/detection-ids/) verified to identify a header-order mismatch for the claimed browser. Set ApprovedAutomation false only after checking the allowlist. Missing detection details disable this selection. Proxies can change header order.
+- **Validation**. Run python attack/test_p2_40.py. Replay positive records, pending containers, dry runs, missing verdicts and unrelated bot detections. Review five-minute grouping and 30-minute suppression by actor and task, actor and run, or client IP. Shared egress can merge distinct clients.
+
+| ID | Partial signal | Platforms | Validation and tuning |
+|---|---|---|---|
+| T1036.012 | [Cloudflare reports automated login traffic with a header order inconsistent with the claimed browser](../google-secops-yaral/waf-load-balancer/p2_edge_browser_header_mismatch.yaral) | SIEM Only | Exclude trusted synthetic tests and inspect intermediaries that reorder headers. |
+| T1204.003 | [An interactive ECS RunTask request starts a container whose exact image digest has a malicious verdict](../google-secops-yaral/containers-kubernetes/p2_ecs_user_malicious_image.yaral) | SIEM Only | Exclude isolated malware labs and verify the task initiator and container digest against the original finding. |
+| T1204.005 | [A manually dispatched workflow installs a user-selected Python wheel with a known malicious digest](../google-secops-yaral/source-control/p2_ci_user_malicious_wheel.yaral) | SIEM Only | Confirm the dispatch actor and installed artifact and exclude controlled package analysis. |
+
+### Review of 43 P2 gaps
+
+The [register](p2-43.csv) covers all 43 IDs deferred by the [46-ID review](p2-46.csv). Three signals add partial evidence. The 40 deferred at that stage required stronger attribution. Direct coverage is unchanged.
+
+- **Windows**. Collect parent and child images on process creation. Map the immediate parent to principal.process.file.full_path, the child to target.process.file.full_path and the endpoint to principal.hostname. The selector looks for Explorer and a child path containing a backslash followed by Downloads and ending in .pdf.exe. This includes Downloads-prefixed paths and misses renamed folders. Confirm user interaction and file reputation before declaring malicious execution.
+- **WirelessLease**. Join the controller success event, NAC inventory and assigned DHCP lease in the same site and client session. Require a production lease within five minutes after authentication on a corporate WLAN. Mark DeviceApproval unauthorized only for an explicit policy violation. Unknown or randomized addresses alone are insufficient. Map ClientMac and LeaseIp to principal.mac and principal.ip. Exclude isolated remediation VLANs and confirm the controller admitted the client.
+- **RecaptchaAssessment**. Ingest server-side [reCAPTCHA assessment responses](https://cloud.google.com/recaptcha/docs/reference/rest/v1/projects.assessments) for challenge-enabled login keys. Verify the expected action and site, map the assessment name to metadata.product_log_id and expand each reason separately. Require a valid token, PASSED challenge, AUTOMATION reason and score of 0.0 through 0.3. Preserve the exact score as a one-decimal string without rounding higher scores down. Do not log tokens. NOCAPTCHA does not indicate a solved challenge. A passed challenge cannot distinguish a bot from human assistance.
+- **Deployment**. Both central rules use EventType as metadata.product_event_type and remaining classification fields as same-named additional strings. Keep unknown fields unset. Run python attack/test_p2_43.py and replay controls with benign file endings, failed authentication, guest leases and higher scores. Verify five-minute grouping and 30-minute suppression per host, client and lease, or assessment ID.
+
+| ID | Partial signal | Platforms | Validation and tuning |
+|---|---|---|---|
+| T1204.002 | [Explorer launches an executable ending in .pdf.exe from a Downloads path](../google-secops-yaral/windows-endpoint/p2_explorer_pdf_executable.yaral) | SIEM + EDR | Check download provenance and signature and exclude verified self-extracting document packages. |
+| T1669 | [An unauthorized device authenticates to a corporate wireless network and receives a production address](../google-secops-yaral/network-firewall/p2_wlan_unauthorized_client_access.yaral) | SIEM Only | Verify enrollment changes and exclude guest access and stale asset records. |
+| T1696.001 | [A valid login reCAPTCHA assessment reports a passed challenge and automation with a low score](../google-secops-yaral/waf-load-balancer/p2_recaptcha_automated_pass.yaral) | SIEM Only | Exclude sanctioned testing and check subsequent login outcomes and session behavior. |
+
+### Review of 46 P2 gaps
+
+The [register](p2-46.csv) records all 46 decisions from the [49-ID review](p2-49.csv) backlog. Three SIEM-only selections add partial evidence. The 43 deferred at that stage required stronger attribution. Direct coverage is unchanged.
+
+These rules select pre-correlated events. The input schemas below require local adapters. Map EventType to metadata.product_event_type and other classification fields to same-named additional strings. Normalize booleans to lowercase strings, join within a tenant and leave missing evidence unset.
+
+- **FirmwareBootSequence**. Use controller audit and power-on diagnostics for the same physical server and BIOS bank. Map DeviceName to principal.hostname. Pair a completed write with the first subsequent boot before any other write. Require a positive integrity failure, a confirmed boot halt and an explicit unapproved change. A timeout, missing heartbeat or live-scan mismatch alone is insufficient. Exclude recovery tests and check power or flash failures. The sequence cannot establish intent.
+- **VerifiedCallReport**. Map a tenant-unique CallId to metadata.product_log_id. Join an answered inbound call to a structured employee report using the call ID and recipient. Require a claimed IT role and request for a verification code. Set SupportConfirmation to denied only when the service desk independently confirms it did not make the call. Exclude exercises explicitly. Do not ingest codes, transcripts or recordings. Caller ID alone is insufficient. Unreported calls are blind spots.
+- **Stripe Connect**. Join verified [Stripe events](https://docs.stripe.com/api/events/types) by live connected account and exact destination ID. Match account.external_account.created for a bank account to the [payout](https://docs.stripe.com/api/payouts/object) destination. Require a manual payout and a positive treasury inventory decision that the beneficiary was unapproved at creation. Set BankAgeMinutes to elapsed time from bank addition to payout creation, rounded up to whole minutes, as an unpadded decimal string. Require a strictly positive interval of at most 60 minutes. Use payout.paid as EventType, PayoutId as metadata.product_log_id and ConnectedAccountId as target.resource.name. Deduplicate retries and use source timestamps even if delivery is delayed. Reconcile later failures or reversals before declaring loss. Retain opaque identifiers only.
+- **Validation**. Run python attack/test_p2_46.py. Replay known positive cases and approved changes, unconfirmed reports, test-mode payouts and out-of-window events. Check five-minute grouping and 30-minute suppression per device, call or account and payout. Those windows apply after correlation.
+
+| ID | Partial signal | Platforms | Validation and tuning |
+|---|---|---|---|
+| T1495 | [An unapproved BIOS write precedes a failed integrity check and halted boot on the same server](../google-secops-yaral/endpoint-alerts/p2_bios_write_boot_failure.yaral) | SIEM Only | Check failed maintenance and power events and confirm the failure from an independent management controller. |
+| T1598.004 | [An employee reports an inbound caller claiming IT support requested a verification code and the real support team denies the call](../google-secops-yaral/identity-saas/p2_voice_support_code_request.yaral) | SIEM Only | Exclude authorized exercises and check outsourced support records without collecting the code. |
+| T1657 | [A live manual Stripe Connect payout is marked paid to a newly added bank destination outside the approved inventory](../google-secops-yaral/identity-saas/p2_stripe_new_bank_manual_payout.yaral) | SIEM Only | Reconcile treasury approvals and check later reversals and payout failure events before declaring loss. |
+
+### Review of 49 P2 gaps
+
+The [register](p2-49.csv) records all 49 IDs deferred by the [52-ID review](p2-52.csv). Three SIEM-only selections add partial evidence. The 46 deferred at that stage needed stronger attribution. Direct coverage is unchanged.
+
+These selections require upstream correlation. Event names and status labels below are a normalization contract. Map EventType to metadata.product_event_type, DeviceName to principal.hostname and ComponentId or PortId to target.resource.name. Keep remaining fields as same-named additional strings. Scope joins to the same tenant and physical device. Leave missing approvals and incomplete inventory unknown.
+
+- **System firmware**. For supported [Dell iDRAC BIOS live scans](https://dl.dell.com/manuals/common/dell-emc-idrac9-security-root-of-trust-bios-live-scanning.pdf), emit BiosLiveScan only for the BIOS stage. Compare a completed scan reporting an integrity mismatch to the last successful clean result on the same board. Exclude collection failures and approved updates. Investigate corruption and service history before attributing persistence.
+- **Component firmware**. Emit ComponentMeasurement only for an authenticated, fresh SPDM measurement of NIC firmware. Match the component serial, model, hardware revision, release and measurement index to a trusted vendor manifest. Require an actual digest mismatch and explicit absence of an approved change. Device authentication alone is insufficient. Unsupported adapters and missing references remain blind spots.
+- **Hardware additions**. Emit AccessPortObservation from a link-up, a new LLDP neighbor advertising enabled bridge capability and at least two distinct dynamic source MAC addresses learned after link-up on the same switch port within five minutes. Clear stale entries from the calculation. Serialize LearnedMacCount as an unpadded decimal string. Require a single-device port policy and a confirmed unauthorized neighbor. Exclude trunks, phones, docks and approved virtualization. Silent bridges may be missed.
+- **Validation**. Run python attack/test_p2_49.py. Replay approved changes, collection failures, incomplete reference data and single-MAC observations alongside positive examples. Confirm five-minute grouping and 30-minute suppression per device, device and component, or switch and port. The firmware rules consume management-plane evidence unavailable in ordinary endpoint process events.
+
+| ID | Partial signal | Platforms | Validation and tuning |
+|---|---|---|---|
+| T1200 | [An unauthorized bridge appears on a single-device access port with a new link and multiple learned addresses](../google-secops-yaral/network-firewall/p2_unapproved_access_port_bridge.yaral) | SIEM Only | Check authorized docks and phones and confirm the bridge and port with site staff. |
+| T1542.001 | [An out-of-band BIOS live scan reports an integrity mismatch after a clean scan without an approved update](../google-secops-yaral/endpoint-alerts/p2_idrac_bios_live_scan_failure.yaral) | SIEM Only | Verify the iDRAC scan result and check recent BIOS maintenance and hardware faults. |
+| T1542.002 | [An authenticated NIC firmware measurement differs from the approved reference for its exact hardware and release](../google-secops-yaral/endpoint-alerts/p2_nic_firmware_measurement_drift.yaral) | SIEM Only | Check adapter replacements and OEM release variants and repeat attestation before escalation. |
+
+### Review of 52 P2 gaps
+
+The [register](p2-52.csv) covers all 52 IDs deferred by the [55-ID review](p2-55.csv). Three SIEM-only selections add partial evidence. The 49 deferred at that stage required stronger attribution. Direct coverage is unchanged.
+
+- **Network boot integrity**. Both rules require an upstream verifier for [Cisco boot measurements](https://www.cisco.com/c/dam/en_us/about/doing_business/trust-center/docs/cisco-manual-device-verification-process.pdf). Emit one BootIntegrityMeasurement per device and measured stage. Map EventType to metadata.product_event_type, DeviceName to principal.hostname and remaining fields to same-named additional strings. Set ReportVerification to verified only for a fresh authenticated report. Compare MeasuredDigest (64 or 128 hexadecimal characters) to a trusted manifest for the exact model, hardware revision, release, package and stage. Mark BaselineScope exact_release only on a complete lookup. Set MeasurementStatus mismatch only for a differing digest and ChangeApproval unapproved only after checking change records. Unknown values must stay unset.
+- **ROMMON**. Use BootStage ROMMON only if the platform explicitly identifies that monitor. Do not infer ROMMON from a generic bootstrap measurement. Verify maintenance history and preserve the attestation report.
+- **OS image**. Use BootStage OS and require LoaderStatus match from the same boot. This excludes ambiguous loader changes. Investigate hotfixes and packaging differences. Neither rule establishes malicious modification or detects memory-only changes after boot.
+- **Identity**. Ingest the [classic Defender for Identity alert](https://learn.microsoft.com/en-us/defender-for-identity/alerts-mdi-classic) through AlertInfo. Map ServiceSource to metadata.product_name, Title to security_result.rule_name and AlertId to metadata.product_log_id. Verify the exact English alert name in the tenant. This forwards a provider finding and covers only suspected Exchange account relay. It cannot confirm name poisoning, the relay transport or successful access. Deduplicate against existing incident routing.
+- **Validation**. Run python attack/test_p2_52.py and replay approved updates, missing baselines, matching digests and unrelated identity alerts. Verify five-minute grouping and 30-minute suppression per device or alert ID. Scope device names to one tenant.
+
+| ID | Partial signal | Platforms | Validation and tuning |
+|---|---|---|---|
+| T1542.004 | [A verified network boot report shows an unexpected ROMMON measurement outside an approved change](../google-secops-yaral/network-firewall/p2_rommon_unexpected_measurement.yaral) | SIEM Only | Verify the hardware revision and ROMMON release catalog and check recent vendor maintenance. |
+| T1557.001 | [Defender for Identity reports suspected NTLM relay involving an Exchange account](../google-secops-yaral/identity-saas/p2_mdi_exchange_relay.yaral) | SIEM Only | Check sanctioned assessments and correlate the Exchange account with authentication and directory change records. |
+| T1601.001 | [A verified network boot report shows an unexpected OS image measurement for the same release while the loader matches](../google-secops-yaral/network-firewall/p2_network_os_image_drift.yaral) | SIEM Only | Check package mode and approved hotfixes and independently compare the active image with the release manifest. |
+
+### Review of 55 P2 gaps
+
+The [register](p2-55.csv) records all 55 IDs deferred by the [58-ID review](p2-58.csv). Three SIEM-only selections add partial evidence. The 52 deferred at that stage needed stronger attribution. Direct coverage is unchanged.
+
+- **SharePoint**. Map [Purview audit](https://learn.microsoft.com/en-us/purview/audit-log-activities) Operation to metadata.product_event_type, Workload to metadata.product_name and the complete ObjectId URL to target.url. The selection covers FileMalwareDetected under commercial SharePoint sites and teams using the default Shared Documents path. Custom or localized libraries need path adjustments. Verify access grants, uploader and activity before quarantine. A verdict alone cannot establish intent or execution.
+- **Portal integrity**. Use a trusted external monitor. Compare each rendered password form to the approved form on the same portal and release. Resolve the action against the document base, normalize the destination origin and check identity provider approvals. Emit PortalFormComparison with PortalHost in target.hostname and the resolved ActionUrl in target.url. Strip query strings and fragments. Do not submit credentials. Require an explicit unapproved external origin. This misses same-origin collection and script-only interception.
+- **Network OS**. Emit NetworkDeviceBoot only after verifying the active image digest independently of CLI version text. Map DeviceName to principal.hostname and ActiveImageSHA256 to target.file.sha256. Compare the verified image with the last verified boot and the minimum approved release for that hardware and train using vendor release ordering. Require a downgrade below the floor with no authorized change. Unknown or incomparable releases must stay unclassified. Verify recovery and failover records.
+- **Deployment**. For the last two selections, map EventType to metadata.product_event_type and preserve other classification fields as same-named additional strings. Scope joins by tenant and asset. Missing inventory or approval data must not become unapproved. Run python attack/test_p2_55.py and replay both positive and negative cases in the target consoles. Confirm five-minute grouping and 30-minute suppression by object URL, portal or device.
+
+| ID | Partial signal | Platforms | Validation and tuning |
+|---|---|---|---|
+| T1056.003 | [An externally monitored login page changes its password form to post to an unapproved external origin](../google-secops-yaral/waf-load-balancer/p2_portal_password_action_drift.yaral) | SIEM Only | Verify identity provider migrations and compare the rendered form against the approved release. |
+| T1080 | [SharePoint detects malware in a site or team shared document library](../google-secops-yaral/identity-saas/p2_sharepoint_shared_library_malware.yaral) | SIEM Only | Exclude controlled malware tests and verify permissions and file activity before quarantine. |
+| T1601.002 | [A network device boots an older verified OS image below the approved release floor without a change approval](../google-secops-yaral/network-firewall/p2_network_os_unapproved_rollback.yaral) | SIEM Only | Check emergency recovery records and verify release ordering against the vendor catalog. |
+
+### Review of 58 P2 gaps
+
+The [register](p2-58.csv) covers all IDs deferred in the [61-ID review](p2-61.csv). Three SIEM-only selections add partial evidence. The 55 deferred at that stage needed further corroboration. Direct coverage is unchanged.
+
+These rules require normalized records and site-specific enrichment. Map EventType to metadata.product_event_type and other fields to additional strings unless specified below. Isolate tenants and leave unknown approvals unset.
+
+- **SNMP**. Emit SnmpSession per [Zeek SNMP session](https://docs.zeek.org/en/current/scripts/base/protocols/snmp/main.zeek.html). Map id.orig_h and id.resp_h to principal.ip and target.ip. Classify the target from inventory and check the manager against authorized source and device pairs. Serialize counters as unpadded decimal strings. The initial thresholds count variable bindings, with at least 10 in bulk requests and 1,000 in responses. Tune by device class. Encrypted payloads and walks split across sessions may be missed. Counts cannot prove a complete MIB dump. Exclude community strings from alerts.
+- **GitHub Actions**. Emit ActionsJobExecution per executed step. Map RunId to metadata.product_log_id and Repository to target.resource.name. Join the event, repository, run attempt, job and exact revision. Require a [privileged pull request workflow](https://docs.github.com/en/actions/reference/security/secure-use), a checkout matching an untrusted fork head and step evidence that a script changed in that revision ran with effective contents write permission before approval. Check approvals at execution time. A checkout or workflow definition alone is insufficient. Do not ingest tokens or secrets.
+- **Public homepage**. Emit PublicPageComparison for the same canonical public homepage and locale from two independent external probes within five minutes. Require both HTTP 200 responses to yield the same lowercase SHA-256 digest of normalized visible text after excluding dynamic regions. Map Hostname to target.hostname. Set ProbeAgreement to independent_match only after this comparison. Compare the digest to the approved release manifest and check change authorization. Lowercase and trim the first visible main heading for Headline. Only explicit English takeover messages match. Image-only changes and localized messages are blind spots.
+- **Validation**. Run python attack/test_p2_58.py. Replay both sides of the count thresholds, approved workflows and maintenance pages. Check five-minute grouping and 30-minute suppression per manager and device, run and repository, or hostname.
+
+| ID | Partial signal | Platforms | Validation and tuning |
+|---|---|---|---|
+| T1491.002 | [Independent public probes observe the same unauthorized homepage replacement with a takeover message](../google-secops-yaral/waf-load-balancer/p2_public_homepage_takeover.yaral) | SIEM Only | Check authorized campaigns and maintenance pages and compare origin and edge responses. |
+| T1602.001 | [Zeek observes a large SNMP bulk read from an unapproved manager to a network device](../google-secops-yaral/network-firewall/p2_snmp_unapproved_bulk_read.yaral) | SIEM Only | Check discovery jobs and inventory freshness and verify returned object identifiers. |
+| T1677 | [A privileged GitHub Actions job executes a build script changed in an untrusted fork before approval](../google-secops-yaral/source-control/p2_actions_fork_privileged_build.yaral) | SIEM Only | Verify the exact executed revision and review trusted bot and maintenance exceptions. |
+
+### Review of 61 P2 gaps
+
+The [register](p2-61.csv) covers all 61 IDs deferred in the [65-ID review](p2-65.csv). Three SIEM-only selections provide partial evidence. The 58 deferred at that stage needed stronger attribution. Direct coverage is unchanged.
+
+Map EventType or eventName to metadata.product_event_type. Preserve remaining classification fields as same-named additional strings. Scope joins to the same tenant and event time. Leave unknown classifications unset.
+
+- **Attachment signature**. Join delivered inbound mail and PE analysis using the original attachment digest. Map MessageId to metadata.product_log_id and AttachmentSHA256 to target.file.sha256. Emit MailAttachmentAnalysis with PublisherClaim allowlisted only if the claimed publisher matches a protected identity. Require an embedded signature with a verified digest mismatch. Missing signatures, expired certificates and untrusted chains alone do not qualify. The signature status comes from gateway inspection, independent of endpoint execution.
+- **Wireless**. Emit WirelessAssociation for an observed association with a known managed client. Map ClientMac to principal.mac and BSSID to target.mac in colon-separated format. Join the exact SSID and site to the expected security mode and radio inventory. Require a confirmed unauthorized BSSID and open security where enterprise authentication is expected. A probe, inventory miss or guest SSID alone is insufficient. Association does not prove credential capture.
+- **Dashboard**. Use [CloudWatch read management events](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/logging_cw_api_calls.html) with product AWS CloudTrail. Map userIdentity.arn to principal.user.userid and requestParameters.dashboardName to target.resource.name. Preserve eventSource, userIdentity.type and sessionCredentialFromConsole as strings. Derive ReadResult success only from a completed GetDashboard event without an error. Target commercial AWS root sessions only. Console credentials may also be used by an external client, so confirm interactive activity before attributing GUI discovery.
+- **Validation**. Run python attack/test_p2_61.py. Replay valid signatures, authorized radios and failed dashboard reads alongside positive samples. Verify five-minute grouping and 30-minute suppression by digest and message, radio and client, or actor and dashboard.
+
+| ID | Partial signal | Platforms | Validation and tuning |
+|---|---|---|---|
+| T1036.001 | [A delivered inbound executable claims a trusted publisher but fails the Authenticode digest check](../google-secops-yaral/email-security/p2_mail_pe_signature_mismatch.yaral) | SIEM Only | Exclude transport corruption and approved repackaging and independently verify the attachment bytes. |
+| T1538 | [CloudTrail records a successful CloudWatch dashboard read using root console session credentials](../google-secops-yaral/cloud-infrastructure/p2_root_console_dashboard_read.yaral) | SIEM Only | Check emergency access tickets and verify the session source and dashboard sensitivity. |
+| T1557.004 | [A managed client associates with an unauthorized open access point advertising an enterprise protected SSID](../google-secops-yaral/network-firewall/p2_wireless_cloned_ssid.yaral) | SIEM Only | Validate controller inventory and exclude temporary migration networks and approved wireless tests. |
+
+### Review of 65 P2 gaps
+
+The [register](p2-65.csv) records all IDs deferred in the [69-ID review](p2-69.csv). Four SIEM-only selections add partial evidence. The 61 deferred at that stage needed stronger evidence. Direct coverage is unchanged.
+
+All four require upstream joins. Scope each join to a tenant. Map EventType to metadata.product_event_type and remaining fields to same-named additional strings unless specified below. Do not substitute default values for missing evidence.
+
+- **Shield**. Use the [vector mapping](#review-of-69-p2-gaps) with an overlapping five-minute interval in the same account and region. Retain AttackId and ResourceArn. Use unpadded decimal strings for positive counters. Traffic coinciding with drops does not establish causality.
+- **Operating system**. For SYN_FLOOD on an elastic_ip, resolve the historical association to a directly exposed Linux host. Set AddressBinding to direct_linux_host only for a verified direct mapping. Populate TCPReqQFullDropDelta from the increase in TcpExt TCPReqQFullDrop during the interval. Discard resets, missing samples and ambiguous NAT mappings. This host-wide counter cannot attribute a particular listener. SYN cookies may prevent drops. The endpoint counter alone cannot identify the Shield vector.
+- **Service**. For REQUEST_FLOOD on an application_load_balancer, join the [CloudWatch RejectedConnectionCount](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-cloudwatch-metrics.html) Sum for the same LoadBalancer dimension. This identifies capacity rejections independently of route cost or worker exhaustion.
+- **Teams**. Normalize [Defender MessageEvents](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-messageevents-table) with vendor Microsoft and TeamsMessageId in metadata.product_log_id. Set SenderScope from verified sender and recipient tenant identities. An external thread alone is insufficient. Normalize a correlated phishing verdict to ThreatTypes Phish. Join the exact message link to the sandbox form.
+- **Email**. Emit MailAttachmentAnalysis for each rendered HTML attachment. Map MessageId to metadata.product_log_id and AttachmentSHA256 to target.file.sha256. Count distinct envelope recipients across the message. Confirm a password field and external POST destination on the same form.
+- **Both lures**. Map the resolved HTTP or HTTPS FormActionUrl to target.url and require independent evidence for ActionTrust untrusted. Exclude known identity services and simulations. Do not collect credentials. Neither selection establishes submission.
+- **Validation**. Run python attack/test_p2_65.py. Replay matching and negative records including zero counters, internal senders and blocked mail. Verify five-minute grouping and 30-minute suppression per attack and resource or message.
+
+| ID | Partial signal | Platforms | Validation and tuning |
+|---|---|---|---|
+| T1499.001 | [A Shield SYN flood coincides with TCP request queue drops on the directly addressed Linux server](../google-secops-yaral/network-firewall/p2_shield_syn_queue_drops.yaral) | SIEM Only | Check listener sizing and planned tests and validate the historic public IP association. |
+| T1499.002 | [A Shield request flood overlaps connection limit rejections on the same Application Load Balancer](../google-secops-yaral/waf-load-balancer/p2_shield_alb_connection_limit.yaral) | SIEM Only | Exclude load tests and verify the CloudWatch dimension and rejection timeline. |
+| T1598.001 | [A delivered external Teams message classified as phishing links to a password form with an untrusted submission destination](../google-secops-yaral/identity-saas/p2_teams_external_password_lure.yaral) | SIEM Only | Exclude sanctioned exercises and verify sender tenant and the final form destination. |
+| T1598.002 | [A delivered HTML attachment addressed to one recipient contains a password form posting to an untrusted external destination](../google-secops-yaral/email-security/p2_mail_html_password_post.yaral) | SIEM Only | Exclude authorized training and verify the attachment hash and form destination. |
+
+### Review of 69 P2 gaps
+
+The [register](p2-69.csv) covers all IDs deferred by the [73-ID review](p2-73.csv). Four partial mappings use central telemetry. The 65 deferred at that stage lacked sufficient evidence. Direct coverage is unchanged.
+
+These selections require normalized events. Map EventType to metadata.product_event_type and all fields below to same-named additional string fields unless a mapping is specified. Scope joins to one tenant. Leave unknown values unset.
+
+- **AWS Shield**. Flatten [DescribeAttack details](https://docs.aws.amazon.com/waf/latest/DDOSAPIReference/API_AttackDetail.html) by SubResources[].AttackVectors[]. Use [VectorType](https://docs.aws.amazon.com/waf/latest/DDOSAPIReference/API_AttackVectorDescription.html) from each vector. Emit ShieldAttackVector with vendor AWS. Map AttackId to metadata.product_log_id and ResourceArn to target.resource.name. Deduplicate polling by attack, resource and vector. DNS_REFLECTION indicates a provider classification, not a confirmed outage.
+- **Application exhaustion**. For REQUEST_FLOOD join route and worker metrics to the same Shield resource and overlapping five-minute interval. Only enrich when the route maps to the affected worker pool. Suggested starting thresholds are RouteCost high for a profiled expensive handler, RouteRate surge for at least five times its normal same-hour request rate, and WorkerPool saturated for sustained utilization above 95 percent with queued work. Require a nonzero baseline. Recheck on later polls before deduplication if metrics were unavailable.
+- **Fast flux**. Emit DnsAnswerWindow per normalized QueryName (target.hostname) and resolver every ten minutes. Use Window 10m and RecordType A. Deduplicate repeated answers, ignore ordering and count changes between consecutive address sets. Require at least four changes, 20 distinct addresses and five origin ASNs with a maximum original TTL of 1–60 seconds. Use unpadded decimal strings for ChangedSets, DistinctIPs, DistinctASNs and MaxTTL. Set ProviderClass to non_cdn only after provider classification. Exclude partial windows and incomplete ASN data. This cannot establish command traffic.
+- **Spearphishing link**. Emit MailLinkAnalysis per delivered message and analyzed link. Map MessageId to metadata.product_log_id and LandingUrl to target.url. Count unique envelope recipients across the entire message. Require a rendered password form whose POST destination is on a different registrable domain from the landing page and independently rated untrusted. Exclude legitimate identity redirects. The signal cannot confirm submission or sender intent.
+- **Validation**. Run python attack/test_p2_69.py. Replay positive records and controls including ordinary DNS rotation, a healthy worker pool and trusted form actions. Test five-minute grouping and 30-minute suppression by attack and resource, domain or message before enabling alerts.
+
+| ID | Partial signal | Platforms | Validation and tuning |
+|---|---|---|---|
+| T1498.002 | [AWS Shield identifies a DNS reflection vector against a protected resource](../google-secops-yaral/network-firewall/p2_shield_dns_reflection.yaral) | SIEM Only | Exclude coordinated resilience tests and validate inbound packet rates and mitigation status. |
+| T1499.003 | [A Shield request flood coincides with a surge on a costly route and application worker saturation](../google-secops-yaral/waf-load-balancer/p2_shield_costly_route_flood.yaral) | SIEM Only | Check releases and flash crowds and confirm the route consumed the affected workers. |
+| T1568.001 | [Short lived DNS answers rotate across many addresses and networks in ten minutes outside known delivery providers](../google-secops-yaral/dns/p2_dns_rapid_asn_rotation.yaral) | SIEM Only | Review CDN inventory and exclude authorized global traffic management and verify client connections. |
+| T1598.003 | [An inbound email delivered to one recipient links to a password form posting to a different untrusted domain](../google-secops-yaral/email-security/p2_mail_external_password_form.yaral) | SIEM Only | Exclude authorized simulations and federated login services and verify the rendered form and recipient scope. |
+
+### Review of 73 P2 gaps
+
+The [register](p2-73.csv) covers every ID deferred in the [78-ID review](p2-78.csv). Four SIEM-only families add partial evidence. The 69 deferred at that stage required additional evidence. No endpoint query can reproduce the required central observations.
+
+These are normalized selections. Map Sigma EventType to metadata.product_event_type. Unless specified below, map each remaining field to a same-named UDM additional string. Do not infer negative approvals or reputation from missing data.
+
+- **Shortcut attachment**. Emit InboundAttachmentDetonation only for inbound mail. Link a parsed LNK IconLocation HTTP or HTTPS URL to the specific icon download in the sandbox. Map the URL to target.url and the returned ChildSHA256 to target.file.sha256. Verify the PE format from file bytes. Ordinary icon libraries may also be PE files. A sandbox fetch does not prove execution on a workstation.
+- **Domain fronting**. Build DecryptedCdnRequest only from the same TLS connection and HTTP transaction on a known CDN. Normalize SNI and Authority to lowercase hostnames without ports, compare their registrable domains using a current public suffix list, and set NameRelation to different_registered_domains only on mismatch. Map Authority to target.hostname and ClientIp to principal.ip. Require an explicitly trusted SNI, current malicious authority verdict, confirmed absence of connection reuse and a 2xx response. Exclude approved aliases. Encrypted or unpaired requests are blind spots.
+- **Confluence**. Normalize a [Data Center audit](https://confluence.atlassian.com/conf84/audit-log-events-in-confluence-1255448975.html) space export action to Space export with product Confluence. Map ActorId to principal.user.userid and SpaceKey to target.resource.name. Join the space classification and approved exporter inventory by site, space and actor. An audit event alone cannot prove a completed download.
+- **Impersonation**. Use Microsoft [EmailEvents](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-emailevents-table) from Defender XDR. Expand detection methods into individual verdicts paired with their threat types, normalizing user impersonation to Impersonation user. Preserve original inbox delivery and map NetworkMessageId to metadata.product_log_id and RecipientEmailAddress to target.user.email_addresses. Check later remediation. Successful delivery does not establish user interaction.
+- **Validation**. Run python attack/test_p2_73.py. Replay each selection and negative control after adapting the fields in your tenant. Check five-minute grouping and 30-minute suppression per child digest, client and authority, actor and space, or message and recipient.
+
+| ID | Partial signal | Platforms | Validation and tuning |
+|---|---|---|---|
+| T1027.012 | [An inbound shortcut icon fetch returns a portable executable during attachment analysis](../google-secops-yaral/email-security/p2_mail_lnk_icon_pe.yaral) | SIEM Only | Exclude approved shortcut packages and inspect the returned PE and shortcut target. |
+| T1090.004 | [A successful CDN request pairs a trusted TLS name with a malicious HTTP authority in a different registered domain](../google-secops-yaral/web-proxy/p2_cdn_fronted_request.yaral) | SIEM Only | Exclude sanctioned aliases and HTTP connection reuse and confirm the inner host verdict. |
+| T1213.001 | [Confluence records a restricted space export by an actor outside the approved exporter inventory](../google-secops-yaral/identity-saas/p2_restricted_space_export.yaral) | SIEM Only | Verify migration tickets and review service accounts and the actual export result. |
+| T1684.001 | [Defender reports an inbound phishing message delivered to the inbox with a user impersonation verdict](../google-secops-yaral/email-security/p2_delivered_user_impersonation.yaral) | SIEM Only | Exclude phishing simulations and verify sender identity and post-delivery remediation. |
+
+### Review of 78 P2 gaps
+
+The [register](p2-78.csv) covers all 78 IDs deferred in the [84-ID review](p2-84.csv). Five additions provide partial evidence. The 73 deferred at that stage needed stronger telemetry. Direct coverage is unchanged.
+
+- **Windows** requires PowerShell process starts with hostname, executable path and complete arguments. Terms match in any order within one process event. Verify the actual alphabet or RSA operation and its connection to received commands. Standard Base64 implementations can also use six-bit shifts. Script files, encoded arguments and PowerShell Core are blind spots.
+- **Mail sandbox** requires a custom adapter. Emit one InboundAttachmentDetonation event per child download observed during isolated analysis of an inbound attachment. Derive ParentMime from the original attachment, not an embedded page. Populate ChildOrigin from the observed URL scheme, ChildAction from browser telemetry and ChildFormat from the reconstructed file bytes. Map all four to additional fields. Put the child digest in target.file.sha256 and Sigma ChildSHA256. Never combine properties from unrelated downloads. The detections cover blob downloads of PE files only. They cannot establish delivery or user execution.
+- **Teams** uses [Microsoft Graph activity logs](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/microsoftgraphactivitylogs) for the [chat export endpoint](https://learn.microsoft.com/en-us/graph/api/chats-getallmessages?view=graph-rest-1.0). Set vendor Microsoft and product event type MicrosoftGraphActivityLogs. Map AppId to principal.application, RequestUri to target.url, RequestMethod and ResponseStatusCode to HTTP method and response code. Preserve ResponseSizeBytes as a decimal additional field and a number in Sigma. Set ExportApproval to unapproved only after a successful tenant and AppId lookup against a complete approval inventory. Leave missing or unknown identities unclassified. The 100,000-byte threshold is a starting point per response. Smaller pages, national clouds and beta paths are outside scope.
+- **Validation**. Run python attack/test_p2_78.py. Replay controls with a missing argument, a non-executable blob, an approved client and a 99,999-byte response. Verify the five-minute grouping and 30-minute suppression per host, child digest or application. Scope approval and grouping to one tenant per deployment.
+
+| ID | Partial signal | Platforms | Validation and tuning |
+|---|---|---|---|
+| T1027.006 | [An inbound HTML attachment produces a PE download from a locally constructed blob in detonation](../google-secops-yaral/email-security/p2_html_blob_executable.yaral) | SIEM Only | Exclude approved packaging demos and verify the reconstructed file and message delivery. |
+| T1027.017 | [An inbound SVG attachment produces a PE download from a locally constructed blob in detonation](../google-secops-yaral/email-security/p2_svg_blob_executable.yaral) | SIEM Only | Exclude controlled exercises and inspect embedded scripts and reconstructed bytes. |
+| T1132.002 | [PowerShell references TCP access and six-bit symbol reconstruction alongside dynamic execution](../google-secops-yaral/windows-endpoint/p2_tcp_symbol_remap.yaral) | SIEM + EDR | Exclude encoding tests and confirm the alphabet is nonstandard and applied to received bytes. |
+| T1213.005 | [A nonapproved application receives a large successful Microsoft Graph response from the Teams chat export endpoint](../google-secops-yaral/identity-saas/p2_teams_bulk_chat_read.yaral) | SIEM Only | Verify the application owner and consent and exclude sanctioned migration and compliance services. |
+| T1573.002 | [PowerShell references TCP access and bidirectional RSA transforms alongside dynamic evaluation](../google-secops-yaral/windows-endpoint/p2_rsa_socket_tasking.yaral) | SIEM + EDR | Exclude approved secure administration and verify RSA protects task traffic rather than an unrelated key. |
+
+### Review of 84 P2 gaps
+
+The [register](p2-84.csv) covers all IDs deferred in the [91-ID review](p2-91.csv). Six have partial evidence. The validation column identifies the evidence needed for the 78 IDs deferred at that stage. Direct coverage is unchanged.
+
+- **Windows** requires PowerShell process starts with hostname, image path and full arguments. The terms must occur in a single event but can occur in any order. Confirm data flow through network or script traces. PowerShell Core, encoded arguments and scripts without inline content are blind spots. The paste rule covers one provider. Corporate proxies and AES usage alone are insufficient.
+- **AWS** requires successful CloudTrail RunInstances responses. Emit one event per returned instance ID, mapped to target.resource.name and Sigma instanceId. Set product to AWS CloudTrail and product event type to eventName. Preserve eventSource and [userIdentity.type](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-user-identity.html) as additional fields. Enrich regionHistory with unused only for an account and region with complete prior inventory, no previous workloads in your baseline and no approved rollout. Leave unknown regions unclassified. This selection covers root only.
+- **Salesforce** requires [ReportEvent](https://developer.salesforce.com/docs/platform/field-reference/references/field-reference/salesforce-field-reference-reportevent.html) with a populated export format, email header and at least 10,000 processed rows per event. Use vendor Salesforce and event type ReportEvent. Map UserId to principal.user.userid. Preserve ExportFileFormat, ColumnHeaders and decimal RowsProcessed as additional strings. Sigma needs numeric rows. Drop placeholder formats and avoid summing repeated execution records. Tune the threshold to the organization.
+- **Mail** requires an inbound gateway adapter for [olevba](https://github.com/decalage2/oletools/blob/master/oletools/olevba.py). Emit product olevba and type InboundAttachment with one finding per attachment. Map the VBA Stomping keyword to security_result.rule_name and the attachment digest to target.file.sha256. Sigma uses EventType, Keyword and SHA256. This covers gateway analysis only. A mismatch does not prove macro execution.
+- **Validation**. Run python attack/test_p2_84.py. Replay matches and controls including missing region history, a 9,999-row export, benign macro findings and incomplete command lines. Verify the five-minute grouping and 30-minute suppression per host, instance, user or digest in the target console.
+
+| ID | Partial signal | Platforms | Validation and tuning |
+|---|---|---|---|
+| T1090.002 | [PowerShell references an explicit HTTP proxy alongside download and upload calls and evaluation](../google-secops-yaral/windows-endpoint/p2_explicit_proxy_tasking.yaral) | SIEM + EDR | Exclude managed proxy scripts and confirm the relay is external and carried the tasking. |
+| T1102.001 | [PowerShell references a raw paste lookup alongside TCP connection and dynamic execution](../google-secops-yaral/windows-endpoint/p2_paste_endpoint_lookup.yaral) | SIEM + EDR | Exclude test harnesses and confirm the paste returned the actual connection destination. |
+| T1213.004 | [Salesforce records an export with an email column and at least 10000 rows processed](../google-secops-yaral/identity-saas/p2_crm_bulk_email_export.yaral) | SIEM Only | Baseline scheduled exports and confirm report scope and actual rows delivered. |
+| T1535 | [CloudTrail records a root EC2 launch with an instance ID in an account region classified as unused](../google-secops-yaral/cloud-infrastructure/p2_root_unused_region_launch.yaral) | SIEM Only | Check regional rollout approvals and policy freshness and confirm the instance state. |
+| T1564.007 | [An inbound Office attachment has an olevba VBA Stomping finding](../google-secops-yaral/email-security/p2_mail_vba_stomping.yaral) | SIEM Only | Exclude known compiler artifacts and review the compiled macro and delivery outcome. |
+| T1573.001 | [PowerShell references TCP communication and AES transforms alongside dynamic evaluation](../google-secops-yaral/windows-endpoint/p2_aes_stream_tasking.yaral) | SIEM + EDR | Exclude approved diagnostics and verify AES transforms operate on the socket data. |
+
+### Review of 91 P2 gaps
+
+The [register](p2-91.csv) covers every ID deferred in the [100-ID review](p2-100.csv). Seven additions provide partial evidence. The 84 deferred at that stage needed stronger telemetry. Direct coverage is unchanged.
+
+- **Windows** requires PowerShell process starts with hostname, image path and full arguments. All terms must appear in one event. Terms can occur in any order, including inside quoted text. Confirm the data flow before assigning intent. Script files, encoded arguments and PowerShell Core can bypass these selections. Keep full command lines in restricted source logs.
+- **Twilio Verify** requires API error logs with [Fraud Guard code 60410](https://www.twilio.com/docs/api/errors/60410). Normalize vendor and product to Twilio and Verify, the error code to metadata.product_event_type and the service SID to target.resource.name. For Sigma supply numeric code and a populated ServiceSid. Enrich from request context if needed. A prefix block indicates suspected abuse. Check verification volume and billed sends separately. No endpoint translation applies.
+- **Validation**. Run python attack/test_p2_91.py. Replay one matching and one incomplete event per family. For Twilio use a different error code and a missing service SID as negative controls. Check the 30-minute suppression window per host or service before deployment.
+
+| ID | Partial signal | Platforms | Validation and tuning |
+|---|---|---|---|
+| T1001.002 | [PowerShell combines downloaded data with bitmap bit extraction and dynamic execution](../google-secops-yaral/windows-endpoint/p2_bitmap_channel_decode.yaral) | SIEM + EDR | Exclude image analysis labs and verify the downloaded bitmap and decoded instructions. |
+| T1071.002 | [PowerShell references FTP downloads and uploads alongside dynamic execution and a sleep interval](../google-secops-yaral/windows-endpoint/p2_ftp_command_poll.yaral) | SIEM + EDR | Exclude managed transfer agents and verify FTP commands and repeated traffic to the same peer. |
+| T1071.003 | [PowerShell combines an IMAP message body fetch with decoding and dynamic execution](../google-secops-yaral/windows-endpoint/p2_imap_command_fetch.yaral) | SIEM + EDR | Exclude mail security tests and confirm mailbox access and message to process data flow. |
+| T1091 | [PowerShell references USB partitions and executable copying alongside shortcut creation](../google-secops-yaral/windows-endpoint/p2_usb_shortcut_replication.yaral) | SIEM + EDR | Exclude approved media builders and verify writes and shortcut targets on the same USB volume. |
+| T1132.001 | [PowerShell combines TCP stream access with Base64 conversion in both directions and dynamic execution](../google-secops-yaral/windows-endpoint/p2_tcp_encoded_command_loop.yaral) | SIEM + EDR | Exclude approved diagnostic agents and verify encoded requests and responses in the same stream. |
+| T1480.001 | [PowerShell references the user domain alongside key derivation and in-memory assembly loading](../google-secops-yaral/windows-endpoint/p2_domain_bound_decryption.yaral) | SIEM + EDR | Exclude enterprise licensing and confirm the domain actually contributes to the decryption key. |
+| T1496.003 | [Twilio Verify reports a Fraud Guard SMS prefix block](../google-secops-yaral/identity-saas/p2_verify_fraud_guard_block.yaral) | SIEM Only | Exclude controlled enrollment tests and check destination concentration and billable sends. |
+
+### Review of 100 P2 gaps
+
+The [decision register](p2-100.csv) covers every ID deferred in the [111-ID review](p2-111.csv). Nine additions give partial visibility. The 91 deferred at that stage required stronger evidence. Direct coverage is unchanged.
+
+Windows rules require full PowerShell arguments, executable path and hostname. They look for terms in the same process event regardless of order. A match cannot establish data flow, successful execution or intent. Encoded commands, script files without inline text and PowerShell Core are blind spots. Resolve removable drives against device inventory and verify file activity in the indicated direction. A removable volume alone does not prove USB use.
+
+Cisco requires configuration change logging. Map CFGLOG_LOGGEDCMD to metadata.product_event_type, the device to principal.hostname and the command message to metadata.description. Normalize spacing and retain the logged command prefix. The rule covers the explicit TFTP form only. A configuration request does not prove a reboot.
+
+Run python attack/test_p2_100.py before deployment. Replay matched events, commands missing one term and Cisco removal commands in the target consoles. Review the 30-minute per-host suppression window for busy devices.
+
+| ID | Partial signal | Platforms | Validation and tuning |
+|---|---|---|---|
+| T1025 | [PowerShell queries removable volumes and references copying Word documents into temporary storage](../google-secops-yaral/windows-endpoint/p2_removable_document_stage.yaral) | SIEM + EDR | Exclude managed imports and verify source volume identity and actual reads. |
+| T1027.009 | [PowerShell references reading assembly resource bytes and loading an assembly](../google-secops-yaral/windows-endpoint/p2_embedded_resource_load.yaral) | SIEM + EDR | Exclude approved application bootstrappers and inspect resource bytes and runtime module loads. |
+| T1027.018 | [PowerShell references two zero width characters alongside decoding and dynamic execution](../google-secops-yaral/windows-endpoint/p2_zero_width_decode.yaral) | SIEM + EDR | Exclude encoding tests and verify character use and decoded script content. |
+| T1036.010 | [PowerShell references creating an administrator lookalike and changing local administrator membership](../google-secops-yaral/windows-endpoint/p2_lookalike_admin_creation.yaral) | SIEM + EDR | Check approved recovery accounts and confirm the exact new name and group member SID. |
+| T1052.001 | [PowerShell combines USB disk and partition discovery with an archive copy request](../google-secops-yaral/windows-endpoint/p2_archive_to_removable.yaral) | SIEM + EDR | Exclude backup workflows and verify USB bus type and destination writes before declaring exfiltration. |
+| T1187 | [PowerShell references saving a shortcut with a WebDAV icon path](../google-secops-yaral/windows-endpoint/p2_webdav_shortcut_icon.yaral) | SIEM + EDR | Exclude managed shortcuts and verify destination ownership and outbound authentication. |
+| T1491.001 | [PowerShell references a decryption themed wallpaper change and desktop refresh](../google-secops-yaral/windows-endpoint/p2_ransom_wallpaper_change.yaral) | SIEM + EDR | Exclude response drills and verify the image contents and effective desktop change. |
+| T1542.005 | [Cisco IOS records a request to configure a TFTP boot image](../google-secops-yaral/network-firewall/p2_ios_tftp_boot.yaral) | SIEM Only | Allow approved recovery servers during maintenance and check saved boot order and loaded image identity. |
+| T1564.012 | [PowerShell combines Defender path exclusion discovery with an executable download request](../google-secops-yaral/windows-endpoint/p2_excluded_path_download.yaral) | SIEM + EDR | Exclude approved provisioning and compare the actual written path to effective exclusions. |
+
+### Review of 111 P2 gaps
+
+The [register](p2-111.csv) records all 111 decisions. Eleven signals add partial coverage. The other 100 at that stage needed stronger evidence. Verify field mappings before deployment.
+
+Five daily intelligence families also entered the inventory. ONLYOFFICE and GeoServer provide partial T1190 evidence, Chromium partial T1203 and SonicWall partial T1133. Check Point egress remains context only because the correlation lacks exploit evidence. These mappings do not confirm any specific CVE.
+
+- Windows requires process creation, full arguments and hostname. The DDE rule also needs an immediate Office parent. Confirm the resulting rename, file identity, module load, DDE exchange or actual file growth before escalation.
+- Map [Defender UrlClickEvents](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-urlclickevents-table) Workload, ThreatTypes and ActionType to target.application, security_result.rule_name and security_result.action_details. Normalize individual verdicts, AccountUpn to principal.user.userid, ReportId to metadata.product_log_id and Url to target.url. Check that permitted clicks retain a verdict in your feed. Blocked clicks and missing verdicts are blind spots.
+- Map [GuardDuty EC2 findings](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-ec2.html) type to security_result.rule_name and instance ID to target.resource.name. Populate additional fields accountId and archived as strings. Confirm traffic direction and process ownership. Tor contact alone cannot establish multi-hop use.
+- Cisco requires DHCP snooping or dynamic ARP inspection. Normalize product_event_type to the exact mnemonic in each rule, retain the message in metadata.description and extract principal.hostname and interface into the host and port fields. Drops may reflect stale bindings or misconfigured trust.
+- Run python attack/test_p2_111.py and replay both hits and controls in each console. Check blocked clicks, archived findings, unrelated switch messages and missing command arguments.
+
+| ID | Evidence | Signal | Platforms |
+|---|---|---|---|
+| T1027.001 | Partial | [The filesystem utility requests a size change for an executable in user temporary storage.](../google-secops-yaral/windows-endpoint/p2_temp_image_size_change.yaral) | SIEM + EDR |
+| T1036.002 | Partial | [PowerShell references a right-to-left override in an executable rename operation.](../google-secops-yaral/windows-endpoint/p2_rtl_rename_marker.yaral) | SIEM + EDR |
+| T1036.003 | Partial | [PowerShell references copying the certificate utility to a public service host filename.](../google-secops-yaral/windows-endpoint/p2_renamed_certutil_copy.yaral) | SIEM + EDR |
+| T1036.008 | Partial | [The DLL loader references an export on a downloaded file with a JPEG extension.](../google-secops-yaral/windows-endpoint/p2_image_extension_loader.yaral) | SIEM + EDR |
+| T1090.003 | Partial | [GuardDuty reports EC2 communication with Tor infrastructure.](../google-secops-yaral/cloud-infrastructure/p2_ec2_tor_client.yaral) | SIEM Only |
+| T1204.001 | Partial | [Safe Links records a permitted email click on a malware-classified URL.](../google-secops-yaral/email-security/p2_email_malware_click.yaral) | SIEM Only |
+| T1498.001 | Partial | [GuardDuty identifies an EC2 instance as a possible source of an outbound TCP flood.](../google-secops-yaral/cloud-infrastructure/p2_ec2_tcp_flood.yaral) | SIEM Only |
+| T1557.002 | Partial | [Dynamic ARP inspection rejects a reply that conflicts with the switch binding database.](../google-secops-yaral/network-firewall/p2_switch_invalid_arp_reply.yaral) | SIEM Only |
+| T1557.003 | Partial | [DHCP snooping drops a server offer on an untrusted switch port.](../google-secops-yaral/network-firewall/p2_switch_rogue_offer.yaral) | SIEM Only |
+| T1559.002 | Partial | [Office launches PowerShell referencing Excel DDE channel initiation and command execution.](../google-secops-yaral/windows-endpoint/p2_office_dde_call.yaral) | SIEM + EDR |
+| T1566.003 | Partial | [Safe Links records a permitted Teams click on a phishing-classified URL.](../google-secops-yaral/identity-saas/p2_teams_phish_click.yaral) | SIEM Only |
+
 ### Review of 126 P2 gaps
 
-The [register](p2-126.csv) covers all IDs deferred by the [144-ID review](p2-144.csv). Three selections observe a specific command or request and twelve are partial leads. The remaining 111 require stronger attribution or site-specific telemetry.
+The [register](p2-126.csv) covers all IDs deferred by the [144-ID review](p2-144.csv). Three selections observe a specific command or request and twelve are partial leads. The 111 deferred at that stage required stronger attribution or site-specific telemetry.
 
 - **Windows**. Collect full process arguments and verify target image and parent. Five rules require an immediate Office parent. Test the same commands under a different parent. Inspect effective task names, file origin, transfer direction, script data flow and actual outcomes. Jam filenames, API names and script fragments can match unrelated activity. Limit exceptions to approved workflows.
 - **VMware**. The PowerCLI search observes the Windows management client. Confirm [guest execution](https://developer.broadcom.com/powercli/latest/vmware.vimautomation.core/commands/invoke-vmscript) with guest and vCenter records. The separate ESXi selection needs shell.log mapped to product_event_type, VMware to vendor_name, the host to principal.hostname and command text to metadata.description. It covers only the long option form. Verify actual VM state and authorized emergency shutdowns.

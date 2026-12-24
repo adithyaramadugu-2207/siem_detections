@@ -1,0 +1,17 @@
+# Description: The DLL loader references an export on a downloaded file with a JPEG extension.
+# CVE: No specific CVE mapped
+title: "The DLL loader references an export on a downloaded file with a JPEG extension"
+id: 2ddc545e-de41-5f0c-9287-ea707282c625
+status: experimental
+description: "The DLL loader references an export on a downloaded file with a JPEG extension."
+author: Detection Engineering
+tags: ["attack.t1036.008"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\rundll32.exe"
+        CommandLine|contains|all: ["\\Downloads", ".jpg,"]
+    condition: selection
+falsepositives:
+    - "Confirm PE file type and loaded module path and check shell integrations"
+level: high

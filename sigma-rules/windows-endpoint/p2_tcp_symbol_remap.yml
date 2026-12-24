@@ -1,0 +1,23 @@
+# Description: PowerShell references TCP access and six-bit symbol reconstruction alongside dynamic execution.
+# CVE: No specific CVE mapped
+# Severity: MEDIUM
+# Rationale: A script may decode tasking with a custom character map.
+# Source: Windows process creation with hostname, image path and full arguments.
+# Tuning: Exclude encoding tests and confirm the alphabet is nonstandard and applied to received bytes.
+# MITRE ATT&CK: T1132.002
+# Enterprise visibility: Partial
+title: "PowerShell references TCP access and six-bit symbol reconstruction alongside dynamic execution"
+id: 67ef85a2-7d9a-5c7a-ba3b-69d8a3939b13
+status: experimental
+description: "PowerShell references TCP access and six-bit symbol reconstruction alongside dynamic execution."
+author: Detection Engineering
+tags: ["attack.t1132.002"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: ["TcpClient", "GetStream", "ToCharArray", "IndexOf(", " -shl 6", " -bor ", "Invoke-Expression"]
+    condition: selection
+falsepositives:
+    - "Exclude encoding tests and confirm the alphabet is nonstandard and applied to received bytes."
+level: medium

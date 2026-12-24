@@ -1,7 +1,8 @@
 // Description: Detects ONLYOFFICE Workspace / DocumentServer processes spawning unexpected shells or download utilities (CVE-2026-142119).
 // CVE: CVE-2026-142119
 // Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-142119
-// MITRE ATT&CK: T1190, T1059
+// MITRE ATT&CK: T1190
+// Enterprise visibility: Partial
 // Severity: HIGH
 
 #event_simpleName=ProcessRollup2

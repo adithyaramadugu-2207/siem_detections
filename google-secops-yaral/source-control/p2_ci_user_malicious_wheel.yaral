@@ -1,0 +1,46 @@
+// Description: A manually dispatched workflow installs a user-selected Python wheel with a known malicious digest.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An explicit dependency choice can introduce malicious code into a build.
+// Source: GitHub Actions manual run records joined to pip installation reports and package reputation.
+// Tuning: Confirm the dispatch actor and installed artifact and exclude controlled package analysis.
+// MITRE ATT&CK: T1204.005
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_ci_user_malicious_wheel {
+  meta:
+    author = "Detection Engineering"
+    description = "A manually dispatched workflow installs a user-selected Python wheel with a known malicious digest."
+    severity = "HIGH"
+    mitre_attack_technique = "T1204.005"
+    mitre_attack_tactic = "TA0002 Execution"
+
+  events:
+    $e.metadata.product_event_type = "WorkflowPackageInstall"
+    $e.additional.fields["Trigger"] = "workflow_dispatch" nocase
+    $e.additional.fields["Initiator"] = "interactive_user" nocase
+    $e.additional.fields["InputMatch"] = "exact" nocase
+    $e.additional.fields["PackageType"] = "wheel" nocase
+    $e.additional.fields["Requested"] = "true" nocase
+    $e.additional.fields["InstallResult"] = "installed" nocase
+    $e.additional.fields["ArtifactVerdict"] = "malicious" nocase
+    $e.metadata.product_log_id = $run
+    $e.metadata.product_log_id = /.+/
+    $e.principal.user.userid = $actor
+    $e.principal.user.userid = /.+/
+    $e.additional.fields["WheelSHA256"] = /^[a-f0-9]{64}$/
+
+  match:
+    $run, $actor over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

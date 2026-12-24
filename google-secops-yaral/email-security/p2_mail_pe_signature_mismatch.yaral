@@ -1,0 +1,43 @@
+// Description: A delivered inbound executable claims a trusted publisher but fails the Authenticode digest check.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A modified executable may exploit the appearance of a familiar signer.
+// Source: Inbound mail delivery joined to static PE signature verification by attachment digest.
+// Tuning: Exclude transport corruption and approved repackaging and independently verify the attachment bytes.
+// MITRE ATT&CK: T1036.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_mail_pe_signature_mismatch {
+  meta:
+    author = "Detection Engineering"
+    description = "A delivered inbound executable claims a trusted publisher but fails the Authenticode digest check."
+    severity = "HIGH"
+    mitre_attack_technique = "T1036.001"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.product_event_type = "MailAttachmentAnalysis"
+    $e.additional.fields["Direction"] = "inbound" nocase
+    $e.additional.fields["Delivery"] = "delivered" nocase
+    $e.additional.fields["AttachmentFormat"] = "PE" nocase
+    $e.additional.fields["SignatureType"] = "embedded" nocase
+    $e.additional.fields["PublisherClaim"] = "allowlisted" nocase
+    $e.additional.fields["SignatureStatus"] = "HashMismatch" nocase
+    $e.target.file.sha256 = $digest
+    $e.target.file.sha256 = /^[a-fA-F0-9]{64}$/
+    $e.metadata.product_log_id = $message
+
+  match:
+    $digest, $message over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

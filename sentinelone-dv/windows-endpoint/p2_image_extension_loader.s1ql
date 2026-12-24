@@ -1,0 +1,13 @@
+// Description: The DLL loader references an export on a downloaded file with a JPEG extension.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A library may be disguised as a photograph.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Confirm PE file type and loaded module path and check shell integrations.
+// MITRE ATT&CK: T1036.008
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_image_extension_loader
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "rundll32.exe"
+AND TgtProcCmdLine ContainsCIS "\Downloads"
+AND TgtProcCmdLine ContainsCIS ".jpg,"

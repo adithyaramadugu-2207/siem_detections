@@ -1,0 +1,26 @@
+# Description: Confluence records a restricted space export by an actor outside the approved exporter inventory.
+# CVE: No specific CVE mapped
+# Severity: MEDIUM
+# Rationale: The operation may expose an entire private knowledge base.
+# Source: Confluence Data Center audit with space sensitivity and actor approval.
+# Tuning: Verify migration tickets and review service accounts and the actual export result.
+# MITRE ATT&CK: T1213.001
+# Enterprise visibility: Partial
+title: "Confluence records a restricted space export by an actor outside the approved exporter inventory"
+id: f0b5ac77-e0d0-50c8-9eb9-03e4e9527b1f
+status: experimental
+description: "Confluence records a restricted space export by an actor outside the approved exporter inventory."
+author: Detection Engineering
+tags: ["attack.t1213.001"]
+logsource: {"product": "confluence", "service": "audit"}
+detection:
+    selection:
+        EventType: "Space export"
+        SpaceSensitivity: "restricted"
+        ExportApproval: "unapproved"
+        ActorId|re: ".+"
+        SpaceKey|re: ".+"
+    condition: selection
+falsepositives:
+    - "Verify migration tickets and review service accounts and the actual export result."
+level: medium

@@ -1,0 +1,38 @@
+// Description: GuardDuty reports EC2 communication with Tor infrastructure.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Unexpected outbound activity may indicate a compromised cloud workload.
+// Source: Active AWS GuardDuty findings with finding type, archive state, account and instance identity.
+// Tuning: Check authorized research and confirm circuit use and process attribution before escalating.
+// MITRE ATT&CK: T1090.003
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_ec2_tor_client {
+  meta:
+    author = "Detection Engineering"
+    description = "GuardDuty reports EC2 communication with Tor infrastructure."
+    severity = "HIGH"
+    mitre_attack_technique = "T1090.003"
+    mitre_attack_tactic = "TA0011 Command and Control"
+
+  events:
+    $e.metadata.product_name = "GuardDuty" nocase
+    $e.security_result.rule_name = "UnauthorizedAccess:EC2/TorClient"
+    $e.additional.fields["archived"] = "false"
+    $e.additional.fields["accountId"] != ""
+    $e.target.resource.name = $instance
+
+  match:
+    $instance over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

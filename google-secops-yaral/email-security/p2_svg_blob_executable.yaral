@@ -1,0 +1,40 @@
+// Description: An inbound SVG attachment produces a PE download from a locally constructed blob in detonation.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Active vector content can conceal an executable download.
+// Source: Inbound mail sandbox with parent MIME type, blob provenance, child action and verified file type.
+// Tuning: Exclude controlled exercises and inspect embedded scripts and reconstructed bytes.
+// MITRE ATT&CK: T1027.017
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_svg_blob_executable {
+  meta:
+    author = "Detection Engineering"
+    description = "An inbound SVG attachment produces a PE download from a locally constructed blob in detonation."
+    severity = "HIGH"
+    mitre_attack_technique = "T1027.017"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.product_event_type = "InboundAttachmentDetonation"
+    $e.additional.fields["ParentMime"] = "image/svg+xml"
+    $e.additional.fields["ChildOrigin"] = "blob"
+    $e.additional.fields["ChildAction"] = "download"
+    $e.additional.fields["ChildFormat"] = "PE"
+    $e.target.file.sha256 = $digest
+    $e.target.file.sha256 = /^[0-9a-f]{64}$/ nocase
+
+  match:
+    $digest over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

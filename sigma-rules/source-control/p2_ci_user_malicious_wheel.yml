@@ -1,0 +1,32 @@
+# Description: A manually dispatched workflow installs a user-selected Python wheel with a known malicious digest.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: An explicit dependency choice can introduce malicious code into a build.
+# Source: GitHub Actions manual run records joined to pip installation reports and package reputation.
+# Tuning: Confirm the dispatch actor and installed artifact and exclude controlled package analysis.
+# MITRE ATT&CK: T1204.005
+# Enterprise visibility: Partial
+title: "A manually dispatched workflow installs a user-selected Python wheel with a known malicious digest"
+id: 4ae06082-2cad-5797-a696-a471ee4b56e8
+status: experimental
+description: "A manually dispatched workflow installs a user-selected Python wheel with a known malicious digest."
+author: Detection Engineering
+tags: ["attack.t1204.005"]
+logsource: {"product": "github", "service": "actions"}
+detection:
+    selection:
+        EventType: "WorkflowPackageInstall"
+        Trigger: "workflow_dispatch"
+        Initiator: "interactive_user"
+        InputMatch: "exact"
+        PackageType: "wheel"
+        Requested: "true"
+        InstallResult: "installed"
+        ArtifactVerdict: "malicious"
+        RunId|re: ".+"
+        ActorId|re: ".+"
+        WheelSHA256|re: "^[a-f0-9]{64}$"
+    condition: selection
+falsepositives:
+    - "Confirm the dispatch actor and installed artifact and exclude controlled package analysis."
+level: high

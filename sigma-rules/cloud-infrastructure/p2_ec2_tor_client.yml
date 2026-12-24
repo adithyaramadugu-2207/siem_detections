@@ -1,0 +1,19 @@
+# Description: GuardDuty reports EC2 communication with Tor infrastructure.
+# CVE: No specific CVE mapped
+title: "GuardDuty reports EC2 communication with Tor infrastructure"
+id: 8000ec04-74e2-53a0-9f2a-af337e6c59ce
+status: experimental
+description: "GuardDuty reports EC2 communication with Tor infrastructure."
+author: Detection Engineering
+tags: ["attack.t1090.003"]
+logsource: {"product": "aws", "service": "guardduty"}
+detection:
+    selection:
+        type: "UnauthorizedAccess:EC2/TorClient"
+        service.archived: false
+        accountId|exists: true
+        resource.instanceDetails.instanceId|exists: true
+    condition: selection
+falsepositives:
+    - "Check authorized research and confirm circuit use and process attribution before escalating."
+level: high

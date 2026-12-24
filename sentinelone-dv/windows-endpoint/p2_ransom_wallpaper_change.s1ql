@@ -1,0 +1,16 @@
+// Description: PowerShell references a decryption themed wallpaper change and desktop refresh.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A ransom notice may replace the user desktop.
+// Source: Windows process creation with hostname, image path and full arguments.
+// Tuning: Exclude response drills and verify the image contents and effective desktop change.
+// MITRE ATT&CK: T1491.001
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_ransom_wallpaper_change
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
+AND TgtProcCmdLine ContainsCIS "Set-ItemProperty"
+AND TgtProcCmdLine ContainsCIS "Control Panel\Desktop"
+AND TgtProcCmdLine ContainsCIS "WallPaper"
+AND TgtProcCmdLine ContainsCIS "decrypt"
+AND TgtProcCmdLine ContainsCIS "UpdatePerUserSystemParameters"

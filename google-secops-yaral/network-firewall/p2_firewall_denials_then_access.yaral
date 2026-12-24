@@ -1,0 +1,41 @@
+// Description: A previously blocked TCP port is allowed after three other distinct blocked ports in one minute.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: A sequence of denied probes may have triggered a hidden access rule.
+// Source: Ordered firewall TCP decisions grouped by sensor and address pair using attack/firewall_sequence.py.
+// Tuning: Exclude approved access brokers and test scans and confirm the firewall transition and remote service activity.
+// MITRE ATT&CK: T1205.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_firewall_denials_then_access {
+  meta:
+    author = "Detection Engineering"
+    description = "A previously blocked TCP port is allowed after three other distinct blocked ports in one minute."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1205.001"
+    mitre_attack_tactic = "TA0005 Stealth, TA0003 Persistence, TA0011 Command and Control"
+
+  events:
+    $e.metadata.product_event_type = "FirewallPortSequence"
+    $e.additional.fields["FinalAction"] = "ALLOW"
+    $e.additional.fields["PriorAction"] = "BLOCK"
+    $e.additional.fields["DistinctIntermediatePorts"] = "3"
+    $e.additional.fields["Window"] = "60s"
+    $e.principal.ip = $src
+    $e.target.ip = $dst
+    $e.target.port = $port
+
+  match:
+    $src, $dst, $port over 5m
+
+  outcome:
+    $risk_score = 60
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

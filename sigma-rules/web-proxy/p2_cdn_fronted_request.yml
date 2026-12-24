@@ -1,0 +1,30 @@
+# Description: A successful CDN request pairs a trusted TLS name with a malicious HTTP authority in a different registered domain.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: A trusted outer name may conceal a connection to malicious infrastructure.
+# Source: Decrypted proxy transactions with paired TLS and HTTP names and reputation.
+# Tuning: Exclude sanctioned aliases and HTTP connection reuse and confirm the inner host verdict.
+# MITRE ATT&CK: T1090.004
+# Enterprise visibility: Partial
+title: "A successful CDN request pairs a trusted TLS name with a malicious HTTP authority in a different registered domain"
+id: 08e83583-fd4f-55ea-ad3f-1e5c0a47f680
+status: experimental
+description: "A successful CDN request pairs a trusted TLS name with a malicious HTTP authority in a different registered domain."
+author: Detection Engineering
+tags: ["attack.t1090.004"]
+logsource: {"category": "proxy"}
+detection:
+    selection:
+        EventType: "DecryptedCdnRequest"
+        NameRelation: "different_registered_domains"
+        SniTrust: "trusted"
+        AuthorityVerdict: "malicious"
+        ConnectionReuse: "false"
+        StatusClass: "2xx"
+        Authority|re: "^[a-z0-9.-]+$"
+        ClientIp|re: ".+"
+        SNI|re: ".+"
+    condition: selection
+falsepositives:
+    - "Exclude sanctioned aliases and HTTP connection reuse and confirm the inner host verdict."
+level: high

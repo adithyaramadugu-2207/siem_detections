@@ -1,0 +1,43 @@
+// Description: A Shield SYN flood coincides with TCP request queue drops on the directly addressed Linux server.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Queue exhaustion can prevent the operating system from accepting new connections.
+// Source: AWS Shield attack vectors joined to Linux TCP counters by Elastic IP and time.
+// Tuning: Check listener sizing and planned tests and validate the historic public IP association.
+// MITRE ATT&CK: T1499.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_shield_syn_queue_drops {
+  meta:
+    author = "Detection Engineering"
+    description = "A Shield SYN flood coincides with TCP request queue drops on the directly addressed Linux server."
+    severity = "HIGH"
+    mitre_attack_technique = "T1499.001"
+    mitre_attack_tactic = "TA0040 Impact"
+
+  events:
+    $e.metadata.product_event_type = "ShieldAttackVector"
+    $e.additional.fields["VectorType"] = "SYN_FLOOD" nocase
+    $e.additional.fields["ResourceKind"] = "elastic_ip" nocase
+    $e.additional.fields["AddressBinding"] = "direct_linux_host" nocase
+    $e.metadata.product_log_id = $attack
+    $e.metadata.product_log_id = /.+/
+    $e.metadata.vendor_name = "AWS" nocase
+    $e.target.resource.name = $arn
+    $e.target.resource.name = /^arn:.+/
+    $e.additional.fields["TCPReqQFullDropDelta"] = /^[1-9][0-9]*$/
+
+  match:
+    $attack, $arn over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,42 @@
+// Description: PowerShell references TCP access and bidirectional RSA transforms alongside dynamic evaluation.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Asymmetric encryption may conceal remote instructions.
+// Source: Windows process creation with hostname, image path and full arguments.
+// Tuning: Exclude approved secure administration and verify RSA protects task traffic rather than an unrelated key.
+// MITRE ATT&CK: T1573.002
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_rsa_socket_tasking {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell references TCP access and bidirectional RSA transforms alongside dynamic evaluation."
+    severity = "HIGH"
+    mitre_attack_technique = "T1573.002"
+    mitre_attack_tactic = "TA0011 Command and Control"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /TcpClient/ nocase
+    $e.target.process.command_line = /GetStream/ nocase
+    $e.target.process.command_line = /RSACryptoServiceProvider/ nocase
+    $e.target.process.command_line = /\.Decrypt\(/ nocase
+    $e.target.process.command_line = /\.Encrypt\(/ nocase
+    $e.target.process.command_line = /Invoke-Expression/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

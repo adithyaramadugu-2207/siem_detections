@@ -1,0 +1,44 @@
+// Description: A live manual Stripe Connect payout is marked paid to a newly added bank destination outside the approved inventory.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An unauthorized beneficiary change can redirect funds.
+// Source: Stripe Connect payout and external account events joined to treasury approvals.
+// Tuning: Reconcile treasury approvals and check later reversals and payout failure events before declaring loss.
+// MITRE ATT&CK: T1657
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_stripe_new_bank_manual_payout {
+  meta:
+    author = "Detection Engineering"
+    description = "A live manual Stripe Connect payout is marked paid to a newly added bank destination outside the approved inventory."
+    severity = "HIGH"
+    mitre_attack_technique = "T1657"
+    mitre_attack_tactic = "TA0040 Impact"
+
+  events:
+    $e.metadata.product_event_type = "payout.paid"
+    $e.additional.fields["livemode"] = "true" nocase
+    $e.additional.fields["automatic"] = "false" nocase
+    $e.additional.fields["DestinationType"] = "bank_account" nocase
+    $e.additional.fields["BankEvent"] = "account.external_account.created" nocase
+    $e.additional.fields["BeneficiaryApproval"] = "unapproved" nocase
+    $e.metadata.product_log_id = $payout
+    $e.metadata.product_log_id = /.+/
+    $e.additional.fields["BankAgeMinutes"] = /^([1-9]|[1-5][0-9]|60)$/
+    $e.target.resource.name = $account
+    $e.target.resource.name = /.+/
+
+  match:
+    $payout, $account over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,29 @@
+# Description: A client reaches a second tasking domain after a blocked tasking request for the same campaign.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: An alternate control channel may remain usable after blocking the first destination.
+# Source: Proxy HTTP decisions with stable client identity and current high confidence campaign and role enrichment. Sigma requires attack/proxy_channels.py.
+# Tuning: Exclude controlled replay and security crawlers and verify the block and subsequent successful response.
+# MITRE ATT&CK: T1008
+# Enterprise visibility: Partial
+title: "A client reaches a second tasking domain after a blocked tasking request for the same campaign"
+id: 1acfe68f-413b-5a55-99b7-dd1d7591a231
+status: experimental
+description: "A client reaches a second tasking domain after a blocked tasking request for the same campaign."
+author: Detection Engineering
+tags: ["attack.t1008"]
+logsource: {"category": "proxy", "service": "proxy_channels"}
+detection:
+    selection:
+        EventType: "ProxyChannelPair"
+        FirstRole: "tasking"
+        FirstAction: "BLOCK"
+        NextRole: "tasking"
+        NextAction: "ALLOW"
+        Confidence: "high"
+        NextResult: "2xx"
+        DistinctDomains: "true"
+    condition: selection
+falsepositives:
+    - "Exclude controlled replay and security crawlers and verify the block and subsequent successful response."
+level: high

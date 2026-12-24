@@ -1,0 +1,41 @@
+// Description: PowerShell combines downloaded data with bitmap bit extraction and dynamic execution.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Low bit extraction alongside execution can indicate a concealed command channel.
+// Source: Windows process creation with hostname, image path and full arguments.
+// Tuning: Exclude image analysis labs and verify the downloaded bitmap and decoded instructions.
+// MITRE ATT&CK: T1001.002
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_bitmap_channel_decode {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell combines downloaded data with bitmap bit extraction and dynamic execution."
+    severity = "HIGH"
+    mitre_attack_technique = "T1001.002"
+    mitre_attack_tactic = "TA0011 Command and Control"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /System\.Drawing\.Bitmap/ nocase
+    $e.target.process.command_line = /GetPixel/ nocase
+    $e.target.process.command_line = / -band 1/ nocase
+    $e.target.process.command_line = /DownloadData/ nocase
+    $e.target.process.command_line = /Invoke-Expression/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

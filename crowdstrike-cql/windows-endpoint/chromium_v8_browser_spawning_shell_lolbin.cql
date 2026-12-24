@@ -1,7 +1,8 @@
 // Description: Detects Chromium-based browsers spawning command/script interpreters or LOLBins indicative of post-exploit sandbox escape (CVE-2026-85046).
 // CVE: CVE-2026-85046
 // Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-85046
-// MITRE ATT&CK: T1189, T1203
+// MITRE ATT&CK: T1203
+// Enterprise visibility: Partial
 // Severity: CRITICAL
 
 #event_simpleName=ProcessRollup2

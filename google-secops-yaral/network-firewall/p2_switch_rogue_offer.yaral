@@ -1,0 +1,38 @@
+// Description: DHCP snooping drops a server offer on an untrusted switch port.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: An unexpected address assignment or binding may redirect client traffic.
+// Source: Cisco IOS switch syslog with normalized event mnemonic, switch identity and original message.
+// Tuning: Check temporary DHCP servers, relay paths and port trust configuration.
+// MITRE ATT&CK: T1557.003
+// Enterprise visibility: Partial
+// Match window: 1m
+
+rule p2_switch_rogue_offer {
+  meta:
+    author = "Detection Engineering"
+    description = "DHCP snooping drops a server offer on an untrusted switch port."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1557.003"
+    mitre_attack_tactic = "TA0006 Credential Access, TA0009 Collection"
+
+  events:
+    $e.metadata.vendor_name = "Cisco" nocase
+    $e.metadata.product_event_type = "DHCP_SNOOPING_UNTRUSTED_PORT"
+    $e.principal.hostname = $device
+    $e.additional.fields["interface"] != ""
+    $e.metadata.description = /DHCPOFFER/ nocase
+
+  match:
+    $device over 1m
+
+  outcome:
+    $risk_score = 65
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

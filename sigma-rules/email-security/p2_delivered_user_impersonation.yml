@@ -1,0 +1,29 @@
+# Description: Defender reports an inbound phishing message delivered to the inbox with a user impersonation verdict.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: A trusted identity lure reached a mailbox despite detection.
+# Source: Microsoft Defender XDR EmailEvents with normalized detection methods.
+# Tuning: Exclude phishing simulations and verify sender identity and post-delivery remediation.
+# MITRE ATT&CK: T1684.001
+# Enterprise visibility: Partial
+title: "Defender reports an inbound phishing message delivered to the inbox with a user impersonation verdict"
+id: 17440bf3-0179-5829-8d6a-5756bf86e473
+status: experimental
+description: "Defender reports an inbound phishing message delivered to the inbox with a user impersonation verdict."
+author: Detection Engineering
+tags: ["attack.t1684.001"]
+logsource: {"product": "m365", "service": "emailevents"}
+detection:
+    selection:
+        EventType: "EmailEvents"
+        EmailDirection: "Inbound"
+        ThreatTypes: "Phish"
+        DetectionMethod: "Impersonation user"
+        DeliveryAction: "Delivered"
+        DeliveryLocation: "Inbox/folder"
+        NetworkMessageId|re: ".+"
+        RecipientEmailAddress|re: ".+"
+    condition: selection
+falsepositives:
+    - "Exclude phishing simulations and verify sender identity and post-delivery remediation."
+level: high

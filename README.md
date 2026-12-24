@@ -1,31 +1,31 @@
 # Detection Rules Repository (`siem_detections`)
 
 Multi-platform threat detection repository organized by **technology** and **feasibility**:
-- **Google SecOps SIEM (`google-secops-yaral/`):** **668** YARA-L 2.0 rules across **19** categories (including **35** metrics/aggregation rules in `metrics-aggregations/`).
-- **Sigma (`sigma-rules/`):** **668** Sigma YAML rules (1:1 parity across all 19 categories).
-- **CrowdStrike Falcon (`crowdstrike-cql/`):** **290** host/endpoint-feasible CQL queries.
-- **SentinelOne (`sentinelone-dv/`):** **290** host/endpoint-feasible Deep Visibility queries.
+- **Google SecOps SIEM (`google-secops-yaral/`):** **746** YARA-L 2.0 rules across **19** categories (including **35** metrics/aggregation rules in `metrics-aggregations/`).
+- **Sigma (`sigma-rules/`):** **746** Sigma YAML rules (1:1 parity across all 19 categories).
+- **CrowdStrike Falcon (`crowdstrike-cql/`):** **316** host/endpoint-feasible CQL queries.
+- **SentinelOne (`sentinelone-dv/`):** **316** host/endpoint-feasible Deep Visibility queries.
 
 ## Enterprise ATT&CK v20.1
 
-[Coverage matrix](kill-chain/coverage.csv) · [Navigator](kill-chain/navigator.json) · [P2 decisions](attack/p2-230.csv) · [Deployment guide](attack/README.md#review-of-230-p2-gaps) · [Complete rule index](#complete-rule-index)
+[Coverage matrix](kill-chain/coverage.csv) · [Navigator](kill-chain/navigator.json) · [P2 decisions](attack/p2-35.csv) · [Deployment guide](attack/README.md#review-of-35-p2-gaps) · [Complete rule index](#complete-rule-index)
 
-**438 of 706 IDs (62.0%)** have evidence, including 183 direct and 255 partial-only mappings. The remaining 268 comprise 111 P2, 72 P3 and 85 parent IDs. All P1 IDs have mappings, some conditional on specialized collection.
+**516 of 706 IDs (73.1%)** have evidence, including 183 direct and 333 partial-only mappings. The remaining 190 comprise 33 P2, 72 P3 and 85 parent IDs. All P1 IDs have mappings, some conditional on specialized collection.
 
-The [126-ID follow-up](attack/p2-126.csv) adds 12 Windows process detections and three centralized selections for AWS, Cisco IOS and ESXi. See the [deployment notes](attack/README.md#review-of-126-p2-gaps). The repository now contains **378 SIEM Only** families and **290 SIEM + EDR** families. Each has a Sigma file. Count each family once across translations. The [64-family Kill Chain pack](kill-chain/README.md) is a subset.
+The [35-ID follow-up](attack/p2-35.csv) adds two proxy detections for fallback and multi-stage command channels with a [Sigma adapter](attack/proxy_channels.py). See the [deployment notes](attack/README.md#review-of-35-p2-gaps). The repository now contains **430 SIEM Only** families and **316 SIEM + EDR** families. Each has a Sigma file. Count each family once across translations. The [64-family Kill Chain pack](kill-chain/README.md) is a subset.
 
 ## Offline validation
 
-Run `python check_rules.py`, `python attack/test_p2_126.py` and `python attack/build.py --check` from the repository root. Replay positive and negative events in the target console before deployment. See the [AI guide](AI_ML_AUDIT.md) for AI-specific prerequisites.
+Run `python check_rules.py`, `python attack/test_p2_35.py` and `python attack/build.py --check` from the repository root. Replay positive and negative events in the target console before deployment. See the [AI guide](AI_ML_AUDIT.md) for AI-specific prerequisites.
 
 ## Directory Structure
 
 ```text
 detection-rules-repo/
-├── google-secops-yaral/   # 668 Google SecOps YARA-L 2.0 rules (.yaral)
-├── sigma-rules/           # 668 Sigma YAML rules (.yml)
-├── crowdstrike-cql/       # 290 CrowdStrike Falcon CQL queries (.cql)
-└── sentinelone-dv/        # 290 SentinelOne Deep Visibility queries (.s1ql)
+├── google-secops-yaral/   # 746 Google SecOps YARA-L 2.0 rules (.yaral)
+├── sigma-rules/           # 746 Sigma YAML rules (.yml)
+├── crowdstrike-cql/       # 316 CrowdStrike Falcon CQL queries (.cql)
+└── sentinelone-dv/        # 316 SentinelOne Deep Visibility queries (.s1ql)
 ```
 
 ## Conventions
@@ -37,25 +37,25 @@ detection-rules-repo/
 | Category | Google SecOps (`.yaral`) | Sigma (`.yml`) | CrowdStrike (`.cql`) | SentinelOne (`.s1ql`) |
 | :--- | :---: | :---: | :---: | :---: |
 | `ai-ml-threats` | 55 | 55 | 8 | 8 |
-| `cloud-infrastructure` | 34 | 34 | 0 | 0 |
-| `containers-kubernetes` | 18 | 18 | 6 | 6 |
+| `cloud-infrastructure` | 38 | 38 | 0 | 0 |
+| `containers-kubernetes` | 19 | 19 | 6 | 6 |
 | `database-dlp-storage` | 21 | 21 | 4 | 4 |
-| `dns` | 11 | 11 | 0 | 0 |
-| `email-security` | 23 | 23 | 2 | 2 |
-| `endpoint-alerts` | 24 | 24 | 0 | 0 |
-| `identity-saas` | 50 | 50 | 0 | 0 |
-| `linux-macos` | 77 | 77 | 77 | 77 |
+| `dns` | 12 | 12 | 0 | 0 |
+| `email-security` | 32 | 32 | 2 | 2 |
+| `endpoint-alerts` | 27 | 27 | 0 | 0 |
+| `identity-saas` | 60 | 60 | 0 | 0 |
+| `linux-macos` | 78 | 78 | 78 | 78 |
 | `metrics-aggregations` | 35 | 35 | 0 | 0 |
-| `network-firewall` | 21 | 21 | 0 | 0 |
+| `network-firewall` | 34 | 34 | 0 | 0 |
 | `secrets-pam` | 11 | 11 | 0 | 0 |
-| `source-control` | 13 | 13 | 0 | 0 |
+| `source-control` | 15 | 15 | 0 | 0 |
 | `threat-intel` | 12 | 12 | 0 | 0 |
 | `virtualization` | 15 | 15 | 0 | 0 |
 | `vpn-remote-access` | 28 | 28 | 4 | 4 |
-| `waf-load-balancer` | 16 | 16 | 0 | 0 |
-| `web-proxy` | 14 | 14 | 0 | 0 |
-| `windows-endpoint` | 190 | 190 | 189 | 189 |
-| **Total** | **668** | **668** | **290** | **290** |
+| `waf-load-balancer` | 22 | 22 | 0 | 0 |
+| `web-proxy` | 17 | 17 | 0 | 0 |
+| `windows-endpoint` | 215 | 215 | 214 | 214 |
+| **Total** | **746** | **746** | **316** | **316** |
 
 ## Complete Rule Index
 
@@ -729,3 +729,81 @@ detection-rules-repo/
 | `checkpoint_gaia_dynamiccli_mobile_access_egress` | `vpn-remote-access` | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/checkpoint_gaia_dynamiccli_mobile_access_egress.yaral) | [Sigma](sigma-rules/vpn-remote-access/checkpoint_gaia_dynamiccli_mobile_access_egress.yml) | — | — |
 | `onlyoffice_workspace_worker_spawning_shell` | `linux-macos` | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/onlyoffice_workspace_worker_spawning_shell.yaral) | [Sigma](sigma-rules/linux-macos/onlyoffice_workspace_worker_spawning_shell.yml) | [CQL](crowdstrike-cql/linux-macos/onlyoffice_workspace_worker_spawning_shell.cql) | [S1](sentinelone-dv/linux-macos/onlyoffice_workspace_worker_spawning_shell.s1ql) |
 | `geoserver_xml_injection_auth_bypass_ssrf` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/geoserver_xml_injection_auth_bypass_ssrf.yaral) | [Sigma](sigma-rules/waf-load-balancer/geoserver_xml_injection_auth_bypass_ssrf.yml) | — | — |
+| `p2_temp_image_size_change` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_temp_image_size_change.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_temp_image_size_change.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_temp_image_size_change.cql) | [S1](sentinelone-dv/windows-endpoint/p2_temp_image_size_change.s1ql) |
+| `p2_rtl_rename_marker` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_rtl_rename_marker.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_rtl_rename_marker.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_rtl_rename_marker.cql) | [S1](sentinelone-dv/windows-endpoint/p2_rtl_rename_marker.s1ql) |
+| `p2_renamed_certutil_copy` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_renamed_certutil_copy.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_renamed_certutil_copy.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_renamed_certutil_copy.cql) | [S1](sentinelone-dv/windows-endpoint/p2_renamed_certutil_copy.s1ql) |
+| `p2_image_extension_loader` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_image_extension_loader.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_image_extension_loader.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_image_extension_loader.cql) | [S1](sentinelone-dv/windows-endpoint/p2_image_extension_loader.s1ql) |
+| `p2_ec2_tor_client` | `cloud-infrastructure` | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/p2_ec2_tor_client.yaral) | [Sigma](sigma-rules/cloud-infrastructure/p2_ec2_tor_client.yml) | — | — |
+| `p2_email_malware_click` | `email-security` | SIEM Only | [YARA-L](google-secops-yaral/email-security/p2_email_malware_click.yaral) | [Sigma](sigma-rules/email-security/p2_email_malware_click.yml) | — | — |
+| `p2_ec2_tcp_flood` | `cloud-infrastructure` | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/p2_ec2_tcp_flood.yaral) | [Sigma](sigma-rules/cloud-infrastructure/p2_ec2_tcp_flood.yml) | — | — |
+| `p2_switch_invalid_arp_reply` | `network-firewall` | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/p2_switch_invalid_arp_reply.yaral) | [Sigma](sigma-rules/network-firewall/p2_switch_invalid_arp_reply.yml) | — | — |
+| `p2_switch_rogue_offer` | `network-firewall` | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/p2_switch_rogue_offer.yaral) | [Sigma](sigma-rules/network-firewall/p2_switch_rogue_offer.yml) | — | — |
+| `p2_office_dde_call` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_office_dde_call.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_office_dde_call.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_office_dde_call.cql) | [S1](sentinelone-dv/windows-endpoint/p2_office_dde_call.s1ql) |
+| `p2_teams_phish_click` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/p2_teams_phish_click.yaral) | [Sigma](sigma-rules/identity-saas/p2_teams_phish_click.yml) | — | — |
+| `p2_removable_document_stage` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_removable_document_stage.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_removable_document_stage.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_removable_document_stage.cql) | [S1](sentinelone-dv/windows-endpoint/p2_removable_document_stage.s1ql) |
+| `p2_embedded_resource_load` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_embedded_resource_load.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_embedded_resource_load.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_embedded_resource_load.cql) | [S1](sentinelone-dv/windows-endpoint/p2_embedded_resource_load.s1ql) |
+| `p2_zero_width_decode` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_zero_width_decode.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_zero_width_decode.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_zero_width_decode.cql) | [S1](sentinelone-dv/windows-endpoint/p2_zero_width_decode.s1ql) |
+| `p2_lookalike_admin_creation` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_lookalike_admin_creation.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_lookalike_admin_creation.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_lookalike_admin_creation.cql) | [S1](sentinelone-dv/windows-endpoint/p2_lookalike_admin_creation.s1ql) |
+| `p2_archive_to_removable` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_archive_to_removable.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_archive_to_removable.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_archive_to_removable.cql) | [S1](sentinelone-dv/windows-endpoint/p2_archive_to_removable.s1ql) |
+| `p2_webdav_shortcut_icon` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_webdav_shortcut_icon.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_webdav_shortcut_icon.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_webdav_shortcut_icon.cql) | [S1](sentinelone-dv/windows-endpoint/p2_webdav_shortcut_icon.s1ql) |
+| `p2_ransom_wallpaper_change` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_ransom_wallpaper_change.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_ransom_wallpaper_change.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_ransom_wallpaper_change.cql) | [S1](sentinelone-dv/windows-endpoint/p2_ransom_wallpaper_change.s1ql) |
+| `p2_ios_tftp_boot` | `network-firewall` | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/p2_ios_tftp_boot.yaral) | [Sigma](sigma-rules/network-firewall/p2_ios_tftp_boot.yml) | — | — |
+| `p2_excluded_path_download` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_excluded_path_download.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_excluded_path_download.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_excluded_path_download.cql) | [S1](sentinelone-dv/windows-endpoint/p2_excluded_path_download.s1ql) |
+| `p2_bitmap_channel_decode` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_bitmap_channel_decode.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_bitmap_channel_decode.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_bitmap_channel_decode.cql) | [S1](sentinelone-dv/windows-endpoint/p2_bitmap_channel_decode.s1ql) |
+| `p2_ftp_command_poll` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_ftp_command_poll.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_ftp_command_poll.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_ftp_command_poll.cql) | [S1](sentinelone-dv/windows-endpoint/p2_ftp_command_poll.s1ql) |
+| `p2_imap_command_fetch` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_imap_command_fetch.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_imap_command_fetch.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_imap_command_fetch.cql) | [S1](sentinelone-dv/windows-endpoint/p2_imap_command_fetch.s1ql) |
+| `p2_usb_shortcut_replication` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_usb_shortcut_replication.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_usb_shortcut_replication.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_usb_shortcut_replication.cql) | [S1](sentinelone-dv/windows-endpoint/p2_usb_shortcut_replication.s1ql) |
+| `p2_tcp_encoded_command_loop` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_tcp_encoded_command_loop.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_tcp_encoded_command_loop.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_tcp_encoded_command_loop.cql) | [S1](sentinelone-dv/windows-endpoint/p2_tcp_encoded_command_loop.s1ql) |
+| `p2_domain_bound_decryption` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_domain_bound_decryption.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_domain_bound_decryption.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_domain_bound_decryption.cql) | [S1](sentinelone-dv/windows-endpoint/p2_domain_bound_decryption.s1ql) |
+| `p2_verify_fraud_guard_block` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/p2_verify_fraud_guard_block.yaral) | [Sigma](sigma-rules/identity-saas/p2_verify_fraud_guard_block.yml) | — | — |
+| `p2_explicit_proxy_tasking` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_explicit_proxy_tasking.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_explicit_proxy_tasking.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_explicit_proxy_tasking.cql) | [S1](sentinelone-dv/windows-endpoint/p2_explicit_proxy_tasking.s1ql) |
+| `p2_paste_endpoint_lookup` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_paste_endpoint_lookup.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_paste_endpoint_lookup.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_paste_endpoint_lookup.cql) | [S1](sentinelone-dv/windows-endpoint/p2_paste_endpoint_lookup.s1ql) |
+| `p2_crm_bulk_email_export` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/p2_crm_bulk_email_export.yaral) | [Sigma](sigma-rules/identity-saas/p2_crm_bulk_email_export.yml) | — | — |
+| `p2_root_unused_region_launch` | `cloud-infrastructure` | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/p2_root_unused_region_launch.yaral) | [Sigma](sigma-rules/cloud-infrastructure/p2_root_unused_region_launch.yml) | — | — |
+| `p2_mail_vba_stomping` | `email-security` | SIEM Only | [YARA-L](google-secops-yaral/email-security/p2_mail_vba_stomping.yaral) | [Sigma](sigma-rules/email-security/p2_mail_vba_stomping.yml) | — | — |
+| `p2_aes_stream_tasking` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_aes_stream_tasking.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_aes_stream_tasking.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_aes_stream_tasking.cql) | [S1](sentinelone-dv/windows-endpoint/p2_aes_stream_tasking.s1ql) |
+| `p2_html_blob_executable` | `email-security` | SIEM Only | [YARA-L](google-secops-yaral/email-security/p2_html_blob_executable.yaral) | [Sigma](sigma-rules/email-security/p2_html_blob_executable.yml) | — | — |
+| `p2_svg_blob_executable` | `email-security` | SIEM Only | [YARA-L](google-secops-yaral/email-security/p2_svg_blob_executable.yaral) | [Sigma](sigma-rules/email-security/p2_svg_blob_executable.yml) | — | — |
+| `p2_tcp_symbol_remap` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_tcp_symbol_remap.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_tcp_symbol_remap.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_tcp_symbol_remap.cql) | [S1](sentinelone-dv/windows-endpoint/p2_tcp_symbol_remap.s1ql) |
+| `p2_teams_bulk_chat_read` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/p2_teams_bulk_chat_read.yaral) | [Sigma](sigma-rules/identity-saas/p2_teams_bulk_chat_read.yml) | — | — |
+| `p2_rsa_socket_tasking` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_rsa_socket_tasking.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_rsa_socket_tasking.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_rsa_socket_tasking.cql) | [S1](sentinelone-dv/windows-endpoint/p2_rsa_socket_tasking.s1ql) |
+| `p2_mail_lnk_icon_pe` | `email-security` | SIEM Only | [YARA-L](google-secops-yaral/email-security/p2_mail_lnk_icon_pe.yaral) | [Sigma](sigma-rules/email-security/p2_mail_lnk_icon_pe.yml) | — | — |
+| `p2_cdn_fronted_request` | `web-proxy` | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/p2_cdn_fronted_request.yaral) | [Sigma](sigma-rules/web-proxy/p2_cdn_fronted_request.yml) | — | — |
+| `p2_restricted_space_export` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/p2_restricted_space_export.yaral) | [Sigma](sigma-rules/identity-saas/p2_restricted_space_export.yml) | — | — |
+| `p2_delivered_user_impersonation` | `email-security` | SIEM Only | [YARA-L](google-secops-yaral/email-security/p2_delivered_user_impersonation.yaral) | [Sigma](sigma-rules/email-security/p2_delivered_user_impersonation.yml) | — | — |
+| `p2_shield_dns_reflection` | `network-firewall` | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/p2_shield_dns_reflection.yaral) | [Sigma](sigma-rules/network-firewall/p2_shield_dns_reflection.yml) | — | — |
+| `p2_shield_costly_route_flood` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/p2_shield_costly_route_flood.yaral) | [Sigma](sigma-rules/waf-load-balancer/p2_shield_costly_route_flood.yml) | — | — |
+| `p2_dns_rapid_asn_rotation` | `dns` | SIEM Only | [YARA-L](google-secops-yaral/dns/p2_dns_rapid_asn_rotation.yaral) | [Sigma](sigma-rules/dns/p2_dns_rapid_asn_rotation.yml) | — | — |
+| `p2_mail_external_password_form` | `email-security` | SIEM Only | [YARA-L](google-secops-yaral/email-security/p2_mail_external_password_form.yaral) | [Sigma](sigma-rules/email-security/p2_mail_external_password_form.yml) | — | — |
+| `p2_shield_syn_queue_drops` | `network-firewall` | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/p2_shield_syn_queue_drops.yaral) | [Sigma](sigma-rules/network-firewall/p2_shield_syn_queue_drops.yml) | — | — |
+| `p2_shield_alb_connection_limit` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/p2_shield_alb_connection_limit.yaral) | [Sigma](sigma-rules/waf-load-balancer/p2_shield_alb_connection_limit.yml) | — | — |
+| `p2_teams_external_password_lure` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/p2_teams_external_password_lure.yaral) | [Sigma](sigma-rules/identity-saas/p2_teams_external_password_lure.yml) | — | — |
+| `p2_mail_html_password_post` | `email-security` | SIEM Only | [YARA-L](google-secops-yaral/email-security/p2_mail_html_password_post.yaral) | [Sigma](sigma-rules/email-security/p2_mail_html_password_post.yml) | — | — |
+| `p2_mail_pe_signature_mismatch` | `email-security` | SIEM Only | [YARA-L](google-secops-yaral/email-security/p2_mail_pe_signature_mismatch.yaral) | [Sigma](sigma-rules/email-security/p2_mail_pe_signature_mismatch.yml) | — | — |
+| `p2_root_console_dashboard_read` | `cloud-infrastructure` | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/p2_root_console_dashboard_read.yaral) | [Sigma](sigma-rules/cloud-infrastructure/p2_root_console_dashboard_read.yml) | — | — |
+| `p2_wireless_cloned_ssid` | `network-firewall` | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/p2_wireless_cloned_ssid.yaral) | [Sigma](sigma-rules/network-firewall/p2_wireless_cloned_ssid.yml) | — | — |
+| `p2_public_homepage_takeover` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/p2_public_homepage_takeover.yaral) | [Sigma](sigma-rules/waf-load-balancer/p2_public_homepage_takeover.yml) | — | — |
+| `p2_snmp_unapproved_bulk_read` | `network-firewall` | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/p2_snmp_unapproved_bulk_read.yaral) | [Sigma](sigma-rules/network-firewall/p2_snmp_unapproved_bulk_read.yml) | — | — |
+| `p2_actions_fork_privileged_build` | `source-control` | SIEM Only | [YARA-L](google-secops-yaral/source-control/p2_actions_fork_privileged_build.yaral) | [Sigma](sigma-rules/source-control/p2_actions_fork_privileged_build.yml) | — | — |
+| `p2_portal_password_action_drift` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/p2_portal_password_action_drift.yaral) | [Sigma](sigma-rules/waf-load-balancer/p2_portal_password_action_drift.yml) | — | — |
+| `p2_sharepoint_shared_library_malware` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/p2_sharepoint_shared_library_malware.yaral) | [Sigma](sigma-rules/identity-saas/p2_sharepoint_shared_library_malware.yml) | — | — |
+| `p2_network_os_unapproved_rollback` | `network-firewall` | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/p2_network_os_unapproved_rollback.yaral) | [Sigma](sigma-rules/network-firewall/p2_network_os_unapproved_rollback.yml) | — | — |
+| `p2_rommon_unexpected_measurement` | `network-firewall` | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/p2_rommon_unexpected_measurement.yaral) | [Sigma](sigma-rules/network-firewall/p2_rommon_unexpected_measurement.yml) | — | — |
+| `p2_mdi_exchange_relay` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/p2_mdi_exchange_relay.yaral) | [Sigma](sigma-rules/identity-saas/p2_mdi_exchange_relay.yml) | — | — |
+| `p2_network_os_image_drift` | `network-firewall` | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/p2_network_os_image_drift.yaral) | [Sigma](sigma-rules/network-firewall/p2_network_os_image_drift.yml) | — | — |
+| `p2_unapproved_access_port_bridge` | `network-firewall` | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/p2_unapproved_access_port_bridge.yaral) | [Sigma](sigma-rules/network-firewall/p2_unapproved_access_port_bridge.yml) | — | — |
+| `p2_idrac_bios_live_scan_failure` | `endpoint-alerts` | SIEM Only | [YARA-L](google-secops-yaral/endpoint-alerts/p2_idrac_bios_live_scan_failure.yaral) | [Sigma](sigma-rules/endpoint-alerts/p2_idrac_bios_live_scan_failure.yml) | — | — |
+| `p2_nic_firmware_measurement_drift` | `endpoint-alerts` | SIEM Only | [YARA-L](google-secops-yaral/endpoint-alerts/p2_nic_firmware_measurement_drift.yaral) | [Sigma](sigma-rules/endpoint-alerts/p2_nic_firmware_measurement_drift.yml) | — | — |
+| `p2_bios_write_boot_failure` | `endpoint-alerts` | SIEM Only | [YARA-L](google-secops-yaral/endpoint-alerts/p2_bios_write_boot_failure.yaral) | [Sigma](sigma-rules/endpoint-alerts/p2_bios_write_boot_failure.yml) | — | — |
+| `p2_voice_support_code_request` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/p2_voice_support_code_request.yaral) | [Sigma](sigma-rules/identity-saas/p2_voice_support_code_request.yml) | — | — |
+| `p2_stripe_new_bank_manual_payout` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/p2_stripe_new_bank_manual_payout.yaral) | [Sigma](sigma-rules/identity-saas/p2_stripe_new_bank_manual_payout.yml) | — | — |
+| `p2_explorer_pdf_executable` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_explorer_pdf_executable.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_explorer_pdf_executable.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_explorer_pdf_executable.cql) | [S1](sentinelone-dv/windows-endpoint/p2_explorer_pdf_executable.s1ql) |
+| `p2_wlan_unauthorized_client_access` | `network-firewall` | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/p2_wlan_unauthorized_client_access.yaral) | [Sigma](sigma-rules/network-firewall/p2_wlan_unauthorized_client_access.yml) | — | — |
+| `p2_recaptcha_automated_pass` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/p2_recaptcha_automated_pass.yaral) | [Sigma](sigma-rules/waf-load-balancer/p2_recaptcha_automated_pass.yml) | — | — |
+| `p2_edge_browser_header_mismatch` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/p2_edge_browser_header_mismatch.yaral) | [Sigma](sigma-rules/waf-load-balancer/p2_edge_browser_header_mismatch.yml) | — | — |
+| `p2_ecs_user_malicious_image` | `containers-kubernetes` | SIEM Only | [YARA-L](google-secops-yaral/containers-kubernetes/p2_ecs_user_malicious_image.yaral) | [Sigma](sigma-rules/containers-kubernetes/p2_ecs_user_malicious_image.yml) | — | — |
+| `p2_ci_user_malicious_wheel` | `source-control` | SIEM Only | [YARA-L](google-secops-yaral/source-control/p2_ci_user_malicious_wheel.yaral) | [Sigma](sigma-rules/source-control/p2_ci_user_malicious_wheel.yml) | — | — |
+| `p2_mac_download_pdf_trailing_space` | `linux-macos` | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/p2_mac_download_pdf_trailing_space.yaral) | [Sigma](sigma-rules/linux-macos/p2_mac_download_pdf_trailing_space.yml) | [CQL](crowdstrike-cql/linux-macos/p2_mac_download_pdf_trailing_space.cql) | [S1](sentinelone-dv/linux-macos/p2_mac_download_pdf_trailing_space.s1ql) |
+| `p2_firewall_denials_then_access` | `network-firewall` | SIEM Only | [YARA-L](google-secops-yaral/network-firewall/p2_firewall_denials_then_access.yaral) | [Sigma](sigma-rules/network-firewall/p2_firewall_denials_then_access.yml) | — | — |
+| `p2_proxy_c2_fallback` | `web-proxy` | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/p2_proxy_c2_fallback.yaral) | [Sigma](sigma-rules/web-proxy/p2_proxy_c2_fallback.yml) | — | — |
+| `p2_proxy_staged_c2` | `web-proxy` | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/p2_proxy_staged_c2.yaral) | [Sigma](sigma-rules/web-proxy/p2_proxy_staged_c2.yml) | — | — |

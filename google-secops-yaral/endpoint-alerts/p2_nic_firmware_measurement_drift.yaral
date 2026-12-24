@@ -1,0 +1,44 @@
+// Description: An authenticated NIC firmware measurement differs from the approved reference for its exact hardware and release.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Altered adapter firmware can persist independently of the host operating system.
+// Source: Out-of-band SPDM device measurements with NIC inventory and trusted reference manifest.
+// Tuning: Check adapter replacements and OEM release variants and repeat attestation before escalation.
+// MITRE ATT&CK: T1542.002
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_nic_firmware_measurement_drift {
+  meta:
+    author = "Detection Engineering"
+    description = "An authenticated NIC firmware measurement differs from the approved reference for its exact hardware and release."
+    severity = "HIGH"
+    mitre_attack_technique = "T1542.002"
+    mitre_attack_tactic = "TA0005 Stealth, TA0003 Persistence"
+
+  events:
+    $e.metadata.product_event_type = "ComponentMeasurement"
+    $e.additional.fields["ComponentType"] = "NIC" nocase
+    $e.additional.fields["EvidenceVerification"] = "verified" nocase
+    $e.additional.fields["MeasurementType"] = "firmware" nocase
+    $e.additional.fields["ReferenceScope"] = "exact_release" nocase
+    $e.additional.fields["DigestComparison"] = "mismatch" nocase
+    $e.additional.fields["ChangeApproval"] = "unapproved" nocase
+    $e.principal.hostname = $device
+    $e.principal.hostname = /.+/
+    $e.target.resource.name = $component
+    $e.target.resource.name = /.+/
+
+  match:
+    $device, $component over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

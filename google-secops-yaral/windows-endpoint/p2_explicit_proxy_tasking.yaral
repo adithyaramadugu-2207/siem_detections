@@ -1,0 +1,42 @@
+// Description: PowerShell references an explicit HTTP proxy alongside download and upload calls and evaluation.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A proxy may relay remote tasks and responses.
+// Source: Windows process creation with hostname, image path and full arguments.
+// Tuning: Exclude managed proxy scripts and confirm the relay is external and carried the tasking.
+// MITRE ATT&CK: T1090.002
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_explicit_proxy_tasking {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell references an explicit HTTP proxy alongside download and upload calls and evaluation."
+    severity = "HIGH"
+    mitre_attack_technique = "T1090.002"
+    mitre_attack_tactic = "TA0011 Command and Control"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /Net\.WebProxy/ nocase
+    $e.target.process.command_line = /http:\/\// nocase
+    $e.target.process.command_line = /\.Proxy/ nocase
+    $e.target.process.command_line = /DownloadString/ nocase
+    $e.target.process.command_line = /Invoke-Expression/ nocase
+    $e.target.process.command_line = /UploadString/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

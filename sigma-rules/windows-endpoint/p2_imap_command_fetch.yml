@@ -1,0 +1,23 @@
+# Description: PowerShell combines an IMAP message body fetch with decoding and dynamic execution.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: Mailbox contents may supply remote instructions.
+# Source: Windows process creation with hostname, image path and full arguments.
+# Tuning: Exclude mail security tests and confirm mailbox access and message to process data flow.
+# MITRE ATT&CK: T1071.003
+# Enterprise visibility: Partial
+title: "PowerShell combines an IMAP message body fetch with decoding and dynamic execution"
+id: 43d8a166-2408-5e86-b711-00af1bb55e75
+status: experimental
+description: "PowerShell combines an IMAP message body fetch with decoding and dynamic execution."
+author: Detection Engineering
+tags: ["attack.t1071.003"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: ["SslStream", " FETCH ", "BODY.PEEK[", "FromBase64String", "Invoke-Expression"]
+    condition: selection
+falsepositives:
+    - "Exclude mail security tests and confirm mailbox access and message to process data flow."
+level: high

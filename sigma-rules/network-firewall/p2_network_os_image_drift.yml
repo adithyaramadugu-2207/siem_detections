@@ -1,0 +1,30 @@
+# Description: A verified network boot report shows an unexpected OS image measurement for the same release while the loader matches.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: An altered system image may change device behavior without changing the reported version.
+# Source: Cisco boot integrity measurements verified against a model and release specific manifest and change inventory.
+# Tuning: Check package mode and approved hotfixes and independently compare the active image with the release manifest.
+# MITRE ATT&CK: T1601.001
+# Enterprise visibility: Partial
+title: "A verified network boot report shows an unexpected OS image measurement for the same release while the loader matches"
+id: 781b9632-648b-53d8-81ad-1e1ffe11a09c
+status: experimental
+description: "A verified network boot report shows an unexpected OS image measurement for the same release while the loader matches."
+author: Detection Engineering
+tags: ["attack.t1601.001"]
+logsource: {"product": "cisco", "service": "boot_integrity"}
+detection:
+    selection:
+        EventType: "BootIntegrityMeasurement"
+        ReportVerification: "verified"
+        BaselineScope: "exact_release"
+        MeasurementStatus: "mismatch"
+        ChangeApproval: "unapproved"
+        BootStage: "OS"
+        LoaderStatus: "match"
+        DeviceName|re: ".+"
+        MeasuredDigest|re: "^([a-fA-F0-9]{64}|[a-fA-F0-9]{128})$"
+    condition: selection
+falsepositives:
+    - "Check package mode and approved hotfixes and independently compare the active image with the release manifest."
+level: high

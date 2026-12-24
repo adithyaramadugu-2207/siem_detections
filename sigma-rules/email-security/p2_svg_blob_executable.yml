@@ -1,0 +1,27 @@
+# Description: An inbound SVG attachment produces a PE download from a locally constructed blob in detonation.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: Active vector content can conceal an executable download.
+# Source: Inbound mail sandbox with parent MIME type, blob provenance, child action and verified file type.
+# Tuning: Exclude controlled exercises and inspect embedded scripts and reconstructed bytes.
+# MITRE ATT&CK: T1027.017
+# Enterprise visibility: Partial
+title: "An inbound SVG attachment produces a PE download from a locally constructed blob in detonation"
+id: 0decb272-d4c5-5fb6-b0ce-bba142186cd6
+status: experimental
+description: "An inbound SVG attachment produces a PE download from a locally constructed blob in detonation."
+author: Detection Engineering
+tags: ["attack.t1027.017"]
+logsource: {"category": "antivirus", "service": "mail_sandbox"}
+detection:
+    selection:
+        EventType: "InboundAttachmentDetonation"
+        ParentMime: "image/svg+xml"
+        ChildOrigin: "blob"
+        ChildAction: "download"
+        ChildFormat: "PE"
+        ChildSHA256|re: "^[a-fA-F0-9]{64}$"
+    condition: selection
+falsepositives:
+    - "Exclude controlled exercises and inspect embedded scripts and reconstructed bytes."
+level: high

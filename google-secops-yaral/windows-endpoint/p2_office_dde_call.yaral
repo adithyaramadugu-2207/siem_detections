@@ -1,0 +1,40 @@
+// Description: Office launches PowerShell referencing Excel DDE channel initiation and command execution.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An unexpected document may dispatch commands through an automation channel.
+// Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
+// Tuning: Check approved finance workflows, actual DDE traffic and downstream process activity.
+// MITRE ATT&CK: T1559.002
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_office_dde_call {
+  meta:
+    author = "Detection Engineering"
+    description = "Office launches PowerShell referencing Excel DDE channel initiation and command execution."
+    severity = "HIGH"
+    mitre_attack_technique = "T1559.002"
+    mitre_attack_tactic = "TA0002 Execution"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.principal.process.file.full_path = /\\(winword|excel|powerpnt|outlook)\.exe$/ nocase
+    $e.target.process.command_line = /Excel\.Application/ nocase
+    $e.target.process.command_line = /DDEInitiate/ nocase
+    $e.target.process.command_line = /DDEExecute/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

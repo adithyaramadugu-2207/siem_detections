@@ -1,0 +1,28 @@
+# Description: Zeek observes a large SNMP bulk read from an unapproved manager to a network device.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: Extensive MIB responses may disclose network topology and device configuration.
+# Source: Zeek snmp.log enriched with network asset and authorized manager inventories.
+# Tuning: Check discovery jobs and inventory freshness and verify returned object identifiers.
+# MITRE ATT&CK: T1602.001
+# Enterprise visibility: Partial
+title: "Zeek observes a large SNMP bulk read from an unapproved manager to a network device"
+id: 8654dffd-e26f-5a5f-a605-eff8828ef8f7
+status: experimental
+description: "Zeek observes a large SNMP bulk read from an unapproved manager to a network device."
+author: Detection Engineering
+tags: ["attack.t1602.001"]
+logsource: {"product": "zeek", "service": "snmp"}
+detection:
+    selection:
+        EventType: "SnmpSession"
+        ManagerApproval: "unapproved"
+        TargetClass: "network_device"
+        id.orig_h|re: ".+"
+        id.resp_h|re: ".+"
+        get_bulk_requests|re: "^[1-9][0-9]+$"
+        get_responses|re: "^[1-9][0-9]{3,}$"
+    condition: selection
+falsepositives:
+    - "Check discovery jobs and inventory freshness and verify returned object identifiers."
+level: high

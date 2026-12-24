@@ -1,0 +1,27 @@
+# Description: A Shield request flood overlaps connection limit rejections on the same Application Load Balancer.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: The listener may reject legitimate connections during service saturation.
+# Source: AWS Shield attack vectors joined to Application Load Balancer CloudWatch metrics.
+# Tuning: Exclude load tests and verify the CloudWatch dimension and rejection timeline.
+# MITRE ATT&CK: T1499.002
+# Enterprise visibility: Partial
+title: "A Shield request flood overlaps connection limit rejections on the same Application Load Balancer"
+id: 86f13f94-38bf-5213-b54a-d6fd4d42aba3
+status: experimental
+description: "A Shield request flood overlaps connection limit rejections on the same Application Load Balancer."
+author: Detection Engineering
+tags: ["attack.t1499.002"]
+logsource: {"product": "aws", "service": "shield"}
+detection:
+    selection:
+        EventType: "ShieldAttackVector"
+        VectorType: "REQUEST_FLOOD"
+        ResourceKind: "application_load_balancer"
+        AttackId|re: ".+"
+        ResourceArn|re: "^arn:.+"
+        RejectedConnectionCount|re: "^[1-9][0-9]*$"
+    condition: selection
+falsepositives:
+    - "Exclude load tests and verify the CloudWatch dimension and rejection timeline."
+level: high

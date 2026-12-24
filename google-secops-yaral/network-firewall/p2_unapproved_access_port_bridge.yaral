@@ -1,0 +1,44 @@
+// Description: An unauthorized bridge appears on a single-device access port with a new link and multiple learned addresses.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: An added switch may extend access to an unauthorized physical device.
+// Source: Switch link and LLDP events with forwarding table, port policy and asset inventory.
+// Tuning: Check authorized docks and phones and confirm the bridge and port with site staff.
+// MITRE ATT&CK: T1200
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_unapproved_access_port_bridge {
+  meta:
+    author = "Detection Engineering"
+    description = "An unauthorized bridge appears on a single-device access port with a new link and multiple learned addresses."
+    severity = "HIGH"
+    mitre_attack_technique = "T1200"
+    mitre_attack_tactic = "TA0001 Initial Access"
+
+  events:
+    $e.metadata.product_event_type = "AccessPortObservation"
+    $e.additional.fields["PortPolicy"] = "single_device" nocase
+    $e.additional.fields["LinkTransition"] = "up" nocase
+    $e.additional.fields["NewNeighbor"] = "true" nocase
+    $e.additional.fields["EnabledCapability"] = "bridge" nocase
+    $e.additional.fields["DeviceApproval"] = "unauthorized" nocase
+    $e.principal.hostname = $device
+    $e.principal.hostname = /.+/
+    $e.target.resource.name = $port
+    $e.target.resource.name = /.+/
+    $e.additional.fields["LearnedMacCount"] = /^([2-9]|[1-9][0-9]+)$/
+
+  match:
+    $device, $port over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

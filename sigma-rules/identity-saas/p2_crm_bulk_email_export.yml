@@ -1,0 +1,25 @@
+# Description: Salesforce records an export with an email column and at least 10000 rows processed.
+# CVE: No specific CVE mapped
+# Severity: MEDIUM
+# Rationale: Bulk retrieval could expose customer contact data.
+# Source: Salesforce ReportEvent with export format, headers, processed rows and user.
+# Tuning: Baseline scheduled exports and confirm report scope and actual rows delivered.
+# MITRE ATT&CK: T1213.004
+# Enterprise visibility: Partial
+title: "Salesforce records an export with an email column and at least 10000 rows processed"
+id: b31a29ba-cbc6-54c7-a755-de343cfd58d0
+status: experimental
+description: "Salesforce records an export with an email column and at least 10000 rows processed."
+author: Detection Engineering
+tags: ["attack.t1213.004"]
+logsource: {"product": "salesforce", "service": "reportevent"}
+detection:
+    selection:
+        ExportFileFormat|re: ".+"
+        ColumnHeaders|contains: "Email"
+        RowsProcessed|gte: 10000
+        UserId|exists: true
+    condition: selection
+falsepositives:
+    - "Baseline scheduled exports and confirm report scope and actual rows delivered."
+level: medium

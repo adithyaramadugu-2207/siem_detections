@@ -1,0 +1,46 @@
+// Description: PowerShell references USB partitions and executable copying alongside shortcut creation.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A shortcut may induce execution on another computer.
+// Source: Windows process creation with hostname, image path and full arguments.
+// Tuning: Exclude approved media builders and verify writes and shortcut targets on the same USB volume.
+// MITRE ATT&CK: T1091
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_usb_shortcut_replication {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell references USB partitions and executable copying alongside shortcut creation."
+    severity = "HIGH"
+    mitre_attack_technique = "T1091"
+    mitre_attack_tactic = "TA0008 Lateral Movement, TA0001 Initial Access"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /Get-Disk/ nocase
+    $e.target.process.command_line = /BusType/ nocase
+    $e.target.process.command_line = /USB/ nocase
+    $e.target.process.command_line = /Get-Partition/ nocase
+    $e.target.process.command_line = /DriveLetter/ nocase
+    $e.target.process.command_line = /Copy-Item/ nocase
+    $e.target.process.command_line = /\.exe/ nocase
+    $e.target.process.command_line = /CreateShortcut/ nocase
+    $e.target.process.command_line = /\.lnk/ nocase
+    $e.target.process.command_line = /TargetPath/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

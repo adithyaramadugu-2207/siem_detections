@@ -1,0 +1,41 @@
+// Description: PowerShell combines an IMAP message body fetch with decoding and dynamic execution.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Mailbox contents may supply remote instructions.
+// Source: Windows process creation with hostname, image path and full arguments.
+// Tuning: Exclude mail security tests and confirm mailbox access and message to process data flow.
+// MITRE ATT&CK: T1071.003
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_imap_command_fetch {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell combines an IMAP message body fetch with decoding and dynamic execution."
+    severity = "HIGH"
+    mitre_attack_technique = "T1071.003"
+    mitre_attack_tactic = "TA0011 Command and Control"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /SslStream/ nocase
+    $e.target.process.command_line = / FETCH / nocase
+    $e.target.process.command_line = /BODY\.PEEK\[/ nocase
+    $e.target.process.command_line = /FromBase64String/ nocase
+    $e.target.process.command_line = /Invoke-Expression/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

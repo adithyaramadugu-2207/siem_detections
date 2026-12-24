@@ -1,0 +1,30 @@
+# Description: A managed client associates with an unauthorized open access point advertising an enterprise protected SSID.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: The weaker clone may divert client traffic through an attacker controlled network.
+# Source: Wireless intrusion detection and association telemetry joined to site and client inventories.
+# Tuning: Validate controller inventory and exclude temporary migration networks and approved wireless tests.
+# MITRE ATT&CK: T1557.004
+# Enterprise visibility: Partial
+title: "A managed client associates with an unauthorized open access point advertising an enterprise protected SSID"
+id: aa52530e-bf31-5daa-9c21-205e1c68c796
+status: experimental
+description: "A managed client associates with an unauthorized open access point advertising an enterprise protected SSID."
+author: Detection Engineering
+tags: ["attack.t1557.004"]
+logsource: {"category": "network_connection", "service": "wids"}
+detection:
+    selection:
+        EventType: "WirelessAssociation"
+        AssociationResult: "success"
+        ClientInventory: "managed"
+        BssidApproval: "unauthorized"
+        ExpectedSecurity: "enterprise"
+        ObservedSecurity: "open"
+        BSSID|re: "^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$"
+        ClientMac|re: ".+"
+        SSID|re: ".+"
+    condition: selection
+falsepositives:
+    - "Validate controller inventory and exclude temporary migration networks and approved wireless tests."
+level: high

@@ -1,0 +1,41 @@
+// Description: An unapproved BIOS write precedes a failed integrity check and halted boot on the same server.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: The sequence may indicate destructive firmware corruption and loss of availability.
+// Source: Out-of-band BIOS update audit and boot diagnostics joined to change control.
+// Tuning: Check failed maintenance and power events and confirm the failure from an independent management controller.
+// MITRE ATT&CK: T1495
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_bios_write_boot_failure {
+  meta:
+    author = "Detection Engineering"
+    description = "An unapproved BIOS write precedes a failed integrity check and halted boot on the same server."
+    severity = "HIGH"
+    mitre_attack_technique = "T1495"
+    mitre_attack_tactic = "TA0040 Impact"
+
+  events:
+    $e.metadata.product_event_type = "FirmwareBootSequence"
+    $e.additional.fields["Component"] = "BIOS" nocase
+    $e.additional.fields["WriteResult"] = "completed" nocase
+    $e.additional.fields["NextBootIntegrity"] = "failed" nocase
+    $e.additional.fields["BootOutcome"] = "halted" nocase
+    $e.additional.fields["ChangeApproval"] = "unapproved" nocase
+    $e.principal.hostname = $device
+    $e.principal.hostname = /.+/
+
+  match:
+    $device over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

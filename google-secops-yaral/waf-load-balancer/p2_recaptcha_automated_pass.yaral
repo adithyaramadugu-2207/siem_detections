@@ -1,0 +1,41 @@
+// Description: A valid login reCAPTCHA assessment reports a passed challenge and automation with a low score.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: An automated client may have completed a challenge protecting sign-in.
+// Source: Google reCAPTCHA Enterprise assessments with challenge, reason, score and validated login action.
+// Tuning: Exclude sanctioned testing and check subsequent login outcomes and session behavior.
+// MITRE ATT&CK: T1696.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_recaptcha_automated_pass {
+  meta:
+    author = "Detection Engineering"
+    description = "A valid login reCAPTCHA assessment reports a passed challenge and automation with a low score."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1696.001"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.product_event_type = "RecaptchaAssessment"
+    $e.additional.fields["tokenProperties.valid"] = "true" nocase
+    $e.additional.fields["tokenProperties.action"] = "login" nocase
+    $e.additional.fields["riskAnalysis.challenge"] = "PASSED" nocase
+    $e.additional.fields["riskAnalysis.reasons"] = "AUTOMATION" nocase
+    $e.metadata.product_log_id = $assessment
+    $e.metadata.product_log_id = /.+/
+    $e.additional.fields["riskAnalysis.score"] = /^0[.][0-3]$/
+
+  match:
+    $assessment over 5m
+
+  outcome:
+    $risk_score = 60
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

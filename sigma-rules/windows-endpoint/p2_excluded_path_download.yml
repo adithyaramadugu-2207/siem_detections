@@ -1,0 +1,23 @@
+# Description: PowerShell combines Defender path exclusion discovery with an executable download request.
+# CVE: No specific CVE mapped
+# Severity: MEDIUM
+# Rationale: The destination may exploit a preexisting scan exclusion.
+# Source: Windows process creation with hostname, image path and full arguments.
+# Tuning: Exclude approved provisioning and compare the actual written path to effective exclusions.
+# MITRE ATT&CK: T1564.012
+# Enterprise visibility: Partial
+title: "PowerShell combines Defender path exclusion discovery with an executable download request"
+id: 6b9dacb9-4d05-505f-9c96-ef8ec5fc1374
+status: experimental
+description: "PowerShell combines Defender path exclusion discovery with an executable download request."
+author: Detection Engineering
+tags: ["attack.t1564.012"]
+logsource: {"category": "process_creation", "product": "windows"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: ["Get-MpPreference", "ExclusionPath", "Invoke-WebRequest", "-OutFile", ".exe"]
+    condition: selection
+falsepositives:
+    - "Exclude approved provisioning and compare the actual written path to effective exclusions."
+level: medium

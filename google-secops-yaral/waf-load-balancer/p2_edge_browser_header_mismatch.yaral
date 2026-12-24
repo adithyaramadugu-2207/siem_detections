@@ -1,0 +1,43 @@
+// Description: Cloudflare reports automated login traffic with a header order inconsistent with the claimed browser.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: A client may impersonate a browser to conceal automated sign-in attempts.
+// Source: Cloudflare HTTP request logs enriched with tenant verified detection ID meanings and route inventory.
+// Tuning: Exclude trusted synthetic tests and inspect intermediaries that reorder headers.
+// MITRE ATT&CK: T1036.012
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_edge_browser_header_mismatch {
+  meta:
+    author = "Detection Engineering"
+    description = "Cloudflare reports automated login traffic with a header order inconsistent with the claimed browser."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1036.012"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.product_event_type = "EdgeRequest"
+    $e.additional.fields["RouteClass"] = "login" nocase
+    $e.additional.fields["ClientRequestMethod"] = "POST" nocase
+    $e.additional.fields["BotScore"] = "1" nocase
+    $e.additional.fields["DetectionReason"] = "browser_header_order_mismatch" nocase
+    $e.additional.fields["ApprovedAutomation"] = "false" nocase
+    $e.metadata.product_log_id != ""
+    $e.metadata.product_log_id = /.+/
+    $e.principal.ip = $client
+    $e.principal.ip = /.+/
+
+  match:
+    $client over 5m
+
+  outcome:
+    $risk_score = 60
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

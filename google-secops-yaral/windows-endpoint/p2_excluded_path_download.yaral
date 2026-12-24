@@ -1,0 +1,41 @@
+// Description: PowerShell combines Defender path exclusion discovery with an executable download request.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: The destination may exploit a preexisting scan exclusion.
+// Source: Windows process creation with hostname, image path and full arguments.
+// Tuning: Exclude approved provisioning and compare the actual written path to effective exclusions.
+// MITRE ATT&CK: T1564.012
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_excluded_path_download {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell combines Defender path exclusion discovery with an executable download request."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1564.012"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /Get\-MpPreference/ nocase
+    $e.target.process.command_line = /ExclusionPath/ nocase
+    $e.target.process.command_line = /Invoke\-WebRequest/ nocase
+    $e.target.process.command_line = /\-OutFile/ nocase
+    $e.target.process.command_line = /\.exe/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 60
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}
