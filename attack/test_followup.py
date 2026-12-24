@@ -52,34 +52,33 @@ central = {
     'vnc_jump_fanout': ['%established_vnc_sessions', 'action = "ALLOW"', '$actor, $source over 5m','count_distinct($e.target.hostname)', '$targets >= 3'],
 }
 selected = {r['Family']: k for k,r in review.items() if r['Family']}
-assert set(selected) == {'priority_'+n for n in examples.keys() | central.keys()}
+assert set(selected) == (examples.keys() | central.keys())
 for name, key in selected.items():
     entry = families[name]
     assert entry['Enterprise IDs'] == key
     assert name in matrix[key][entry['Visibility']+' families'].split(', ')
     y = (root / entry['YARA-L']).read_text(encoding='utf8')
-    short = name.removeprefix('priority_')
-    if short in central:
+    if name in central:
         assert not entry['CQL'] and not entry['S1QL']
-        assert all(term in y for term in central[short]), name
+        assert all(term in y for term in central[name]), name
         continue
     c = (root / entry['CQL']).read_text(encoding='utf8')
     s = (root / entry['S1QL']).read_text(encoding='utf8')
     patterns = re.findall(r'command_line = /(.+)/ nocase', y)
     assert patterns == re.findall(r'CommandLine=/(.+)/i', c)
-    assert len(patterns) == len(examples[short])
-    for pat, sample in zip(patterns, examples[short]):
+    assert len(patterns) == len(examples[name])
+    for pat, sample in zip(patterns, examples[name]):
         assert re.search(pat, sample, re.I) and not re.search(pat, 'neutral', re.I), (name, pat)
     image = re.search(r'TgtProcName = "([^"]+)"', s)[1]
     for pat in (re.search(r'full_path = /(.+)/ nocase', y)[1], re.search(r'ImageFileName=/(.+)/i', c)[1]):
         assert re.search(pat, image) and not re.search(pat, 'other'+image)
-    fragments = ''.join(examples[short]).lower()
+    fragments = ''.join(examples[name]).lower()
     literals = re.findall(r'AND TgtProcCmdLine ContainsCIS "([^"]+)"', s)
     assert literals and all(term.lower() in fragments for term in literals), name
-    if short == 'domain_cache_query':
+    if name == 'domain_cache_query':
         assert not re.search(patterns[-1], '/v NL$Control')
-    if short == 'raw_disk_to_temp':
+    if name == 'raw_disk_to_temp':
         assert not re.search(patterns[0], ' if=/dev/sda1 ')
-    if short == 'pam_stack_replace':
+    if name == 'pam_stack_replace':
         assert not re.search(patterns[-1], ' /etc/pam.d/login.orig')
 print('115 follow-up decisions, 12 endpoint families and eight central selections checked')

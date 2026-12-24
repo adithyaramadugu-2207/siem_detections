@@ -28,9 +28,9 @@ The [register](review-146.csv) revisits 65 P3 and 81 parent IDs. The 142 deferre
 
 | ID | Signal | Deployment and triage |
 |---|---|---|
-| T1505 | [Apache module in /tmp](../google-secops-yaral/linux-macos/parent_apache_tmp_module.yaral) | Check the effective LoadModule directive, file owner and module load. Exclude approved test servers. |
-| T1547 | [OpenRC default runlevel change](../google-secops-yaral/linux-macos/parent_web_openrc_boot.yaral) | Requires a direct web worker parent. Confirm service membership and review management activity. |
-| T1559 | [D-Bus transient shell request](../google-secops-yaral/linux-macos/parent_bus_transient_shell.yaral) | Inspect unit journal and caller identity. Direct library calls bypass busctl monitoring. |
+| T1505 | [Apache module in /tmp](../google-secops-yaral/linux-macos/apache_tmp_module.yaral) | Check the effective LoadModule directive, file owner and module load. Exclude approved test servers. |
+| T1547 | [OpenRC default runlevel change](../google-secops-yaral/linux-macos/web_openrc_boot.yaral) | Requires a direct web worker parent. Confirm service membership and review management activity. |
+| T1559 | [D-Bus transient shell request](../google-secops-yaral/linux-macos/bus_transient_shell.yaral) | Inspect unit journal and caller identity. Direct library calls bypass busctl monitoring. |
 | T1590.005 | [Reverse address sweep](../google-secops-yaral/dns/reverse_inventory.yaral) | Restrict input to inbound PTR requests for owned authoritative reverse zones. Exclude recursive infrastructure and inventory scans. |
 
 Linux rules need complete process arguments across all four formats. The DNS correlation requires canonical IPv4 reverse names, client IP and authoritative server IP. Count 128 distinct names per pair in five minutes. Load both Sigma documents together using a value_count backend. Shared resolvers can combine multiple clients, so verify source attribution and inspect responses before escalation.
@@ -658,7 +658,7 @@ The [decision register](p2-164.csv) accounts for all IDs deferred by the [186-ID
 | [T1056.002](https://attack.mitre.org/techniques/T1056/002/) | Partial | [Office starts PowerShell with a customized credential prompt.](../google-secops-yaral/windows-endpoint/office_password_prompt.yaral) | [Sigma](../sigma-rules/windows-endpoint/office_password_prompt.yml) · [Falcon](../crowdstrike-cql/windows-endpoint/office_password_prompt.cql) · [S1](../sentinelone-dv/windows-endpoint/office_password_prompt.s1ql) |
 | [T1059.010](https://attack.mitre.org/techniques/T1059/010/) | Direct | [AutoIt runs with a downloaded script path.](../google-secops-yaral/windows-endpoint/autoit_download_script.yaral) | [Sigma](../sigma-rules/windows-endpoint/autoit_download_script.yml) · [Falcon](../crowdstrike-cql/windows-endpoint/autoit_download_script.cql) · [S1](../sentinelone-dv/windows-endpoint/autoit_download_script.s1ql) |
 | [T1059.011](https://attack.mitre.org/techniques/T1059/011/) | Direct | [Lua references a script in shared memory.](../google-secops-yaral/linux-macos/lua_shared_script.yaral) | [Sigma](../sigma-rules/linux-macos/lua_shared_script.yml) · [Falcon](../crowdstrike-cql/linux-macos/lua_shared_script.cql) · [S1](../sentinelone-dv/linux-macos/lua_shared_script.s1ql) |
-| [T1070.004](https://attack.mitre.org/techniques/T1070/004/) | Direct | [Shred requests removal of files under the system log directory.](../google-secops-yaral/linux-macos/audit_file_shred.yaral) | [Sigma](../sigma-rules/linux-macos/audit_file_shred.yml) · [Falcon](../crowdstrike-cql/linux-macos/audit_file_shred.cql) · [S1](../sentinelone-dv/linux-macos/audit_file_shred.s1ql) |
+| [T1070.004](https://attack.mitre.org/techniques/T1070/004/) | Direct | [Shred requests removal of files under the system log directory.](../google-secops-yaral/linux-macos/linux_log_file_shred.yaral) | [Sigma](../sigma-rules/linux-macos/linux_log_file_shred.yml) · [Falcon](../crowdstrike-cql/linux-macos/linux_log_file_shred.cql) · [S1](../sentinelone-dv/linux-macos/linux_log_file_shred.s1ql) |
 | [T1070.009](https://attack.mitre.org/techniques/T1070/009/) | Partial | [Office requests forced removal of a named scheduled task.](../google-secops-yaral/windows-endpoint/office_task_cleanup.yaral) | [Sigma](../sigma-rules/windows-endpoint/office_task_cleanup.yml) · [Falcon](../crowdstrike-cql/windows-endpoint/office_task_cleanup.cql) · [S1](../sentinelone-dv/windows-endpoint/office_task_cleanup.s1ql) |
 | [T1083](https://attack.mitre.org/techniques/T1083/) | Partial | [Office references a recursive bare directory listing under the public profile.](../google-secops-yaral/windows-endpoint/office_recursive_listing.yaral) | [Sigma](../sigma-rules/windows-endpoint/office_recursive_listing.yml) · [Falcon](../crowdstrike-cql/windows-endpoint/office_recursive_listing.cql) · [S1](../sentinelone-dv/windows-endpoint/office_recursive_listing.s1ql) |
 | [T1090.001](https://attack.mitre.org/techniques/T1090/001/) | Partial | [A Windows port forwarding rule targets remote desktop traffic.](../google-secops-yaral/windows-endpoint/portproxy_rdp.yaral) | [Sigma](../sigma-rules/windows-endpoint/portproxy_rdp.yml) · [Falcon](../crowdstrike-cql/windows-endpoint/portproxy_rdp.cql) · [S1](../sentinelone-dv/windows-endpoint/portproxy_rdp.s1ql) |
@@ -796,9 +796,9 @@ Run python attack/test_p1_3.py for static checks. Replay sanitized records in Se
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
-| [T1055.014](https://attack.mitre.org/techniques/T1055/014/) | Partial | [A successful ptrace write into a Linux VDSO precedes an unexpected executable mapping digest in the same process.](../google-secops-yaral/endpoint-alerts/review_vdso_write_integrity.yaral) | SIEM Only |
-| [T1185](https://attack.mitre.org/techniques/T1185/) | Partial | [A temporary executable creates a remote thread in a browser with a recently active authenticated session.](../google-secops-yaral/endpoint-alerts/review_browser_thread_session.yaral) | SIEM Only |
-| [T1685.003](https://attack.mitre.org/techniques/T1685/003/) | Partial | [An observed Defender healthy display conflicts with independent disabled protection readings before and after it.](../google-secops-yaral/endpoint-alerts/review_defender_ui_conflict.yaral) | SIEM Only |
+| [T1055.014](https://attack.mitre.org/techniques/T1055/014/) | Partial | [A successful ptrace write into a Linux VDSO precedes an unexpected executable mapping digest in the same process.](../google-secops-yaral/endpoint-alerts/vdso_write_integrity.yaral) | SIEM Only |
+| [T1185](https://attack.mitre.org/techniques/T1185/) | Partial | [A temporary executable creates a remote thread in a browser with a recently active authenticated session.](../google-secops-yaral/endpoint-alerts/browser_thread_session.yaral) | SIEM Only |
+| [T1685.003](https://attack.mitre.org/techniques/T1685/003/) | Partial | [An observed Defender healthy display conflicts with independent disabled protection readings before and after it.](../google-secops-yaral/endpoint-alerts/defender_ui_conflict.yaral) | SIEM Only |
 
 ### Review of 5 P1 gaps
 
@@ -811,8 +811,8 @@ Run python attack/test_p1_5.py and replay sanitized controls including first sna
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
-| [T1563.001](https://attack.mitre.org/techniques/T1563/001/) | Partial | [A different login identity opens a new channel through an active SSH master owned by a protected account.](../google-secops-yaral/endpoint-alerts/review_ssh_cross_user_channel.yaral) | SIEM Only |
-| [T1697](https://attack.mitre.org/techniques/T1697/) | Partial | [A newly created Google Workspace application password shows use after a confirmed account compromise.](../google-secops-yaral/identity-saas/review_compromised_account_asp.yaral) | SIEM Only |
+| [T1563.001](https://attack.mitre.org/techniques/T1563/001/) | Partial | [A different login identity opens a new channel through an active SSH master owned by a protected account.](../google-secops-yaral/endpoint-alerts/ssh_cross_user_channel.yaral) | SIEM Only |
+| [T1697](https://attack.mitre.org/techniques/T1697/) | Partial | [A newly created Google Workspace application password shows use after a confirmed account compromise.](../google-secops-yaral/identity-saas/compromised_account_asp.yaral) | SIEM Only |
 
 ### Review of 7 P1 gaps
 
@@ -825,8 +825,8 @@ Run python attack/test_p1_7.py and replay sanitized controls in SecOps. Remainin
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
-| [T1137.003](https://attack.mitre.org/techniques/T1137/003/) | Partial | [A committed Outlook custom form contains a decoded event handler with a process launch action outside the approved form inventory.](../google-secops-yaral/email-security/review_scripted_outlook_form.yaral) | SIEM Only |
-| [T1685.007](https://attack.mitre.org/techniques/T1685/007/) | Partial | [An automation audit records a missing mandatory defense after a security agent processed an artifact flagged for indirect prompt injection.](../google-secops-yaral/ai-ml-threats/review_injection_defense_omission.yaral) | SIEM Only |
+| [T1137.003](https://attack.mitre.org/techniques/T1137/003/) | Partial | [A committed Outlook custom form contains a decoded event handler with a process launch action outside the approved form inventory.](../google-secops-yaral/email-security/scripted_outlook_form.yaral) | SIEM Only |
+| [T1685.007](https://attack.mitre.org/techniques/T1685/007/) | Partial | [An automation audit records a missing mandatory defense after a security agent processed an artifact flagged for indirect prompt injection.](../google-secops-yaral/ai-ml-threats/injection_defense_omission.yaral) | SIEM Only |
 
 ### Review of 9 P1 gaps
 
@@ -841,8 +841,8 @@ Run python attack/test_p1_9.py. Replay sanitized events with approved and unknow
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
-| [T1574.004](https://attack.mitre.org/techniques/T1574/004/) | Partial | [A tracked macOS application loads an unapproved libcrypto dylib from shared or temporary storage.](../google-secops-yaral/endpoint-alerts/review_unexpected_dylib_resolution.yaral) | SIEM Only |
-| [T1574.008](https://attack.mitre.org/techniques/T1574/008/) | Partial | [A tracked Windows parent starts a bare net.exe command resolved to an unapproved public or temporary executable.](../google-secops-yaral/endpoint-alerts/review_unexpected_net_resolution.yaral) | SIEM Only |
+| [T1574.004](https://attack.mitre.org/techniques/T1574/004/) | Partial | [A tracked macOS application loads an unapproved libcrypto dylib from shared or temporary storage.](../google-secops-yaral/endpoint-alerts/unexpected_dylib_resolution.yaral) | SIEM Only |
+| [T1574.008](https://attack.mitre.org/techniques/T1574/008/) | Partial | [A tracked Windows parent starts a bare net.exe command resolved to an unapproved public or temporary executable.](../google-secops-yaral/endpoint-alerts/unexpected_net_resolution.yaral) | SIEM Only |
 
 ### Review of 11 P1 gaps
 
@@ -857,8 +857,8 @@ Run python attack/test_p1_11.py for offline checks.
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
-| [T1574.005](https://attack.mitre.org/techniques/T1574/005/) | Partial | [A low-privilege change to a tracked installer executable precedes a matching SYSTEM launch by msiexec.exe.](../google-secops-yaral/endpoint-alerts/review_privileged_installer_replacement.yaral) | SIEM Only |
-| [T1574.010](https://attack.mitre.org/techniques/T1574/010/) | Partial | [A low-privilege change to a tracked service executable precedes a matching SYSTEM launch by services.exe.](../google-secops-yaral/endpoint-alerts/review_privileged_service_replacement.yaral) | SIEM Only |
+| [T1574.005](https://attack.mitre.org/techniques/T1574/005/) | Partial | [A low-privilege change to a tracked installer executable precedes a matching SYSTEM launch by msiexec.exe.](../google-secops-yaral/endpoint-alerts/privileged_installer_replacement.yaral) | SIEM Only |
+| [T1574.010](https://attack.mitre.org/techniques/T1574/010/) | Partial | [A low-privilege change to a tracked service executable precedes a matching SYSTEM launch by services.exe.](../google-secops-yaral/endpoint-alerts/privileged_service_replacement.yaral) | SIEM Only |
 
 ### Review of 13 P1 gaps
 
@@ -871,8 +871,8 @@ Run python attack/test_p1_13.py. Replay sanitized records and verify that approv
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
-| [T1111](https://attack.mitre.org/techniques/T1111/) | Partial | [Entra flags an attacker in the middle on a successful sign-in with a fresh one-time code challenge.](../google-secops-yaral/identity-saas/review_entra_aitm_otp.yaral) | SIEM Only |
-| [T1574.001](https://attack.mitre.org/techniques/T1574/001/) | Partial | [An inventoried loader uses an unapproved version.dll from a public or temporary directory.](../google-secops-yaral/endpoint-alerts/review_unexpected_version_library.yaral) | SIEM Only |
+| [T1111](https://attack.mitre.org/techniques/T1111/) | Partial | [Entra flags an attacker in the middle on a successful sign-in with a fresh one-time code challenge.](../google-secops-yaral/identity-saas/entra_aitm_otp.yaral) | SIEM Only |
+| [T1574.001](https://attack.mitre.org/techniques/T1574/001/) | Partial | [An inventoried loader uses an unapproved version.dll from a public or temporary directory.](../google-secops-yaral/endpoint-alerts/unexpected_version_library.yaral) | SIEM Only |
 
 ### Review of 15 P1 gaps
 
@@ -886,8 +886,8 @@ Run python attack/test_p1_15.py. Replay sanitized alerts with matching and unrel
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
-| [T1556.001](https://attack.mitre.org/techniques/T1556/001/) | Partial | [Defender for Identity reports a suspected skeleton key downgrade on an inventoried domain controller.](../google-secops-yaral/identity-saas/review_mdi_dc_skeleton_key.yaral) | SIEM Only |
-| [T1558.002](https://attack.mitre.org/techniques/T1558/002/) | Partial | [Defender for Identity flags a suspicious application ticket presentation to a sensitive service host.](../google-secops-yaral/identity-saas/review_mdi_sensitive_ap_req.yaral) | SIEM Only |
+| [T1556.001](https://attack.mitre.org/techniques/T1556/001/) | Partial | [Defender for Identity reports a suspected skeleton key downgrade on an inventoried domain controller.](../google-secops-yaral/identity-saas/mdi_dc_skeleton_key.yaral) | SIEM Only |
+| [T1558.002](https://attack.mitre.org/techniques/T1558/002/) | Partial | [Defender for Identity flags a suspicious application ticket presentation to a sensitive service host.](../google-secops-yaral/identity-saas/mdi_sensitive_ap_req.yaral) | SIEM Only |
 
 ### Review of 17 P1 gaps
 
@@ -900,8 +900,8 @@ Run python attack/test_p1_17.py and replay sanitized records in each console. Ne
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
-| [T1055.005](https://attack.mitre.org/techniques/T1055/005/) | Partial | [PowerShell references a TLS callback directory alongside remote memory writes and thread resumption.](../google-secops-yaral/windows-endpoint/review_tls_callback_write.yaral) | SIEM + EDR |
-| [T1528](https://attack.mitre.org/techniques/T1528/) | Partial | [Curl arguments reference a mounted Kubernetes service account token as binary request data.](../google-secops-yaral/containers-kubernetes/review_mounted_token_upload.yaral) | SIEM + EDR |
+| [T1055.005](https://attack.mitre.org/techniques/T1055/005/) | Partial | [PowerShell references a TLS callback directory alongside remote memory writes and thread resumption.](../google-secops-yaral/windows-endpoint/tls_callback_write.yaral) | SIEM + EDR |
+| [T1528](https://attack.mitre.org/techniques/T1528/) | Partial | [Curl arguments reference a mounted Kubernetes service account token as binary request data.](../google-secops-yaral/containers-kubernetes/mounted_token_upload.yaral) | SIEM + EDR |
 
 ### Review of 20 P1 gaps
 
@@ -911,9 +911,9 @@ All three leads require full Windows PowerShell process arguments. API names in 
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
-| [T1055.002](https://attack.mitre.org/techniques/T1055/002/) | Partial | [PowerShell references PE header handling alongside remote memory and thread operations.](../google-secops-yaral/windows-endpoint/review_pe_image_markers.yaral) | SIEM + EDR |
-| [T1055.011](https://attack.mitre.org/techniques/T1055/011/) | Partial | [PowerShell references taskbar window pointer access together with a remote memory write.](../google-secops-yaral/windows-endpoint/review_window_extra_markers.yaral) | SIEM + EDR |
-| [T1055.015](https://attack.mitre.org/techniques/T1055/015/) | Partial | [PowerShell references list view sorting messages alongside remote memory writing.](../google-secops-yaral/windows-endpoint/review_list_callback_markers.yaral) | SIEM + EDR |
+| [T1055.002](https://attack.mitre.org/techniques/T1055/002/) | Partial | [PowerShell references PE header handling alongside remote memory and thread operations.](../google-secops-yaral/windows-endpoint/pe_image_markers.yaral) | SIEM + EDR |
+| [T1055.011](https://attack.mitre.org/techniques/T1055/011/) | Partial | [PowerShell references taskbar window pointer access together with a remote memory write.](../google-secops-yaral/windows-endpoint/window_extra_markers.yaral) | SIEM + EDR |
+| [T1055.015](https://attack.mitre.org/techniques/T1055/015/) | Partial | [PowerShell references list view sorting messages alongside remote memory writing.](../google-secops-yaral/windows-endpoint/list_callback_markers.yaral) | SIEM + EDR |
 
 ### Review of 24 P1 gaps
 
@@ -932,10 +932,10 @@ Run python attack/test_p1_24.py and replay sanitized positive and negative proce
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
-| [T1055.013](https://attack.mitre.org/techniques/T1055/013/) | Partial | [PowerShell references transacted file access, section creation, rollback and native process creation together.](../google-secops-yaral/windows-endpoint/review_transaction_section_markers.yaral) | SIEM + EDR |
-| [T1554](https://attack.mitre.org/techniques/T1554/) | Partial | [An installed macOS application is referenced in a dependency rewrite from an rpath library to temporary storage.](../google-secops-yaral/linux-macos/review_app_dependency_rewrite.yaral) | SIEM + EDR |
-| [T1574.011](https://attack.mitre.org/techniques/T1574/011/) | Partial | [Registry utility arguments reference a service ImagePath update and a public profile executable.](../google-secops-yaral/windows-endpoint/review_service_public_image.yaral) | SIEM + EDR |
-| [T1574.013](https://attack.mitre.org/techniques/T1574/013/) | Partial | [PowerShell references a kernel callback table, remote memory writing and window messaging together.](../google-secops-yaral/windows-endpoint/review_gui_callback_markers.yaral) | SIEM + EDR |
+| [T1055.013](https://attack.mitre.org/techniques/T1055/013/) | Partial | [PowerShell references transacted file access, section creation, rollback and native process creation together.](../google-secops-yaral/windows-endpoint/transaction_section_markers.yaral) | SIEM + EDR |
+| [T1554](https://attack.mitre.org/techniques/T1554/) | Partial | [An installed macOS application is referenced in a dependency rewrite from an rpath library to temporary storage.](../google-secops-yaral/linux-macos/app_dependency_rewrite.yaral) | SIEM + EDR |
+| [T1574.011](https://attack.mitre.org/techniques/T1574/011/) | Partial | [Registry utility arguments reference a service ImagePath update and a public profile executable.](../google-secops-yaral/windows-endpoint/service_public_image.yaral) | SIEM + EDR |
+| [T1574.013](https://attack.mitre.org/techniques/T1574/013/) | Partial | [PowerShell references a kernel callback table, remote memory writing and window messaging together.](../google-secops-yaral/windows-endpoint/gui_callback_markers.yaral) | SIEM + EDR |
 
 ### Review of 29 P1 gaps
 
@@ -955,11 +955,11 @@ Run python attack/test_p1_29.py for offline selector tests. Replay sanitized pro
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
-| [T1055.003](https://attack.mitre.org/techniques/T1055/003/) | Partial | [PowerShell references a thread context change with suspension, remote memory writing and resumption.](../google-secops-yaral/windows-endpoint/review_thread_context_change.yaral) | SIEM + EDR |
-| [T1106](https://attack.mitre.org/techniques/T1106/) | Partial | [PowerShell references native memory allocation and writes alongside a native thread creation call.](../google-secops-yaral/windows-endpoint/review_native_thread_memory.yaral) | SIEM + EDR |
-| [T1134.001](https://attack.mitre.org/techniques/T1134/001/) | Partial | [PowerShell references opening and duplicating a process token alongside impersonation.](../google-secops-yaral/windows-endpoint/review_existing_token_impersonation.yaral) | SIEM + EDR |
-| [T1134.003](https://attack.mitre.org/techniques/T1134/003/) | Partial | [PowerShell combines explicit new credentials logon semantics with impersonation.](../google-secops-yaral/windows-endpoint/review_new_token_impersonation.yaral) | SIEM + EDR |
-| [T1547.008](https://attack.mitre.org/techniques/T1547/008/) | Partial | [Registry utility arguments reference an LSA security package change and a DLL in the public profile.](../google-secops-yaral/windows-endpoint/review_lsa_profile_package.yaral) | SIEM + EDR |
+| [T1055.003](https://attack.mitre.org/techniques/T1055/003/) | Partial | [PowerShell references a thread context change with suspension, remote memory writing and resumption.](../google-secops-yaral/windows-endpoint/thread_context_change.yaral) | SIEM + EDR |
+| [T1106](https://attack.mitre.org/techniques/T1106/) | Partial | [PowerShell references native memory allocation and writes alongside a native thread creation call.](../google-secops-yaral/windows-endpoint/native_thread_memory.yaral) | SIEM + EDR |
+| [T1134.001](https://attack.mitre.org/techniques/T1134/001/) | Partial | [PowerShell references opening and duplicating a process token alongside impersonation.](../google-secops-yaral/windows-endpoint/existing_token_impersonation.yaral) | SIEM + EDR |
+| [T1134.003](https://attack.mitre.org/techniques/T1134/003/) | Partial | [PowerShell combines explicit new credentials logon semantics with impersonation.](../google-secops-yaral/windows-endpoint/new_token_impersonation.yaral) | SIEM + EDR |
+| [T1547.008](https://attack.mitre.org/techniques/T1547/008/) | Partial | [Registry utility arguments reference an LSA security package change and a DLL in the public profile.](../google-secops-yaral/windows-endpoint/lsa_profile_package.yaral) | SIEM + EDR |
 
 ### Review of 33 P1 gaps
 
@@ -976,10 +976,10 @@ Run python attack/test_p1_33.py offline. Replay the examples with one required t
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
-| [T1055.004](https://attack.mitre.org/techniques/T1055/004/) | Partial | [PowerShell arguments reference APC queuing together with remote allocation and memory writes.](../google-secops-yaral/windows-endpoint/review_apc_memory_markers.yaral) | SIEM + EDR |
-| [T1129](https://attack.mitre.org/techniques/T1129/) | Partial | [Inline Python references a ctypes library load and a shared object under shared memory.](../google-secops-yaral/linux-macos/review_python_shm_module.yaral) | SIEM + EDR |
-| [T1134.002](https://attack.mitre.org/techniques/T1134/002/) | Partial | [PowerShell references token duplication and token-based process creation alongside a command shell.](../google-secops-yaral/windows-endpoint/review_token_shell_markers.yaral) | SIEM + EDR |
-| [T1555.002](https://attack.mitre.org/techniques/T1555/002/) | Partial | [LLDB targets securityd by name with an explicit core capture request.](../google-secops-yaral/linux-macos/review_securityd_debug_core.yaral) | SIEM + EDR |
+| [T1055.004](https://attack.mitre.org/techniques/T1055/004/) | Partial | [PowerShell arguments reference APC queuing together with remote allocation and memory writes.](../google-secops-yaral/windows-endpoint/apc_memory_markers.yaral) | SIEM + EDR |
+| [T1129](https://attack.mitre.org/techniques/T1129/) | Partial | [Inline Python references a ctypes library load and a shared object under shared memory.](../google-secops-yaral/linux-macos/python_shm_module.yaral) | SIEM + EDR |
+| [T1134.002](https://attack.mitre.org/techniques/T1134/002/) | Partial | [PowerShell references token duplication and token-based process creation alongside a command shell.](../google-secops-yaral/windows-endpoint/token_shell_markers.yaral) | SIEM + EDR |
+| [T1555.002](https://attack.mitre.org/techniques/T1555/002/) | Partial | [LLDB targets securityd by name with an explicit core capture request.](../google-secops-yaral/linux-macos/securityd_debug_core.yaral) | SIEM + EDR |
 
 ### Review of 37 P1 gaps
 
@@ -995,10 +995,10 @@ Use tenant-scoped STRING reference lists. Keep the two central detections disabl
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
-| [T1055.008](https://attack.mitre.org/techniques/T1055/008/) | Partial | [A temporary Linux executable successfully writes into a protected process with ptrace.](../google-secops-yaral/endpoint-alerts/review_protected_ptrace_write.yaral) | SIEM Only |
-| [T1110.002](https://attack.mitre.org/techniques/T1110/002/) | Partial | [Hashcat requests an NTLM dictionary attack with an NTDS-named input.](../google-secops-yaral/windows-endpoint/review_ntds_cracking.yaral) | SIEM + EDR |
-| [T1134.004](https://attack.mitre.org/techniques/T1134/004/) | Partial | [A script host creates a shell with an independently reported, different trusted parent.](../google-secops-yaral/endpoint-alerts/review_creator_parent_disagreement.yaral) | SIEM Only |
-| [T1620](https://attack.mitre.org/techniques/T1620/) | Partial | [PowerShell combines Base64 decoding with a managed assembly load and entry point invocation.](../google-secops-yaral/windows-endpoint/review_managed_memory_load.yaral) | SIEM + EDR |
+| [T1055.008](https://attack.mitre.org/techniques/T1055/008/) | Partial | [A temporary Linux executable successfully writes into a protected process with ptrace.](../google-secops-yaral/endpoint-alerts/protected_ptrace_write.yaral) | SIEM Only |
+| [T1110.002](https://attack.mitre.org/techniques/T1110/002/) | Partial | [Hashcat requests an NTLM dictionary attack with an NTDS-named input.](../google-secops-yaral/windows-endpoint/ntds_cracking.yaral) | SIEM + EDR |
+| [T1134.004](https://attack.mitre.org/techniques/T1134/004/) | Partial | [A script host creates a shell with an independently reported, different trusted parent.](../google-secops-yaral/endpoint-alerts/creator_parent_disagreement.yaral) | SIEM Only |
+| [T1620](https://attack.mitre.org/techniques/T1620/) | Partial | [PowerShell combines Base64 decoding with a managed assembly load and entry point invocation.](../google-secops-yaral/windows-endpoint/managed_memory_load.yaral) | SIEM + EDR |
 
 ### Review of 43 P1 gaps
 
@@ -1018,12 +1018,12 @@ Run python attack/test_p1_43.py offline and replay representative records in eac
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
-| [T1048.001](https://attack.mitre.org/techniques/T1048/001/) | Partial | [A transfer sensor confirms sensitive data delivery to an unmanaged receiver using a shared-secret protocol.](../google-secops-yaral/database-dlp-storage/review_symmetric_external_delivery.yaral) | SIEM Only |
-| [T1137.005](https://attack.mitre.org/techniques/T1137/005/) | Direct | [An enabled Outlook rule has a decoded program-launch or script action.](../google-secops-yaral/email-security/review_outlook_executable_rule.yaral) | SIEM Only |
-| [T1547.007](https://attack.mitre.org/techniques/T1547/007/) | Partial | [A host-specific macOS login window change references a temporary application for reopening.](../google-secops-yaral/linux-macos/review_loginwindow_reopen.yaral) | SIEM + EDR |
-| [T1555.004](https://attack.mitre.org/techniques/T1555/004/) | Partial | [Office or a script host launches the Windows vault utility to enumerate credentials.](../google-secops-yaral/windows-endpoint/review_vault_script_parent.yaral) | SIEM + EDR |
-| [T1574.009](https://attack.mitre.org/techniques/T1574/009/) | Partial | [Windows Service Control Manager launches Program.exe at the volume root.](../google-secops-yaral/windows-endpoint/review_service_root_program.yaral) | SIEM + EDR |
-| [T1606.001](https://attack.mitre.org/techniques/T1606/001/) | Partial | [An application accepts a signed cookie for a privileged identity different from the recorded issuance subject.](../google-secops-yaral/identity-saas/review_cookie_subject_conflict.yaral) | SIEM Only |
+| [T1048.001](https://attack.mitre.org/techniques/T1048/001/) | Partial | [A transfer sensor confirms sensitive data delivery to an unmanaged receiver using a shared-secret protocol.](../google-secops-yaral/database-dlp-storage/symmetric_external_delivery.yaral) | SIEM Only |
+| [T1137.005](https://attack.mitre.org/techniques/T1137/005/) | Direct | [An enabled Outlook rule has a decoded program-launch or script action.](../google-secops-yaral/email-security/outlook_executable_rule.yaral) | SIEM Only |
+| [T1547.007](https://attack.mitre.org/techniques/T1547/007/) | Partial | [A host-specific macOS login window change references a temporary application for reopening.](../google-secops-yaral/linux-macos/loginwindow_reopen.yaral) | SIEM + EDR |
+| [T1555.004](https://attack.mitre.org/techniques/T1555/004/) | Partial | [Office or a script host launches the Windows vault utility to enumerate credentials.](../google-secops-yaral/windows-endpoint/vault_script_parent.yaral) | SIEM + EDR |
+| [T1574.009](https://attack.mitre.org/techniques/T1574/009/) | Partial | [Windows Service Control Manager launches Program.exe at the volume root.](../google-secops-yaral/windows-endpoint/service_root_program.yaral) | SIEM + EDR |
+| [T1606.001](https://attack.mitre.org/techniques/T1606/001/) | Partial | [An application accepts a signed cookie for a privileged identity different from the recorded issuance subject.](../google-secops-yaral/identity-saas/cookie_subject_conflict.yaral) | SIEM Only |
 
 ### Review of 50 P1 gaps
 
@@ -1042,13 +1042,13 @@ Run python attack/test_p1_50.py for offline checks and replay the controls in th
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
-| [T1055.009](https://attack.mitre.org/techniques/T1055/009/) | Partial | [Disk copying utility targets a numbered process memory file with input from temporary storage.](../google-secops-yaral/linux-macos/detect_proc_memory_write.yaral) | SIEM + EDR |
-| [T1055.012](https://attack.mitre.org/techniques/T1055/012/) | Partial | [Sysmon reports image replacement before a network sensor identifies a control channel from the same process.](../google-secops-yaral/endpoint-alerts/detect_replaced_image_control_channel.yaral) | SIEM Only |
-| [T1137.004](https://attack.mitre.org/techniques/T1137/004/) | Direct | [Registry utility assigns an HTTP home page to the Outlook Inbox.](../google-secops-yaral/windows-endpoint/detect_outlook_remote_homepage.yaral) | SIEM + EDR |
-| [T1546.016](https://attack.mitre.org/techniques/T1546/016/) | Partial | [Installer utility requests installation of an untrusted temporary package on the macOS system volume.](../google-secops-yaral/linux-macos/detect_untrusted_installer_package.yaral) | SIEM + EDR |
-| [T1553.002](https://attack.mitre.org/techniques/T1553/002/) | Partial | [Code signing utility requests replacement of an application signature in temporary storage using a Developer ID.](../google-secops-yaral/linux-macos/detect_temporary_app_signing.yaral) | SIEM + EDR |
-| [T1606.002](https://attack.mitre.org/techniques/T1606/002/) | Partial | [A protected service accepts a privileged SAML login signed by a key outside the verified issuer inventory.](../google-secops-yaral/identity-saas/detect_unexpected_saml_signer.yaral) | SIEM Only |
-| [T1674](https://attack.mitre.org/techniques/T1674/) | Partial | [AppleScript simulates keyboard input in a command referencing Terminal and an HTTPS download.](../google-secops-yaral/linux-macos/detect_scripted_terminal_input.yaral) | SIEM + EDR |
+| [T1055.009](https://attack.mitre.org/techniques/T1055/009/) | Partial | [Disk copying utility targets a numbered process memory file with input from temporary storage.](../google-secops-yaral/linux-macos/proc_memory_write.yaral) | SIEM + EDR |
+| [T1055.012](https://attack.mitre.org/techniques/T1055/012/) | Partial | [Sysmon reports image replacement before a network sensor identifies a control channel from the same process.](../google-secops-yaral/endpoint-alerts/replaced_image_control_channel.yaral) | SIEM Only |
+| [T1137.004](https://attack.mitre.org/techniques/T1137/004/) | Direct | [Registry utility assigns an HTTP home page to the Outlook Inbox.](../google-secops-yaral/windows-endpoint/outlook_remote_homepage.yaral) | SIEM + EDR |
+| [T1546.016](https://attack.mitre.org/techniques/T1546/016/) | Partial | [Installer utility requests installation of an untrusted temporary package on the macOS system volume.](../google-secops-yaral/linux-macos/untrusted_installer_package.yaral) | SIEM + EDR |
+| [T1553.002](https://attack.mitre.org/techniques/T1553/002/) | Partial | [Code signing utility requests replacement of an application signature in temporary storage using a Developer ID.](../google-secops-yaral/linux-macos/temporary_app_signing.yaral) | SIEM + EDR |
+| [T1606.002](https://attack.mitre.org/techniques/T1606/002/) | Partial | [A protected service accepts a privileged SAML login signed by a key outside the verified issuer inventory.](../google-secops-yaral/identity-saas/unexpected_saml_signer.yaral) | SIEM Only |
+| [T1674](https://attack.mitre.org/techniques/T1674/) | Partial | [AppleScript simulates keyboard input in a command referencing Terminal and an HTTPS download.](../google-secops-yaral/linux-macos/scripted_terminal_input.yaral) | SIEM + EDR |
 
 ### Review of 59 P1 gaps
 
@@ -1068,15 +1068,15 @@ Run python attack/test_p1_59.py for offline checks. Replay the cases in the corr
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
-| [T1021.003](https://attack.mitre.org/techniques/T1021/003/) | Partial | [Remote COM activation precedes a shell launched by the activated MMC process.](../google-secops-yaral/windows-endpoint/audit_remote_com_shell.yaral) | SIEM Only |
-| [T1048.002](https://attack.mitre.org/techniques/T1048/002/) | Partial | [An unmanaged destination receives a sensitive SFTP upload through a verified public-key exchange.](../google-secops-yaral/database-dlp-storage/audit_external_sftp_delivery.yaral) | SIEM Only |
-| [T1137.001](https://attack.mitre.org/techniques/T1137/001/) | Partial | [PowerShell references Downloads and requests a forced overwrite of the default Word template.](../google-secops-yaral/windows-endpoint/audit_word_template_replace.yaral) | SIEM + EDR |
-| [T1219.003](https://attack.mitre.org/techniques/T1219/003/) | Partial | [An unapproved hardware console identified by NAC establishes an external remote control session.](../google-secops-yaral/network-firewall/audit_unmanaged_remote_console.yaral) | SIEM Only |
-| [T1546.005](https://attack.mitre.org/techniques/T1546/005/) | Partial | [Bash command text references an HTTPS download, a temporary path and an exit trap.](../google-secops-yaral/linux-macos/audit_shell_exit_trap.yaral) | SIEM + EDR |
-| [T1546.006](https://attack.mitre.org/techniques/T1546/006/) | Direct | [Mach-O editing utility requests adding a temporary dynamic library to an installed application.](../google-secops-yaral/linux-macos/audit_temporary_dylib_insert.yaral) | SIEM + EDR |
-| [T1547.009](https://attack.mitre.org/techniques/T1547/009/) | Partial | [PowerShell saves a startup shortcut with encoded command arguments.](../google-secops-yaral/windows-endpoint/audit_startup_shortcut_shell.yaral) | SIEM + EDR |
-| [T1552.008](https://attack.mitre.org/techniques/T1552/008/) | Partial | [An account reads five distinct credential-classified chat messages across multiple conversations.](../google-secops-yaral/identity-saas/audit_chat_secret_reads.yaral) | SIEM Only |
-| [T1574.007](https://attack.mitre.org/techniques/T1574/007/) | Partial | [Environment utility places a public user subdirectory first in the machine search path.](../google-secops-yaral/windows-endpoint/audit_public_path_prepend.yaral) | SIEM + EDR |
+| [T1021.003](https://attack.mitre.org/techniques/T1021/003/) | Partial | [Remote COM activation precedes a shell launched by the activated MMC process.](../google-secops-yaral/windows-endpoint/remote_com_shell.yaral) | SIEM Only |
+| [T1048.002](https://attack.mitre.org/techniques/T1048/002/) | Partial | [An unmanaged destination receives a sensitive SFTP upload through a verified public-key exchange.](../google-secops-yaral/database-dlp-storage/external_sftp_delivery.yaral) | SIEM Only |
+| [T1137.001](https://attack.mitre.org/techniques/T1137/001/) | Partial | [PowerShell references Downloads and requests a forced overwrite of the default Word template.](../google-secops-yaral/windows-endpoint/word_template_replace.yaral) | SIEM + EDR |
+| [T1219.003](https://attack.mitre.org/techniques/T1219/003/) | Partial | [An unapproved hardware console identified by NAC establishes an external remote control session.](../google-secops-yaral/network-firewall/unmanaged_remote_console.yaral) | SIEM Only |
+| [T1546.005](https://attack.mitre.org/techniques/T1546/005/) | Partial | [Bash command text references an HTTPS download, a temporary path and an exit trap.](../google-secops-yaral/linux-macos/shell_exit_trap.yaral) | SIEM + EDR |
+| [T1546.006](https://attack.mitre.org/techniques/T1546/006/) | Direct | [Mach-O editing utility requests adding a temporary dynamic library to an installed application.](../google-secops-yaral/linux-macos/temporary_dylib_insert.yaral) | SIEM + EDR |
+| [T1547.009](https://attack.mitre.org/techniques/T1547/009/) | Partial | [PowerShell saves a startup shortcut with encoded command arguments.](../google-secops-yaral/windows-endpoint/startup_shortcut_shell.yaral) | SIEM + EDR |
+| [T1552.008](https://attack.mitre.org/techniques/T1552/008/) | Partial | [An account reads five distinct credential-classified chat messages across multiple conversations.](../google-secops-yaral/identity-saas/chat_secret_reads.yaral) | SIEM Only |
+| [T1574.007](https://attack.mitre.org/techniques/T1574/007/) | Partial | [Environment utility places a public user subdirectory first in the machine search path.](../google-secops-yaral/windows-endpoint/public_path_prepend.yaral) | SIEM + EDR |
 
 ### Review of 74 P1 gaps
 
@@ -1098,25 +1098,25 @@ Run python attack/test_p1_74.py for offline checks and replay the controls in ve
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
-| [T1029](https://attack.mitre.org/techniques/T1029/) | Partial | [One user delivers sensitive data to the same unmanaged host in the same minute of three consecutive UTC hours.](../google-secops-yaral/database-dlp-storage/watch_hourly_sensitive_transfer.yaral) | SIEM Only |
-| [T1037.005](https://attack.mitre.org/techniques/T1037/005/) | Partial | [A temporary directory is recursively copied into legacy macOS StartupItems.](../google-secops-yaral/linux-macos/watch_legacy_startup_copy.yaral) | SIEM + EDR |
-| [T1505.006](https://attack.mitre.org/techniques/T1505/006/) | Direct | [A protected ESXi host installs a VIB outside the approved inventory through a verification override.](../google-secops-yaral/virtualization/watch_esxi_unapproved_vib.yaral) | SIEM Only |
-| [T1546.001](https://attack.mitre.org/techniques/T1546/001/) | Partial | [A per-user text file open handler redirects to PowerShell.](../google-secops-yaral/windows-endpoint/watch_user_text_handler.yaral) | SIEM + EDR |
-| [T1546.014](https://attack.mitre.org/techniques/T1546/014/) | Partial | [A temporary property list is copied to the macOS event monitor rules directory.](../google-secops-yaral/linux-macos/watch_emond_rule_stage.yaral) | SIEM + EDR |
-| [T1547.015](https://attack.mitre.org/techniques/T1547/015/) | Direct | [AppleScript requests a hidden login item referencing temporary storage.](../google-secops-yaral/linux-macos/watch_temporary_login_item.yaral) | SIEM + EDR |
-| [T1548.002](https://attack.mitre.org/techniques/T1548/002/) | Partial | [A per-user Settings handler points to PowerShell.](../google-secops-yaral/windows-endpoint/watch_user_settings_redirect.yaral) | SIEM + EDR |
-| [T1548.004](https://attack.mitre.org/techniques/T1548/004/) | Direct | [AppleScript requests administrator privileges for a shell action referencing a temporary path.](../google-secops-yaral/linux-macos/watch_privileged_applescript_temp.yaral) | SIEM + EDR |
-| [T1548.006](https://attack.mitre.org/techniques/T1548/006/) | Partial | [SQLite utility attempts to update an authorization decision in a macOS privacy database.](../google-secops-yaral/linux-macos/watch_privacy_database_update.yaral) | SIEM + EDR |
-| [T1550.001](https://attack.mitre.org/techniques/T1550/001/) | Partial | [One delegated access token authorizes protected API requests from distinct devices and IP addresses.](../google-secops-yaral/identity-saas/watch_access_token_device_conflict.yaral) | SIEM Only |
-| [T1553.003](https://attack.mitre.org/techniques/T1553/003/) | Direct | [Registry console assigns a signature retrieval provider to a public user path.](../google-secops-yaral/windows-endpoint/watch_sip_provider_redirect.yaral) | SIEM + EDR |
-| [T1553.006](https://attack.mitre.org/techniques/T1553/006/) | Direct | [Boot configuration utility requests Windows test signing.](../google-secops-yaral/windows-endpoint/watch_test_signing_enabled.yaral) | SIEM + EDR |
-| [T1556.004](https://attack.mitre.org/techniques/T1556/004/) | Direct | [An unexpected operator applies a default device login policy with an unauthenticated fallback.](../google-secops-yaral/network-firewall/watch_device_aaa_fallback.yaral) | SIEM Only |
-| [T1574.014](https://attack.mitre.org/techniques/T1574/014/) | Partial | [Environment utility persists a machine-wide .NET domain manager assembly override.](../google-secops-yaral/windows-endpoint/watch_domain_manager_override.yaral) | SIEM + EDR |
-| [T1649](https://attack.mitre.org/techniques/T1649/) | Partial | [A CA issues an authentication certificate for a protected identity to a different requester.](../google-secops-yaral/identity-saas/watch_certificate_identity_conflict.yaral) | SIEM Only |
+| [T1029](https://attack.mitre.org/techniques/T1029/) | Partial | [One user delivers sensitive data to the same unmanaged host in the same minute of three consecutive UTC hours.](../google-secops-yaral/database-dlp-storage/hourly_sensitive_transfer.yaral) | SIEM Only |
+| [T1037.005](https://attack.mitre.org/techniques/T1037/005/) | Partial | [A temporary directory is recursively copied into legacy macOS StartupItems.](../google-secops-yaral/linux-macos/legacy_startup_copy.yaral) | SIEM + EDR |
+| [T1505.006](https://attack.mitre.org/techniques/T1505/006/) | Direct | [A protected ESXi host installs a VIB outside the approved inventory through a verification override.](../google-secops-yaral/virtualization/esxi_unapproved_vib.yaral) | SIEM Only |
+| [T1546.001](https://attack.mitre.org/techniques/T1546/001/) | Partial | [A per-user text file open handler redirects to PowerShell.](../google-secops-yaral/windows-endpoint/user_text_handler.yaral) | SIEM + EDR |
+| [T1546.014](https://attack.mitre.org/techniques/T1546/014/) | Partial | [A temporary property list is copied to the macOS event monitor rules directory.](../google-secops-yaral/linux-macos/emond_rule_stage.yaral) | SIEM + EDR |
+| [T1547.015](https://attack.mitre.org/techniques/T1547/015/) | Direct | [AppleScript requests a hidden login item referencing temporary storage.](../google-secops-yaral/linux-macos/temporary_login_item.yaral) | SIEM + EDR |
+| [T1548.002](https://attack.mitre.org/techniques/T1548/002/) | Partial | [A per-user Settings handler points to PowerShell.](../google-secops-yaral/windows-endpoint/user_settings_redirect.yaral) | SIEM + EDR |
+| [T1548.004](https://attack.mitre.org/techniques/T1548/004/) | Direct | [AppleScript requests administrator privileges for a shell action referencing a temporary path.](../google-secops-yaral/linux-macos/privileged_applescript_temp.yaral) | SIEM + EDR |
+| [T1548.006](https://attack.mitre.org/techniques/T1548/006/) | Partial | [SQLite utility attempts to update an authorization decision in a macOS privacy database.](../google-secops-yaral/linux-macos/privacy_database_update.yaral) | SIEM + EDR |
+| [T1550.001](https://attack.mitre.org/techniques/T1550/001/) | Partial | [One delegated access token authorizes protected API requests from distinct devices and IP addresses.](../google-secops-yaral/identity-saas/access_token_device_conflict.yaral) | SIEM Only |
+| [T1553.003](https://attack.mitre.org/techniques/T1553/003/) | Direct | [Registry console assigns a signature retrieval provider to a public user path.](../google-secops-yaral/windows-endpoint/sip_provider_redirect.yaral) | SIEM + EDR |
+| [T1553.006](https://attack.mitre.org/techniques/T1553/006/) | Direct | [Boot configuration utility requests Windows test signing.](../google-secops-yaral/windows-endpoint/test_signing_enabled.yaral) | SIEM + EDR |
+| [T1556.004](https://attack.mitre.org/techniques/T1556/004/) | Direct | [An unexpected operator applies a default device login policy with an unauthenticated fallback.](../google-secops-yaral/network-firewall/device_aaa_fallback.yaral) | SIEM Only |
+| [T1574.014](https://attack.mitre.org/techniques/T1574/014/) | Partial | [Environment utility persists a machine-wide .NET domain manager assembly override.](../google-secops-yaral/windows-endpoint/domain_manager_override.yaral) | SIEM + EDR |
+| [T1649](https://attack.mitre.org/techniques/T1649/) | Partial | [A CA issues an authentication certificate for a protected identity to a different requester.](../google-secops-yaral/identity-saas/certificate_identity_conflict.yaral) | SIEM Only |
 
 ### Review of 95 P1 gaps
 
-The [review register](p1-95.csv) covers every deferred P1 ID at 0501231. Twenty new families add 12 direct observations and eight partial leads. The existing [Mavinject rule](../google-secops-yaral/windows-endpoint/gap_mavinject_library.yaral) already detects a [running-process DLL injection request](https://attack.mitre.org/techniques/T1218/013/). It retains T1218.013 and now also credits [T1055.001](https://attack.mitre.org/techniques/T1055/001/). Verify the resulting module load before claiming successful injection.
+The [review register](p1-95.csv) covers every deferred P1 ID at 0501231. Twenty new families add 12 direct observations and eight partial leads. The existing [Mavinject rule](../google-secops-yaral/windows-endpoint/mavinject_library.yaral) already detects a [running-process DLL injection request](https://attack.mitre.org/techniques/T1218/013/). It retains T1218.013 and now also credits [T1055.001](https://attack.mitre.org/techniques/T1055/001/). Verify the resulting module load before claiming successful injection.
 
 That review left 74 P1 IDs among 461 outstanding IDs. The register records the next evidence needed per deferred ID. Prioritize image replacement and resume events for T1055.012, token provenance for T1134.001 and service-side validation against issuance history for T1558.002. An ordinary process launch or logon cannot establish those behaviors.
 
@@ -1137,26 +1137,26 @@ Run python attack/test_p1_95.py for offline selection and inventory checks. Repl
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
-| [T1011.001](https://attack.mitre.org/techniques/T1011/001/) | Partial | [DLP records a completed sensitive file transfer to an unmanaged Bluetooth receiver.](../google-secops-yaral/database-dlp-storage/signal_bluetooth_sensitive_transfer.yaral) | SIEM Only |
-| [T1021.007](https://attack.mitre.org/techniques/T1021/007/) | Partial | [A synchronized account enters a cloud administration portal and grants a privileged role in the same session.](../google-secops-yaral/identity-saas/signal_hybrid_cloud_role_change.yaral) | SIEM Only |
-| [T1030](https://attack.mitre.org/techniques/T1030/) | Partial | [One actor delivers at least twelve distinct equal-sized sensitive parts of the same object to an unmanaged site.](../google-secops-yaral/database-dlp-storage/signal_uniform_sensitive_uploads.yaral) | SIEM Only |
-| [T1037.003](https://attack.mitre.org/techniques/T1037/003/) | Direct | [Directory audit records a user logon script assigned to an unapproved network share.](../google-secops-yaral/identity-saas/signal_external_logon_script.yaral) | SIEM Only |
-| [T1078.001](https://attack.mitre.org/techniques/T1078/001/) | Direct | [A verified factory administrator signs in remotely to a production appliance.](../google-secops-yaral/network-firewall/signal_factory_admin_session.yaral) | SIEM Only |
-| [T1137.006](https://attack.mitre.org/techniques/T1137/006/) | Direct | [Registry utility enables startup loading for an Outlook COM add-in.](../google-secops-yaral/windows-endpoint/signal_outlook_addin_load.yaral) | SIEM + EDR |
-| [T1176.001](https://attack.mitre.org/techniques/T1176/001/) | Direct | [Chrome policy forces an extension with a cleartext update URL.](../google-secops-yaral/windows-endpoint/signal_extension_insecure_update.yaral) | SIEM + EDR |
-| [T1176.002](https://attack.mitre.org/techniques/T1176/002/) | Direct | [VS Code requests a forced extension install from a temporary VSIX package.](../google-secops-yaral/windows-endpoint/signal_temporary_vsix.yaral) | SIEM + EDR |
-| [T1199](https://attack.mitre.org/techniques/T1199/) | Partial | [A delegated partner identity grants a privileged role in a protected customer tenant.](../google-secops-yaral/identity-saas/signal_delegated_partner_role.yaral) | SIEM Only |
-| [T1505.002](https://attack.mitre.org/techniques/T1505/002/) | Direct | [An unexpected administrator registers a transport agent on a protected Exchange server.](../google-secops-yaral/email-security/signal_exchange_transport_install.yaral) | SIEM Only |
-| [T1505.004](https://attack.mitre.org/techniques/T1505/004/) | Direct | [IIS administration utility installs a native module from a public user directory.](../google-secops-yaral/windows-endpoint/signal_iis_public_module.yaral) | SIEM + EDR |
-| [T1543.005](https://attack.mitre.org/techniques/T1543/005/) | Direct | [Container CLI requests a privileged auto-restarting container with the host root mounted.](../google-secops-yaral/containers-kubernetes/signal_privileged_restart_container.yaral) | SIEM + EDR |
-| [T1546.011](https://attack.mitre.org/techniques/T1546/011/) | Direct | [Quiet shim database installation references a temporary file.](../google-secops-yaral/windows-endpoint/signal_shim_install.yaral) | SIEM + EDR |
-| [T1546.013](https://attack.mitre.org/techniques/T1546/013/) | Partial | [PowerShell appends to a profile in a command referencing Base64 decoding.](../google-secops-yaral/windows-endpoint/signal_profile_append.yaral) | SIEM + EDR |
-| [T1546.015](https://attack.mitre.org/techniques/T1546/015/) | Partial | [A user COM registration points to a library in a public user folder.](../google-secops-yaral/windows-endpoint/signal_user_com_library.yaral) | SIEM + EDR |
-| [T1547.002](https://attack.mitre.org/techniques/T1547/002/) | Direct | [Registry utility sets the LSA authentication package list.](../google-secops-yaral/windows-endpoint/signal_authentication_package.yaral) | SIEM + EDR |
-| [T1547.012](https://attack.mitre.org/techniques/T1547/012/) | Direct | [Registry utility sets the driver for a print processor.](../google-secops-yaral/windows-endpoint/signal_print_processor_library.yaral) | SIEM + EDR |
-| [T1553.005](https://attack.mitre.org/techniques/T1553/005/) | Partial | [PowerShell combines recursive Downloads enumeration with file unblocking.](../google-secops-yaral/windows-endpoint/signal_bulk_download_unblock.yaral) | SIEM + EDR |
-| [T1556.007](https://attack.mitre.org/techniques/T1556/007/) | Direct | [An unexpected administrator changes federation settings on a protected domain.](../google-secops-yaral/identity-saas/signal_domain_federation_change.yaral) | SIEM Only |
-| [T1556.008](https://attack.mitre.org/techniques/T1556/008/) | Partial | [A network provider library path is set under a user profile.](../google-secops-yaral/windows-endpoint/signal_network_provider_library.yaral) | SIEM + EDR |
+| [T1011.001](https://attack.mitre.org/techniques/T1011/001/) | Partial | [DLP records a completed sensitive file transfer to an unmanaged Bluetooth receiver.](../google-secops-yaral/database-dlp-storage/bluetooth_sensitive_transfer.yaral) | SIEM Only |
+| [T1021.007](https://attack.mitre.org/techniques/T1021/007/) | Partial | [A synchronized account enters a cloud administration portal and grants a privileged role in the same session.](../google-secops-yaral/identity-saas/hybrid_cloud_role_change.yaral) | SIEM Only |
+| [T1030](https://attack.mitre.org/techniques/T1030/) | Partial | [One actor delivers at least twelve distinct equal-sized sensitive parts of the same object to an unmanaged site.](../google-secops-yaral/database-dlp-storage/uniform_sensitive_uploads.yaral) | SIEM Only |
+| [T1037.003](https://attack.mitre.org/techniques/T1037/003/) | Direct | [Directory audit records a user logon script assigned to an unapproved network share.](../google-secops-yaral/identity-saas/external_logon_script.yaral) | SIEM Only |
+| [T1078.001](https://attack.mitre.org/techniques/T1078/001/) | Direct | [A verified factory administrator signs in remotely to a production appliance.](../google-secops-yaral/network-firewall/factory_admin_session.yaral) | SIEM Only |
+| [T1137.006](https://attack.mitre.org/techniques/T1137/006/) | Direct | [Registry utility enables startup loading for an Outlook COM add-in.](../google-secops-yaral/windows-endpoint/outlook_addin_load.yaral) | SIEM + EDR |
+| [T1176.001](https://attack.mitre.org/techniques/T1176/001/) | Direct | [Chrome policy forces an extension with a cleartext update URL.](../google-secops-yaral/windows-endpoint/extension_insecure_update.yaral) | SIEM + EDR |
+| [T1176.002](https://attack.mitre.org/techniques/T1176/002/) | Direct | [VS Code requests a forced extension install from a temporary VSIX package.](../google-secops-yaral/windows-endpoint/temporary_vsix.yaral) | SIEM + EDR |
+| [T1199](https://attack.mitre.org/techniques/T1199/) | Partial | [A delegated partner identity grants a privileged role in a protected customer tenant.](../google-secops-yaral/identity-saas/delegated_partner_role.yaral) | SIEM Only |
+| [T1505.002](https://attack.mitre.org/techniques/T1505/002/) | Direct | [An unexpected administrator registers a transport agent on a protected Exchange server.](../google-secops-yaral/email-security/exchange_transport_install.yaral) | SIEM Only |
+| [T1505.004](https://attack.mitre.org/techniques/T1505/004/) | Direct | [IIS administration utility installs a native module from a public user directory.](../google-secops-yaral/windows-endpoint/iis_public_module.yaral) | SIEM + EDR |
+| [T1543.005](https://attack.mitre.org/techniques/T1543/005/) | Direct | [Container CLI requests a privileged auto-restarting container with the host root mounted.](../google-secops-yaral/containers-kubernetes/privileged_restart_container.yaral) | SIEM + EDR |
+| [T1546.011](https://attack.mitre.org/techniques/T1546/011/) | Direct | [Quiet shim database installation references a temporary file.](../google-secops-yaral/windows-endpoint/shim_install.yaral) | SIEM + EDR |
+| [T1546.013](https://attack.mitre.org/techniques/T1546/013/) | Partial | [PowerShell appends to a profile in a command referencing Base64 decoding.](../google-secops-yaral/windows-endpoint/profile_append.yaral) | SIEM + EDR |
+| [T1546.015](https://attack.mitre.org/techniques/T1546/015/) | Partial | [A user COM registration points to a library in a public user folder.](../google-secops-yaral/windows-endpoint/user_com_library.yaral) | SIEM + EDR |
+| [T1547.002](https://attack.mitre.org/techniques/T1547/002/) | Direct | [Registry utility sets the LSA authentication package list.](../google-secops-yaral/windows-endpoint/authentication_package.yaral) | SIEM + EDR |
+| [T1547.012](https://attack.mitre.org/techniques/T1547/012/) | Direct | [Registry utility sets the driver for a print processor.](../google-secops-yaral/windows-endpoint/print_processor_library.yaral) | SIEM + EDR |
+| [T1553.005](https://attack.mitre.org/techniques/T1553/005/) | Partial | [PowerShell combines recursive Downloads enumeration with file unblocking.](../google-secops-yaral/windows-endpoint/bulk_download_unblock.yaral) | SIEM + EDR |
+| [T1556.007](https://attack.mitre.org/techniques/T1556/007/) | Direct | [An unexpected administrator changes federation settings on a protected domain.](../google-secops-yaral/identity-saas/domain_federation_change.yaral) | SIEM Only |
+| [T1556.008](https://attack.mitre.org/techniques/T1556/008/) | Partial | [A network provider library path is set under a user profile.](../google-secops-yaral/windows-endpoint/network_provider_library.yaral) | SIEM + EDR |
 
 ### P1 follow-up
 
@@ -1181,26 +1181,26 @@ Run python attack/test_followup.py for static checks and replay sanitized events
 
 | ID | Evidence | Rule | Deployment |
 |---|---|---|---|
-| [T1003.005](https://attack.mitre.org/techniques/T1003/005/) | Direct | [Registry console requests a numbered cached domain logon value.](../google-secops-yaral/windows-endpoint/priority_domain_cache_query.yaral) | SIEM + EDR |
-| [T1003.007](https://attack.mitre.org/techniques/T1003/007/) | Partial | [Search utility looks for password references in a numbered process environment.](../google-secops-yaral/linux-macos/priority_proc_environment_password.yaral) | SIEM + EDR |
-| [T1006](https://attack.mitre.org/techniques/T1006/) | Direct | [Disk copying utility reads a whole disk device into temporary storage.](../google-secops-yaral/linux-macos/priority_raw_disk_to_temp.yaral) | SIEM + EDR |
-| [T1021.005](https://attack.mitre.org/techniques/T1021/005/) | Direct | [One account opens VNC sessions to three protected hosts through a remote access gateway in five minutes.](../google-secops-yaral/vpn-remote-access/priority_vnc_jump_fanout.yaral) | SIEM Only |
-| [T1037.004](https://attack.mitre.org/techniques/T1037/004/) | Direct | [A temporary file is copied over the system rc.local startup script.](../google-secops-yaral/linux-macos/priority_rc_local_replace.yaral) | SIEM + EDR |
-| [T1048.003](https://attack.mitre.org/techniques/T1048/003/) | Partial | [DLP confirms a sensitive file transfer to an unmanaged external host using cleartext FTP.](../google-secops-yaral/database-dlp-storage/priority_sensitive_plaintext_ftp.yaral) | SIEM Only |
-| [T1053.002](https://attack.mitre.org/techniques/T1053/002/) | Direct | [A one-time scheduler reads a temporary job file for immediate or relative execution.](../google-secops-yaral/linux-macos/priority_at_temp_job.yaral) | SIEM + EDR |
-| [T1078.003](https://attack.mitre.org/techniques/T1078/003/) | Direct | [One client successfully uses local administrator identities on three member computers in five minutes.](../google-secops-yaral/identity-saas/priority_local_admin_remote_fanout.yaral) | SIEM Only |
-| [T1110.004](https://attack.mitre.org/techniques/T1110/004/) | Partial | [AWS WAF flags compromised credentials for five distinct login identities from one client on one application.](../google-secops-yaral/waf-load-balancer/priority_compromised_credential_burst.yaral) | SIEM Only |
-| [T1207](https://attack.mitre.org/techniques/T1207/) | Partial | [An unexpected principal creates a directory replication settings object on a domain controller.](../google-secops-yaral/identity-saas/priority_directory_replica_creation.yaral) | SIEM Only |
-| [T1546.002](https://attack.mitre.org/techniques/T1546/002/) | Direct | [Registry console points the screen saver at a public user directory.](../google-secops-yaral/windows-endpoint/priority_public_screensaver.yaral) | SIEM + EDR |
-| [T1546.008](https://attack.mitre.org/techniques/T1546/008/) | Direct | [Registry console sets a debugger for the Sticky Keys executable.](../google-secops-yaral/windows-endpoint/priority_accessibility_debugger.yaral) | SIEM + EDR |
-| [T1547.010](https://attack.mitre.org/techniques/T1547/010/) | Direct | [Registry console assigns a DLL to a print port monitor.](../google-secops-yaral/windows-endpoint/priority_print_monitor_driver.yaral) | SIEM + EDR |
-| [T1547.014](https://attack.mitre.org/techniques/T1547/014/) | Direct | [An Active Setup component receives a PowerShell startup command.](../google-secops-yaral/windows-endpoint/priority_active_setup_shell.yaral) | SIEM + EDR |
-| [T1548.005](https://attack.mitre.org/techniques/T1548/005/) | Direct | [Entra records completed activation of a protected directory role by an unexpected beneficiary.](../google-secops-yaral/identity-saas/priority_unapproved_pim_activation.yaral) | SIEM Only |
-| [T1552.006](https://attack.mitre.org/techniques/T1552/006/) | Direct | [String search targets the legacy password attribute in SYSVOL policy XML.](../google-secops-yaral/windows-endpoint/priority_gpp_secret_search.yaral) | SIEM + EDR |
-| [T1556.003](https://attack.mitre.org/techniques/T1556/003/) | Partial | [Copy utility replaces a protected PAM service configuration from temporary storage.](../google-secops-yaral/linux-macos/priority_pam_stack_replace.yaral) | SIEM + EDR |
-| [T1556.005](https://attack.mitre.org/techniques/T1556/005/) | Direct | [A directory change enables reversible password storage for an account.](../google-secops-yaral/identity-saas/priority_reversible_password_enabled.yaral) | SIEM Only |
-| [T1574.012](https://attack.mitre.org/techniques/T1574/012/) | Partial | [A persistent CLR profiler path references a library in a public directory.](../google-secops-yaral/windows-endpoint/priority_profiler_public_library.yaral) | SIEM + EDR |
-| [T1671](https://attack.mitre.org/techniques/T1671/) | Direct | [An unexpected actor installs an unapproved GitHub App in a protected organization.](../google-secops-yaral/source-control/priority_unapproved_github_app.yaral) | SIEM Only |
+| [T1003.005](https://attack.mitre.org/techniques/T1003/005/) | Direct | [Registry console requests a numbered cached domain logon value.](../google-secops-yaral/windows-endpoint/domain_cache_query.yaral) | SIEM + EDR |
+| [T1003.007](https://attack.mitre.org/techniques/T1003/007/) | Partial | [Search utility looks for password references in a numbered process environment.](../google-secops-yaral/linux-macos/proc_environment_password.yaral) | SIEM + EDR |
+| [T1006](https://attack.mitre.org/techniques/T1006/) | Direct | [Disk copying utility reads a whole disk device into temporary storage.](../google-secops-yaral/linux-macos/raw_disk_to_temp.yaral) | SIEM + EDR |
+| [T1021.005](https://attack.mitre.org/techniques/T1021/005/) | Direct | [One account opens VNC sessions to three protected hosts through a remote access gateway in five minutes.](../google-secops-yaral/vpn-remote-access/vnc_jump_fanout.yaral) | SIEM Only |
+| [T1037.004](https://attack.mitre.org/techniques/T1037/004/) | Direct | [A temporary file is copied over the system rc.local startup script.](../google-secops-yaral/linux-macos/rc_local_replace.yaral) | SIEM + EDR |
+| [T1048.003](https://attack.mitre.org/techniques/T1048/003/) | Partial | [DLP confirms a sensitive file transfer to an unmanaged external host using cleartext FTP.](../google-secops-yaral/database-dlp-storage/sensitive_plaintext_ftp.yaral) | SIEM Only |
+| [T1053.002](https://attack.mitre.org/techniques/T1053/002/) | Direct | [A one-time scheduler reads a temporary job file for immediate or relative execution.](../google-secops-yaral/linux-macos/at_temp_job.yaral) | SIEM + EDR |
+| [T1078.003](https://attack.mitre.org/techniques/T1078/003/) | Direct | [One client successfully uses local administrator identities on three member computers in five minutes.](../google-secops-yaral/identity-saas/local_admin_remote_fanout.yaral) | SIEM Only |
+| [T1110.004](https://attack.mitre.org/techniques/T1110/004/) | Partial | [AWS WAF flags compromised credentials for five distinct login identities from one client on one application.](../google-secops-yaral/waf-load-balancer/compromised_credential_burst.yaral) | SIEM Only |
+| [T1207](https://attack.mitre.org/techniques/T1207/) | Partial | [An unexpected principal creates a directory replication settings object on a domain controller.](../google-secops-yaral/identity-saas/directory_replica_creation.yaral) | SIEM Only |
+| [T1546.002](https://attack.mitre.org/techniques/T1546/002/) | Direct | [Registry console points the screen saver at a public user directory.](../google-secops-yaral/windows-endpoint/public_screensaver.yaral) | SIEM + EDR |
+| [T1546.008](https://attack.mitre.org/techniques/T1546/008/) | Direct | [Registry console sets a debugger for the Sticky Keys executable.](../google-secops-yaral/windows-endpoint/accessibility_debugger.yaral) | SIEM + EDR |
+| [T1547.010](https://attack.mitre.org/techniques/T1547/010/) | Direct | [Registry console assigns a DLL to a print port monitor.](../google-secops-yaral/windows-endpoint/print_monitor_driver.yaral) | SIEM + EDR |
+| [T1547.014](https://attack.mitre.org/techniques/T1547/014/) | Direct | [An Active Setup component receives a PowerShell startup command.](../google-secops-yaral/windows-endpoint/active_setup_shell.yaral) | SIEM + EDR |
+| [T1548.005](https://attack.mitre.org/techniques/T1548/005/) | Direct | [Entra records completed activation of a protected directory role by an unexpected beneficiary.](../google-secops-yaral/identity-saas/unapproved_pim_activation.yaral) | SIEM Only |
+| [T1552.006](https://attack.mitre.org/techniques/T1552/006/) | Direct | [String search targets the legacy password attribute in SYSVOL policy XML.](../google-secops-yaral/windows-endpoint/gpp_secret_search.yaral) | SIEM + EDR |
+| [T1556.003](https://attack.mitre.org/techniques/T1556/003/) | Partial | [Copy utility replaces a protected PAM service configuration from temporary storage.](../google-secops-yaral/linux-macos/pam_stack_replace.yaral) | SIEM + EDR |
+| [T1556.005](https://attack.mitre.org/techniques/T1556/005/) | Direct | [A directory change enables reversible password storage for an account.](../google-secops-yaral/identity-saas/reversible_password_enabled.yaral) | SIEM Only |
+| [T1574.012](https://attack.mitre.org/techniques/T1574/012/) | Partial | [A persistent CLR profiler path references a library in a public directory.](../google-secops-yaral/windows-endpoint/profiler_public_library.yaral) | SIEM + EDR |
+| [T1671](https://attack.mitre.org/techniques/T1671/) | Direct | [An unexpected actor installs an unapproved GitHub App in a protected organization.](../google-secops-yaral/source-control/unapproved_github_app.yaral) | SIEM Only |
 
 ### P1 review
 
@@ -1276,27 +1276,27 @@ Run python attack/test_gaps.py from the root. Replay representative positive and
 
 | ID | Observation | Signal | Deployment |
 |---|---|---|---|
-| [T1021.008](https://attack.mitre.org/techniques/T1021/008/) | Direct | [An unapproved principal opens a Systems Manager session to a protected instance.](../google-secops-yaral/cloud-infrastructure/gap_ssm_session.yaral) | SIEM Only |
-| [T1053.007](https://attack.mitre.org/techniques/T1053/007/) | Direct | [A non-deployer creates a scheduled workload in a Kubernetes system namespace.](../google-secops-yaral/containers-kubernetes/gap_kubernetes_cronjob.yaral) | SIEM Only |
-| [T1136.002](https://attack.mitre.org/techniques/T1136/002/) | Direct | [A single actor creates at least three domain users outside the provisioning workflow.](../google-secops-yaral/identity-saas/gap_domain_account_burst.yaral) | SIEM Only |
-| [T1197](https://attack.mitre.org/techniques/T1197/) | Direct | [BITS job notification configured to launch PowerShell.](../google-secops-yaral/windows-endpoint/gap_bits_shell_notify.yaral) | SIEM + EDR |
-| [T1218.008](https://attack.mitre.org/techniques/T1218/008/) | Direct | [ODBC configuration utility requests registration of a DLL from a temporary path.](../google-secops-yaral/windows-endpoint/gap_odbc_temp_library.yaral) | SIEM + EDR |
-| [T1218.013](https://attack.mitre.org/techniques/T1218/013/) | Direct | [Application virtualization injector targets a running process with a DLL.](../google-secops-yaral/windows-endpoint/gap_mavinject_library.yaral) | SIEM + EDR |
-| [T1546.004](https://attack.mitre.org/techniques/T1546/004/) | Partial | [Bash command references a remote download and appends to a Bash startup file.](../google-secops-yaral/linux-macos/gap_bashrc_fetch_append.yaral) | SIEM + EDR |
-| [T1546.010](https://attack.mitre.org/techniques/T1546/010/) | Direct | [Registry console sets an AppInit DLL path.](../google-secops-yaral/windows-endpoint/gap_appinit_library.yaral) | SIEM + EDR |
-| [T1546.012](https://attack.mitre.org/techniques/T1546/012/) | Direct | [Registry console configures a debugger for an image launch.](../google-secops-yaral/windows-endpoint/gap_ifeo_debugger.yaral) | SIEM + EDR |
-| [T1552.002](https://attack.mitre.org/techniques/T1552/002/) | Direct | [Registry console requests the Winlogon default password value.](../google-secops-yaral/windows-endpoint/gap_winlogon_password_query.yaral) | SIEM + EDR |
-| [T1552.003](https://attack.mitre.org/techniques/T1552/003/) | Direct | [Search utility looks for password references in Bash history.](../google-secops-yaral/linux-macos/gap_history_password_search.yaral) | SIEM + EDR |
-| [T1553.001](https://attack.mitre.org/techniques/T1553/001/) | Direct | [Extended attribute utility removes quarantine from a downloaded application.](../google-secops-yaral/linux-macos/gap_mac_quarantine_removal.yaral) | SIEM + EDR |
-| [T1553.004](https://attack.mitre.org/techniques/T1553/004/) | Direct | [Certificate utility adds a temporary CER file to a root trust store.](../google-secops-yaral/windows-endpoint/gap_temp_root_certificate.yaral) | SIEM + EDR |
-| [T1563.002](https://attack.mitre.org/techniques/T1563/002/) | Partial | [A numbered terminal session is redirected to the console.](../google-secops-yaral/windows-endpoint/gap_rdp_console_redirect.yaral) | SIEM + EDR |
-| [T1578.005](https://attack.mitre.org/techniques/T1578/005/) | Direct | [An EC2 instance metadata configuration request permits tokenless access.](../google-secops-yaral/cloud-infrastructure/gap_instance_token_downgrade.yaral) | SIEM Only |
-| [T1613](https://attack.mitre.org/techniques/T1613/) | Direct | [One unexpected principal lists pods, nodes and namespaces across a cluster in five minutes.](../google-secops-yaral/containers-kubernetes/gap_cluster_inventory.yaral) | SIEM Only |
-| [T1666](https://attack.mitre.org/techniques/T1666/) | Direct | [An unexpected AWS principal moves an account between organizational units.](../google-secops-yaral/cloud-infrastructure/gap_organization_move.yaral) | SIEM Only |
-| [T1667](https://attack.mitre.org/techniques/T1667/) | Partial | [A mailbox receives at least 150 distinct inbound messages from 50 senders in five minutes.](../google-secops-yaral/email-security/gap_inbound_mail_flood.yaral) | SIEM Only |
-| [T1685.001](https://attack.mitre.org/techniques/T1685/001/) | Direct | [Event utility requests disabling the PowerShell Operational channel.](../google-secops-yaral/windows-endpoint/gap_disable_powershell_log.yaral) | SIEM + EDR |
-| [T1685.006](https://attack.mitre.org/techniques/T1685/006/) | Direct | [File utility requests zero length for the active authentication log.](../google-secops-yaral/linux-macos/gap_truncate_auth_log.yaral) | SIEM + EDR |
-| [T1690](https://attack.mitre.org/techniques/T1690/) | Direct | [Environment utility starts interactive Bash with history directed to the null device.](../google-secops-yaral/linux-macos/gap_shell_null_history.yaral) | SIEM + EDR |
+| [T1021.008](https://attack.mitre.org/techniques/T1021/008/) | Direct | [An unapproved principal opens a Systems Manager session to a protected instance.](../google-secops-yaral/cloud-infrastructure/ssm_session.yaral) | SIEM Only |
+| [T1053.007](https://attack.mitre.org/techniques/T1053/007/) | Direct | [A non-deployer creates a scheduled workload in a Kubernetes system namespace.](../google-secops-yaral/containers-kubernetes/kubernetes_cronjob.yaral) | SIEM Only |
+| [T1136.002](https://attack.mitre.org/techniques/T1136/002/) | Direct | [A single actor creates at least three domain users outside the provisioning workflow.](../google-secops-yaral/identity-saas/domain_account_burst.yaral) | SIEM Only |
+| [T1197](https://attack.mitre.org/techniques/T1197/) | Direct | [BITS job notification configured to launch PowerShell.](../google-secops-yaral/windows-endpoint/bits_shell_notify.yaral) | SIEM + EDR |
+| [T1218.008](https://attack.mitre.org/techniques/T1218/008/) | Direct | [ODBC configuration utility requests registration of a DLL from a temporary path.](../google-secops-yaral/windows-endpoint/odbc_temp_library.yaral) | SIEM + EDR |
+| [T1218.013](https://attack.mitre.org/techniques/T1218/013/) | Direct | [Application virtualization injector targets a running process with a DLL.](../google-secops-yaral/windows-endpoint/mavinject_library.yaral) | SIEM + EDR |
+| [T1546.004](https://attack.mitre.org/techniques/T1546/004/) | Partial | [Bash command references a remote download and appends to a Bash startup file.](../google-secops-yaral/linux-macos/bashrc_fetch_append.yaral) | SIEM + EDR |
+| [T1546.010](https://attack.mitre.org/techniques/T1546/010/) | Direct | [Registry console sets an AppInit DLL path.](../google-secops-yaral/windows-endpoint/appinit_library.yaral) | SIEM + EDR |
+| [T1546.012](https://attack.mitre.org/techniques/T1546/012/) | Direct | [Registry console configures a debugger for an image launch.](../google-secops-yaral/windows-endpoint/ifeo_debugger.yaral) | SIEM + EDR |
+| [T1552.002](https://attack.mitre.org/techniques/T1552/002/) | Direct | [Registry console requests the Winlogon default password value.](../google-secops-yaral/windows-endpoint/winlogon_password_query.yaral) | SIEM + EDR |
+| [T1552.003](https://attack.mitre.org/techniques/T1552/003/) | Direct | [Search utility looks for password references in Bash history.](../google-secops-yaral/linux-macos/history_password_search.yaral) | SIEM + EDR |
+| [T1553.001](https://attack.mitre.org/techniques/T1553/001/) | Direct | [Extended attribute utility removes quarantine from a downloaded application.](../google-secops-yaral/linux-macos/mac_quarantine_removal.yaral) | SIEM + EDR |
+| [T1553.004](https://attack.mitre.org/techniques/T1553/004/) | Direct | [Certificate utility adds a temporary CER file to a root trust store.](../google-secops-yaral/windows-endpoint/temp_root_certificate.yaral) | SIEM + EDR |
+| [T1563.002](https://attack.mitre.org/techniques/T1563/002/) | Partial | [A numbered terminal session is redirected to the console.](../google-secops-yaral/windows-endpoint/rdp_console_redirect.yaral) | SIEM + EDR |
+| [T1578.005](https://attack.mitre.org/techniques/T1578/005/) | Direct | [An EC2 instance metadata configuration request permits tokenless access.](../google-secops-yaral/cloud-infrastructure/instance_token_downgrade.yaral) | SIEM Only |
+| [T1613](https://attack.mitre.org/techniques/T1613/) | Direct | [One unexpected principal lists pods, nodes and namespaces across a cluster in five minutes.](../google-secops-yaral/containers-kubernetes/cluster_inventory.yaral) | SIEM Only |
+| [T1666](https://attack.mitre.org/techniques/T1666/) | Direct | [An unexpected AWS principal moves an account between organizational units.](../google-secops-yaral/cloud-infrastructure/organization_move.yaral) | SIEM Only |
+| [T1667](https://attack.mitre.org/techniques/T1667/) | Partial | [A mailbox receives at least 150 distinct inbound messages from 50 senders in five minutes.](../google-secops-yaral/email-security/inbound_mail_flood.yaral) | SIEM Only |
+| [T1685.001](https://attack.mitre.org/techniques/T1685/001/) | Direct | [Event utility requests disabling the PowerShell Operational channel.](../google-secops-yaral/windows-endpoint/disable_powershell_log.yaral) | SIEM + EDR |
+| [T1685.006](https://attack.mitre.org/techniques/T1685/006/) | Direct | [File utility requests zero length for the active authentication log.](../google-secops-yaral/linux-macos/truncate_auth_log.yaral) | SIEM + EDR |
+| [T1690](https://attack.mitre.org/techniques/T1690/) | Direct | [Environment utility starts interactive Bash with history directed to the null device.](../google-secops-yaral/linux-macos/shell_null_history.yaral) | SIEM + EDR |
 
 ### Five priority techniques
 
@@ -1333,28 +1333,28 @@ The two strengthened mappings are T1021.004 and T1114.002. The other 23 IDs were
 
 | Technique | Evidence | Signal | Implementations |
 |---|---|---|---|
-| [T1021.001 Remote Desktop Protocol](https://attack.mitre.org/techniques/T1021/001/) | Direct | One account and IP establish remote interactive logons to four Windows hosts | [YARA-L](../google-secops-yaral/identity-saas/v20_rdp_success_fanout.yaral) |
-| [T1021.004 SSH](https://attack.mitre.org/techniques/T1021/004/) | Direct | One source and account log in successfully to six SSH servers in five minutes | [YARA-L](../google-secops-yaral/vpn-remote-access/v20_ssh_success_fanout.yaral) |
-| [T1114.002 Remote Email Collection](https://attack.mitre.org/techniques/T1114/002/) | Direct | One Exchange actor accesses five distinct mailboxes in fifteen minutes | [YARA-L](../google-secops-yaral/email-security/v20_exchange_multi_mailbox.yaral) |
-| [T1127.001 MSBuild](https://attack.mitre.org/techniques/T1127/001/) | Partial | MSBuild references a project under a temporary Windows path | [YARA-L](../google-secops-yaral/windows-endpoint/v20_msbuild_temp_project.yaral) · [Falcon](../crowdstrike-cql/windows-endpoint/v20_msbuild_temp_project.cql) · [S1](../sentinelone-dv/windows-endpoint/v20_msbuild_temp_project.s1ql) |
-| [T1218.007 Msiexec](https://attack.mitre.org/techniques/T1218/007/) | Direct | Windows Installer requests a remote MSI with reduced UI | [YARA-L](../google-secops-yaral/windows-endpoint/v20_msiexec_remote_quiet.yaral) · [Falcon](../crowdstrike-cql/windows-endpoint/v20_msiexec_remote_quiet.cql) · [S1](../sentinelone-dv/windows-endpoint/v20_msiexec_remote_quiet.s1ql) |
-| [T1219.001 IDE Tunneling](https://attack.mitre.org/techniques/T1219/001/) | Direct | VS Code CLI requests persistent remote tunnel service installation | [YARA-L](../google-secops-yaral/windows-endpoint/v20_ide_tunnel_service.yaral) · [Falcon](../crowdstrike-cql/windows-endpoint/v20_ide_tunnel_service.cql) · [S1](../sentinelone-dv/windows-endpoint/v20_ide_tunnel_service.s1ql) |
-| [T1484.001 Group Policy Modification](https://attack.mitre.org/techniques/T1484/001/) | Direct | A Group Policy object has a path or extension attribute modified | [YARA-L](../google-secops-yaral/identity-saas/v20_gpo_extension_change.yaral) |
-| [T1485.001 Lifecycle-Triggered Deletion](https://attack.mitre.org/techniques/T1485/001/) | Partial | S3 lifecycle configuration references one-day expiration | [YARA-L](../google-secops-yaral/cloud-infrastructure/v20_s3_lifecycle_expiry.yaral) |
-| [T1546.007 Netsh Helper DLL](https://attack.mitre.org/techniques/T1546/007/) | Direct | Netsh requests registration of a helper library | [YARA-L](../google-secops-yaral/windows-endpoint/v20_netsh_helper.yaral) · [Falcon](../crowdstrike-cql/windows-endpoint/v20_netsh_helper.cql) · [S1](../sentinelone-dv/windows-endpoint/v20_netsh_helper.s1ql) |
-| [T1546.017 Udev Rules](https://attack.mitre.org/techniques/T1546/017/) | Partial | Linux copy references a temporary file and a udev rule directory | [YARA-L](../google-secops-yaral/linux-macos/v20_udev_rule_copy.yaral) · [Falcon](../crowdstrike-cql/linux-macos/v20_udev_rule_copy.cql) · [S1](../sentinelone-dv/linux-macos/v20_udev_rule_copy.s1ql) |
-| [T1547.013 XDG Autostart Entries](https://attack.mitre.org/techniques/T1547/013/) | Partial | Linux copy references temporary storage and an XDG autostart entry | [YARA-L](../google-secops-yaral/linux-macos/v20_xdg_autostart_copy.yaral) · [Falcon](../crowdstrike-cql/linux-macos/v20_xdg_autostart_copy.cql) · [S1](../sentinelone-dv/linux-macos/v20_xdg_autostart_copy.s1ql) |
-| [T1555.001 Keychain](https://attack.mitre.org/techniques/T1555/001/) | Direct | The macOS security utility requests a decrypted keychain dump | [YARA-L](../google-secops-yaral/linux-macos/v20_keychain_dump.yaral) · [Falcon](../crowdstrike-cql/linux-macos/v20_keychain_dump.cql) · [S1](../sentinelone-dv/linux-macos/v20_keychain_dump.s1ql) |
-| [T1558.004 AS-REP Roasting](https://attack.mitre.org/techniques/T1558/004/) | Partial | One source requests successful Kerberos tickets without preauthentication for three accounts | [YARA-L](../google-secops-yaral/identity-saas/v20_asrep_no_preauth.yaral) |
-| [T1560.001 Archive via Utility](https://attack.mitre.org/techniques/T1560/001/) | Partial | 7-Zip requests password protected archive creation involving Documents | [YARA-L](../google-secops-yaral/windows-endpoint/v20_archive_sensitive_files.yaral) · [Falcon](../crowdstrike-cql/windows-endpoint/v20_archive_sensitive_files.cql) · [S1](../sentinelone-dv/windows-endpoint/v20_archive_sensitive_files.s1ql) |
-| [T1567.001 Exfiltration to Code Repository](https://attack.mitre.org/techniques/T1567/001/) | Direct | DLP confirms a completed sensitive file upload to an unmanaged code repository | [YARA-L](../google-secops-yaral/database-dlp-storage/v20_external_repo_upload.yaral) |
-| [T1567.004 Exfiltration Over Webhook](https://attack.mitre.org/techniques/T1567/004/) | Partial | An allowed outbound Discord webhook POST sends at least one MiB and receives a success status | [YARA-L](../google-secops-yaral/web-proxy/v20_webhook_upload.yaral) |
-| [T1578.001 Create Snapshot](https://attack.mitre.org/techniques/T1578/001/) | Partial | Azure requests writes to five distinct snapshot resources within ten minutes | [YARA-L](../google-secops-yaral/cloud-infrastructure/v20_azure_snapshot_fanout.yaral) |
-| [T1578.003 Delete Cloud Instance](https://attack.mitre.org/techniques/T1578/003/) | Direct | One actor requests deletion of five distinct Compute Engine instances | [YARA-L](../google-secops-yaral/cloud-infrastructure/v20_gcp_compute_delete.yaral) |
-| [T1602.002 Network Device Configuration Dump](https://attack.mitre.org/techniques/T1602/002/) | Direct | A network operator requests configurations on five devices in five minutes | [YARA-L](../google-secops-yaral/network-firewall/v20_network_config_sweep.yaral) |
-| [T1619 Cloud Storage Object Discovery](https://attack.mitre.org/techniques/T1619/) | Direct | A caller requests object listings across ten S3 buckets | [YARA-L](../google-secops-yaral/cloud-infrastructure/v20_aws_bucket_listing.yaral) |
-| [T1621 Multi-Factor Authentication Request Generation](https://attack.mitre.org/techniques/T1621/) | Partial | Five distinct rejected push notifications target one user in five minutes | [YARA-L](../google-secops-yaral/identity-saas/v20_mfa_push_denials.yaral) |
-| [T1686.003 Windows Host Firewall](https://attack.mitre.org/techniques/T1686/003/) | Direct | Netsh requests disabling all Windows firewall profiles | [YARA-L](../google-secops-yaral/windows-endpoint/v20_firewall_all_off.yaral) · [Falcon](../crowdstrike-cql/windows-endpoint/v20_firewall_all_off.cql) · [S1](../sentinelone-dv/windows-endpoint/v20_firewall_all_off.s1ql) |
-| [T1688 Safe Mode Boot](https://attack.mitre.org/techniques/T1688/) | Direct | Boot configuration requests minimal Safe Mode | [YARA-L](../google-secops-yaral/windows-endpoint/v20_safeboot_config.yaral) · [Falcon](../crowdstrike-cql/windows-endpoint/v20_safeboot_config.cql) · [S1](../sentinelone-dv/windows-endpoint/v20_safeboot_config.s1ql) |
-| [T1698 Indirect Prompt Injection](https://attack.mitre.org/techniques/T1698/) | Direct | A gateway allows a positive injection finding attributed to retrieved or external content | [YARA-L](../google-secops-yaral/ai-ml-threats/v20_indirect_prompt_injection.yaral) |
-| [T1699 Direct Prompt Injection](https://attack.mitre.org/techniques/T1699/) | Direct | A gateway allows a positive injection finding attributed to user input | [YARA-L](../google-secops-yaral/ai-ml-threats/v20_direct_prompt_injection.yaral) |
+| [T1021.001 Remote Desktop Protocol](https://attack.mitre.org/techniques/T1021/001/) | Direct | One account and IP establish remote interactive logons to four Windows hosts | [YARA-L](../google-secops-yaral/identity-saas/rdp_success_fanout.yaral) |
+| [T1021.004 SSH](https://attack.mitre.org/techniques/T1021/004/) | Direct | One source and account log in successfully to six SSH servers in five minutes | [YARA-L](../google-secops-yaral/vpn-remote-access/ssh_success_fanout.yaral) |
+| [T1114.002 Remote Email Collection](https://attack.mitre.org/techniques/T1114/002/) | Direct | One Exchange actor accesses five distinct mailboxes in fifteen minutes | [YARA-L](../google-secops-yaral/email-security/exchange_multi_mailbox.yaral) |
+| [T1127.001 MSBuild](https://attack.mitre.org/techniques/T1127/001/) | Partial | MSBuild references a project under a temporary Windows path | [YARA-L](../google-secops-yaral/windows-endpoint/msbuild_temp_project.yaral) · [Falcon](../crowdstrike-cql/windows-endpoint/msbuild_temp_project.cql) · [S1](../sentinelone-dv/windows-endpoint/msbuild_temp_project.s1ql) |
+| [T1218.007 Msiexec](https://attack.mitre.org/techniques/T1218/007/) | Direct | Windows Installer requests a remote MSI with reduced UI | [YARA-L](../google-secops-yaral/windows-endpoint/msiexec_remote_quiet.yaral) · [Falcon](../crowdstrike-cql/windows-endpoint/msiexec_remote_quiet.cql) · [S1](../sentinelone-dv/windows-endpoint/msiexec_remote_quiet.s1ql) |
+| [T1219.001 IDE Tunneling](https://attack.mitre.org/techniques/T1219/001/) | Direct | VS Code CLI requests persistent remote tunnel service installation | [YARA-L](../google-secops-yaral/windows-endpoint/ide_tunnel_service.yaral) · [Falcon](../crowdstrike-cql/windows-endpoint/ide_tunnel_service.cql) · [S1](../sentinelone-dv/windows-endpoint/ide_tunnel_service.s1ql) |
+| [T1484.001 Group Policy Modification](https://attack.mitre.org/techniques/T1484/001/) | Direct | A Group Policy object has a path or extension attribute modified | [YARA-L](../google-secops-yaral/identity-saas/gpo_extension_change.yaral) |
+| [T1485.001 Lifecycle-Triggered Deletion](https://attack.mitre.org/techniques/T1485/001/) | Partial | S3 lifecycle configuration references one-day expiration | [YARA-L](../google-secops-yaral/cloud-infrastructure/s3_lifecycle_expiry.yaral) |
+| [T1546.007 Netsh Helper DLL](https://attack.mitre.org/techniques/T1546/007/) | Direct | Netsh requests registration of a helper library | [YARA-L](../google-secops-yaral/windows-endpoint/netsh_helper.yaral) · [Falcon](../crowdstrike-cql/windows-endpoint/netsh_helper.cql) · [S1](../sentinelone-dv/windows-endpoint/netsh_helper.s1ql) |
+| [T1546.017 Udev Rules](https://attack.mitre.org/techniques/T1546/017/) | Partial | Linux copy references a temporary file and a udev rule directory | [YARA-L](../google-secops-yaral/linux-macos/udev_rule_copy.yaral) · [Falcon](../crowdstrike-cql/linux-macos/udev_rule_copy.cql) · [S1](../sentinelone-dv/linux-macos/udev_rule_copy.s1ql) |
+| [T1547.013 XDG Autostart Entries](https://attack.mitre.org/techniques/T1547/013/) | Partial | Linux copy references temporary storage and an XDG autostart entry | [YARA-L](../google-secops-yaral/linux-macos/xdg_autostart_copy.yaral) · [Falcon](../crowdstrike-cql/linux-macos/xdg_autostart_copy.cql) · [S1](../sentinelone-dv/linux-macos/xdg_autostart_copy.s1ql) |
+| [T1555.001 Keychain](https://attack.mitre.org/techniques/T1555/001/) | Direct | The macOS security utility requests a decrypted keychain dump | [YARA-L](../google-secops-yaral/linux-macos/keychain_dump.yaral) · [Falcon](../crowdstrike-cql/linux-macos/keychain_dump.cql) · [S1](../sentinelone-dv/linux-macos/keychain_dump.s1ql) |
+| [T1558.004 AS-REP Roasting](https://attack.mitre.org/techniques/T1558/004/) | Partial | One source requests successful Kerberos tickets without preauthentication for three accounts | [YARA-L](../google-secops-yaral/identity-saas/asrep_no_preauth.yaral) |
+| [T1560.001 Archive via Utility](https://attack.mitre.org/techniques/T1560/001/) | Partial | 7-Zip requests password protected archive creation involving Documents | [YARA-L](../google-secops-yaral/windows-endpoint/archive_sensitive_files.yaral) · [Falcon](../crowdstrike-cql/windows-endpoint/archive_sensitive_files.cql) · [S1](../sentinelone-dv/windows-endpoint/archive_sensitive_files.s1ql) |
+| [T1567.001 Exfiltration to Code Repository](https://attack.mitre.org/techniques/T1567/001/) | Direct | DLP confirms a completed sensitive file upload to an unmanaged code repository | [YARA-L](../google-secops-yaral/database-dlp-storage/external_repo_upload.yaral) |
+| [T1567.004 Exfiltration Over Webhook](https://attack.mitre.org/techniques/T1567/004/) | Partial | An allowed outbound Discord webhook POST sends at least one MiB and receives a success status | [YARA-L](../google-secops-yaral/web-proxy/webhook_upload.yaral) |
+| [T1578.001 Create Snapshot](https://attack.mitre.org/techniques/T1578/001/) | Partial | Azure requests writes to five distinct snapshot resources within ten minutes | [YARA-L](../google-secops-yaral/cloud-infrastructure/azure_snapshot_fanout.yaral) |
+| [T1578.003 Delete Cloud Instance](https://attack.mitre.org/techniques/T1578/003/) | Direct | One actor requests deletion of five distinct Compute Engine instances | [YARA-L](../google-secops-yaral/cloud-infrastructure/gcp_compute_delete.yaral) |
+| [T1602.002 Network Device Configuration Dump](https://attack.mitre.org/techniques/T1602/002/) | Direct | A network operator requests configurations on five devices in five minutes | [YARA-L](../google-secops-yaral/network-firewall/network_config_sweep.yaral) |
+| [T1619 Cloud Storage Object Discovery](https://attack.mitre.org/techniques/T1619/) | Direct | A caller requests object listings across ten S3 buckets | [YARA-L](../google-secops-yaral/cloud-infrastructure/aws_bucket_listing.yaral) |
+| [T1621 Multi-Factor Authentication Request Generation](https://attack.mitre.org/techniques/T1621/) | Partial | Five distinct rejected push notifications target one user in five minutes | [YARA-L](../google-secops-yaral/identity-saas/mfa_push_denials.yaral) |
+| [T1686.003 Windows Host Firewall](https://attack.mitre.org/techniques/T1686/003/) | Direct | Netsh requests disabling all Windows firewall profiles | [YARA-L](../google-secops-yaral/windows-endpoint/firewall_all_off.yaral) · [Falcon](../crowdstrike-cql/windows-endpoint/firewall_all_off.cql) · [S1](../sentinelone-dv/windows-endpoint/firewall_all_off.s1ql) |
+| [T1688 Safe Mode Boot](https://attack.mitre.org/techniques/T1688/) | Direct | Boot configuration requests minimal Safe Mode | [YARA-L](../google-secops-yaral/windows-endpoint/safeboot_config.yaral) · [Falcon](../crowdstrike-cql/windows-endpoint/safeboot_config.cql) · [S1](../sentinelone-dv/windows-endpoint/safeboot_config.s1ql) |
+| [T1698 Indirect Prompt Injection](https://attack.mitre.org/techniques/T1698/) | Direct | A gateway allows a positive injection finding attributed to retrieved or external content | [YARA-L](../google-secops-yaral/ai-ml-threats/indirect_prompt_injection.yaral) |
+| [T1699 Direct Prompt Injection](https://attack.mitre.org/techniques/T1699/) | Direct | A gateway allows a positive injection finding attributed to user input | [YARA-L](../google-secops-yaral/ai-ml-threats/direct_prompt_injection.yaral) |

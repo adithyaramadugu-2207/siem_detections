@@ -49,16 +49,15 @@ central = {
     'unexpected_saml_signer':['%successful_signed_saml_logins','%privileged_saml_users','%protected_saml_apps','not $e.target.resource.name in %authorized_saml_signers'],
 }
 selected={r['Family']:k for k,r in review.items() if r['Disposition']=='Added'}
-assert set(selected)=={'detect_'+n for n in examples.keys() | central.keys()}
+assert set(selected)==(examples.keys() | central.keys())
 for name,key in selected.items():
     entry=families[name]
     y=(root/entry['YARA-L']).read_text(encoding='utf8')
-    short=name.removeprefix('detect_')
-    if short in central:
+    if name in central:
         assert not entry['CQL'] and not entry['S1QL']
-        assert all(term in y for term in central[short]), name
+        assert all(term in y for term in central[name]), name
         assert 'action = "ALLOW"' in y
-        if short=='replaced_image_control_channel':
+        if name=='replaced_image_control_channel':
             assert y.count('hostname = $host') == y.count('product_specific_process_id = $guid') == 2
         else:
             fingerprint = re.search(r'resource.name = /(.+)/',y)[1]
@@ -68,18 +67,18 @@ for name,key in selected.items():
     s = (root / entry['S1QL']).read_text(encoding='utf8')
     patterns = re.findall(r'(?m)^    \$e.target.process.command_line = /(.+)/ nocase', y)
     assert patterns == re.findall(r'CommandLine=/(.+)/i', c)
-    assert len(patterns) == len(examples[short])
-    for pat, sample in zip(patterns, examples[short]):
+    assert len(patterns) == len(examples[name])
+    for pat, sample in zip(patterns, examples[name]):
         assert re.search(pat, sample, re.I) and not re.search(pat, 'neutral', re.I), (name, pat)
     image = re.search(r'TgtProcName = "([^"]+)"', s)[1]
     for pat in (re.search(r'full_path = /(.+)/ nocase', y)[1], re.search(r'ImageFileName=/(.+)/i', c)[1]):
         assert re.search(pat, image) and not re.search(pat, 'other'+image)
-    fragments = ''.join(examples[short]).lower()
+    fragments = ''.join(examples[name]).lower()
     literals = re.findall(r'AND TgtProcCmdLine ContainsCIS "([^"]+)"', s)
     assert literals and all(term.lower() in fragments for term in literals), name
-    if short=='proc_memory_write':
+    if name=='proc_memory_write':
         assert not re.search(patterns[0], ' if=/proc/123/mem ')
         assert not re.search(patterns[0], ' of=/proc/self/mem ')
-    if short=='temporary_app_signing':
+    if name=='temporary_app_signing':
         assert not re.search(patterns[-1], '/Applications/sample.app')
 print('50 decisions, five endpoint pairs and two central rules checked')

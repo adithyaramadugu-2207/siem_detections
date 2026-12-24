@@ -1,20 +1,20 @@
 ID,Technique,Tactics,Disposition,Evidence area,Decision,Family
-T1003.005,Cached Domain Credentials,TA0006 Credential Access,Direct,SIEM + EDR,Registry console requests a numbered cached domain logon value.,priority_domain_cache_query
-T1003.007,Proc Filesystem,TA0006 Credential Access,Partial,SIEM + EDR,Search utility looks for password references in a numbered process environment.,priority_proc_environment_password
-T1006,Direct Volume Access,TA0005 Stealth,Direct,SIEM + EDR,Disk copying utility reads a whole disk device into temporary storage.,priority_raw_disk_to_temp
+T1003.005,Cached Domain Credentials,TA0006 Credential Access,Direct,SIEM + EDR,Registry console requests a numbered cached domain logon value.,domain_cache_query
+T1003.007,Proc Filesystem,TA0006 Credential Access,Partial,SIEM + EDR,Search utility looks for password references in a numbered process environment.,proc_environment_password
+T1006,Direct Volume Access,TA0005 Stealth,Direct,SIEM + EDR,Disk copying utility reads a whole disk device into temporary storage.,raw_disk_to_temp
 T1011.001,Exfiltration Over Bluetooth,TA0010 Exfiltration,Deferred,Bluetooth,"Require Bluetooth object transfer completion, receiver device ID and content classification.",
 T1021.003,Distributed Component Object Model,TA0008 Lateral Movement,Deferred,Remote sessions,Resolve COM activation to a remote caller and process on the receiving host.,
-T1021.005,VNC,TA0008 Lateral Movement,Direct,SIEM Only,One account opens VNC sessions to three protected hosts through a remote access gateway in five minutes.,priority_vnc_jump_fanout
+T1021.005,VNC,TA0008 Lateral Movement,Direct,SIEM Only,One account opens VNC sessions to three protected hosts through a remote access gateway in five minutes.,vnc_jump_fanout
 T1021.007,Cloud Services,TA0008 Lateral Movement,Deferred,Remote sessions,Join cloud service access to a newly reached workload or second security boundary.,
 T1029,Scheduled Transfer,TA0010 Exfiltration,Deferred,Transfer patterns,Baseline recurring transfer intervals by actor and destination and exclude backup schedules.,
 T1030,Data Transfer Size Limits,TA0010 Exfiltration,Deferred,Transfer patterns,Identify repeated deliberate chunking of one sensitive object across completed outbound requests.,
 T1037.003,Network Logon Script,"TA0003 Persistence, TA0004 Privilege Escalation",Deferred,Scheduled startup,Join the effective directory logon script assignment to an unexpected share change and client execution.,
-T1037.004,RC Scripts,"TA0003 Persistence, TA0004 Privilege Escalation",Direct,SIEM + EDR,A temporary file is copied over the system rc.local startup script.,priority_rc_local_replace
+T1037.004,RC Scripts,"TA0003 Persistence, TA0004 Privilege Escalation",Direct,SIEM + EDR,A temporary file is copied over the system rc.local startup script.,rc_local_replace
 T1037.005,Startup Items,"TA0003 Persistence, TA0004 Privilege Escalation",Deferred,Scheduled startup,Inventory hosts supporting legacy StartupItems and verify launch from a newly modified bundle.,
 T1048.001,Exfiltration Over Symmetric Encrypted Non-C2 Protocol,TA0010 Exfiltration,Deferred,Protocol attribution,"Require evidence of the actual encryption method, sensitive upload and independent channel attribution. TLS alone is ambiguous.",
 T1048.002,Exfiltration Over Asymmetric Encrypted Non-C2 Protocol,TA0010 Exfiltration,Deferred,Protocol attribution,"Require evidence of the actual encryption method, sensitive upload and independent channel attribution. TLS alone is ambiguous.",
-T1048.003,Exfiltration Over Unencrypted Non-C2 Protocol,TA0010 Exfiltration,Partial,SIEM Only,DLP confirms a sensitive file transfer to an unmanaged external host using cleartext FTP.,priority_sensitive_plaintext_ftp
-T1053.002,At,"TA0002 Execution, TA0003 Persistence, TA0004 Privilege Escalation",Direct,SIEM + EDR,A one-time scheduler reads a temporary job file for immediate or relative execution.,priority_at_temp_job
+T1048.003,Exfiltration Over Unencrypted Non-C2 Protocol,TA0010 Exfiltration,Partial,SIEM Only,DLP confirms a sensitive file transfer to an unmanaged external host using cleartext FTP.,sensitive_plaintext_ftp
+T1053.002,At,"TA0002 Execution, TA0003 Persistence, TA0004 Privilege Escalation",Direct,SIEM + EDR,A one-time scheduler reads a temporary job file for immediate or relative execution.,at_temp_job
 T1055.001,Dynamic-link Library Injection,"TA0005 Stealth, TA0004 Privilege Escalation",Deferred,Runtime tracing,Verify cross-process write and remote load of the same DLL with loader and target provenance.,
 T1055.002,Portable Executable Injection,"TA0005 Stealth, TA0004 Privilege Escalation",Deferred,Runtime tracing,Validate a foreign executable image in target memory and transfer of execution into that region.,
 T1055.003,Thread Execution Hijacking,"TA0005 Stealth, TA0004 Privilege Escalation",Deferred,Runtime tracing,Observe actual thread context manipulation or APC dispatch to a foreign region with source attribution.,
@@ -28,10 +28,10 @@ T1055.013,Process Doppelgänging,"TA0005 Stealth, TA0004 Privilege Escalation",D
 T1055.014,VDSO Hijacking,"TA0005 Stealth, TA0004 Privilege Escalation",Deferred,Runtime tracing,Validate modified VDSO mappings against the running kernel and capture the writer.,
 T1055.015,ListPlanting,"TA0005 Stealth, TA0004 Privilege Escalation",Deferred,Runtime tracing,Trace window memory or list control manipulation and resulting callback execution in the owner process.,
 T1078.001,Default Accounts,"TA0005 Stealth, TA0003 Persistence, TA0004 Privilege Escalation, TA0001 Initial Access",Deferred,Account inventory,Require a verified factory account inventory and successful access outside commissioning workflows.,
-T1078.003,Local Accounts,"TA0005 Stealth, TA0003 Persistence, TA0004 Privilege Escalation, TA0001 Initial Access",Direct,SIEM Only,One client successfully uses local administrator identities on three member computers in five minutes.,priority_local_admin_remote_fanout
+T1078.003,Local Accounts,"TA0005 Stealth, TA0003 Persistence, TA0004 Privilege Escalation, TA0001 Initial Access",Direct,SIEM Only,One client successfully uses local administrator identities on three member computers in five minutes.,local_admin_remote_fanout
 T1106,Native API,TA0002 Execution,Deferred,Runtime tracing,Require API or module load provenance tied to anomalous execution. Ordinary calls and shared libraries are pervasive.,
 T1110.002,Password Cracking,TA0006 Credential Access,Deferred,Offline processing,Require evidence of unauthorized processing of credential material. Online failures cannot reveal offline activity.,
-T1110.004,Credential Stuffing,TA0006 Credential Access,Partial,SIEM Only,AWS WAF flags compromised credentials for five distinct login identities from one client on one application.,priority_compromised_credential_burst
+T1110.004,Credential Stuffing,TA0006 Credential Access,Partial,SIEM Only,AWS WAF flags compromised credentials for five distinct login identities from one client on one application.,compromised_credential_burst
 T1111,Multi-Factor Authentication Interception,TA0006 Credential Access,Deferred,Identity provenance,Tie the challenged session to intercepted factors or unauthorized browser control with independent session evidence.,
 T1129,Shared Modules,TA0002 Execution,Deferred,Runtime tracing,Require API or module load provenance tied to anomalous execution. Ordinary calls and shared libraries are pervasive.,
 T1134.001,Token Impersonation/Theft,"TA0005 Stealth, TA0004 Privilege Escalation",Deferred,Token tracing,"Record token identity, creation or duplication operation and effective process context across the privilege change.",
@@ -47,7 +47,7 @@ T1176.001,Browser Extensions,TA0003 Persistence,Deferred,Application changes,"Co
 T1176.002,IDE Extensions,TA0003 Persistence,Deferred,Application changes,"Collect verified extension ID, publisher and effective installation in the browser or IDE. Package access alone is insufficient.",
 T1185,Browser Session Hijacking,TA0009 Collection,Deferred,Identity provenance,Tie the challenged session to intercepted factors or unauthorized browser control with independent session evidence.,
 T1199,Trusted Relationship,TA0001 Initial Access,Deferred,Remote sessions,Map partner tenancy and delegation chain to unapproved downstream access.,
-T1207,Rogue Domain Controller,TA0112 Defense Impairment,Partial,SIEM Only,An unexpected principal creates a directory replication settings object on a domain controller.,priority_directory_replica_creation
+T1207,Rogue Domain Controller,TA0112 Defense Impairment,Partial,SIEM Only,An unexpected principal creates a directory replication settings object on a domain controller.,directory_replica_creation
 T1219.003,Remote Access Hardware,TA0011 Command and Control,Deferred,Remote hardware,Validate remote hardware inventory and management-plane sessions against physical deployment records.,
 T1505.002,Transport Agent,TA0003 Persistence,Deferred,Service installation,Require Exchange transport agent registration and actual load from a nonbaseline assembly.,
 T1505.004,IIS Components,TA0003 Persistence,Deferred,Service installation,Correlate IIS module configuration changes with unexpected worker module loads.,
@@ -55,10 +55,10 @@ T1505.006,vSphere Installation Bundles,TA0003 Persistence,Deferred,Service insta
 T1528,Steal Application Access Token,TA0006 Credential Access,Deferred,Identity provenance,"Distinguish token theft from use via issuance, token fingerprint and independently verified client binding.",
 T1543.005,Container Service,"TA0003 Persistence, TA0004 Privilege Escalation",Deferred,Service installation,Verify persistent service configuration and runtime container re-creation beyond a single workload launch.,
 T1546.001,Change Default File Association,"TA0004 Privilege Escalation, TA0003 Persistence",Deferred,Trigger integrity,Resolve changed handler or COM registration to a newly effective executable and triggering application.,
-T1546.002,Screensaver,"TA0004 Privilege Escalation, TA0003 Persistence",Direct,SIEM + EDR,Registry console points the screen saver at a public user directory.,priority_public_screensaver
+T1546.002,Screensaver,"TA0004 Privilege Escalation, TA0003 Persistence",Direct,SIEM + EDR,Registry console points the screen saver at a public user directory.,public_screensaver
 T1546.005,Trap,"TA0004 Privilege Escalation, TA0003 Persistence",Deferred,Trigger integrity,Collect shell builtin audit and signal-triggered execution. Process creation misses in-session trap changes.,
 T1546.006,LC_LOAD_DYLIB Addition,"TA0004 Privilege Escalation, TA0003 Persistence",Deferred,Trigger integrity,Inspect changed Mach-O load commands and subsequent dylib resolution against signed originals.,
-T1546.008,Accessibility Features,"TA0004 Privilege Escalation, TA0003 Persistence",Direct,SIEM + EDR,Registry console sets a debugger for the Sticky Keys executable.,priority_accessibility_debugger
+T1546.008,Accessibility Features,"TA0004 Privilege Escalation, TA0003 Persistence",Direct,SIEM + EDR,Registry console sets a debugger for the Sticky Keys executable.,accessibility_debugger
 T1546.011,Application Shimming,"TA0004 Privilege Escalation, TA0003 Persistence",Deferred,Trigger integrity,Verify shim database registration and an affected executable resolving the new shim.,
 T1546.013,PowerShell Profile,"TA0004 Privilege Escalation, TA0003 Persistence",Deferred,Trigger integrity,Attribute profile content changes and verify sourcing during a new PowerShell session.,
 T1546.014,Emond,"TA0004 Privilege Escalation, TA0003 Persistence",Deferred,Trigger integrity,Establish emond availability and active rule consumption on supported legacy macOS hosts.,
@@ -68,16 +68,16 @@ T1547.002,Authentication Package,"TA0003 Persistence, TA0004 Privilege Escalatio
 T1547.007,Re-opened Applications,"TA0003 Persistence, TA0004 Privilege Escalation",Deferred,Startup state,"Require effective macOS restart or login item state, user consent and launch provenance.",
 T1547.008,LSASS Driver,"TA0003 Persistence, TA0004 Privilege Escalation",Deferred,Startup state,Verify effective LSA authentication package or driver registration and module load. Security package writes alone are distinct.,
 T1547.009,Shortcut Modification,"TA0003 Persistence, TA0004 Privilege Escalation",Deferred,Startup state,Parse the changed shortcut destination and confirm its use from a startup location.,
-T1547.010,Port Monitors,"TA0003 Persistence, TA0004 Privilege Escalation",Direct,SIEM + EDR,Registry console assigns a DLL to a print port monitor.,priority_print_monitor_driver
+T1547.010,Port Monitors,"TA0003 Persistence, TA0004 Privilege Escalation",Direct,SIEM + EDR,Registry console assigns a DLL to a print port monitor.,print_monitor_driver
 T1547.012,Print Processors,"TA0003 Persistence, TA0004 Privilege Escalation",Deferred,Startup state,Verify print processor installation and loaded driver with publisher history. Port monitors are separate.,
-T1547.014,Active Setup,"TA0003 Persistence, TA0004 Privilege Escalation",Direct,SIEM + EDR,An Active Setup component receives a PowerShell startup command.,priority_active_setup_shell
+T1547.014,Active Setup,"TA0003 Persistence, TA0004 Privilege Escalation",Direct,SIEM + EDR,An Active Setup component receives a PowerShell startup command.,active_setup_shell
 T1547.015,Login Items,"TA0003 Persistence, TA0004 Privilege Escalation",Deferred,Startup state,"Require effective macOS restart or login item state, user consent and launch provenance.",
 T1548.002,Bypass User Account Control,TA0004 Privilege Escalation,Deferred,Elevation,Correlate the broker or prompt with new elevated token integrity and the requesting subject.,
 T1548.004,Elevated Execution with Prompt,TA0004 Privilege Escalation,Deferred,Elevation,Correlate the broker or prompt with new elevated token integrity and the requesting subject.,
-T1548.005,Temporary Elevated Cloud Access,TA0004 Privilege Escalation,Direct,SIEM Only,Entra records completed activation of a protected directory role by an unexpected beneficiary.,priority_unapproved_pim_activation
+T1548.005,Temporary Elevated Cloud Access,TA0004 Privilege Escalation,Direct,SIEM Only,Entra records completed activation of a protected directory role by an unexpected beneficiary.,unapproved_pim_activation
 T1548.006,TCC Manipulation,TA0004 Privilege Escalation,Deferred,Elevation,Verify effective TCC permission changes and subsequent protected resource access.,
 T1550.001,Application Access Token,TA0008 Lateral Movement,Deferred,Identity provenance,"Distinguish token theft from use via issuance, token fingerprint and independently verified client binding.",
-T1552.006,Group Policy Preferences,TA0006 Credential Access,Direct,SIEM + EDR,String search targets the legacy password attribute in SYSVOL policy XML.,priority_gpp_secret_search
+T1552.006,Group Policy Preferences,TA0006 Credential Access,Direct,SIEM + EDR,String search targets the legacy password attribute in SYSVOL policy XML.,gpp_secret_search
 T1552.008,Chat Messages,TA0006 Credential Access,Deferred,Secret classification,Require audited secret-oriented queries in messaging systems and classified search results.,
 T1553.002,Code Signing,TA0112 Defense Impairment,Deferred,Trust provenance,Collect signing or trust configuration changes and independent verification of affected artifacts.,
 T1553.003,SIP and Trust Provider Hijacking,TA0112 Defense Impairment,Deferred,Trust provenance,Collect signing or trust configuration changes and independent verification of affected artifacts.,
@@ -87,9 +87,9 @@ T1554,Compromise Host Software Binary,TA0003 Persistence,Deferred,Trust provenan
 T1555.002,Securityd Memory,TA0006 Credential Access,Deferred,Protected reads,Require caller-attributed access to securityd memory rather than a keychain command.,
 T1555.004,Windows Credential Manager,TA0006 Credential Access,Deferred,Protected reads,Identify actual vault reads by non-owner processes. Credential enumeration alone lacks retrieval evidence.,
 T1556.001,Domain Controller Authentication,"TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access",Deferred,Directory state,Require independent evidence of an altered controller or hybrid identity validation path.,
-T1556.003,Pluggable Authentication Modules,"TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access",Partial,SIEM + EDR,Copy utility replaces a protected PAM service configuration from temporary storage.,priority_pam_stack_replace
+T1556.003,Pluggable Authentication Modules,"TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access",Partial,SIEM + EDR,Copy utility replaces a protected PAM service configuration from temporary storage.,pam_stack_replace
 T1556.004,Network Device Authentication,"TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access",Deferred,Authentication provider,Collect a device AAA configuration diff and successful authentication under the altered policy.,
-T1556.005,Reversible Encryption,"TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access",Direct,SIEM Only,A directory change enables reversible password storage for an account.,priority_reversible_password_enabled
+T1556.005,Reversible Encryption,"TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access",Direct,SIEM Only,A directory change enables reversible password storage for an account.,reversible_password_enabled
 T1556.007,Hybrid Identity,"TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access",Deferred,Directory state,Require independent evidence of an altered controller or hybrid identity validation path.,
 T1556.008,Network Provider DLL,"TA0112 Defense Impairment, TA0003 Persistence, TA0006 Credential Access",Deferred,Authentication provider,"Verify network provider order change, associated provider module and subsequent load.",
 T1558.002,Silver Ticket,TA0006 Credential Access,Deferred,Ticket or certificate issuance,Reconcile service-side ticket use against complete KDC issuance records and service key context.,
@@ -102,14 +102,14 @@ T1574.008,Path Interception by Search Order Hijacking,"TA0005 Stealth, TA0002 Ex
 T1574.009,Path Interception by Unquoted Path,"TA0005 Stealth, TA0002 Execution",Deferred,Load resolution,"Resolve actual loader choice, writable candidate path and expected executable or library under the affected identity.",
 T1574.010,Services File Permissions Weakness,"TA0005 Stealth, TA0002 Execution",Deferred,Write permissions,"Demonstrate effective write permission, unauthorized change and privileged use of the modified object.",
 T1574.011,Services Registry Permissions Weakness,"TA0005 Stealth, TA0002 Execution",Deferred,Write permissions,"Demonstrate effective write permission, unauthorized change and privileged use of the modified object.",
-T1574.012,COR_PROFILER,"TA0005 Stealth, TA0002 Execution",Partial,SIEM + EDR,A persistent CLR profiler path references a library in a public directory.,priority_profiler_public_library
+T1574.012,COR_PROFILER,"TA0005 Stealth, TA0002 Execution",Partial,SIEM + EDR,A persistent CLR profiler path references a library in a public directory.,profiler_public_library
 T1574.013,KernelCallbackTable,"TA0005 Stealth, TA0002 Execution",Deferred,Runtime tracing,Trace a changed callback table and execution in the affected process.,
 T1574.014,AppDomainManager,"TA0005 Stealth, TA0002 Execution",Deferred,Load resolution,Correlate managed runtime configuration overrides with actual loading of the unexpected domain manager.,
 T1606.001,Web Cookies,TA0006 Credential Access,Deferred,Identity provenance,Require cryptographic validation verdicts and issuer history for the accepted cookie or assertion. Reuse does not establish forgery.,
 T1606.002,SAML Tokens,TA0006 Credential Access,Deferred,Identity provenance,Require cryptographic validation verdicts and issuer history for the accepted cookie or assertion. Reuse does not establish forgery.,
 T1620,Reflective Code Loading,TA0005 Stealth,Deferred,Runtime tracing,Require runtime evidence of an in-memory image loader and execution outside normal file-backed mappings.,
 T1649,Steal or Forge Authentication Certificates,TA0006 Credential Access,Deferred,Ticket or certificate issuance,"Bind certificate enrollment or key export to requester, template permissions and subsequent identity use.",
-T1671,Cloud Application Integration,TA0003 Persistence,Direct,SIEM Only,An unexpected actor installs an unapproved GitHub App in a protected organization.,priority_unapproved_github_app
+T1671,Cloud Application Integration,TA0003 Persistence,Direct,SIEM Only,An unexpected actor installs an unapproved GitHub App in a protected organization.,unapproved_github_app
 T1674,Input Injection,TA0002 Execution,Deferred,Control integrity,Verify injected input provenance against active session and authorized accessibility tools.,
 T1685.003,Modify or Spoof Tool UI,TA0112 Defense Impairment,Deferred,Control integrity,Compare independent sensor health and policy history with reported interface or autonomous defense state.,
 T1685.007,Impair Autonomous Defenses,TA0112 Defense Impairment,Deferred,Control integrity,Compare independent sensor health and policy history with reported interface or autonomous defense state.,

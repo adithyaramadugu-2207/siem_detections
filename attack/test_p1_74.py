@@ -55,24 +55,23 @@ central = {
     'hourly_sensitive_transfer':['$actor, $site, $policy over 150m','%completed_upload_events','timestamp.get_hour','timestamp.get_minute','sent_bytes > 0'],
 }
 selected={r['Family']:k for k,r in review.items() if r['Disposition']=='Added'}
-assert set(selected)=={'watch_'+n for n in examples.keys() | central.keys()}
+assert set(selected)==(examples.keys() | central.keys())
 for name,key in selected.items():
     entry=families[name]
     y=(root/entry['YARA-L']).read_text(encoding='utf8')
-    short=name.removeprefix('watch_')
-    if short in central:
+    if name in central:
         assert not entry['CQL'] and not entry['S1QL']
-        assert all(term in y for term in central[short]), name
-        if short!='certificate_identity_conflict':
+        assert all(term in y for term in central[name]), name
+        if name!='certificate_identity_conflict':
             assert 'action = "ALLOW"' in y
-        if short=='hourly_sensitive_transfer':
+        if name=='hourly_sensitive_transfer':
             hours, minutes = map(int, re.search(r'\$hours >= (\d+) and \$minutes = (\d+)',y).groups())
             def cadence(times):
                 return len({h for h,m in times}) >= hours and len({m for h,m in times}) == minutes
             assert cadence([(23,5),(0,5),(1,5)])
             assert not cadence([(23,5),(0,5),(1,6)])
             assert not cadence([(23,5),(0,5),(0,5)])
-        if short=='access_token_device_conflict':
+        if name=='access_token_device_conflict':
             thresholds = list(map(int,re.findall(r'>= (\d+)',y)))
             assert thresholds == [2,2,2]
             def conflict(events):
@@ -85,17 +84,17 @@ for name,key in selected.items():
     s = (root / entry['S1QL']).read_text(encoding='utf8')
     patterns = re.findall(r'(?m)^    \$e.target.process.command_line = /(.+)/ nocase', y)
     assert patterns == re.findall(r'CommandLine=/(.+)/i', c)
-    assert len(patterns) == len(examples[short])
-    for pat, sample in zip(patterns, examples[short]):
+    assert len(patterns) == len(examples[name])
+    for pat, sample in zip(patterns, examples[name]):
         assert re.search(pat, sample, re.I) and not re.search(pat, 'neutral', re.I), (name, pat)
     image = re.search(r'TgtProcName = "([^"]+)"', s)[1]
     for pat in (re.search(r'full_path = /(.+)/ nocase', y)[1], re.search(r'ImageFileName=/(.+)/i', c)[1]):
         assert re.search(pat, image) and not re.search(pat, 'other'+image)
-    fragments = ''.join(examples[short]).lower()
+    fragments = ''.join(examples[name]).lower()
     literals = re.findall(r'AND TgtProcCmdLine ContainsCIS "([^"]+)"', s)
     assert literals and all(term.lower() in fragments for term in literals), name
-    if short=='test_signing_enabled':
+    if name=='test_signing_enabled':
         assert not re.search(patterns[-1], ' testsigning off', re.I)
-    if short=='emond_rule_stage':
+    if name=='emond_rule_stage':
         assert not re.search(patterns[1], ' /etc/emond.d/rules.old')
 print('74 decisions, ten endpoint pairs and five central selections checked')

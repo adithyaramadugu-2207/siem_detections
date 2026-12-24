@@ -34,7 +34,7 @@ for k,r in review.items():
         assert r['Family'] in entries[k]['comment']
         assert r['Visibility'] == families[r['Family']]['Visibility']
         assert r['Family'] in matrix[k][r['Visibility']+' families'].split(', ')
-assert families['gap_mavinject_library']['Enterprise IDs']=='T1218.013, T1055.001'
+assert families['mavinject_library']['Enterprise IDs']=='T1218.013, T1055.001'
 assert review['T1055.001']['Disposition']=='Remapped'
 
 examples = {
@@ -62,20 +62,19 @@ central = {
     'uniform_sensitive_uploads':['$actor, $site, $object_id, $size over 10m','count_distinct($e.metadata.product_log_id)','%sensitive_unmanaged_upload_policies'],
 }
 selected={r['Family']:k for k,r in review.items() if r['Disposition']=='Added'}
-assert set(selected)=={'signal_'+n for n in examples.keys() | central.keys()}
+assert set(selected)==(examples.keys() | central.keys())
 for name,key in selected.items():
     entry=families[name]
     y=(root/entry['YARA-L']).read_text(encoding='utf8')
-    short=name.removeprefix('signal_')
-    if short in central:
+    if name in central:
         assert not entry['CQL'] and not entry['S1QL']
-        assert all(term in y for term in central[short]), name
-        if short!='external_logon_script':
+        assert all(term in y for term in central[name]), name
+        if name!='external_logon_script':
             assert 'action = "ALLOW"' in y
-        if short=='hybrid_cloud_role_change':
+        if name=='hybrid_cloud_role_change':
             for field in ['network.session_id = $session','principal.user.userid = $actor','action = "ALLOW"']:
                 assert y.count(field)==2
-        if short=='uniform_sensitive_uploads':
+        if name=='uniform_sensitive_uploads':
             low,high,minimum=map(int,re.findall(r'(?:sent_bytes >= |sent_bytes < |parts >= )(\d+)',y))
             def triggers(records):
                 groups=defaultdict(set)
@@ -94,19 +93,19 @@ for name,key in selected.items():
     s = (root / entry['S1QL']).read_text(encoding='utf8')
     patterns = re.findall(r'(?m)^    \$e.target.process.command_line = /(.+)/ nocase', y)
     assert patterns == re.findall(r'CommandLine=/(.+)/i', c)
-    assert len(patterns) == len(examples[short])
-    for pat, sample in zip(patterns, examples[short]):
+    assert len(patterns) == len(examples[name])
+    for pat, sample in zip(patterns, examples[name]):
         assert re.search(pat, sample, re.I) and not re.search(pat, 'neutral', re.I), (name, pat)
     image = re.search(r'TgtProcName = "([^"]+)"', s)[1]
     for pat in (re.search(r'full_path = /(.+)/ nocase', y)[1], re.search(r'ImageFileName=/(.+)/i', c)[1]):
         assert re.search(pat, image) and not re.search(pat, 'other'+image)
-    fragments = ''.join(examples[short]).lower()
+    fragments = ''.join(examples[name]).lower()
     literals = re.findall(r'AND TgtProcCmdLine ContainsCIS "([^"]+)"', s)
     assert literals and all(term.lower() in fragments for term in literals), name
-    if short=='shim_install':
+    if name=='shim_install':
         assert 'not $e.target.process.command_line' in y and 'CommandLine!=' in c and 'AND NOT' in s
-    if short=='extension_insecure_update':
+    if name=='extension_insecure_update':
         assert not re.search(patterns[-1],'a'*32+';https://')
-    if short=='privileged_restart_container':
+    if name=='privileged_restart_container':
         assert not re.search(patterns[-1],' -v /data:/app')
 print('95 P1 decisions, 12 endpoint pairs, eight SIEM selections and one remapping checked')

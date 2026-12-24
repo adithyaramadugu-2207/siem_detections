@@ -40,7 +40,7 @@ These 35 SIEM-only rules aggregate events in a match window. Open a rule to chec
 26. [`k8s_exec_and_secrets_enum_burst`](k8s_exec_and_secrets_enum_burst.yaral)
 27. [`k8s_multi_namespace_lateral_traversal`](k8s_multi_namespace_lateral_traversal.yaral)
 28. [`linux_automated_discovery_privesc_burst`](linux_automated_discovery_privesc_burst.yaral)
-29. [`metrics_proxy_high_volume_http_post_exfil`](metrics_proxy_high_volume_http_post_exfil.yaral)
+29. [`proxy_repeated_large_post_egress`](proxy_repeated_large_post_egress.yaral)
 30. [`network_internal_lateral_port_host_scan`](network_internal_lateral_port_host_scan.yaral)
 31. [`network_outbound_bytes_exfiltration_volume`](network_outbound_bytes_exfiltration_volume.yaral)
 32. [`ot_ics_multi_plc_unscheduled_write_fanout`](ot_ics_multi_plc_unscheduled_write_fanout.yaral)

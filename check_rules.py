@@ -9,7 +9,7 @@ with Path('attack/rule-names.csv').open(encoding='utf8') as stream:
     catalog = list(csv.DictReader(stream))
 names = {r['Family']: r['Google SecOps rule'] for r in catalog}
 titles = {r['Family']: r['Rule name'] for r in catalog}
-assert not any(re.match(r'^(?:ckc|p[123])_', key) for key in [*names, *names.values()])
+assert not any(re.match(r'^(?:ckc|p[123]|v20|gap|review|parent|audit|priority|signal|watch|detect|metrics)_', key) for key in [*names, *names.values()])
 assert len(catalog) == len(names) == len(set(names.values()))
 assert all(re.fullmatch(r'[a-z][a-z0-9_]*', name) for name in names.values())
 

@@ -20,7 +20,7 @@ T1020.001,Traffic Duplication,TA0010 Exfiltration,P1,Outbound transfer,Correlate
 T1021.003,Distributed Component Object Model,TA0008 Lateral Movement,P1,Session attribution,Resolve remote COM activation to the calling client and a process on the destination.,
 T1021.005,VNC,TA0008 Lateral Movement,P1,Session attribution,"Join authentication method, token issuance or remote session identity to destination activity. A login alone is ambiguous.",
 T1021.007,Cloud Services,TA0008 Lateral Movement,P1,Session attribution,"Join authentication method, token issuance or remote session identity to destination activity. A login alone is ambiguous.",
-T1021.008,Direct Cloud VM Connections,TA0008 Lateral Movement,Selected,SIEM Only,Direct - An unapproved principal opens a Systems Manager session to a protected instance.,gap_ssm_session
+T1021.008,Direct Cloud VM Connections,TA0008 Lateral Movement,Selected,SIEM Only,Direct - An unapproved principal opens a Systems Manager session to a protected instance.,ssm_session
 T1025,Data from Removable Media,TA0009 Collection,P2,Collection and staging,Require sensitive object reads or content tracing plus staging provenance. File presence is insufficient.,
 T1027,Obfuscated Files or Information,TA0005 Stealth,Scope,Parent,Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.,
 T1027.001,Binary Padding,TA0005 Stealth,P2,Artifact analysis,"Need file structure, runtime behavior or trusted provenance to distinguish concealment from normal software.",
@@ -76,7 +76,7 @@ T1052.001,Exfiltration over USB,TA0010 Exfiltration,P2,Removable media,"Require 
 T1053,Scheduled Task/Job,"TA0002 Execution, TA0003 Persistence, TA0004 Privilege Escalation",Scope,Parent,Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.,
 T1053.002,At,"TA0002 Execution, TA0003 Persistence, TA0004 Privilege Escalation",P1,Persistence,Collect durable configuration changes with writer and subsequent execution. Baseline installation workflows.,
 T1053.006,Systemd Timers,"TA0002 Execution, TA0003 Persistence, TA0004 Privilege Escalation",P1,Persistence,Collect durable configuration changes with writer and subsequent execution. Baseline installation workflows.,
-T1053.007,Container Orchestration Job,"TA0002 Execution, TA0003 Persistence, TA0004 Privilege Escalation",Selected,SIEM Only,Direct - A non-deployer creates a scheduled workload in a Kubernetes system namespace.,gap_kubernetes_cronjob
+T1053.007,Container Orchestration Job,"TA0002 Execution, TA0003 Persistence, TA0004 Privilege Escalation",Selected,SIEM Only,Direct - A non-deployer creates a scheduled workload in a Kubernetes system namespace.,kubernetes_cronjob
 T1055.001,Dynamic-link Library Injection,"TA0005 Stealth, TA0004 Privilege Escalation",P1,Kernel or runtime tracing,"Need operation-level process, thread, image or token attribution. Process creation is insufficient.",
 T1055.002,Portable Executable Injection,"TA0005 Stealth, TA0004 Privilege Escalation",P1,Kernel or runtime tracing,"Need operation-level process, thread, image or token attribution. Process creation is insufficient.",
 T1055.003,Thread Execution Hijacking,"TA0005 Stealth, TA0004 Privilege Escalation",P1,Kernel or runtime tracing,"Need operation-level process, thread, image or token attribution. Process creation is insufficient.",
@@ -170,7 +170,7 @@ T1134.003,Make and Impersonate Token,"TA0005 Stealth, TA0004 Privilege Escalatio
 T1134.004,Parent PID Spoofing,"TA0005 Stealth, TA0004 Privilege Escalation",P1,Kernel or runtime tracing,"Need operation-level process, thread, image or token attribution. Process creation is insufficient.",
 T1134.005,SID-History Injection,"TA0005 Stealth, TA0004 Privilege Escalation",P1,Kernel or runtime tracing,"Need operation-level process, thread, image or token attribution. Process creation is insufficient.",
 T1135,Network Share Discovery,TA0007 Discovery,P2,Discovery,Require abnormal breadth or a suspicious caller. Routine inventory produces the same events.,
-T1136.002,Domain Account,TA0003 Persistence,Selected,SIEM Only,Direct - A single actor creates at least three domain users outside the provisioning workflow.,gap_domain_account_burst
+T1136.002,Domain Account,TA0003 Persistence,Selected,SIEM Only,Direct - A single actor creates at least three domain users outside the provisioning workflow.,domain_account_burst
 T1137,Office Application Startup,TA0003 Persistence,Scope,Parent,Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.,
 T1137.001,Office Template Macros,TA0003 Persistence,P1,Persistence,Collect durable configuration changes with writer and subsequent execution. Baseline installation workflows.,
 T1137.002,Office Test,TA0003 Persistence,P1,Persistence,Collect durable configuration changes with writer and subsequent execution. Baseline installation workflows.,
@@ -185,7 +185,7 @@ T1185,Browser Session Hijacking,TA0009 Collection,P1,Session attribution,"Join a
 T1187,Forced Authentication,TA0006 Credential Access,P2,Network interception,Require link or protocol telemetry with source identity and credential or traffic evidence.,
 T1195,Supply Chain Compromise,TA0001 Initial Access,Scope,Parent,Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.,
 T1195.003,Compromise Hardware Supply Chain,TA0001 Initial Access,P2,Delivery provenance,Validate hardware provenance and physical inspection evidence.,
-T1197,BITS Jobs,"TA0005 Stealth, TA0003 Persistence, TA0002 Execution",Selected,SIEM + EDR,Direct - BITS job notification configured to launch PowerShell.,gap_bits_shell_notify
+T1197,BITS Jobs,"TA0005 Stealth, TA0003 Persistence, TA0002 Execution",Selected,SIEM + EDR,Direct - BITS job notification configured to launch PowerShell.,bits_shell_notify
 T1199,Trusted Relationship,TA0001 Initial Access,P1,Session attribution,"Join authentication method, token issuance or remote session identity to destination activity. A login alone is ambiguous.",
 T1200,Hardware Additions,TA0001 Initial Access,P2,Removable media,"Require device identity, mount records and associated copy or execution activity.",
 T1201,Password Policy Discovery,TA0007 Discovery,P2,Discovery,Require abnormal breadth or a suspicious caller. Routine inventory produces the same events.,
@@ -213,10 +213,10 @@ T1218.001,Compiled HTML File,TA0005 Stealth,P2,Execution provenance,Identify a s
 T1218.002,Control Panel,TA0005 Stealth,P2,Execution provenance,Identify a specific runtime or utility with suspicious arguments and unusual parent or remote caller.,
 T1218.003,CMSTP,TA0005 Stealth,P2,Execution provenance,Identify a specific runtime or utility with suspicious arguments and unusual parent or remote caller.,
 T1218.004,InstallUtil,TA0005 Stealth,P2,Execution provenance,Identify a specific runtime or utility with suspicious arguments and unusual parent or remote caller.,
-T1218.008,Odbcconf,TA0005 Stealth,Selected,SIEM + EDR,Direct - ODBC configuration utility requests registration of a DLL from a temporary path.,gap_odbc_temp_library
+T1218.008,Odbcconf,TA0005 Stealth,Selected,SIEM + EDR,Direct - ODBC configuration utility requests registration of a DLL from a temporary path.,odbc_temp_library
 T1218.009,Regsvcs/Regasm,TA0005 Stealth,P2,Execution provenance,Identify a specific runtime or utility with suspicious arguments and unusual parent or remote caller.,
 T1218.012,Verclsid,TA0005 Stealth,P2,Execution provenance,Identify a specific runtime or utility with suspicious arguments and unusual parent or remote caller.,
-T1218.013,Mavinject,TA0005 Stealth,Selected,SIEM + EDR,Direct - Application virtualization injector targets a running process with a DLL.,gap_mavinject_library
+T1218.013,Mavinject,TA0005 Stealth,Selected,SIEM + EDR,Direct - Application virtualization injector targets a running process with a DLL.,mavinject_library
 T1218.014,MMC,TA0005 Stealth,P2,Execution provenance,Identify a specific runtime or utility with suspicious arguments and unusual parent or remote caller.,
 T1218.015,Electron Applications,TA0005 Stealth,P2,Execution provenance,Identify a specific runtime or utility with suspicious arguments and unusual parent or remote caller.,
 T1219,Remote Access Tools,TA0011 Command and Control,Scope,Parent,Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.,
@@ -273,14 +273,14 @@ T1543.005,Container Service,"TA0003 Persistence, TA0004 Privilege Escalation",P1
 T1546,Event Triggered Execution,"TA0004 Privilege Escalation, TA0003 Persistence",Scope,Parent,Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.,
 T1546.001,Change Default File Association,"TA0004 Privilege Escalation, TA0003 Persistence",P1,Persistence,Collect durable configuration changes with writer and subsequent execution. Baseline installation workflows.,
 T1546.002,Screensaver,"TA0004 Privilege Escalation, TA0003 Persistence",P1,Persistence,Collect durable configuration changes with writer and subsequent execution. Baseline installation workflows.,
-T1546.004,Unix Shell Configuration Modification,"TA0004 Privilege Escalation, TA0003 Persistence",Selected,SIEM + EDR,Partial - Bash command references a remote download and appends to a Bash startup file.,gap_bashrc_fetch_append
+T1546.004,Unix Shell Configuration Modification,"TA0004 Privilege Escalation, TA0003 Persistence",Selected,SIEM + EDR,Partial - Bash command references a remote download and appends to a Bash startup file.,bashrc_fetch_append
 T1546.005,Trap,"TA0004 Privilege Escalation, TA0003 Persistence",P1,Persistence,Collect durable configuration changes with writer and subsequent execution. Baseline installation workflows.,
 T1546.006,LC_LOAD_DYLIB Addition,"TA0004 Privilege Escalation, TA0003 Persistence",P1,Persistence,Collect durable configuration changes with writer and subsequent execution. Baseline installation workflows.,
 T1546.008,Accessibility Features,"TA0004 Privilege Escalation, TA0003 Persistence",P1,Persistence,Collect durable configuration changes with writer and subsequent execution. Baseline installation workflows.,
 T1546.009,AppCert DLLs,"TA0004 Privilege Escalation, TA0003 Persistence",P1,Persistence,Collect durable configuration changes with writer and subsequent execution. Baseline installation workflows.,
-T1546.010,AppInit DLLs,"TA0004 Privilege Escalation, TA0003 Persistence",Selected,SIEM + EDR,Direct - Registry console sets an AppInit DLL path.,gap_appinit_library
+T1546.010,AppInit DLLs,"TA0004 Privilege Escalation, TA0003 Persistence",Selected,SIEM + EDR,Direct - Registry console sets an AppInit DLL path.,appinit_library
 T1546.011,Application Shimming,"TA0004 Privilege Escalation, TA0003 Persistence",P1,Persistence,Collect durable configuration changes with writer and subsequent execution. Baseline installation workflows.,
-T1546.012,Image File Execution Options Injection,"TA0004 Privilege Escalation, TA0003 Persistence",Selected,SIEM + EDR,Direct - Registry console configures a debugger for an image launch.,gap_ifeo_debugger
+T1546.012,Image File Execution Options Injection,"TA0004 Privilege Escalation, TA0003 Persistence",Selected,SIEM + EDR,Direct - Registry console configures a debugger for an image launch.,ifeo_debugger
 T1546.013,PowerShell Profile,"TA0004 Privilege Escalation, TA0003 Persistence",P1,Persistence,Monitor profile writes outside provisioning and confirm execution in a new PowerShell session.,
 T1546.014,Emond,"TA0004 Privilege Escalation, TA0003 Persistence",P1,Persistence,Collect durable configuration changes with writer and subsequent execution. Baseline installation workflows.,
 T1546.015,Component Object Model Hijacking,"TA0004 Privilege Escalation, TA0003 Persistence",P1,Persistence,Collect durable configuration changes with writer and subsequent execution. Baseline installation workflows.,
@@ -308,16 +308,16 @@ T1550.001,Application Access Token,TA0008 Lateral Movement,P1,Session attributio
 T1550.002,Pass the Hash,TA0008 Lateral Movement,P1,Session attribution,Pair provider-confirmed hash reuse with an attributed NTLM logon on the destination. NTLM alone is common.,
 T1550.003,Pass the Ticket,TA0008 Lateral Movement,P1,Session attribution,Require ticket reuse across independent host identities and domain-wide issuance records.,
 T1552,Unsecured Credentials,TA0006 Credential Access,Scope,Parent,Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.,
-T1552.002,Credentials in Registry,TA0006 Credential Access,Selected,SIEM + EDR,Direct - Registry console requests the Winlogon default password value.,gap_winlogon_password_query
-T1552.003,Shell History,TA0006 Credential Access,Selected,SIEM + EDR,Direct - Search utility looks for password references in Bash history.,gap_history_password_search
+T1552.002,Credentials in Registry,TA0006 Credential Access,Selected,SIEM + EDR,Direct - Registry console requests the Winlogon default password value.,winlogon_password_query
+T1552.003,Shell History,TA0006 Credential Access,Selected,SIEM + EDR,Direct - Search utility looks for password references in Bash history.,history_password_search
 T1552.004,Private Keys,TA0006 Credential Access,P1,Credential access,Require protected private key reads outside approved agents and a related export or transfer.,
 T1552.006,Group Policy Preferences,TA0006 Credential Access,P1,Credential access,Prioritize audited protected-store reads by unexpected subjects with object and caller attribution.,
 T1552.008,Chat Messages,TA0006 Credential Access,P1,Credential access,Require classified secret content and a scoped search or read event in the messaging platform.,
 T1553,Subvert Trust Controls,TA0112 Defense Impairment,Scope,Parent,Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.,
-T1553.001,Gatekeeper Bypass,TA0112 Defense Impairment,Selected,SIEM + EDR,Direct - Extended attribute utility removes quarantine from a downloaded application.,gap_mac_quarantine_removal
+T1553.001,Gatekeeper Bypass,TA0112 Defense Impairment,Selected,SIEM + EDR,Direct - Extended attribute utility removes quarantine from a downloaded application.,mac_quarantine_removal
 T1553.002,Code Signing,TA0112 Defense Impairment,P1,Trust and privilege,Require effective trust or privilege changes and binary or configuration provenance.,
 T1553.003,SIP and Trust Provider Hijacking,TA0112 Defense Impairment,P1,Trust and privilege,Require effective trust or privilege changes and binary or configuration provenance.,
-T1553.004,Install Root Certificate,TA0112 Defense Impairment,Selected,SIEM + EDR,Direct - Certificate utility adds a temporary CER file to a root trust store.,gap_temp_root_certificate
+T1553.004,Install Root Certificate,TA0112 Defense Impairment,Selected,SIEM + EDR,Direct - Certificate utility adds a temporary CER file to a root trust store.,temp_root_certificate
 T1553.005,Mark-of-the-Web Bypass,TA0112 Defense Impairment,P1,Trust and privilege,Require effective trust or privilege changes and binary or configuration provenance.,
 T1553.006,Code Signing Policy Modification,TA0112 Defense Impairment,P1,Trust and privilege,Require effective trust or privilege changes and binary or configuration provenance.,
 T1554,Compromise Host Software Binary,TA0003 Persistence,P1,Trust and privilege,Require effective trust or privilege changes and binary or configuration provenance.,
@@ -351,7 +351,7 @@ T1561,Disk Wipe,TA0040 Impact,Scope,Parent,Evaluate distinct parent behavior sep
 T1561.002,Disk Structure Wipe,TA0040 Impact,P2,Integrity and impact,Require protected asset baseline and independently verified modification or loss.,
 T1563,Remote Service Session Hijacking,TA0008 Lateral Movement,Scope,Parent,Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.,
 T1563.001,SSH Hijacking,TA0008 Lateral Movement,P1,Session attribution,"Join authentication method, token issuance or remote session identity to destination activity. A login alone is ambiguous.",
-T1563.002,RDP Hijacking,TA0008 Lateral Movement,Selected,SIEM + EDR,Partial - A numbered terminal session is redirected to the console.,gap_rdp_console_redirect
+T1563.002,RDP Hijacking,TA0008 Lateral Movement,Selected,SIEM + EDR,Partial - A numbered terminal session is redirected to the console.,rdp_console_redirect
 T1564,Hide Artifacts,TA0005 Stealth,Scope,Parent,Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.,
 T1564.001,Hidden Files and Directories,TA0005 Stealth,P2,Host change,"Require operation-specific object changes with actor, old state and protected target scope.",
 T1564.002,Hidden Users,TA0005 Stealth,P2,Host change,"Require operation-specific object changes with actor, old state and protected target scope.",
@@ -397,7 +397,7 @@ T1574.013,KernelCallbackTable,"TA0005 Stealth, TA0002 Execution",P1,Trust and pr
 T1574.014,AppDomainManager,"TA0005 Stealth, TA0002 Execution",P1,Trust and privilege,Require effective trust or privilege changes and binary or configuration provenance.,
 T1578,Modify Cloud Compute Infrastructure,TA0112 Defense Impairment,Scope,Parent,Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.,
 T1578.004,Revert Cloud Instance,TA0112 Defense Impairment,P2,Cloud workload,Require resource-level change or invocation records with actual deployment context and actor baseline.,
-T1578.005,Modify Cloud Compute Configurations,TA0112 Defense Impairment,Selected,SIEM Only,Direct - An EC2 instance metadata configuration request permits tokenless access.,gap_instance_token_downgrade
+T1578.005,Modify Cloud Compute Configurations,TA0112 Defense Impairment,Selected,SIEM Only,Direct - An EC2 instance metadata configuration request permits tokenless access.,instance_token_downgrade
 T1583,Acquire Infrastructure,TA0042 Resource Development,Scope,Parent,Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.,
 T1583.002,DNS Server,TA0042 Resource Development,P3,External preparation,Require attributed provider or threat intelligence evidence of preparation outside the estate.,
 T1583.003,Virtual Private Server,TA0042 Resource Development,P3,External preparation,Require attributed provider or threat intelligence evidence of preparation outside the estate.,
@@ -497,7 +497,7 @@ T1608.005,Link Target,TA0042 Resource Development,P3,External preparation,Requir
 T1608.006,SEO Poisoning,TA0042 Resource Development,P3,External preparation,Require attributed provider or threat intelligence evidence of preparation outside the estate.,
 T1608.007,AI Result Poisoning,TA0042 Resource Development,P3,External preparation,Require attributed provider or threat intelligence evidence of preparation outside the estate.,
 T1612,Build Image on Host,TA0005 Stealth,P2,Cloud workload,Require resource-level change or invocation records with actual deployment context and actor baseline.,
-T1613,Container and Resource Discovery,TA0007 Discovery,Selected,SIEM Only,"Direct - One unexpected principal lists pods, nodes and namespaces across a cluster in five minutes.",gap_cluster_inventory
+T1613,Container and Resource Discovery,TA0007 Discovery,Selected,SIEM Only,"Direct - One unexpected principal lists pods, nodes and namespaces across a cluster in five minutes.",cluster_inventory
 T1614,System Location Discovery,TA0007 Discovery,Scope,Parent,Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.,
 T1614.001,System Language Discovery,TA0007 Discovery,P2,Discovery,Require abnormal breadth or a suspicious caller. Routine inventory produces the same events.,
 T1615,Group Policy Discovery,TA0007 Discovery,P2,Discovery,Require abnormal breadth or a suspicious caller. Routine inventory produces the same events.,
@@ -513,8 +513,8 @@ T1654,Log Enumeration,TA0007 Discovery,P2,Discovery,Require abnormal breadth or 
 T1657,Financial Theft,TA0040 Impact,P2,Integrity and impact,Require protected asset baseline and independently verified modification or loss.,
 T1659,Content Injection,"TA0001 Initial Access, TA0011 Command and Control",P2,Lure or deception,Require message or interaction content and independent impersonation or abuse verdict.,
 T1665,Hide Infrastructure,TA0011 Command and Control,P3,External preparation,Require attributed provider or threat intelligence evidence of preparation outside the estate.,
-T1666,Modify Cloud Resource Hierarchy,TA0112 Defense Impairment,Selected,SIEM Only,Direct - An unexpected AWS principal moves an account between organizational units.,gap_organization_move
-T1667,Email Bombing,TA0040 Impact,Selected,SIEM Only,Partial - A mailbox receives at least 150 distinct inbound messages from 50 senders in five minutes.,gap_inbound_mail_flood
+T1666,Modify Cloud Resource Hierarchy,TA0112 Defense Impairment,Selected,SIEM Only,Direct - An unexpected AWS principal moves an account between organizational units.,organization_move
+T1667,Email Bombing,TA0040 Impact,Selected,SIEM Only,Partial - A mailbox receives at least 150 distinct inbound messages from 50 senders in five minutes.,inbound_mail_flood
 T1668,Exclusive Control,TA0003 Persistence,P2,Integrity and impact,Require protected asset baseline and independently verified modification or loss.,
 T1669,Wi-Fi Networks,TA0001 Initial Access,P2,Network interception,Require link or protocol telemetry with source identity and credential or traffic evidence.,
 T1671,Cloud Application Integration,TA0003 Persistence,P1,Identity changes,Need authoritative identity configuration audit with before and after state and authorized administrator inventory.,
@@ -532,13 +532,13 @@ T1683.001,Written Content,TA0042 Resource Development,P3,External preparation,Re
 T1683.002,Audio-Visual Content,TA0042 Resource Development,P3,External preparation,Require attributed provider or threat intelligence evidence of preparation outside the estate.,
 T1684,Social Engineering,TA0005 Stealth,Scope,Parent,Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.,
 T1684.001,Impersonation,TA0005 Stealth,P2,Lure or deception,Require message or interaction content and independent impersonation or abuse verdict.,
-T1685.001,Disable or Modify Windows Event Log,TA0112 Defense Impairment,Selected,SIEM + EDR,Direct - Event utility requests disabling the PowerShell Operational channel.,gap_disable_powershell_log
+T1685.001,Disable or Modify Windows Event Log,TA0112 Defense Impairment,Selected,SIEM + EDR,Direct - Event utility requests disabling the PowerShell Operational channel.,disable_powershell_log
 T1685.003,Modify or Spoof Tool UI,TA0112 Defense Impairment,P1,Trust and privilege,Require effective trust or privilege changes and binary or configuration provenance.,
-T1685.006,Clear Linux or Mac System Logs,TA0112 Defense Impairment,Selected,SIEM + EDR,Direct - File utility requests zero length for the active authentication log.,gap_truncate_auth_log
+T1685.006,Clear Linux or Mac System Logs,TA0112 Defense Impairment,Selected,SIEM + EDR,Direct - File utility requests zero length for the active authentication log.,truncate_auth_log
 T1685.007,Impair Autonomous Defenses,TA0112 Defense Impairment,P1,Trust and privilege,Require effective trust or privilege changes and binary or configuration provenance.,
 T1687,Exploitation for Defense Impairment,TA0112 Defense Impairment,P2,Exploit attribution,Require service or runtime exploit evidence correlated with a resulting change. A crash alone is ambiguous.,
 T1689,Downgrade Attack,TA0112 Defense Impairment,P2,Firmware or protocol state,Need verified device state or negotiation evidence before and after the change.,
-T1690,Prevent Command History Logging,TA0112 Defense Impairment,Selected,SIEM + EDR,Direct - Environment utility starts interactive Bash with history directed to the null device.,gap_shell_null_history
+T1690,Prevent Command History Logging,TA0112 Defense Impairment,Selected,SIEM + EDR,Direct - Environment utility starts interactive Bash with history directed to the null device.,shell_null_history
 T1696,Anti-Automation Evasion,TA0005 Stealth,Scope,Parent,Evaluate distinct parent behavior separately. Child evidence cannot confer parent credit.,
 T1696.001,Automate CAPTCHA Completion,TA0005 Stealth,P2,Lure or deception,Require message or interaction content and independent impersonation or abuse verdict.,
 T1696.002,Avoid CAPTCHA,TA0005 Stealth,P2,Lure or deception,Require message or interaction content and independent impersonation or abuse verdict.,

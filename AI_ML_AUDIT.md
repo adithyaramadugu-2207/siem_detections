@@ -8,7 +8,7 @@ The [kill chain pack](kill-chain/README.md) adds three SIEM-only signals for Ope
 
 ## Enterprise ATT&CK v20.1
 
-The [T1685.007 correlation](google-secops-yaral/ai-ml-threats/review_injection_defense_omission.yaral) links an allowed injection finding to a mandatory check skipped in the same automated investigation. It requires independent scanner and workflow records with matching run IDs and input digests. Check [collection and replay requirements](attack/README.md#review-of-7-p1-gaps) and exclude outages before attributing the omission to the input.
+The [T1685.007 correlation](google-secops-yaral/ai-ml-threats/injection_defense_omission.yaral) links an allowed injection finding to a mandatory check skipped in the same automated investigation. It requires independent scanner and workflow records with matching run IDs and input digests. Check [collection and replay requirements](attack/README.md#review-of-7-p1-gaps) and exclude outages before attributing the omission to the input.
 
 The [T1700 correlation](google-secops-yaral/ai-ml-threats/agent_sensitive_delivery.yaral) links an allowed injection verdict to completed sensitive agent egress for one actor and run. The link is partial evidence. Verify the responsible tool and instruction using the [P1 deployment guide](attack/README.md#p1-review).
 

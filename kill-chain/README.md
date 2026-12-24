@@ -314,7 +314,7 @@ Persistence includes account grants, services and configuration changes. Privile
 
 ### Kubernetes
 
-**Audit shows a newly created cluster binding to cluster-admin** · Direct · [Sigma](05-installation/kubernetes/cluster_admin_binding.yml) · [YARA-L](../google-secops-yaral/containers-kubernetes/cluster_admin_binding.yaral)
+**Kubernetes cluster-admin binding created** · Direct · [Sigma](05-installation/kubernetes/cluster_admin_binding.yml) · [YARA-L](../google-secops-yaral/containers-kubernetes/cluster_admin_binding.yaral)
 
 - [T1098 Account Manipulation → T1098.006 Additional Container Cluster Roles](https://attack.mitre.org/techniques/T1098/006/) · TA0003 Persistence, TA0004 Privilege Escalation
 - **High** — A cluster-wide admin binding can preserve unrestricted access.
@@ -375,7 +375,7 @@ Persistence includes account grants, services and configuration changes. Privile
 
 ### Windows
 
-**Windows event utility clears the Security log** · Direct · [Sigma](05-installation/windows/audit_clear.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/audit_clear.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/audit_clear.cql) · [S1QL](../sentinelone-dv/windows-endpoint/audit_clear.s1ql)
+**Windows event utility clears the Security log** · Direct · [Sigma](05-installation/windows/windows_security_log_clear.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/windows_security_log_clear.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/windows_security_log_clear.cql) · [S1QL](../sentinelone-dv/windows-endpoint/windows_security_log_clear.s1ql)
 
 - [T1685 Disable or Modify Tools → T1685.005 Clear Windows Event Logs](https://attack.mitre.org/techniques/T1685/005/) · TA0112 Defense Impairment
 - **High** — Loss of local evidence can conceal further activity.
@@ -654,7 +654,7 @@ The 64 families map to **58 distinct exact ATT&CK IDs**. 29 have at least one di
 | [T1609 Container Administration Command](https://attack.mitre.org/techniques/T1609/) | 4 [exec_shell](04-exploitation/kubernetes/exec_shell.yml) |
 | [T1651 Cloud Administration Command](https://attack.mitre.org/techniques/T1651/) | 4 [vm_run_command](04-exploitation/azure/vm_run_command.yml) |
 | [T1685.002 Disable or Modify Cloud Log](https://attack.mitre.org/techniques/T1685/002/) | 5 [stop_trail](05-installation/aws/stop_trail.yml), 5 [diagnostics_delete](05-installation/azure/diagnostics_delete.yml) |
-| [T1685.005 Clear Windows Event Logs](https://attack.mitre.org/techniques/T1685/005/) | 5 [audit_clear](05-installation/windows/audit_clear.yml) |
+| [T1685.005 Clear Windows Event Logs](https://attack.mitre.org/techniques/T1685/005/) | 5 [windows_security_log_clear](05-installation/windows/windows_security_log_clear.yml) |
 | [T1686.002 Network Device Firewall](https://attack.mitre.org/techniques/T1686/002/) | 5 [edge_filter_removal](05-installation/network-appliances/edge_filter_removal.yml) |
 
 ### Partial visibility only

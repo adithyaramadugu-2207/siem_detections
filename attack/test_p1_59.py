@@ -50,35 +50,34 @@ central = {
     'chat_secret_reads':['%confirmed_message_reads','%chat_credential_classifiers','count_distinct($e.target.resource.name)','count_distinct($e.network.session_id)','$messages >= 5 and $conversations >= 2'],
 }
 selected={r['Family']:k for k,r in review.items() if r['Disposition']=='Added'}
-assert set(selected)=={'audit_'+n for n in examples.keys() | central.keys()}
+assert set(selected)==(examples.keys() | central.keys())
 for name,key in selected.items():
     entry=families[name]
     y=(root/entry['YARA-L']).read_text(encoding='utf8')
-    short=name.removeprefix('audit_')
-    if short in central:
+    if name in central:
         assert not entry['CQL'] and not entry['S1QL']
-        assert all(term in y for term in central[short]), name
+        assert all(term in y for term in central[name]), name
         assert 'action = "ALLOW"' in y
-        if short=='remote_com_shell':
+        if name=='remote_com_shell':
             assert y.count('hostname = $host') == y.count('process.pid = $pid') == 2
-        if short=='unmanaged_remote_console':
+        if name=='unmanaged_remote_console':
             assert y.count('asset_id = $asset') == 2
         continue
     c = (root / entry['CQL']).read_text(encoding='utf8')
     s = (root / entry['S1QL']).read_text(encoding='utf8')
     patterns = re.findall(r'(?m)^    \$e.target.process.command_line = /(.+)/ nocase', y)
     assert patterns == re.findall(r'CommandLine=/(.+)/i', c)
-    assert len(patterns) == len(examples[short])
-    for pat, sample in zip(patterns, examples[short]):
+    assert len(patterns) == len(examples[name])
+    for pat, sample in zip(patterns, examples[name]):
         assert re.search(pat, sample, re.I) and not re.search(pat, 'neutral', re.I), (name, pat)
     image = re.search(r'TgtProcName = "([^"]+)"', s)[1]
     for pat in (re.search(r'full_path = /(.+)/ nocase', y)[1], re.search(r'ImageFileName=/(.+)/i', c)[1]):
         assert re.search(pat, image) and not re.search(pat, 'other'+image)
-    fragments = ''.join(examples[short]).lower()
+    fragments = ''.join(examples[name]).lower()
     literals = re.findall(r'AND TgtProcCmdLine ContainsCIS "([^"]+)"', s)
     assert literals and all(term.lower() in fragments for term in literals), name
-    if short=='public_path_prepend':
+    if name=='public_path_prepend':
         assert not re.search(patterns[0],r' PATH C:\Windows;C:\Users\Public\sample;',re.I)
-    if short=='word_template_replace':
+    if name=='word_template_replace':
         assert not re.search(patterns[2],r'-Destination C:\Backup\Normal.dotm',re.I)
 print('59 P1 decisions, five endpoint pairs and four central selections checked')
