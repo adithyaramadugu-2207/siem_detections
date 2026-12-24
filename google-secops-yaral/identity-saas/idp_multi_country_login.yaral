@@ -4,6 +4,7 @@
 // Prerequisites: Google SecOps | Identity and SaaS | Directory or identity provider authentication audit with authentication logs
 // UDM events and products: USER_LOGIN
 // Required UDM fields: metadata.event_type, security_result.action, principal.user.userid, principal.location.country_or_region, principal.ip
+// Additional signal: Three distinct IPs with two countries on IP-bearing logins within the same group and window.
 // Severity: MEDIUM
 // Match window: 30m
 // MITRE ATT&CK: T1078
@@ -28,10 +29,13 @@ rule successful_logins_for_one_user_across_at_least_two_countries {
     $user over 30m
 
   outcome:
-    $risk_score = 75
     $country_count = count_distinct($country)
     $countries = array_distinct($country)
     $ips = array_distinct($e.principal.ip)
+    $distinct_ips = count_distinct($e.principal.ip) - max(if($e.principal.ip = "", 1, 0))
+    $located_countries = count_distinct(if($e.principal.ip != "", $country, "")) - max(if($e.principal.ip = "", 1, 0))
+    $multi_ip = if($located_countries >= 2 and $distinct_ips >= 3, 1, 0)
+    $risk_score = if($multi_ip = 1, 84, 75)
 
   condition:
     $e and $country_count >= 2

@@ -4,6 +4,7 @@
 // Prerequisites: Google SecOps | Web proxy | HTTP proxy access and transfer logs
 // UDM events and products: NETWORK_HTTP
 // Required UDM fields: metadata.event_type, network.http.method, principal.ip, target.hostname, network.sent_bytes
+// Additional signal: 100 positive-byte POSTs totaling more than 100 MiB within the same group and window.
 // Severity: HIGH
 // Match window: 15m
 // MITRE ATT&CK: Unmapped
@@ -25,8 +26,10 @@ rule http_post_traffic_totaling_at_least_100_mib_from_one_source_to_one_host {
     $src_ip, $dst_host over 15m
 
   outcome:
-    $risk_score = 80
     $bytes = sum($e.network.sent_bytes)
+    $post_count = sum(if($e.network.sent_bytes > 0, 1, 0))
+    $repeated_upload = if($post_count >= 100 and $bytes > 104857600, 1, 0)
+    $risk_score = if($repeated_upload = 1, 84, 80)
 
   condition:
     $e and $bytes >= 104857600

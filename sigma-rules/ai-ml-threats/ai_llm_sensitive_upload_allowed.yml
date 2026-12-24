@@ -1,26 +1,32 @@
 # Rule name: DLP policy matched sensitive content in an allowed upload to an LLM host
 # Prerequisites: Sigma backend | AI and ML | Outbound web proxy or CASB uploads to AI services
 # Log source mapping: product=ai_ml, service=audit
+# Deployment: Flattened UDM fields. Map ref.* booleans from the corresponding SecOps lists before evaluation.
 title: "DLP policy matched sensitive content in an allowed upload to an LLM host"
 id: 72cbb186-2625-5734-9b03-841a1365f093
 status: experimental
-description: "A DLP policy matched sensitive content in an allowed upload to an LLM host."
+description: A DLP policy matched sensitive content in an allowed upload to an LLM host.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.exfiltration
-  - attack.t1567
+- attack.exfiltration
+- attack.t1567
 logsource:
   product: ai_ml
   service: audit
 detection:
   selection:
-    keywords|contains:
-      - "POST"
-      - "PUT"
-      - "PATCH"
-  timeframe: 5m
+    metadata.event_type: NETWORK_HTTP
+    network.http.method:
+    - POST
+    - PUT
+    - PATCH
+    principal.user.userid|re: .+
+    target.hostname|re: .+
+    ref.ai_llm_hosts: true
+    ref.ai_sensitive_dlp_rules: true
+    security_result.action: ALLOW
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

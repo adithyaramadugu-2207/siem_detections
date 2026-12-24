@@ -1,14 +1,18 @@
 # Detection Rules Repository (`siem_detections`)
 
 Multi-platform threat detection repository organized by **technology** and **feasibility**:
-- **Google SecOps SIEM (`google-secops-yaral/`):** **794** YARA-L 2.0 rules across **19** categories (including **35** metrics/aggregation rules in `metrics-aggregations/`).
-- **Sigma (`sigma-rules/`):** **794** Sigma YAML rules (1:1 parity across all 19 categories).
+- **Google SecOps SIEM (`google-secops-yaral/`):** **790** YARA-L 2.0 rules across **19** categories (including **31** metrics/aggregation rules in `metrics-aggregations/`).
+- **Sigma (`sigma-rules/`):** **790** Sigma YAML rules (1:1 parity across all 19 categories).
 - **CrowdStrike Falcon (`crowdstrike-cql/`):** **330** host/endpoint-feasible CQL queries.
 - **SentinelOne (`sentinelone-dv/`):** **330** host/endpoint-feasible Deep Visibility queries.
 
+### Consolidated alerts
+
+The [overlap review](attack/overlaps.md) consolidated four narrower alerts into existing families. Use the [migration table](attack/consolidated.csv) to replace retired IDs. Review the new Sigma field mappings and window requirements before deployment. ATT&CK coverage remains 564 of 706 IDs.
+
 ### Find and deploy a rule
 
-Search the [rule name and prerequisite catalog](attack/rule-names.csv) by behavior, log source or family ID. The family ID matches the filename without its extension. For older paths, drop the leading administrative label (ckc, p1 through p3, v20, gap, review, parent, audit, priority, signal, watch, detect or metrics) and its underscore. The three exceptions are windows_security_log_clear, linux_log_file_shred and proxy_repeated_large_post_egress. The Kubernetes cluster binding declaration is now kubernetes_cluster_admin_binding_created. Update external references when migrating. Sigma UUIDs are unchanged.
+Search the [rule name and prerequisite catalog](attack/rule-names.csv) by behavior, log source or family ID. The family ID matches the filename without its extension. For older paths, drop the leading administrative label (ckc, p1 through p3, v20, gap, review, parent, audit, priority, signal, watch, detect or metrics) and its underscore. Use windows_security_log_clear and linux_log_file_shred for the two log-specific exceptions. The repeated POST rule is now part of proxy_high_volume_http_post_exfil. The Kubernetes cluster binding declaration is now kubernetes_cluster_admin_binding_created. Update external references when migrating. Sigma UUIDs are unchanged.
 
 - **Google SecOps** — Verify parser output against the listed UDM fields and populate the named reference lists. Check that joined events share the expected keys. Specialized evidence streams require upstream collection.
 - **CrowdStrike and SentinelOne** — Confirm the sensor sends the listed events and query fields. Save the query under the name in its header.
@@ -26,7 +30,7 @@ The [85-parent review](attack/parents-85.csv) adds four Linux families across al
 
 The [72-ID P3 review](attack/p3-72.csv) adds seven conditional SIEM-only reconnaissance detections. [Configure collection and route mappings](attack/README.md#p3-reconnaissance) before enabling them.
 
-The [final 29-ID P2 review](attack/p2-29.csv) adds seven Windows and Linux process detections and 22 conditional SIEM selections for specialized evidence. See the [deployment notes](attack/README.md#review-of-29-p2-gaps). The repository now contains **464 SIEM Only** families and **330 SIEM + EDR** families. Each has a Sigma file. Count each family once across translations. The [64-family Kill Chain pack](kill-chain/README.md) is a subset.
+The [final 29-ID P2 review](attack/p2-29.csv) adds seven Windows and Linux process detections and 22 conditional SIEM selections for specialized evidence. See the [deployment notes](attack/README.md#review-of-29-p2-gaps). The repository now contains **460 SIEM Only** families and **330 SIEM + EDR** families. Each has a Sigma file. Count each family once across translations. The [64-family Kill Chain pack](kill-chain/README.md) is a subset.
 
 ## Offline validation
 
@@ -36,8 +40,8 @@ Run `python check_rules.py`, `python attack/test_p2_29.py` and `python attack/bu
 
 ```text
 detection-rules-repo/
-├── google-secops-yaral/   # 794 Google SecOps YARA-L 2.0 rules (.yaral)
-├── sigma-rules/           # 794 Sigma YAML rules (.yml)
+├── google-secops-yaral/   # 790 Google SecOps YARA-L 2.0 rules (.yaral)
+├── sigma-rules/           # 790 Sigma YAML rules (.yml)
 ├── crowdstrike-cql/       # 330 CrowdStrike Falcon CQL queries (.cql)
 └── sentinelone-dv/        # 330 SentinelOne Deep Visibility queries (.s1ql)
 ```
@@ -59,7 +63,7 @@ detection-rules-repo/
 | `endpoint-alerts` | 35 | 35 | 0 | 0 |
 | `identity-saas` | 61 | 61 | 0 | 0 |
 | `linux-macos` | 89 | 89 | 89 | 89 |
-| `metrics-aggregations` | 35 | 35 | 0 | 0 |
+| `metrics-aggregations` | 31 | 31 | 0 | 0 |
 | `network-firewall` | 38 | 38 | 0 | 0 |
 | `secrets-pam` | 11 | 11 | 0 | 0 |
 | `source-control` | 15 | 15 | 0 | 0 |
@@ -69,7 +73,7 @@ detection-rules-repo/
 | `waf-load-balancer` | 30 | 30 | 0 | 0 |
 | `web-proxy` | 22 | 22 | 0 | 0 |
 | `windows-endpoint` | 218 | 218 | 217 | 217 |
-| **Total** | **794** | **794** | **330** | **330** |
+| **Total** | **790** | **790** | **330** | **330** |
 
 ## Complete Rule Index
 
@@ -366,8 +370,6 @@ detection-rules-repo/
 | `cloud_privilege_escalation_chain_velocity` | `metrics-aggregations` | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/cloud_privilege_escalation_chain_velocity.yaral) | [Sigma](sigma-rules/metrics-aggregations/cloud_privilege_escalation_chain_velocity.yml) | — | — |
 | `cloud_secrets_bulk_retrieval_burst` | `metrics-aggregations` | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/cloud_secrets_bulk_retrieval_burst.yaral) | [Sigma](sigma-rules/metrics-aggregations/cloud_secrets_bulk_retrieval_burst.yml) | — | — |
 | `cloud_storage_high_volume_egress_exfil` | `metrics-aggregations` | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/cloud_storage_high_volume_egress_exfil.yaral) | [Sigma](sigma-rules/metrics-aggregations/cloud_storage_high_volume_egress_exfil.yml) | — | — |
-| `dns_dga_nxdomain_to_total_ratio_anomaly` | `metrics-aggregations` | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/dns_dga_nxdomain_to_total_ratio_anomaly.yaral) | [Sigma](sigma-rules/metrics-aggregations/dns_dga_nxdomain_to_total_ratio_anomaly.yml) | — | — |
-| `dns_tunneling_long_label_query_volume` | `metrics-aggregations` | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/dns_tunneling_long_label_query_volume.yaral) | [Sigma](sigma-rules/metrics-aggregations/dns_tunneling_long_label_query_volume.yml) | — | — |
 | `email_bec_mass_mailbox_read_send_burst` | `metrics-aggregations` | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/email_bec_mass_mailbox_read_send_burst.yaral) | [Sigma](sigma-rules/metrics-aggregations/email_bec_mass_mailbox_read_send_burst.yml) | — | — |
 | `email_internal_phishing_lateral_fanout` | `metrics-aggregations` | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/email_internal_phishing_lateral_fanout.yaral) | [Sigma](sigma-rules/metrics-aggregations/email_internal_phishing_lateral_fanout.yml) | — | — |
 | `endpoint_infostealer_multi_store_access` | `metrics-aggregations` | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/endpoint_infostealer_multi_store_access.yaral) | [Sigma](sigma-rules/metrics-aggregations/endpoint_infostealer_multi_store_access.yml) | — | — |
@@ -378,13 +380,11 @@ detection-rules-repo/
 | `exfil_asymmetric_outbound_vs_inbound_bytes` | `metrics-aggregations` | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/exfil_asymmetric_outbound_vs_inbound_bytes.yaral) | [Sigma](sigma-rules/metrics-aggregations/exfil_asymmetric_outbound_vs_inbound_bytes.yml) | — | — |
 | `identity_credential_stuffing_high_failure_volume` | `metrics-aggregations` | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/identity_credential_stuffing_high_failure_volume.yaral) | [Sigma](sigma-rules/metrics-aggregations/identity_credential_stuffing_high_failure_volume.yml) | — | — |
 | `identity_mfa_fatigue_push_bombing` | `metrics-aggregations` | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/identity_mfa_fatigue_push_bombing.yaral) | [Sigma](sigma-rules/metrics-aggregations/identity_mfa_fatigue_push_bombing.yml) | — | — |
-| `identity_multi_country_token_replay_anomaly` | `metrics-aggregations` | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/identity_multi_country_token_replay_anomaly.yaral) | [Sigma](sigma-rules/metrics-aggregations/identity_multi_country_token_replay_anomaly.yml) | — | — |
 | `identity_oauth_consent_phishing_multi_user_spike` | `metrics-aggregations` | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/identity_oauth_consent_phishing_multi_user_spike.yaral) | [Sigma](sigma-rules/metrics-aggregations/identity_oauth_consent_phishing_multi_user_spike.yml) | — | — |
 | `identity_password_spray_distinct_accounts` | `metrics-aggregations` | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/identity_password_spray_distinct_accounts.yaral) | [Sigma](sigma-rules/metrics-aggregations/identity_password_spray_distinct_accounts.yml) | — | — |
 | `k8s_exec_and_secrets_enum_burst` | `metrics-aggregations` | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/k8s_exec_and_secrets_enum_burst.yaral) | [Sigma](sigma-rules/metrics-aggregations/k8s_exec_and_secrets_enum_burst.yml) | — | — |
 | `k8s_multi_namespace_lateral_traversal` | `metrics-aggregations` | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/k8s_multi_namespace_lateral_traversal.yaral) | [Sigma](sigma-rules/metrics-aggregations/k8s_multi_namespace_lateral_traversal.yml) | — | — |
 | `linux_automated_discovery_privesc_burst` | `metrics-aggregations` | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/linux_automated_discovery_privesc_burst.yaral) | [Sigma](sigma-rules/metrics-aggregations/linux_automated_discovery_privesc_burst.yml) | — | — |
-| `proxy_repeated_large_post_egress` | `metrics-aggregations` | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/proxy_repeated_large_post_egress.yaral) | [Sigma](sigma-rules/metrics-aggregations/proxy_repeated_large_post_egress.yml) | — | — |
 | `network_internal_lateral_port_host_scan` | `metrics-aggregations` | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/network_internal_lateral_port_host_scan.yaral) | [Sigma](sigma-rules/metrics-aggregations/network_internal_lateral_port_host_scan.yml) | — | — |
 | `network_outbound_bytes_exfiltration_volume` | `metrics-aggregations` | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/network_outbound_bytes_exfiltration_volume.yaral) | [Sigma](sigma-rules/metrics-aggregations/network_outbound_bytes_exfiltration_volume.yml) | — | — |
 | `ot_ics_multi_plc_unscheduled_write_fanout` | `metrics-aggregations` | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/ot_ics_multi_plc_unscheduled_write_fanout.yaral) | [Sigma](sigma-rules/metrics-aggregations/ot_ics_multi_plc_unscheduled_write_fanout.yml) | — | — |

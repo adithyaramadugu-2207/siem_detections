@@ -1,21 +1,55 @@
 # Rule name: Allowed injection verdict precedes an allowed sensitive MCP tool call for the same actor and agent session
 # Prerequisites: Sigma backend | AI and ML | AI gateway request, response or tool audit with policy verdicts
 # Log source mapping: product=ai_ml, service=audit
-title: "Allowed injection verdict precedes an allowed sensitive MCP tool call for the same actor and agent session"
-id: 0d0754f1-08a7-530a-952c-77f52986b6a7
+# Deployment: Flattened UDM fields. Map ref.* booleans from the corresponding SecOps lists before evaluation. Alert only on temporal_ordered.
+title: Allowed injection verdict precedes an allowed sensitive MCP tool call for the same actor and agent session - input 1
+name: ai_prompt_injection_then_sensitive_tool_input_1
+id: 40e51ccd-5fc7-5c2a-9ec5-e725e58ea98e
 status: experimental
-description: "An allowed injection verdict precedes an allowed sensitive MCP tool call for the same actor and agent session."
-author: Detection Engineering
-date: 2026-12-23
 logsource:
   product: ai_ml
   service: audit
 detection:
   selection:
-    keywords|contains:
-      - "tools/call"
-  timeframe: 5m
+    security_result.action: ALLOW
+    ref.ai_gateway_products: true
+    ref.ai_injection_verdicts: true
+    principal.user.userid|re: .+
+    network.session_id|re: .+
   condition: selection
+---
+title: Allowed injection verdict precedes an allowed sensitive MCP tool call for the same actor and agent session - input 2
+name: ai_prompt_injection_then_sensitive_tool_input_2
+id: 10e3b195-8b1a-51b8-a73b-68ee4c018f49
+status: experimental
+logsource:
+  product: ai_ml
+  service: audit
+detection:
+  selection:
+    ref.ai_mcp_products: true
+    ref.ai_sensitive_tools: true
+    metadata.product_event_type: tools/call
+    security_result.action: ALLOW
+    principal.user.userid|re: .+
+    network.session_id|re: .+
+  condition: selection
+---
+title: "Allowed injection verdict precedes an allowed sensitive MCP tool call for the same actor and agent session"
+id: 0d0754f1-08a7-530a-952c-77f52986b6a7
+status: experimental
+description: An allowed injection verdict precedes an allowed sensitive MCP tool call for the same actor and agent session.
+author: Detection Engineering
+date: 2026-12-23
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: temporal_ordered
+  group-by:
+  - principal.user.userid
+  - network.session_id
+  timespan: 5m
+  rules:
+  - ai_prompt_injection_then_sensitive_tool_input_1
+  - ai_prompt_injection_then_sensitive_tool_input_2

@@ -1,24 +1,26 @@
 # Rule name: SQL Server starts PowerShell with an encoded command option
 # Prerequisites: Sigma backend | Windows | SQL Server process creation with full image, command line and parent image.
-# Log source mapping: product=windows, service=process_creation
+# Log source mapping: product=enterprise_udm, definition=SQL Server process creation with full image, command line and parent image
+# Deployment: Process creation with parent image, target image and command line in flattened UDM fields.
 title: "SQL Server starts PowerShell with an encoded command option"
 id: 04b00ccb-2a01-5ca5-a1d8-f6c00540f2bb
 status: experimental
-description: "SQL Server starts PowerShell with an encoded command option."
+description: SQL Server starts PowerShell with an encoded command option.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.execution
-  - attack.t1059.001
+- attack.execution
+- attack.t1059.001
 logsource:
-  product: windows
-  service: process_creation
+  product: enterprise_udm
+  definition: SQL Server process creation with full image, command line and parent image
 detection:
   selection:
-    keywords|contains:
-      - "-enc"
-  timeframe: 5m
+    metadata.event_type: PROCESS_LAUNCH
+    target.process.file.full_path|re|i: (^|[\\/])powershell\.exe$
+    principal.process.file.full_path|re|i: (^|[\\/])sqlservr\.exe$
+    target.process.command_line|re|i: ' \-enc'
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

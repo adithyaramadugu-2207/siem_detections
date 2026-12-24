@@ -1,24 +1,26 @@
 # Rule name: One authenticated web cookie session appears on multiple devices and IP addresses within five minutes
 # Prerequisites: Sigma backend | Identity and SaaS | Accepted HTTP access from %cookie_session_sources with a pseudonymous cookie ID and verified device ID.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: product=siem, service=overlap_windows
+# Deployment: Use attack/overlap_windows.py with flattened UDM events and reference memberships.
 title: "One authenticated web cookie session appears on multiple devices and IP addresses within five minutes"
 id: 76772c6b-3939-5934-a26a-55f28ee30fa7
 status: experimental
-description: "One authenticated web cookie session appears on multiple devices and IP addresses within five minutes."
+description: One authenticated web cookie session appears on multiple devices and IP addresses within five minutes.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.lateral_movement
-  - attack.t1550.004
+- attack.lateral_movement
+- attack.t1550.004
 logsource:
-  product: identity
-  service: authentication
+  product: siem
+  service: overlap_windows
 detection:
   selection:
-    keywords|contains:
-      - "$e.principal.ip !="
-  timeframe: 5m
+    stream: cookie_http
+    requests|gte: 2
+    devices|gte: 2
+    addresses|gte: 2
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

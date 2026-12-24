@@ -1,24 +1,26 @@
 # Rule name: One delegated access token authorizes protected API requests from distinct devices and IP addresses
 # Prerequisites: Sigma backend | Identity and SaaS | API authorization logs with a stable opaque access token ID, verified device, client IP and principal.
-# Log source mapping: product=identity, service=authentication
+# Log source mapping: product=siem, service=overlap_windows
+# Deployment: Use attack/overlap_windows.py with flattened UDM events and reference memberships.
 title: "One delegated access token authorizes protected API requests from distinct devices and IP addresses"
 id: b2c6c203-260e-5f25-90e8-27631de3008e
 status: experimental
-description: "One delegated access token authorizes protected API requests from distinct devices and IP addresses."
+description: One delegated access token authorizes protected API requests from distinct devices and IP addresses.
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.lateral_movement
-  - attack.t1550.001
+- attack.lateral_movement
+- attack.t1550.001
 logsource:
-  product: identity
-  service: authentication
+  product: siem
+  service: overlap_windows
 detection:
   selection:
-    keywords|contains:
-      - "$e.principal.ip !="
-  timeframe: 5m
+    stream: delegated_api
+    requests|gte: 2
+    devices|gte: 2
+    addresses|gte: 2
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

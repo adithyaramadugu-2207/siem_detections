@@ -1,10 +1,11 @@
 # Rule name: MCP gateway allowed a sensitive tool call to a server outside the approved inventory
 # Prerequisites: Sigma backend | AI and ML | AI gateway request, response or tool audit with policy verdicts
 # Log source mapping: product=ai_ml, service=audit
+# Deployment: Flattened UDM fields. Map ref.* booleans from the corresponding SecOps lists before evaluation.
 title: "MCP gateway allowed a sensitive tool call to a server outside the approved inventory"
 id: 7e1cdb70-bce2-5ac1-8c39-5b1a21c9a7b8
 status: experimental
-description: "An MCP gateway allowed a sensitive tool call to a server outside the approved inventory."
+description: An MCP gateway allowed a sensitive tool call to a server outside the approved inventory.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
@@ -12,10 +13,14 @@ logsource:
   service: audit
 detection:
   selection:
-    keywords|contains:
-      - "tools/call"
-  timeframe: 5m
+    ref.ai_mcp_products: true
+    ref.ai_sensitive_tools: true
+    metadata.product_event_type: tools/call
+    security_result.action: ALLOW
+    principal.user.userid|re: .+
+    target.hostname|re: .+
+    ref.ai_approved_mcp_hosts: false
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

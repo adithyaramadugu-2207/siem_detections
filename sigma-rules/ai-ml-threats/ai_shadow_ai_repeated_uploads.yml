@@ -1,23 +1,45 @@
 # Rule name: One user makes ten allowed HTTP submissions to the same unsanctioned AI host
 # Prerequisites: Sigma backend | AI and ML | Outbound web proxy or CASB uploads to AI services
 # Log source mapping: product=ai_ml, service=audit
-title: "One user makes ten allowed HTTP submissions to the same unsanctioned AI host"
-id: 62e26733-f015-503c-b27d-4b074899b6f6
+# Deployment: Flattened UDM fields. Map ref.* booleans from the corresponding SecOps lists before evaluation. Alert only on value_count.
+title: One user makes ten allowed HTTP submissions to the same unsanctioned AI host - input 1
+name: ai_shadow_ai_repeated_uploads_input_1
+id: 39064731-d5eb-5a44-bb21-a4b1839bf601
 status: experimental
-description: "One user makes ten allowed HTTP submissions to the same unsanctioned AI host."
-author: Detection Engineering
-date: 2026-12-23
 logsource:
   product: ai_ml
   service: audit
 detection:
   selection:
-    keywords|contains:
-      - "POST"
-      - "PUT"
-      - "PATCH"
-  timeframe: 10m
+    metadata.event_type: NETWORK_HTTP
+    network.http.method:
+    - POST
+    - PUT
+    - PATCH
+    principal.user.userid|re: .+
+    target.hostname|re: .+
+    security_result.action: ALLOW
+    ref.ai_unsanctioned_hosts: true
+    metadata.id|re: .+
   condition: selection
+---
+title: "One user makes ten allowed HTTP submissions to the same unsanctioned AI host"
+id: 62e26733-f015-503c-b27d-4b074899b6f6
+status: experimental
+description: One user makes ten allowed HTTP submissions to the same unsanctioned AI host.
+author: Detection Engineering
+date: 2026-12-23
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium
+correlation:
+  type: value_count
+  group-by:
+  - principal.user.userid
+  - target.hostname
+  timespan: 10m
+  condition:
+    gte: 10
+    field: metadata.id
+  rules:
+  - ai_shadow_ai_repeated_uploads_input_1

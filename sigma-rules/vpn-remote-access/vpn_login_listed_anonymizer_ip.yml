@@ -1,29 +1,28 @@
 # Rule name: Successful VPN sessions from listed anonymizer IPs
 # Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit with authentication logs
 # Log source mapping: product=vpn, service=authentication
+# Deployment: Flattened UDM fields. Map ref.* booleans from the corresponding SecOps lists before evaluation.
 title: "Successful VPN sessions from listed anonymizer IPs"
 id: a904945f-ba56-5d57-8b19-e1c8200e3749
 status: experimental
-description: "vpn login listed anonymizer ip"
+description: vpn login listed anonymizer ip
 author: Detection Engineering
 date: 2026-12-23
 tags:
-  - attack.initial_access
-  - attack.persistence
-  - attack.t1133
+- attack.initial_access
+- attack.persistence
+- attack.t1133
 logsource:
   product: vpn
   service: authentication
 detection:
   selection:
-    keywords|contains:
-      - "GlobalProtect"
-      - "NetScaler"
-      - "AnyConnect"
-      - "FortiGate"
-      - "Ivanti"
-  timeframe: 15m
+    metadata.event_type: USER_LOGIN
+    metadata.product_name|re: (?i)GlobalProtect|NetScaler|AnyConnect|FortiGate|Ivanti
+    security_result.action: ALLOW
+    ref.anonymizer_ips: true
+    principal.ip|re: .+
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

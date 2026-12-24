@@ -4,6 +4,8 @@
 // Prerequisites: Google SecOps | DNS | DNS resolver query and response logs
 // UDM events and products: NETWORK_DNS
 // Required UDM fields: metadata.event_type, network.dns.response_code, principal.ip
+// Optional enrichment: network.dns.questions.name for the diversity signal.
+// Additional signal: 40 named NXDOMAIN responses across 30 names within the same group and window.
 // Severity: HIGH
 // Match window: 15m
 // MITRE ATT&CK: T1568.002
@@ -26,7 +28,10 @@ rule at_least_25_nxdomain_responses_for_one_source {
     $src_ip over 15m
 
   outcome:
-    $risk_score = 80
+    $nxdomain_count = sum(if($dns.network.dns.questions.name != "", 1, 0))
+    $distinct_failed_domains = count_distinct($dns.network.dns.questions.name) - max(if($dns.network.dns.questions.name = "", 1, 0))
+    $diverse_failures = if($nxdomain_count >= 40 and $distinct_failed_domains >= 30, 1, 0)
+    $risk_score = if($diverse_failures = 1, 86, 80)
 
   condition:
     #dns >= 25

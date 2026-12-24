@@ -1,24 +1,39 @@
 # Rule name: At least 25 queries with names longer than 65 characters from one source
 # Prerequisites: Sigma backend | DNS | DNS resolver query and response logs
 # Log source mapping: product=dns, service=query
-title: "At least 25 queries with names longer than 65 characters from one source"
-id: 2f6c299f-a008-5b48-9c2e-39296b8dc58f
+# Deployment: Flattened UDM fields. Map ref.* booleans from the corresponding SecOps lists before evaluation. Alert only on event_count.
+title: At least 25 queries with names longer than 65 characters from one source - input 1
+name: dns_tunneling_long_subdomain_burst_input_1
+id: 24638d4a-487c-5f4e-89e4-7cc0af84457e
 status: experimental
-description: "High-Volume Long-Subdomain DNS Queries (Tunneling)"
-author: Detection Engineering
-date: 2026-12-23
-tags:
-  - attack.command_and_control
-  - attack.t1071.004
 logsource:
   product: dns
   service: query
 detection:
   selection:
-    keywords|contains:
-      - ".66"
-  timeframe: 15m
+    metadata.event_type: NETWORK_DNS
+    principal.ip|re: .+
+    network.dns.questions.name|re: ^.{66}
   condition: selection
+---
+title: "At least 25 queries with names longer than 65 characters from one source"
+id: 2f6c299f-a008-5b48-9c2e-39296b8dc58f
+status: experimental
+description: High-Volume Long-Subdomain DNS Queries (Tunneling)
+author: Detection Engineering
+date: 2026-12-23
+tags:
+- attack.command_and_control
+- attack.t1071.004
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium
+correlation:
+  type: event_count
+  group-by:
+  - principal.ip
+  timespan: 15m
+  condition:
+    gte: 25
+  rules:
+  - dns_tunneling_long_subdomain_burst_input_1

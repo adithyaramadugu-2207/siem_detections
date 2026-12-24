@@ -1,27 +1,44 @@
 # Rule name: Successful logins for one user across at least two countries
 # Prerequisites: Sigma backend | Identity and SaaS | Directory or identity provider authentication audit with authentication logs
 # Log source mapping: product=identity, service=authentication
-title: "Successful logins for one user across at least two countries"
-id: 3e95c48c-8806-56e1-b4ec-35f9cc7de3c7
+# Deployment: Flattened UDM fields. Map ref.* booleans from the corresponding SecOps lists before evaluation. Alert only on value_count.
+title: Successful logins for one user across at least two countries - input 1
+name: idp_multi_country_login_input_1
+id: b103cd85-208c-540b-bdf7-b4b5f61aba01
 status: experimental
-description: "idp multi country login"
-author: Detection Engineering
-date: 2026-12-23
-tags:
-  - attack.initial_access
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.defense_evasion
-  - attack.t1078
 logsource:
   product: identity
   service: authentication
 detection:
   selection:
-    keywords|contains:
-      - "idp_multi_country_login"
-  timeframe: 30m
+    metadata.event_type: USER_LOGIN
+    security_result.action: ALLOW
+    principal.user.userid|re: .+
+    principal.location.country_or_region|re: .+
   condition: selection
+---
+title: "Successful logins for one user across at least two countries"
+id: 3e95c48c-8806-56e1-b4ec-35f9cc7de3c7
+status: experimental
+description: idp multi country login
+author: Detection Engineering
+date: 2026-12-23
+tags:
+- attack.initial_access
+- attack.persistence
+- attack.privilege_escalation
+- attack.defense_evasion
+- attack.t1078
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium
+correlation:
+  type: value_count
+  group-by:
+  - principal.user.userid
+  timespan: 30m
+  condition:
+    gte: 2
+    field: principal.location.country_or_region
+  rules:
+  - idp_multi_country_login_input_1

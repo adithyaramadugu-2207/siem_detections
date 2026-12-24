@@ -1,10 +1,11 @@
 # Rule name: Allowed HTTP submission to an unsanctioned AI host sends at least 5 MiB
 # Prerequisites: Sigma backend | AI and ML | Outbound web proxy or CASB uploads to AI services
 # Log source mapping: product=ai_ml, service=audit
+# Deployment: Flattened UDM fields. Map ref.* booleans from the corresponding SecOps lists before evaluation.
 title: "Allowed HTTP submission to an unsanctioned AI host sends at least 5 MiB"
 id: ce64e63e-8ac3-5191-a8fd-4640c9efde41
 status: experimental
-description: "An allowed HTTP submission to an unsanctioned AI host sends at least 5 MiB."
+description: An allowed HTTP submission to an unsanctioned AI host sends at least 5 MiB.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
@@ -12,12 +13,17 @@ logsource:
   service: audit
 detection:
   selection:
-    keywords|contains:
-      - "POST"
-      - "PUT"
-      - "PATCH"
-  timeframe: 10m
+    metadata.event_type: NETWORK_HTTP
+    network.http.method:
+    - POST
+    - PUT
+    - PATCH
+    principal.user.userid|re: .+
+    target.hostname|re: .+
+    security_result.action: ALLOW
+    ref.ai_unsanctioned_hosts: true
+    network.sent_bytes|gte: 5242880
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: medium

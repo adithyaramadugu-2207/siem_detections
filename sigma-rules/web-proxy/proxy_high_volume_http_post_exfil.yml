@@ -1,21 +1,39 @@
 # Rule name: HTTP POST traffic totaling at least 100 MiB from one source to one host
 # Prerequisites: Sigma backend | Web proxy | HTTP proxy access and transfer logs
 # Log source mapping: product=proxy, service=webserver
-title: "HTTP POST traffic totaling at least 100 MiB from one source to one host"
-id: dc30e085-0b95-554c-97dd-6dd2906beb44
+# Deployment: Flattened UDM fields. Map ref.* booleans from the corresponding SecOps lists before evaluation. Alert only on value_sum.
+title: HTTP POST traffic totaling at least 100 MiB from one source to one host - input 1
+name: proxy_high_volume_http_post_exfil_input_1
+id: b73407d3-cdc8-5d6b-a6a7-a3c65520fb56
 status: experimental
-description: "High-Volume Outbound HTTP POST Requests to External Host"
-author: Detection Engineering
-date: 2026-12-23
 logsource:
   product: proxy
   service: webserver
 detection:
   selection:
-    keywords|contains:
-      - "POST"
-  timeframe: 15m
+    metadata.event_type: NETWORK_HTTP
+    network.http.method: POST
+    principal.ip|re: .+
+    target.hostname|re: .+
   condition: selection
+---
+title: "HTTP POST traffic totaling at least 100 MiB from one source to one host"
+id: dc30e085-0b95-554c-97dd-6dd2906beb44
+status: experimental
+description: High-Volume Outbound HTTP POST Requests to External Host
+author: Detection Engineering
+date: 2026-12-23
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_sum
+  group-by:
+  - principal.ip
+  - target.hostname
+  timespan: 15m
+  condition:
+    gte: 104857600
+    field: network.sent_bytes
+  rules:
+  - proxy_high_volume_http_post_exfil_input_1

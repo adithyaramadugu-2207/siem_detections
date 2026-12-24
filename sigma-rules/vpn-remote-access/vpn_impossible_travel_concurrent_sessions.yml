@@ -1,31 +1,45 @@
 # Rule name: Successful VPN logins for one account across at least two countries
 # Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit with authentication logs
 # Log source mapping: product=vpn, service=authentication
-title: "Successful VPN logins for one account across at least two countries"
-id: 4f9e6f00-5497-5a4c-8302-5c8d40cb21b0
+# Deployment: Flattened UDM fields. Map ref.* booleans from the corresponding SecOps lists before evaluation. Alert only on value_count.
+title: Successful VPN logins for one account across at least two countries - input 1
+name: vpn_impossible_travel_concurrent_sessions_input_1
+id: 29daf7d9-e2e2-58bb-87bb-14460900e033
 status: experimental
-description: "Concurrent VPN Sessions From Distinct Countries"
-author: Detection Engineering
-date: 2026-12-23
-tags:
-  - attack.initial_access
-  - attack.persistence
-  - attack.privilege_escalation
-  - attack.defense_evasion
-  - attack.t1078
 logsource:
   product: vpn
   service: authentication
 detection:
   selection:
-    keywords|contains:
-      - "GlobalProtect"
-      - "NetScaler"
-      - "AnyConnect"
-      - "FortiGate"
-      - "Ivanti"
-  timeframe: 15m
+    metadata.event_type: USER_LOGIN
+    metadata.product_name|re: (?i)GlobalProtect|NetScaler|AnyConnect|FortiGate|Ivanti
+    security_result.action: ALLOW
+    principal.user.userid|re: .+
+    principal.location.country_or_region|re: .+
   condition: selection
+---
+title: "Successful VPN logins for one account across at least two countries"
+id: 4f9e6f00-5497-5a4c-8302-5c8d40cb21b0
+status: experimental
+description: Concurrent VPN Sessions From Distinct Countries
+author: Detection Engineering
+date: 2026-12-23
+tags:
+- attack.initial_access
+- attack.persistence
+- attack.privilege_escalation
+- attack.defense_evasion
+- attack.t1078
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: value_count
+  group-by:
+  - principal.user.userid
+  timespan: 15m
+  condition:
+    gte: 2
+    field: principal.location.country_or_region
+  rules:
+  - vpn_impossible_travel_concurrent_sessions_input_1

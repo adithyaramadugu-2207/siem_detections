@@ -1,21 +1,22 @@
 # Rule name: Large outbound transfer with little return traffic
 # Prerequisites: Sigma backend | Metrics aggregations | Network flow records with per-connection counters
-# Log source mapping: product=siem, service=aggregation
+# Log source mapping: product=siem, service=overlap_windows
+# Deployment: Use attack/overlap_windows.py with flattened UDM events and reference memberships.
 title: "Large outbound transfer with little return traffic"
 id: a6453bd8-ae8e-5843-8395-183a5b55f4af
 status: experimental
-description: "Detects asymmetric data exfiltration (>250MB sent vs <10MB received) to a single external IP over 1h, independent of application protocol."
+description: Detects asymmetric data exfiltration (>250MB sent vs <10MB received) to a single external IP over 1h, independent of application protocol.
 author: Detection Engineering
 date: 2026-12-23
 logsource:
   product: siem
-  service: aggregation
+  service: overlap_windows
 detection:
   selection:
-    keywords|contains:
-      - "$dst_ip !="
-  timeframe: 1h
+    stream: bidirectional
+    sent|gt: 268435456
+    received|lt: 10485760
   condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high

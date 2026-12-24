@@ -1,24 +1,39 @@
 # Rule name: At least 25 NXDOMAIN responses for one source
 # Prerequisites: Sigma backend | DNS | DNS resolver query and response logs
 # Log source mapping: product=dns, service=query
-title: "At least 25 NXDOMAIN responses for one source"
-id: 88385905-2b42-58c1-b080-e719fb787f7b
+# Deployment: Flattened UDM fields. Map ref.* booleans from the corresponding SecOps lists before evaluation. Alert only on event_count.
+title: At least 25 NXDOMAIN responses for one source - input 1
+name: dns_nxdomain_burst_dga_indicator_input_1
+id: 382cc8e0-682a-550d-82ab-7f87a727f421
 status: experimental
-description: "High-Volume NXDOMAIN Responses (DGA Beacon)"
-author: Detection Engineering
-date: 2026-12-23
-tags:
-  - attack.command_and_control
-  - attack.t1568.002
 logsource:
   product: dns
   service: query
 detection:
   selection:
-    keywords|contains:
-      - "dns_nxdomain_burst_dga_indicator"
-  timeframe: 15m
+    metadata.event_type: NETWORK_DNS
+    principal.ip|re: .+
+    network.dns.response_code: 3
   condition: selection
+---
+title: "At least 25 NXDOMAIN responses for one source"
+id: 88385905-2b42-58c1-b080-e719fb787f7b
+status: experimental
+description: High-Volume NXDOMAIN Responses (DGA Beacon)
+author: Detection Engineering
+date: 2026-12-23
+tags:
+- attack.command_and_control
+- attack.t1568.002
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Legitimate administrative or scheduled automation activity matching baseline patterns
 level: high
+correlation:
+  type: event_count
+  group-by:
+  - principal.ip
+  timespan: 15m
+  condition:
+    gte: 25
+  rules:
+  - dns_nxdomain_burst_dga_indicator_input_1

@@ -6,11 +6,11 @@
 
 ## Current coverage
 
-**564 of 706 active Enterprise IDs** have evidence across 794 detection families. Of those IDs, 183 have direct evidence and 381 have partial evidence only. The 142 unmapped IDs comprise 64 P3 and 78 parents. All P1 IDs now have at least one mapping. Check the [specialized collection requirements](#review-of-3-p1-gaps) before counting the last three as operational.
+**564 of 706 active Enterprise IDs** have evidence across 790 detection families. Of those IDs, 183 have direct evidence and 381 have partial evidence only. The 142 unmapped IDs comprise 64 P3 and 78 parents. All P1 IDs now have at least one mapping. Check the [specialized collection requirements](#review-of-3-p1-gaps) before counting the last three as operational.
 
 - **Direct** means the selection observes the named act or attempt. A command line indicates intent to execute. An API event can be a request. Neither guarantees success.
 - **Partial** means a proxy, a vendor verdict, an ambiguous condition or only one branch matches the technique. Review the raw event. A direct family takes precedence for an exact ID.
-- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 794 families include 209 direct, 494 partial and 91 context-only. No ATT&CK ID is inferred from a filename.
+- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 790 families include 209 direct, 492 partial and 89 context-only. No ATT&CK ID is inferred from a filename.
 - Each exact ID counts once. A child never credits its parent or siblings. Tactics overlap. Read the native rule and platform counts for each ID. EDR searches may see a subset of the original behavior. A translation cannot independently promote the SIEM family. [Pack-only counts](../kill-chain/pack-coverage.csv) and [pack layer](../kill-chain/pack-navigator.json) remain separate.
 
 ## Deployment
@@ -1208,7 +1208,7 @@ The [P1 register](p1-review.csv) covers all 137 priority IDs that were unmapped 
 
 Start with the SID history and decoy rules where account inventories are authoritative. Then baseline registry changes and verify cross-account backup ownership. Prioritize image replacement telemetry for T1055.012, service-side ticket validation for T1558.002 and verification of successful reads beyond the T1003.005 query attempt. Process names and failed logons alone would overstate those three.
 
-The inventory also includes ten daily rules and 35 [metric aggregations](../google-secops-yaral/metrics-aggregations/README.md) added after the baseline. Ten contribute partial evidence to already mapped IDs. Thirty-five remain contextual. Original tags are retained as comments. Login failure volume alone cannot establish credential stuffing, and multi-application access cannot identify a stolen token. The metrics POST rule now uses the metrics_ prefix to distinguish it from the existing proxy rule.
+The [overlap review](overlaps.md) moved four aggregation signals into existing alerts. The [31 remaining metric rules](../google-secops-yaral/metrics-aggregations/README.md) retain independent thresholds or grouping keys.
 
 #### Deployment and validation
 

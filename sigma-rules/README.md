@@ -1,6 +1,8 @@
 # Sigma Detection Rules
 
-Total Sigma rules: **794** across **19** categories (1:1 parity with `google-secops-yaral/`).
+Total Sigma rules: **790** across **19** categories (1:1 parity with `google-secops-yaral/`).
+
+[Consolidated alerts, reference flags and correlation deployment](../attack/overlaps.md)
 
 ## Categories
 - `ai-ml-threats/`: **55 rules**
@@ -12,7 +14,7 @@ Total Sigma rules: **794** across **19** categories (1:1 parity with `google-sec
 - `endpoint-alerts/`: **35 rules**
 - `identity-saas/`: **61 rules**
 - `linux-macos/`: **89 rules**
-- `metrics-aggregations/`: **35 rules**
+- `metrics-aggregations/`: **31 rules**
 - `network-firewall/`: **38 rules**
 - `secrets-pam/`: **11 rules**
 - `source-control/`: **15 rules**
