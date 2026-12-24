@@ -1,0 +1,41 @@
+// Description: A sandbox observes a command line buffer changed before a child resumes.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: The recorded arguments may differ from what the child uses.
+// Source: Normalized SandboxProcessTrace evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+// Tuning: Exclude approved instrumentation and compare process creation and resume snapshots.
+// MITRE ATT&CK: T1564.010
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_argument_buffer_rewrite {
+  meta:
+    author = "Detection Engineering"
+    description = "A sandbox observes a command line buffer changed before a child resumes."
+    severity = "HIGH"
+    mitre_attack_technique = "T1564.010"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.product_event_type = "SandboxProcessTrace"
+    $e.metadata.product_log_id = $record
+    $e.metadata.product_log_id = /.+/
+    $e.additional.fields["SampleVerdict"] = "malicious" nocase
+    $e.additional.fields["TargetField"] = "PEB.CommandLine" nocase
+    $e.additional.fields["RemoteWrite"] = "observed" nocase
+    $e.additional.fields["InitialArgsMatch"] = "false" nocase
+    $e.additional.fields["ThreadResumed"] = "true" nocase
+
+  match:
+    $record over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,40 @@
+// Description: A client repeatedly retrieves a confirmed tasking resource on a public service without observed writes to that service.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Read-only polling of a known malicious resource may deliver instructions without returning output.
+// Source: Complete ten-minute web proxy windows with exact resource or relay enrichment processed by attack/proxy_windows.py.
+// Tuning: Exclude sandbox and threat research clients and confirm payload contents and visibility across service aliases.
+// MITRE ATT&CK: T1102.003
+// Enterprise visibility: Partial
+// Match window: 10m
+
+rule p2_proxy_one_way_tasking {
+  meta:
+    author = "Detection Engineering"
+    description = "A client repeatedly retrieves a confirmed tasking resource on a public service without observed writes to that service."
+    severity = "HIGH"
+    mitre_attack_technique = "T1102.003"
+    mitre_attack_tactic = "TA0011 Command and Control"
+
+  events:
+    $e.metadata.product_event_type = "ServiceReadWindow"
+    $e.principal.hostname = $client
+    $e.target.hostname = $service
+    $e.additional.fields["ActiveMinutes"] = /^([5-9]|10)$/
+    $e.additional.fields["Role"] = "confirmed_tasking"
+    $e.additional.fields["OtherRequests"] = "0"
+    $e.additional.fields["RepeatedReads"] = "true"
+
+  match:
+    $client, $service over 10m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

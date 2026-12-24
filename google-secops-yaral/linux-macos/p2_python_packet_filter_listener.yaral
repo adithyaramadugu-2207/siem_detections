@@ -1,0 +1,40 @@
+// Description: Python references raw packet filtering alongside subprocess control.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: A socket filter may gate command activation.
+// Source: Linux process creation with full image path, host and command line.
+// Tuning: Exclude network diagnostics and confirm filter attachment and child execution.
+// MITRE ATT&CK: T1205.002
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_python_packet_filter_listener {
+  meta:
+    author = "Detection Engineering"
+    description = "Python references raw packet filtering alongside subprocess control."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1205.002"
+    mitre_attack_tactic = "TA0005 Stealth, TA0003 Persistence, TA0011 Command and Control"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])python3$/ nocase
+    $e.target.process.command_line = /AF_PACKET/ nocase
+    $e.target.process.command_line = /SO_ATTACH_FILTER/ nocase
+    $e.target.process.command_line = /recvfrom\(/ nocase
+    $e.target.process.command_line = /subprocess/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 60
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

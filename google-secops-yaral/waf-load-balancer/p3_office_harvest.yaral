@@ -1,0 +1,42 @@
+// Description: One client requests at least 25 distinct office address records in five minutes with successful GET responses.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Rapid targeted retrieval suggests automated reconnaissance. Intent remains uncertain.
+// Kill chain: Reconnaissance
+// MITRE ATT&CK: T1591.001
+// Enterprise visibility: Partial
+// Reference: https://attack.mitre.org/techniques/T1591/001/
+// Data: Public site access logs with canonical paths
+// False positives: Authorized automation and shared egress.
+// Tuning: Exclude approved map integrations.
+
+rule p3_office_harvest {
+  meta:
+    author = "Detection Engineering"
+    description = "One client requests at least 25 distinct office address records in five minutes with successful GET responses."
+    severity = "MEDIUM"
+    kill_chain_stage = "Reconnaissance"
+    mitre_attack_tactic = "TA0043 Reconnaissance"
+    mitre_attack_technique = "T1591.001"
+
+  events:
+    $e.metadata.event_type = "NETWORK_HTTP"
+    $e.network.http.method = "GET"
+    $e.network.http.response_code = 200
+    $e.target.url = /^\/offices\/[a-z0-9_-]+\/address$/
+    $e.principal.ip = $client
+    $e.target.hostname = $server
+
+  match:
+    $client, $server over 5m
+
+  outcome:
+    $risk_score = 55
+    $distinct_targets = count_distinct($e.target.url)
+
+  condition:
+    $e and $distinct_targets >= 25
+
+  options:
+    suppression_window = 15m
+}

@@ -562,13 +562,77 @@ for row in review_35:
     else:
         assert row['Family'] in mapped[k][row['Visibility']]
         evidence_notes[k] = row['Decision']
+review_33 = read_rows(AUDIT/'p2-33.csv')
+assert len(review_33)==33 and {r['ID'] for r in review_33}=={r['ID'] for r in review_35 if r['Disposition']=='Deferred'}
+for row in review_33:
+    k = row['ID']
+    assert row['Technique'] == catalog[k]['Name'] and row['Decision']
+    if row['Disposition']=='Deferred':
+        priorities[k] = 'P2 - '+row['Decision']
+    else:
+        assert row['Family'] in mapped[k][row['Visibility']]
+        evidence_notes[k] = row['Decision']
+review_31 = read_rows(AUDIT/'p2-31.csv')
+assert len(review_31)==31 and {r['ID'] for r in review_31}=={r['ID'] for r in review_33 if r['Disposition']=='Deferred'}
+for row in review_31:
+    k = row['ID']
+    assert row['Technique'] == catalog[k]['Name'] and row['Decision']
+    if row['Disposition']=='Deferred':
+        priorities[k] = 'P2 - '+row['Decision']
+    else:
+        assert row['Family'] in mapped[k][row['Visibility']]
+        evidence_notes[k] = row['Decision']
+p2_final = read_rows(AUDIT/'p2-29.csv')
+assert len(p2_final) == 29
+assert {r['ID'] for r in p2_final} == {r['ID'] for r in review_31 if r['Disposition']=='Deferred'}
+for row in p2_final:
+    k = row['ID']
+    assert row['Technique'] == catalog[k]['Name'] and row['Validation gate']
+    assert row['Disposition'] == 'Added' and row['Visibility'] == 'Partial'
+    assert row['Family'] in mapped[k]['Partial']
+    evidence_notes[k] = row['Decision'] + ' ' + row['Validation gate']
 priorities.update({
     'T1587.001': 'Adversary development usually occurs outside enterprise sensors.',
     'T1593.003': 'Public repository reads can be anonymous and external to organization audit.',
-    'T1195.003': 'Requires hardware provenance and inspection evidence.',
     'T1560.002': 'Need application or library tracing. Archive utility arguments cannot show in-process archiving.',
     'T1600': 'Need verified cryptographic policy changes on monitored appliances.',
 })
+p3 = read_rows(AUDIT/'p3-72.csv')
+assert len(p3) == 72 and {r['ID'] for r in p3} == {k for k,r in review.items() if r['Priority']=='P3'}
+for row in p3:
+    k = row['ID']
+    assert row['Technique'] == catalog[k]['Name'] and row['Decision']
+    if row['Disposition'] == 'Partial':
+        assert row['Family'] in mapped[k]['Partial']
+        evidence_notes[k] = row['Decision']
+    else:
+        assert row['Disposition'] == 'Deferred' and not row['Family']
+        priorities[k] = 'P3 - ' + row['Decision']
+parent_review = read_rows(AUDIT/'parents-85.csv')
+assert len(parent_review) == 85
+assert {r['ID'] for r in parent_review} == {k for k,r in review.items() if r['Priority']=='Scope'}
+for row in parent_review:
+    k = row['ID']
+    assert '.' not in k and row['Technique'] == catalog[k]['Name'] and row['Decision']
+    if row['Disposition'] == 'Partial':
+        assert row['Family'] in mapped[k]['Partial']
+        assert families[row['Family']][2] == [k]
+        evidence_notes[k] = row['Decision']
+    else:
+        assert row['Disposition'] == 'Deferred' and not row['Family']
+        priorities[k] = 'Scope - Independent parent evidence required. ' + row['Decision']
+remaining = read_rows(AUDIT/'review-146.csv')
+assert len(remaining) == 146
+assert {r['ID'] for r in remaining} == {r['ID'] for r in parent_review + p3 if r['Disposition']=='Deferred'}
+for row in remaining:
+    k = row['ID']
+    assert row['Technique'] == catalog[k]['Name'] and row['Decision']
+    if row['Disposition'] == 'Partial':
+        assert row['Family'] in mapped[k]['Partial']
+        assert families[row['Family']][2] == [k]
+        evidence_notes[k] = row['Decision']
+    else:
+        assert row['Disposition'] == 'Deferred' and not row['Family']
 for k,info in sorted(catalog.items()):
     direct = sorted(mapped[k]['Direct'])
     partial = sorted(mapped[k]['Partial'])

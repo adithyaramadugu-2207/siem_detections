@@ -1,0 +1,40 @@
+// Description: A volume utility references a hidden container in temporary storage.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: A concealed volume can hide staged artifacts.
+// Source: Linux process creation with full image path, host and command line.
+// Tuning: Exclude authorized forensic mounts and verify the resulting device mapping.
+// MITRE ATT&CK: T1564.005
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_hidden_volume_open {
+  meta:
+    author = "Detection Engineering"
+    description = "A volume utility references a hidden container in temporary storage."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1564.005"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])cryptsetup$/ nocase
+    $e.target.process.command_line = /open/ nocase
+    $e.target.process.command_line = /--type tcrypt/ nocase
+    $e.target.process.command_line = /--tcrypt-hidden/ nocase
+    $e.target.process.command_line = /\/tmp\// nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 60
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

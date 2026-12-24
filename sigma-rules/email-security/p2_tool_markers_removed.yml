@@ -1,0 +1,28 @@
+# Description: An inbound program matches a known malicious tool after identifying markers disappeared.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: A modified build may evade signature matching.
+# Source: Normalized AttachmentComparison evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+# Tuning: Compare matched functions and rule out ordinary symbol stripping.
+# MITRE ATT&CK: T1027.005
+# Enterprise visibility: Partial
+title: "An inbound program matches a known malicious tool after identifying markers disappeared"
+id: 85642819-d091-56e8-9cd0-6b2d930db4e5
+status: experimental
+description: "An inbound program matches a known malicious tool after identifying markers disappeared."
+author: Detection Engineering
+tags: ["attack.t1027.005"]
+logsource: {"service": "evidence_attachmentcomparison"}
+detection:
+    selection:
+        EventType: "AttachmentComparison"
+        EvidenceId|re: ".+"
+        Reference: "known_malicious_tool"
+        CodeEquivalence: "verified"
+        ReferenceMarkers: "present"
+        SampleMarkers: "absent"
+        Delivery: "inbound"
+    condition: selection
+falsepositives:
+    - "Compare matched functions and rule out ordinary symbol stripping."
+level: high

@@ -1,0 +1,29 @@
+# Description: A delivered HTML response contains a known malicious script absent at the upstream boundary.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: A new malicious script in the same transaction may indicate content injection in transit.
+# Source: Independent proxy observations of the same response with script hashes and verified malware intelligence.
+# Tuning: Check approved edge transformations and verify the script verdict and paired captures.
+# MITRE ATT&CK: T1659
+# Enterprise visibility: Partial
+title: "A delivered HTML response contains a known malicious script absent at the upstream boundary"
+id: d3d41147-a66f-5971-b462-d0d9641f202b
+status: experimental
+description: "A delivered HTML response contains a known malicious script absent at the upstream boundary."
+author: Detection Engineering
+tags: ["attack.t1659"]
+logsource: {"category": "proxy", "service": "boundary_pairs"}
+detection:
+    selection:
+        EventType: "BoundaryComparison"
+        TransformPolicy: "none"
+        DigestChanged: "true"
+        Kind: "html"
+        Result: "delivered"
+        NewMaliciousScript: "true"
+        TransferId|re: ".+"
+        ObjectId|re: ".+"
+    condition: selection
+falsepositives:
+    - "Check approved edge transformations and verify the script verdict and paired captures."
+level: high

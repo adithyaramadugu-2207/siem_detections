@@ -1,0 +1,39 @@
+// Description: Python references a kernel worker title and shared memory.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: A user process may overwrite its visible identity.
+// Source: Linux process creation with full image path, host and command line.
+// Tuning: Compare the original image with the live title and exclude test fixtures.
+// MITRE ATT&CK: T1036.011
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_python_process_title_mask {
+  meta:
+    author = "Detection Engineering"
+    description = "Python references a kernel worker title and shared memory."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1036.011"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])python3$/ nocase
+    $e.target.process.command_line = /setproctitle\(/ nocase
+    $e.target.process.command_line = /kworker/ nocase
+    $e.target.process.command_line = /\/dev\/shm\// nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 60
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

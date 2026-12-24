@@ -1,0 +1,28 @@
+# Description: Repeated control frames contain mostly nonsemantic padding.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: Padding can obscure a known command stream.
+# Source: Normalized ProtocolTrace evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+# Tuning: Exclude documented framing and confirm decoded message boundaries.
+# MITRE ATT&CK: T1001.001
+# Enterprise visibility: Partial
+title: "Repeated control frames contain mostly nonsemantic padding"
+id: 526e8336-fdd1-59d9-bdf1-3f25fa29f30c
+status: experimental
+description: "Repeated control frames contain mostly nonsemantic padding."
+author: Detection Engineering
+tags: ["attack.t1001.001"]
+logsource: {"service": "evidence_protocoltrace"}
+detection:
+    selection:
+        EventType: "ProtocolTrace"
+        EvidenceId|re: ".+"
+        PeerVerdict: "confirmed_c2"
+        Decoder: "validated"
+        Padding: "nonsemantic"
+        PaddingPercent|re: "^([6-9][0-9]|100)$"
+        DistinctFrames|re: "^([5-9]|[1-9][0-9]+)$"
+    condition: selection
+falsepositives:
+    - "Exclude documented framing and confirm decoded message boundaries."
+level: high

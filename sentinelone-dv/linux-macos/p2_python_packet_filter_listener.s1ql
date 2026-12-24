@@ -1,0 +1,15 @@
+// Description: Python references raw packet filtering alongside subprocess control.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: A socket filter may gate command activation.
+// Source: Linux process creation with full image path, host and command line.
+// Tuning: Exclude network diagnostics and confirm filter attachment and child execution.
+// MITRE ATT&CK: T1205.002
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_python_packet_filter_listener
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "python3"
+AND TgtProcCmdLine ContainsCIS "AF_PACKET"
+AND TgtProcCmdLine ContainsCIS "SO_ATTACH_FILTER"
+AND TgtProcCmdLine ContainsCIS "recvfrom("
+AND TgtProcCmdLine ContainsCIS "subprocess"

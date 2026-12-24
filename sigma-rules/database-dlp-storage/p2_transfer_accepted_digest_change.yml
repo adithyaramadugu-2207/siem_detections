@@ -1,0 +1,29 @@
+# Description: A managed transfer accepts a different digest for the same immutable file revision without an approved transformation.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: A recipient may consume changed data despite a successful transfer.
+# Source: Managed transfer sender and receiver evidence with revision, digest and acceptance status.
+# Tuning: Check content conversion and transfer retries and compare canonical bytes before attributing intent.
+# MITRE ATT&CK: T1565.002
+# Enterprise visibility: Partial
+title: "A managed transfer accepts a different digest for the same immutable file revision without an approved transformation"
+id: 87533a5e-de26-5014-badd-ce8ccf3e123a
+status: experimental
+description: "A managed transfer accepts a different digest for the same immutable file revision without an approved transformation."
+author: Detection Engineering
+tags: ["attack.t1565.002"]
+logsource: {"category": "file_event", "service": "boundary_pairs"}
+detection:
+    selection:
+        EventType: "BoundaryComparison"
+        TransformPolicy: "none"
+        DigestChanged: "true"
+        Kind: "file"
+        Result: "accepted"
+        Immutable: "true"
+        TransferId|re: ".+"
+        ObjectId|re: ".+"
+    condition: selection
+falsepositives:
+    - "Check content conversion and transfer retries and compare canonical bytes before attributing intent."
+level: high

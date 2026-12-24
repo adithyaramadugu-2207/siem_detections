@@ -1,0 +1,41 @@
+// Description: Delivered variants change executable code while preserving a malicious execution trace.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Code mutation can defeat static file fingerprints.
+// Source: Normalized AttachmentCluster evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+// Tuning: Exclude versioned releases and confirm differences beyond metadata and packing.
+// MITRE ATT&CK: T1027.014
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_mutating_mail_payload {
+  meta:
+    author = "Detection Engineering"
+    description = "Delivered variants change executable code while preserving a malicious execution trace."
+    severity = "HIGH"
+    mitre_attack_technique = "T1027.014"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.product_event_type = "AttachmentCluster"
+    $e.metadata.product_log_id = $record
+    $e.metadata.product_log_id = /.+/
+    $e.additional.fields["FamilyVerdict"] = "malicious" nocase
+    $e.additional.fields["ExecutionTrace"] = "equivalent" nocase
+    $e.additional.fields["ChangedRegion"] = "executable_code" nocase
+    $e.additional.fields["DistinctBuilds"] = /^([3-9]|[1-9][0-9]+)$/
+    $e.additional.fields["DistinctRecipients"] = /^([2-9]|[1-9][0-9]+)$/
+
+  match:
+    $record over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

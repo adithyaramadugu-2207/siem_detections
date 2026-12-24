@@ -1,0 +1,23 @@
+# Description: PowerShell references collecting documents and transforming bytes into a custom binary stream.
+# CVE: No specific CVE mapped
+# Severity: MEDIUM
+# Rationale: A custom container may conceal collected documents.
+# Source: Windows process creation with full image path, host and command line.
+# Tuning: Check backup software and confirm multiple documents entered the same output.
+# MITRE ATT&CK: T1560.003
+# Enterprise visibility: Partial
+title: "PowerShell references collecting documents and transforming bytes into a custom binary stream"
+id: 920c5cc1-ca73-57a1-9628-5e976b868efa
+status: experimental
+description: "PowerShell references collecting documents and transforming bytes into a custom binary stream."
+author: Detection Engineering
+tags: ["attack.t1560.003"]
+logsource: {"product": "windows", "category": "process_creation"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: ["Get-ChildItem", "*.docx", "ReadAllBytes", "BinaryWriter", "-bxor", "Write("]
+    condition: selection
+falsepositives:
+    - "Check backup software and confirm multiple documents entered the same output."
+level: medium

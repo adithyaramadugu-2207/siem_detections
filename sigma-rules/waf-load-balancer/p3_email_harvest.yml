@@ -1,0 +1,44 @@
+# Description: One client requests at least 60 distinct staff email records in five minutes with successful GET responses.
+# CVE: No specific CVE mapped
+# Reconnaissance | Partial | Public site access logs with canonical paths
+# Medium severity because rapid targeted retrieval suggests automated reconnaissance. Intent remains uncertain.
+title: Email Harvest Candidate
+name: p3_email_harvest
+id: 6266393c-c541-4cbb-8822-bad712ef4127
+status: experimental
+description: 'One client requests at least 60 distinct staff email records in five minutes with successful GET responses. Exclude approved address book sync. Verify route semantics and client attribution.'
+references:
+  - https://attack.mitre.org/techniques/T1589/002/
+tags:
+  - attack.reconnaissance
+  - attack.t1589.002
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-method: GET
+    sc-status: 200
+    cs-uri-stem|re: '^/directory/[a-z0-9_-]+/email$'
+  condition: selection
+---
+title: Email Harvest From One Client
+id: f6d6ec34-be3e-47a9-a128-b350c528cd51
+status: experimental
+description: 'One client requests at least 60 distinct staff email records in five minutes with successful GET responses. Exclude approved address book sync. Verify route semantics and client attribution.'
+tags:
+  - attack.reconnaissance
+  - attack.t1589.002
+correlation:
+  type: value_count
+  rules:
+    - p3_email_harvest
+  group-by:
+    - c-ip
+    - cs-host
+  timespan: 5m
+  condition:
+    field: cs-uri-stem
+    gte: 60
+falsepositives:
+  - Authorized automation and shared egress
+level: medium

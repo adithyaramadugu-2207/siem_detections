@@ -1,0 +1,41 @@
+// Description: Python references daemonization and subprocess activity in shared memory.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: A detached descendant can lose its original process ancestry.
+// Source: Linux process creation with full image path, host and command line.
+// Tuning: Exclude approved daemons and verify fork and adoption history.
+// MITRE ATT&CK: T1036.009
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_temporary_double_fork {
+  meta:
+    author = "Detection Engineering"
+    description = "Python references daemonization and subprocess activity in shared memory."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1036.009"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])python3$/ nocase
+    $e.target.process.command_line = /os\.fork\(/ nocase
+    $e.target.process.command_line = /os\.setsid\(/ nocase
+    $e.target.process.command_line = /os\._exit\(/ nocase
+    $e.target.process.command_line = /\/dev\/shm\// nocase
+    $e.target.process.command_line = /subprocess/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 60
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

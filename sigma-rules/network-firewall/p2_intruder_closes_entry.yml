@@ -1,0 +1,29 @@
+# Description: An intruder disables the original entry service while retaining a separate session.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: The actor may be excluding competing access.
+# Source: Normalized IncidentChange evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+# Tuning: Exclude incident response containment and verify both sessions belong to the same actor.
+# MITRE ATT&CK: T1668
+# Enterprise visibility: Partial
+title: "An intruder disables the original entry service while retaining a separate session"
+id: b50e81a9-5309-5313-a080-a573edd8380c
+status: experimental
+description: "An intruder disables the original entry service while retaining a separate session."
+author: Detection Engineering
+tags: ["attack.t1668"]
+logsource: {"service": "evidence_incidentchange"}
+detection:
+    selection:
+        EventType: "IncidentChange"
+        EvidenceId|re: ".+"
+        SessionVerdict: "confirmed_intrusion"
+        OriginalAccess: "external"
+        SameActor: "true"
+        EntryService: "disabled"
+        AlternateSession: "active"
+        ChangeApproval: "unapproved"
+    condition: selection
+falsepositives:
+    - "Exclude incident response containment and verify both sessions belong to the same actor."
+level: high

@@ -1,0 +1,41 @@
+// Description: Independent intake inspection confirms an undocumented component before deployment.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A component may have been inserted during distribution.
+// Source: Normalized IntakeInspection evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+// Tuning: Verify OEM substitutions and procurement records before escalation.
+// MITRE ATT&CK: T1195.003
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_hardware_receipt_discrepancy {
+  meta:
+    author = "Detection Engineering"
+    description = "Independent intake inspection confirms an undocumented component before deployment."
+    severity = "HIGH"
+    mitre_attack_technique = "T1195.003"
+    mitre_attack_tactic = "TA0001 Initial Access"
+
+  events:
+    $e.metadata.product_event_type = "IntakeInspection"
+    $e.metadata.product_log_id = $record
+    $e.metadata.product_log_id = /.+/
+    $e.additional.fields["Custody"] = "predeployment" nocase
+    $e.additional.fields["Manifest"] = "verified" nocase
+    $e.additional.fields["Finding"] = "undocumented_component" nocase
+    $e.additional.fields["IndependentInspection"] = "confirmed" nocase
+    $e.additional.fields["SubstitutionApproval"] = "denied" nocase
+
+  match:
+    $record over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

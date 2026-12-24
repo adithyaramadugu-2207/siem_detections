@@ -1,0 +1,28 @@
+# Description: A ransomware sample deliberately skips writable system files while modifying documents.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: Selective exclusions may preserve system operation during impact.
+# Source: Normalized SandboxFileTrace evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+# Tuning: Verify the exclusion branch and exclude permission failures or locked files.
+# MITRE ATT&CK: T1679
+# Enterprise visibility: Partial
+title: "A ransomware sample deliberately skips writable system files while modifying documents"
+id: 6e7a7be6-1121-56af-a52b-0261ed89af23
+status: experimental
+description: "A ransomware sample deliberately skips writable system files while modifying documents."
+author: Detection Engineering
+tags: ["attack.t1679"]
+logsource: {"service": "evidence_sandboxfiletrace"}
+detection:
+    selection:
+        EventType: "SandboxFileTrace"
+        EvidenceId|re: ".+"
+        SampleVerdict: "ransomware"
+        ChangedDocuments|re: "^([2-9][0-9]|[1-9][0-9]{2,})$"
+        SkippedSystemFiles|re: "^[1-9][0-9]+$"
+        ExclusionBranch: "observed"
+        SkippedFilesWritable: "true"
+    condition: selection
+falsepositives:
+    - "Verify the exclusion branch and exclude permission failures or locked files."
+level: high

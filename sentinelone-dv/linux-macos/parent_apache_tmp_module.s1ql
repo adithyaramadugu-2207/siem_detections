@@ -1,0 +1,16 @@
+// Description: Apache startup arguments reference a temporary shared object in a module directive.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: A module in writable storage can run inside the server. Success remains unverified.
+// MITRE ATT&CK: T1505
+// Enterprise visibility: Partial
+// Kill chain: Installation
+// Data: Linux process launches with command line and parent image.
+// False positives and tuning: Exclude development servers and verify the loaded module path and startup configuration.
+// Reference: https://attack.mitre.org/techniques/T1505/
+
+ObjectType = "Process" AND EventType = "Process Creation" AND OS = "Linux" AND TgtProcName = "httpd"
+AND TgtProcCmdLine ContainsCIS " -C"
+AND TgtProcCmdLine ContainsCIS "LoadModule "
+AND TgtProcCmdLine ContainsCIS " /tmp/"
+AND TgtProcCmdLine ContainsCIS ".so"

@@ -1,0 +1,42 @@
+// Description: An unapproved configuration change disables healthy cryptographic hardware.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A security function may have lost hardware protection.
+// Source: Normalized DevicePolicyAudit evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+// Tuning: Check maintenance and hardware failover and confirm the effective protection state.
+// MITRE ATT&CK: T1600.002
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_appliance_hardware_policy_loss {
+  meta:
+    author = "Detection Engineering"
+    description = "An unapproved configuration change disables healthy cryptographic hardware."
+    severity = "HIGH"
+    mitre_attack_technique = "T1600.002"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+
+  events:
+    $e.metadata.product_event_type = "DevicePolicyAudit"
+    $e.metadata.product_log_id = $record
+    $e.metadata.product_log_id = /.+/
+    $e.additional.fields["Setting"] = "crypto_hardware" nocase
+    $e.additional.fields["Before"] = "enabled" nocase
+    $e.additional.fields["After"] = "disabled" nocase
+    $e.additional.fields["ChangeApproval"] = "unapproved" nocase
+    $e.additional.fields["HardwareHealth"] = "healthy" nocase
+    $e.additional.fields["EffectiveState"] = "verified" nocase
+
+  match:
+    $record over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

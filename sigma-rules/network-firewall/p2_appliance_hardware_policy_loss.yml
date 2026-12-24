@@ -1,0 +1,29 @@
+# Description: An unapproved configuration change disables healthy cryptographic hardware.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: A security function may have lost hardware protection.
+# Source: Normalized DevicePolicyAudit evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+# Tuning: Check maintenance and hardware failover and confirm the effective protection state.
+# MITRE ATT&CK: T1600.002
+# Enterprise visibility: Partial
+title: "An unapproved configuration change disables healthy cryptographic hardware"
+id: 82266c2b-c04c-52a2-aba8-9f0297d4af82
+status: experimental
+description: "An unapproved configuration change disables healthy cryptographic hardware."
+author: Detection Engineering
+tags: ["attack.t1600.002"]
+logsource: {"service": "evidence_devicepolicyaudit"}
+detection:
+    selection:
+        EventType: "DevicePolicyAudit"
+        EvidenceId|re: ".+"
+        Setting: "crypto_hardware"
+        Before: "enabled"
+        After: "disabled"
+        ChangeApproval: "unapproved"
+        HardwareHealth: "healthy"
+        EffectiveState: "verified"
+    condition: selection
+falsepositives:
+    - "Check maintenance and hardware failover and confirm the effective protection state."
+level: high

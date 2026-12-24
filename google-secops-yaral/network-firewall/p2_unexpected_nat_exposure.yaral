@@ -1,0 +1,42 @@
+// Description: A new unapproved translation rule admits an external session to a restricted zone.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A translation change may bypass network boundaries.
+// Source: Normalized NatChangeUse evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+// Tuning: Verify emergency publishing and link the exact rule ID to the translated session.
+// MITRE ATT&CK: T1599.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_unexpected_nat_exposure {
+  meta:
+    author = "Detection Engineering"
+    description = "A new unapproved translation rule admits an external session to a restricted zone."
+    severity = "HIGH"
+    mitre_attack_technique = "T1599.001"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+
+  events:
+    $e.metadata.product_event_type = "NatChangeUse"
+    $e.metadata.product_log_id = $record
+    $e.metadata.product_log_id = /.+/
+    $e.additional.fields["RuleChange"] = "created" nocase
+    $e.additional.fields["SourceZone"] = "internet" nocase
+    $e.additional.fields["DestinationZone"] = "restricted" nocase
+    $e.additional.fields["ChangeApproval"] = "unapproved" nocase
+    $e.additional.fields["RuleHit"] = "allowed" nocase
+    $e.additional.fields["Session"] = "established" nocase
+
+  match:
+    $record over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

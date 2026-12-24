@@ -1,0 +1,41 @@
+// Description: A web worker directly requests the system time zone using timedatectl.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Direct inventory from a web worker can indicate unauthorized command execution. Success remains unverified.
+// MITRE ATT&CK: T1614
+// Enterprise visibility: Partial
+// Kill chain: Actions on Objectives
+// Data: Linux process launches with command line and parent image.
+// False positives and tuning: Exclude verified diagnostics by service and host. Check adjacent requests and process ancestry.
+// Reference: https://attack.mitre.org/techniques/T1614/
+
+rule parent_web_timezone {
+  meta:
+    author = "Detection Engineering"
+    description = "A web worker directly requests the system time zone using timedatectl."
+    severity = "MEDIUM"
+    kill_chain_stage = "Actions on Objectives"
+    mitre_attack_technique = "T1614"
+    mitre_attack_tactic = "TA0007 Discovery"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|\/)timedatectl$/ nocase
+    $e.principal.process.file.full_path = /(^|\/)(nginx|httpd|apache2|php-fpm)$/ nocase
+    $e.target.process.command_line = / show/ nocase
+    $e.target.process.command_line = / --property=Timezone/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 55
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 15m
+}

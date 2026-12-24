@@ -1,0 +1,43 @@
+# Description: One requester probes at least 128 distinct IPv4 reverse names on one authoritative server in five minutes.
+# CVE: No specific CVE mapped
+# Reconnaissance | Partial | Authoritative inbound DNS questions
+# Medium severity because Rapid reverse lookups can enumerate address allocations. Intent remains uncertain.
+title: Reverse Address Sweep Candidate
+name: p3_reverse_inventory
+id: c47c4325-f3dc-4bdf-8d18-b8e5b09d0628
+status: experimental
+description: 'One requester probes at least 128 distinct IPv4 reverse names on one authoritative server in five minutes. Exclude approved inventories and shared resolvers. Verify reverse zone ownership and response status.'
+references:
+  - https://attack.mitre.org/techniques/T1590/005/
+tags:
+  - attack.reconnaissance
+  - attack.t1590.005
+logsource:
+  category: dns
+detection:
+  selection:
+    QueryType: 12
+    QueryName|re: '(?i)^([0-9]{1,3}\.){4}in-addr\.arpa\.?$'
+  condition: selection
+---
+title: Reverse Address Sweep From One Client
+id: a81ade0b-6a3e-4136-8332-d69db1c7e779
+status: experimental
+description: 'One requester probes at least 128 distinct IPv4 reverse names on one authoritative server in five minutes. Exclude approved inventories and shared resolvers. Verify reverse zone ownership and response status.'
+tags:
+  - attack.reconnaissance
+  - attack.t1590.005
+correlation:
+  type: value_count
+  rules:
+    - p3_reverse_inventory
+  group-by:
+    - ClientIP
+    - ServerIP
+  timespan: 5m
+  condition:
+    field: QueryName
+    gte: 128
+falsepositives:
+  - Authorized automation and shared egress
+level: medium

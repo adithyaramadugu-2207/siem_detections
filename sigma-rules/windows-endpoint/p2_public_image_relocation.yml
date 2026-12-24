@@ -1,0 +1,23 @@
+# Description: PowerShell references moving and launching an executable across public and temporary locations.
+# CVE: No specific CVE mapped
+# Severity: MEDIUM
+# Rationale: Relocation may remove evidence from the original delivery path.
+# Source: Windows process creation with full image path, host and command line.
+# Tuning: Exclude installers and verify identical digests and the actual move direction.
+# MITRE ATT&CK: T1070.010
+# Enterprise visibility: Partial
+title: "PowerShell references moving and launching an executable across public and temporary locations"
+id: 980e37e3-78cb-517f-bea1-5754c52da37c
+status: experimental
+description: "PowerShell references moving and launching an executable across public and temporary locations."
+author: Detection Engineering
+tags: ["attack.t1070.010"]
+logsource: {"product": "windows", "category": "process_creation"}
+detection:
+    selection:
+        Image|endswith: "\\powershell.exe"
+        CommandLine|contains|all: ["Move-Item", "\\Users\\Public", "AppData\\Local\\Temp", ".exe", "Start-Process"]
+    condition: selection
+falsepositives:
+    - "Exclude installers and verify identical digests and the actual move direction."
+level: medium

@@ -1,0 +1,41 @@
+// Description: PowerShell references moving and launching an executable across public and temporary locations.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Relocation may remove evidence from the original delivery path.
+// Source: Windows process creation with full image path, host and command line.
+// Tuning: Exclude installers and verify identical digests and the actual move direction.
+// MITRE ATT&CK: T1070.010
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_public_image_relocation {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell references moving and launching an executable across public and temporary locations."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1070.010"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /Move-Item/ nocase
+    $e.target.process.command_line = /\\Users\\Public/ nocase
+    $e.target.process.command_line = /AppData\\Local\\Temp/ nocase
+    $e.target.process.command_line = /\.exe/ nocase
+    $e.target.process.command_line = /Start-Process/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 60
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

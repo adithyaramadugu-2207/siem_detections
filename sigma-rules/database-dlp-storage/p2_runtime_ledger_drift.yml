@@ -1,0 +1,29 @@
+# Description: A ledger value changes inside a validated transaction before commit without an authorized mutation.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: Runtime alteration may affect a financial outcome.
+# Source: Normalized RuntimeInvariant evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+# Tuning: Exclude rounding and conversion rules and reconcile immutable transaction evidence.
+# MITRE ATT&CK: T1565.003
+# Enterprise visibility: Partial
+title: "A ledger value changes inside a validated transaction before commit without an authorized mutation"
+id: 512441f5-7619-55e3-b09b-8f74d85c4468
+status: experimental
+description: "A ledger value changes inside a validated transaction before commit without an authorized mutation."
+author: Detection Engineering
+tags: ["attack.t1565.003"]
+logsource: {"service": "evidence_runtimeinvariant"}
+detection:
+    selection:
+        EventType: "RuntimeInvariant"
+        EvidenceId|re: ".+"
+        ObjectClass: "ledger"
+        InputValidation: "passed"
+        RuntimeValueMatch: "false"
+        AuthorizedMutation: "none"
+        CommitResult: "accepted"
+        RevisionMatch: "true"
+    condition: selection
+falsepositives:
+    - "Exclude rounding and conversion rules and reconcile immutable transaction evidence."
+level: high

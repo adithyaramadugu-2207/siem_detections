@@ -1,0 +1,28 @@
+# Description: Delivered variants change executable code while preserving a malicious execution trace.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: Code mutation can defeat static file fingerprints.
+# Source: Normalized AttachmentCluster evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+# Tuning: Exclude versioned releases and confirm differences beyond metadata and packing.
+# MITRE ATT&CK: T1027.014
+# Enterprise visibility: Partial
+title: "Delivered variants change executable code while preserving a malicious execution trace"
+id: b088dd10-c788-5909-b7ad-a5550b530fe8
+status: experimental
+description: "Delivered variants change executable code while preserving a malicious execution trace."
+author: Detection Engineering
+tags: ["attack.t1027.014"]
+logsource: {"service": "evidence_attachmentcluster"}
+detection:
+    selection:
+        EventType: "AttachmentCluster"
+        EvidenceId|re: ".+"
+        FamilyVerdict: "malicious"
+        ExecutionTrace: "equivalent"
+        ChangedRegion: "executable_code"
+        DistinctBuilds|re: "^([3-9]|[1-9][0-9]+)$"
+        DistinctRecipients|re: "^([2-9]|[1-9][0-9]+)$"
+    condition: selection
+falsepositives:
+    - "Exclude versioned releases and confirm differences beyond metadata and packing."
+level: high

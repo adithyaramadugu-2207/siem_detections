@@ -1,0 +1,28 @@
+# Description: Independent intake inspection confirms an undocumented component before deployment.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: A component may have been inserted during distribution.
+# Source: Normalized IntakeInspection evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+# Tuning: Verify OEM substitutions and procurement records before escalation.
+# MITRE ATT&CK: T1195.003
+# Enterprise visibility: Partial
+title: "Independent intake inspection confirms an undocumented component before deployment"
+id: 4fd4259a-f9d3-59a0-8788-1ee7f3d936b5
+status: experimental
+description: "Independent intake inspection confirms an undocumented component before deployment."
+author: Detection Engineering
+tags: ["attack.t1195.003"]
+logsource: {"service": "evidence_intakeinspection"}
+detection:
+    selection:
+        EventType: "IntakeInspection"
+        EvidenceId|re: ".+"
+        Custody: "predeployment"
+        Manifest: "verified"
+        Finding: "undocumented_component"
+        IndependentInspection: "confirmed"
+        SubstitutionApproval: "denied"
+    condition: selection
+falsepositives:
+    - "Verify OEM substitutions and procurement records before escalation."
+level: high

@@ -1,0 +1,28 @@
+# Description: A client sustains high bidirectional traffic to a confirmed residential proxy relay without authorization.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: Sustained relay traffic can consume enterprise bandwidth for third parties.
+# Source: Complete ten-minute web proxy windows with exact resource or relay enrichment processed by attack/proxy_windows.py.
+# Tuning: Verify proxy inventory and exclude authorized bandwidth tests and investigate client process ownership.
+# MITRE ATT&CK: T1496.002
+# Enterprise visibility: Partial
+title: "A client sustains high bidirectional traffic to a confirmed residential proxy relay without authorization"
+id: 50e60d24-caa6-5375-93c9-34088b98afb8
+status: experimental
+description: "A client sustains high bidirectional traffic to a confirmed residential proxy relay without authorization."
+author: Detection Engineering
+tags: ["attack.t1496.002"]
+logsource: {"category": "proxy", "service": "proxy_windows"}
+detection:
+    selection:
+        EventType: "RelayTrafficWindow"
+        Role: "residential_relay"
+        Approval: "unapproved"
+        BidirectionalVolume: "high"
+        ActiveMinutes|re: "^([5-9]|10)$"
+        Client|re: ".+"
+        Service|re: ".+"
+    condition: selection
+falsepositives:
+    - "Verify proxy inventory and exclude authorized bandwidth tests and investigate client process ownership."
+level: high

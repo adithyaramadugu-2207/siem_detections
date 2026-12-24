@@ -1,0 +1,41 @@
+// Description: A network appliance activates an unapproved key strength policy below its baseline.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Protected traffic may no longer meet security requirements.
+// Source: Normalized DevicePolicyAudit evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+// Tuning: Verify policy versions and approved interoperability exceptions.
+// MITRE ATT&CK: T1600.001
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_appliance_key_policy_regression {
+  meta:
+    author = "Detection Engineering"
+    description = "A network appliance activates an unapproved key strength policy below its baseline."
+    severity = "HIGH"
+    mitre_attack_technique = "T1600.001"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+
+  events:
+    $e.metadata.product_event_type = "DevicePolicyAudit"
+    $e.metadata.product_log_id = $record
+    $e.metadata.product_log_id = /.+/
+    $e.additional.fields["Setting"] = "key_strength" nocase
+    $e.additional.fields["Before"] = "compliant" nocase
+    $e.additional.fields["After"] = "below_policy" nocase
+    $e.additional.fields["ChangeApproval"] = "unapproved" nocase
+    $e.additional.fields["EffectiveState"] = "verified" nocase
+
+  match:
+    $record over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

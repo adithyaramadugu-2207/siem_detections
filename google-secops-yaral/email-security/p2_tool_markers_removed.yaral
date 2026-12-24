@@ -1,0 +1,41 @@
+// Description: An inbound program matches a known malicious tool after identifying markers disappeared.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A modified build may evade signature matching.
+// Source: Normalized AttachmentComparison evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+// Tuning: Compare matched functions and rule out ordinary symbol stripping.
+// MITRE ATT&CK: T1027.005
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_tool_markers_removed {
+  meta:
+    author = "Detection Engineering"
+    description = "An inbound program matches a known malicious tool after identifying markers disappeared."
+    severity = "HIGH"
+    mitre_attack_technique = "T1027.005"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.product_event_type = "AttachmentComparison"
+    $e.metadata.product_log_id = $record
+    $e.metadata.product_log_id = /.+/
+    $e.additional.fields["Reference"] = "known_malicious_tool" nocase
+    $e.additional.fields["CodeEquivalence"] = "verified" nocase
+    $e.additional.fields["ReferenceMarkers"] = "present" nocase
+    $e.additional.fields["SampleMarkers"] = "absent" nocase
+    $e.additional.fields["Delivery"] = "inbound" nocase
+
+  match:
+    $record over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

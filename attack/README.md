@@ -6,11 +6,11 @@
 
 ## Current coverage
 
-**516 of 706 active Enterprise IDs** have evidence across 746 detection families. Of those IDs, 183 have direct evidence and 333 have partial evidence only. The 190 unmapped IDs comprise 33 P2, 72 P3 and 85 parents. All P1 IDs now have at least one mapping. Check the [specialized collection requirements](#review-of-3-p1-gaps) before counting the last three as operational.
+**564 of 706 active Enterprise IDs** have evidence across 794 detection families. Of those IDs, 183 have direct evidence and 381 have partial evidence only. The 142 unmapped IDs comprise 64 P3 and 78 parents. All P1 IDs now have at least one mapping. Check the [specialized collection requirements](#review-of-3-p1-gaps) before counting the last three as operational.
 
 - **Direct** means the selection observes the named act or attempt. A command line indicates intent to execute. An API event can be a request. Neither guarantees success.
 - **Partial** means a proxy, a vendor verdict, an ambiguous condition or only one branch matches the technique. Review the raw event. A direct family takes precedence for an exact ID.
-- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 746 families include 209 direct, 446 partial and 91 context-only. No ATT&CK ID is inferred from a filename.
+- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 794 families include 209 direct, 494 partial and 91 context-only. No ATT&CK ID is inferred from a filename.
 - Each exact ID counts once. A child never credits its parent or siblings. Tactics overlap. Read the native rule and platform counts for each ID. EDR searches may see a subset of the original behavior. A translation cannot independently promote the SIEM family. [Pack-only counts](../kill-chain/pack-coverage.csv) and [pack layer](../kill-chain/pack-navigator.json) remain separate.
 
 ## Deployment
@@ -22,6 +22,50 @@
 5. Most endpoint searches use process creation and full arguments. Literal matching can miss spacing, alternative executables, quoting or wrappers. Review command context in the secured event viewer. Never project passwords, tokens or archive passphrases into alert tables. Use one primary alert for overlapping SIEM and EDR results. Domain-wide and cross-host correlations stay SIEM-only.
 6. Replay a positive, a nearby negative and threshold boundaries in each vendor console. For a count N, check N−1, N and repeats of a single ID. Confirm split accounts do not combine. Baseline a full maintenance cycle, review allowlists and record expiry. Run the [offline checks](../README.md#offline-validation) locally. The checks do not replace vendor compilers or prove sensitivity.
 
+## Review of 146 gaps
+
+The [register](review-146.csv) revisits 65 P3 and 81 parent IDs. The 142 deferred decisions retain their evidence requirements. Each new mapping is partial. Process arguments show attempted activity and DNS requests alone cannot establish successful discovery.
+
+| ID | Signal | Deployment and triage |
+|---|---|---|
+| T1505 | [Apache module in /tmp](../google-secops-yaral/linux-macos/parent_apache_tmp_module.yaral) | Check the effective LoadModule directive, file owner and module load. Exclude approved test servers. |
+| T1547 | [OpenRC default runlevel change](../google-secops-yaral/linux-macos/parent_web_openrc_boot.yaral) | Requires a direct web worker parent. Confirm service membership and review management activity. |
+| T1559 | [D-Bus transient shell request](../google-secops-yaral/linux-macos/parent_bus_transient_shell.yaral) | Inspect unit journal and caller identity. Direct library calls bypass busctl monitoring. |
+| T1590.005 | [Reverse address sweep](../google-secops-yaral/dns/p3_reverse_inventory.yaral) | Restrict input to inbound PTR requests for owned authoritative reverse zones. Exclude recursive infrastructure and inventory scans. |
+
+Linux rules need complete process arguments across all four formats. The DNS correlation requires canonical IPv4 reverse names, client IP and authoritative server IP. Count 128 distinct names per pair in five minutes. Load both Sigma documents together using a value_count backend. Shared resolvers can combine multiple clients, so verify source attribution and inspect responses before escalation.
+
+## Parent technique review
+
+The [85 decisions](parents-85.csv) credit only independent behavior. The other 81 parents remain open even where individual sub-techniques have detections.
+
+| Parent | Observed Linux process launch | Validation |
+|---|---|---|
+| T1016 | Web worker requests local interface addresses | Inspect request context and exclude approved network diagnostics. |
+| T1518 | Web worker invokes a dpkg listing | Confirm inventory intent and exclude management consoles. |
+| T1614 | Web worker queries the configured time zone | Check for other location checks. Server time zones can differ from physical location. |
+| T1546 | Git references a global hooks path under /tmp | Verify a write took place, check ownership and inspect subsequent hook execution. |
+
+All four require complete command lines. The discovery rules require the immediate parent image in principal.process, ParentBaseFileName, SrcProcName or ParentImage. Shell intermediaries, alternate argument forms and renamed processes can bypass these narrow selections. Treat results as leads and verify process lineage before escalation.
+
+## P3 reconnaissance
+
+The [72 decisions](p3-72.csv) add seven partial mappings. The other 65 need external evidence of research, acquisition, creation or infrastructure control. No endpoint translations apply. A visit or DNS query alone cannot establish operator intent.
+
+* Restrict DNS input to inbound questions on owned authoritative servers. Map client and server IPs and canonical question name. AXFR type 252 across three zones signals attempted enumeration. Check responses separately for disclosure.
+* Restrict web input to owned sites. Use the trusted original client IP, host and canonical path without query strings. Replace example paths in both formats with verified local routes that return the indicated information. Require one stable path per record and exclude soft errors, redirects to login, aliases, verified bots and bulk integrations. Leave rules disabled wherever those conditions fail.
+* Load both Sigma documents together using a backend supporting value_count. Alert only on the correlation. Map ClientIP and ServerIP for DNS or c-ip and cs-host for web. Compare five-minute counts by client and server with normal shared-egress traffic before enabling alerts.
+
+| ID | Family | Distinct targets in five minutes |
+|---|---|---|
+| T1590.002 | [p3_zone_transfer_sweep](../google-secops-yaral/dns/p3_zone_transfer_sweep.yaral) | 3 authoritative zones |
+| T1594 | [p3_site_search_sweep](../google-secops-yaral/waf-load-balancer/p3_site_search_sweep.yaral) | 40 sensitive internal-topic search paths |
+| T1589.002 | [p3_email_harvest](../google-secops-yaral/waf-load-balancer/p3_email_harvest.yaral) | 60 staff email records |
+| T1589.003 | [p3_name_harvest](../google-secops-yaral/waf-load-balancer/p3_name_harvest.yaral) | 60 employee name records |
+| T1591.001 | [p3_office_harvest](../google-secops-yaral/waf-load-balancer/p3_office_harvest.yaral) | 25 office address records |
+| T1591.002 | [p3_partner_harvest](../google-secops-yaral/waf-load-balancer/p3_partner_harvest.yaral) | 30 partner case studies |
+| T1591.004 | [p3_role_harvest](../google-secops-yaral/waf-load-balancer/p3_role_harvest.yaral) | 40 organizational role records |
+
 ## Remaining gaps
 
 | Investigation priority | Gap | Next evidence required |
@@ -31,7 +75,7 @@
 | Medium | Voice phishing outside Quick Assist | Link verified calls to help desk identity resets or other remote support sessions. |
 | Structural | External preparation T1587.001 and passive research T1593.003 | Enterprise sensors rarely observe adversary infrastructure. Use external reporting without assuming the absence of activity. |
 
-All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 26 uncredited IDs and lateral movement has 2. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
+All 15 tactics have some signal. Reconnaissance and Resource Development have no direct coverage. Stealth has 14 uncredited IDs and lateral movement has 2. Select work using affected assets and available sensors, not ID count alone. The coverage matrix is an inventory, not a measured detection probability.
 
 ## Scope and counting
 
@@ -92,14 +136,121 @@ Each row is a snapshot at the end of that review. Follow the review links for th
 | [After the 40-ID P2 review](#review-of-40-p2-gaps) | 183 | 329 | 194 | 512 |
 | [After the 37-ID P2 review](#review-of-37-p2-gaps) | 183 | 331 | 192 | 514 |
 | [After the 35-ID P2 review](#review-of-35-p2-gaps) | 183 | 333 | 190 | 516 |
+| [After the 33-ID P2 review](#review-of-33-p2-gaps) | 183 | 335 | 188 | 518 |
+| [After the 31-ID P2 review](#review-of-31-p2-gaps) | 183 | 337 | 186 | 520 |
+| [After the 29-ID P2 review](#review-of-29-p2-gaps) | 183 | 366 | 157 | 549 |
+| [After the 72-ID P3 review](#p3-reconnaissance) | 183 | 373 | 150 | 556 |
+| [After the 85-parent review](#parent-technique-review) | 183 | 377 | 146 | 560 |
+| [After the 146-ID review](#review-of-146-gaps) | 183 | 381 | 142 | 564 |
 
 ## Corrections and priorities
 
 The review revised technique sets on 151 of 245 non-pack families and aligned tactic metadata across active mappings. Examples include Windows log clearing T1685.005, cloud log impairment T1685.002, firewall changes T1686 and Linux audit impairment T1685.004. Use the [current Stealth](https://attack.mitre.org/tactics/TA0005/) and [Defense Impairment](https://attack.mitre.org/tactics/TA0112/) tactics. A lookup of a dynamic DNS service cannot establish fast flux. The generic AI gateway signal cannot distinguish T1698 from T1699. Unmapped family notes explain the excluded evidence.
 
+### Review of 29 P2 gaps
+
+The [final register](p2-29.csv) covers all 29 IDs deferred in the [31-ID review](p2-31.csv). All are partial. Zero P2 IDs remain unmapped in the inventory. Operational coverage depends on the following prerequisites. Direct coverage stays at 183 IDs.
+
+**Endpoint rules**. Seven Windows and Linux selections use a single process creation with hostname, executable path and full arguments. Supply Image and CommandLine to Sigma and principal.hostname, target.process.file.full_path and target.process.command_line to SecOps. Scope each query to its documented OS. Terms can occur in any order. A match shows references in the arguments and cannot prove execution of a specific API, a successful move, a hidden mount or a working legacy engine. Scripts without inline text and renamed interpreters are blind spots. Check parent, file, runtime and network evidence before escalation. Restrict access to raw arguments.
+
+**Conditional SIEM rules**. The other 22 are custom input contracts. Do not enable them until the relevant collection and joins exist. No native parser or endpoint query is assumed to supply these facts. Use one evidence event per entity and incident with a unique opaque EvidenceId. Map EventType to metadata.product_event_type and EvidenceId to metadata.product_log_id. Map all other fields to same-named additional strings. Serialize counts as unpadded decimal strings, percentages as whole numbers and booleans as lowercase text. Route Sigma by the service named in its logsource. Keep tenant boundaries intact. Never turn missing data into a negative verdict or an unapproved change.
+
+| Input | Evidence required before selection |
+|---|---|
+| ProtocolTrace | Decode a complete bidirectional session. Use independent control endpoint attribution. Calculate padding over distinct decoded frames after removing legitimate framing. Reject incomplete handshakes and truncated captures. |
+| AttachmentComparison and AttachmentCluster | Use a mail sandbox and trusted reference corpus. Compare functions and execution paths for the same family. Count distinct executable builds and recipients over one day. Verify changed code independently of file metadata. |
+| SandboxApiTrace, SandboxXpcTrace and SandboxProcessTrace | Correlate runtime traces inside one isolated analysis run by process identity and timestamp. Require observed calls or writes, target identity and a separate malware verdict. Preserve evidence references rather than credential contents. |
+| SandboxFileTrace | Require branch tracing and file outcomes from the same ransomware run. Count unique writable files. Unmodified files alone do not demonstrate deliberate exclusion. |
+| MediaRoundTrip | Join media serial and volume identity across hosts. Require task delivery, verified task consumption and matching returned result in that order. Exclude duplicate serials. |
+| IntakeInspection | Join the trusted purchase manifest, physical inspection and independent confirmation by serial number before deployment. A new hardware alert alone is insufficient. |
+| ExploitCorrelation | Join an independently confirmed exploit to its distinct outcome on the same target and session within five minutes. Require causal traces or a request identifier. Do not equate a scanner hit or generic crash with exploitation. For missing audit events, wait through the ingestion delay and verify sensor health. |
+| RuntimeInvariant | Compare trusted input, in-process checks and committed state for one ledger revision. Require independently recorded authorization and field provenance. Never ingest financial values. |
+| ResolverTrace | Require sandbox data-flow evidence linking the actual DNS response to a computed connection and a separately classified peer. Successive DNS and connection events alone are insufficient. |
+| NatChangeUse | Match a new translation and established session by device, rule ID and translated tuple during the same configuration revision. Verify zone policy and approvals. |
+| DevicePolicyAudit | Compare previous and current effective settings with an approved baseline on the same appliance. Require independent effective-state confirmation. Missing hardware status or a routine fallback does not establish intentional change. |
+| IncidentChange | Link the original external session, service change and continuing alternate access to one confirmed intruder. Exclude responder activity. |
+| ChallengeReview | Join the application sign-in, expected policy, browser consistency and challenge assessment by request. Require confirmed absence of exemptions. No challenge alone is normal for many users. |
+
+**Validation**. Run python attack/test_p2_29.py. The [synthetic samples](p2-29-samples.jsonl) are positive fixtures for field mapping only. They do not test the upstream collection. Replay controls with missing fields and near-threshold counts in each console. Check five-minute grouping and 30-minute suppression by hostname or evidence ID. Keep the raw record references for triage.
+
+| ID | Partial signal | Platforms | Validation and tuning |
+|---|---|---|---|
+| T1001.001 | [Repeated control frames contain mostly nonsemantic padding](../google-secops-yaral/web-proxy/p2_padded_control_frames.yaral) | SIEM Only | Exclude documented framing and confirm decoded message boundaries. |
+| T1001.003 | [A stream with a TLS preamble carries independently decoded control traffic without a valid handshake](../google-secops-yaral/web-proxy/p2_protocol_claim_conflict.yaral) | SIEM Only | Exclude incomplete captures and approved protocol multiplexers. |
+| T1027.005 | [An inbound program matches a known malicious tool after identifying markers disappeared](../google-secops-yaral/email-security/p2_tool_markers_removed.yaral) | SIEM Only | Compare matched functions and rule out ordinary symbol stripping. |
+| T1027.014 | [Delivered variants change executable code while preserving a malicious execution trace](../google-secops-yaral/email-security/p2_mutating_mail_payload.yaral) | SIEM Only | Exclude versioned releases and confirm differences beyond metadata and packing. |
+| T1027.016 | [A malicious attachment adds unreachable blocks around an unchanged execution path](../google-secops-yaral/email-security/p2_unreachable_payload_blocks.yaral) | SIEM Only | Validate control flow and exclude compiler padding and instrumentation. |
+| T1036.009 | [Python references daemonization and subprocess activity in shared memory](../google-secops-yaral/linux-macos/p2_temporary_double_fork.yaral) | SIEM + EDR | Exclude approved daemons and verify fork and adoption history. |
+| T1036.011 | [Python references a kernel worker title and shared memory](../google-secops-yaral/linux-macos/p2_python_process_title_mask.yaral) | SIEM + EDR | Compare the original image with the live title and exclude test fixtures. |
+| T1056.004 | [A sandboxed sample redirects a credential API to private executable memory during use](../google-secops-yaral/endpoint-alerts/p2_credential_hook_trace.yaral) | SIEM Only | Exclude credential managers and security instrumentation and inspect the redirection target. |
+| T1070.010 | [PowerShell references moving and launching an executable across public and temporary locations](../google-secops-yaral/windows-endpoint/p2_public_image_relocation.yaral) | SIEM + EDR | Exclude installers and verify identical digests and the actual move direction. |
+| T1092 | [A removable device carries a verified malicious task between hosts and returns a matching result](../google-secops-yaral/endpoint-alerts/p2_removable_round_trip.yaral) | SIEM Only | Check authorized offline administration and verify ordered task and result records. |
+| T1195.003 | [Independent intake inspection confirms an undocumented component before deployment](../google-secops-yaral/endpoint-alerts/p2_hardware_receipt_discrepancy.yaral) | SIEM Only | Verify OEM substitutions and procurement records before escalation. |
+| T1205.002 | [Python references raw packet filtering alongside subprocess control](../google-secops-yaral/linux-macos/p2_python_packet_filter_listener.yaral) | SIEM + EDR | Exclude network diagnostics and confirm filter attachment and child execution. |
+| T1211 | [A confirmed runtime exploit coincides with execution visible only to an independent sensor](../google-secops-yaral/endpoint-alerts/p2_exploit_hidden_activity.yaral) | SIEM Only | Verify expected audit coverage and exclude ingestion delays. |
+| T1212 | [A confirmed identity service exploit precedes a successful credential read in the same session](../google-secops-yaral/identity-saas/p2_exploit_identity_secret_access.yaral) | SIEM Only | Exclude approved assessments and confirm audit object type without collecting secrets. |
+| T1499.004 | [A confirmed exploit request precedes a crash and failed health check on its backend](../google-secops-yaral/waf-load-balancer/p2_exploit_service_crash.yaral) | SIEM Only | Exclude deployment restarts and verify the crash trace and request timing. |
+| T1559.003 | [A sandbox observes a malicious caller completing an unexpected operation through a privileged XPC service](../google-secops-yaral/endpoint-alerts/p2_unexpected_xpc_caller.yaral) | SIEM Only | Validate the audit token and service entitlement policy and exclude vendor helpers. |
+| T1560.003 | [PowerShell references collecting documents and transforming bytes into a custom binary stream](../google-secops-yaral/windows-endpoint/p2_custom_document_container.yaral) | SIEM + EDR | Check backup software and confirm multiple documents entered the same output. |
+| T1564.005 | [A volume utility references a hidden container in temporary storage](../google-secops-yaral/linux-macos/p2_hidden_volume_open.yaral) | SIEM + EDR | Exclude authorized forensic mounts and verify the resulting device mapping. |
+| T1564.010 | [A sandbox observes a command line buffer changed before a child resumes](../google-secops-yaral/endpoint-alerts/p2_argument_buffer_rewrite.yaral) | SIEM Only | Exclude approved instrumentation and compare process creation and resume snapshots. |
+| T1565.003 | [A ledger value changes inside a validated transaction before commit without an authorized mutation](../google-secops-yaral/database-dlp-storage/p2_runtime_ledger_drift.yaral) | SIEM Only | Exclude rounding and conversion rules and reconcile immutable transaction evidence. |
+| T1568.003 | [A sandbox traces a DNS answer into a computed connection destination outside the answer set](../google-secops-yaral/dns/p2_derived_control_destination.yaral) | SIEM Only | Exclude legitimate service discovery and verify data flow and peer ownership. |
+| T1599.001 | [A new unapproved translation rule admits an external session to a restricted zone](../google-secops-yaral/network-firewall/p2_unexpected_nat_exposure.yaral) | SIEM Only | Verify emergency publishing and link the exact rule ID to the translated session. |
+| T1600.001 | [A network appliance activates an unapproved key strength policy below its baseline](../google-secops-yaral/network-firewall/p2_appliance_key_policy_regression.yaral) | SIEM Only | Verify policy versions and approved interoperability exceptions. |
+| T1600.002 | [An unapproved configuration change disables healthy cryptographic hardware](../google-secops-yaral/network-firewall/p2_appliance_hardware_policy_loss.yaral) | SIEM Only | Check maintenance and hardware failover and confirm the effective protection state. |
+| T1668 | [An intruder disables the original entry service while retaining a separate session](../google-secops-yaral/network-firewall/p2_intruder_closes_entry.yaral) | SIEM Only | Exclude incident response containment and verify both sessions belong to the same actor. |
+| T1679 | [A ransomware sample deliberately skips writable system files while modifying documents](../google-secops-yaral/endpoint-alerts/p2_selective_file_impact.yaral) | SIEM Only | Verify the exclusion branch and exclude permission failures or locked files. |
+| T1687 | [A confirmed security service exploit precedes independently verified loss of protection](../google-secops-yaral/endpoint-alerts/p2_exploit_security_failure.yaral) | SIEM Only | Exclude upgrades and verify protection state from an independent management plane. |
+| T1689 | [PowerShell requests version two alongside hidden encoded execution](../google-secops-yaral/windows-endpoint/p2_legacy_powershell_encoded.yaral) | SIEM + EDR | Check legacy automation and confirm actual engine startup and version. |
+| T1696.002 | [Automated sign-in succeeds without a challenge required by site policy and with inconsistent browser signals](../google-secops-yaral/waf-load-balancer/p2_automated_unchallenged_login.yaral) | SIEM Only | Review adaptive policy decisions and accessibility exceptions and exclude authorized tests. |
+
+### Review of 31 P2 gaps
+
+The [register](p2-31.csv) covers all 31 IDs deferred by the [33-ID review](p2-33.csv). Two SIEM-only selections add partial evidence. The 29 deferred at that stage needed stronger attribution. Direct coverage is unchanged.
+
+**Collection**. Run python attack/boundary_pairs.py with a bounded batch of newline-delimited JSON on standard input. The [tool](boundary_pairs.py) buffers the batch until EOF and emits matching JSON records on standard output. Keep each complete transfer in one batch. Use independent trusted sensors on opposite sides of the monitored network segment. Do not send raw files, credentials or script bodies.
+
+| Input | Contract |
+|---|---|
+| Tenant, TransferId, ObjectId, Revision, Kind | Nonempty strings identical for both observations. Use a unique ID per attempt and Kind html or file. |
+| Side, Sensor | Exactly one send and one receive observation from distinct sensor IDs. |
+| Timestamp | Integer Unix seconds. Receipt must follow sending by zero to 300 seconds. |
+| Complete, TransformPolicy | Boolean true for complete captures and the string none for a verified no-transformation policy on both sides. Unknown policies must remain unset. |
+| Digest | Lowercase SHA-256 hex over the same representation after decoding transport encoding. |
+| HTML | Scripts on both sides lists the SHA-256 values of observed script bodies. Require Result delivered and MaliciousScripts on receipt from a trusted exact-hash verdict feed. Use empty arrays only for verified absence. |
+| File | Require Immutable true on both sides and Result accepted on receipt. |
+
+**Evidence**. Both cases require different digests for the same transfer. HTML additionally requires a known malicious script present only downstream. File comparison cannot distinguish tampering from corruption. Exclude legitimate transformations and inspect the evidence before attributing intent. A single endpoint cannot establish where the change occurred.
+
+**Deployment**. Ingest output directly for Sigma. Map EventType to metadata.product_event_type, Timestamp to event time, TransferId to metadata.product_log_id and ObjectId to target.resource.name. Preserve the remaining selection fields as same-named additional strings. Isolate tenants. Validate five-minute grouping and 30-minute suppression by transfer and object. Run python attack/test_p2_31.py and replay matched and negative records in the target consoles.
+
+| ID | Partial signal | Platforms | Validation and tuning |
+|---|---|---|---|
+| T1565.002 | [A managed transfer accepts a different digest for the same immutable file revision without an approved transformation](../google-secops-yaral/database-dlp-storage/p2_transfer_accepted_digest_change.yaral) | SIEM Only | Check content conversion and transfer retries and compare canonical bytes before attributing intent. |
+| T1659 | [A delivered HTML response contains a known malicious script absent at the upstream boundary](../google-secops-yaral/web-proxy/p2_proxy_added_malicious_script.yaral) | SIEM Only | Check approved edge transformations and verify the script verdict and paired captures. |
+
+### Review of 33 P2 gaps
+
+The [register](p2-33.csv) covers all 33 IDs deferred by the [35-ID review](p2-35.csv). Two SIEM-only selections add partial evidence. The 31 deferred at that stage required stronger attribution. Direct coverage is unchanged.
+
+**Input**. Run python attack/proxy_windows.py START with one complete, deduplicated ten-minute batch of newline-delimited JSON on standard input. Replace START with the UTC Unix start second divisible by 600. The end is exclusive. Use a separate process per tenant and batch. The [adapter](proxy_windows.py) buffers the batch in memory. Split large feeds by stable Client and Service pairs. Verify feed completeness before running, especially for negative evidence.
+
+Every record needs integer Timestamp in Unix seconds, Client (stable endpoint hostname), Service (canonical service hostname across aliases) and Kind. Classification comes from an independent, current feed. Leave unknown roles unset.
+
+- **One-way communication**. Include all HTTP activity for each monitored client and service, including unrelated requests. Supply Kind http, Method, integer Status, RequestBodyBytes and ResponseBodyBytes. Assign Role confirmed_tasking only to a known command resource on a legitimate service. Use an opaque ResourceId for the exact resource. Require bodyless GETs returning nonempty 2xx responses in five distinct minutes for one resource. Any non-GET, request body or opaque traffic in the group suppresses this selection. A GET can carry return data in headers or query strings. This cannot prove one-way communication.
+- **Bandwidth hijacking**. Supply Kind flow with nonoverlapping integer SentBytes and ReceivedBytes deltas per minute. Require Role residential_relay from verified relay infrastructure and Approval unapproved from policy. Exclude generic provider websites. Require traffic in both directions during five distinct minutes and at least 100 MiB each way across qualifying records. Tune LIMIT against normal bandwidth. This cannot establish unauthorized resale by itself.
+
+**Output**. Ingest emitted JSON lines directly for Sigma. For SecOps map EventType to metadata.product_event_type, Timestamp to event time, Client to principal.hostname and Service to target.hostname. Preserve the selection fields including ActiveMinutes as same-named additional strings. Group by client and service over ten minutes with 30-minute suppression. Keep resource IDs and byte counts available for triage. Run python attack/test_p2_33.py and replay both controls and matches before deployment.
+
+| ID | Partial signal | Platforms | Validation and tuning |
+|---|---|---|---|
+| T1102.003 | [A client repeatedly retrieves a confirmed tasking resource on a public service without observed writes to that service](../google-secops-yaral/web-proxy/p2_proxy_one_way_tasking.yaral) | SIEM Only | Exclude sandbox and threat research clients and confirm payload contents and visibility across service aliases. |
+| T1496.002 | [A client sustains high bidirectional traffic to a confirmed residential proxy relay without authorization](../google-secops-yaral/web-proxy/p2_proxy_unauthorized_relay_volume.yaral) | SIEM Only | Verify proxy inventory and exclude authorized bandwidth tests and investigate client process ownership. |
+
 ### Review of 35 P2 gaps
 
-The [register](p2-35.csv) covers all 35 IDs deferred in the [37-ID review](p2-37.csv). Two SIEM-only families add partial evidence. The remaining 33 need stronger attribution. Direct coverage is unchanged.
+The [register](p2-35.csv) covers all 35 IDs deferred in the [37-ID review](p2-37.csv). Two SIEM-only families add partial evidence. The 33 deferred at that stage needed stronger attribution. Direct coverage is unchanged.
 
 Both rules need enriched proxy decisions. Supply a stable endpoint hostname and a current, high-confidence intelligence match for the exact destination and campaign. Derive the infrastructure role independently of event order. Exclude expired indicators, shared-hosting ambiguity and automated analysis traffic. Scope each stream to one tenant. Missing campaign or role information is a blind spot.
 

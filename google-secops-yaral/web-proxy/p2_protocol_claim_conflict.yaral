@@ -1,0 +1,41 @@
+// Description: A stream with a TLS preamble carries independently decoded control traffic without a valid handshake.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A false protocol identity can hide command traffic.
+// Source: Normalized ProtocolTrace evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+// Tuning: Exclude incomplete captures and approved protocol multiplexers.
+// MITRE ATT&CK: T1001.003
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_protocol_claim_conflict {
+  meta:
+    author = "Detection Engineering"
+    description = "A stream with a TLS preamble carries independently decoded control traffic without a valid handshake."
+    severity = "HIGH"
+    mitre_attack_technique = "T1001.003"
+    mitre_attack_tactic = "TA0011 Command and Control"
+
+  events:
+    $e.metadata.product_event_type = "ProtocolTrace"
+    $e.metadata.product_log_id = $record
+    $e.metadata.product_log_id = /.+/
+    $e.additional.fields["PeerVerdict"] = "confirmed_c2" nocase
+    $e.additional.fields["ClaimedProtocol"] = "TLS" nocase
+    $e.additional.fields["Handshake"] = "invalid" nocase
+    $e.additional.fields["DecodedProtocol"] = "custom_binary" nocase
+    $e.additional.fields["Bidirectional"] = "true" nocase
+
+  match:
+    $record over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

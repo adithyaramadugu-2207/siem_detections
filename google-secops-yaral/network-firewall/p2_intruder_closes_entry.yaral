@@ -1,0 +1,42 @@
+// Description: An intruder disables the original entry service while retaining a separate session.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: The actor may be excluding competing access.
+// Source: Normalized IncidentChange evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+// Tuning: Exclude incident response containment and verify both sessions belong to the same actor.
+// MITRE ATT&CK: T1668
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_intruder_closes_entry {
+  meta:
+    author = "Detection Engineering"
+    description = "An intruder disables the original entry service while retaining a separate session."
+    severity = "HIGH"
+    mitre_attack_technique = "T1668"
+    mitre_attack_tactic = "TA0003 Persistence"
+
+  events:
+    $e.metadata.product_event_type = "IncidentChange"
+    $e.metadata.product_log_id = $record
+    $e.metadata.product_log_id = /.+/
+    $e.additional.fields["SessionVerdict"] = "confirmed_intrusion" nocase
+    $e.additional.fields["OriginalAccess"] = "external" nocase
+    $e.additional.fields["SameActor"] = "true" nocase
+    $e.additional.fields["EntryService"] = "disabled" nocase
+    $e.additional.fields["AlternateSession"] = "active" nocase
+    $e.additional.fields["ChangeApproval"] = "unapproved" nocase
+
+  match:
+    $record over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

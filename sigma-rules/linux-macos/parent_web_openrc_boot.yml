@@ -1,0 +1,28 @@
+# Description: A web worker directly adds an OpenRC service to the default runlevel.
+# CVE: No specific CVE mapped
+# Severity: MEDIUM
+# Rationale: An unexpected boot registration can persist after restart. Success remains unverified.
+# MITRE ATT&CK: T1547
+# Enterprise visibility: Partial
+# Kill chain: Installation
+# Data: Linux process launches with command line and parent image.
+# False positives and tuning: Exclude approved management portals and verify runlevel membership.
+# Reference: https://attack.mitre.org/techniques/T1547/
+
+title: A web worker directly adds an OpenRC service to the default runlevel
+id: 6a190312-9c97-433f-9741-aa91bd412481
+status: experimental
+description: A web worker directly adds an OpenRC service to the default runlevel. An unexpected boot registration can persist after restart.
+tags: ["attack.t1547"]
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: /rc-update
+    CommandLine|contains|all: [" add ", " default"]
+    ParentImage|endswith: ["/nginx", "/httpd", "/apache2", "/php-fpm"]
+  condition: selection
+falsepositives:
+  - Exclude approved management portals and verify runlevel membership.
+level: medium

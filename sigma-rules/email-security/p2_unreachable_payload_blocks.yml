@@ -1,0 +1,28 @@
+# Description: A malicious attachment adds unreachable blocks around an unchanged execution path.
+# CVE: No specific CVE mapped
+# Severity: MEDIUM
+# Rationale: Extra code may mislead static analysis.
+# Source: Normalized AttachmentComparison evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+# Tuning: Validate control flow and exclude compiler padding and instrumentation.
+# MITRE ATT&CK: T1027.016
+# Enterprise visibility: Partial
+title: "A malicious attachment adds unreachable blocks around an unchanged execution path"
+id: 691db823-a74f-5f50-9bfa-d944a4a32a50
+status: experimental
+description: "A malicious attachment adds unreachable blocks around an unchanged execution path."
+author: Detection Engineering
+tags: ["attack.t1027.016"]
+logsource: {"service": "evidence_attachmentcomparison"}
+detection:
+    selection:
+        EventType: "AttachmentComparison"
+        EvidenceId|re: ".+"
+        SandboxVerdict: "malicious"
+        ReferenceMatch: "verified"
+        NewBlocks: "unreachable"
+        AddedBlockCount|re: "^([2-9][0-9]|[1-9][0-9]{2,})$"
+        ReachableTrace: "unchanged"
+    condition: selection
+falsepositives:
+    - "Validate control flow and exclude compiler padding and instrumentation."
+level: medium

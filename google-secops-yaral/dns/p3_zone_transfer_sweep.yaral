@@ -1,0 +1,41 @@
+// Description: One client requests at least 3 distinct authoritative zones in five minutes via AXFR.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Bulk zone transfer requests may expose DNS inventory. Intent remains uncertain.
+// Kill chain: Reconnaissance
+// MITRE ATT&CK: T1590.002
+// Enterprise visibility: Partial
+// Reference: https://attack.mitre.org/techniques/T1590/002/
+// Data: Authoritative inbound DNS questions
+// False positives: Authorized automation and shared egress.
+// Tuning: Exclude authorized secondary servers and test resolvers.
+
+rule p3_zone_transfer_sweep {
+  meta:
+    author = "Detection Engineering"
+    description = "One client requests at least 3 distinct authoritative zones in five minutes via AXFR."
+    severity = "MEDIUM"
+    kill_chain_stage = "Reconnaissance"
+    mitre_attack_tactic = "TA0043 Reconnaissance"
+    mitre_attack_technique = "T1590.002"
+
+  events:
+    $e.metadata.event_type = "NETWORK_DNS"
+    $e.network.dns.questions.type = 252
+    $e.network.dns.questions.name != ""
+    $e.principal.ip = $client
+    $e.target.ip = $server
+
+  match:
+    $client, $server over 5m
+
+  outcome:
+    $risk_score = 55
+    $distinct_targets = count_distinct($e.network.dns.questions.name)
+
+  condition:
+    $e and $distinct_targets >= 3
+
+  options:
+    suppression_window = 15m
+}

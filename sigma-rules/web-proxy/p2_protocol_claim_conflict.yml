@@ -1,0 +1,28 @@
+# Description: A stream with a TLS preamble carries independently decoded control traffic without a valid handshake.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: A false protocol identity can hide command traffic.
+# Source: Normalized ProtocolTrace evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+# Tuning: Exclude incomplete captures and approved protocol multiplexers.
+# MITRE ATT&CK: T1001.003
+# Enterprise visibility: Partial
+title: "A stream with a TLS preamble carries independently decoded control traffic without a valid handshake"
+id: 360a1309-bfef-51c4-aada-f966cf32186b
+status: experimental
+description: "A stream with a TLS preamble carries independently decoded control traffic without a valid handshake."
+author: Detection Engineering
+tags: ["attack.t1001.003"]
+logsource: {"service": "evidence_protocoltrace"}
+detection:
+    selection:
+        EventType: "ProtocolTrace"
+        EvidenceId|re: ".+"
+        PeerVerdict: "confirmed_c2"
+        ClaimedProtocol: "TLS"
+        Handshake: "invalid"
+        DecodedProtocol: "custom_binary"
+        Bidirectional: "true"
+    condition: selection
+falsepositives:
+    - "Exclude incomplete captures and approved protocol multiplexers."
+level: high

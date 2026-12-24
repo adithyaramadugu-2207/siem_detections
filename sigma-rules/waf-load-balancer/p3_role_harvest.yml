@@ -1,0 +1,44 @@
+# Description: One client requests at least 40 distinct organizational role records in five minutes with successful GET responses.
+# CVE: No specific CVE mapped
+# Reconnaissance | Partial | Public site access logs with canonical paths
+# Medium severity because rapid targeted retrieval suggests automated reconnaissance. Intent remains uncertain.
+title: Role Harvest Candidate
+name: p3_role_harvest
+id: 0df282b2-c35c-4878-9c53-117d27dc9146
+status: experimental
+description: 'One client requests at least 40 distinct organizational role records in five minutes with successful GET responses. Exclude authorized HR integrations. Verify route semantics and client attribution.'
+references:
+  - https://attack.mitre.org/techniques/T1591/004/
+tags:
+  - attack.reconnaissance
+  - attack.t1591.004
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-method: GET
+    sc-status: 200
+    cs-uri-stem|re: '^/org-chart/[a-z0-9_-]+/role$'
+  condition: selection
+---
+title: Role Harvest From One Client
+id: 20b847a2-0ce2-4ebb-8eff-5137d026283e
+status: experimental
+description: 'One client requests at least 40 distinct organizational role records in five minutes with successful GET responses. Exclude authorized HR integrations. Verify route semantics and client attribution.'
+tags:
+  - attack.reconnaissance
+  - attack.t1591.004
+correlation:
+  type: value_count
+  rules:
+    - p3_role_harvest
+  group-by:
+    - c-ip
+    - cs-host
+  timespan: 5m
+  condition:
+    field: cs-uri-stem
+    gte: 40
+falsepositives:
+  - Authorized automation and shared egress
+level: medium

@@ -1,0 +1,41 @@
+// Description: A sandbox observes a malicious caller completing an unexpected operation through a privileged XPC service.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: The service may act on behalf of an untrusted caller.
+// Source: Normalized SandboxXpcTrace evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+// Tuning: Validate the audit token and service entitlement policy and exclude vendor helpers.
+// MITRE ATT&CK: T1559.003
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_unexpected_xpc_caller {
+  meta:
+    author = "Detection Engineering"
+    description = "A sandbox observes a malicious caller completing an unexpected operation through a privileged XPC service."
+    severity = "HIGH"
+    mitre_attack_technique = "T1559.003"
+    mitre_attack_tactic = "TA0002 Execution"
+
+  events:
+    $e.metadata.product_event_type = "SandboxXpcTrace"
+    $e.metadata.product_log_id = $record
+    $e.metadata.product_log_id = /.+/
+    $e.additional.fields["CallerVerdict"] = "malicious" nocase
+    $e.additional.fields["Transport"] = "XPC" nocase
+    $e.additional.fields["ServicePrivilege"] = "root" nocase
+    $e.additional.fields["Authorization"] = "unexpected" nocase
+    $e.additional.fields["OperationResult"] = "success" nocase
+
+  match:
+    $record over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

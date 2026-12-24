@@ -1,0 +1,44 @@
+# Description: One client requests at least 60 distinct employee name records in five minutes with successful GET responses.
+# CVE: No specific CVE mapped
+# Reconnaissance | Partial | Public site access logs with canonical paths
+# Medium severity because rapid targeted retrieval suggests automated reconnaissance. Intent remains uncertain.
+title: Name Harvest Candidate
+name: p3_name_harvest
+id: 1a5d14b0-9e16-4e29-8e78-1a25794d7ef0
+status: experimental
+description: 'One client requests at least 60 distinct employee name records in five minutes with successful GET responses. Exclude approved directory clients. Verify route semantics and client attribution.'
+references:
+  - https://attack.mitre.org/techniques/T1589/003/
+tags:
+  - attack.reconnaissance
+  - attack.t1589.003
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-method: GET
+    sc-status: 200
+    cs-uri-stem|re: '^/staff/[a-z0-9_-]+/full-name$'
+  condition: selection
+---
+title: Name Harvest From One Client
+id: 90ef08f0-89d3-48cf-9ed7-fc9ae3d97488
+status: experimental
+description: 'One client requests at least 60 distinct employee name records in five minutes with successful GET responses. Exclude approved directory clients. Verify route semantics and client attribution.'
+tags:
+  - attack.reconnaissance
+  - attack.t1589.003
+correlation:
+  type: value_count
+  rules:
+    - p3_name_harvest
+  group-by:
+    - c-ip
+    - cs-host
+  timespan: 5m
+  condition:
+    field: cs-uri-stem
+    gte: 60
+falsepositives:
+  - Authorized automation and shared egress
+level: medium

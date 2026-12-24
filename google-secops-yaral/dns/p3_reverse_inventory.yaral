@@ -1,0 +1,41 @@
+// Description: One requester probes at least 128 distinct IPv4 reverse names on one authoritative server in five minutes.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Rapid reverse lookups can enumerate address allocations. Intent remains uncertain.
+// Kill chain: Reconnaissance
+// MITRE ATT&CK: T1590.005
+// Enterprise visibility: Partial
+// Reference: https://attack.mitre.org/techniques/T1590/005/
+// Data: Authoritative inbound DNS questions
+// False positives: Authorized automation and shared egress.
+// Tuning: Exclude approved inventories and shared resolvers.
+
+rule p3_reverse_inventory {
+  meta:
+    author = "Detection Engineering"
+    description = "One requester probes at least 128 distinct IPv4 reverse names on one authoritative server in five minutes."
+    severity = "MEDIUM"
+    kill_chain_stage = "Reconnaissance"
+    mitre_attack_tactic = "TA0043 Reconnaissance"
+    mitre_attack_technique = "T1590.005"
+
+  events:
+    $e.metadata.event_type = "NETWORK_DNS"
+    $e.network.dns.questions.type = 12
+    $e.network.dns.questions.name = /^([0-9]{1,3}\.){4}in-addr\.arpa\.?$/ nocase
+    $e.principal.ip = $client
+    $e.target.ip = $server
+
+  match:
+    $client, $server over 5m
+
+  outcome:
+    $risk_score = 55
+    $distinct_targets = count_distinct($e.network.dns.questions.name)
+
+  condition:
+    $e and $distinct_targets >= 128
+
+  options:
+    suppression_window = 15m
+}

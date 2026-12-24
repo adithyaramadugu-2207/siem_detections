@@ -1,0 +1,42 @@
+// Description: A ledger value changes inside a validated transaction before commit without an authorized mutation.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Runtime alteration may affect a financial outcome.
+// Source: Normalized RuntimeInvariant evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+// Tuning: Exclude rounding and conversion rules and reconcile immutable transaction evidence.
+// MITRE ATT&CK: T1565.003
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_runtime_ledger_drift {
+  meta:
+    author = "Detection Engineering"
+    description = "A ledger value changes inside a validated transaction before commit without an authorized mutation."
+    severity = "HIGH"
+    mitre_attack_technique = "T1565.003"
+    mitre_attack_tactic = "TA0040 Impact"
+
+  events:
+    $e.metadata.product_event_type = "RuntimeInvariant"
+    $e.metadata.product_log_id = $record
+    $e.metadata.product_log_id = /.+/
+    $e.additional.fields["ObjectClass"] = "ledger" nocase
+    $e.additional.fields["InputValidation"] = "passed" nocase
+    $e.additional.fields["RuntimeValueMatch"] = "false" nocase
+    $e.additional.fields["AuthorizedMutation"] = "none" nocase
+    $e.additional.fields["CommitResult"] = "accepted" nocase
+    $e.additional.fields["RevisionMatch"] = "true" nocase
+
+  match:
+    $record over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

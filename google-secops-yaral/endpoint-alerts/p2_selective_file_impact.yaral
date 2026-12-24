@@ -1,0 +1,41 @@
+// Description: A ransomware sample deliberately skips writable system files while modifying documents.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: Selective exclusions may preserve system operation during impact.
+// Source: Normalized SandboxFileTrace evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+// Tuning: Verify the exclusion branch and exclude permission failures or locked files.
+// MITRE ATT&CK: T1679
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_selective_file_impact {
+  meta:
+    author = "Detection Engineering"
+    description = "A ransomware sample deliberately skips writable system files while modifying documents."
+    severity = "HIGH"
+    mitre_attack_technique = "T1679"
+    mitre_attack_tactic = "TA0005 Stealth"
+
+  events:
+    $e.metadata.product_event_type = "SandboxFileTrace"
+    $e.metadata.product_log_id = $record
+    $e.metadata.product_log_id = /.+/
+    $e.additional.fields["SampleVerdict"] = "ransomware" nocase
+    $e.additional.fields["ChangedDocuments"] = /^([2-9][0-9]|[1-9][0-9]{2,})$/
+    $e.additional.fields["SkippedSystemFiles"] = /^[1-9][0-9]+$/
+    $e.additional.fields["ExclusionBranch"] = "observed" nocase
+    $e.additional.fields["SkippedFilesWritable"] = "true" nocase
+
+  match:
+    $record over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

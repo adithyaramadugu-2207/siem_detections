@@ -1,0 +1,28 @@
+# Description: A sandbox observes a command line buffer changed before a child resumes.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: The recorded arguments may differ from what the child uses.
+# Source: Normalized SandboxProcessTrace evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+# Tuning: Exclude approved instrumentation and compare process creation and resume snapshots.
+# MITRE ATT&CK: T1564.010
+# Enterprise visibility: Partial
+title: "A sandbox observes a command line buffer changed before a child resumes"
+id: 8cc2542d-10c0-5f7f-8fb8-a053526b798f
+status: experimental
+description: "A sandbox observes a command line buffer changed before a child resumes."
+author: Detection Engineering
+tags: ["attack.t1564.010"]
+logsource: {"service": "evidence_sandboxprocesstrace"}
+detection:
+    selection:
+        EventType: "SandboxProcessTrace"
+        EvidenceId|re: ".+"
+        SampleVerdict: "malicious"
+        TargetField: "PEB.CommandLine"
+        RemoteWrite: "observed"
+        InitialArgsMatch: "false"
+        ThreadResumed: "true"
+    condition: selection
+falsepositives:
+    - "Exclude approved instrumentation and compare process creation and resume snapshots."
+level: high

@@ -1,0 +1,39 @@
+// Description: PowerShell requests version two alongside hidden encoded execution.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: A legacy engine request may reduce modern logging coverage.
+// Source: Windows process creation with full image path, host and command line.
+// Tuning: Check legacy automation and confirm actual engine startup and version.
+// MITRE ATT&CK: T1689
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_legacy_powershell_encoded {
+  meta:
+    author = "Detection Engineering"
+    description = "PowerShell requests version two alongside hidden encoded execution."
+    severity = "MEDIUM"
+    mitre_attack_technique = "T1689"
+    mitre_attack_tactic = "TA0112 Defense Impairment"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])powershell\.exe$/ nocase
+    $e.target.process.command_line = /-Version 2/ nocase
+    $e.target.process.command_line = /-EncodedCommand/ nocase
+    $e.target.process.command_line = /-WindowStyle Hidden/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 60
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

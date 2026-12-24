@@ -1,0 +1,16 @@
+// Description: PowerShell references moving and launching an executable across public and temporary locations.
+// CVE: No specific CVE mapped
+// Severity: MEDIUM
+// Rationale: Relocation may remove evidence from the original delivery path.
+// Source: Windows process creation with full image path, host and command line.
+// Tuning: Exclude installers and verify identical digests and the actual move direction.
+// MITRE ATT&CK: T1070.010
+// Enterprise visibility: Partial
+// Related YARA-L rule: p2_public_image_relocation
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "powershell.exe"
+AND TgtProcCmdLine ContainsCIS "Move-Item"
+AND TgtProcCmdLine ContainsCIS "\Users\Public"
+AND TgtProcCmdLine ContainsCIS "AppData\Local\Temp"
+AND TgtProcCmdLine ContainsCIS ".exe"
+AND TgtProcCmdLine ContainsCIS "Start-Process"

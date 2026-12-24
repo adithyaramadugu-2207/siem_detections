@@ -1,0 +1,41 @@
+// Description: A delivered HTML response contains a known malicious script absent at the upstream boundary.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A new malicious script in the same transaction may indicate content injection in transit.
+// Source: Independent proxy observations of the same response with script hashes and verified malware intelligence.
+// Tuning: Check approved edge transformations and verify the script verdict and paired captures.
+// MITRE ATT&CK: T1659
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_proxy_added_malicious_script {
+  meta:
+    author = "Detection Engineering"
+    description = "A delivered HTML response contains a known malicious script absent at the upstream boundary."
+    severity = "HIGH"
+    mitre_attack_technique = "T1659"
+    mitre_attack_tactic = "TA0001 Initial Access, TA0011 Command and Control"
+
+  events:
+    $e.metadata.product_event_type = "BoundaryComparison"
+    $e.metadata.product_log_id = $transfer
+    $e.target.resource.name = $object
+    $e.additional.fields["TransformPolicy"] = "none"
+    $e.additional.fields["DigestChanged"] = "true"
+    $e.additional.fields["Kind"] = "html"
+    $e.additional.fields["Result"] = "delivered"
+    $e.additional.fields["NewMaliciousScript"] = "true"
+
+  match:
+    $transfer, $object over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

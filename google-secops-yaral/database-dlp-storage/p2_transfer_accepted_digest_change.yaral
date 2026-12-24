@@ -1,0 +1,41 @@
+// Description: A managed transfer accepts a different digest for the same immutable file revision without an approved transformation.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: A recipient may consume changed data despite a successful transfer.
+// Source: Managed transfer sender and receiver evidence with revision, digest and acceptance status.
+// Tuning: Check content conversion and transfer retries and compare canonical bytes before attributing intent.
+// MITRE ATT&CK: T1565.002
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_transfer_accepted_digest_change {
+  meta:
+    author = "Detection Engineering"
+    description = "A managed transfer accepts a different digest for the same immutable file revision without an approved transformation."
+    severity = "HIGH"
+    mitre_attack_technique = "T1565.002"
+    mitre_attack_tactic = "TA0040 Impact"
+
+  events:
+    $e.metadata.product_event_type = "BoundaryComparison"
+    $e.metadata.product_log_id = $transfer
+    $e.target.resource.name = $object
+    $e.additional.fields["TransformPolicy"] = "none"
+    $e.additional.fields["DigestChanged"] = "true"
+    $e.additional.fields["Kind"] = "file"
+    $e.additional.fields["Result"] = "accepted"
+    $e.additional.fields["Immutable"] = "true"
+
+  match:
+    $transfer, $object over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

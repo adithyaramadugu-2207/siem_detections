@@ -1,0 +1,28 @@
+# Description: A network appliance activates an unapproved key strength policy below its baseline.
+# CVE: No specific CVE mapped
+# Severity: HIGH
+# Rationale: Protected traffic may no longer meet security requirements.
+# Source: Normalized DevicePolicyAudit evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+# Tuning: Verify policy versions and approved interoperability exceptions.
+# MITRE ATT&CK: T1600.001
+# Enterprise visibility: Partial
+title: "A network appliance activates an unapproved key strength policy below its baseline"
+id: 1d4871f6-3762-5757-8cb8-835d2e8e1aad
+status: experimental
+description: "A network appliance activates an unapproved key strength policy below its baseline."
+author: Detection Engineering
+tags: ["attack.t1600.001"]
+logsource: {"service": "evidence_devicepolicyaudit"}
+detection:
+    selection:
+        EventType: "DevicePolicyAudit"
+        EvidenceId|re: ".+"
+        Setting: "key_strength"
+        Before: "compliant"
+        After: "below_policy"
+        ChangeApproval: "unapproved"
+        EffectiveState: "verified"
+    condition: selection
+falsepositives:
+    - "Verify policy versions and approved interoperability exceptions."
+level: high

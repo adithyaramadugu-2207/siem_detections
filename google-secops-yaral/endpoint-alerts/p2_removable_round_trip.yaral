@@ -1,0 +1,42 @@
+// Description: A removable device carries a verified malicious task between hosts and returns a matching result.
+// CVE: No specific CVE mapped
+// Severity: HIGH
+// Rationale: The media may bridge disconnected systems.
+// Source: Normalized MediaRoundTrip evidence with a unique EvidenceId. See attack/README.md for collection requirements.
+// Tuning: Check authorized offline administration and verify ordered task and result records.
+// MITRE ATT&CK: T1092
+// Enterprise visibility: Partial
+// Match window: 5m
+
+rule p2_removable_round_trip {
+  meta:
+    author = "Detection Engineering"
+    description = "A removable device carries a verified malicious task between hosts and returns a matching result."
+    severity = "HIGH"
+    mitre_attack_technique = "T1092"
+    mitre_attack_tactic = "TA0011 Command and Control"
+
+  events:
+    $e.metadata.product_event_type = "MediaRoundTrip"
+    $e.metadata.product_log_id = $record
+    $e.metadata.product_log_id = /.+/
+    $e.additional.fields["DeviceIdentity"] = "verified" nocase
+    $e.additional.fields["TaskVerdict"] = "malicious" nocase
+    $e.additional.fields["TaskConsumed"] = "true" nocase
+    $e.additional.fields["ResultReturned"] = "true" nocase
+    $e.additional.fields["DistinctHosts"] = /^([2-9]|[1-9][0-9]+)$/
+    $e.additional.fields["CorrelationIdMatch"] = "true" nocase
+
+  match:
+    $record over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

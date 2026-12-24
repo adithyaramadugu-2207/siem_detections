@@ -1,0 +1,27 @@
+# Description: Git references a global hooks directory under /tmp in a configuration command.
+# CVE: No specific CVE mapped
+# Severity: MEDIUM
+# Rationale: A writable global hook location can redirect execution across repositories. Success remains unverified.
+# MITRE ATT&CK: T1546
+# Enterprise visibility: Partial
+# Kill chain: Installation
+# Data: Linux process launches with command line and parent image.
+# False positives and tuning: Exclude approved development sandboxes. Verify the effective path and executable hooks.
+# Reference: https://attack.mitre.org/techniques/T1546/
+
+title: Git references a global hooks directory under /tmp in a configuration command
+id: 5731eb72-e927-460d-8973-1bd5239a80d9
+status: experimental
+description: Git references a global hooks directory under /tmp in a configuration command. A writable global hook location can redirect execution across repositories.
+tags: ["attack.t1546"]
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: /git
+    CommandLine|contains|all: [" config ", " --global ", " core.hooksPath /tmp/"]
+  condition: selection
+falsepositives:
+  - Exclude approved development sandboxes. Verify the effective path and executable hooks.
+level: medium
