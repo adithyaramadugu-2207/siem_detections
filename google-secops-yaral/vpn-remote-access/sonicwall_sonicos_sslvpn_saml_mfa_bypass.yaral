@@ -1,0 +1,43 @@
+// Description: Detects SonicWall SonicOS SSLVPN logins lacking correlated IdP SAML authentication (CVE-2026-19868).
+// CVE: CVE-2026-19868
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-19868
+// MITRE ATT&CK: T1133, T1550
+// Severity: CRITICAL
+
+rule sonicwall_sonicos_sslvpn_saml_mfa_bypass {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects SonicWall SonicOS SSLVPN logins lacking correlated IdP SAML authentication (CVE-2026-19868)."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Initial Access, Defense Evasion"
+    mitre_attack_technique = "T1133, T1550"
+    reference = "CVE-2026-19868"
+
+  events:
+    $vpn.metadata.vendor_name = "SonicWall"
+    $vpn.metadata.product_name = /SonicOS|SSLVPN|Firewall/ nocase
+    $vpn.metadata.event_type = "USER_LOGIN"
+    $vpn.security_result.action = "ALLOW"
+    $vpn.principal.user.userid = $user
+    $vpn.principal.ip = $src_ip
+
+    $idp.metadata.product_name = /Entra|Okta|Azure AD/ nocase
+    $idp.metadata.event_type = "USER_LOGIN"
+    $idp.security_result.action = "ALLOW"
+    $idp.principal.user.userid = $user
+
+  match:
+    $user, $src_ip over 15m
+
+  outcome:
+    $risk_score = 92
+    $vpn_hosts = array_distinct($vpn.target.hostname)
+    $source_ips = array_distinct($src_ip)
+
+  condition:
+    $vpn and !$idp
+
+  options:
+    allow_zero_values = true
+    suppression_window = 1h
+}

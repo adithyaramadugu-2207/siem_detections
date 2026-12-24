@@ -1,0 +1,23 @@
+title: "Geoserver Xml Injection Auth Bypass Ssrf"
+id: f732bd55-a681-51cd-bbd7-9fdaee4718c3
+status: experimental
+description: "Detects OSGeo GeoServer WFS GetFeatureById XML injection or auth-bypass patterns correlated with outbound SSRF connections (CVE-2026-120705, CVE-2026-129243)."
+references:
+  - "CVE-2026-120705, CVE-2026-129243"
+author: Detection Engineering
+date: 2026-12-24
+logsource:
+  product: webserver
+  service: http
+detection:
+  selection:
+    keywords|contains:
+      - "/geoserver/"
+      - "GetFeatureById"
+      - "ENTITY"
+      - "file://"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

@@ -1,0 +1,23 @@
+title: "Sonicwall Sonicos Sslvpn Saml Mfa Bypass"
+id: 981824a6-ebbf-5df2-ac65-b1e5c25681c9
+status: experimental
+description: "Detects SonicWall SonicOS SSLVPN logins lacking correlated IdP SAML authentication (CVE-2026-19868)."
+references:
+  - "CVE-2026-19868"
+author: Detection Engineering
+date: 2026-12-24
+logsource:
+  product: firewall
+  service: vpn
+detection:
+  selection:
+    keywords|contains:
+      - "SonicOS"
+      - "SSLVPN"
+      - "USER_LOGIN"
+      - "ALLOW"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

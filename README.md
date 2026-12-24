@@ -1,10 +1,10 @@
 # Detection Rules Repository (`siem_detections`)
 
 Multi-platform threat detection repository organized by **technology** and **feasibility**:
-- **Google SecOps SIEM (`google-secops-yaral/`):** **663** YARA-L 2.0 rules across **19** categories (including **35** metrics/aggregation rules in `metrics-aggregations/`).
-- **Sigma (`sigma-rules/`):** **663** Sigma YAML rules (1:1 parity across all 19 categories).
-- **CrowdStrike Falcon (`crowdstrike-cql/`):** **288** host/endpoint-feasible CQL queries.
-- **SentinelOne (`sentinelone-dv/`):** **288** host/endpoint-feasible Deep Visibility queries.
+- **Google SecOps SIEM (`google-secops-yaral/`):** **668** YARA-L 2.0 rules across **19** categories (including **35** metrics/aggregation rules in `metrics-aggregations/`).
+- **Sigma (`sigma-rules/`):** **668** Sigma YAML rules (1:1 parity across all 19 categories).
+- **CrowdStrike Falcon (`crowdstrike-cql/`):** **290** host/endpoint-feasible CQL queries.
+- **SentinelOne (`sentinelone-dv/`):** **290** host/endpoint-feasible Deep Visibility queries.
 
 ## Enterprise ATT&CK v20.1
 
@@ -12,7 +12,7 @@ Multi-platform threat detection repository organized by **technology** and **fea
 
 **438 of 706 IDs (62.0%)** have evidence, including 183 direct and 255 partial-only mappings. The remaining 268 comprise 111 P2, 72 P3 and 85 parent IDs. All P1 IDs have mappings, some conditional on specialized collection.
 
-The [126-ID follow-up](attack/p2-126.csv) adds 12 Windows process detections and three centralized selections for AWS, Cisco IOS and ESXi. See the [deployment notes](attack/README.md#review-of-126-p2-gaps). The repository now contains **375 SIEM Only** families and **288 SIEM + EDR** families. Each has a Sigma file. Count each family once across translations. The [64-family Kill Chain pack](kill-chain/README.md) is a subset.
+The [126-ID follow-up](attack/p2-126.csv) adds 12 Windows process detections and three centralized selections for AWS, Cisco IOS and ESXi. See the [deployment notes](attack/README.md#review-of-126-p2-gaps). The repository now contains **378 SIEM Only** families and **290 SIEM + EDR** families. Each has a Sigma file. Count each family once across translations. The [64-family Kill Chain pack](kill-chain/README.md) is a subset.
 
 ## Offline validation
 
@@ -22,10 +22,10 @@ Run `python check_rules.py`, `python attack/test_p2_126.py` and `python attack/b
 
 ```text
 detection-rules-repo/
-├── google-secops-yaral/   # 663 Google SecOps YARA-L 2.0 rules (.yaral)
-├── sigma-rules/           # 663 Sigma YAML rules (.yml)
-├── crowdstrike-cql/       # 288 CrowdStrike Falcon CQL queries (.cql)
-└── sentinelone-dv/        # 288 SentinelOne Deep Visibility queries (.s1ql)
+├── google-secops-yaral/   # 668 Google SecOps YARA-L 2.0 rules (.yaral)
+├── sigma-rules/           # 668 Sigma YAML rules (.yml)
+├── crowdstrike-cql/       # 290 CrowdStrike Falcon CQL queries (.cql)
+└── sentinelone-dv/        # 290 SentinelOne Deep Visibility queries (.s1ql)
 ```
 
 ## Conventions
@@ -44,18 +44,18 @@ detection-rules-repo/
 | `email-security` | 23 | 23 | 2 | 2 |
 | `endpoint-alerts` | 24 | 24 | 0 | 0 |
 | `identity-saas` | 50 | 50 | 0 | 0 |
-| `linux-macos` | 76 | 76 | 76 | 76 |
+| `linux-macos` | 77 | 77 | 77 | 77 |
 | `metrics-aggregations` | 35 | 35 | 0 | 0 |
 | `network-firewall` | 21 | 21 | 0 | 0 |
 | `secrets-pam` | 11 | 11 | 0 | 0 |
 | `source-control` | 13 | 13 | 0 | 0 |
 | `threat-intel` | 12 | 12 | 0 | 0 |
 | `virtualization` | 15 | 15 | 0 | 0 |
-| `vpn-remote-access` | 26 | 26 | 4 | 4 |
-| `waf-load-balancer` | 15 | 15 | 0 | 0 |
+| `vpn-remote-access` | 28 | 28 | 4 | 4 |
+| `waf-load-balancer` | 16 | 16 | 0 | 0 |
 | `web-proxy` | 14 | 14 | 0 | 0 |
-| `windows-endpoint` | 189 | 189 | 188 | 188 |
-| **Total** | **663** | **663** | **288** | **288** |
+| `windows-endpoint` | 190 | 190 | 189 | 189 |
+| **Total** | **668** | **668** | **290** | **290** |
 
 ## Complete Rule Index
 
@@ -724,3 +724,8 @@ detection-rules-repo/
 | `p2_public_service_host_name` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_public_service_host_name.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_public_service_host_name.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_public_service_host_name.cql) | [S1](sentinelone-dv/windows-endpoint/p2_public_service_host_name.s1ql) |
 | `p2_root_ssm_dispatch` | `cloud-infrastructure` | SIEM Only | [YARA-L](google-secops-yaral/cloud-infrastructure/p2_root_ssm_dispatch.yaral) | [Sigma](sigma-rules/cloud-infrastructure/p2_root_ssm_dispatch.yml) | — | — |
 | `p2_update_task_public` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/p2_update_task_public.yaral) | [Sigma](sigma-rules/windows-endpoint/p2_update_task_public.yml) | [CQL](crowdstrike-cql/windows-endpoint/p2_update_task_public.cql) | [S1](sentinelone-dv/windows-endpoint/p2_update_task_public.s1ql) |
+| `chromium_v8_browser_spawning_shell_lolbin` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/chromium_v8_browser_spawning_shell_lolbin.yaral) | [Sigma](sigma-rules/windows-endpoint/chromium_v8_browser_spawning_shell_lolbin.yml) | [CQL](crowdstrike-cql/windows-endpoint/chromium_v8_browser_spawning_shell_lolbin.cql) | [S1](sentinelone-dv/windows-endpoint/chromium_v8_browser_spawning_shell_lolbin.s1ql) |
+| `sonicwall_sonicos_sslvpn_saml_mfa_bypass` | `vpn-remote-access` | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/sonicwall_sonicos_sslvpn_saml_mfa_bypass.yaral) | [Sigma](sigma-rules/vpn-remote-access/sonicwall_sonicos_sslvpn_saml_mfa_bypass.yml) | — | — |
+| `checkpoint_gaia_dynamiccli_mobile_access_egress` | `vpn-remote-access` | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/checkpoint_gaia_dynamiccli_mobile_access_egress.yaral) | [Sigma](sigma-rules/vpn-remote-access/checkpoint_gaia_dynamiccli_mobile_access_egress.yml) | — | — |
+| `onlyoffice_workspace_worker_spawning_shell` | `linux-macos` | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/onlyoffice_workspace_worker_spawning_shell.yaral) | [Sigma](sigma-rules/linux-macos/onlyoffice_workspace_worker_spawning_shell.yml) | [CQL](crowdstrike-cql/linux-macos/onlyoffice_workspace_worker_spawning_shell.cql) | [S1](sentinelone-dv/linux-macos/onlyoffice_workspace_worker_spawning_shell.s1ql) |
+| `geoserver_xml_injection_auth_bypass_ssrf` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/geoserver_xml_injection_auth_bypass_ssrf.yaral) | [Sigma](sigma-rules/waf-load-balancer/geoserver_xml_injection_auth_bypass_ssrf.yml) | — | — |

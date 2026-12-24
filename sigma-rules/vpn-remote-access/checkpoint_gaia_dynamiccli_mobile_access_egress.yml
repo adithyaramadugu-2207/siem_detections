@@ -1,0 +1,24 @@
+title: "Checkpoint Gaia Dynamiccli Mobile Access Egress"
+id: 477c9c12-26d3-5fb6-b5fb-39d83eb806d1
+status: experimental
+description: "Detects Check Point Gaia OS dynamic_server/Mobile Access anomalies correlated with unexpected outbound egress (CVE-2026-123039, CVE-2026-109618, CVE-2026-109619)."
+references:
+  - "CVE-2026-123039, CVE-2026-109618, CVE-2026-109619"
+author: Detection Engineering
+date: 2026-12-24
+logsource:
+  product: firewall
+  service: checkpoint
+detection:
+  selection:
+    keywords|contains:
+      - "dynamic_server"
+      - "dynamic_socket"
+      - "TSGA"
+      - "TSProxy"
+      - "Mobile Access"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

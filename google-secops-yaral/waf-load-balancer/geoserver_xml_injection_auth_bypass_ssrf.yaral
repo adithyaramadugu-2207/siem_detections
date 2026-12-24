@@ -1,0 +1,40 @@
+// Description: Detects OSGeo GeoServer WFS GetFeatureById XML injection or auth-bypass patterns correlated with outbound SSRF connections (CVE-2026-120705, CVE-2026-129243).
+// CVE: CVE-2026-120705, CVE-2026-129243
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-120705
+// MITRE ATT&CK: T1190, T1552
+// Severity: HIGH
+
+rule geoserver_xml_injection_auth_bypass_ssrf {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects OSGeo GeoServer WFS GetFeatureById XML injection or auth-bypass patterns correlated with outbound SSRF connections (CVE-2026-120705, CVE-2026-129243)."
+    severity = "HIGH"
+    mitre_attack_tactic = "Initial Access, Credential Access"
+    mitre_attack_technique = "T1190, T1552"
+    reference = "CVE-2026-120705, CVE-2026-129243"
+
+  events:
+    $http.metadata.event_type = "NETWORK_HTTP"
+    $http.target.hostname = $geo_host
+    $http.target.url = /(\/geoserver\/.*(GetFeatureById|ENTITY|file:\/\/|;\/|\.\.\/))/ nocase
+
+    $net.metadata.event_type = "NETWORK_CONNECTION"
+    $net.principal.hostname = $geo_host
+    $net.network.direction = "OUTBOUND"
+    $net.target.port != 53
+    $net.target.port != 123
+
+  match:
+    $geo_host over 15m
+
+  outcome:
+    $risk_score = 86
+    $urls = array_distinct($http.target.url)
+    $dest_ips = array_distinct($net.target.ip)
+
+  condition:
+    $http and $net
+
+  options:
+    suppression_window = 1h
+}
