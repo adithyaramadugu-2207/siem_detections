@@ -1,0 +1,28 @@
+rule resdev_source_control_public_staging_repo {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects creation of public repositories or changing private corporate repositories to public for payload staging or leaks."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0042 Resource Development"
+    mitre_attack_technique = "T1583.006, T1608"
+
+  events:
+    $e.metadata.product_name = /GitHub|GitLab|Bitbucket|Azure DevOps/ nocase
+    $e.metadata.product_event_type = /(repo\.access|repo\.create|project_visibility_changed)/ nocase
+    $e.metadata.description = /public/ nocase
+    $e.principal.user.userid = $actor
+    $actor != ""
+
+  match:
+    $actor over 15m
+
+  outcome:
+    $risk_score = 84
+    $repos = array_distinct($e.target.resource.name)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 1h
+}

@@ -1,0 +1,27 @@
+rule resdev_dns_typosquatting_homograph_lookalike {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects DNS queries to Punycode (xn--) or corporate-lookalike/combosquatting domains used in adversary domain staging (TA0042)."
+    severity = "MEDIUM"
+    mitre_attack_tactic = "TA0042 Resource Development"
+    mitre_attack_technique = "T1583.001"
+
+  events:
+    $e.metadata.event_type = "NETWORK_DNS"
+    $e.principal.ip = $src_ip
+    $e.network.dns.questions.name = /(^xn--|\.(xn--)|-(login|sso|auth|vpn|okta|microsoft|portal)\.(top|xyz|tk|click|zip|rest)$)/ nocase
+    $src_ip != ""
+
+  match:
+    $src_ip over 15m
+
+  outcome:
+    $risk_score = 72
+    $domains = array_distinct($e.network.dns.questions.name)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 1h
+}

@@ -1,0 +1,27 @@
+rule resdev_email_lookalike_domain_recon_probe {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects inbound email from Punycode (xn--) or lookalike external domains used to test delivery prior to phishing campaigns."
+    severity = "MEDIUM"
+    mitre_attack_tactic = "TA0042 Resource Development"
+    mitre_attack_technique = "T1583.001, T1586"
+
+  events:
+    $e.metadata.product_name = /Proofpoint|Mimecast|Barracuda|Office 365|Exchange|Gmail/ nocase
+    $e.principal.user.email_addresses = /@(xn--|.*-(support|it|hr|payroll|security)\.)/ nocase
+    $e.target.user.email_addresses = $recip
+    $recip != ""
+
+  match:
+    $recip over 30m
+
+  outcome:
+    $risk_score = 76
+    $senders = array_distinct($e.principal.user.email_addresses)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 1h
+}

@@ -1,0 +1,27 @@
+rule resdev_cloud_unapproved_public_cert_issuance {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects unexpected cloud ACM/KeyVault/Certificate Manager public certificate requests or imports outside approved automation."
+    severity = "MEDIUM"
+    mitre_attack_tactic = "TA0042 Resource Development"
+    mitre_attack_technique = "T1588.004, T1587.003"
+
+  events:
+    $e.metadata.vendor_name = /Amazon|Microsoft|Google/ nocase
+    $e.metadata.product_event_type = /(RequestCertificate|ImportCertificate|CertificateCreate|CreateCertificate)/ nocase
+    $e.principal.user.userid = $actor
+    $actor != ""
+
+  match:
+    $actor over 30m
+
+  outcome:
+    $risk_score = 74
+    $ops = array_distinct($e.metadata.product_event_type)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 2h
+}

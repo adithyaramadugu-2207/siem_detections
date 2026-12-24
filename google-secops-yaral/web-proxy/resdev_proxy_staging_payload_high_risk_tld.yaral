@@ -1,0 +1,28 @@
+rule resdev_proxy_staging_payload_high_risk_tld {
+  meta:
+    author = "Detection Engineering"
+    description = "Detects outbound HTTP/HTTPS fetches of executables or scripts from adversary-staged high-risk TLD domains."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0042 Resource Development"
+    mitre_attack_technique = "T1583.001, T1608.001"
+
+  events:
+    $e.metadata.event_type = "NETWORK_HTTP"
+    $e.principal.ip = $src_ip
+    $e.target.hostname = /\.(top|xyz|tk|ml|ga|cf|zip|click|rest|cfd|sbs)$/ nocase
+    $e.target.url = /\.(exe|dll|msi|ps1|hta|iso|zip|sh)$/ nocase
+    $src_ip != ""
+
+  match:
+    $src_ip over 15m
+
+  outcome:
+    $risk_score = 84
+    $urls = array_distinct($e.target.url)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

@@ -1,0 +1,27 @@
+title: "Resource Dev: Outbound Staging Payload Fetch From High-Risk TLD"
+id: b52a3436-bf44-558a-9238-7c049ab9373c
+status: experimental
+description: "Detects Resource Dev: Outbound Staging Payload Fetch From High-Risk TLD"
+author: Detection Engineering
+date: 2026-12-24
+tags:
+  - attack.resource_development
+  - attack.t1583.001
+  - attack.t1608.001
+logsource:
+  product: proxy
+  service: webserver
+detection:
+  selection:
+    c-uri|endswith:
+      - ".exe"
+      - ".dll"
+      - ".msi"
+      - ".ps1"
+      - ".hta"
+      - ".iso"
+      - ".sh"
+  condition: selection
+falsepositives:
+  - Authorized developer or IT infrastructure activity
+level: high
