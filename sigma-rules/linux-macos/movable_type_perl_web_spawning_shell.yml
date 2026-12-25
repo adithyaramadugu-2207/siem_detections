@@ -1,0 +1,25 @@
+title: "Movable Type Perl Web Spawning Shell"
+id: 83cd6cf0-2ce6-5316-b168-7f0fd252a567
+status: experimental
+description: "Detects perl/httpd/nginx processes on Movable Type CMS hosts spawning OS shells or download utilities (CVE-2026-125615, CVE-2026-144980)."
+references:
+  - "CVE-2026-125615, CVE-2026-144980"
+author: Detection Engineering
+date: 2026-12-25
+logsource:
+  product: linux
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "perl"
+      - "mt.cgi"
+      - "movabletype"
+      - "bash"
+      - "curl"
+      - "wget"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: high

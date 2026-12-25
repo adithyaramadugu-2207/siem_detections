@@ -1,0 +1,38 @@
+// Description: Detects Ivanti EPM core server worker processes spawning shells or accessing sensitive credential material (CVE-2026-1603).
+// CVE: CVE-2026-1603
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-1603
+// MITRE ATT&CK: T1190, T1552
+// Severity: CRITICAL
+
+rule ivanti_epm_auth_bypass_cred_access {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects Ivanti EPM core server worker processes spawning shells or accessing sensitive credential material (CVE-2026-1603)."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Initial Access, Credential Access"
+    mitre_attack_technique = "T1190, T1552"
+    reference = "CVE-2026-1603"
+
+  events:
+    $e.principal.hostname = $host
+    $e.metadata.event_type = /PROCESS_LAUNCH|FILE_READ|REGISTRY_MODIFICATION/
+    $e.principal.process.file.full_path = /(LANDesk|Ivanti|EPM|w3wp\.exe)/ nocase
+    (
+      $e.target.process.file.full_path = /(cmd|powershell|pwsh|reg|rundll32)\.exe$/ nocase or
+      $e.target.file.full_path = /(Credential|Vault|web\.config|connectionStrings)/ nocase
+    )
+
+  match:
+    $host over 10m
+
+  outcome:
+    $risk_score = 92
+    $parents = array_distinct($e.principal.process.file.full_path)
+    $cmds = array_distinct($e.target.process.command_line)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

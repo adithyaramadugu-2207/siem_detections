@@ -1,0 +1,35 @@
+// Description: Detects GitLab workhorse, gitaly, or runner control processes spawning unexpected shells or network tools (CVE-2026-97229).
+// CVE: CVE-2026-97229
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-97229
+// MITRE ATT&CK: T1195, T1059
+// Severity: HIGH
+
+rule gitlab_cicd_worker_spawning_unexpected_shell {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects GitLab workhorse, gitaly, or runner control processes spawning unexpected shells or network tools (CVE-2026-97229)."
+    severity = "HIGH"
+    mitre_attack_tactic = "Initial Access, Execution"
+    mitre_attack_technique = "T1195, T1059"
+    reference = "CVE-2026-97229"
+
+  events:
+    $e.principal.hostname = $host
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.process.file.full_path = /(gitlab-workhorse|gitaly|puma|gitlab-rails)/ nocase
+    $e.target.process.file.full_path = /\/(sh|bash|dash|python3?|curl|wget|nc)$/
+
+  match:
+    $host over 10m
+
+  outcome:
+    $risk_score = 88
+    $parents = array_distinct($e.principal.process.file.full_path)
+    $cmds = array_distinct($e.target.process.command_line)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

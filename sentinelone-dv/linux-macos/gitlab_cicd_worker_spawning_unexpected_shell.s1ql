@@ -1,0 +1,7 @@
+// Description: Detects GitLab workhorse, gitaly, or runner control processes spawning unexpected shells or network tools (CVE-2026-97229).
+// CVE: CVE-2026-97229
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-97229
+// MITRE ATT&CK: T1195, T1059
+// Severity: HIGH
+
+ObjectType = "Process" AND EventType = "Process Creation" AND OS = "Linux" AND (SrcProcName ContainsCIS "gitlab-workhorse" OR SrcProcName ContainsCIS "gitaly" OR SrcProcName ContainsCIS "gitlab-rails") AND TgtProcName In ("sh", "bash", "dash", "python", "python3", "curl", "wget", "nc")

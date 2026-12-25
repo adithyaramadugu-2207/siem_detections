@@ -1,0 +1,36 @@
+// Description: Detects perl/httpd/nginx processes on Movable Type CMS hosts spawning OS shells or download utilities (CVE-2026-125615, CVE-2026-144980).
+// CVE: CVE-2026-125615, CVE-2026-144980
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-125615
+// MITRE ATT&CK: T1190, T1059
+// Severity: HIGH
+
+rule movable_type_perl_web_spawning_shell {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects perl/httpd/nginx processes on Movable Type CMS hosts spawning OS shells or download utilities (CVE-2026-125615, CVE-2026-144980)."
+    severity = "HIGH"
+    mitre_attack_tactic = "Initial Access, Execution"
+    mitre_attack_technique = "T1190, T1059"
+    reference = "CVE-2026-125615, CVE-2026-144980"
+
+  events:
+    $e.principal.hostname = $host
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.process.file.full_path = /(perl|httpd|apache2|nginx)(\.exe)?$/ nocase
+    $e.principal.process.command_line = /(mt\.cgi|movabletype|mt-)/ nocase
+    $e.target.process.file.full_path = /(sh|bash|dash|cmd\.exe|powershell\.exe|curl|wget)$/ nocase
+
+  match:
+    $host over 10m
+
+  outcome:
+    $risk_score = 88
+    $parents = array_distinct($e.principal.process.command_line)
+    $cmds = array_distinct($e.target.process.command_line)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

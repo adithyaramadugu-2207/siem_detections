@@ -1,5 +1,7 @@
 # Detection Rules Repository (`siem_detections`)
 
+[Platform audit and Sigma deployment requirements](attack/platform-audit.md)
+
 Multi-platform threat detection repository organized by **technology** and **feasibility**:
 - **Google SecOps SIEM (`google-secops-yaral/`):** **810** YARA-L 2.0 rules across **19** categories (including **35** metrics/aggregation rules in `metrics-aggregations/`).
 - **Sigma (`sigma-rules/`):** **810** Sigma YAML rules (1:1 parity across all 19 categories).
@@ -39,7 +41,7 @@ detection-rules-repo/
 | `source-control` | 18 | 18 | 1 | 1 |
 | `threat-intel` | 13 | 13 | 0 | 0 |
 | `virtualization` | 15 | 15 | 0 | 0 |
-| `vpn-remote-access` | 28 | 28 | 4 | 4 |
+| `vpn-remote-access` | 29 | 29 | 4 | 4 |
 | `waf-load-balancer` | 30 | 30 | 0 | 0 |
 | `web-proxy` | 23 | 23 | 0 | 0 |
 | `windows-endpoint` | 221 | 221 | 220 | 220 |
@@ -859,3 +861,8 @@ detection-rules-repo/
 | `word_encoded_ps` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/word_encoded_ps.yaral) | [Sigma](sigma-rules/windows-endpoint/word_encoded_ps.yml) | [CQL](crowdstrike-cql/windows-endpoint/word_encoded_ps.cql) | [S1](sentinelone-dv/windows-endpoint/word_encoded_ps.s1ql) |
 | `word_template_replace` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/word_template_replace.yaral) | [Sigma](sigma-rules/windows-endpoint/word_template_replace.yml) | [CQL](crowdstrike-cql/windows-endpoint/word_template_replace.cql) | [S1](sentinelone-dv/windows-endpoint/word_template_replace.s1ql) |
 | `zero_width_decode` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/zero_width_decode.yaral) | [Sigma](sigma-rules/windows-endpoint/zero_width_decode.yml) | [CQL](crowdstrike-cql/windows-endpoint/zero_width_decode.cql) | [S1](sentinelone-dv/windows-endpoint/zero_width_decode.s1ql) |
+| `sharepoint_deserialization_toolpane_shell_or_webshell` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/sharepoint_deserialization_toolpane_shell_or_webshell.yaral) | [Sigma](sigma-rules/windows-endpoint/sharepoint_deserialization_toolpane_shell_or_webshell.yml) | [CQL](crowdstrike-cql/windows-endpoint/sharepoint_deserialization_toolpane_shell_or_webshell.cql) | [S1](sentinelone-dv/windows-endpoint/sharepoint_deserialization_toolpane_shell_or_webshell.s1ql) |
+| `ivanti_epm_auth_bypass_cred_access` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/ivanti_epm_auth_bypass_cred_access.yaral) | [Sigma](sigma-rules/windows-endpoint/ivanti_epm_auth_bypass_cred_access.yml) | [CQL](crowdstrike-cql/windows-endpoint/ivanti_epm_auth_bypass_cred_access.cql) | [S1](sentinelone-dv/windows-endpoint/ivanti_epm_auth_bypass_cred_access.s1ql) |
+| `panos_saml_validation_mgmt_rce_egress` | `vpn-remote-access` | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/panos_saml_validation_mgmt_rce_egress.yaral) | [Sigma](sigma-rules/vpn-remote-access/panos_saml_validation_mgmt_rce_egress.yml) | — | — |
+| `gitlab_cicd_worker_spawning_unexpected_shell` | `linux-macos` | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/gitlab_cicd_worker_spawning_unexpected_shell.yaral) | [Sigma](sigma-rules/linux-macos/gitlab_cicd_worker_spawning_unexpected_shell.yml) | [CQL](crowdstrike-cql/linux-macos/gitlab_cicd_worker_spawning_unexpected_shell.cql) | [S1](sentinelone-dv/linux-macos/gitlab_cicd_worker_spawning_unexpected_shell.s1ql) |
+| `movable_type_perl_web_spawning_shell` | `linux-macos` | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/movable_type_perl_web_spawning_shell.yaral) | [Sigma](sigma-rules/linux-macos/movable_type_perl_web_spawning_shell.yml) | [CQL](crowdstrike-cql/linux-macos/movable_type_perl_web_spawning_shell.cql) | [S1](sentinelone-dv/linux-macos/movable_type_perl_web_spawning_shell.s1ql) |

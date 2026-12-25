@@ -1,0 +1,24 @@
+title: "Panos Saml Validation Mgmt Rce Egress"
+id: 43ed3739-6860-556e-8808-fa7dc424ac87
+status: experimental
+description: "Detects PAN-OS SAML validation failures, unexpected maintenance-mode reboots, or mgmt anomalies with outbound egress (CVE-2026-0342, CVE-2026-0322)."
+references:
+  - "CVE-2026-0342, CVE-2026-0322"
+author: Detection Engineering
+date: 2026-12-25
+logsource:
+  product: firewall
+  service: paloalto
+detection:
+  selection:
+    keywords|contains:
+      - "Palo Alto"
+      - "PAN-OS"
+      - "SAML"
+      - "maintenance"
+      - "SSRF"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

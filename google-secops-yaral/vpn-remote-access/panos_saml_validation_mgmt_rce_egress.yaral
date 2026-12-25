@@ -1,0 +1,41 @@
+// Description: Detects PAN-OS SAML validation failures, unexpected maintenance-mode reboots, or mgmt anomalies with outbound egress (CVE-2026-0342, CVE-2026-0322).
+// CVE: CVE-2026-0342, CVE-2026-0322
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-0342
+// MITRE ATT&CK: T1190, T1499, T1059
+// Severity: CRITICAL
+
+rule panos_saml_validation_mgmt_rce_egress {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects PAN-OS SAML validation failures, unexpected maintenance-mode reboots, or mgmt anomalies with outbound egress (CVE-2026-0342, CVE-2026-0322)."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Initial Access, Impact, Execution"
+    mitre_attack_technique = "T1190, T1499, T1059"
+    reference = "CVE-2026-0342, CVE-2026-0322"
+
+  events:
+    $pan.metadata.vendor_name = "Palo Alto Networks"
+    $pan.metadata.product_name = /PAN-OS|Panorama/ nocase
+    $pan.metadata.description = /(saml.*(signature|validation|error)|maintenance.?mode|mgmt.*exec|appweb)/ nocase
+    $pan.principal.ip = $fw_ip
+
+    $net.metadata.event_type = "NETWORK_CONNECTION"
+    $net.principal.ip = $fw_ip
+    $net.network.direction = "OUTBOUND"
+    $net.target.port != 53
+    $net.target.port != 123
+
+  match:
+    $fw_ip over 20m
+
+  outcome:
+    $risk_score = 94
+    $dest_ips = array_distinct($net.target.ip)
+    $dest_ports = array_distinct($net.target.port)
+
+  condition:
+    $pan and $net
+
+  options:
+    suppression_window = 1h
+}
