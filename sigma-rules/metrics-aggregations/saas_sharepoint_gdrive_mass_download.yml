@@ -1,5 +1,6 @@
 # Rule name: User downloading an abnormally high number of distinct files from SharePoint/OneDrive/Google Drive
 # Prerequisites: Sigma backend | Metrics aggregations | SharePoint or Google Drive file activity
+# Escalation: score 84 when $distinct_files >= 100 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | window
 # Route input matches through attack/correlation_windows.py before applying the final selection.
 title: User downloading an abnormally high number of distinct files from SharePoint/OneDrive/Google Drive - input e
@@ -40,5 +41,5 @@ detection:
     download_count|gte: 75
   condition: selection
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
-level: high
+- "Initial synchronization and device migrations are common. Verify unique files, device enrollment and user activity."
+level: medium

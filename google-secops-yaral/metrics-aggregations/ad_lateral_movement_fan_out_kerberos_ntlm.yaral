@@ -4,16 +4,17 @@
 // Prerequisites: Google SecOps | Metrics aggregations | Directory or identity provider authentication audit with authentication logs
 // UDM events and products: USER_LOGIN
 // Required UDM fields: metadata.event_type, security_result.action, principal.ip, target.hostname, metadata.id
-// Severity: HIGH
+// Severity: MEDIUM
 // Original tags: T1021, T1550
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Triage: Jump hosts and service accounts authenticate broadly. Check host role and whether the targets are expected.
 
 rule lateral_movement_fan_out_where_a_single_source_ip_authenticates_to_at_least_8_distinct_internal_hosts_within_15m {
   meta:
     author = "Detection Engineering"
     description = "Detects lateral movement fan-out where a single source IP authenticates to >=8 distinct internal hosts within 15m."
-    severity = "HIGH"
+    severity = "MEDIUM"
 
   events:
     $e.metadata.event_type = "USER_LOGIN"
@@ -27,10 +28,10 @@ rule lateral_movement_fan_out_where_a_single_source_ip_authenticates_to_at_least
     $src_ip over 15m
 
   outcome:
-    $risk_score = 86
     $distinct_targets = count_distinct($dst_host)
     $total_logins = count($e.metadata.id)
     $targets = array_distinct($dst_host)
+    $risk_score = if($distinct_targets >= 16, 83, 60)
 
   condition:
     $e and $distinct_targets >= 8

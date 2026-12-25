@@ -1,5 +1,6 @@
 # Rule name: Single cloud IAM principal executing API calls across >=4 distinct cloud regions within 30m
 # Prerequisites: Sigma backend | Metrics aggregations | Cloud provider management and data access audit
+# Escalation: score 82 when $distinct_regions >= 6 and $api_calls >= 40 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | window
 # Route input matches through attack/correlation_windows.py before applying the final selection.
 title: Single cloud IAM principal executing API calls across >=4 distinct cloud regions within 30m - input e
@@ -37,5 +38,5 @@ detection:
     api_calls|gte: 20
   condition: selection
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
-level: high
+- "Cloud asset inventories poll multiple regions. Check whether the identity normally traverses those regions."
+level: medium

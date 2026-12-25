@@ -1,5 +1,6 @@
 # Rule name: At least 10 compute launch operations by one actor
 # Prerequisites: Sigma backend | Cloud infrastructure | Cloud provider management and data access audit
+# Escalation: score 82 when $unique_evidence >= 20 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | event_count
 # Load all documents together. Alert only on the final correlation.
 title: At least 10 compute launch operations by one actor - input e
@@ -30,8 +31,8 @@ tags:
 - attack.defense_evasion
 - attack.t1578.002
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
-level: high
+- "Fleet rollouts and scaling jobs launch instances in batches. Validate the actor and distinct request volume."
+level: medium
 correlation:
   type: event_count
   condition:

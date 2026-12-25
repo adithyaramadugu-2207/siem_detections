@@ -4,16 +4,17 @@
 // Prerequisites: Google SecOps | Metrics aggregations | Identity provider MFA challenge and push response logs with authentication logs
 // UDM events and products: USER_LOGIN
 // Required UDM fields: metadata.product_name, metadata.event_type, security_result.action, security_result.description, target.user.userid, metadata.id, principal.ip
-// Severity: HIGH
+// Severity: MEDIUM
 // Original tags: T1621
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Triage: Generic timeouts and access denials are common. Prioritize events explicitly describing MFA or push activity.
 
 rule high_frequency_mfa_push_prompt_denials_targeting_a_single_user {
   meta:
     author = "Detection Engineering"
     description = "Detects high-frequency MFA push/prompt denials targeting a single user. Addresses MFA fatigue and help-desk vishing/social-engineering trends. Threshold (>=8 denials in 15m) exceeds normal user retry behavior. Assumes IdP MFA audit logs."
-    severity = "HIGH"
+    severity = "MEDIUM"
 
   events:
     $e.metadata.product_name = /Entra|Azure AD|Okta|Duo/ nocase
@@ -27,9 +28,10 @@ rule high_frequency_mfa_push_prompt_denials_targeting_a_single_user {
     $user over 15m
 
   outcome:
-    $risk_score = 85
     $mfa_denials = count($e.metadata.id)
     $src_ips = array_distinct($e.principal.ip)
+    $push_events = sum(if(re.regex($e.security_result.description, `(?i)\b(mfa|push|multifactor|multi.factor)\b`), 1, 0))
+    $risk_score = if($push_events >= 5, 86, 60)
 
   condition:
     $e and $mfa_denials >= 8

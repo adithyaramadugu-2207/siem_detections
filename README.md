@@ -10,6 +10,10 @@ Multi-platform threat detection repository organized by **technology** and **fea
 
 The inventory includes the original 790 families, 20 gap-review additions and five subsequent daily additions. Context rules remain searchable without implying verified technique coverage. The 51 category-level backfills were reviewed individually. The mapping register preserves the proposed IDs and reasons for each decision.
 
+### False-positive tuning
+
+The [815-family tuning register](attack/tuning.csv) lists benign scenarios and triage checks. The [deployment guide](attack/tuning.md) covers 74 severity changes and 43 escalation thresholds. Base alert triggers remain unchanged. Validate routing locally before enabling automated responses.
+
 ### Consolidated alerts
 
 The [overlap review](attack/overlaps.md) consolidated four narrower alerts into existing families. Use the [migration table](attack/consolidated.csv) to replace retired IDs. Review the new Sigma field mappings and window requirements before deployment. ATT&CK coverage remains 564 of 706 IDs.
@@ -38,7 +42,7 @@ The [final 29-ID P2 review](attack/p2-29.csv) adds seven Windows and Linux proce
 
 ## Offline validation
 
-Run `python check_rules.py`, `python attack/test_metadata.py` and `python attack/build.py --check` from the repository root. Replay positive and negative events in the target console before deployment. See the [AI guide](AI_ML_AUDIT.md) for AI-specific prerequisites.
+Run `python check_rules.py`, `python attack/test_metadata.py`, `python attack/test_tuning.py` and `python attack/build.py --check` from the repository root. Replay positive and negative events in the target console before deployment. See the [AI guide](AI_ML_AUDIT.md) for AI-specific prerequisites.
 
 ## Directory Structure
 

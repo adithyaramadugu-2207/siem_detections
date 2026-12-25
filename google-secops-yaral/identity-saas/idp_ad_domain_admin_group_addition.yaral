@@ -3,16 +3,17 @@
 // Rule name: Additions to privileged Active Directory groups
 // Prerequisites: Google SecOps | Identity and SaaS | Directory or identity provider authentication audit
 // Required UDM fields: metadata.product_event_type, target.group.group_display_name, metadata.id
-// Severity: CRITICAL
+// Severity: HIGH
 // Match window: 15m
 // MITRE ATT&CK: T1098.007
 // Enterprise visibility: Direct
+// Triage: Local administrators and similarly named groups can match. Confirm the group SID and directory scope.
 
 rule additions_to_privileged_active_directory_groups {
   meta:
     author = "Detection Engineering"
     description = "Active Directory Domain/Enterprise Admins Group Addition"
-    severity = "CRITICAL"
+    severity = "HIGH"
     mitre_attack_technique = "T1098.007"
     mitre_attack_tactic = "TA0003 Persistence, TA0004 Privilege Escalation"
 
@@ -25,7 +26,8 @@ rule additions_to_privileged_active_directory_groups {
     $event_id over 15m
 
   outcome:
-    $risk_score = 80
+    $specific_evidence = max(if(re.regex($e.target.group.group_display_name, `(?i)^(Domain Admins|Enterprise Admins|Schema Admins)$`), 1, 0))
+    $risk_score = if($specific_evidence = 1, 95, 80)
 
   condition:
     $e

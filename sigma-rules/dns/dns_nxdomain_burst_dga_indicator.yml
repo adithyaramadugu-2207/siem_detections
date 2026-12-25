@@ -1,5 +1,6 @@
 # Rule name: At least 25 NXDOMAIN responses for one source
 # Prerequisites: Sigma backend | DNS | DNS resolver query and response logs
+# Escalation: score 86 when $diverse_failures = 1 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: product=dns, service=query
 # Deployment: Flattened UDM fields. Map ref.* booleans from the corresponding SecOps lists before evaluation. Alert only on event_count.
 title: At least 25 NXDOMAIN responses for one source - input 1
@@ -26,8 +27,8 @@ tags:
 - attack.command_and_control
 - attack.t1568.002
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
-level: high
+- "Broken search suffixes and retired services produce retries. Verify failed name diversity and resolver attribution."
+level: medium
 correlation:
   type: event_count
   group-by:

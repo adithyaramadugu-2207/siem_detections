@@ -4,16 +4,17 @@
 // Prerequisites: Google SecOps | Metrics aggregations | HTTP proxy access and transfer logs
 // UDM events and products: NETWORK_HTTP
 // Required UDM fields: metadata.event_type, principal.ip, target.hostname, network.sent_bytes, metadata.id
-// Severity: HIGH
+// Severity: MEDIUM
 // Original tags: T1071.001, T1568
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Triage: Build agents, software distribution or sanctioned API use. Review client identity, destination owner and transfer outcome.
 
 rule host_contacting_at_least_15_distinct_high_risk_uncategorized_tld_domains_with_small_average_payloads_below_4kb_in_15m {
   meta:
     author = "Detection Engineering"
     description = "Detects a host contacting >=15 distinct high-risk/uncategorized TLD domains with small average payloads (<4KB) in 15m, indicating C2 fallback rotation."
-    severity = "HIGH"
+    severity = "MEDIUM"
 
   events:
     $e.metadata.event_type = "NETWORK_HTTP"
@@ -28,7 +29,7 @@ rule host_contacting_at_least_15_distinct_high_risk_uncategorized_tld_domains_wi
     $src_ip over 15m
 
   outcome:
-    $risk_score = 82
+    $risk_score = 60
     $distinct_domains = count_distinct($dst_host)
     $avg_sent = avg($e.network.sent_bytes)
     $req_count = count($e.metadata.id)

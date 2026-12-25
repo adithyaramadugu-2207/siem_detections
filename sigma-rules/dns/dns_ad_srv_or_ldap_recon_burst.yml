@@ -1,5 +1,6 @@
 # Rule name: At least 25 DNS queries for directory, Kerberos or global catalog services
 # Prerequisites: Sigma backend | DNS | DNS resolver query and response logs
+# Escalation: score 78 when $unique_evidence >= 15 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | event_count
 # Load all documents together. Alert only on the final correlation.
 title: At least 25 DNS queries for directory, Kerberos or global catalog services - input dns
@@ -30,7 +31,7 @@ tags:
 - attack.discovery
 - attack.t1018
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
+- "Domain joins and service restarts produce repeated locator requests. Check host role and name diversity."
 level: medium
 correlation:
   type: event_count

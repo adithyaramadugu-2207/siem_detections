@@ -5,7 +5,7 @@
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, @timestamp, cid, ComputerName, UserName, CommandLine
 // Related YARA-L rule: launches_of_tunneling_tools_such_as_chisel_ligolo_plink_or_ngrok
-// Severity: CRITICAL
+// Severity: HIGH
 // MITRE ATT&CK: T1572
 // Enterprise visibility: Partial
 

@@ -9,5 +9,7 @@
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
 // Scope: Count at least 50 writes per host in 15 minutes. Use a 15-minute search or external aggregation.
+// Triage: Mounted network shares and backup volumes can use secondary drive letters. Confirm actual removable media and file spread.
+// Escalation: unique_evidence >= 40 in the same window. See attack/tuning.csv for field definitions.
 
 #event_simpleName=/FileWritten/ | TargetFileName=/(^|\\)[E-Z]:\\/i | groupBy([cid, aid, ComputerName], function=count()) | _count >= 50

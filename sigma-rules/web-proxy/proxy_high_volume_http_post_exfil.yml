@@ -1,5 +1,6 @@
 # Rule name: HTTP POST traffic totaling at least 100 MiB from one source to one host
 # Prerequisites: Sigma backend | Web proxy | HTTP proxy access and transfer logs
+# Escalation: score 84 when $repeated_upload = 1 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: product=proxy, service=webserver
 # Deployment: Flattened UDM fields. Map ref.* booleans from the corresponding SecOps lists before evaluation. Alert only on value_sum.
 title: HTTP POST traffic totaling at least 100 MiB from one source to one host - input 1
@@ -24,8 +25,8 @@ description: High-Volume Outbound HTTP POST Requests to External Host
 author: Detection Engineering
 date: 2026-12-23
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
-level: high
+- "Backups and release uploads can cross the byte limit. Check the POST count, destination approval and sensitivity."
+level: medium
 correlation:
   type: value_sum
   group-by:

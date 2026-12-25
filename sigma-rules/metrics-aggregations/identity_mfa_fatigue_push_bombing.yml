@@ -1,5 +1,6 @@
 # Rule name: High-frequency MFA push/prompt denials targeting a single user
 # Prerequisites: Sigma backend | Metrics aggregations | Identity provider MFA challenge and push response logs with authentication logs
+# Escalation: score 86 when $push_events >= 5 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | event_count
 # Load all documents together. Alert only on the final correlation.
 title: High-frequency MFA push/prompt denials targeting a single user - input e
@@ -32,8 +33,8 @@ description: Detects high-frequency MFA push/prompt denials targeting a single u
 author: Detection Engineering
 date: 2026-12-23
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
-level: high
+- "Generic timeouts and access denials are common. Prioritize events explicitly describing MFA or push activity."
+level: medium
 correlation:
   type: event_count
   condition:

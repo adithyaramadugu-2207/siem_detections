@@ -1,5 +1,6 @@
 # Rule name: Rapid file changes across multiple paths by one non-system process
 # Prerequisites: Sigma backend | Metrics aggregations | Endpoint process and file activity
+# Escalation: score 98 when $distinct_files >= 100 and $unique_evidence >= 150 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | window
 # Route input matches through attack/correlation_windows.py before applying the final selection.
 title: Rapid file changes across multiple paths by one non-system process - input e
@@ -45,5 +46,5 @@ detection:
     distinct_files|gte: 25
   condition: selection
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
+- "Installers and backup agents can modify many paths. Validate the process signature and breadth of distinct file activity."
 level: critical

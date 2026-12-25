@@ -4,10 +4,12 @@
 // Prerequisites: Google SecOps | Identity and SaaS | Directory or identity provider authentication audit with authentication logs
 // UDM events and products: USER_LOGIN
 // Required UDM fields: metadata.event_type, security_result.action, target.user.userid
+// Escalation fields: principal.ip
 // Severity: MEDIUM
 // Match window: 15m
 // MITRE ATT&CK: T1110.001
 // Enterprise visibility: Partial
+// Triage: Cached passwords often fail repeatedly from one device. Check for distributed attempts and subsequent success.
 
 rule at_least_10_blocked_login_attempts_against_one_account {
   meta:
@@ -26,7 +28,8 @@ rule at_least_10_blocked_login_attempts_against_one_account {
     $user over 15m
 
   outcome:
-    $risk_score = 80
+    $unique_evidence = count_distinct($e.principal.ip)
+    $risk_score = if($unique_evidence >= 3, 82, 60)
 
   condition:
     #e >= 10

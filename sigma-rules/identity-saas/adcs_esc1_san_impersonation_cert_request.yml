@@ -1,5 +1,6 @@
 # Rule name: AD CS request or issuance with subject alternative names
 # Prerequisites: Sigma backend | identity-saas | Windows CA audit 4886 and 4887 with request attributes
+# Escalation: score 80 when $unique_evidence >= 5 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | selection
 title: "AD CS request or issuance with subject alternative names"
 id: e18f9554-f51f-5b94-bdfb-6994a39f0302
@@ -17,7 +18,7 @@ detection:
   condition: s1 and s2 and s3
 falsepositives:
 - Compare the requester with SAN ownership and the template policy. Routine SAN enrollment is common.
-level: critical
+level: medium
 tags:
 - attack.t1649
 description: AD CS request or issuance with subject alternative names.

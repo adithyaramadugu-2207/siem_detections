@@ -4,16 +4,17 @@
 // Prerequisites: Google SecOps | VPN and remote access | VPN appliance authentication and administrative audit with authentication logs
 // UDM events and products: USER_LOGIN
 // Required UDM fields: metadata.product_name, metadata.event_type, security_result.action, principal.user.userid, principal.location.country_or_region
-// Severity: HIGH
+// Severity: MEDIUM
 // Match window: 15m
 // MITRE ATT&CK: T1078
 // Enterprise visibility: Partial
+// Triage: Gateway upgrades, federated authentication and support activity. Check appliance role, login status, maintenance window and source address.
 
 rule successful_vpn_logins_for_one_account_across_at_least_two_countries {
   meta:
     author = "Detection Engineering"
     description = "Concurrent VPN Sessions From Distinct Countries"
-    severity = "HIGH"
+    severity = "MEDIUM"
     mitre_attack_technique = "T1078"
     mitre_attack_tactic = "TA0001 Initial Access, TA0003 Persistence, TA0004 Privilege Escalation, TA0005 Stealth"
 
@@ -29,7 +30,7 @@ rule successful_vpn_logins_for_one_account_across_at_least_two_countries {
     $user over 15m
 
   outcome:
-    $risk_score = 80
+    $risk_score = 60
     $countries = count_distinct($country)
 
   condition:

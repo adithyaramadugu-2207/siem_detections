@@ -1,5 +1,6 @@
 # Rule name: Outbound connections sending more than 500 MiB
 # Prerequisites: Sigma backend | Network firewall | Firewall session and action logs with network connection logs
+# Escalation: score 84 when $largest_transfer >= 2147483648 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | selection
 title: "Outbound connections sending more than 500 MiB"
 id: 8d33138d-8bf6-57ee-ba3f-9c53837ddb87
@@ -21,5 +22,5 @@ detection:
     network.sent_bytes|gt: 524288000
   condition: s1 and s2 and s3 and s4
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
-level: high
+- "Backup and replication jobs can exceed the base volume. Validate large individual sessions against scheduled destinations."
+level: medium

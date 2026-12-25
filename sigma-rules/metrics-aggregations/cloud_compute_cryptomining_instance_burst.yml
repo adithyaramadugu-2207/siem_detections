@@ -1,5 +1,6 @@
 # Rule name: Unusual bursts of cloud VM/compute instance creation by a single actor
 # Prerequisites: Sigma backend | Metrics aggregations | Cloud provider management and data access audit
+# Escalation: score 82 when $unique_evidence >= 25 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | event_count
 # Load all documents together. Alert only on the final correlation.
 title: Unusual bursts of cloud VM/compute instance creation by a single actor - input e
@@ -28,8 +29,8 @@ description: Detects unusual bursts of cloud VM/compute instance creation by a s
 author: Detection Engineering
 date: 2026-12-23
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
-level: high
+- "Autoscaling creates bursts. Compare distinct API calls with the deployment window, quota usage and instance cost."
+level: medium
 correlation:
   type: event_count
   condition:

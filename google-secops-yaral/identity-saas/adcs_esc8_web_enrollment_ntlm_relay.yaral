@@ -3,7 +3,7 @@
 // Rule name: AD CS web enrollment and certificate issuance on the same CA
 // Prerequisites: Google SecOps | identity-saas | IIS web enrollment and Windows CA 4887 with matching server names
 // Required UDM fields: metadata.event_type, target.url, principal.ip, target.hostname, metadata.product_event_type, principal.hostname
-// Severity: CRITICAL
+// Severity: HIGH
 // MITRE ATT&CK: T1649
 // Enterprise visibility: Partial
 // Tuning: Validate issuer, request ID and authentication protocol. Coincidence alone cannot confirm relay.
@@ -12,7 +12,7 @@ rule adcs_esc8_web_enrollment_ntlm_relay {
   meta:
     author = "Detection Engineering"
     description = "AD CS web enrollment and certificate issuance on the same CA."
-    severity = "CRITICAL"
+    severity = "HIGH"
     mitre_attack_tactic = "TA0006 Credential Access"
     mitre_attack_technique = "T1649"
 
@@ -30,7 +30,7 @@ rule adcs_esc8_web_enrollment_ntlm_relay {
     $src_ip, $ca over 10m
 
   outcome:
-    $risk_score = 94
+    $risk_score = 80
     $urls = array_distinct($web.target.url)
 
   condition:

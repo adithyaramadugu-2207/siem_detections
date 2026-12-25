@@ -3,16 +3,17 @@
 // Rule name: Database login creation or elevated role and privilege changes
 // Prerequisites: Google SecOps | Database, DLP and storage | Database activity and administration audit
 // Required UDM fields: metadata.product_name, metadata.description, metadata.id
-// Severity: CRITICAL
+// Severity: MEDIUM
 // Match window: 15m
 // MITRE ATT&CK: T1136, T1098
 // Enterprise visibility: Partial
+// Triage: A login creation alone does not grant administration. Verify the actual membership or privilege grant and exclude provisioning jobs.
 
 rule database_login_creation_or_elevated_role_and_privilege_changes {
   meta:
     author = "Detection Engineering"
     description = "Database Sysadmin / Superuser Account Created"
-    severity = "CRITICAL"
+    severity = "MEDIUM"
     mitre_attack_technique = "T1136, T1098"
     mitre_attack_tactic = "TA0003 Persistence, TA0004 Privilege Escalation"
 
@@ -25,7 +26,8 @@ rule database_login_creation_or_elevated_role_and_privilege_changes {
     $event_id over 15m
 
   outcome:
-    $risk_score = 80
+    $specific_evidence = max(if(re.regex($e.metadata.description, `(?i)\b(ADD\s+MEMBER|SUPERUSER|GRANT\s+ALL\s+PRIVILEGES)\b`), 1, 0))
+    $risk_score = if($specific_evidence = 1, 88, 60)
 
   condition:
     $e

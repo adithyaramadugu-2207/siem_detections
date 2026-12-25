@@ -4,16 +4,17 @@
 // Prerequisites: Google SecOps | Metrics aggregations | Network flow records with per-connection counters
 // UDM events and products: NETWORK_CONNECTION
 // Required UDM fields: metadata.event_type, network.direction, network.sent_bytes, principal.ip, target.ip, metadata.id
-// Severity: HIGH
+// Severity: MEDIUM
 // Original tags: T1071, T1573
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Triage: Replication, health checks or monitoring agents. Validate direction, session identifiers, transfer size and peer ownership.
 
 rule repeated_outbound_flows_with_unusually_uniform_byte_counts {
   meta:
     author = "Detection Engineering"
     description = "Detects low-and-slow C2 beaconing using low standard deviation (stddev) in outbound byte sizes across repeated flows to a single external IP over 2h."
-    severity = "HIGH"
+    severity = "MEDIUM"
 
   events:
     $e.metadata.event_type = "NETWORK_CONNECTION"
@@ -29,7 +30,7 @@ rule repeated_outbound_flows_with_unusually_uniform_byte_counts {
     $src_ip, $dst_ip over 2h
 
   outcome:
-    $risk_score = 84
+    $risk_score = 60
     $flow_count = count($e.metadata.id)
     $avg_bytes = avg($e.network.sent_bytes)
     $byte_stddev = stddev($e.network.sent_bytes)

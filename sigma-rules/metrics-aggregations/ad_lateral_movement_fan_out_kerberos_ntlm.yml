@@ -1,5 +1,6 @@
 # Rule name: Lateral movement fan-out where a single source IP authenticates to >=8 distinct internal hosts within 15m
 # Prerequisites: Sigma backend | Metrics aggregations | Directory or identity provider authentication audit with authentication logs
+# Escalation: score 83 when $distinct_targets >= 16 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | value_count
 # Load all documents together. Alert only on the final correlation.
 title: Lateral movement fan-out where a single source IP authenticates to >=8 distinct internal hosts within 15m - input e
@@ -29,8 +30,8 @@ description: Detects lateral movement fan-out where a single source IP authentic
 author: Detection Engineering
 date: 2026-12-23
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
-level: high
+- "Jump hosts and service accounts authenticate broadly. Check host role and whether the targets are expected."
+level: medium
 correlation:
   type: value_count
   condition:

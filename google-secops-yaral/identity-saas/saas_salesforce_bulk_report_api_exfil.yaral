@@ -3,7 +3,7 @@
 // Rule name: Repeated Salesforce report export or bulk API activity
 // Prerequisites: Google SecOps | identity-saas | Salesforce Event Monitoring with operation and actor
 // Required UDM fields: metadata.product_name, metadata.product_event_type, principal.user.userid, metadata.id
-// Severity: HIGH
+// Severity: MEDIUM
 // MITRE ATT&CK: T1213.004
 // Enterprise visibility: Partial
 // Tuning: Check data volume and destination. API counts alone cannot establish exfiltration.
@@ -12,7 +12,7 @@ rule saas_salesforce_bulk_report_api_exfil {
   meta:
     author = "Detection Engineering"
     description = "Repeated Salesforce report export or bulk API activity."
-    severity = "HIGH"
+    severity = "MEDIUM"
     mitre_attack_tactic = "TA0009 Collection"
     mitre_attack_technique = "T1213.004"
 
@@ -26,7 +26,7 @@ rule saas_salesforce_bulk_report_api_exfil {
     $user over 30m
 
   outcome:
-    $risk_score = 85
+    $risk_score = 60
     $op_count = count($e.metadata.id)
 
   condition:

@@ -4,16 +4,17 @@
 // Prerequisites: Google SecOps | Virtualization | VMWARE_VCENTER event stream
 // UDM events and products: VMWARE_VCENTER
 // Required UDM fields: metadata.log_type, metadata.product_event_type, metadata.id
-// Severity: HIGH
+// Severity: LOW
 // Match window: 5m
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Triage: License renewal or delayed inventory refresh. Verify entitlement and rely on a separate security signal before escalating.
 
 rule license_expiration_event_in_vcenter {
   meta:
     author = "Detection Engineering"
     description = "vcenter license expired"
-    severity = "HIGH"
+    severity = "LOW"
 
 
   events:
@@ -25,7 +26,7 @@ rule license_expiration_event_in_vcenter {
     $event_id over 5m
 
   outcome:
-    $risk_score = 80
+    $risk_score = 30
 
   condition:
     $e

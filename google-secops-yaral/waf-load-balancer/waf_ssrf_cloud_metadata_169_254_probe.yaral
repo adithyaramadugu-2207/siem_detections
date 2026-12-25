@@ -4,16 +4,18 @@
 // Prerequisites: Google SecOps | WAF and load balancer | Inbound WAF or reverse proxy access logs
 // UDM events and products: NETWORK_HTTP
 // Required UDM fields: metadata.event_type, target.url, principal.ip
-// Severity: CRITICAL
+// Escalation fields: security_result.action
+// Severity: HIGH
 // Match window: 15m
 // MITRE ATT&CK: T1552.005
 // Enterprise visibility: Partial
+// Triage: Security tests and blocked requests can match the payload. Confirm an allowed request and inspect backend logs for execution.
 
 rule urls_referencing_cloud_instance_metadata_services {
   meta:
     author = "Detection Engineering"
     description = "WAF SSRF Attempt Targeting Cloud Metadata (169.254.169.254)"
-    severity = "CRITICAL"
+    severity = "HIGH"
     mitre_attack_technique = "T1552.005"
     mitre_attack_tactic = "TA0006 Credential Access"
 
@@ -26,7 +28,8 @@ rule urls_referencing_cloud_instance_metadata_services {
     $src_ip over 15m
 
   outcome:
-    $risk_score = 80
+    $allowed_probe = max(if($e.security_result.action = "ALLOW", 1, 0))
+    $risk_score = if($allowed_probe = 1, 92, 80)
 
   condition:
     $e

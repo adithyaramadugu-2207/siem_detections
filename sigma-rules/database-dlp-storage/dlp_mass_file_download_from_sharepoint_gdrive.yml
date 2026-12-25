@@ -1,5 +1,6 @@
 # Rule name: At least 50 cloud file download events by one user
 # Prerequisites: Sigma backend | Database, DLP and storage | Database activity and administration audit
+# Escalation: score 82 when $unique_evidence >= 40 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | event_count
 # Load all documents together. Alert only on the final correlation.
 title: At least 50 cloud file download events by one user - input e
@@ -30,8 +31,8 @@ tags:
 - attack.collection
 - attack.t1213
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
-level: high
+- "Sync clients retry individual files. Confirm the number of unique paths and destination device posture."
+level: medium
 correlation:
   type: event_count
   condition:

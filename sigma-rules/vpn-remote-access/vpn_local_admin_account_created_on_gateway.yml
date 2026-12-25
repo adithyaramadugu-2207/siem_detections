@@ -1,5 +1,6 @@
 # Rule name: User creation on a VPN or firewall appliance
 # Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit
+# Escalation: score 90 when $specific_evidence = 1 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | selection
 title: "User creation on a VPN or firewall appliance"
 id: f52bdfab-e1af-57c2-8c69-cd64d57f8365
@@ -22,5 +23,5 @@ detection:
     metadata.event_type: USER_CREATION
   condition: s1 and s2 and s3
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
-level: critical
+- "User creation may be ordinary provisioning. Confirm the assigned administrative role from the gateway audit."
+level: medium

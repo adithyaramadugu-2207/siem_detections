@@ -5,16 +5,17 @@
 // UDM events and products: NETWORK_HTTP
 // Required UDM fields: metadata.event_type, network.http.method, principal.ip, target.hostname, network.sent_bytes
 // Additional signal: 100 positive-byte POSTs totaling more than 100 MiB within the same group and window.
-// Severity: HIGH
+// Severity: MEDIUM
 // Match window: 15m
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Triage: Backups and release uploads can cross the byte limit. Check the POST count, destination approval and sensitivity.
 
 rule http_post_traffic_totaling_at_least_100_mib_from_one_source_to_one_host {
   meta:
     author = "Detection Engineering"
     description = "High-Volume Outbound HTTP POST Requests to External Host"
-    severity = "HIGH"
+    severity = "MEDIUM"
 
 
   events:
@@ -30,7 +31,7 @@ rule http_post_traffic_totaling_at_least_100_mib_from_one_source_to_one_host {
     $bytes = sum($e.network.sent_bytes)
     $post_count = sum(if($e.network.sent_bytes > 0, 1, 0))
     $repeated_upload = if($post_count >= 100 and $bytes > 104857600, 1, 0)
-    $risk_score = if($repeated_upload = 1, 84, 80)
+    $risk_score = if($repeated_upload = 1, 84, 60)
 
   condition:
     $e and $bytes >= 104857600

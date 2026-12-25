@@ -1,5 +1,6 @@
 # Rule name: Request URLs containing JNDI lookup markers or template injection probes
 # Prerequisites: Sigma backend | WAF and load balancer | Inbound WAF or reverse proxy access logs
+# Escalation: score 92 when $allowed_probe = 1 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | selection
 # Reference membership (ref.NAME): 24, 7Bjndi
 title: "Request URLs containing JNDI lookup markers or template injection probes"
@@ -25,5 +26,5 @@ detection:
     target.url|re: (?i)(\$\{jndi:|\{\{.*7\*7|%24%7Bjndi)
   condition: s1 and s2 and s3 and s4
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
-level: critical
+- "Security tests and blocked requests can match the payload. Confirm an allowed request and inspect backend logs for execution."
+level: high

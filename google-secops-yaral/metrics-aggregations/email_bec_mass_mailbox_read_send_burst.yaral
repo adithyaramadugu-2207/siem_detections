@@ -3,16 +3,17 @@
 // Rule name: High-volume burst of mailbox item reads, sends, or inbox rule changes by a single user within 15m
 // Prerequisites: Google SecOps | Metrics aggregations | Mail tenant activity, message trace and administration audit
 // Required UDM fields: metadata.product_name, metadata.product_event_type, principal.user.userid, metadata.id, principal.ip
-// Severity: HIGH
+// Severity: MEDIUM
 // Original tags: T1114.002
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Triage: A single busy mail client can generate a large read burst. Check for multiple operation types and inbox changes.
 
 rule high_volume_burst_of_mailbox_item_reads_sends_or_inbox_rule_changes_by_a_single_user_within_15m {
   meta:
     author = "Detection Engineering"
     description = "Detects a high-volume burst of mailbox item reads, sends, or inbox rule changes by a single user within 15m. Addresses Business Email Compromise (BEC) and OWA XSS session hijacking (e.g., CVE-2026-145693). Threshold (>=30 events in 15m) targets scripted collection/phishing. Assumes M365/Exchange/GWS audit logs."
-    severity = "HIGH"
+    severity = "MEDIUM"
 
   events:
     $e.metadata.product_name = /Office 365|M365|Exchange|OWA|Google Workspace/ nocase
@@ -24,10 +25,10 @@ rule high_volume_burst_of_mailbox_item_reads_sends_or_inbox_rule_changes_by_a_si
     $user over 15m
 
   outcome:
-    $risk_score = 84
     $event_count = count($e.metadata.id)
     $distinct_ops = count_distinct($e.metadata.product_event_type)
     $src_ips = array_distinct($e.principal.ip)
+    $risk_score = if($distinct_ops >= 3, 82, 60)
 
   condition:
     $e and $event_count >= 30

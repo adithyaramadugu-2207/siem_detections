@@ -4,10 +4,12 @@
 // Prerequisites: Google SecOps | WAF and load balancer | Inbound WAF or reverse proxy access logs
 // UDM events and products: NETWORK_HTTP
 // Required UDM fields: metadata.event_type, network.http.response_code, principal.ip
+// Escalation fields: target.url
 // Severity: MEDIUM
 // Match window: 15m
 // MITRE ATT&CK: T1595
 // Enterprise visibility: Partial
+// Triage: Clients retry one URL after throttling or expired credentials. Review path spread and strip volatile query parameters upstream.
 
 rule at_least_50_http_401_403_or_429_responses_for_one_source {
   meta:
@@ -26,7 +28,8 @@ rule at_least_50_http_401_403_or_429_responses_for_one_source {
     $src_ip over 15m
 
   outcome:
-    $risk_score = 80
+    $unique_evidence = count_distinct($e.target.url)
+    $risk_score = if($unique_evidence >= 15, 78, 60)
 
   condition:
     #e >= 50

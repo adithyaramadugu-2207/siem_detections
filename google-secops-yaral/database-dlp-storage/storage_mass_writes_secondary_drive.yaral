@@ -8,6 +8,7 @@
 // Match window: 15m
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Triage: Mounted network shares and backup volumes can use secondary drive letters. Confirm actual removable media and file spread.
 
 rule at_least_50_file_creations_on_drive_letters_e_through_z_on_one_host {
   meta:
@@ -25,7 +26,8 @@ rule at_least_50_file_creations_on_drive_letters_e_through_z_on_one_host {
     $host over 15m
 
   outcome:
-    $risk_score = 80
+    $unique_evidence = count_distinct($e.target.file.full_path)
+    $risk_score = if($unique_evidence >= 40, 80, 60)
 
   condition:
     #e >= 50

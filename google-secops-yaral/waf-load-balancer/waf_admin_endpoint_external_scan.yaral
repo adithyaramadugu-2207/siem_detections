@@ -8,6 +8,7 @@
 // Match window: 15m
 // MITRE ATT&CK: T1595.003
 // Enterprise visibility: Partial
+// Triage: Synthetic monitors often poll one admin page. Verify the source and diversity of requested paths.
 
 rule at_least_15_requests_to_administrative_web_paths_from_one_ip {
   meta:
@@ -27,7 +28,8 @@ rule at_least_15_requests_to_administrative_web_paths_from_one_ip {
     $src_ip over 15m
 
   outcome:
-    $risk_score = 80
+    $unique_evidence = count_distinct($e.target.url)
+    $risk_score = if($unique_evidence >= 8, 80, 60)
 
   condition:
     #e >= 15

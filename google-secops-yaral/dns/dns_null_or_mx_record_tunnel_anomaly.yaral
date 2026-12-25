@@ -4,10 +4,12 @@
 // Prerequisites: Google SecOps | DNS | DNS resolver query and response logs
 // UDM events and products: NETWORK_DNS
 // Required UDM fields: metadata.event_type, network.dns.questions.type, principal.ip
+// Escalation fields: network.dns.questions.name
 // Severity: MEDIUM
 // Match window: 15m
 // MITRE ATT&CK: T1071.004
 // Enterprise visibility: Partial
+// Triage: Mail relays routinely resolve MX records. Confirm whether the requester is a mail service and inspect name diversity.
 
 rule at_least_25_null_or_mx_queries_from_one_source {
   meta:
@@ -26,7 +28,8 @@ rule at_least_25_null_or_mx_queries_from_one_source {
     $src_ip over 15m
 
   outcome:
-    $risk_score = 80
+    $unique_evidence = count_distinct($dns.network.dns.questions.name)
+    $risk_score = if($unique_evidence >= 20, 77, 60)
 
   condition:
     #dns >= 25

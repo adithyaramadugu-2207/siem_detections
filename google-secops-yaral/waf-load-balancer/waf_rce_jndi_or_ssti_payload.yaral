@@ -6,16 +6,18 @@
 // Required UDM fields: metadata.product_name, metadata.event_type, target.url, principal.ip
 // Populate reference lists: %24, %7Bjndi
 // Reference: https://nvd.nist.gov/vuln/detail/CVE-2021-44228
-// Severity: CRITICAL
+// Escalation fields: security_result.action
+// Severity: HIGH
 // Match window: 15m
 // MITRE ATT&CK: T1190
 // Enterprise visibility: Partial
+// Triage: Security tests and blocked requests can match the payload. Confirm an allowed request and inspect backend logs for execution.
 
 rule request_urls_containing_jndi_lookup_markers_or_template_injection_probes {
   meta:
     author = "Detection Engineering"
     description = "WAF JNDI/Log4Shell or Server-Side Template Injection Payload"
-    severity = "CRITICAL"
+    severity = "HIGH"
     mitre_attack_technique = "T1190"
     mitre_attack_tactic = "TA0001 Initial Access"
 
@@ -29,7 +31,8 @@ rule request_urls_containing_jndi_lookup_markers_or_template_injection_probes {
     $src_ip over 15m
 
   outcome:
-    $risk_score = 80
+    $allowed_probe = max(if($e.security_result.action = "ALLOW", 1, 0))
+    $risk_score = if($allowed_probe = 1, 92, 80)
 
   condition:
     $e

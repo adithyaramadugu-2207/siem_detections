@@ -3,7 +3,7 @@
 // Rule name: PAN-OS authentication or management anomaly with outbound traffic
 // Prerequisites: Google SecOps | vpn-remote-access | PAN-OS management audit and firewall egress with appliance IP
 // Required UDM fields: metadata.vendor_name, metadata.product_name, metadata.description, principal.ip, metadata.event_type, network.direction, target.port, target.ip
-// Severity: CRITICAL
+// Severity: HIGH
 // MITRE ATT&CK: T1190
 // Enterprise visibility: Partial
 // Tuning: Confirm management exposure and exploit evidence. Egress alone is inconclusive.
@@ -12,7 +12,7 @@ rule panos_saml_validation_mgmt_rce_egress {
   meta:
     author = "Detection Engineering"
     description = "PAN-OS authentication or management anomaly with outbound traffic."
-    severity = "CRITICAL"
+    severity = "HIGH"
     mitre_attack_tactic = "TA0001 Initial Access"
     mitre_attack_technique = "T1190"
 
@@ -32,7 +32,7 @@ rule panos_saml_validation_mgmt_rce_egress {
     $fw_ip over 20m
 
   outcome:
-    $risk_score = 94
+    $risk_score = 80
     $dest_ips = array_distinct($net.target.ip)
     $dest_ports = array_distinct($net.target.port)
 

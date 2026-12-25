@@ -8,6 +8,7 @@
 // Match window: 10m
 // MITRE ATT&CK: T1505.003
 // Enterprise visibility: Partial
+// Triage: Software deployment, diagnostics or endpoint management. Confirm signed image, initiating account, command arguments and process ancestry.
 
 rule iis_worker_processes_launching_interpreters_or_writing_scripts_and_libraries_to_web_paths {
   meta:
@@ -30,7 +31,7 @@ rule iis_worker_processes_launching_interpreters_or_writing_scripts_and_librarie
     $host over 10m
 
   outcome:
-    $risk_score = 90
+    $risk_score = 80
     $child_procs = array_distinct($proc.target.process.command_line)
     $written_files = array_distinct($proc.target.file.full_path)
 

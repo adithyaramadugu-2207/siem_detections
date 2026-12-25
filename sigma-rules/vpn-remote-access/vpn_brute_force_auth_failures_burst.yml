@@ -1,5 +1,6 @@
 # Rule name: At least 10 blocked VPN logins from one IP
 # Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit with authentication logs
+# Escalation: score 82 when $unique_evidence >= 5 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: product=vpn, service=authentication
 # Deployment: Flattened UDM fields. Map ref.* booleans from the corresponding SecOps lists before evaluation. Alert only on event_count.
 title: At least 10 blocked VPN logins from one IP - input 1
@@ -27,8 +28,8 @@ tags:
 - attack.credential_access
 - attack.t1110
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
-level: high
+- "Shared VPN exits can concentrate retries. Check the affected users and verify NAT and gateway identity mapping."
+level: medium
 correlation:
   type: event_count
   group-by:

@@ -9,6 +9,7 @@
 // Match window: 15m
 // MITRE ATT&CK: T1071.004
 // Enterprise visibility: Partial
+// Triage: CDNs and endpoint telemetry generate long labels. Review name diversity and the common parent domain.
 
 rule at_least_25_queries_with_names_longer_than_65_characters_from_one_source {
   meta:
@@ -31,7 +32,7 @@ rule at_least_25_queries_with_names_longer_than_65_characters_from_one_source {
     $query_count = count($dns.metadata.id)
     $distinct_queries = count_distinct($dns.network.dns.questions.name)
     $diverse_queries = if($query_count >= 60 and $distinct_queries >= 30, 1, 0)
-    $risk_score = 80
+    $risk_score = if($diverse_queries = 1, 84, 60)
 
   condition:
     #dns >= 25

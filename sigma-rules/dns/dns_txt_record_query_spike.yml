@@ -1,5 +1,6 @@
 # Rule name: At least 25 TXT queries from one source
 # Prerequisites: Sigma backend | DNS | DNS resolver query and response logs
+# Escalation: score 80 when $unique_evidence >= 20 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | event_count
 # Load all documents together. Alert only on the final correlation.
 title: At least 25 TXT queries from one source - input dns
@@ -30,8 +31,8 @@ tags:
 - attack.command_and_control
 - attack.t1071.004
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
-level: high
+- "Mail authentication and policy lookups repeat a small set of names. Check DKIM selectors and the querying process."
+level: medium
 correlation:
   type: event_count
   condition:

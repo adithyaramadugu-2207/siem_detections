@@ -1,5 +1,6 @@
 # Rule name: Successful logins for one user across at least two countries
 # Prerequisites: Sigma backend | Identity and SaaS | Directory or identity provider authentication audit with authentication logs
+# Escalation: score 84 when $multi_ip = 1 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: product=identity, service=authentication
 # Deployment: Flattened UDM fields. Map ref.* booleans from the corresponding SecOps lists before evaluation. Alert only on value_count.
 title: Successful logins for one user across at least two countries - input 1
@@ -30,7 +31,7 @@ tags:
 - attack.defense_evasion
 - attack.t1078
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
+- "VPN exits and mobile roaming change apparent country. Validate IP and device continuity before treating the session as compromised."
 level: medium
 correlation:
   type: value_count

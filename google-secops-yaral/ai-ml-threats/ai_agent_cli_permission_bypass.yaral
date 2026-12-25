@@ -4,16 +4,17 @@
 // Prerequisites: Google SecOps | AI and ML | Endpoint process creation with image and command line
 // UDM events and products: PROCESS_LAUNCH
 // Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, principal.user.userid
-// Severity: HIGH
+// Severity: MEDIUM
 // Match window: 5m
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Triage: Tool installation or an authorized agent test. Verify publisher, server ownership, permissions and operator identity.
 
 rule claude_code_cli_launch_requests_bypass_of_permission_prompts {
   meta:
     author = "Detection Engineering"
     description = "Claude Code CLI launch requests bypass of permission prompts."
-    severity = "HIGH"
+    severity = "MEDIUM"
 
 
   events:
@@ -26,7 +27,7 @@ rule claude_code_cli_launch_requests_bypass_of_permission_prompts {
     $host over 5m
 
   outcome:
-    $risk_score = 85
+    $risk_score = 60
     $users = array_distinct($e.principal.user.userid)
 
   condition:

@@ -4,16 +4,18 @@
 // Prerequisites: Google SecOps | VPN and remote access | VPN appliance authentication and administrative audit with authentication logs
 // UDM events and products: USER_LOGIN
 // Required UDM fields: metadata.product_name, metadata.event_type, security_result.action, principal.ip
-// Severity: HIGH
+// Escalation fields: target.user.userid
+// Severity: MEDIUM
 // Match window: 15m
 // MITRE ATT&CK: T1110
 // Enterprise visibility: Partial
+// Triage: Shared VPN exits can concentrate retries. Check the affected users and verify NAT and gateway identity mapping.
 
 rule at_least_10_blocked_vpn_logins_from_one_ip {
   meta:
     author = "Detection Engineering"
     description = "VPN Gateway Password Spray / Brute-Force Burst"
-    severity = "HIGH"
+    severity = "MEDIUM"
     mitre_attack_technique = "T1110"
     mitre_attack_tactic = "TA0006 Credential Access"
 
@@ -27,7 +29,8 @@ rule at_least_10_blocked_vpn_logins_from_one_ip {
     $src_ip over 15m
 
   outcome:
-    $risk_score = 80
+    $unique_evidence = count_distinct($e.target.user.userid)
+    $risk_score = if($unique_evidence >= 5, 82, 60)
 
   condition:
     #e >= 10

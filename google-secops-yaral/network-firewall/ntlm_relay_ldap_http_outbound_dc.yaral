@@ -3,7 +3,7 @@
 // Rule name: Repeated domain controller connections to HTTP or SMB ports
 // Prerequisites: Google SecOps | network-firewall | Network flows with source hostname and destination port
 // Required UDM fields: metadata.event_type, principal.hostname, target.port, principal.ip, target.ip, metadata.id
-// Severity: CRITICAL
+// Severity: MEDIUM
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
 // Tuning: Ports alone cannot prove a relay. Check workstation inventory and protocol authentication.
@@ -12,7 +12,7 @@ rule ntlm_relay_ldap_http_outbound_dc {
   meta:
     author = "Detection Engineering"
     description = "Repeated domain controller connections to HTTP or SMB ports."
-    severity = "CRITICAL"
+    severity = "MEDIUM"
 
   events:
     $e.metadata.event_type = "NETWORK_CONNECTION"
@@ -27,7 +27,7 @@ rule ntlm_relay_ldap_http_outbound_dc {
     $dc_ip, $dst_ip over 10m
 
   outcome:
-    $risk_score = 90
+    $risk_score = 60
     $conn_count = count($e.metadata.id)
     $ports = array_distinct($e.target.port)
 

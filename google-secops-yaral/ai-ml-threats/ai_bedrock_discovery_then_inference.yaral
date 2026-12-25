@@ -8,6 +8,7 @@
 // Match window: 10m
 // MITRE ATT&CK: T1496.004
 // Enterprise visibility: Partial
+// Triage: Model deployment or platform automation. Verify change owner, execution identity, project and API result.
 
 rule bedrock_discovery_followed_by_at_least_50_inference_requests_by_the_same_principal_and_ip {
   meta:
@@ -33,7 +34,7 @@ rule bedrock_discovery_followed_by_at_least_50_inference_requests_by_the_same_pr
     $actor, $ip over 10m after $start
 
   outcome:
-    $risk_score = 80
+    $risk_score = 60
     $initial_ops = array_distinct($start.metadata.product_event_type)
     $later_ops = array_distinct($next.metadata.product_event_type)
     $subsequent = count_distinct($next.metadata.id)

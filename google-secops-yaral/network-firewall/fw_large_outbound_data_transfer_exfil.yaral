@@ -4,16 +4,17 @@
 // Prerequisites: Google SecOps | Network firewall | Firewall session and action logs with network connection logs
 // UDM events and products: NETWORK_CONNECTION
 // Required UDM fields: metadata.event_type, network.direction, network.sent_bytes, principal.ip
-// Severity: HIGH
+// Severity: MEDIUM
 // Match window: 15m
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Triage: Backup and replication jobs can exceed the base volume. Validate large individual sessions against scheduled destinations.
 
 rule outbound_connections_sending_more_than_500_mib {
   meta:
     author = "Detection Engineering"
     description = "Large Outbound Data Transfer (>500MB Single Session)"
-    severity = "HIGH"
+    severity = "MEDIUM"
 
 
   events:
@@ -26,7 +27,8 @@ rule outbound_connections_sending_more_than_500_mib {
     $src_ip over 15m
 
   outcome:
-    $risk_score = 80
+    $largest_transfer = max($e.network.sent_bytes)
+    $risk_score = if($largest_transfer >= 2147483648, 84, 60)
 
   condition:
     $e

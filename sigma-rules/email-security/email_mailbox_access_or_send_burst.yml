@@ -1,5 +1,6 @@
 # Rule name: At least 100 mailbox access or send events by one user
 # Prerequisites: Sigma backend | Email security | Mail service mailbox and configuration audit
+# Escalation: score 80 when $unique_evidence >= 3 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | event_count
 # Load all documents together. Alert only on the final correlation.
 title: At least 100 mailbox access or send events by one user - input e
@@ -30,8 +31,8 @@ tags:
 - attack.collection
 - attack.t1114.002
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
-level: high
+- "Mail client synchronization can burst on one network. Check client IDs and proxy address rotation."
+level: medium
 correlation:
   type: event_count
   condition:

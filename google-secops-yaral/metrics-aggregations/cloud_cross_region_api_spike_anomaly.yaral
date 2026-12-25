@@ -3,16 +3,17 @@
 // Rule name: Single cloud IAM principal executing API calls across >=4 distinct cloud regions within 30m
 // Prerequisites: Google SecOps | Metrics aggregations | Cloud provider management and data access audit
 // Required UDM fields: metadata.vendor_name, principal.user.userid, principal.location.name, metadata.id
-// Severity: HIGH
+// Severity: MEDIUM
 // Original tags: T1580, T1496
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Triage: Cloud asset inventories poll multiple regions. Check whether the identity normally traverses those regions.
 
 rule single_cloud_iam_principal_executing_api_calls_across_at_least_4_distinct_cloud_regions_within_30m {
   meta:
     author = "Detection Engineering"
     description = "Detects a single cloud IAM principal executing API calls across >=4 distinct cloud regions within 30m, indicating automated multi-region recon or cryptomining."
-    severity = "HIGH"
+    severity = "MEDIUM"
 
   events:
     $e.metadata.vendor_name = /Amazon|Microsoft|Google/ nocase
@@ -25,10 +26,10 @@ rule single_cloud_iam_principal_executing_api_calls_across_at_least_4_distinct_c
     $actor over 30m
 
   outcome:
-    $risk_score = 84
     $distinct_regions = count_distinct($region)
     $api_calls = count($e.metadata.id)
     $regions = array_distinct($region)
+    $risk_score = if($distinct_regions >= 6 and $api_calls >= 40, 82, 60)
 
   condition:
     $e and $distinct_regions >= 4 and $api_calls >= 20

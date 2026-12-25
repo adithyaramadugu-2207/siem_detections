@@ -4,16 +4,17 @@
 // Prerequisites: Google SecOps | Database, DLP and storage | Database activity and administration audit
 // UDM events and products: FILE_MODIFICATION, FILE_MOVE
 // Required UDM fields: metadata.event_type, principal.hostname, target.file.full_path
-// Severity: CRITICAL
+// Severity: HIGH
 // Match window: 15m
 // MITRE ATT&CK: T1486
 // Enterprise visibility: Partial
+// Triage: Encryption software may rewrite one file repeatedly. Check signer, path diversity and recovery activity.
 
 rule at_least_10_file_changes_or_moves_with_extensions_associated_with_ransomware {
   meta:
     author = "Detection Engineering"
     description = "Mass File Modification / Ransomware Extension Append"
-    severity = "CRITICAL"
+    severity = "HIGH"
     mitre_attack_technique = "T1486"
     mitre_attack_tactic = "TA0040 Impact"
 
@@ -26,7 +27,8 @@ rule at_least_10_file_changes_or_moves_with_extensions_associated_with_ransomwar
     $host over 15m
 
   outcome:
-    $risk_score = 80
+    $unique_evidence = count_distinct($e.target.file.full_path)
+    $risk_score = if($unique_evidence >= 10, 95, 80)
 
   condition:
     #e >= 10

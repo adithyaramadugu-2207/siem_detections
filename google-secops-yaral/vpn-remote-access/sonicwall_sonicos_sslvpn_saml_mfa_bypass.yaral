@@ -7,13 +7,14 @@
 // Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-19868
 // MITRE ATT&CK: T1133
 // Enterprise visibility: Partial
-// Severity: CRITICAL
+// Severity: HIGH
+// Triage: Delayed IdP logs, session reuse, local fallback or name mismatches. Validate feed health, session policy and normalized account before alleging bypass.
 
 rule sonicwall_sonicos_sslvpn_logins_lacking_correlated_idp_saml_authentication {
   meta:
     author = "Detection Engineering (@author)"
     description = "Detects SonicWall SonicOS SSLVPN logins lacking correlated IdP SAML authentication (CVE-2026-19868)."
-    severity = "CRITICAL"
+    severity = "HIGH"
     mitre_attack_tactic = "TA0003 Persistence, TA0001 Initial Access"
     mitre_attack_technique = "T1133"
     reference = "CVE-2026-19868"
@@ -35,7 +36,7 @@ rule sonicwall_sonicos_sslvpn_logins_lacking_correlated_idp_saml_authentication 
     $user, $src_ip over 15m before $vpn
 
   outcome:
-    $risk_score = 92
+    $risk_score = 80
     $vpn_hosts = array_distinct($vpn.target.hostname)
     $source_ips = array_distinct($src_ip)
 

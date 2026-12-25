@@ -3,7 +3,7 @@
 // Rule name: Critical vendor feed has fewer than five events in an hour
 // Prerequisites: Google SecOps | metrics-aggregations | Vendor event stream plus independent zero-volume health markers
 // Required UDM fields: metadata.vendor_name, metadata.id
-// Severity: HIGH
+// Severity: MEDIUM
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
 // Tuning: Collect one SOURCE_SILENCE event for a missing vendor from an independent monitor. Check maintenance windows.
@@ -12,7 +12,7 @@ rule telemetry_critical_log_source_silence {
   meta:
     author = "Detection Engineering"
     description = "Critical vendor feed has fewer than five events in an hour."
-    severity = "HIGH"
+    severity = "MEDIUM"
 
   events:
     $e.metadata.vendor_name = /(CrowdStrike|SentinelOne|Palo Alto Networks|Amazon)/ nocase
@@ -23,7 +23,7 @@ rule telemetry_critical_log_source_silence {
     $vendor over 1h
 
   outcome:
-    $risk_score = 80
+    $risk_score = 60
     $event_count = count($e.metadata.id)
 
   condition:

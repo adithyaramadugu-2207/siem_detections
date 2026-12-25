@@ -1,5 +1,6 @@
 # Rule name: Successful cloud logins by root or break-glass accounts
 # Prerequisites: Sigma backend | Cloud infrastructure | Cloud provider management and data access audit with authentication logs
+# Escalation: score 95 when $specific_evidence = 1 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | selection
 title: "Successful cloud logins by root or break-glass accounts"
 id: 5b7b3ea9-6c35-5f7b-ab6e-46f7934a3b65
@@ -29,5 +30,5 @@ detection:
     security_result.action: ALLOW
   condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
-level: critical
+- "An identity substring alone can be misleading. Validate the immutable root identifier or emergency account and incident authorization."
+level: high

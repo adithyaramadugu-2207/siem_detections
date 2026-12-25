@@ -5,10 +5,12 @@
 // UDM events and products: NETWORK_HTTP
 // Required UDM fields: metadata.event_type, target.hostname, network.http.method, principal.user.userid, security_result.action, metadata.id
 // Populate reference lists: %ai_unsanctioned_hosts
+// Escalation fields: network.sent_bytes
 // Severity: MEDIUM
 // Match window: 10m
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Triage: Repeated requests can carry small edits or chat messages. Inspect large individual payloads and DLP findings.
 
 rule one_user_makes_ten_allowed_http_submissions_to_the_same_unsanctioned_ai_host {
   meta:
@@ -29,8 +31,9 @@ rule one_user_makes_ten_allowed_http_submissions_to_the_same_unsanctioned_ai_hos
     $actor, $destination over 10m
 
   outcome:
-    $risk_score = 60
     $requests = count_distinct($e.metadata.id)
+    $largest_transfer = max($e.network.sent_bytes)
+    $risk_score = if($largest_transfer >= 5242880, 85, 60)
 
   condition:
     $e and $requests >= 10

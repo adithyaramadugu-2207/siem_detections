@@ -9,6 +9,7 @@
 // Original tags: T1046, T1021
 // MITRE ATT&CK: T1046
 // Enterprise visibility: Partial
+// Triage: Inventory scanners contact multiple hosts and ports. Check the scan source, service owner and approved range.
 
 rule internal_host_probing_at_least_15_distinct_internal_targets_across_at_least_3_lateral_movement_ports_within_10m {
   meta:
@@ -33,10 +34,10 @@ rule internal_host_probing_at_least_15_distinct_internal_targets_across_at_least
     $src_ip over 10m
 
   outcome:
-    $risk_score = 82
     $distinct_hosts = count_distinct($dst_ip)
     $distinct_ports = count_distinct($dst_port)
     $total_conns = count($e.metadata.id)
+    $risk_score = if($distinct_hosts >= 30 and $distinct_ports >= 4, 92, 60)
 
   condition:
     $e and $distinct_hosts >= 15 and $distinct_ports >= 3

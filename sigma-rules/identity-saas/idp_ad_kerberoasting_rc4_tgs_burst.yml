@@ -1,5 +1,6 @@
 # Rule name: At least 15 Kerberos service ticket events containing the RC4 marker from one IP
 # Prerequisites: Sigma backend | Identity and SaaS | Directory or identity provider authentication audit
+# Escalation: score 82 when $specific_evidence = 1 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | event_count
 # Load all documents together. Alert only on the final correlation.
 title: At least 15 Kerberos service ticket events containing the RC4 marker from one IP - input e
@@ -30,8 +31,8 @@ tags:
 - attack.credential_access
 - attack.t1558.003
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
-level: high
+- "Legacy services can use RC4. Verify the ticket encryption field rather than a matching hexadecimal value elsewhere."
+level: medium
 correlation:
   type: event_count
   condition:

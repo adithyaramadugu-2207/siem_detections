@@ -3,16 +3,17 @@
 // Rule name: Changes to identity provider access policies
 // Prerequisites: Google SecOps | Identity and SaaS | Directory or identity provider authentication audit
 // Required UDM fields: metadata.product_name, metadata.description, principal.user.userid
-// Severity: CRITICAL
+// Severity: HIGH
 // Match window: 15m
 // MITRE ATT&CK: T1556.009
 // Enterprise visibility: Partial
+// Triage: Routine policy edits can update display fields. Check effective enforcement before and after the change.
 
 rule changes_to_identity_provider_access_policies {
   meta:
     author = "Detection Engineering"
     description = "Conditional Access or IdP Policy Modified/Disabled"
-    severity = "CRITICAL"
+    severity = "HIGH"
     mitre_attack_technique = "T1556.009"
     mitre_attack_tactic = "TA0003 Persistence, TA0006 Credential Access, TA0112 Defense Impairment"
 
@@ -25,7 +26,8 @@ rule changes_to_identity_provider_access_policies {
     $actor over 15m
 
   outcome:
-    $risk_score = 80
+    $specific_evidence = max(if(re.regex($e.metadata.description, `(?i)(disable|deactivat|delete|report.only)`), 1, 0))
+    $risk_score = if($specific_evidence = 1, 92, 80)
 
   condition:
     $e

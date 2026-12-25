@@ -1,5 +1,6 @@
 # Rule name: At least 10 blocked login attempts against one account
 # Prerequisites: Sigma backend | Identity and SaaS | Directory or identity provider authentication audit with authentication logs
+# Escalation: score 82 when $unique_evidence >= 3 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | event_count
 # Load all documents together. Alert only on the final correlation.
 title: At least 10 blocked login attempts against one account - input e
@@ -30,7 +31,7 @@ tags:
 - attack.credential_access
 - attack.t1110.001
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
+- "Cached passwords often fail repeatedly from one device. Check for distributed attempts and subsequent success."
 level: medium
 correlation:
   type: event_count

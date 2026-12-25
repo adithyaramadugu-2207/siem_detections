@@ -1,5 +1,6 @@
 # Rule name: Requests passing command-like parameters to server-side scripts
 # Prerequisites: Sigma backend | WAF and load balancer | Inbound WAF or reverse proxy access logs
+# Escalation: score 92 when $allowed_probe = 1 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | selection
 title: "Requests passing command-like parameters to server-side scripts"
 id: a7c0b881-cf3e-54b7-ba90-d59f81d2a30f
@@ -22,5 +23,5 @@ detection:
     target.url|re: (?i)\.(aspx|php|jsp)\?(cmd|exec|pass|shell)=
   condition: s1 and s2 and s3
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
-level: critical
+- "Security tests and blocked requests can match the payload. Confirm an allowed request and inspect backend logs for execution."
+level: high

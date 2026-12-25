@@ -4,16 +4,18 @@
 // Prerequisites: Google SecOps | Email security | Mail gateway delivery and threat verdicts
 // UDM events and products: Send
 // Required UDM fields: metadata.product_name, metadata.product_event_type, principal.user.userid
-// Severity: HIGH
+// Escalation fields: target.user.email_addresses
+// Severity: MEDIUM
 // Match window: 15m
 // MITRE ATT&CK: T1534
 // Enterprise visibility: Partial
+// Triage: Newsletters and notification jobs fan out legitimately. Confirm sender authorization and inspect recipient spread.
 
 rule at_least_50_send_events_by_one_user {
   meta:
     author = "Detection Engineering"
     description = "High-Volume Outbound/Internal Email Spike From Single User"
-    severity = "HIGH"
+    severity = "MEDIUM"
     mitre_attack_technique = "T1534"
     mitre_attack_tactic = "TA0008 Lateral Movement"
 
@@ -26,7 +28,8 @@ rule at_least_50_send_events_by_one_user {
     $user over 15m
 
   outcome:
-    $risk_score = 80
+    $unique_evidence = count_distinct($e.target.user.email_addresses)
+    $risk_score = if($unique_evidence >= 25, 80, 60)
 
   condition:
     #e >= 50

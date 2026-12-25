@@ -5,16 +5,17 @@
 // UDM events and products: NETWORK_CONNECTION
 // Required UDM fields: metadata.event_type, network.direction, target.port, principal.ip, target.ip
 // Populate reference lists: %unapproved_resolvers
-// Severity: HIGH
+// Severity: MEDIUM
 // Match window: 15m
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Triage: Managed secure DNS or developer tooling. Check resolver policy, application identity and the original client.
 
 rule outbound_port_53_connections_to_listed_unapproved_resolvers {
   meta:
     author = "Detection Engineering"
     description = "Direct Outbound Port 53 Bypassing Internal DNS Servers"
-    severity = "HIGH"
+    severity = "MEDIUM"
 
 
   events:
@@ -28,7 +29,7 @@ rule outbound_port_53_connections_to_listed_unapproved_resolvers {
     $src_ip over 15m
 
   outcome:
-    $risk_score = 80
+    $risk_score = 60
 
   condition:
     $e

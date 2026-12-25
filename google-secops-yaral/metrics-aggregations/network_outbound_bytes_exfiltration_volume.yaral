@@ -4,16 +4,17 @@
 // Prerequisites: Google SecOps | Metrics aggregations | Network flow records with per-connection counters
 // UDM events and products: NETWORK_CONNECTION
 // Required UDM fields: metadata.event_type, network.direction, network.sent_bytes, principal.ip, target.ip, metadata.id
-// Severity: HIGH
+// Severity: MEDIUM
 // Original tags: T1048
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Triage: Replication, health checks or monitoring agents. Validate direction, session identifiers, transfer size and peer ownership.
 
 rule high_cumulative_outbound_byte_transfers_above_500mb_with_large_average_flow_sizes_above_10mb_to_a_single_external_ip {
   meta:
     author = "Detection Engineering"
     description = "Detects high cumulative outbound byte transfers (>500MB) with large average flow sizes (>10MB) to a single external IP. Addresses bulk exfiltration over C2 or cloud-sync channels. Thresholds filter normal web browsing. Assumes firewall/NetFlow logs with sent_bytes."
-    severity = "HIGH"
+    severity = "MEDIUM"
 
   events:
     $e.metadata.event_type = "NETWORK_CONNECTION"
@@ -28,7 +29,7 @@ rule high_cumulative_outbound_byte_transfers_above_500mb_with_large_average_flow
     $src_ip, $dst_ip over 1h
 
   outcome:
-    $risk_score = 84
+    $risk_score = 60
     $total_bytes = sum($e.network.sent_bytes)
     $avg_bytes = avg($e.network.sent_bytes)
     $max_bytes = max($e.network.sent_bytes)

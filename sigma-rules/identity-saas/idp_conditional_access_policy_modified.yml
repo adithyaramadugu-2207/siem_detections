@@ -1,5 +1,6 @@
 # Rule name: Changes to identity provider access policies
 # Prerequisites: Sigma backend | Identity and SaaS | Directory or identity provider authentication audit
+# Escalation: score 92 when $specific_evidence = 1 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | selection
 title: "Changes to identity provider access policies"
 id: 4a6c6201-1d5b-50ce-82b1-6d972c6cf9b8
@@ -24,5 +25,5 @@ detection:
     metadata.description|re: (?i)(Conditional Access|Policy.*deactivated|Update policy|Delete policy)
   condition: s1 and s2 and s3
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
-level: critical
+- "Routine policy edits can update display fields. Check effective enforcement before and after the change."
+level: high

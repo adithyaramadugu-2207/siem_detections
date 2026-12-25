@@ -8,6 +8,7 @@
 // Match window: 15m
 // MITRE ATT&CK: T1018
 // Enterprise visibility: Partial
+// Triage: Domain joins and service restarts produce repeated locator requests. Check host role and name diversity.
 
 rule at_least_25_dns_queries_for_directory_kerberos_or_global_catalog_services {
   meta:
@@ -26,7 +27,8 @@ rule at_least_25_dns_queries_for_directory_kerberos_or_global_catalog_services {
     $src_ip over 15m
 
   outcome:
-    $risk_score = 80
+    $unique_evidence = count_distinct($dns.network.dns.questions.name)
+    $risk_score = if($unique_evidence >= 15, 78, 60)
 
   condition:
     #dns >= 25

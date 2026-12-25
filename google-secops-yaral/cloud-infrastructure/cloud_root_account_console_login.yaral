@@ -4,16 +4,17 @@
 // Prerequisites: Google SecOps | Cloud infrastructure | Cloud provider management and data access audit with authentication logs
 // UDM events and products: USER_LOGIN
 // Required UDM fields: metadata.vendor_name, metadata.event_type, principal.user.userid, metadata.id, security_result.action
-// Severity: CRITICAL
+// Severity: HIGH
 // Match window: 15m
 // MITRE ATT&CK: T1078.004
 // Enterprise visibility: Partial
+// Triage: An identity substring alone can be misleading. Validate the immutable root identifier or emergency account and incident authorization.
 
 rule successful_cloud_logins_by_root_or_break_glass_accounts {
   meta:
     author = "Detection Engineering"
     description = "Cloud Root / Break-Glass Account Console Login"
-    severity = "CRITICAL"
+    severity = "HIGH"
     mitre_attack_technique = "T1078.004"
     mitre_attack_tactic = "TA0001 Initial Access, TA0003 Persistence, TA0004 Privilege Escalation, TA0005 Stealth"
 
@@ -28,7 +29,8 @@ rule successful_cloud_logins_by_root_or_break_glass_accounts {
     $event_id over 15m
 
   outcome:
-    $risk_score = 80
+    $specific_evidence = max(if(re.regex($e.principal.user.userid, `(?i)(^|[:/@\\])root($|[@/])|^breakglass([@_.-]|$)`), 1, 0))
+    $risk_score = if($specific_evidence = 1, 95, 80)
 
   condition:
     $e

@@ -6,15 +6,16 @@
 // Required UDM fields: metadata.vendor_name, metadata.product_name, metadata.description, principal.ip, metadata.event_type, network.direction, target.port, target.ip
 // Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-0300
 // Original tags: T1190, T1059
-// Severity: CRITICAL
+// Severity: HIGH
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Triage: Gateway upgrades, federated authentication and support activity. Check appliance role, login status, maintenance window and source address.
 
 rule pan_os_user_id_captive_portal_daemon_crash_or_error_correlated_with_unexpected_outbound_egress {
   meta:
     author = "Detection Engineering (@author)"
     description = "Detects PAN-OS User-ID/Captive Portal daemon crash or error correlated with unexpected outbound egress (CVE-2026-0300)."
-    severity = "CRITICAL"
+    severity = "HIGH"
     reference = "CVE-2026-0300"
 
   events:
@@ -33,7 +34,7 @@ rule pan_os_user_id_captive_portal_daemon_crash_or_error_correlated_with_unexpec
     $fw_ip over 20m
 
   outcome:
-    $risk_score = 94
+    $risk_score = 80
     $dest_ips = array_distinct($net.target.ip)
     $dest_ports = array_distinct($net.target.port)
 

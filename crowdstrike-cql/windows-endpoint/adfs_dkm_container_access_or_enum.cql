@@ -7,7 +7,7 @@
 // Related YARA-L rule: event_4662_access_or_cli_powershell_enumeration_of_the_ad_fs_dkm_container
 // Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-56155
 // Original tags: T1068, T1552, T1550
-// Severity: CRITICAL
+// Severity: HIGH
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
 // Scope: Endpoint branch only. Send Security event 4662 to the SIEM.

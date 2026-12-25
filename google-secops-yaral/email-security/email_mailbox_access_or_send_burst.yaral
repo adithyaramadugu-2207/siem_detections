@@ -3,16 +3,18 @@
 // Rule name: At least 100 mailbox access or send events by one user
 // Prerequisites: Google SecOps | Email security | Mail service mailbox and configuration audit
 // Required UDM fields: metadata.product_name, principal.user.userid, metadata.product_event_type
-// Severity: HIGH
+// Escalation fields: principal.ip
+// Severity: MEDIUM
 // Match window: 15m
 // MITRE ATT&CK: T1114.002
 // Enterprise visibility: Partial
+// Triage: Mail client synchronization can burst on one network. Check client IDs and proxy address rotation.
 
 rule at_least_100_mailbox_access_or_send_events_by_one_user {
   meta:
     author = "Detection Engineering"
     description = "Anomalous Mailbox Read/Send Burst (BEC / XSS Abuse)"
-    severity = "HIGH"
+    severity = "MEDIUM"
     mitre_attack_technique = "T1114.002"
     mitre_attack_tactic = "TA0009 Collection"
 
@@ -25,7 +27,8 @@ rule at_least_100_mailbox_access_or_send_events_by_one_user {
     $user over 15m
 
   outcome:
-    $risk_score = 80
+    $unique_evidence = count_distinct($e.principal.ip)
+    $risk_score = if($unique_evidence >= 3, 80, 60)
 
   condition:
     #e >= 100

@@ -1,5 +1,6 @@
 # Rule name: At least 50 send events by one user
 # Prerequisites: Sigma backend | Email security | Mail gateway delivery and threat verdicts
+# Escalation: score 80 when $unique_evidence >= 25 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | event_count
 # Load all documents together. Alert only on the final correlation.
 title: At least 50 send events by one user - input e
@@ -30,8 +31,8 @@ tags:
 - attack.lateral_movement
 - attack.t1534
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
-level: high
+- "Newsletters and notification jobs fan out legitimately. Confirm sender authorization and inspect recipient spread."
+level: medium
 correlation:
   type: event_count
   condition:

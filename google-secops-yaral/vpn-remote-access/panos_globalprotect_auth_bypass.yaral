@@ -4,16 +4,17 @@
 // Prerequisites: Google SecOps | VPN and remote access | VPN appliance authentication and administrative audit with authentication logs
 // UDM events and products: Palo Alto Networks, USER_LOGIN
 // Required UDM fields: metadata.vendor_name, metadata.product_name, metadata.event_type, security_result.action, principal.user.userid, principal.ip, target.hostname
-// Severity: CRITICAL
+// Severity: HIGH
 // Match window: 15m
 // MITRE ATT&CK: T1133
 // Enterprise visibility: Partial
+// Triage: Delayed IdP logs, session reuse, local fallback or name mismatches. Validate feed health, session policy and normalized account before alleging bypass.
 
 rule successful_globalprotect_logins_without_a_matching_successful_identity_provider_login {
   meta:
     author = "Detection Engineering"
     description = "panos globalprotect auth bypass"
-    severity = "CRITICAL"
+    severity = "HIGH"
     mitre_attack_technique = "T1133"
     mitre_attack_tactic = "TA0001 Initial Access, TA0003 Persistence"
 
@@ -36,7 +37,7 @@ rule successful_globalprotect_logins_without_a_matching_successful_identity_prov
     $user, $src_ip over 15m before $vpn
 
   outcome:
-    $risk_score = 90
+    $risk_score = 80
     $vpn_hostname = array_distinct($vpn.target.hostname)
     $source_ips = array_distinct($src_ip)
 

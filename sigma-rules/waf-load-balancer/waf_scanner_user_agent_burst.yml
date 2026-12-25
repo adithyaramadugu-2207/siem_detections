@@ -1,5 +1,6 @@
 # Rule name: At least 10 requests with scanning tool user agents from one IP
 # Prerequisites: Sigma backend | WAF and load balancer | Inbound WAF or reverse proxy access logs
+# Escalation: score 78 when $unique_evidence >= 8 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | event_count
 # Load all documents together. Alert only on the final correlation.
 title: At least 10 requests with scanning tool user agents from one IP - input e
@@ -30,7 +31,7 @@ tags:
 - attack.reconnaissance
 - attack.t1595.002
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
+- "Authorized scanning and health checks can share scanner user agents. Compare paths with the assessment scope."
 level: medium
 correlation:
   type: event_count

@@ -4,16 +4,17 @@
 // Prerequisites: Google SecOps | AI and ML | GCP_CLOUDAUDIT event stream
 // UDM events and products: GCP_CLOUDAUDIT
 // Required UDM fields: metadata.log_type, principal.user.userid, metadata.product_event_type, metadata.id
-// Severity: HIGH
+// Severity: MEDIUM
 // Match window: 30m
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Triage: Model deployment or platform automation. Verify change owner, execution identity, project and API result.
 
 rule one_principal_uploads_and_deploys_models_in_quick_succession_check_release_approval {
   meta:
     author = "Detection Engineering"
     description = "One principal uploads and deploys models in quick succession, check release approval."
-    severity = "HIGH"
+    severity = "MEDIUM"
 
 
   events:
@@ -28,7 +29,7 @@ rule one_principal_uploads_and_deploys_models_in_quick_succession_check_release_
     $actor over 30m after $start
 
   outcome:
-    $risk_score = 80
+    $risk_score = 60
     $initial_ops = array_distinct($start.metadata.product_event_type)
     $later_ops = array_distinct($next.metadata.product_event_type)
     $subsequent = count_distinct($next.metadata.id)

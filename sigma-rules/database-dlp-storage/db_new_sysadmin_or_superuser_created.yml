@@ -1,5 +1,6 @@
 # Rule name: Database login creation or elevated role and privilege changes
 # Prerequisites: Sigma backend | Database, DLP and storage | Database activity and administration audit
+# Escalation: score 88 when $specific_evidence = 1 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | selection
 title: "Database login creation or elevated role and privilege changes"
 id: 55985193-f142-5509-a3a6-047494530930
@@ -24,5 +25,5 @@ detection:
     metadata.description|re: (?i)(CREATE LOGIN|ALTER ROLE.*sysadmin|GRANT ALL PRIVILEGES|CREATE ROLE.*SUPERUSER)
   condition: s1 and s2 and s3
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
-level: critical
+- "A login creation alone does not grant administration. Verify the actual membership or privilege grant and exclude provisioning jobs."
+level: medium

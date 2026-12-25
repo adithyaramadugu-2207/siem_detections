@@ -3,7 +3,7 @@
 // Rule name: Source repository created or made public
 // Prerequisites: Google SecOps | source-control | GitHub, GitLab, Bitbucket or Azure DevOps repository audit
 // Required UDM fields: metadata.product_name, metadata.product_event_type, metadata.description, principal.user.userid, target.resource.name
-// Severity: HIGH
+// Severity: MEDIUM
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
 // Tuning: Check repository policy. Visibility alone cannot prove payload staging.
@@ -12,7 +12,7 @@ rule resdev_source_control_public_staging_repo {
   meta:
     author = "Detection Engineering"
     description = "Source repository created or made public."
-    severity = "HIGH"
+    severity = "MEDIUM"
 
   events:
     $e.metadata.product_name = /GitHub|GitLab|Bitbucket|Azure DevOps/ nocase
@@ -25,7 +25,7 @@ rule resdev_source_control_public_staging_repo {
     $actor over 15m
 
   outcome:
-    $risk_score = 84
+    $risk_score = 60
     $repos = array_distinct($e.target.resource.name)
 
   condition:

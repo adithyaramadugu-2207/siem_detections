@@ -1,5 +1,6 @@
 # Rule name: Additions to privileged Active Directory groups
 # Prerequisites: Sigma backend | Identity and SaaS | Directory or identity provider authentication audit
+# Escalation: score 95 when $specific_evidence = 1 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | selection
 title: "Additions to privileged Active Directory groups"
 id: 54ed2a5c-de05-5c5b-9604-862e4c476dab
@@ -23,5 +24,5 @@ detection:
     target.group.group_display_name|re: (?i)(Domain Admins|Enterprise Admins|Schema Admins|Administrators)
   condition: s1 and s2 and s3
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
-level: critical
+- "Local administrators and similarly named groups can match. Confirm the group SID and directory scope."
+level: high

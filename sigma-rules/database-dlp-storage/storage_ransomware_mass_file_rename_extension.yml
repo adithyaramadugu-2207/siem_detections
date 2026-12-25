@@ -1,5 +1,6 @@
 # Rule name: At least 10 file changes or moves with extensions associated with ransomware
 # Prerequisites: Sigma backend | Database, DLP and storage | Database activity and administration audit
+# Escalation: score 95 when $unique_evidence >= 10 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | event_count
 # Load all documents together. Alert only on the final correlation.
 title: At least 10 file changes or moves with extensions associated with ransomware - input e
@@ -32,8 +33,8 @@ tags:
 - attack.impact
 - attack.t1486
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
-level: critical
+- "Encryption software may rewrite one file repeatedly. Check signer, path diversity and recovery activity."
+level: high
 correlation:
   type: event_count
   condition:

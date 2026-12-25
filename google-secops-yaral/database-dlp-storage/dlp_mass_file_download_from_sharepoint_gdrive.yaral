@@ -3,16 +3,18 @@
 // Rule name: At least 50 cloud file download events by one user
 // Prerequisites: Google SecOps | Database, DLP and storage | Database activity and administration audit
 // Required UDM fields: metadata.product_name, metadata.product_event_type, principal.user.userid
-// Severity: HIGH
+// Escalation fields: target.file.full_path
+// Severity: MEDIUM
 // Match window: 15m
 // MITRE ATT&CK: T1213
 // Enterprise visibility: Partial
+// Triage: Sync clients retry individual files. Confirm the number of unique paths and destination device posture.
 
 rule at_least_50_cloud_file_download_events_by_one_user {
   meta:
     author = "Detection Engineering"
     description = "DLP: Mass File Download From SharePoint / Google Drive"
-    severity = "HIGH"
+    severity = "MEDIUM"
     mitre_attack_technique = "T1213"
     mitre_attack_tactic = "TA0009 Collection"
 
@@ -25,7 +27,8 @@ rule at_least_50_cloud_file_download_events_by_one_user {
     $user over 15m
 
   outcome:
-    $risk_score = 80
+    $unique_evidence = count_distinct($e.target.file.full_path)
+    $risk_score = if($unique_evidence >= 40, 82, 60)
 
   condition:
     #e >= 50

@@ -1,5 +1,6 @@
 # Rule name: At least five requests containing SQL injection patterns
 # Prerequisites: Sigma backend | WAF and load balancer | Inbound WAF or reverse proxy access logs
+# Escalation: score 88 when $allowed_probe = 1 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | event_count
 # Load all documents together. Alert only on the final correlation.
 title: At least five requests containing SQL injection patterns - input e
@@ -32,7 +33,7 @@ tags:
 - attack.initial_access
 - attack.t1190
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
+- "Security tests and blocked requests can match the payload. Confirm an allowed request and inspect backend logs for execution."
 level: high
 correlation:
   type: event_count

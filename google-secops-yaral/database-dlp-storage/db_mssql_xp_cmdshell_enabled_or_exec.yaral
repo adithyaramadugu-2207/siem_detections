@@ -3,16 +3,17 @@
 // Rule name: SQL audit text referencing xp_cmdshell configuration or execution
 // Prerequisites: Google SecOps | Database, DLP and storage | Database activity and administration audit
 // Required UDM fields: metadata.product_name, metadata.description, metadata.id
-// Severity: CRITICAL
+// Severity: HIGH
 // Match window: 15m
 // MITRE ATT&CK: T1059.003
 // Enterprise visibility: Partial
+// Triage: Configuration audits and disabling commands mention xp_cmdshell. Check for execution or explicit enablement.
 
 rule sql_audit_text_referencing_xp_cmdshell_configuration_or_execution {
   meta:
     author = "Detection Engineering"
     description = "MS SQL Server xp_cmdshell Enabled or Executed"
-    severity = "CRITICAL"
+    severity = "HIGH"
     mitre_attack_technique = "T1059.003"
     mitre_attack_tactic = "TA0002 Execution"
 
@@ -25,7 +26,8 @@ rule sql_audit_text_referencing_xp_cmdshell_configuration_or_execution {
     $event_id over 15m
 
   outcome:
-    $risk_score = 80
+    $specific_evidence = max(if(re.regex($e.metadata.description, `(?i)\bexec(?:ute)?\s+(?:[\w.]+\.)?xp_cmdshell\b|xp_cmdshell[^,]{0,8},\s*1\b`), 1, 0))
+    $risk_score = if($specific_evidence = 1, 95, 80)
 
   condition:
     $e

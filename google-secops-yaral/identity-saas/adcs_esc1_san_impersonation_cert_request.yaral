@@ -3,16 +3,17 @@
 // Rule name: AD CS request or issuance with subject alternative names
 // Prerequisites: Google SecOps | identity-saas | Windows CA audit 4886 and 4887 with request attributes
 // Required UDM fields: metadata.product_event_type, metadata.description, principal.user.userid, metadata.id
-// Severity: CRITICAL
+// Severity: MEDIUM
 // MITRE ATT&CK: T1649
 // Enterprise visibility: Partial
 // Tuning: Compare the requester with SAN ownership and the template policy. Routine SAN enrollment is common.
+// Triage: Normal certificates contain SANs. Compare requester and SAN ownership, enrollment template and reissuance cadence.
 
 rule adcs_esc1_san_impersonation_cert_request {
   meta:
     author = "Detection Engineering"
     description = "AD CS request or issuance with subject alternative names."
-    severity = "CRITICAL"
+    severity = "MEDIUM"
     mitre_attack_tactic = "TA0006 Credential Access"
     mitre_attack_technique = "T1649"
 
@@ -26,8 +27,9 @@ rule adcs_esc1_san_impersonation_cert_request {
     $requester over 15m
 
   outcome:
-    $risk_score = 92
     $req_count = count($e.metadata.id)
+    $unique_evidence = count_distinct($e.metadata.id)
+    $risk_score = if($unique_evidence >= 5, 80, 60)
 
   condition:
     $e

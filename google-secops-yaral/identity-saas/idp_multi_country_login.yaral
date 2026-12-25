@@ -9,6 +9,7 @@
 // Match window: 30m
 // MITRE ATT&CK: T1078
 // Enterprise visibility: Partial
+// Triage: VPN exits and mobile roaming change apparent country. Validate IP and device continuity before treating the session as compromised.
 
 rule successful_logins_for_one_user_across_at_least_two_countries {
   meta:
@@ -35,7 +36,7 @@ rule successful_logins_for_one_user_across_at_least_two_countries {
     $distinct_ips = count_distinct($e.principal.ip) - max(if($e.principal.ip = "", 1, 0))
     $located_countries = count_distinct(if($e.principal.ip != "", $country, "")) - max(if($e.principal.ip = "", 1, 0))
     $multi_ip = if($located_countries >= 2 and $distinct_ips >= 3, 1, 0)
-    $risk_score = if($multi_ip = 1, 84, 75)
+    $risk_score = if($multi_ip = 1, 84, 60)
 
   condition:
     $e and $country_count >= 2

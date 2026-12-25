@@ -4,16 +4,17 @@
 // Prerequisites: Google SecOps | Identity and SaaS | Directory or identity provider authentication audit
 // UDM events and products: 4769
 // Required UDM fields: metadata.product_event_type, principal.ip, metadata.description
-// Severity: HIGH
+// Severity: MEDIUM
 // Match window: 15m
 // MITRE ATT&CK: T1558.003
 // Enterprise visibility: Partial
+// Triage: Legacy services can use RC4. Verify the ticket encryption field rather than a matching hexadecimal value elsewhere.
 
 rule at_least_15_kerberos_service_ticket_events_containing_the_rc4_marker_from_one_ip {
   meta:
     author = "Detection Engineering"
     description = "Active Directory Kerberoasting RC4 (0x17) TGS Burst"
-    severity = "HIGH"
+    severity = "MEDIUM"
     mitre_attack_technique = "T1558.003"
     mitre_attack_tactic = "TA0006 Credential Access"
 
@@ -26,7 +27,8 @@ rule at_least_15_kerberos_service_ticket_events_containing_the_rc4_marker_from_o
     $src_ip over 15m
 
   outcome:
-    $risk_score = 80
+    $specific_evidence = max(if(re.regex($e.metadata.description, `(?i)(ticket\s*encryption\s*type|TicketEncryptionType)[^a-z0-9]{0,12}0x17\b`), 1, 0))
+    $risk_score = if($specific_evidence = 1, 82, 60)
 
   condition:
     #e >= 15

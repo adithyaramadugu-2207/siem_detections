@@ -7,6 +7,7 @@
 // Original tags: T1486, T1485
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Triage: Installers and backup agents can modify many paths. Validate the process signature and breadth of distinct file activity.
 
 rule rapid_file_changes_across_multiple_paths_by_one_non_system_process {
   meta:
@@ -28,9 +29,10 @@ rule rapid_file_changes_across_multiple_paths_by_one_non_system_process {
     $host, $proc over 5m
 
   outcome:
-    $risk_score = 94
     $file_ops = count($e.metadata.id)
     $distinct_files = count_distinct($fpath)
+    $unique_evidence = count_distinct($e.metadata.id)
+    $risk_score = if($distinct_files >= 100 and $unique_evidence >= 150, 98, 94)
 
   condition:
     $e and $file_ops >= 30 and $distinct_files >= 25

@@ -3,16 +3,17 @@
 // Rule name: Unusual bursts of cloud VM/compute instance creation by a single actor
 // Prerequisites: Google SecOps | Metrics aggregations | Cloud provider management and data access audit
 // Required UDM fields: metadata.vendor_name, metadata.product_event_type, principal.user.userid, metadata.id, principal.ip
-// Severity: HIGH
+// Severity: MEDIUM
 // Original tags: T1496
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Triage: Autoscaling creates bursts. Compare distinct API calls with the deployment window, quota usage and instance cost.
 
 rule unusual_bursts_of_cloud_vm_compute_instance_creation_by_a_single_actor {
   meta:
     author = "Detection Engineering"
     description = "Detects unusual bursts of cloud VM/compute instance creation by a single actor. Addresses cloud resource hijacking for cryptomining using compromised IAM credentials. Threshold (>=10 instance launches in 30m) flags abnormal manual/scripted provisioning. Assumes cloud control-plane audit logs."
-    severity = "HIGH"
+    severity = "MEDIUM"
 
   events:
     $e.metadata.vendor_name = /Amazon|Microsoft|Google/ nocase
@@ -24,9 +25,10 @@ rule unusual_bursts_of_cloud_vm_compute_instance_creation_by_a_single_actor {
     $actor over 30m
 
   outcome:
-    $risk_score = 86
     $launch_count = count($e.metadata.id)
     $src_ips = array_distinct($e.principal.ip)
+    $unique_evidence = count_distinct($e.metadata.id)
+    $risk_score = if($unique_evidence >= 25, 82, 60)
 
   condition:
     $e and $launch_count >= 10

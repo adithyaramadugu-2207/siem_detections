@@ -3,7 +3,7 @@
 // Rule name: DNS query for a public tunnel service
 // Prerequisites: Google SecOps | dns | DNS resolver questions
 // Required UDM fields: metadata.event_type, principal.ip, network.dns.questions.name
-// Severity: HIGH
+// Severity: MEDIUM
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
 // Tuning: A query cannot establish who acquired the tunnel. Check development hosts.
@@ -12,7 +12,7 @@ rule resdev_dns_ephemeral_tunnel_staging_domains {
   meta:
     author = "Detection Engineering"
     description = "DNS query for a public tunnel service."
-    severity = "HIGH"
+    severity = "MEDIUM"
 
   events:
     $e.metadata.event_type = "NETWORK_DNS"
@@ -24,7 +24,7 @@ rule resdev_dns_ephemeral_tunnel_staging_domains {
     $src_ip over 15m
 
   outcome:
-    $risk_score = 82
+    $risk_score = 60
     $domains = array_distinct($e.network.dns.questions.name)
 
   condition:

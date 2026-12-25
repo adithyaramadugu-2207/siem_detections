@@ -4,16 +4,17 @@
 // Prerequisites: Google SecOps | Virtualization | VMWARE_VCENTER event stream
 // UDM events and products: VMWARE_VCENTER
 // Required UDM fields: metadata.log_type, metadata.product_event_type, metadata.id
-// Severity: HIGH
+// Severity: MEDIUM
 // Match window: 5m
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Triage: Host maintenance or connectivity loss. Check maintenance state, initiating administrator and neighboring host health.
 
 rule managed_host_disconnect_event_in_vcenter {
   meta:
     author = "Detection Engineering"
     description = "vcenter host disconnected"
-    severity = "HIGH"
+    severity = "MEDIUM"
 
 
   events:
@@ -25,7 +26,7 @@ rule managed_host_disconnect_event_in_vcenter {
     $event_id over 5m
 
   outcome:
-    $risk_score = 80
+    $risk_score = 60
 
   condition:
     $e

@@ -1,5 +1,6 @@
 # Rule name: Internal host probing >=15 distinct internal targets across >=3 lateral-movement ports within 10m
 # Prerequisites: Sigma backend | Metrics aggregations | Network flow records with per-connection counters
+# Escalation: score 92 when $distinct_hosts >= 30 and $distinct_ports >= 4 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | window
 # Reference membership (ref.NAME): internal_source_networks, internal_target_networks
 # Route input matches through attack/correlation_windows.py before applying the final selection.
@@ -60,5 +61,5 @@ detection:
     distinct_ports|gte: 3
   condition: selection
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
+- "Inventory scanners contact multiple hosts and ports. Check the scan source, service owner and approved range."
 level: medium

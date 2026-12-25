@@ -4,16 +4,18 @@
 // Prerequisites: Google SecOps | Network firewall | Firewall session and action logs with network connection logs
 // UDM events and products: NETWORK_CONNECTION
 // Required UDM fields: metadata.event_type, network.direction, principal.ip, target.ip
-// Severity: HIGH
+// Escalation fields: metadata.id
+// Severity: MEDIUM
 // Match window: 15m
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Triage: Health checks and persistent services generate repetitive sessions. Verify event IDs, destination ownership and cadence.
 
 rule at_least_40_outbound_connections_between_the_same_ip_pair {
   meta:
     author = "Detection Engineering"
     description = "fw repeated outbound destination"
-    severity = "HIGH"
+    severity = "MEDIUM"
 
 
   events:
@@ -26,7 +28,8 @@ rule at_least_40_outbound_connections_between_the_same_ip_pair {
     $src_ip, $dst_ip over 15m
 
   outcome:
-    $risk_score = 80
+    $unique_evidence = count_distinct($e.metadata.id)
+    $risk_score = if($unique_evidence >= 120, 75, 60)
 
   condition:
     #e >= 40

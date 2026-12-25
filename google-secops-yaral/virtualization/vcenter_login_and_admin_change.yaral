@@ -4,16 +4,17 @@
 // Prerequisites: Google SecOps | Virtualization | Virtualization management audit with authentication logs
 // UDM events and products: USER_LOGIN, GENERIC_EVENT, USER_CREATION, GROUP_MODIFICATION
 // Required UDM fields: metadata.vendor_name, metadata.product_name, metadata.event_type, target.hostname, metadata.description, principal.ip, target.user.userid
-// Severity: CRITICAL
+// Severity: HIGH
 // Match window: 20m
 // MITRE ATT&CK: T1098
 // Enterprise visibility: Partial
+// Triage: Planned host evacuation, maintenance or inventory reconciliation. Compare affected objects, task actor and vCenter change records.
 
 rule vcenter_login_or_generic_activity_with_account_or_group_changes_on_the_same_host {
   meta:
     author = "Detection Engineering"
     description = "vcenter login and admin change"
-    severity = "CRITICAL"
+    severity = "HIGH"
     mitre_attack_technique = "T1098"
     mitre_attack_tactic = "TA0003 Persistence, TA0004 Privilege Escalation"
 
@@ -32,7 +33,7 @@ rule vcenter_login_or_generic_activity_with_account_or_group_changes_on_the_same
     $vcenter_host over 20m
 
   outcome:
-    $risk_score = 95
+    $risk_score = 80
     $src_ips = array_distinct($auth.principal.ip)
     $target_users = array_distinct($adm.target.user.userid)
 

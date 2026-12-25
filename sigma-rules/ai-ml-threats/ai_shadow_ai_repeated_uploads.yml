@@ -1,5 +1,6 @@
 # Rule name: One user makes ten allowed HTTP submissions to the same unsanctioned AI host
 # Prerequisites: Sigma backend | AI and ML | Outbound web proxy or CASB uploads to AI services
+# Escalation: score 85 when $largest_transfer >= 5242880 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: product=ai_ml, service=audit
 # Deployment: Flattened UDM fields. Map ref.* booleans from the corresponding SecOps lists before evaluation. Alert only on value_count.
 title: One user makes ten allowed HTTP submissions to the same unsanctioned AI host - input 1
@@ -30,7 +31,7 @@ description: One user makes ten allowed HTTP submissions to the same unsanctione
 author: Detection Engineering
 date: 2026-12-23
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
+- "Repeated requests can carry small edits or chat messages. Inspect large individual payloads and DLP findings."
 level: medium
 correlation:
   type: value_count

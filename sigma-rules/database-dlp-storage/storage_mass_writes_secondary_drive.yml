@@ -1,5 +1,6 @@
 # Rule name: At least 50 file creations on drive letters E through Z on one host
 # Prerequisites: Sigma backend | Database, DLP and storage | Database activity and administration audit
+# Escalation: score 80 when $unique_evidence >= 40 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | event_count
 # Load all documents together. Alert only on the final correlation.
 title: At least 50 file creations on drive letters E through Z on one host - input e
@@ -27,7 +28,7 @@ description: Counts at least 50 file creations on drive letters E through Z on o
 author: Detection Engineering
 date: 2026-12-23
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
+- "Mounted network shares and backup volumes can use secondary drive letters. Confirm actual removable media and file spread."
 level: medium
 correlation:
   type: event_count

@@ -6,15 +6,16 @@
 // Required UDM fields: principal.hostname, principal.user.userid, metadata.product_event_type, metadata.description, metadata.event_type, target.process.command_line
 // Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-56155
 // Original tags: T1068, T1552, T1550
-// Severity: CRITICAL
+// Severity: HIGH
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Triage: Software deployment, diagnostics or endpoint management. Confirm signed image, initiating account, command arguments and process ancestry.
 
 rule event_4662_access_or_cli_powershell_enumeration_of_the_ad_fs_dkm_container {
   meta:
     author = "Detection Engineering (@author)"
     description = "Detects Event 4662 access or CLI/PowerShell enumeration of the AD FS DKM container (CVE-2026-56155)."
-    severity = "CRITICAL"
+    severity = "HIGH"
     reference = "CVE-2026-56155"
 
   events:
@@ -31,7 +32,7 @@ rule event_4662_access_or_cli_powershell_enumeration_of_the_ad_fs_dkm_container 
     $host over 10m
 
   outcome:
-    $risk_score = 92
+    $risk_score = 80
     $users = array_distinct($e.principal.user.userid)
     $cmds = array_distinct($e.target.process.command_line)
 

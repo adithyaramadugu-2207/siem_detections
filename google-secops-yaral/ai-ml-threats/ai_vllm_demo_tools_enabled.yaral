@@ -4,17 +4,18 @@
 // Prerequisites: Google SecOps | AI and ML | Endpoint process creation with image and command line
 // UDM events and products: PROCESS_LAUNCH
 // Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, principal.user.userid
-// Severity: HIGH
+// Severity: MEDIUM
 // OWASP LLM 2026: LLM10
 // Match window: 5m
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Triage: Tool installation or an authorized agent test. Verify publisher, server ownership, permissions and operator identity.
 
 rule vllm_serving_process_enables_the_built_in_demo_tool_server_with_code_execution_capability {
   meta:
     author = "Detection Engineering"
     description = "A vLLM serving process enables the built-in demo tool server with code execution capability."
-    severity = "HIGH"
+    severity = "MEDIUM"
     owasp_llm = "LLM10:2026"
 
 
@@ -28,7 +29,7 @@ rule vllm_serving_process_enables_the_built_in_demo_tool_server_with_code_execut
     $host over 5m
 
   outcome:
-    $risk_score = 85
+    $risk_score = 60
     $users = array_distinct($e.principal.user.userid)
     $images = array_distinct($e.target.process.file.full_path)
 

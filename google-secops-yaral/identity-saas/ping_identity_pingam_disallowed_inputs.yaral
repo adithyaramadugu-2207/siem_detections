@@ -5,16 +5,17 @@
 // UDM events and products: NETWORK_HTTP, USER_LOGIN, NETWORK_CONNECTION
 // Required UDM fields: metadata.product_name, metadata.event_type, target.hostname, target.url, network.direction, principal.ip
 // Populate reference lists: %2e, %252e
-// Severity: CRITICAL
+// Severity: HIGH
 // Match window: 15m
 // MITRE ATT&CK: T1190
 // Enterprise visibility: Partial
+// Triage: Shared exits, browser retries or identity synchronization. Review device, sign-in status, client and principal history.
 
 rule unusual_pingam_request_paths_with_login_or_outbound_connection_events_on_the_same_host {
   meta:
     author = "Detection Engineering"
     description = "ping identity pingam disallowed inputs"
-    severity = "CRITICAL"
+    severity = "HIGH"
     mitre_attack_technique = "T1190"
     mitre_attack_tactic = "TA0001 Initial Access"
 
@@ -32,7 +33,7 @@ rule unusual_pingam_request_paths_with_login_or_outbound_connection_events_on_th
     $am_host over 15m
 
   outcome:
-    $risk_score = 90
+    $risk_score = 80
     $src_ips = array_distinct($http.principal.ip)
     $urls = array_distinct($http.target.url)
 

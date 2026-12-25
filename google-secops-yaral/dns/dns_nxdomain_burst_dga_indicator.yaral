@@ -6,16 +6,17 @@
 // Required UDM fields: metadata.event_type, network.dns.response_code, principal.ip
 // Optional enrichment: network.dns.questions.name for the diversity signal.
 // Additional signal: 40 named NXDOMAIN responses across 30 names within the same group and window.
-// Severity: HIGH
+// Severity: MEDIUM
 // Match window: 15m
 // MITRE ATT&CK: T1568.002
 // Enterprise visibility: Partial
+// Triage: Broken search suffixes and retired services produce retries. Verify failed name diversity and resolver attribution.
 
 rule at_least_25_nxdomain_responses_for_one_source {
   meta:
     author = "Detection Engineering"
     description = "High-Volume NXDOMAIN Responses (DGA Beacon)"
-    severity = "HIGH"
+    severity = "MEDIUM"
     mitre_attack_technique = "T1568.002"
     mitre_attack_tactic = "TA0011 Command and Control"
 
@@ -31,7 +32,7 @@ rule at_least_25_nxdomain_responses_for_one_source {
     $nxdomain_count = sum(if($dns.network.dns.questions.name != "", 1, 0))
     $distinct_failed_domains = count_distinct($dns.network.dns.questions.name) - max(if($dns.network.dns.questions.name = "", 1, 0))
     $diverse_failures = if($nxdomain_count >= 40 and $distinct_failed_domains >= 30, 1, 0)
-    $risk_score = if($diverse_failures = 1, 86, 80)
+    $risk_score = if($diverse_failures = 1, 86, 60)
 
   condition:
     #dns >= 25

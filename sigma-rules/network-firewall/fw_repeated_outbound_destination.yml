@@ -1,5 +1,6 @@
 # Rule name: At least 40 outbound connections between the same IP pair
 # Prerequisites: Sigma backend | Network firewall | Firewall session and action logs with network connection logs
+# Escalation: score 75 when $unique_evidence >= 120 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | event_count
 # Load all documents together. Alert only on the final correlation.
 title: At least 40 outbound connections between the same IP pair - input e
@@ -29,8 +30,8 @@ description: Counts at least 40 outbound connections between the same IP pair.
 author: Detection Engineering
 date: 2026-12-23
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
-level: high
+- "Health checks and persistent services generate repetitive sessions. Verify event IDs, destination ownership and cadence."
+level: medium
 correlation:
   type: event_count
   condition:

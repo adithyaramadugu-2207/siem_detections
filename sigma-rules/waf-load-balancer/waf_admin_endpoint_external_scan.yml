@@ -1,5 +1,6 @@
 # Rule name: At least 15 requests to administrative web paths from one IP
 # Prerequisites: Sigma backend | WAF and load balancer | Inbound WAF or reverse proxy access logs
+# Escalation: score 80 when $unique_evidence >= 8 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | event_count
 # Load all documents together. Alert only on the final correlation.
 title: At least 15 requests to administrative web paths from one IP - input e
@@ -32,7 +33,7 @@ tags:
 - attack.reconnaissance
 - attack.t1595.003
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
+- "Synthetic monitors often poll one admin page. Verify the source and diversity of requested paths."
 level: medium
 correlation:
   type: event_count

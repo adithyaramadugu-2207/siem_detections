@@ -5,7 +5,7 @@
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
 // Related YARA-L rule: vllm_serving_process_enables_the_built_in_demo_tool_server_with_code_execution_capability
-// Severity: HIGH
+// Severity: MEDIUM
 // OWASP LLM 2026: LLM10
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context

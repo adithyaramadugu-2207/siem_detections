@@ -7,7 +7,7 @@
 // Related YARA-L rule: outlook_exe_initiating_outbound_smb_445_139_or_suspicious_external_webdav_connections_for_net_ntlmv2_capture
 // Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-124194
 // Original tags: T1187, T1566
-// Severity: CRITICAL
+// Severity: HIGH
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
 // Scope: IPv4 only. Include Outlook process start in the join interval.

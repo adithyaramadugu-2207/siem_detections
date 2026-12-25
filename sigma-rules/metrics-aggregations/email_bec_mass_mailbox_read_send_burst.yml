@@ -1,5 +1,6 @@
 # Rule name: High-volume burst of mailbox item reads, sends, or inbox rule changes by a single user within 15m
 # Prerequisites: Sigma backend | Metrics aggregations | Mail tenant activity, message trace and administration audit
+# Escalation: score 82 when $distinct_ops >= 3 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | event_count
 # Load all documents together. Alert only on the final correlation.
 title: High-volume burst of mailbox item reads, sends, or inbox rule changes by a single user within 15m - input e
@@ -28,8 +29,8 @@ description: Detects a high-volume burst of mailbox item reads, sends, or inbox 
 author: Detection Engineering
 date: 2026-12-23
 falsepositives:
-- Legitimate administrative or scheduled automation activity matching baseline patterns
-level: high
+- "A single busy mail client can generate a large read burst. Check for multiple operation types and inbox changes."
+level: medium
 correlation:
   type: event_count
   condition:

@@ -4,16 +4,18 @@
 // Prerequisites: Google SecOps | DNS | DNS resolver query and response logs
 // UDM events and products: NETWORK_DNS
 // Required UDM fields: metadata.event_type, network.dns.questions.type, principal.ip
-// Severity: HIGH
+// Escalation fields: network.dns.questions.name
+// Severity: MEDIUM
 // Match window: 15m
 // MITRE ATT&CK: T1071.004
 // Enterprise visibility: Partial
+// Triage: Mail authentication and policy lookups repeat a small set of names. Check DKIM selectors and the querying process.
 
 rule at_least_25_txt_queries_from_one_source {
   meta:
     author = "Detection Engineering"
     description = "High-Volume DNS TXT Record Queries (C2 / Stager)"
-    severity = "HIGH"
+    severity = "MEDIUM"
     mitre_attack_technique = "T1071.004"
     mitre_attack_tactic = "TA0011 Command and Control"
 
@@ -26,7 +28,8 @@ rule at_least_25_txt_queries_from_one_source {
     $src_ip over 15m
 
   outcome:
-    $risk_score = 80
+    $unique_evidence = count_distinct($dns.network.dns.questions.name)
+    $risk_score = if($unique_evidence >= 20, 80, 60)
 
   condition:
     #dns >= 25

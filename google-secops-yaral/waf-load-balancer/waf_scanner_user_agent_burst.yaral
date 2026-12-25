@@ -4,10 +4,12 @@
 // Prerequisites: Google SecOps | WAF and load balancer | Inbound WAF or reverse proxy access logs
 // UDM events and products: NETWORK_HTTP
 // Required UDM fields: metadata.event_type, network.http.user_agent, principal.ip
+// Escalation fields: target.url
 // Severity: MEDIUM
 // Match window: 15m
 // MITRE ATT&CK: T1595.002
 // Enterprise visibility: Partial
+// Triage: Authorized scanning and health checks can share scanner user agents. Compare paths with the assessment scope.
 
 rule at_least_10_requests_with_scanning_tool_user_agents_from_one_ip {
   meta:
@@ -26,7 +28,8 @@ rule at_least_10_requests_with_scanning_tool_user_agents_from_one_ip {
     $src_ip over 15m
 
   outcome:
-    $risk_score = 80
+    $unique_evidence = count_distinct($e.target.url)
+    $risk_score = if($unique_evidence >= 8, 78, 60)
 
   condition:
     #e >= 10
