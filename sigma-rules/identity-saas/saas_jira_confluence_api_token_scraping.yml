@@ -1,24 +1,58 @@
-title: "Atlassian Jira / Confluence API Token Creation Followed by Bulk Export"
+# Rule name: Atlassian token creation followed by repeated export or search
+# Prerequisites: Sigma backend | identity-saas | Atlassian token audit and export or REST API activity
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: Atlassian token creation followed by repeated export or search - input tok
+name: saas_jira_confluence_api_token_scraping_tok
+id: 0f43a4c4-db80-5dd3-9e8c-e87ac0c66443
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_name|re: (?i)Atlassian|Jira|Confluence
+  s3:
+    metadata.description|re: (?i)(api_token_created|create.*token)
+  condition: s1 and s2 and s3
+level: informational
+---
+title: Atlassian token creation followed by repeated export or search - input exp
+name: saas_jira_confluence_api_token_scraping_exp
+id: 8c0f1062-b4df-50a1-aea0-b150873451e9
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_name|re: (?i)Atlassian|Jira|Confluence
+  s3:
+    metadata.product_event_type|re: (?i)(space_exported|issue_exported|search_rest_api)
+  condition: s1 and s2 and s3
+level: informational
+---
+title: "Atlassian token creation followed by repeated export or search"
 id: 4c14551b-3495-52e0-9244-5372b10b140f
 status: experimental
-description: "Detects Atlassian Jira / Confluence API Token Creation Followed by Bulk Export"
-author: Detection Engineering
-date: 2026-12-24
-tags:
-  - attack.collection
-  - attack.credential_access
-  - attack.t1213
-  - attack.t1528
 logsource:
-  product: saas
-  service: atlassian
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    eventName|contains:
-      - "api_token_created"
-      - "space_exported"
-      - "issue_exported"
+    family: saas_jira_confluence_api_token_scraping
+    complete: true
+    export_count|gte: 10
   condition: selection
 falsepositives:
-  - Authorized administrative or maintenance activity
+- Confirm unusual project scope and exclude approved integrations.
 level: high
+tags:
+- attack.t1213
+description: Atlassian token creation followed by repeated export or search.

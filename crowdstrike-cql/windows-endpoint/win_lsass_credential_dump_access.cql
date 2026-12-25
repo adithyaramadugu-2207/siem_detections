@@ -8,5 +8,6 @@
 // Severity: HIGH
 // MITRE ATT&CK: T1003.001
 // Enterprise visibility: Partial
+// Scope: Command-line evidence only. Process handle access requires separate endpoint audit telemetry.
 
 #event_simpleName=ProcessRollup2 | CommandLine=/(comsvcs\.dll.*MiniDump|procdump.*lsass|sekurlsa)/i | table([@timestamp, cid, aid, ComputerName, ImageFileName, CommandLine])

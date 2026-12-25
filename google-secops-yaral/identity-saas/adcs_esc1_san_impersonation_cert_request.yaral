@@ -1,13 +1,23 @@
+// Description: AD CS request or issuance with subject alternative names.
+// CVE: No specific CVE mapped
+// Rule name: AD CS request or issuance with subject alternative names
+// Prerequisites: Google SecOps | identity-saas | Windows CA audit 4886 and 4887 with request attributes
+// Required UDM fields: metadata.product_event_type, metadata.description, principal.user.userid, metadata.id
+// Severity: CRITICAL
+// MITRE ATT&CK: T1649
+// Enterprise visibility: Partial
+// Tuning: Compare the requester with SAN ownership and the template policy. Routine SAN enrollment is common.
+
 rule adcs_esc1_san_impersonation_cert_request {
   meta:
     author = "Detection Engineering"
-    description = "Detects Windows Event 4886/4887 ADCS certificate requests containing explicit SAN attributes indicative of ESC1 privilege escalation."
+    description = "AD CS request or issuance with subject alternative names."
     severity = "CRITICAL"
-    mitre_attack_tactic = "TA0004 Privilege Escalation, TA0006 Credential Access"
+    mitre_attack_tactic = "TA0006 Credential Access"
     mitre_attack_technique = "T1649"
 
   events:
-    $e.metadata.product_event_type = /(4886|4887)/
+    $e.metadata.product_event_type = /^(4886|4887)$/
     $e.metadata.description = /(SAN:|Subject Alternative Name|szOID_SUBJECT_ALT_NAME2|upn=)/ nocase
     $e.principal.user.userid = $requester
     $requester != ""

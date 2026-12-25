@@ -2,17 +2,18 @@
 // CVE: CVE-2026-124194
 // Rule name: OUTLOOK.EXE initiating outbound SMB (445/139) or suspicious external WebDAV connections for Net-NTLMv2 capture
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Email security
-// Event streams: NetworkConnectIP4
-// Query fields: #event_simpleName, ImageFileName, RemotePort, RemoteAddressIP4, @timestamp, cid, ComputerName, UserName
+// Event streams: NetworkConnectIP4, ProcessRollup2
+// Query fields: ContextProcessId, TargetProcessId, aid, #event_simpleName, ImageFileName, RemotePort, RemoteAddressIP4, @timestamp, cid, ComputerName, UserName
 // Related YARA-L rule: outlook_exe_initiating_outbound_smb_445_139_or_suspicious_external_webdav_connections_for_net_ntlmv2_capture
 // Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-124194
 // Original tags: T1187, T1566
 // Severity: CRITICAL
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Scope: IPv4 only. Include Outlook process start in the join interval.
 
 #event_simpleName=NetworkConnectIP4
-| ImageFileName=/outlook\.exe$/i
+| join(query={#event_simpleName=ProcessRollup2 | ImageFileName=/\\outlook\.exe$/i}, field=[cid,aid,ContextProcessId], key=[cid,aid,TargetProcessId], include=[ImageFileName,UserName])
 | RemotePort=/^(445|139|80)$/
 | RemoteAddressIP4!=/^(10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.|192\.168\.|127\.)/
 | table([@timestamp, cid, ComputerName, UserName, ImageFileName, RemoteAddressIP4, RemotePort])

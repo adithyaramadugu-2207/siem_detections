@@ -6,11 +6,11 @@
 
 ## Current coverage
 
-**564 of 706 active Enterprise IDs** have evidence across 790 detection families. Of those IDs, 183 have direct evidence and 381 have partial evidence only. The 142 unmapped IDs comprise 64 P3 and 78 parents. All P1 IDs now have at least one mapping. Check the [specialized collection requirements](#review-of-3-p1-gaps) before counting the last three as operational.
+**564 of 706 active Enterprise IDs** have evidence across 815 detection families. Of those IDs, 183 have direct evidence and 381 have partial evidence only. The 142 unmapped IDs comprise 64 P3 and 78 parents. All P1 IDs now have at least one mapping. Check the [specialized collection requirements](#review-of-3-p1-gaps) before counting the last three as operational.
 
 - **Direct** means the selection observes the named act or attempt. A command line indicates intent to execute. An API event can be a request. Neither guarantees success.
 - **Partial** means a proxy, a vendor verdict, an ambiguous condition or only one branch matches the technique. Review the raw event. A direct family takes precedence for an exact ID.
-- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 790 families include 209 direct, 492 partial and 89 context-only. No ATT&CK ID is inferred from a filename.
+- **Context** preserves useful monitoring without technique credit. Examples include bare IOC matches, generic policy changes, lookup services, drive letters and operational failures. The 815 families include 209 direct, 509 partial and 97 context-only. No ATT&CK ID is inferred from a filename.
 - Each exact ID counts once. A child never credits its parent or siblings. Tactics overlap. Read the native rule and platform counts for each ID. EDR searches may see a subset of the original behavior. A translation cannot independently promote the SIEM family. [Pack-only counts](../kill-chain/pack-coverage.csv) and [pack layer](../kill-chain/pack-navigator.json) remain separate.
 
 ## Deployment
@@ -34,6 +34,12 @@ The [register](review-146.csv) revisits 65 P3 and 81 parent IDs. The 142 deferre
 | T1590.005 | [Reverse address sweep](../google-secops-yaral/dns/reverse_inventory.yaral) | Restrict input to inbound PTR requests for owned authoritative reverse zones. Exclude recursive infrastructure and inventory scans. |
 
 Linux rules need complete process arguments across all four formats. The DNS correlation requires canonical IPv4 reverse names, client IP and authoritative server IP. Count 128 distinct names per pair in five minutes. Load both Sigma documents together using a value_count backend. Shared resolvers can combine multiple clients, so verify source attribution and inspect responses before escalation.
+
+## Metadata reconciliation
+
+The [decision register](metadata-review.csv) records 51 conflicting backfills and 25 additional families, including five daily rules added during validation. Proposed IDs remain traceable. An indicator match, public hosting, repository visibility or log outage alone cannot establish adversary intent. Count only evidence in the active matrix. Legacy CVE references in the register are unverified and are not used for attribution.
+
+AD CS web enrollment needs the same normalized CA hostname on the web target and issuing server. Check request IDs and authentication protocol manually. For GitHub web identity activity, map both CloudTrail records to the assumed session. The Atlassian sequence requires ten distinct export or search events after token creation. The network connection heuristic cannot identify an authentication protocol from destination ports alone.
 
 ## Parent technique review
 
@@ -1208,7 +1214,7 @@ The [P1 register](p1-review.csv) covers all 137 priority IDs that were unmapped 
 
 Start with the SID history and decoy rules where account inventories are authoritative. Then baseline registry changes and verify cross-account backup ownership. Prioritize image replacement telemetry for T1055.012, service-side ticket validation for T1558.002 and verification of successful reads beyond the T1003.005 query attempt. Process names and failed logons alone would overstate those three.
 
-The [overlap review](overlaps.md) moved four aggregation signals into existing alerts. The [31 remaining metric rules](../google-secops-yaral/metrics-aggregations/README.md) retain independent thresholds or grouping keys.
+The [overlap review](overlaps.md) moved four aggregation signals into existing alerts. The [32 metric rules](../google-secops-yaral/metrics-aggregations/README.md) retain independent thresholds or grouping keys.
 
 #### Deployment and validation
 

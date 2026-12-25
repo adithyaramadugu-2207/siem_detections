@@ -1,25 +1,27 @@
-title: "Movable Type Perl Web Spawning Shell"
+# Rule name: Movable Type web process starts a shell or download tool
+# Prerequisites: Sigma backend | linux-macos | Process creation with parent arguments and child image
+# Log source mapping: flattened UDM | selection
+title: "Movable Type web process starts a shell or download tool"
 id: 83cd6cf0-2ce6-5316-b168-7f0fd252a567
 status: experimental
-description: "Detects perl/httpd/nginx processes on Movable Type CMS hosts spawning OS shells or download utilities (CVE-2026-125615, CVE-2026-144980)."
-references:
-  - "CVE-2026-125615, CVE-2026-144980"
-author: Detection Engineering
-date: 2026-12-25
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "perl"
-      - "mt.cgi"
-      - "movabletype"
-      - "bash"
-      - "curl"
-      - "wget"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    principal.process.file.full_path|re: (?i)(perl|httpd|apache2|nginx)(\.exe)?$
+  s4:
+    principal.process.command_line|re: (?i)(mt\.cgi|movabletype|mt-)
+  s5:
+    target.process.file.full_path|re: (?i)(^|[\\/])(sh|bash|dash|cmd\.exe|powershell\.exe|curl|wget)$
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Review CGI maintenance and confirm the web request.
 level: high
+tags:
+- attack.t1059
+description: Movable Type web process starts a shell or download tool.

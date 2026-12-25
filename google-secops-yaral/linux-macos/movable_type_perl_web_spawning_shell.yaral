@@ -1,24 +1,27 @@
-// Description: Detects perl/httpd/nginx processes on Movable Type CMS hosts spawning OS shells or download utilities (CVE-2026-125615, CVE-2026-144980).
-// CVE: CVE-2026-125615, CVE-2026-144980
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-125615
-// MITRE ATT&CK: T1190, T1059
+// Description: Movable Type web process starts a shell or download tool.
+// CVE: No specific CVE mapped
+// Rule name: Movable Type web process starts a shell or download tool
+// Prerequisites: Google SecOps | linux-macos | Process creation with parent arguments and child image
+// Required UDM fields: principal.hostname, metadata.event_type, principal.process.file.full_path, principal.process.command_line, target.process.file.full_path, target.process.command_line
 // Severity: HIGH
+// MITRE ATT&CK: T1059
+// Enterprise visibility: Partial
+// Tuning: Review CGI maintenance and confirm the web request.
 
 rule movable_type_perl_web_spawning_shell {
   meta:
-    author = "Detection Engineering (@author)"
-    description = "Detects perl/httpd/nginx processes on Movable Type CMS hosts spawning OS shells or download utilities (CVE-2026-125615, CVE-2026-144980)."
+    author = "Detection Engineering"
+    description = "Movable Type web process starts a shell or download tool."
     severity = "HIGH"
-    mitre_attack_tactic = "Initial Access, Execution"
-    mitre_attack_technique = "T1190, T1059"
-    reference = "CVE-2026-125615, CVE-2026-144980"
+    mitre_attack_tactic = "TA0002 Execution"
+    mitre_attack_technique = "T1059"
 
   events:
     $e.principal.hostname = $host
     $e.metadata.event_type = "PROCESS_LAUNCH"
     $e.principal.process.file.full_path = /(perl|httpd|apache2|nginx)(\.exe)?$/ nocase
     $e.principal.process.command_line = /(mt\.cgi|movabletype|mt-)/ nocase
-    $e.target.process.file.full_path = /(sh|bash|dash|cmd\.exe|powershell\.exe|curl|wget)$/ nocase
+    $e.target.process.file.full_path = /(^|[\\\/])(sh|bash|dash|cmd\.exe|powershell\.exe|curl|wget)$/ nocase
 
   match:
     $host over 10m

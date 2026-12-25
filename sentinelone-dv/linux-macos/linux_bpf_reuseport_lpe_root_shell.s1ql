@@ -11,4 +11,4 @@
 // MITRE ATT&CK: T1059
 // Enterprise visibility: Partial
 
-ObjectType = "Process" AND EventType = "Process Creation" AND OS = "Linux" AND TgtProcUser = "root" AND SrcProcImagePath ContainsCIS "/tmp/" AND NOT SrcProcName In ("sudo", "su", "systemd", "sshd") AND TgtProcName In ("sh", "bash", "dash", "zsh")
+ObjectType = "Process" AND EventType = "Process Creation" AND OS = "Linux" AND TgtProcUser = "root" AND (SrcProcImagePath StartsWith "/tmp/" OR SrcProcImagePath StartsWith "/dev/shm/" OR SrcProcImagePath StartsWith "/var/tmp/" OR SrcProcImagePath StartsWith "/home/") AND NOT (SrcProcName In ("sudo", "su", "pkexec")) AND TgtProcName In ("sh", "bash", "dash", "zsh", "python", "python3")

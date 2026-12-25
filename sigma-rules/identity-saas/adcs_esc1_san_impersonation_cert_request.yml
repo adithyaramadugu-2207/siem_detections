@@ -1,26 +1,23 @@
-title: "ADCS ESC1 Certificate Request With Subject Alternative Name (SAN) Impersonation"
+# Rule name: AD CS request or issuance with subject alternative names
+# Prerequisites: Sigma backend | identity-saas | Windows CA audit 4886 and 4887 with request attributes
+# Log source mapping: flattened UDM | selection
+title: "AD CS request or issuance with subject alternative names"
 id: e18f9554-f51f-5b94-bdfb-6994a39f0302
 status: experimental
-description: "Detects ADCS ESC1 Certificate Request With Subject Alternative Name (SAN) Impersonation"
-author: Detection Engineering
-date: 2026-12-24
-tags:
-  - attack.privilege_escalation
-  - attack.credential_access
-  - attack.t1649
 logsource:
-  product: windows
-  service: security
+  product: udm
+  service: normalized
 detection:
-  selection:
-    EventID:
-      - 4886
-      - 4887
-    Attributes|contains:
-      - "SAN:"
-      - "Subject Alternative Name"
-      - "upn="
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_event_type|re: ^(4886|4887)$
+  s3:
+    metadata.description|re: (?i)(SAN:|Subject Alternative Name|szOID_SUBJECT_ALT_NAME2|upn=)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Authorized administrative or maintenance activity
+- Compare the requester with SAN ownership and the template policy. Routine SAN enrollment is common.
 level: critical
+tags:
+- attack.t1649
+description: AD CS request or issuance with subject alternative names.

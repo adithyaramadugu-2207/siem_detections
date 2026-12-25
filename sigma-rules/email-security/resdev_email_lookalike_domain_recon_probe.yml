@@ -1,24 +1,21 @@
-title: "Resource Dev: Inbound Email From Lookalike / Newly Observed Staging Domain"
+# Rule name: Mail from a Punycode or department-themed sender domain
+# Prerequisites: Sigma backend | email-security | Mail gateway sender and recipient logs
+# Log source mapping: flattened UDM | selection
+title: "Mail from a Punycode or department-themed sender domain"
 id: 969fb5d9-a981-54c2-92de-03846104119f
 status: experimental
-description: "Detects Resource Dev: Inbound Email From Lookalike / Newly Observed Staging Domain"
-author: Detection Engineering
-date: 2026-12-24
-tags:
-  - attack.resource_development
-  - attack.t1583.001
-  - attack.t1586
 logsource:
-  product: email
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    sender|contains:
-      - "@xn--"
-      - "-support."
-      - "-payroll."
-      - "-security."
-  condition: selection
+  s1:
+    target.user.email_addresses|re: .+
+  s2:
+    metadata.product_name|re: (?i)Proofpoint|Mimecast|Barracuda|Office 365|Exchange|Gmail
+  s3:
+    principal.user.email_addresses|re: (?i)@(xn--|.*-(support|it|hr|payroll|security)\.)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Authorized developer or IT infrastructure activity
+- Review partner senders. Delivery does not prove domain acquisition.
 level: low
+description: Mail from a Punycode or department-themed sender domain.

@@ -1,25 +1,29 @@
-// Description: Detects Ivanti EPM core server worker processes spawning shells or accessing sensitive credential material (CVE-2026-1603).
-// CVE: CVE-2026-1603
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-1603
-// MITRE ATT&CK: T1190, T1552
+// Description: Endpoint management or IIS worker launches shell or accesses credential files.
+// CVE: No specific CVE mapped
+// Rule name: Endpoint management or IIS worker launches shell or accesses credential files
+// Prerequisites: Google SecOps | windows-endpoint | Windows process, registry and file read telemetry with source image
+// Required UDM fields: target.registry.registry_key, principal.hostname, metadata.event_type, principal.process.file.full_path, target.process.file.full_path, target.file.full_path, target.process.command_line
 // Severity: CRITICAL
+// MITRE ATT&CK: T1552.001
+// Enterprise visibility: Partial
+// Tuning: Only credential file access supports the mapping. Check signed service operations.
 
 rule ivanti_epm_auth_bypass_cred_access {
   meta:
-    author = "Detection Engineering (@author)"
-    description = "Detects Ivanti EPM core server worker processes spawning shells or accessing sensitive credential material (CVE-2026-1603)."
+    author = "Detection Engineering"
+    description = "Endpoint management or IIS worker launches shell or accesses credential files."
     severity = "CRITICAL"
-    mitre_attack_tactic = "Initial Access, Credential Access"
-    mitre_attack_technique = "T1190, T1552"
-    reference = "CVE-2026-1603"
+    mitre_attack_tactic = "TA0006 Credential Access"
+    mitre_attack_technique = "T1552.001"
 
   events:
     $e.principal.hostname = $host
-    $e.metadata.event_type = /PROCESS_LAUNCH|FILE_READ|REGISTRY_MODIFICATION/
+    ($e.metadata.event_type = "PROCESS_LAUNCH" or $e.metadata.event_type = "FILE_READ" or $e.metadata.event_type = "REGISTRY_MODIFICATION")
     $e.principal.process.file.full_path = /(LANDesk|Ivanti|EPM|w3wp\.exe)/ nocase
     (
       $e.target.process.file.full_path = /(cmd|powershell|pwsh|reg|rundll32)\.exe$/ nocase or
-      $e.target.file.full_path = /(Credential|Vault|web\.config|connectionStrings)/ nocase
+      $e.target.file.full_path = /(Credential|Vault|web\.config|connectionStrings)/ nocase or
+      $e.target.registry.registry_key = /(Credential|Vault|connectionStrings)/ nocase
     )
 
   match:

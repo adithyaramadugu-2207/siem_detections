@@ -1,16 +1,26 @@
+// Description: Proxy request for an executable or archive on a monitored TLD.
+// CVE: No specific CVE mapped
+// Rule name: Proxy request for an executable or archive on a monitored TLD
+// Prerequisites: Google SecOps | web-proxy | Web proxy destination and URL
+// Required UDM fields: metadata.event_type, principal.ip, target.hostname, target.url
+// Severity: HIGH
+// MITRE ATT&CK: T1105
+// Enterprise visibility: Partial
+// Tuning: Verify download completion and exclude legitimate distribution sites.
+
 rule resdev_proxy_staging_payload_high_risk_tld {
   meta:
     author = "Detection Engineering"
-    description = "Detects outbound HTTP/HTTPS fetches of executables or scripts from adversary-staged high-risk TLD domains."
+    description = "Proxy request for an executable or archive on a monitored TLD."
     severity = "HIGH"
-    mitre_attack_tactic = "TA0042 Resource Development"
-    mitre_attack_technique = "T1583.001, T1608.001"
+    mitre_attack_tactic = "TA0011 Command and Control"
+    mitre_attack_technique = "T1105"
 
   events:
     $e.metadata.event_type = "NETWORK_HTTP"
     $e.principal.ip = $src_ip
     $e.target.hostname = /\.(top|xyz|tk|ml|ga|cf|zip|click|rest|cfd|sbs)$/ nocase
-    $e.target.url = /\.(exe|dll|msi|ps1|hta|iso|zip|sh)$/ nocase
+    $e.target.url = /\.(exe|dll|msi|ps1|hta|iso|zip|sh)([?#]|$)/ nocase
     $src_ip != ""
 
   match:

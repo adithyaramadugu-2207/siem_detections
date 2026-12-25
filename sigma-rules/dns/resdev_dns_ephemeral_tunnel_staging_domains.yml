@@ -1,25 +1,21 @@
-title: "Resource Dev: Resolution of Ephemeral Tunneling / Staging Domains"
+# Rule name: DNS query for a public tunnel service
+# Prerequisites: Sigma backend | dns | DNS resolver questions
+# Log source mapping: flattened UDM | selection
+title: "DNS query for a public tunnel service"
 id: 5459f6b6-508a-5484-b77c-c65247748551
 status: experimental
-description: "Detects Resource Dev: Resolution of Ephemeral Tunneling / Staging Domains"
-author: Detection Engineering
-date: 2026-12-24
-tags:
-  - attack.resource_development
-  - attack.t1583.001
-  - attack.t1583.006
 logsource:
-  product: dns
-  service: query
+  product: udm
+  service: normalized
 detection:
-  selection:
-    query|endswith:
-      - "trycloudflare.com"
-      - "ngrok-free.app"
-      - "ngrok.io"
-      - "serveo.net"
-      - "loca.lt"
-  condition: selection
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_DNS
+  s3:
+    network.dns.questions.name|re: (?i)(^|\.)(trycloudflare\.com|ngrok-free\.app|ngrok\.io|serveo\.net|loca\.lt)\.?$
+  condition: s1 and s2 and s3
 falsepositives:
-  - Authorized developer or IT infrastructure activity
+- A query cannot establish who acquired the tunnel. Check development hosts.
 level: high
+description: DNS query for a public tunnel service.

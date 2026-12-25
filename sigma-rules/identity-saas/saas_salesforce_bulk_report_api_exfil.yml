@@ -1,24 +1,40 @@
-title: "Salesforce Bulk Report Export or ApiEvent Query Burst"
+# Rule name: Repeated Salesforce report export or bulk API activity
+# Prerequisites: Sigma backend | identity-saas | Salesforce Event Monitoring with operation and actor
+# Log source mapping: flattened UDM | event_count
+# Load all documents together. Alert only on the final correlation.
+title: Repeated Salesforce report export or bulk API activity - input e
+name: saas_salesforce_bulk_report_api_exfil_e
+id: f89e74c5-f426-59f5-bcd4-31ac1e7b9859
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_name|re: (?i)Salesforce
+  s3:
+    metadata.product_event_type|re: (?i)(ReportExport|BulkApi|ApiEvent)
+  condition: s1 and s2 and s3
+level: informational
+---
+title: "Repeated Salesforce report export or bulk API activity"
 id: 54688aad-6aa7-5913-813d-24ac5277063c
 status: experimental
-description: "Detects Salesforce Bulk Report Export or ApiEvent Query Burst"
-author: Detection Engineering
-date: 2026-12-24
-tags:
-  - attack.collection
-  - attack.exfiltration
-  - attack.t1213
-  - attack.t1048
-logsource:
-  product: saas
-  service: salesforce
-detection:
-  selection:
-    eventType:
-      - "ReportExport"
-      - "BulkApi"
-      - "ApiEvent"
-  condition: selection
 falsepositives:
-  - Authorized administrative or maintenance activity
+- Check data volume and destination. API counts alone cannot establish exfiltration.
 level: high
+tags:
+- attack.t1213.004
+correlation:
+  type: event_count
+  condition:
+    gte: 10
+  rules:
+  - saas_salesforce_bulk_report_api_exfil_e
+  group-by:
+  - principal.user.userid
+  timespan: 30m
+description: Repeated Salesforce report export or bulk API activity.

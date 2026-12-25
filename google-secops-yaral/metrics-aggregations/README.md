@@ -2,7 +2,7 @@
 
 [Repository index](../../README.md#complete-rule-index) · [Deployment guide](../../attack/README.md#deployment)
 
-These 31 SIEM-only rules aggregate events in a match window. Open a rule to check its grouping keys, aggregate functions, threshold and suppression settings.
+These 32 SIEM-only rules aggregate events in a match window. Open a rule to check its grouping keys, aggregate functions, threshold and suppression settings.
 
 ## Before deployment
 
@@ -43,3 +43,7 @@ These 31 SIEM-only rules aggregate events in a match window. Open a rule to chec
 29. [`proxy_newly_observed_domain_burst_per_host`](proxy_newly_observed_domain_burst_per_host.yaral)
 30. [`saas_oauth_cross_app_token_abuse_fanout`](saas_oauth_cross_app_token_abuse_fanout.yaral)
 31. [`saas_sharepoint_gdrive_mass_download`](saas_sharepoint_gdrive_mass_download.yaral)
+
+32. [Critical vendor log volume](telemetry_critical_log_source_silence.yaral)
+
+The volume rule observes one to four records per vendor over an hour. No raw event exists at zero. Use an independent monitor for zero-volume periods. Emit one marker with the monitored vendor in metadata.vendor_name and SOURCE_SILENCE in metadata.product_event_type or alert directly from that monitor. Keep marker delivery independent of the monitored pipeline. Check normal rates and ingestion latency before enabling.

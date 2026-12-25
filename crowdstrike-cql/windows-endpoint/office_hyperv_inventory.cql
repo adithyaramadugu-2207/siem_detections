@@ -5,7 +5,7 @@
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, ParentBaseFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
 // Related YARA-L rule: office_references_hyper_v_machine_state_enumeration
-// Severity: HIGH
+// Severity: LOW
 // Rationale: Virtual workload information can guide follow-on targeting.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Check the Hyper-V module, operator and authorized reporting.

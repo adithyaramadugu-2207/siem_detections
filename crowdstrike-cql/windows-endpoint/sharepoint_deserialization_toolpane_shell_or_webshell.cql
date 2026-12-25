@@ -1,10 +1,15 @@
-// Description: Detects SharePoint IIS w3wp.exe spawning shells or writing webshells into SharePoint directories (CVE-2026-50522, CVE-2026-55040, CVE-2026-58644, CVE-2026-65660).
-// CVE: CVE-2026-50522, CVE-2026-55040, CVE-2026-58644, CVE-2026-65660
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-50522
-// MITRE ATT&CK: T1190, T1505, T1552
+// Description: IIS worker writes or modifies a script or library in a SharePoint path.
+// CVE: No specific CVE mapped
+// Rule name: IIS worker writes or modifies a script or library in a SharePoint path
+// Prerequisites: CrowdStrike Falcon LogScale | windows-endpoint | Windows file creation and modification with source process
+// Related YARA-L rule: sharepoint_deserialization_toolpane_shell_or_webshell
+// Scope: Validate parent context and expected administrative activity.
 // Severity: CRITICAL
+// MITRE ATT&CK: T1505.003
+// Enterprise visibility: Partial
+// Tuning: Exclude approved SharePoint deployments. Inspect the changed script or library.
 
-(#event_simpleName=ProcessRollup2 ParentBaseFileName=/^w3wp\.exe$/i ImageFileName=/(cmd|powershell|pwsh|wscript|cscript|certutil|rundll32)\.exe$/i)
-OR
-(#event_simpleName=/FileWritten$/ ParentBaseFileName=/^w3wp\.exe$/i TargetFileName=/(_layouts|inetpub|WebServerExtensions).*\.(aspx|ashx|asmx|dll|ps1)$/i)
-| table([@timestamp, cid, ComputerName, UserName, ParentBaseFileName, ImageFileName, CommandLine, TargetFileName])
+#event_simpleName=/FileWritten$/
+| TargetFileName=/(_layouts|Web ?Server ?Extensions|SharePoint).*\.(aspx|ashx|asmx|dll|ps1|asax)$/i
+| join(query={#event_simpleName=ProcessRollup2 | ImageFileName=/\\w3wp\.exe$/i}, field=[cid,aid,ContextProcessId], key=[cid,aid,TargetProcessId], include=[ImageFileName])
+| table([@timestamp, cid, aid, ComputerName, ImageFileName, TargetFileName])

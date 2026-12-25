@@ -1,17 +1,20 @@
-// Description: Detects PAN-OS SAML validation failures, unexpected maintenance-mode reboots, or mgmt anomalies with outbound egress (CVE-2026-0342, CVE-2026-0322).
-// CVE: CVE-2026-0342, CVE-2026-0322
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-0342
-// MITRE ATT&CK: T1190, T1499, T1059
+// Description: PAN-OS authentication or management anomaly with outbound traffic.
+// CVE: No specific CVE mapped
+// Rule name: PAN-OS authentication or management anomaly with outbound traffic
+// Prerequisites: Google SecOps | vpn-remote-access | PAN-OS management audit and firewall egress with appliance IP
+// Required UDM fields: metadata.vendor_name, metadata.product_name, metadata.description, principal.ip, metadata.event_type, network.direction, target.port, target.ip
 // Severity: CRITICAL
+// MITRE ATT&CK: T1190
+// Enterprise visibility: Partial
+// Tuning: Confirm management exposure and exploit evidence. Egress alone is inconclusive.
 
 rule panos_saml_validation_mgmt_rce_egress {
   meta:
-    author = "Detection Engineering (@author)"
-    description = "Detects PAN-OS SAML validation failures, unexpected maintenance-mode reboots, or mgmt anomalies with outbound egress (CVE-2026-0342, CVE-2026-0322)."
+    author = "Detection Engineering"
+    description = "PAN-OS authentication or management anomaly with outbound traffic."
     severity = "CRITICAL"
-    mitre_attack_tactic = "Initial Access, Impact, Execution"
-    mitre_attack_technique = "T1190, T1499, T1059"
-    reference = "CVE-2026-0342, CVE-2026-0322"
+    mitre_attack_tactic = "TA0001 Initial Access"
+    mitre_attack_technique = "T1190"
 
   events:
     $pan.metadata.vendor_name = "Palo Alto Networks"

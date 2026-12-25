@@ -1,22 +1,25 @@
-title: "Resource Dev: Endpoint Tool Acquisition From Public Raw Git/Paste URLs"
+# Rule name: Command line references a public repository download
+# Prerequisites: Sigma backend | windows-endpoint | Windows process creation with executable and command line
+# Log source mapping: flattened UDM | selection
+title: "Command line references a public repository download"
 id: 14d58197-b853-5ac3-ace4-c9e83947fe97
 status: experimental
-description: "Detects Resource Dev: Endpoint Tool Acquisition From Public Raw Git/Paste URLs"
-author: Detection Engineering
-date: 2026-12-24
-tags:
-  - attack.resource_development
-  - attack.t1588.002
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    CommandLine|contains:
-      - "raw.githubusercontent.com"
-      - "gist.githubusercontent.com"
-      - "pastebin.com/raw"
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    target.process.file.full_path|re: (?i)(git|curl|wget|powershell|pwsh|certutil)(\.exe)?$
+  s4:
+    target.process.command_line|re: (?i)(raw\.githubusercontent\.com|gist\.githubusercontent\.com|pastebin\.com/raw|github\.com/.*/releases/download)
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Authorized developer or IT infrastructure activity
+- Verify transfer success and exclude approved software installers.
 level: high
+tags:
+- attack.t1105
+description: Command line references a public repository download.

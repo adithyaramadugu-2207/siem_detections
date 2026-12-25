@@ -8,6 +8,7 @@
 // Severity: HIGH
 // MITRE ATT&CK: T1059
 // Enterprise visibility: Partial
+// Scope: Endpoint evidence only. Correlate identity and cloud activity for this actor within five minutes in the SIEM.
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|[\\\/])(powershell|pwsh|cmd|bash|sh)(\.exe)?$/i

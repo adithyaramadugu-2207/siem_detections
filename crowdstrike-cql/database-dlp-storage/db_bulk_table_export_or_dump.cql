@@ -5,7 +5,7 @@
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, @timestamp, cid, ComputerName, UserName, CommandLine
 // Related YARA-L rule: launches_of_database_dump_or_export_utilities
-// Severity: HIGH
+// Severity: MEDIUM
 // MITRE ATT&CK: T1213.006
 // Enterprise visibility: Partial
 

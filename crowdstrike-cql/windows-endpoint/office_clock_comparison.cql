@@ -5,7 +5,7 @@
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, ParentBaseFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
 // Related YARA-L rule: office_launches_powershell_referencing_measured_sleep_duration
-// Severity: MEDIUM
+// Severity: LOW
 // Rationale: Elapsed time checks can identify accelerated analysis environments.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Verify conditional execution and exclude performance instrumentation.

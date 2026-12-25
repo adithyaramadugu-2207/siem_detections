@@ -1,28 +1,25 @@
-title: "CI/CD Self-Hosted Runner Spawning Persistence or Secret Access"
+# Rule name: CI runner child references account changes or cloud identity commands
+# Prerequisites: Sigma backend | source-control | Runner host process creation with parent and arguments
+# Log source mapping: flattened UDM | selection
+title: "CI runner child references account changes or cloud identity commands"
 id: 7eb5efb8-0180-5e63-a3d0-af5ce4a28f3e
 status: experimental
-description: "Detects CI/CD Self-Hosted Runner Spawning Persistence or Secret Access"
-author: Detection Engineering
-date: 2026-12-24
-tags:
-  - attack.execution
-  - attack.persistence
-  - attack.t1059
-  - attack.t1098
 logsource:
-  product: linux
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    ParentImage|contains:
-      - "Runner.Listener"
-      - "Runner.Worker"
-      - "gitlab-runner"
-    CommandLine|contains:
-      - "authorized_keys"
-      - "useradd"
-      - "schtasks"
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    principal.process.file.full_path|re: (?i)(Runner\.Listener|Runner\.Worker|gitlab-runner)
+  s4:
+    target.process.command_line|re: (?i)(authorized_keys|useradd|schtasks|aws\s+sts|az\s+account)
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Authorized administrative or maintenance activity
+- Review the account modification branch separately from cloud discovery.
 level: high
+tags:
+- attack.t1098
+description: CI runner child references account changes or cloud identity commands.

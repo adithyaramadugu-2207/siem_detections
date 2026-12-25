@@ -1,26 +1,47 @@
-title: "Domain Controller Outbound HTTP/LDAP Relay Connection Anomaly"
+# Rule name: Repeated domain controller connections to HTTP or SMB ports
+# Prerequisites: Sigma backend | network-firewall | Network flows with source hostname and destination port
+# Log source mapping: flattened UDM | event_count
+# Load all documents together. Alert only on the final correlation.
+title: Repeated domain controller connections to HTTP or SMB ports - input e
+name: ntlm_relay_ldap_http_outbound_dc_e
+id: 905cd481-9881-5fcb-8185-431f70335255
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    target.ip|re: .+
+  s3:
+    metadata.event_type: NETWORK_CONNECTION
+  s4:
+    principal.hostname|re: (?i)(^dc|dc0|adfs)
+  s5:
+    target.port: 80
+  s6:
+    target.port: 445
+  s7:
+    target.port: 8080
+  condition: s1 and s2 and s3 and s4 and (s5 or s6 or s7)
+level: informational
+---
+title: "Repeated domain controller connections to HTTP or SMB ports"
 id: 4f9ed325-4fc2-5a13-9e26-dd98c8ce0551
 status: experimental
-description: "Detects Domain Controller Outbound HTTP/LDAP Relay Connection Anomaly"
-author: Detection Engineering
-date: 2026-12-24
-tags:
-  - attack.credential_access
-  - attack.lateral_movement
-  - attack.t1557.001
-logsource:
-  product: firewall
-  service: network_connection
-detection:
-  selection:
-    src_hostname|contains:
-      - "dc"
-      - "adfs"
-    dst_port:
-      - 80
-      - 445
-      - 8080
-  condition: selection
 falsepositives:
-  - Authorized administrative or maintenance activity
+- Ports alone cannot prove a relay. Check workstation inventory and protocol authentication.
 level: critical
+correlation:
+  type: event_count
+  condition:
+    gte: 3
+  rules:
+  - ntlm_relay_ldap_http_outbound_dc_e
+  group-by:
+  - principal.ip
+  - target.ip
+  timespan: 10m
+description: Repeated domain controller connections to HTTP or SMB ports.

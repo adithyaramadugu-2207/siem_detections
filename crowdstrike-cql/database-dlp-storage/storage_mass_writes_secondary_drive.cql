@@ -8,5 +8,6 @@
 // Severity: MEDIUM
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Scope: Count at least 50 writes per host in 15 minutes. Use a 15-minute search or external aggregation.
 
 #event_simpleName=/FileWritten/ | TargetFileName=/(^|\\)[E-Z]:\\/i | groupBy([cid, aid, ComputerName], function=count()) | _count >= 50

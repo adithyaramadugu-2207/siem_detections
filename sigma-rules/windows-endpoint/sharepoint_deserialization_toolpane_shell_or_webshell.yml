@@ -1,25 +1,23 @@
-title: "Sharepoint Deserialization Toolpane Shell Or Webshell"
+# Rule name: IIS worker writes or modifies a script or library in a SharePoint path
+# Prerequisites: Sigma backend | windows-endpoint | Windows file creation and modification with source process
+# Log source mapping: flattened UDM | selection
+title: "IIS worker writes or modifies a script or library in a SharePoint path"
 id: 5cade7f7-71f4-5bf6-9b3c-08646be07979
 status: experimental
-description: "Detects SharePoint IIS w3wp.exe spawning shells or writing webshells into SharePoint directories (CVE-2026-50522, CVE-2026-55040, CVE-2026-58644, CVE-2026-65660)."
-references:
-  - "CVE-2026-50522, CVE-2026-55040, CVE-2026-58644, CVE-2026-65660"
-author: Detection Engineering
-date: 2026-12-25
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "w3wp.exe"
-      - "_layouts"
-      - "inetpub"
-      - "WebServerExtensions"
-      - "powershell.exe"
-      - "cmd.exe"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: [FILE_MODIFICATION, FILE_CREATION]
+    principal.process.file.full_path|re: (?i)w3wp\.exe$
+    target.file.full_path|re: (?i)(_layouts|Web ?Server ?Extensions|SharePoint).*\.(aspx|ashx|asmx|dll|ps1|asax)$
+  condition: s1 and s2
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Exclude approved SharePoint deployments. Inspect the changed script or library.
 level: critical
+tags:
+- attack.t1505.003
+description: IIS worker writes or modifies a script or library in a SharePoint path.

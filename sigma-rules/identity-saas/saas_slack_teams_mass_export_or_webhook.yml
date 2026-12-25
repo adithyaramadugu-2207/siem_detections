@@ -1,26 +1,23 @@
-title: "Slack / Microsoft Teams Workspace Export or Rogue Webhook Creation"
+# Rule name: Messaging export or sharing configuration activity
+# Prerequisites: Sigma backend | identity-saas | Slack or Teams administrative audit
+# Log source mapping: flattened UDM | selection
+title: "Messaging export or sharing configuration activity"
 id: f7835011-c45a-5481-b0e8-d34a715a4e16
 status: experimental
-description: "Detects Slack / Microsoft Teams Workspace Export or Rogue Webhook Creation"
-author: Detection Engineering
-date: 2026-12-24
-tags:
-  - attack.collection
-  - attack.exfiltration
-  - attack.t1567
-  - attack.t1213
 logsource:
-  product: saas
-  service: collaboration
+  product: udm
+  service: normalized
 detection:
-  selection:
-    eventName:
-      - "export"
-      - "webhook_created"
-      - "TeamSettingChanged"
-      - "ConnectorAdded"
-      - "public_file_shared"
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_name|re: (?i)Slack|Microsoft Teams|Teams
+  s3:
+    metadata.product_event_type|re: (?i)(export|webhook_created|TeamSettingChanged|ConnectorAdded|public_file_shared)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Authorized administrative or maintenance activity
+- Only the export branch suggests collection. Check connector approval and actual data access.
 level: high
+tags:
+- attack.t1213.005
+description: Messaging export or sharing configuration activity.

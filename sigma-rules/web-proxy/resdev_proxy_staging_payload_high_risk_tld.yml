@@ -1,27 +1,25 @@
-title: "Resource Dev: Outbound Staging Payload Fetch From High-Risk TLD"
+# Rule name: Proxy request for an executable or archive on a monitored TLD
+# Prerequisites: Sigma backend | web-proxy | Web proxy destination and URL
+# Log source mapping: flattened UDM | selection
+title: "Proxy request for an executable or archive on a monitored TLD"
 id: b52a3436-bf44-558a-9238-7c049ab9373c
 status: experimental
-description: "Detects Resource Dev: Outbound Staging Payload Fetch From High-Risk TLD"
-author: Detection Engineering
-date: 2026-12-24
-tags:
-  - attack.resource_development
-  - attack.t1583.001
-  - attack.t1608.001
 logsource:
-  product: proxy
-  service: webserver
+  product: udm
+  service: normalized
 detection:
-  selection:
-    c-uri|endswith:
-      - ".exe"
-      - ".dll"
-      - ".msi"
-      - ".ps1"
-      - ".hta"
-      - ".iso"
-      - ".sh"
-  condition: selection
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_HTTP
+  s3:
+    target.hostname|re: (?i)\.(top|xyz|tk|ml|ga|cf|zip|click|rest|cfd|sbs)$
+  s4:
+    target.url|re: (?i)\.(exe|dll|msi|ps1|hta|iso|zip|sh)([?#]|$)
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Authorized developer or IT infrastructure activity
+- Verify download completion and exclude legitimate distribution sites.
 level: high
+tags:
+- attack.t1105
+description: Proxy request for an executable or archive on a monitored TLD.

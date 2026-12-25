@@ -1,14 +1,24 @@
+// Description: Access to RPC pipes associated with forced authentication.
+// CVE: No specific CVE mapped
+// Rule name: Access to RPC pipes associated with forced authentication
+// Prerequisites: Google SecOps | identity-saas | Windows 5145 detailed share audit with relative pipe path
+// Required UDM fields: metadata.product_event_type, target.file.full_path, principal.ip, target.hostname, metadata.id
+// Severity: HIGH
+// MITRE ATT&CK: T1187
+// Enterprise visibility: Partial
+// Tuning: Exclude print management and backup servers. Verify a subsequent authentication.
+
 rule ad_ntlm_coercion_efsrpc_spoolss {
   meta:
     author = "Detection Engineering"
-    description = "Detects Windows Event 5145 access to efsrpc, lsarpc, or spoolss named pipes on Domain Controllers indicative of NTLM coercion (PetitPotam/PrinterBug)."
+    description = "Access to RPC pipes associated with forced authentication."
     severity = "HIGH"
-    mitre_attack_tactic = "TA0006 Credential Access, TA0008 Lateral Movement"
+    mitre_attack_tactic = "TA0006 Credential Access"
     mitre_attack_technique = "T1187"
 
   events:
     $e.metadata.product_event_type = "5145"
-    $e.target.file.full_path = /(\\efsrpc|\\lsarpc|\\spoolss|\\netdfs)/ nocase
+    $e.target.file.full_path = /(^|\\)(efsrpc|lsarpc|spoolss|netdfs)$/ nocase
     $e.principal.ip = $src_ip
     $e.target.hostname = $dc_host
     $src_ip != ""

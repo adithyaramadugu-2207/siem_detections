@@ -5,7 +5,7 @@
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, ParentBaseFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
 // Related YARA-L rule: office_requests_process_names_and_identifiers_through_wmic
-// Severity: MEDIUM
+// Severity: LOW
 // Rationale: Process inventory can reveal monitoring tools.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Check management workbooks and query filters.

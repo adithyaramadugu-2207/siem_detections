@@ -5,7 +5,7 @@
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, ParentBaseFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
 // Related YARA-L rule: office_requests_local_disk_capacity_and_free_space
-// Severity: MEDIUM
+// Severity: LOW
 // Rationale: Available space can guide data staging.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Exclude authorized capacity reporting and confirm the queried host.

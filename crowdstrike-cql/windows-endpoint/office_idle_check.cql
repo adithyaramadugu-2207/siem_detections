@@ -5,7 +5,7 @@
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, ParentBaseFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
 // Related YARA-L rule: office_launches_powershell_with_last_input_and_tick_count_references
-// Severity: HIGH
+// Severity: LOW
 // Rationale: A document may check for interactive use before acting.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Check accessibility software and confirm decisions based on user activity.

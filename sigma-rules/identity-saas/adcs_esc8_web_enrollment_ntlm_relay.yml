@@ -1,23 +1,57 @@
-title: "ADCS ESC8 Web Enrollment (/certsrv/) NTLM Relay Attempt"
+# Rule name: AD CS web enrollment and certificate issuance on the same CA
+# Prerequisites: Sigma backend | identity-saas | IIS web enrollment and Windows CA 4887 with matching server names
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: AD CS web enrollment and certificate issuance on the same CA - input web
+name: adcs_esc8_web_enrollment_ntlm_relay_web
+id: 4611364e-9ff8-5fdd-af92-470d83efcdd4
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.hostname|re: .+
+  s2:
+    principal.ip|re: .+
+  s3:
+    metadata.event_type: NETWORK_HTTP
+  s4:
+    target.url|re: (?i)/certsrv/(certfnsh\.asp|certnew\.cer)
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
+title: AD CS web enrollment and certificate issuance on the same CA - input cert
+name: adcs_esc8_web_enrollment_ntlm_relay_cert
+id: c7de323f-a790-5fbd-bc10-8c24a604a856
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.product_event_type|cased: '4887'
+  condition: s1 and s2
+level: informational
+---
+title: "AD CS web enrollment and certificate issuance on the same CA"
 id: 64af8a2f-effa-5a2b-bb30-019b80f0979a
 status: experimental
-description: "Detects ADCS ESC8 Web Enrollment (/certsrv/) NTLM Relay Attempt"
-author: Detection Engineering
-date: 2026-12-24
-tags:
-  - attack.privilege_escalation
-  - attack.credential_access
-  - attack.t1649
-  - attack.t1557.001
 logsource:
-  product: webserver
-  service: iis
+  product: udm
+  service: correlated_windows
 detection:
   selection:
-    cs-uri-stem|contains:
-      - "/certsrv/certfnsh.asp"
-      - "/certsrv/certnew.cer"
+    family: adcs_esc8_web_enrollment_ntlm_relay
+    complete: true
   condition: selection
 falsepositives:
-  - Authorized administrative or maintenance activity
+- Validate issuer, request ID and authentication protocol. Coincidence alone cannot confirm relay.
 level: critical
+tags:
+- attack.t1649
+description: AD CS web enrollment and certificate issuance on the same CA.

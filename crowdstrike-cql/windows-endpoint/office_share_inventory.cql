@@ -5,7 +5,7 @@
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, ParentBaseFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
 // Related YARA-L rule: office_requests_share_information_including_hidden_shares
-// Severity: MEDIUM
+// Severity: LOW
 // Rationale: A document may enumerate reachable resources.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Confirm the target and exclude approved reporting tools.

@@ -1,10 +1,20 @@
+// Description: CI runner child references account changes or cloud identity commands.
+// CVE: No specific CVE mapped
+// Rule name: CI runner child references account changes or cloud identity commands
+// Prerequisites: Google SecOps | source-control | Runner host process creation with parent and arguments
+// Required UDM fields: metadata.event_type, principal.hostname, principal.process.file.full_path, target.process.command_line
+// Severity: HIGH
+// MITRE ATT&CK: T1098
+// Enterprise visibility: Partial
+// Tuning: Review the account modification branch separately from cloud discovery.
+
 rule cicd_self_hosted_runner_persistence {
   meta:
     author = "Detection Engineering"
-    description = "Detects GitHub/GitLab self-hosted runner processes spawning persistence or credential-harvesting commands."
+    description = "CI runner child references account changes or cloud identity commands."
     severity = "HIGH"
-    mitre_attack_tactic = "TA0002 Execution, TA0003 Persistence"
-    mitre_attack_technique = "T1059, T1098"
+    mitre_attack_tactic = "TA0003 Persistence, TA0004 Privilege Escalation"
+    mitre_attack_technique = "T1098"
 
   events:
     $e.metadata.event_type = "PROCESS_LAUNCH"

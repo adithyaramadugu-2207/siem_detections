@@ -1,10 +1,18 @@
+// Description: Cloud certificate request or import.
+// CVE: No specific CVE mapped
+// Rule name: Cloud certificate request or import
+// Prerequisites: Google SecOps | cloud-infrastructure | Cloud certificate manager API audit
+// Required UDM fields: metadata.vendor_name, metadata.product_event_type, principal.user.userid
+// Severity: MEDIUM
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+// Tuning: A request or import does not identify adversary ownership. Exclude approved renewal roles.
+
 rule resdev_cloud_unapproved_public_cert_issuance {
   meta:
     author = "Detection Engineering"
-    description = "Detects unexpected cloud ACM/KeyVault/Certificate Manager public certificate requests or imports outside approved automation."
+    description = "Cloud certificate request or import."
     severity = "MEDIUM"
-    mitre_attack_tactic = "TA0042 Resource Development"
-    mitre_attack_technique = "T1588.004, T1587.003"
 
   events:
     $e.metadata.vendor_name = /Amazon|Microsoft|Google/ nocase

@@ -1,4 +1,14 @@
-// CI/CD Self-Hosted Runner Persistence (T1059, T1098)
+// Description: CI runner child references account changes or cloud identity commands.
+// CVE: No specific CVE mapped
+// Rule name: CI runner child references account changes or cloud identity commands
+// Prerequisites: CrowdStrike Falcon LogScale | source-control | Runner host process creation with parent and arguments
+// Related YARA-L rule: cicd_self_hosted_runner_persistence
+// Scope: Validate parent context and expected administrative activity.
+// Severity: HIGH
+// MITRE ATT&CK: T1098
+// Enterprise visibility: Partial
+// Tuning: Review the account modification branch separately from cloud discovery.
+
 #event_simpleName=ProcessRollup2
 | ParentBaseFileName=/(Runner\.Listener|Runner\.Worker|gitlab-runner)/i
 | CommandLine=/(authorized_keys|useradd|schtasks|aws\s+sts|az\s+account)/i

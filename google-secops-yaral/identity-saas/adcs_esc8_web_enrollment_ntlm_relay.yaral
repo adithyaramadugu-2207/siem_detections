@@ -1,21 +1,33 @@
+// Description: AD CS web enrollment and certificate issuance on the same CA.
+// CVE: No specific CVE mapped
+// Rule name: AD CS web enrollment and certificate issuance on the same CA
+// Prerequisites: Google SecOps | identity-saas | IIS web enrollment and Windows CA 4887 with matching server names
+// Required UDM fields: metadata.event_type, target.url, principal.ip, target.hostname, metadata.product_event_type, principal.hostname
+// Severity: CRITICAL
+// MITRE ATT&CK: T1649
+// Enterprise visibility: Partial
+// Tuning: Validate issuer, request ID and authentication protocol. Coincidence alone cannot confirm relay.
+
 rule adcs_esc8_web_enrollment_ntlm_relay {
   meta:
     author = "Detection Engineering"
-    description = "Detects HTTP requests to ADCS web enrollment (/certsrv/certfnsh.asp) correlated with certificate issuance (4887) indicative of ESC8 NTLM relay."
+    description = "AD CS web enrollment and certificate issuance on the same CA."
     severity = "CRITICAL"
-    mitre_attack_tactic = "TA0004 Privilege Escalation, TA0006 Credential Access"
-    mitre_attack_technique = "T1649, T1557.001"
+    mitre_attack_tactic = "TA0006 Credential Access"
+    mitre_attack_technique = "T1649"
 
   events:
     $web.metadata.event_type = "NETWORK_HTTP"
     $web.target.url = /\/certsrv\/(certfnsh\.asp|certnew\.cer)/ nocase
     $web.principal.ip = $src_ip
+    $web.target.hostname = $ca
     $src_ip != ""
 
     $cert.metadata.product_event_type = "4887"
+    $cert.principal.hostname = $ca
 
   match:
-    $src_ip over 10m
+    $src_ip, $ca over 10m
 
   outcome:
     $risk_score = 94

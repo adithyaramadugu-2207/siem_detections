@@ -5,7 +5,7 @@
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, ParentBaseFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
 // Related YARA-L rule: office_requests_volume_shadow_copy_writer_inventory
-// Severity: MEDIUM
+// Severity: LOW
 // Rationale: Registered writers may reveal backup components.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Confirm observed writers and approved backup diagnostics.

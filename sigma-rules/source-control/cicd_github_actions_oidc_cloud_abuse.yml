@@ -1,22 +1,55 @@
-title: "CI/CD GitHub Actions OIDC Token Exchange Anomaly"
+# Rule name: GitHub Actions web identity session followed by sensitive AWS operations
+# Prerequisites: Sigma backend | source-control | CloudTrail STS and management actions normalized to the same assumed role session
+# Log source mapping: flattened UDM | temporal_ordered
+# Load all documents together. Alert only on the final correlation.
+title: GitHub Actions web identity session followed by sensitive AWS operations - input oidc
+name: cicd_github_actions_oidc_cloud_abuse_oidc
+id: 29efbaba-8b41-569c-9b15-1ac0368dcafb
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_event_type|cased: AssumeRoleWithWebIdentity
+  s3:
+    metadata.description|re: (?i)token\.actions\.githubusercontent\.com
+  condition: s1 and s2 and s3
+level: informational
+---
+title: GitHub Actions web identity session followed by sensitive AWS operations - input act
+name: cicd_github_actions_oidc_cloud_abuse_act
+id: 5d50b15c-5b0b-5bdf-baa6-21fbe9197c72
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_event_type|re: (?i)(CreateAccessKey|GetSecretValue|PutBucketPolicy|AttachRolePolicy)
+  condition: s1 and s2
+level: informational
+---
+title: "GitHub Actions web identity session followed by sensitive AWS operations"
 id: f937464a-be73-535a-b4cd-42ff0fe3fd83
 status: experimental
-description: "Detects CI/CD GitHub Actions OIDC Token Exchange Anomaly"
-author: Detection Engineering
-date: 2026-12-24
-tags:
-  - attack.initial_access
-  - attack.privilege_escalation
-  - attack.t1078.004
-  - attack.t1195.002
-logsource:
-  product: aws
-  service: cloudtrail
-detection:
-  selection:
-    eventName: "AssumeRoleWithWebIdentity"
-    requestParameters|contains: "token.actions.githubusercontent.com"
-  condition: selection
 falsepositives:
-  - Authorized administrative or maintenance activity
+- Validate role session identity and trust policy. Approved deployments also match.
 level: high
+tags:
+- attack.t1078.004
+correlation:
+  type: temporal_ordered
+  rules:
+  - cicd_github_actions_oidc_cloud_abuse_oidc
+  - cicd_github_actions_oidc_cloud_abuse_act
+  group-by:
+  - principal.user.userid
+  timespan: 15m
+description: GitHub Actions web identity session followed by sensitive AWS operations.

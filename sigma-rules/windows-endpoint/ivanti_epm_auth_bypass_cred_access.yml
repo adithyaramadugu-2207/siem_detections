@@ -1,24 +1,31 @@
-title: "Ivanti Epm Auth Bypass Cred Access"
+# Rule name: Endpoint management or IIS worker launches shell or accesses credential files
+# Prerequisites: Sigma backend | windows-endpoint | Windows process, registry and file read telemetry with source image
+# Log source mapping: flattened UDM | selection
+title: "Endpoint management or IIS worker launches shell or accesses credential files"
 id: 45dfcd38-d074-531d-9043-4d474dbe55b3
 status: experimental
-description: "Detects Ivanti EPM core server worker processes spawning shells or accessing sensitive credential material (CVE-2026-1603)."
-references:
-  - "CVE-2026-1603"
-author: Detection Engineering
-date: 2026-12-25
 logsource:
-  product: windows
-  service: process_creation
+  product: udm
+  service: normalized
 detection:
-  selection:
-    keywords|contains:
-      - "LANDesk"
-      - "ManagementSuite"
-      - "w3wp.exe"
-      - "cmd.exe"
-      - "powershell.exe"
-  timeframe: 15m
-  condition: selection
+  s1:
+    principal.hostname|re: .+
+  s2:
+    metadata.event_type: PROCESS_LAUNCH
+  s3:
+    metadata.event_type: [FILE_READ, REGISTRY_MODIFICATION]
+  s4:
+    principal.process.file.full_path|re: (?i)(LANDesk|Ivanti|EPM|w3wp\.exe)
+  s5:
+    target.process.file.full_path|re: (?i)(cmd|powershell|pwsh|reg|rundll32)\.exe$
+  s6:
+    target.file.full_path|re: (?i)(Credential|Vault|web\.config|connectionStrings)
+  s7:
+    target.registry.registry_key|re: (?i)(Credential|Vault|connectionStrings)
+  condition: s1 and (s2 or s3) and s4 and (s5 or s6 or s7)
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Only credential file access supports the mapping. Check signed service operations.
 level: critical
+tags:
+- attack.t1552.001
+description: Endpoint management or IIS worker launches shell or accesses credential files.

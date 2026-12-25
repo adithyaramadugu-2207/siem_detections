@@ -8,5 +8,6 @@
 // Severity: CRITICAL
 // MITRE ATT&CK: T1486
 // Enterprise visibility: Partial
+// Scope: Count at least 10 matching changes per host in 15 minutes. Writes are a proxy for renames.
 
 #event_simpleName=/FileWritten/ | TargetFileName=/\.(locked|encrypted|enc|ransom|crypt)$/i | groupBy([cid, aid, ComputerName], function=count()) | _count >= 10

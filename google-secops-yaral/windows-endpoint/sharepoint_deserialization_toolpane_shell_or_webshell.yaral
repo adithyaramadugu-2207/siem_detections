@@ -1,33 +1,32 @@
-// Description: Detects SharePoint IIS w3wp.exe spawning shells or writing webshells into SharePoint directories (CVE-2026-50522, CVE-2026-55040, CVE-2026-58644, CVE-2026-65660).
-// CVE: CVE-2026-50522, CVE-2026-55040, CVE-2026-58644, CVE-2026-65660
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-50522
-// MITRE ATT&CK: T1190, T1505, T1552
+// Description: IIS worker writes or modifies a script or library in a SharePoint path.
+// CVE: No specific CVE mapped
+// Rule name: IIS worker writes or modifies a script or library in a SharePoint path
+// Prerequisites: Google SecOps | windows-endpoint | Windows file creation and modification with source process
+// Required UDM fields: principal.hostname, metadata.event_type, principal.process.file.full_path, target.file.full_path
 // Severity: CRITICAL
+// MITRE ATT&CK: T1505.003
+// Enterprise visibility: Partial
+// Tuning: Exclude approved SharePoint deployments. Inspect the changed script or library.
 
 rule sharepoint_deserialization_toolpane_shell_or_webshell {
   meta:
-    author = "Detection Engineering (@author)"
-    description = "Detects SharePoint IIS w3wp.exe spawning shells or writing webshells into SharePoint directories (CVE-2026-50522, CVE-2026-55040, CVE-2026-58644, CVE-2026-65660)."
+    author = "Detection Engineering"
+    description = "IIS worker writes or modifies a script or library in a SharePoint path."
     severity = "CRITICAL"
-    mitre_attack_tactic = "Initial Access, Persistence, Credential Access"
-    mitre_attack_technique = "T1190, T1505, T1552"
-    reference = "CVE-2026-50522, CVE-2026-55040, CVE-2026-58644, CVE-2026-65660"
+    mitre_attack_tactic = "TA0003 Persistence"
+    mitre_attack_technique = "T1505.003"
 
   events:
     $e.principal.hostname = $host
-    $e.metadata.event_type = /PROCESS_LAUNCH|FILE_CREATION/
+    ($e.metadata.event_type = "FILE_MODIFICATION" or $e.metadata.event_type = "FILE_CREATION")
     $e.principal.process.file.full_path = /w3wp\.exe$/ nocase
-    (
-      $e.target.process.file.full_path = /(cmd|powershell|pwsh|wscript|cscript|certutil|rundll32)\.exe$/ nocase or
-      $e.target.file.full_path = /(_layouts|inetpub|WebServerExtensions).*\.(aspx|ashx|asmx|dll|ps1)$/ nocase
-    )
+    $e.target.file.full_path = /(_layouts|Web ?Server ?Extensions|SharePoint).*\.(aspx|ashx|asmx|dll|ps1|asax)$/ nocase
 
   match:
     $host over 10m
 
   outcome:
     $risk_score = 94
-    $cmds = array_distinct($e.target.process.command_line)
     $files = array_distinct($e.target.file.full_path)
 
   condition:

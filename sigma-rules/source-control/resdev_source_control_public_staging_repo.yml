@@ -1,23 +1,23 @@
-title: "Resource Dev: Public Repository Created or Internal Repo Made Public"
+# Rule name: Source repository created or made public
+# Prerequisites: Sigma backend | source-control | GitHub, GitLab, Bitbucket or Azure DevOps repository audit
+# Log source mapping: flattened UDM | selection
+title: "Source repository created or made public"
 id: 4bdc8d62-5231-550c-acc9-3303661c9c2c
 status: experimental
-description: "Detects Resource Dev: Public Repository Created or Internal Repo Made Public"
-author: Detection Engineering
-date: 2026-12-24
-tags:
-  - attack.resource_development
-  - attack.t1583.006
-  - attack.t1608
 logsource:
-  product: cicd
-  service: audit
+  product: udm
+  service: normalized
 detection:
-  selection:
-    action:
-      - "repo.access"
-      - "repo.create"
-      - "project_visibility_changed"
-  condition: selection
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_name|re: (?i)GitHub|GitLab|Bitbucket|Azure DevOps
+  s3:
+    metadata.product_event_type|re: (?i)(repo\.access|repo\.create|project_visibility_changed)
+  s4:
+    metadata.description|re: (?i)public
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Authorized developer or IT infrastructure activity
+- Check repository policy. Visibility alone cannot prove payload staging.
 level: high
+description: Source repository created or made public.

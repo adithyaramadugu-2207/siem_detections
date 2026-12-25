@@ -1,2 +1,12 @@
--- Resource Dev: Endpoint Tool Acquisition From Public Raw Git/Paste URLs (T1588.002)
-ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName In ("git.exe", "curl.exe", "wget.exe", "powershell.exe", "pwsh.exe", "certutil.exe", "git", "curl", "wget") AND (TgtProcCmdLine ContainsCIS "raw.githubusercontent.com" OR TgtProcCmdLine ContainsCIS "gist.githubusercontent.com" OR TgtProcCmdLine ContainsCIS "pastebin.com/raw")
+// Description: Command line references a public repository download.
+// CVE: No specific CVE mapped
+// Rule name: Command line references a public repository download
+// Prerequisites: SentinelOne Deep Visibility | windows-endpoint | Windows process creation with executable and command line
+// Related YARA-L rule: resdev_endpoint_tool_acquisition_public_repo
+// Scope: Validate parent context and expected administrative activity.
+// Severity: HIGH
+// MITRE ATT&CK: T1105
+// Enterprise visibility: Partial
+// Tuning: Verify transfer success and exclude approved software installers.
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName In ("git.exe", "curl.exe", "wget.exe", "powershell.exe", "pwsh.exe", "certutil.exe", "git", "curl", "wget") AND (TgtProcCmdLine ContainsCIS "raw.githubusercontent.com" OR TgtProcCmdLine ContainsCIS "gist.githubusercontent.com" OR TgtProcCmdLine ContainsCIS "pastebin.com/raw" OR (TgtProcCmdLine ContainsCIS "github.com/" AND TgtProcCmdLine ContainsCIS "/releases/download"))

@@ -1,10 +1,18 @@
+// Description: Mail from a Punycode or department-themed sender domain.
+// CVE: No specific CVE mapped
+// Rule name: Mail from a Punycode or department-themed sender domain
+// Prerequisites: Google SecOps | email-security | Mail gateway sender and recipient logs
+// Required UDM fields: metadata.product_name, principal.user.email_addresses, target.user.email_addresses
+// Severity: LOW
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+// Tuning: Review partner senders. Delivery does not prove domain acquisition.
+
 rule resdev_email_lookalike_domain_recon_probe {
   meta:
     author = "Detection Engineering"
-    description = "Detects inbound email from Punycode (xn--) or lookalike external domains used to test delivery prior to phishing campaigns."
+    description = "Mail from a Punycode or department-themed sender domain."
     severity = "LOW"
-    mitre_attack_tactic = "TA0042 Resource Development"
-    mitre_attack_technique = "T1583.001, T1586"
 
   events:
     $e.metadata.product_name = /Proofpoint|Mimecast|Barracuda|Office 365|Exchange|Gmail/ nocase

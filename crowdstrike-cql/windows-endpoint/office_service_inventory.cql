@@ -5,7 +5,7 @@
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, ParentBaseFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
 // Related YARA-L rule: office_starts_a_query_for_all_service_states
-// Severity: MEDIUM
+// Severity: LOW
 // Rationale: A document process rarely needs a full service inventory.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Check support macros and remote target arguments.

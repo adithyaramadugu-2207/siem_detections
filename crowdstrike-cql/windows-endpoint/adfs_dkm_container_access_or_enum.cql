@@ -10,6 +10,7 @@
 // Severity: CRITICAL
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Scope: Endpoint branch only. Send Security event 4662 to the SIEM.
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(powershell|pwsh|cmd|ldifde|dsquery)\.exe$/i

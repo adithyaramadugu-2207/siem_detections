@@ -1,10 +1,18 @@
+// Description: Critical vendor feed has fewer than five events in an hour.
+// CVE: No specific CVE mapped
+// Rule name: Critical vendor feed has fewer than five events in an hour
+// Prerequisites: Google SecOps | metrics-aggregations | Vendor event stream plus independent zero-volume health markers
+// Required UDM fields: metadata.vendor_name, metadata.id
+// Severity: HIGH
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+// Tuning: Collect one SOURCE_SILENCE event for a missing vendor from an independent monitor. Check maintenance windows.
+
 rule telemetry_critical_log_source_silence {
   meta:
     author = "Detection Engineering"
-    description = "Detects sudden ingestion drop (<5 events in 1h) from critical security telemetry vendors (CrowdStrike, SentinelOne, Palo Alto, CloudTrail) indicative of sensor tampering or pipeline failure."
+    description = "Critical vendor feed has fewer than five events in an hour."
     severity = "HIGH"
-    mitre_attack_tactic = "TA0005 Defense Evasion"
-    mitre_attack_technique = "T1562.008"
 
   events:
     $e.metadata.vendor_name = /(CrowdStrike|SentinelOne|Palo Alto Networks|Amazon)/ nocase
@@ -19,7 +27,7 @@ rule telemetry_critical_log_source_silence {
     $event_count = count($e.metadata.id)
 
   condition:
-    $event_count < 5
+    $e and $event_count < 5
 
   options:
     suppression_window = 2h

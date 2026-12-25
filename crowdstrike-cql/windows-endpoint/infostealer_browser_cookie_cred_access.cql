@@ -8,5 +8,6 @@
 // Severity: CRITICAL
 // MITRE ATT&CK: T1555.003, T1539
 // Enterprise visibility: Partial
+// Scope: Command-line evidence only. Collect file reads in the SIEM for direct database access.
 
 #event_simpleName=ProcessRollup2 | ImageFileName!=/(chrome|msedge|firefox|brave)\.exe$/i | CommandLine=/\\User Data\\.*(Login Data|Cookies|Local State|Web Data)/i | table([@timestamp, cid, aid, ComputerName, ImageFileName, CommandLine])

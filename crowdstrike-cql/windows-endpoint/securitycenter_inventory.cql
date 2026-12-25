@@ -5,7 +5,7 @@
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
 // Related YARA-L rule: wmic_requests_security_product_display_names_from_security_center
-// Severity: MEDIUM
+// Severity: LOW
 // Rationale: The query identifies defensive products.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Baseline endpoint inventory and verify the initiating process.

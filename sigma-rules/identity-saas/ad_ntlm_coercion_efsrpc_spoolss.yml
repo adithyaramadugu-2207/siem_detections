@@ -1,25 +1,25 @@
-title: "AD NTLM Coercion via EFSRPC / SpoolSS Named Pipe Access (PetitPotam/PrinterBug)"
+# Rule name: Access to RPC pipes associated with forced authentication
+# Prerequisites: Sigma backend | identity-saas | Windows 5145 detailed share audit with relative pipe path
+# Log source mapping: flattened UDM | selection
+title: "Access to RPC pipes associated with forced authentication"
 id: 509cee2b-34e1-54f3-a6d5-9cde382e7e6d
 status: experimental
-description: "Detects AD NTLM Coercion via EFSRPC / SpoolSS Named Pipe Access (PetitPotam/PrinterBug)"
-author: Detection Engineering
-date: 2026-12-24
-tags:
-  - attack.credential_access
-  - attack.lateral_movement
-  - attack.t1187
 logsource:
-  product: windows
-  service: security
+  product: udm
+  service: normalized
 detection:
-  selection:
-    EventID: 5145
-    RelativeTargetName|contains:
-      - "efsrpc"
-      - "lsarpc"
-      - "spoolss"
-      - "netdfs"
-  condition: selection
+  s1:
+    target.hostname|re: .+
+  s2:
+    principal.ip|re: .+
+  s3:
+    metadata.product_event_type|cased: '5145'
+  s4:
+    target.file.full_path|re: (?i)(^|\\)(efsrpc|lsarpc|spoolss|netdfs)$
+  condition: s1 and s2 and s3 and s4
 falsepositives:
-  - Authorized administrative or maintenance activity
+- Exclude print management and backup servers. Verify a subsequent authentication.
 level: high
+tags:
+- attack.t1187
+description: Access to RPC pipes associated with forced authentication.

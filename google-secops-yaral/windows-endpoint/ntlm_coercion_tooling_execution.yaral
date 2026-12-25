@@ -1,9 +1,19 @@
+// Description: Process arguments reference forced authentication or relay tooling.
+// CVE: No specific CVE mapped
+// Rule name: Process arguments reference forced authentication or relay tooling
+// Prerequisites: Google SecOps | windows-endpoint | Windows process creation with full arguments
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.command_line
+// Severity: CRITICAL
+// MITRE ATT&CK: T1187, T1557.001
+// Enterprise visibility: Partial
+// Tuning: Confirm tool execution and distinguish relay from coercion. Exclude authorized assessments.
+
 rule ntlm_coercion_tooling_execution {
   meta:
     author = "Detection Engineering"
-    description = "Detects execution or command-line references to NTLM coercion and relay tools (PetitPotam, SpoolSample, DFSCoerce, ntlmrelayx, krbrelayx)."
+    description = "Process arguments reference forced authentication or relay tooling."
     severity = "CRITICAL"
-    mitre_attack_tactic = "TA0006 Credential Access, TA0008 Lateral Movement"
+    mitre_attack_tactic = "TA0006 Credential Access, TA0009 Collection"
     mitre_attack_technique = "T1187, T1557.001"
 
   events:

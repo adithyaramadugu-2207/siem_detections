@@ -8,6 +8,7 @@
 // Severity: MEDIUM
 // MITRE ATT&CK: T1059.009
 // Enterprise visibility: Partial
+// Scope: Count at least 20 matching launches per host and user in one minute.
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|[\\\/])(aws|gcloud|az)(\.exe|\.cmd)?$/i

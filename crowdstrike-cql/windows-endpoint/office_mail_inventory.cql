@@ -5,7 +5,7 @@
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, ParentBaseFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId
 // Related YARA-L rule: office_invokes_an_unrestricted_mailbox_enumeration_query
-// Severity: HIGH
+// Severity: LOW
 // Rationale: Document-driven directory collection may expose organization-wide email identities.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Verify the Exchange session and authorized reporting workbooks.

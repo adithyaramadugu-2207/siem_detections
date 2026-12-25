@@ -1,15 +1,23 @@
+// Description: DNS query for a public tunnel service.
+// CVE: No specific CVE mapped
+// Rule name: DNS query for a public tunnel service
+// Prerequisites: Google SecOps | dns | DNS resolver questions
+// Required UDM fields: metadata.event_type, principal.ip, network.dns.questions.name
+// Severity: HIGH
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+// Tuning: A query cannot establish who acquired the tunnel. Check development hosts.
+
 rule resdev_dns_ephemeral_tunnel_staging_domains {
   meta:
     author = "Detection Engineering"
-    description = "Detects DNS resolution of ephemeral tunneling/staging services (trycloudflare.com, ngrok-free.app, serveo.net, localtunnel.me)."
+    description = "DNS query for a public tunnel service."
     severity = "HIGH"
-    mitre_attack_tactic = "TA0042 Resource Development"
-    mitre_attack_technique = "T1583.001, T1583.006"
 
   events:
     $e.metadata.event_type = "NETWORK_DNS"
     $e.principal.ip = $src_ip
-    $e.network.dns.questions.name = /(trycloudflare\.com|ngrok-free\.app|ngrok\.io|serveo\.net|loca\.lt)$/ nocase
+    $e.network.dns.questions.name = /(^|\.)(trycloudflare\.com|ngrok-free\.app|ngrok\.io|serveo\.net|loca\.lt)\.?$/ nocase
     $src_ip != ""
 
   match:

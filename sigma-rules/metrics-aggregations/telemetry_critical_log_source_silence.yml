@@ -1,23 +1,36 @@
-title: "Critical Security Log Source Ingestion Drop / Silence"
+# Rule name: Critical vendor feed has fewer than five events in an hour
+# Prerequisites: Sigma backend | metrics-aggregations | Vendor event stream plus independent zero-volume health markers
+# Log source mapping: flattened UDM | event_count
+# Load all documents together. Alert only on the final correlation.
+title: Critical vendor feed has fewer than five events in an hour - input e
+name: telemetry_critical_log_source_silence_e
+id: a1d5e552-2d2b-58f0-b09c-1ff8342cae25
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    metadata.vendor_name|re: .+
+  s2:
+    metadata.vendor_name|re: (?i)(CrowdStrike|SentinelOne|Palo Alto Networks|Amazon)
+  condition: s1 and s2
+level: informational
+---
+title: "Critical vendor feed has fewer than five events in an hour"
 id: 964d2ffe-e912-5008-b3ba-f1db99d0e3be
 status: experimental
-description: "Detects Critical Security Log Source Ingestion Drop / Silence"
-author: Detection Engineering
-date: 2026-12-24
-tags:
-  - attack.defense_evasion
-  - attack.t1562.008
-logsource:
-  product: siem
-  service: health
-detection:
-  selection:
-    vendor|contains:
-      - "CrowdStrike"
-      - "SentinelOne"
-      - "Palo Alto"
-      - "Amazon"
-  condition: selection
 falsepositives:
-  - Authorized administrative or maintenance activity
+- Collect one SOURCE_SILENCE event for a missing vendor from an independent monitor. Check maintenance windows.
 level: high
+correlation:
+  type: event_count
+  condition:
+    lt: 5
+  rules:
+  - telemetry_critical_log_source_silence_e
+  group-by:
+  - metadata.vendor_name
+  timespan: 1h
+description: Critical vendor feed has fewer than five events in an hour.

@@ -1,8 +1,13 @@
-// Description: Detects Ivanti EPM core server worker processes spawning shells or accessing sensitive credential material (CVE-2026-1603).
-// CVE: CVE-2026-1603
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-1603
-// MITRE ATT&CK: T1190, T1552
+// Description: Endpoint management or IIS worker launches shell or accesses credential files.
+// CVE: No specific CVE mapped
+// Rule name: Endpoint management or IIS worker launches shell or accesses credential files
+// Prerequisites: CrowdStrike Falcon LogScale | windows-endpoint | Windows process creation and file reads with parent image
+// Related YARA-L rule: ivanti_epm_auth_bypass_cred_access
+// Scope: Process evidence only. Verify file reads separately.
 // Severity: CRITICAL
+// MITRE ATT&CK: T1552.001
+// Enterprise visibility: Partial
+// Tuning: Only credential file access supports the mapping. Check signed service operations.
 
 #event_simpleName=ProcessRollup2
 | ParentBaseFileName=/(LANDesk|Ivanti|EPM|w3wp\.exe)/i

@@ -1,7 +1,12 @@
-// Description: Detects SharePoint IIS w3wp.exe spawning shells or writing webshells into SharePoint directories (CVE-2026-50522, CVE-2026-55040, CVE-2026-58644, CVE-2026-65660).
-// CVE: CVE-2026-50522, CVE-2026-55040, CVE-2026-58644, CVE-2026-65660
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-50522
-// MITRE ATT&CK: T1190, T1505, T1552
+// Description: IIS worker writes or modifies a script or library in a SharePoint path.
+// CVE: No specific CVE mapped
+// Rule name: IIS worker writes or modifies a script or library in a SharePoint path
+// Prerequisites: SentinelOne Deep Visibility | windows-endpoint | Windows file creation and modification with source process
+// Related YARA-L rule: sharepoint_deserialization_toolpane_shell_or_webshell
+// Scope: Validate parent context and expected administrative activity.
 // Severity: CRITICAL
+// MITRE ATT&CK: T1505.003
+// Enterprise visibility: Partial
+// Tuning: Exclude approved SharePoint deployments. Inspect the changed script or library.
 
-(ObjectType = "Process" AND EventType = "Process Creation" AND SrcProcName = "w3wp.exe" AND TgtProcName In ("cmd.exe", "powershell.exe", "pwsh.exe", "wscript.exe", "cscript.exe", "certutil.exe", "rundll32.exe")) OR (ObjectType = "File" AND EventType = "File Creation" AND SrcProcName = "w3wp.exe" AND (TgtFilePath ContainsCIS "_layouts" OR TgtFilePath ContainsCIS "inetpub" OR TgtFilePath ContainsCIS "WebServerExtensions") AND (TgtFilePath EndsWithCIS ".aspx" OR TgtFilePath EndsWithCIS ".ashx" OR TgtFilePath EndsWithCIS ".asmx" OR TgtFilePath EndsWithCIS ".dll" OR TgtFilePath EndsWithCIS ".ps1"))
+ObjectType = "File" AND EventType In ("File Creation", "File Modification") AND SrcProcName = "w3wp.exe" AND (TgtFilePath ContainsCIS "_layouts" OR TgtFilePath ContainsCIS "WebServerExtensions" OR TgtFilePath ContainsCIS "Web Server Extensions" OR TgtFilePath ContainsCIS "SharePoint") AND (TgtFilePath EndsWithCIS ".aspx" OR TgtFilePath EndsWithCIS ".ashx" OR TgtFilePath EndsWithCIS ".asmx" OR TgtFilePath EndsWithCIS ".dll" OR TgtFilePath EndsWithCIS ".ps1" OR TgtFilePath EndsWithCIS ".asax")

@@ -1,2 +1,12 @@
--- CI/CD Self-Hosted Runner Persistence (T1059, T1098)
+// Description: CI runner child references account changes or cloud identity commands.
+// CVE: No specific CVE mapped
+// Rule name: CI runner child references account changes or cloud identity commands
+// Prerequisites: SentinelOne Deep Visibility | source-control | Runner host process creation with parent and arguments
+// Related YARA-L rule: cicd_self_hosted_runner_persistence
+// Scope: Validate parent context and expected administrative activity.
+// Severity: HIGH
+// MITRE ATT&CK: T1098
+// Enterprise visibility: Partial
+// Tuning: Review the account modification branch separately from cloud discovery.
+
 ObjectType = "Process" AND EventType = "Process Creation" AND (SrcProcName ContainsCIS "Runner." OR SrcProcName ContainsCIS "gitlab-runner") AND (TgtProcCmdLine ContainsCIS "authorized_keys" OR TgtProcCmdLine ContainsCIS "useradd" OR TgtProcCmdLine ContainsCIS "schtasks")

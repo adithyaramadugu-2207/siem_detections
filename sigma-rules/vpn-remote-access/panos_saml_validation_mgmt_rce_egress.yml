@@ -1,24 +1,63 @@
-title: "Panos Saml Validation Mgmt Rce Egress"
+# Rule name: PAN-OS authentication or management anomaly with outbound traffic
+# Prerequisites: Sigma backend | vpn-remote-access | PAN-OS management audit and firewall egress with appliance IP
+# Log source mapping: flattened UDM | temporal
+# Load all documents together. Alert only on the final correlation.
+title: PAN-OS authentication or management anomaly with outbound traffic - input pan
+name: panos_saml_validation_mgmt_rce_egress_pan
+id: b2c85964-48ae-5f6e-bdd1-3de4be0605e4
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.vendor_name|cased: Palo Alto Networks
+  s3:
+    metadata.product_name|re: (?i)PAN-OS|Panorama
+  s4:
+    metadata.description|re: (?i)(saml.*(signature|validation|error)|maintenance.?mode|mgmt.*exec|appweb)
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
+title: PAN-OS authentication or management anomaly with outbound traffic - input net
+name: panos_saml_validation_mgmt_rce_egress_net
+id: deed301d-a983-597d-b7eb-658a43bb4512
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_CONNECTION
+  s3:
+    network.direction: OUTBOUND
+  s4:
+    target.port: 53
+  s5:
+    target.port: 123
+  condition: s1 and s2 and s3 and not s4 and not s5
+level: informational
+---
+title: "PAN-OS authentication or management anomaly with outbound traffic"
 id: 43ed3739-6860-556e-8808-fa7dc424ac87
 status: experimental
-description: "Detects PAN-OS SAML validation failures, unexpected maintenance-mode reboots, or mgmt anomalies with outbound egress (CVE-2026-0342, CVE-2026-0322)."
-references:
-  - "CVE-2026-0342, CVE-2026-0322"
-author: Detection Engineering
-date: 2026-12-25
-logsource:
-  product: firewall
-  service: paloalto
-detection:
-  selection:
-    keywords|contains:
-      - "Palo Alto"
-      - "PAN-OS"
-      - "SAML"
-      - "maintenance"
-      - "SSRF"
-  timeframe: 15m
-  condition: selection
 falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+- Confirm management exposure and exploit evidence. Egress alone is inconclusive.
 level: critical
+tags:
+- attack.t1190
+correlation:
+  type: temporal
+  rules:
+  - panos_saml_validation_mgmt_rce_egress_pan
+  - panos_saml_validation_mgmt_rce_egress_net
+  group-by:
+  - principal.ip
+  timespan: 20m
+description: PAN-OS authentication or management anomaly with outbound traffic.

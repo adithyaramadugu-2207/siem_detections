@@ -1,23 +1,25 @@
-title: "Resource Dev: Communication With Adversary-Rented VPS / Bulletproof ASN"
+# Rule name: Outbound connection to infrastructure flagged by threat intelligence
+# Prerequisites: Sigma backend | threat-intel | Enriched outbound flow with threat verdict
+# Log source mapping: flattened UDM | selection
+title: "Outbound connection to infrastructure flagged by threat intelligence"
 id: de424a47-1bf2-56dd-a494-c930d3b8c614
 status: experimental
-description: "Detects Resource Dev: Communication With Adversary-Rented VPS / Bulletproof ASN"
-author: Detection Engineering
-date: 2026-12-24
-tags:
-  - attack.resource_development
-  - attack.t1583.003
-  - attack.t1583.006
 logsource:
-  product: network
-  service: threat_intel
+  product: udm
+  service: normalized
 detection:
-  selection:
-    threat_name|contains:
-      - "bulletproof"
-      - "c2_staging"
-      - "adversary_vps"
-  condition: selection
+  s1:
+    target.ip|re: .+
+  s2:
+    principal.ip|re: .+
+  s3:
+    metadata.event_type: NETWORK_CONNECTION
+  s4:
+    network.direction: OUTBOUND
+  s5:
+    security_result.threat_name|re: (?i)(bulletproof|c2_staging|bph|adversary_vps)
+  condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
-  - Authorized developer or IT infrastructure activity
+- Confirm the indicator and destination. Infrastructure ownership is unknown.
 level: medium
+description: Outbound connection to infrastructure flagged by threat intelligence.

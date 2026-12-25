@@ -1,10 +1,20 @@
+// Description: GitHub Actions web identity session followed by sensitive AWS operations.
+// CVE: No specific CVE mapped
+// Rule name: GitHub Actions web identity session followed by sensitive AWS operations
+// Prerequisites: Google SecOps | source-control | CloudTrail STS and management actions normalized to the same assumed role session
+// Required UDM fields: metadata.product_event_type, metadata.description, principal.user.userid
+// Severity: HIGH
+// MITRE ATT&CK: T1078.004
+// Enterprise visibility: Partial
+// Tuning: Validate role session identity and trust policy. Approved deployments also match.
+
 rule cicd_github_actions_oidc_cloud_abuse {
   meta:
     author = "Detection Engineering"
-    description = "Detects cloud IAM AssumeRoleWithWebIdentity calls from GitHub Actions OIDC tokens followed by IAM or secret access operations."
+    description = "GitHub Actions web identity session followed by sensitive AWS operations."
     severity = "HIGH"
-    mitre_attack_tactic = "TA0001 Initial Access, TA0004 Privilege Escalation"
-    mitre_attack_technique = "T1078.004, T1195.002"
+    mitre_attack_tactic = "TA0005 Stealth, TA0003 Persistence, TA0004 Privilege Escalation, TA0001 Initial Access"
+    mitre_attack_technique = "T1078.004"
 
   events:
     $oidc.metadata.product_event_type = "AssumeRoleWithWebIdentity"
@@ -16,7 +26,7 @@ rule cicd_github_actions_oidc_cloud_abuse {
     $act.metadata.product_event_type = /(CreateAccessKey|GetSecretValue|PutBucketPolicy|AttachRolePolicy)/ nocase
 
   match:
-    $role over 15m
+    $role over 15m after $oidc
 
   outcome:
     $risk_score = 88

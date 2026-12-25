@@ -9,6 +9,7 @@
 // Severity: HIGH
 // MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
+// Scope: File evidence only. Correlate the same host with a SYSTEM shell within five minutes in the SIEM.
 
 #event_simpleName=/FileWritten$/
 | TargetFileName=/\\(Users|Temp|ProgramData)\\.*\.blf$/i

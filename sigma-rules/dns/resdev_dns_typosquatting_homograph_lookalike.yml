@@ -1,24 +1,21 @@
-title: "Resource Dev: Typosquatting / Punycode Homograph Domain Resolution"
+# Rule name: DNS query for a Punycode label or login-themed domain
+# Prerequisites: Sigma backend | dns | DNS resolver questions
+# Log source mapping: flattened UDM | selection
+title: "DNS query for a Punycode label or login-themed domain"
 id: 2c9b8a2d-5d50-5da7-ae85-ba757c994e4f
 status: experimental
-description: "Detects Resource Dev: Typosquatting / Punycode Homograph Domain Resolution"
-author: Detection Engineering
-date: 2026-12-24
-tags:
-  - attack.resource_development
-  - attack.t1583.001
 logsource:
-  product: dns
-  service: query
+  product: udm
+  service: normalized
 detection:
-  selection:
-    query|contains:
-      - "xn--"
-      - "-login."
-      - "-sso."
-      - "-auth."
-      - "-vpn."
-  condition: selection
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_DNS
+  s3:
+    network.dns.questions.name|re: (?i)(^xn--|\.(xn--)|-(login|sso|auth|vpn|okta|microsoft|portal)\.(top|xyz|tk|click|zip|rest)$)
+  condition: s1 and s2 and s3
 falsepositives:
-  - Authorized developer or IT infrastructure activity
+- Inspect the registered domain and language before escalating.
 level: medium
+description: DNS query for a Punycode label or login-themed domain.

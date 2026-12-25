@@ -1,2 +1,12 @@
--- ADCS Enumeration or Abuse Tooling (T1649)
-ObjectType = "Process" AND EventType = "Process Creation" AND (TgtProcCmdLine ContainsCIS "Certify" OR TgtProcCmdLine ContainsCIS "certipy" OR TgtProcCmdLine ContainsCIS "ForgeCert" OR TgtProcCmdLine ContainsCIS "-template")
+// Description: Certificate services enumeration or tooling in process arguments.
+// CVE: No specific CVE mapped
+// Rule name: Certificate services enumeration or tooling in process arguments
+// Prerequisites: SentinelOne Deep Visibility | windows-endpoint | Windows process creation with full arguments
+// Related YARA-L rule: adcs_certipy_certify_enumeration
+// Scope: Validate parent context and expected administrative activity.
+// Severity: MEDIUM
+// MITRE ATT&CK: T1649
+// Enterprise visibility: Partial
+// Tuning: Enumeration is a lead only. Inspect certificate operations and exclude PKI administrators.
+
+ObjectType = "Process" AND EventType = "Process Creation" AND (TgtProcCmdLine ContainsCIS "Certify" OR TgtProcCmdLine ContainsCIS "certipy" OR TgtProcCmdLine ContainsCIS "ForgeCert" OR (TgtProcCmdLine ContainsCIS "certutil" AND (TgtProcCmdLine ContainsCIS "-template" OR TgtProcCmdLine ContainsCIS "-ca")))

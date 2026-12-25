@@ -1,10 +1,20 @@
+// Description: Command line references a public repository download.
+// CVE: No specific CVE mapped
+// Rule name: Command line references a public repository download
+// Prerequisites: Google SecOps | windows-endpoint | Windows process creation with executable and command line
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line
+// Severity: HIGH
+// MITRE ATT&CK: T1105
+// Enterprise visibility: Partial
+// Tuning: Verify transfer success and exclude approved software installers.
+
 rule resdev_endpoint_tool_acquisition_public_repo {
   meta:
     author = "Detection Engineering"
-    description = "Detects endpoint CLI utilities downloading tools or scripts from raw.githubusercontent.com, pastebin, or public staging URLs."
+    description = "Command line references a public repository download."
     severity = "HIGH"
-    mitre_attack_tactic = "TA0042 Resource Development"
-    mitre_attack_technique = "T1588.002"
+    mitre_attack_tactic = "TA0011 Command and Control"
+    mitre_attack_technique = "T1105"
 
   events:
     $e.metadata.event_type = "PROCESS_LAUNCH"

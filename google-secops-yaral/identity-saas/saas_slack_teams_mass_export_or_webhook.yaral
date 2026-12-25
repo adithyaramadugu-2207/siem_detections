@@ -1,10 +1,20 @@
+// Description: Messaging export or sharing configuration activity.
+// CVE: No specific CVE mapped
+// Rule name: Messaging export or sharing configuration activity
+// Prerequisites: Google SecOps | identity-saas | Slack or Teams administrative audit
+// Required UDM fields: metadata.product_name, metadata.product_event_type, principal.user.userid
+// Severity: HIGH
+// MITRE ATT&CK: T1213.005
+// Enterprise visibility: Partial
+// Tuning: Only the export branch suggests collection. Check connector approval and actual data access.
+
 rule saas_slack_teams_mass_export_or_webhook {
   meta:
     author = "Detection Engineering"
-    description = "Detects Slack or Microsoft Teams workspace data exports, public link sharing, or incoming/outgoing webhook creation."
+    description = "Messaging export or sharing configuration activity."
     severity = "HIGH"
-    mitre_attack_tactic = "TA0009 Collection, TA0010 Exfiltration"
-    mitre_attack_technique = "T1567, T1213"
+    mitre_attack_tactic = "TA0009 Collection"
+    mitre_attack_technique = "T1213.005"
 
   events:
     $e.metadata.product_name = /Slack|Microsoft Teams|Teams/ nocase
