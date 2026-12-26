@@ -1,10 +1,10 @@
 # Alert triage and false positives
 
-The [family register](tuning.csv) covers 815 families. Each row gives the grouping key, time window, base condition, previous and current priority, and an investigation note. Read the native predicates before changing a threshold. A tuning note is a hypothesis to verify, never an automatic exclusion.
+The [family register](tuning.csv) covers 820 families. Each row gives the grouping key, time window, base condition, previous and current priority, and an investigation note. Read the native predicates before changing a threshold. A tuning note is a hypothesis to verify, never an automatic exclusion.
 
 ## What changes at deployment
 
-74 families have a new base severity. An additional 69 retain their label with a realigned numeric score. The 43 escalation rules overlap the severity changes. Numeric bands for this repository are low 20–39, medium 40–69, high 70–89 and critical 90–100. A second threshold can raise priority within a band. These are routing defaults, not measured confidence levels or vendor defaults.
+77 families have a new base severity. An additional 81 retain their label with a realigned numeric score. The 43 escalation rules overlap the severity changes. Numeric bands for this repository are low 20–39, medium 40–69, high 70–89 and critical 90–100. A second threshold can raise priority within a band. These are routing defaults, not measured confidence levels or vendor defaults.
 
 - Google SecOps computes the score inside the outcome block. The earliest matching event can precede later escalation. Recompute during case enrichment if suppression would hide a later increase. Check that the SIEM routes by score as intended.
 - Sigma levels and endpoint header severities describe the base alert. Their match logic and windows are unchanged. Use the metrics in the register for equivalent enrichment in your backend. Do not assume a Sigma converter, Falcon search or Deep Visibility filter will compute a SecOps score.

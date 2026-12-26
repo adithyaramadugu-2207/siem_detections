@@ -1,6 +1,6 @@
 # Platform audit and deployment
 
-The audit covers 815 Google SecOps and standalone Sigma families, 338 Falcon and SentinelOne pairs and 64 alternate Kill Chain Sigma files. Deployment depends on your telemetry. Preserve tenant boundaries and replay in test indexes before enabling actions.
+The audit covers 820 Google SecOps and standalone Sigma families, 341 Falcon and SentinelOne pairs and 64 alternate Kill Chain Sigma files. Deployment depends on your telemetry. Preserve tenant boundaries and replay in test indexes before enabling actions.
 
 ## Sigma migration
 

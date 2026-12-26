@@ -17,6 +17,6 @@
 #event_simpleName=ProcessRollup2 event_platform=Lin
 | ImageFileName=/(^|\/)rc-update$/i
 | ParentBaseFileName=/^(nginx|httpd|apache2|php-fpm)$/i
-| CommandLine=/ add /i
 | CommandLine=/ default/i
+| CommandLine=/ add /i
 | table([@timestamp, cid, aid, ComputerName, UserName, ParentBaseFileName, ImageFileName, TargetProcessId])

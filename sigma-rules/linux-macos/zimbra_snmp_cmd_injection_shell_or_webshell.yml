@@ -1,25 +1,17 @@
-title: "Zimbra Snmp Cmd Injection Shell Or Webshell"
+# Rule name: Zimbra service launches a suspicious command or writes a JSP file
+# Prerequisites: Sigma backend | Flattened UDM | Linux Zimbra hosts only. Process creation with hostname, child and parent image paths and child arguments. Collect file creation with writer image and destination for the JSP branch.
+# CVE: No specific CVE mapped
+title: "Zimbra service launches a suspicious command or writes a JSP file"
 id: 90353c1c-7078-55aa-8ffe-67ec135da17e
 status: experimental
-description: "Detects Zimbra SNMP/mail processes spawning OS shells or dropping JSP webshells (CVE-2026-73570)."
-references:
-  - "CVE-2026-73570"
-author: Detection Engineering
-date: 2026-12-26
+description: "Zimbra service launches a suspicious command or writes a JSP file. Investigate as partial evidence. Check mail maintenance, package updates and approved JSP deployments on the server."
+tags: ["attack.t1059", "attack.t1505.003"]
 logsource:
-  product: linux
-  service: process_creation
+    product: udm
 detection:
-  selection:
-    keywords|contains:
-      - "zimbra"
-      - "zmsnmptrap"
-      - "postfix"
-      - "bash"
-      - "curl"
-      - ".jsp"
-  timeframe: 15m
-  condition: selection
-falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
-level: critical
+    parent: {"principal.process.file.full_path|re": "(?i)(^|[\\\\/])(zmsnmptrap|snmptrapd|snmpd|postfix|java|nginx)$"}
+    selection: {"metadata.event_type": "PROCESS_LAUNCH", "target.process.file.full_path|re": "(?i)(^|[\\\\/])(sh|bash|dash|python|python3|perl|curl|wget)$", "target.process.command_line|re": "(?i)(id|whoami|curl|wget|bash|base64|/opt/zimbra)"}
+    jsp: {"metadata.event_type": "FILE_CREATION", "target.file.full_path|re": "(?i)^/opt/zimbra/.*\\.jsp$"}
+    condition: parent and (selection or jsp)
+falsepositives: ["Check mail maintenance, package updates and approved JSP deployments on the server."]
+level: high

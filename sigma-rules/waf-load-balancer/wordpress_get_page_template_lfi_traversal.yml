@@ -1,23 +1,15 @@
-title: "Wordpress Get Page Template Lfi Traversal"
+# Rule name: PHP traversal in a WordPress pagename request returns HTTP 200 or 302
+# Prerequisites: Sigma backend | Flattened UDM | WordPress WAF or reverse proxy HTTP logs with original query string, response status, client IP and virtual host.
+# CVE: No specific CVE mapped
+title: "PHP traversal in a WordPress pagename request returns HTTP 200 or 302"
 id: 05a99905-0758-5eb1-9eec-90d8763cc62c
 status: experimental
-description: "Detects WordPress Core get_page_template() double-encoded pagename path traversal/LFI probes returning HTTP 200/302 (CVE-2026-87902)."
-references:
-  - "CVE-2026-87902"
-author: Detection Engineering
-date: 2026-12-26
+description: "PHP traversal in a WordPress pagename request returns HTTP 200 or 302. Investigate as partial evidence. Check scanner schedules and inspect response content. Redirects and custom error pages can match."
+tags: ["attack.t1190"]
 logsource:
-  product: webserver
-  service: http
+    product: udm
 detection:
-  selection:
-    keywords|contains:
-      - "pagename="
-      - "%252e%252e"
-      - "%2e%2e"
-      - ".php"
-  timeframe: 15m
-  condition: selection
-falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
+    selection: {"metadata.event_type": "NETWORK_HTTP", "network.http.response_code": [200, 302], "target.url|re": "(?i)(^|[?&])pagename=[^&#]*(%252e%252e|%2e%2e|\\.\\.)[^&#]*\\.php"}
+    condition: selection
+falsepositives: ["Check scanner schedules and inspect response content. Redirects and custom error pages can match."]
 level: high

@@ -1,18 +1,18 @@
 # Detection Rules Repository (`siem_detections`)
 
 Multi-platform threat detection repository organized by **technology** and **feasibility**:
-- **Google SecOps SIEM (`google-secops-yaral/`):** **815** YARA-L 2.0 rules across **19** categories (including **32** metrics/aggregation rules in `metrics-aggregations/`).
-- **Sigma (`sigma-rules/`):** **815** Sigma YAML rules (1:1 parity across all 19 categories).
-- **CrowdStrike Falcon (`crowdstrike-cql/`):** **338** host/endpoint-feasible CQL queries.
-- **SentinelOne (`sentinelone-dv/`):** **338** host/endpoint-feasible Deep Visibility queries.
+- **Google SecOps SIEM (`google-secops-yaral/`):** **820** YARA-L 2.0 rules across **19** categories (including **32** metrics/aggregation rules in `metrics-aggregations/`).
+- **Sigma (`sigma-rules/`):** **820** Sigma YAML rules (1:1 parity across all 19 categories).
+- **CrowdStrike Falcon (`crowdstrike-cql/`):** **341** host/endpoint-feasible CQL queries.
+- **SentinelOne (`sentinelone-dv/`):** **341** host/endpoint-feasible Deep Visibility queries.
 
 [Platform audit and deployment requirements](attack/platform-audit.md) · [ATT&CK mapping decisions](attack/metadata-review.csv)
 
-The inventory includes the original 790 families, 20 gap-review additions and five subsequent daily additions. Context rules remain searchable without implying verified technique coverage. The 51 category-level backfills were reviewed individually. The mapping register preserves the proposed IDs and reasons for each decision.
+The inventory includes the original 790 families, 20 gap-review additions and ten subsequent daily additions. Context rules remain searchable without implying verified technique coverage. The 51 category-level backfills were reviewed individually. The mapping register preserves the proposed IDs and reasons for each decision.
 
 ### False-positive tuning
 
-The [815-family tuning register](attack/tuning.csv) lists benign scenarios and triage checks. The [deployment guide](attack/tuning.md) covers 74 severity changes and 43 escalation thresholds. Base alert triggers remain unchanged. Validate routing locally before enabling automated responses.
+The [820-family tuning register](attack/tuning.csv) lists benign scenarios and triage checks. The [deployment guide](attack/tuning.md) covers 77 severity changes and 43 escalation thresholds. The five latest families use revised event predicates. Validate routing locally before enabling automated responses.
 
 ### Consolidated alerts
 
@@ -38,7 +38,24 @@ The [85-parent review](attack/parents-85.csv) adds four Linux families across al
 
 The [72-ID P3 review](attack/p3-72.csv) adds seven conditional SIEM-only reconnaissance detections. [Configure collection and route mappings](attack/README.md#p3-reconnaissance) before enabling them.
 
-The [final 29-ID P2 review](attack/p2-29.csv) adds seven Windows and Linux process detections and 22 conditional SIEM selections for specialized evidence. See the [deployment notes](attack/README.md#review-of-29-p2-gaps). The repository now contains **477 SIEM Only** families and **338 SIEM + EDR** families. Each has a Sigma file. Count each family once across translations. The [64-family Kill Chain pack](kill-chain/README.md) is a subset.
+The [final 29-ID P2 review](attack/p2-29.csv) adds seven Windows and Linux process detections and 22 conditional SIEM selections for specialized evidence. See the [deployment notes](attack/README.md#review-of-29-p2-gaps). The repository now contains **479 SIEM Only** families and **341 SIEM + EDR** families. Each has a Sigma file. Count each family once across translations. The [64-family Kill Chain pack](kill-chain/README.md) is a subset.
+
+## Five additional families
+
+All five use flattened UDM fields in Sigma and carry partial ATT&CK credit. Their stable filenames reflect the original investigations. These alerts do not establish a specific vulnerability or successful compromise.
+
+- **Exchange hybrid** requires both Entra sign-ins and directory changes within 30 minutes, in either order. Populate %exchange_hybrid_sp_ids in SecOps. Route only those actors to the exchange_hybrid_udm Sigma source. Correlate within one tenant and verify the grant succeeded.
+- **WordPress** requires HTTP response codes and the original URL. Restrict to WordPress sites. Both of these families are SIEM only.
+- **Chromium and CatDV** use parent and child process images. CatDV running under Java also needs parent command lines. Falcon also accepts CatDV attribution in the child command line. Enrich ParentCommandLine from the parent process to cover Java launches without that child marker.
+- **Zimbra** requires a Zimbra host scope. Endpoint queries cover child processes. YARA-L and Sigma also cover JSP creation with the writer image.
+
+## Query performance
+
+Run `python attack/query_profile.py > query-profile.csv` to inventory the current rule files, including additions awaiting catalog registration. The [profiler](attack/query_profile.py) counts syntax patterns. Blank endpoint columns indicate SIEM-only placement. The validated catalog includes all 820 families.
+
+- Start replay tests with `usb_shortcut_replication` for regex filtering, `script_or_office_remote_thread` for joins and `idp_multi_country_login` for distinct counts. Compare matched event IDs, alert groups, elapsed time and bytes scanned on identical input and time ranges.
+- Selected flat AND filters put less common literals or parent image checks earlier. Term frequency in the rule library is a heuristic. Actual selectivity and evaluation order depend on the data and backend.
+- The [Sigma window reducer](attack/correlation_windows.py) maintains distinct-value counts incrementally for 19 of 56 plans. This trades extra memory per active distinct value for fewer full-window scans. Run `python attack/test_windows.py` to check duplicate handling and expiry against the full scan. Keep the original windows, thresholds and grouping keys when benchmarking.
 
 ## Offline validation
 
@@ -48,10 +65,10 @@ Run `python check_rules.py`, `python attack/test_metadata.py`, `python attack/te
 
 ```text
 detection-rules-repo/
-├── google-secops-yaral/   # 815 Google SecOps YARA-L 2.0 rules (.yaral)
-├── sigma-rules/           # 815 Sigma YAML rules (.yml)
-├── crowdstrike-cql/       # 338 CrowdStrike Falcon CQL queries (.cql)
-└── sentinelone-dv/        # 338 SentinelOne Deep Visibility queries (.s1ql)
+├── google-secops-yaral/   # 820 Google SecOps YARA-L 2.0 rules (.yaral)
+├── sigma-rules/           # 820 Sigma YAML rules (.yml)
+├── crowdstrike-cql/       # 341 CrowdStrike Falcon CQL queries (.cql)
+└── sentinelone-dv/        # 341 SentinelOne Deep Visibility queries (.s1ql)
 ```
 
 ## Conventions
@@ -69,8 +86,8 @@ detection-rules-repo/
 | `dns` | 17 | 17 | 0 | 0 |
 | `email-security` | 36 | 36 | 2 | 2 |
 | `endpoint-alerts` | 35 | 35 | 0 | 0 |
-| `identity-saas` | 67 | 67 | 0 | 0 |
-| `linux-macos` | 91 | 91 | 91 | 91 |
+| `identity-saas` | 68 | 68 | 0 | 0 |
+| `linux-macos` | 92 | 92 | 92 | 92 |
 | `metrics-aggregations` | 32 | 32 | 0 | 0 |
 | `network-firewall` | 39 | 39 | 0 | 0 |
 | `secrets-pam` | 11 | 11 | 0 | 0 |
@@ -78,10 +95,10 @@ detection-rules-repo/
 | `threat-intel` | 13 | 13 | 0 | 0 |
 | `virtualization` | 15 | 15 | 0 | 0 |
 | `vpn-remote-access` | 29 | 29 | 4 | 4 |
-| `waf-load-balancer` | 30 | 30 | 0 | 0 |
+| `waf-load-balancer` | 31 | 31 | 0 | 0 |
 | `web-proxy` | 23 | 23 | 0 | 0 |
-| `windows-endpoint` | 223 | 223 | 222 | 222 |
-| **Total** | **815** | **815** | **338** | **338** |
+| `windows-endpoint` | 225 | 225 | 224 | 224 |
+| **Total** | **820** | **820** | **341** | **341** |
 
 ## Complete Rule Index
 
@@ -329,6 +346,7 @@ detection-rules-repo/
 | `domain_account_burst` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/domain_account_burst.yaral) | [Sigma](sigma-rules/identity-saas/domain_account_burst.yml) | — | — |
 | `domain_federation_change` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/domain_federation_change.yaral) | [Sigma](sigma-rules/identity-saas/domain_federation_change.yml) | — | — |
 | `entra_aitm_otp` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/entra_aitm_otp.yaral) | [Sigma](sigma-rules/identity-saas/entra_aitm_otp.yml) | — | — |
+| `exchange_hybrid_shared_sp_entra_pivot` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/exchange_hybrid_shared_sp_entra_pivot.yaral) | [Sigma](sigma-rules/identity-saas/exchange_hybrid_shared_sp_entra_pivot.yml) | — | — |
 | `exploit_identity_secret_access` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/exploit_identity_secret_access.yaral) | [Sigma](sigma-rules/identity-saas/exploit_identity_secret_access.yml) | — | — |
 | `external_logon_script` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/external_logon_script.yaral) | [Sigma](sigma-rules/identity-saas/external_logon_script.yml) | — | — |
 | `gpo_extension_change` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/gpo_extension_change.yaral) | [Sigma](sigma-rules/identity-saas/gpo_extension_change.yml) | — | — |
@@ -469,6 +487,7 @@ detection-rules-repo/
 | `web_shell_fetch` | `linux-macos` | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/web_shell_fetch.yaral) | [Sigma](sigma-rules/linux-macos/web_shell_fetch.yml) | [CQL](crowdstrike-cql/linux-macos/web_shell_fetch.cql) | [S1](sentinelone-dv/linux-macos/web_shell_fetch.s1ql) |
 | `web_timezone` | `linux-macos` | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/web_timezone.yaral) | [Sigma](sigma-rules/linux-macos/web_timezone.yml) | [CQL](crowdstrike-cql/linux-macos/web_timezone.cql) | [S1](sentinelone-dv/linux-macos/web_timezone.s1ql) |
 | `xdg_autostart_copy` | `linux-macos` | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/xdg_autostart_copy.yaral) | [Sigma](sigma-rules/linux-macos/xdg_autostart_copy.yml) | [CQL](crowdstrike-cql/linux-macos/xdg_autostart_copy.cql) | [S1](sentinelone-dv/linux-macos/xdg_autostart_copy.s1ql) |
+| `zimbra_snmp_cmd_injection_shell_or_webshell` | `linux-macos` | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/zimbra_snmp_cmd_injection_shell_or_webshell.yaral) | [Sigma](sigma-rules/linux-macos/zimbra_snmp_cmd_injection_shell_or_webshell.yml) | [CQL](crowdstrike-cql/linux-macos/zimbra_snmp_cmd_injection_shell_or_webshell.cql) | [S1](sentinelone-dv/linux-macos/zimbra_snmp_cmd_injection_shell_or_webshell.s1ql) |
 | `ad_lateral_movement_fan_out_kerberos_ntlm` | `metrics-aggregations` | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/ad_lateral_movement_fan_out_kerberos_ntlm.yaral) | [Sigma](sigma-rules/metrics-aggregations/ad_lateral_movement_fan_out_kerberos_ntlm.yml) | — | — |
 | `ai_agent_cross_plane_error_to_escalation` | `metrics-aggregations` | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/ai_agent_cross_plane_error_to_escalation.yaral) | [Sigma](sigma-rules/metrics-aggregations/ai_agent_cross_plane_error_to_escalation.yml) | — | — |
 | `auth_high_failure_to_success_ratio_breakin` | `metrics-aggregations` | SIEM Only | [YARA-L](google-secops-yaral/metrics-aggregations/auth_high_failure_to_success_ratio_breakin.yaral) | [Sigma](sigma-rules/metrics-aggregations/auth_high_failure_to_success_ratio_breakin.yml) | — | — |
@@ -656,6 +675,7 @@ detection-rules-repo/
 | `waf_ssrf_cloud_metadata_169_254_probe` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/waf_ssrf_cloud_metadata_169_254_probe.yaral) | [Sigma](sigma-rules/waf-load-balancer/waf_ssrf_cloud_metadata_169_254_probe.yml) | — | — |
 | `waf_webshell_access_pattern` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/waf_webshell_access_pattern.yaral) | [Sigma](sigma-rules/waf-load-balancer/waf_webshell_access_pattern.yml) | — | — |
 | `web_path_sweep` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/web_path_sweep.yaral) | [Sigma](sigma-rules/waf-load-balancer/web_path_sweep.yml) | — | — |
+| `wordpress_get_page_template_lfi_traversal` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/wordpress_get_page_template_lfi_traversal.yaral) | [Sigma](sigma-rules/waf-load-balancer/wordpress_get_page_template_lfi_traversal.yml) | — | — |
 | `bot_polling` | `web-proxy` | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/bot_polling.yaral) | [Sigma](sigma-rules/web-proxy/bot_polling.yml) | — | — |
 | `cdn_fronted_request` | `web-proxy` | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/cdn_fronted_request.yaral) | [Sigma](sigma-rules/web-proxy/cdn_fronted_request.yml) | — | — |
 | `drive_by_verdict` | `web-proxy` | SIEM Only | [YARA-L](google-secops-yaral/web-proxy/drive_by_verdict.yaral) | [Sigma](sigma-rules/web-proxy/drive_by_verdict.yml) | — | — |
@@ -701,6 +721,7 @@ detection-rules-repo/
 | `byovd_edr_killer_driver_load_user_path` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/byovd_edr_killer_driver_load_user_path.yaral) | [Sigma](sigma-rules/windows-endpoint/byovd_edr_killer_driver_load_user_path.yml) | [CQL](crowdstrike-cql/windows-endpoint/byovd_edr_killer_driver_load_user_path.cql) | [S1](sentinelone-dv/windows-endpoint/byovd_edr_killer_driver_load_user_path.s1ql) |
 | `certutil_transfer` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/certutil_transfer.yaral) | [Sigma](sigma-rules/windows-endpoint/certutil_transfer.yml) | [CQL](crowdstrike-cql/windows-endpoint/certutil_transfer.cql) | [S1](sentinelone-dv/windows-endpoint/certutil_transfer.s1ql) |
 | `chromium_v8_browser_spawning_shell_lolbin` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/chromium_v8_browser_spawning_shell_lolbin.yaral) | [Sigma](sigma-rules/windows-endpoint/chromium_v8_browser_spawning_shell_lolbin.yml) | [CQL](crowdstrike-cql/windows-endpoint/chromium_v8_browser_spawning_shell_lolbin.cql) | [S1](sentinelone-dv/windows-endpoint/chromium_v8_browser_spawning_shell_lolbin.s1ql) |
+| `chromium_v8_oob_sandbox_escape_child_proc` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/chromium_v8_oob_sandbox_escape_child_proc.yaral) | [Sigma](sigma-rules/windows-endpoint/chromium_v8_oob_sandbox_escape_child_proc.yml) | [CQL](crowdstrike-cql/windows-endpoint/chromium_v8_oob_sandbox_escape_child_proc.cql) | [S1](sentinelone-dv/windows-endpoint/chromium_v8_oob_sandbox_escape_child_proc.s1ql) |
 | `clickfix_fake_captcha_shell_execution` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/clickfix_fake_captcha_shell_execution.yaral) | [Sigma](sigma-rules/windows-endpoint/clickfix_fake_captcha_shell_execution.yml) | [CQL](crowdstrike-cql/windows-endpoint/clickfix_fake_captcha_shell_execution.cql) | [S1](sentinelone-dv/windows-endpoint/clickfix_fake_captcha_shell_execution.s1ql) |
 | `clipboard_web_markers` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/clipboard_web_markers.yaral) | [Sigma](sigma-rules/windows-endpoint/clipboard_web_markers.yml) | [CQL](crowdstrike-cql/windows-endpoint/clipboard_web_markers.cql) | [S1](sentinelone-dv/windows-endpoint/clipboard_web_markers.s1ql) |
 | `cmstp_temp_profile` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/cmstp_temp_profile.yaral) | [Sigma](sigma-rules/windows-endpoint/cmstp_temp_profile.yml) | [CQL](crowdstrike-cql/windows-endpoint/cmstp_temp_profile.cql) | [S1](sentinelone-dv/windows-endpoint/cmstp_temp_profile.s1ql) |
@@ -828,6 +849,7 @@ detection-rules-repo/
 | `public_service_host_name` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/public_service_host_name.yaral) | [Sigma](sigma-rules/windows-endpoint/public_service_host_name.yml) | [CQL](crowdstrike-cql/windows-endpoint/public_service_host_name.cql) | [S1](sentinelone-dv/windows-endpoint/public_service_host_name.s1ql) |
 | `public_vbs_nologo` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/public_vbs_nologo.yaral) | [Sigma](sigma-rules/windows-endpoint/public_vbs_nologo.yml) | [CQL](crowdstrike-cql/windows-endpoint/public_vbs_nologo.cql) | [S1](sentinelone-dv/windows-endpoint/public_vbs_nologo.s1ql) |
 | `pubprn_remote_script` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/pubprn_remote_script.yaral) | [Sigma](sigma-rules/windows-endpoint/pubprn_remote_script.yml) | [CQL](crowdstrike-cql/windows-endpoint/pubprn_remote_script.cql) | [S1](sentinelone-dv/windows-endpoint/pubprn_remote_script.s1ql) |
+| `quantum_catdv_admin_creation_sqli_shell` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/quantum_catdv_admin_creation_sqli_shell.yaral) | [Sigma](sigma-rules/windows-endpoint/quantum_catdv_admin_creation_sqli_shell.yml) | [CQL](crowdstrike-cql/windows-endpoint/quantum_catdv_admin_creation_sqli_shell.cql) | [S1](sentinelone-dv/windows-endpoint/quantum_catdv_admin_creation_sqli_shell.s1ql) |
 | `ransom_wallpaper_change` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/ransom_wallpaper_change.yaral) | [Sigma](sigma-rules/windows-endpoint/ransom_wallpaper_change.yml) | [CQL](crowdstrike-cql/windows-endpoint/ransom_wallpaper_change.cql) | [S1](sentinelone-dv/windows-endpoint/ransom_wallpaper_change.s1ql) |
 | `ransomware_recovery_denial` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/ransomware_recovery_denial.yaral) | [Sigma](sigma-rules/windows-endpoint/ransomware_recovery_denial.yml) | [CQL](crowdstrike-cql/windows-endpoint/ransomware_recovery_denial.cql) | [S1](sentinelone-dv/windows-endpoint/ransomware_recovery_denial.s1ql) |
 | `rdp_console_redirect` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/rdp_console_redirect.yaral) | [Sigma](sigma-rules/windows-endpoint/rdp_console_redirect.yml) | [CQL](crowdstrike-cql/windows-endpoint/rdp_console_redirect.cql) | [S1](sentinelone-dv/windows-endpoint/rdp_console_redirect.s1ql) |
@@ -902,8 +924,3 @@ detection-rules-repo/
 | `word_encoded_ps` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/word_encoded_ps.yaral) | [Sigma](sigma-rules/windows-endpoint/word_encoded_ps.yml) | [CQL](crowdstrike-cql/windows-endpoint/word_encoded_ps.cql) | [S1](sentinelone-dv/windows-endpoint/word_encoded_ps.s1ql) |
 | `word_template_replace` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/word_template_replace.yaral) | [Sigma](sigma-rules/windows-endpoint/word_template_replace.yml) | [CQL](crowdstrike-cql/windows-endpoint/word_template_replace.cql) | [S1](sentinelone-dv/windows-endpoint/word_template_replace.s1ql) |
 | `zero_width_decode` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/zero_width_decode.yaral) | [Sigma](sigma-rules/windows-endpoint/zero_width_decode.yml) | [CQL](crowdstrike-cql/windows-endpoint/zero_width_decode.cql) | [S1](sentinelone-dv/windows-endpoint/zero_width_decode.s1ql) |
-| `exchange_hybrid_shared_sp_entra_pivot` | `identity-saas` | SIEM Only | [YARA-L](google-secops-yaral/identity-saas/exchange_hybrid_shared_sp_entra_pivot.yaral) | [Sigma](sigma-rules/identity-saas/exchange_hybrid_shared_sp_entra_pivot.yml) | — | — |
-| `chromium_v8_oob_sandbox_escape_child_proc` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/chromium_v8_oob_sandbox_escape_child_proc.yaral) | [Sigma](sigma-rules/windows-endpoint/chromium_v8_oob_sandbox_escape_child_proc.yml) | [CQL](crowdstrike-cql/windows-endpoint/chromium_v8_oob_sandbox_escape_child_proc.cql) | [S1](sentinelone-dv/windows-endpoint/chromium_v8_oob_sandbox_escape_child_proc.s1ql) |
-| `zimbra_snmp_cmd_injection_shell_or_webshell` | `linux-macos` | SIEM + EDR | [YARA-L](google-secops-yaral/linux-macos/zimbra_snmp_cmd_injection_shell_or_webshell.yaral) | [Sigma](sigma-rules/linux-macos/zimbra_snmp_cmd_injection_shell_or_webshell.yml) | [CQL](crowdstrike-cql/linux-macos/zimbra_snmp_cmd_injection_shell_or_webshell.cql) | [S1](sentinelone-dv/linux-macos/zimbra_snmp_cmd_injection_shell_or_webshell.s1ql) |
-| `wordpress_get_page_template_lfi_traversal` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/wordpress_get_page_template_lfi_traversal.yaral) | [Sigma](sigma-rules/waf-load-balancer/wordpress_get_page_template_lfi_traversal.yml) | — | — |
-| `quantum_catdv_admin_creation_sqli_shell` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/quantum_catdv_admin_creation_sqli_shell.yaral) | [Sigma](sigma-rules/windows-endpoint/quantum_catdv_admin_creation_sqli_shell.yml) | [CQL](crowdstrike-cql/windows-endpoint/quantum_catdv_admin_creation_sqli_shell.cql) | [S1](sentinelone-dv/windows-endpoint/quantum_catdv_admin_creation_sqli_shell.s1ql) |

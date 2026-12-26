@@ -1,23 +1,31 @@
-title: "Exchange Hybrid Shared Sp Entra Pivot"
+# Rule name: Exchange hybrid service principal signs in and changes cloud roles or permissions
+# Prerequisites: Sigma backend | Flattened UDM | Entra service principal sign-ins and directory audit logs. Map the same actor object ID to principal.user.userid in both feeds. Pre-filter both streams to verified hybrid principal IDs before correlation.
+# CVE: No specific CVE mapped
+title: Exchange hybrid login
+name: hybrid_sp_login
+logsource:
+    product: exchange_hybrid_udm
+detection:
+    selection: {"metadata.event_type": "USER_LOGIN", "metadata.product_name|re": "(?i)Entra|Azure AD", "principal.ip|re": ".+", "principal.user.userid|re": ".+"}
+    condition: selection
+---
+title: Exchange hybrid change
+name: hybrid_sp_change
+logsource:
+    product: exchange_hybrid_udm
+detection:
+    selection: {"metadata.product_name|re": "(?i)Entra|Azure AD|M365", "metadata.product_event_type|re": "(?i)^(Add member to role|Add app role assignment to service principal|Add delegated permission grant|Consent to application)$", "principal.user.userid|re": ".+"}
+    condition: selection
+---
+title: "Exchange hybrid service principal signs in and changes cloud roles or permissions"
 id: fa669612-9cf1-5f09-8727-85acac86ad0f
 status: experimental
-description: "Detects anomalous Exchange Hybrid shared service principal sign-ins correlated with Entra ID role or application permission changes (CVE-2025-53786, ED 25-02)."
-references:
-  - "CVE-2025-53786, CISA ED 25-02"
-author: Detection Engineering
-date: 2026-12-26
-logsource:
-  product: azure
-  service: signinlogs
-detection:
-  selection:
-    keywords|contains:
-      - "Exchange Online"
-      - "Entra"
-      - "USER_LOGIN"
-      - "GROUP_MODIFICATION"
-  timeframe: 15m
-  condition: selection
-falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
-level: critical
+description: "Exchange hybrid service principal signs in and changes cloud roles or permissions. Investigate as partial evidence. Check approved hybrid provisioning and confirm the affected role, grantee and operation result."
+tags: ["attack.t1098.003"]
+correlation:
+    type: temporal
+    rules: [hybrid_sp_login, hybrid_sp_change]
+    group-by: [principal.user.userid]
+    timespan: 30m
+falsepositives: ["Check approved hybrid provisioning and confirm the affected role, grantee and operation result."]
+level: high

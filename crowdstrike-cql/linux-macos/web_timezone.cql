@@ -17,6 +17,6 @@
 #event_simpleName=ProcessRollup2 event_platform=Lin
 | ImageFileName=/(^|\/)timedatectl$/i
 | ParentBaseFileName=/^(nginx|httpd|apache2|php-fpm)$/i
-| CommandLine=/ show/i
 | CommandLine=/ --property=Timezone/i
+| CommandLine=/ show/i
 | table([@timestamp, cid, aid, ComputerName, UserName, ParentBaseFileName, ImageFileName, TargetProcessId])

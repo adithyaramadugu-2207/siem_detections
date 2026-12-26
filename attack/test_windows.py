@@ -40,3 +40,27 @@ for key, cfg in PLANS.items():
         assert not list(reduce_hits(hits)), key
 
 print(len(PLANS), 'compound window plans replayed')
+
+# Compare indexed windows with the full scan across duplicates, missing values,
+# simultaneous arrivals, inclusive boundaries, partial expiry and scope reuse.
+import correlation_windows as windows
+from unittest.mock import patch
+
+for key in windows.INDEXED:
+    cfg = PLANS[key]
+    role = next(iter(cfg['keys']))
+    span = windows.SECONDS[key]
+    hits = []
+    for i, t in enumerate([1, 1, 2, 3, span + 1, span + 2, span + 3, 4 * span]):
+        for group in ('a', 'b'):
+            item = record(key, role, t)
+            event = item['event']
+            for _, method, field, unit in cfg['metrics'].values():
+                if method == 'count_distinct' and field != 'metadata.event_timestamp.seconds':
+                    event[field] = (0, 0, 0, 1, None, '', 2, 3)[i]
+            event[cfg['keys'][role][0]] = group
+            hits.append(item)
+    actual = list(reduce_hits(hits, 6 * span))
+    with patch.object(windows, 'INDEXED', set()):
+        assert actual and actual == list(reduce_hits(hits, 6 * span)), key
+print(len(windows.INDEXED), 'indexed plans match full scans')

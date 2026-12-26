@@ -1,5 +1,5 @@
 """Reference reducer for matched Sigma input roles. See platform-audit.md."""
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 from pathlib import Path
 from statistics import pstdev
 import argparse
@@ -35,8 +35,9 @@ def compare(plan, hits):
         if not ls or not rs:
             return False
         if op == '>':
-            hits[left] = [r for r in hits[left] if r.get(lf) is not None and r[lf] > min(rs)]
-            hits[right] = [r for r in hits[right] if r.get(rf) is not None and r[rf] < max(ls)]
+            lower, upper = min(rs), max(ls)
+            hits[left] = [r for r in hits[left] if r.get(lf) is not None and r[lf] > lower]
+            hits[right] = [r for r in hits[right] if r.get(rf) is not None and r[rf] < upper]
         elif op == '!=':
             hits[left] = [r for r in hits[left] if r.get(lf) in ls and (len(rs) > 1 or r[lf] not in rs)]
             hits[right] = [r for r in hits[right] if r.get(rf) in rs and (len(ls) > 1 or r[rf] not in ls)]
@@ -60,10 +61,40 @@ def summary(key, group, now, hits):
     yield result
 
 
+def duration(span):
+    return int(span[:-1]) * {'m': 60, 'h': 3600, 's': 1}[span[-1]]
+
+
+SECONDS = {key: duration(plan['window']) for key, plan in PLANS.items()}
+# Only unfiltered single-role counts can use the whole bucket directly.
+INDEXED = {
+    key for key, plan in PLANS.items()
+    if len(plan['keys']) == 1
+    and not any(plan.get(k) for k in ('anchor', 'compare', 'partition', 'absent'))
+    and all(method in ('count', 'count_distinct') for _, method, _, _ in plan['metrics'].values())
+}
+
+
+def update_counts(metrics, counts, row, delta):
+    for alias, (_, method, field, unit) in metrics.items():
+        if method == 'count':
+            continue
+        value = row.get(field)
+        if value in (None, ''):
+            continue
+        if unit:
+            value = value // 3600 % 24 if unit == 'hour' else value // 60 % 60
+        counter = counts[alias]
+        counter[value] += delta
+        if not counter[value]:
+            del counter[value]
+
+
 def reduce_hits(records, watermark=None):
     """Process one tenant in timestamp order. Final watermark certifies complete input."""
     state = defaultdict(lambda: defaultdict(deque))
     queues = defaultdict(deque)
+    indexes = defaultdict(lambda: defaultdict(Counter))
     last = -1
 
     def expire(now):
@@ -74,12 +105,15 @@ def reduce_hits(records, watermark=None):
                 plan = PLANS[key]
                 hits = state[scope]
                 row = hits[role].popleft()
+                if key in INDEXED:
+                    update_counts(plan['metrics'], indexes[scope], row, -1)
                 missing = plan.get('absent', [])
                 if missing and role not in missing and not row.get('_idp_seen') and not any(hits[x] and hits[x][0]['metadata.event_timestamp.seconds'] == t for x in missing):
                     extra = tuple(row[f] for f in plan.get('partition', {}).get(role, []))
                     yield from summary(key, group + extra, t + seconds, {role: [row]})
                 if not any(hits.values()):
                     del state[scope]
+                    indexes.pop(scope, None)
 
     for record in records:
         key, role = INPUTS[record['input']]
@@ -90,8 +124,7 @@ def reduce_hits(records, watermark=None):
             raise ValueError('Input must be sorted by integer event seconds')
         last = now
         yield from expire(now)
-        span = plan['window']
-        seconds = int(span[:-1]) * {'m':60, 'h':3600, 's':1}[span[-1]]
+        seconds = SECONDS[key]
         group = tuple(row[f] for f in plan['keys'][role])
         if not all(group):
             continue
@@ -102,11 +135,19 @@ def reduce_hits(records, watermark=None):
             row = dict(row, _idp_seen=any(bucket[x] for x in missing))
         bucket[role].append(row)
         queues[seconds].append((now, scope, role))
+        if key in INDEXED:
+            counts = indexes[scope]
+            update_counts(plan['metrics'], counts, row, 1)
+            result = dict(family=key, complete=True, group=list(group), event_time=now)
+            for alias, (_, method, _, _) in plan['metrics'].items():
+                result[alias] = len(bucket[role]) if method == 'count' else len(counts[alias])
+            yield result
+            continue
         if plan.get('absent'):
             continue
         if not all(bucket[r] for r in plan['keys']):
             continue
-        hits = {r:list(bucket[r]) for r in plan['keys']}
+        hits = {r:bucket[r] for r in plan['keys']}
         if 'anchor' in plan:
             anchor = plan['anchor']
             if role == anchor:

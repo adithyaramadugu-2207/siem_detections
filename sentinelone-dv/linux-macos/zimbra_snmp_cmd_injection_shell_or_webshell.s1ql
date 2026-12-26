@@ -1,7 +1,14 @@
-// Description: Detects Zimbra SNMP/mail processes spawning OS shells or dropping JSP webshells (CVE-2026-73570).
-// CVE: CVE-2026-73570
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-73570
-// MITRE ATT&CK: T1190, T1059, T1505
-// Severity: CRITICAL
+// Description: Zimbra service launches a suspicious command or writes a JSP file. Investigate as partial evidence. Check mail maintenance, package updates and approved JSP deployments on the server.
+// CVE: No specific CVE mapped
+// Rule name: Zimbra service launches a suspicious command or writes a JSP file
+// Severity: HIGH
+// MITRE ATT&CK: T1059, T1505.003
+// Enterprise visibility: Partial
+// Prerequisites: Linux Zimbra hosts only. Process creation with hostname, child and parent image paths and child arguments. Process branch only. Monitor JSP creation separately.
+// Related YARA-L rule: zimbra_snmp_cmd_injection_shell_or_webshell
 
-ObjectType = "Process" AND EventType = "Process Creation" AND OS = "Linux" AND (SrcProcName ContainsCIS "snmp" OR SrcProcName ContainsCIS "postfix" OR SrcProcName = "java") AND TgtProcName In ("sh", "bash", "dash", "python", "python3", "perl", "curl", "wget") AND (TgtProcCmdLine ContainsCIS "zimbra" OR TgtProcCmdLine ContainsCIS "curl" OR TgtProcCmdLine ContainsCIS "wget" OR TgtProcCmdLine ContainsCIS "base64")
+ObjectType = "Process" AND EventType = "Process Creation"
+AND OS = "Linux"
+AND TgtProcName In ("sh", "bash", "dash", "python", "python3", "perl", "curl", "wget")
+AND SrcProcName In ("zmsnmptrap", "snmptrapd", "snmpd", "postfix", "java", "nginx")
+AND (TgtProcCmdLine ContainsCIS "id" OR TgtProcCmdLine ContainsCIS "whoami" OR TgtProcCmdLine ContainsCIS "curl" OR TgtProcCmdLine ContainsCIS "wget" OR TgtProcCmdLine ContainsCIS "bash" OR TgtProcCmdLine ContainsCIS "base64" OR TgtProcCmdLine ContainsCIS "/opt/zimbra")

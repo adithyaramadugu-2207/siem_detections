@@ -16,7 +16,7 @@
 
 #event_simpleName=ProcessRollup2 event_platform=Lin
 | ImageFileName=/(^|\/)git$/i
-| CommandLine=/ config /i
 | CommandLine=/ --global /i
+| CommandLine=/ config /i
 | CommandLine=/ core\.hooksPath \/tmp\//i
 | table([@timestamp, cid, aid, ComputerName, UserName, ParentBaseFileName, ImageFileName, TargetProcessId])

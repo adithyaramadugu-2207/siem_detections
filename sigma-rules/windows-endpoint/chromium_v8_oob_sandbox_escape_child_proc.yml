@@ -1,24 +1,16 @@
-title: "Chromium V8 Oob Sandbox Escape Child Proc"
+# Rule name: Chromium browser launches a shell, script host or transfer utility
+# Prerequisites: Sigma backend | Flattened UDM | Process creation with hostname, child and parent image paths and child arguments.
+# CVE: No specific CVE mapped
+title: "Chromium browser launches a shell, script host or transfer utility"
 id: 43d4b1af-a50e-5bab-95e0-b0fd408ac743
 status: experimental
-description: "Detects Chromium-based browsers spawning unexpected command/script interpreters indicative of V8 sandbox escape (CVE-2026-11645)."
-references:
-  - "CVE-2026-11645"
-author: Detection Engineering
-date: 2026-12-26
+description: "Chromium browser launches a shell, script host or transfer utility. Investigate as partial evidence. Verify browser automation, developer tooling and registered application handlers."
+tags: ["attack.t1203"]
 logsource:
-  product: windows
-  service: process_creation
+    product: udm
 detection:
-  selection:
-    keywords|contains:
-      - "chrome.exe"
-      - "msedge.exe"
-      - "cmd.exe"
-      - "powershell.exe"
-      - "mshta.exe"
-  timeframe: 15m
-  condition: selection
-falsepositives:
-  - Legitimate administrative or scheduled automation activity matching baseline patterns
-level: critical
+    parent: {"principal.process.file.full_path|re": "(?i)(^|[\\\\/])(chrome\\.exe|msedge\\.exe|brave\\.exe|chrome|msedge|brave)$"}
+    selection: {"metadata.event_type": "PROCESS_LAUNCH", "target.process.file.full_path|re": "(?i)(^|[\\\\/])(cmd\\.exe|powershell\\.exe|pwsh\\.exe|mshta\\.exe|rundll32\\.exe|wscript\\.exe|sh|bash|curl)$"}
+    condition: parent and selection
+falsepositives: ["Verify browser automation, developer tooling and registered application handlers."]
+level: high

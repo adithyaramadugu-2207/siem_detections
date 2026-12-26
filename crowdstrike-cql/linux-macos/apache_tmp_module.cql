@@ -16,8 +16,8 @@
 
 #event_simpleName=ProcessRollup2 event_platform=Lin
 | ImageFileName=/(^|\/)httpd$/i
-| CommandLine=/ -C/i
 | CommandLine=/LoadModule /i
+| CommandLine=/ -C/i
 | CommandLine=/ \/tmp\//i
 | CommandLine=/\.so/i
 | table([@timestamp, cid, aid, ComputerName, UserName, ParentBaseFileName, ImageFileName, TargetProcessId])

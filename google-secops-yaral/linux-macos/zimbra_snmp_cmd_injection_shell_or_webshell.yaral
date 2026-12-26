@@ -1,34 +1,31 @@
-// Description: Detects Zimbra SNMP/mail processes spawning OS shells or dropping JSP webshells (CVE-2026-73570).
-// CVE: CVE-2026-73570
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-73570
-// MITRE ATT&CK: T1190, T1059, T1505
-// Severity: CRITICAL
+// Description: Zimbra service launches a suspicious command or writes a JSP file. Investigate as partial evidence. Check mail maintenance, package updates and approved JSP deployments on the server.
+// CVE: No specific CVE mapped
+// Rule name: Zimbra service launches a suspicious command or writes a JSP file
+// Severity: HIGH
+// MITRE ATT&CK: T1059, T1505.003
+// Enterprise visibility: Partial
+// Prerequisites: Linux Zimbra hosts only. Process creation with hostname, child and parent image paths and child arguments. Collect file creation with writer image and destination for the JSP branch.
+// Required UDM fields: metadata.event_type, principal.hostname, principal.process.file.full_path, target.file.full_path, target.process.command_line, target.process.file.full_path
 
 rule zimbra_snmp_cmd_injection_shell_or_webshell {
   meta:
-    author = "Detection Engineering (@author)"
-    description = "Detects Zimbra SNMP/mail processes spawning OS shells or dropping JSP webshells (CVE-2026-73570)."
-    severity = "CRITICAL"
-    mitre_attack_tactic = "Initial Access, Execution, Persistence"
-    mitre_attack_technique = "T1190, T1059, T1505"
-    reference = "CVE-2026-73570"
+    author = "Detection Engineering"
+    description = "Zimbra service launches a suspicious command or writes a JSP file. Investigate as partial evidence. Check mail maintenance, package updates and approved JSP deployments on the server."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0002 Execution, TA0003 Persistence"
+    mitre_attack_technique = "T1059, T1505.003"
 
   events:
     $e.principal.hostname = $host
-    $e.principal.process.file.full_path = /(zmsnmptrap|snmptrapd|snmpd|postfix|java|nginx)/ nocase
-    (
-      ($e.metadata.event_type = "PROCESS_LAUNCH" and
-       $e.target.process.file.full_path = /\/(sh|bash|dash|python3?|perl|curl|wget)$/ and
-       $e.target.process.command_line = /(id|whoami|curl|wget|bash|base64|\/opt\/zimbra)/ nocase) or
-      ($e.metadata.event_type = "FILE_CREATION" and
-       $e.target.file.full_path = /\/opt\/zimbra\/.*\.jsp$/ nocase)
-    )
+    $e.principal.process.file.full_path = /(^|[\\\/])(zmsnmptrap|snmptrapd|snmpd|postfix|java|nginx)$/ nocase
+    (($e.metadata.event_type = "PROCESS_LAUNCH" and $e.target.process.file.full_path = /(^|[\\\/])(sh|bash|dash|python|python3|perl|curl|wget)$/ nocase and $e.target.process.command_line = /(id|whoami|curl|wget|bash|base64|\/opt\/zimbra)/ nocase) or
+     ($e.metadata.event_type = "FILE_CREATION" and $e.target.file.full_path = /^\/opt\/zimbra\/.*\.jsp$/ nocase))
 
   match:
     $host over 10m
 
   outcome:
-    $risk_score = 94
+    $risk_score = 85
     $cmds = array_distinct($e.target.process.command_line)
     $files = array_distinct($e.target.file.full_path)
 
