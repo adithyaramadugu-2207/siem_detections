@@ -1,0 +1,40 @@
+// Description: Detects anomalous Exchange Hybrid shared service principal sign-ins correlated with Entra ID role or application permission changes (CVE-2025-53786, ED 25-02).
+// CVE: CVE-2025-53786, CISA ED 25-02
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2025-53786
+// MITRE ATT&CK: T1068, T1550, T1552
+// Severity: CRITICAL
+
+rule exchange_hybrid_shared_sp_entra_pivot {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects anomalous Exchange Hybrid shared service principal sign-ins correlated with Entra ID role or application permission changes (CVE-2025-53786, ED 25-02)."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Privilege Escalation, Lateral Movement, Credential Access"
+    mitre_attack_technique = "T1068, T1550, T1552"
+    reference = "CVE-2025-53786, CISA ED 25-02"
+
+  events:
+    $sp.metadata.product_name = /Entra|Azure AD/ nocase
+    $sp.metadata.event_type = "USER_LOGIN"
+    $sp.target.application = /Exchange Online|Office 365 Exchange/ nocase
+    $sp.principal.user.userid = $sp_id
+    $sp.principal.ip = $src_ip
+
+    $aud.metadata.product_name = /Entra|Azure AD|M365/ nocase
+    $aud.principal.user.userid = $sp_id
+    $aud.metadata.event_type = /GROUP_MODIFICATION|USER_RESOURCE_UPDATE_CONTENT|SETTING_MODIFICATION/
+
+  match:
+    $sp_id, $src_ip over 30m
+
+  outcome:
+    $risk_score = 94
+    $source_ips = array_distinct($src_ip)
+    $changes = array_distinct($aud.metadata.product_event_type)
+
+  condition:
+    $sp and $aud
+
+  options:
+    suppression_window = 1h
+}

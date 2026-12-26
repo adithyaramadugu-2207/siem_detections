@@ -1,0 +1,35 @@
+// Description: Detects Chromium-based browsers spawning unexpected command/script interpreters indicative of V8 sandbox escape (CVE-2026-11645).
+// CVE: CVE-2026-11645
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-11645
+// MITRE ATT&CK: T1189, T1203
+// Severity: CRITICAL
+
+rule chromium_v8_oob_sandbox_escape_child_proc {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects Chromium-based browsers spawning unexpected command/script interpreters indicative of V8 sandbox escape (CVE-2026-11645)."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Initial Access, Execution"
+    mitre_attack_technique = "T1189, T1203"
+    reference = "CVE-2026-11645"
+
+  events:
+    $e.principal.hostname = $host
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.process.file.full_path = /(chrome|msedge|brave)(\.exe)?$/ nocase
+    $e.target.process.file.full_path = /(cmd\.exe|powershell\.exe|pwsh\.exe|mshta\.exe|rundll32\.exe|wscript\.exe|\/bin\/sh|\/bin\/bash|curl)$/ nocase
+
+  match:
+    $host over 10m
+
+  outcome:
+    $risk_score = 92
+    $parents = array_distinct($e.principal.process.file.full_path)
+    $cmds = array_distinct($e.target.process.command_line)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

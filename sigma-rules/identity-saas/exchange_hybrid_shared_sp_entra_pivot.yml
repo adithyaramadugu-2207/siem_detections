@@ -1,0 +1,23 @@
+title: "Exchange Hybrid Shared Sp Entra Pivot"
+id: fa669612-9cf1-5f09-8727-85acac86ad0f
+status: experimental
+description: "Detects anomalous Exchange Hybrid shared service principal sign-ins correlated with Entra ID role or application permission changes (CVE-2025-53786, ED 25-02)."
+references:
+  - "CVE-2025-53786, CISA ED 25-02"
+author: Detection Engineering
+date: 2026-12-26
+logsource:
+  product: azure
+  service: signinlogs
+detection:
+  selection:
+    keywords|contains:
+      - "Exchange Online"
+      - "Entra"
+      - "USER_LOGIN"
+      - "GROUP_MODIFICATION"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical

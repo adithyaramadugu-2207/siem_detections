@@ -1,0 +1,7 @@
+// Description: Detects Zimbra SNMP/mail processes spawning OS shells or dropping JSP webshells (CVE-2026-73570).
+// CVE: CVE-2026-73570
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-73570
+// MITRE ATT&CK: T1190, T1059, T1505
+// Severity: CRITICAL
+
+ObjectType = "Process" AND EventType = "Process Creation" AND OS = "Linux" AND (SrcProcName ContainsCIS "snmp" OR SrcProcName ContainsCIS "postfix" OR SrcProcName = "java") AND TgtProcName In ("sh", "bash", "dash", "python", "python3", "perl", "curl", "wget") AND (TgtProcCmdLine ContainsCIS "zimbra" OR TgtProcCmdLine ContainsCIS "curl" OR TgtProcCmdLine ContainsCIS "wget" OR TgtProcCmdLine ContainsCIS "base64")

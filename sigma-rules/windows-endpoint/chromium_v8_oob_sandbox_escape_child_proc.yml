@@ -1,0 +1,24 @@
+title: "Chromium V8 Oob Sandbox Escape Child Proc"
+id: 43d4b1af-a50e-5bab-95e0-b0fd408ac743
+status: experimental
+description: "Detects Chromium-based browsers spawning unexpected command/script interpreters indicative of V8 sandbox escape (CVE-2026-11645)."
+references:
+  - "CVE-2026-11645"
+author: Detection Engineering
+date: 2026-12-26
+logsource:
+  product: windows
+  service: process_creation
+detection:
+  selection:
+    keywords|contains:
+      - "chrome.exe"
+      - "msedge.exe"
+      - "cmd.exe"
+      - "powershell.exe"
+      - "mshta.exe"
+  timeframe: 15m
+  condition: selection
+falsepositives:
+  - Legitimate administrative or scheduled automation activity matching baseline patterns
+level: critical
