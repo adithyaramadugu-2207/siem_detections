@@ -1,6 +1,6 @@
-// Description: Flags setuid mode changes or sudoers file modifications.
+// Description: Chmod arguments request set-ID permissions or a sudoers file changes. Verify the resulting state and review the initiating process and user.
 // CVE: No specific CVE mapped
-// Rule name: Setuid mode changes or sudoers file modifications
+// Rule name: Chmod arguments request set-ID permissions or a sudoers file changes
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
 // Event streams: /(ProcessRollup2|FileWritten)/
 // Query fields: #event_simpleName, ImageFileName, CommandLine, TargetFileName, @timestamp, cid, ComputerName, UserName

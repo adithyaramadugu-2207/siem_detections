@@ -1,6 +1,6 @@
-// Description: A host-specific macOS login window change references a temporary application for reopening.
+// Description: The macOS defaults utility requests a loginwindow relaunch entry referencing a temporary application. Verify the resulting state and review the initiating process and user.
 // CVE: No specific CVE mapped
-// Rule name: Host-specific macOS login window change references a temporary application for reopening
+// Rule name: The macOS defaults utility requests a loginwindow relaunch entry referencing a temporary application
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | macOS
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId

@@ -1,6 +1,6 @@
-// Description: Flags Defender exclusion changes or commands targeting endpoint protection services.
+// Description: Command line references Defender preferences or endpoint protection service control. Verify the resulting state and review the initiating process and user.
 // CVE: No specific CVE mapped
-// Rule name: Defender exclusion changes or commands targeting endpoint protection services
+// Rule name: Command line references Defender preferences or endpoint protection service control
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, CommandLine, @timestamp, cid, ComputerName, UserName, ImageFileName

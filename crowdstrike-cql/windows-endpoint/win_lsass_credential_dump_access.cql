@@ -1,6 +1,6 @@
-// Description: Flags command lines associated with LSASS dumping or credential extraction.
+// Description: Process command line contains credential dumping indicators. Access to LSASS memory is not required.
 // CVE: No specific CVE mapped
-// Rule name: Suspicious LSASS process access or credential dumping command lines
+// Rule name: LSASS process activity or command lines referencing credential dumping tools
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, CommandLine, @timestamp, cid, aid, ComputerName, ImageFileName

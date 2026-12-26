@@ -1,6 +1,6 @@
-// Description: A web worker directly adds an OpenRC service to the default runlevel.
+// Description: A web worker launches rc-update to request an OpenRC service addition to the default runlevel. Verify the resulting state and review the initiating process and user.
 // CVE: No specific CVE mapped
-// Rule name: Web worker directly adds an OpenRC service to the default runlevel
+// Rule name: A web worker launches rc-update to request an OpenRC service addition to the default runlevel
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, event_platform, ImageFileName, ParentBaseFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId

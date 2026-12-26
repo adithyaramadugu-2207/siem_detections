@@ -1,6 +1,6 @@
-// Description: Flags command lines that clear history, stop auditing or delete audit rules.
+// Description: Command line requests shell history removal, audit shutdown or audit rule deletion. Verify the change on the host and inspect the initiating session.
 // CVE: No specific CVE mapped
-// Rule name: Command lines that clear history, stop auditing or delete audit rules
+// Rule name: Command line requests shell history removal, audit shutdown or audit rule deletion
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, CommandLine, @timestamp, cid, ComputerName, UserName

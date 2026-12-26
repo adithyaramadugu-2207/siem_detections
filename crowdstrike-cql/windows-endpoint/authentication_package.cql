@@ -1,6 +1,6 @@
-// Description: Registry utility sets the LSA authentication package list.
+// Description: Reg.exe requests a write to the LSA Authentication Packages value. Verify the resulting state and review the initiating process and user.
 // CVE: No specific CVE mapped
-// Rule name: Registry utility sets the LSA authentication package list
+// Rule name: Reg.exe requests a write to the LSA Authentication Packages value
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId

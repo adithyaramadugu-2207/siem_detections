@@ -1,6 +1,6 @@
-// Description: Flags package tools or Node launching shells or transfer utilities with suspicious arguments.
+// Description: Package manager or Node launches a shell or transfer tool with network or credential markers. Review the arguments and package lifecycle scripts for exposure of environment data.
 // CVE: No specific CVE mapped
-// Rule name: Package tools or Node launching shells or transfer utilities with suspicious arguments
+// Rule name: Package manager or Node launches a shell or transfer tool with network or credential markers
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux or macOS
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ParentBaseFileName, ImageFileName, CommandLine, @timestamp, cid, ComputerName, UserName

@@ -1,6 +1,6 @@
-// Description: Detects ONLYOFFICE Workspace / DocumentServer processes spawning unexpected shells or download utilities (CVE-2026-142119).
+// Description: ONLYOFFICE or DocumentServer process launches a shell or transfer utility. Review scheduled conversions and document processing jobs.
 // CVE: CVE-2026-142119
-// Rule name: ONLYOFFICE Workspace / DocumentServer processes spawning unexpected shells or download utilities
+// Rule name: ONLYOFFICE or DocumentServer process launches a shell or transfer utility
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux or macOS
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ParentBaseFileName, ImageFileName, @timestamp, cid, ComputerName, UserName, CommandLine

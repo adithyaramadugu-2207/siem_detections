@@ -1,8 +1,8 @@
-# Rule name: Agent access denials followed by privileged or data operations
-# Prerequisites: Sigma backend | Metrics aggregations | AI agent identity and cloud API authorization audit
+# Rule name: One identity has five or more denials followed by at least two distinct allowed sensitive operations
+# Prerequisites: Sigma backend | Metrics aggregations | Authorization logs with stable actor IDs and operation names. Scope to agent identities for AI investigations.
 # Log source mapping: flattened UDM | window
 # Route input matches through attack/correlation_windows.py before applying the final selection.
-title: Agent access denials followed by privileged or data operations - input err
+title: "One identity has five or more denials followed by at least two distinct allowed sensitive operations - input err"
 name: ai_agent_cross_plane_error_to_escalation_err
 id: ac40a524-f184-5482-afdb-6216758c0238
 status: experimental
@@ -18,7 +18,7 @@ detection:
   condition: s1 and s2
 level: informational
 ---
-title: Agent access denials followed by privileged or data operations - input ok
+title: "One identity has five or more denials followed by at least two distinct allowed sensitive operations - input ok"
 name: ai_agent_cross_plane_error_to_escalation_ok
 id: bf4b41c5-541e-59ab-aac4-003d4b0f889f
 status: experimental
@@ -38,10 +38,10 @@ detection:
   condition: s1 and s2 and s3 and s4
 level: informational
 ---
-title: "Agent access denials followed by privileged or data operations"
+title: "One identity has five or more denials followed by at least two distinct allowed sensitive operations"
 id: 98afceb0-c0c5-598f-9b45-a549b93ec75f
 status: experimental
-description: Detects autonomous/AI agent or machine identities triggering >=5 access denials followed by >=2 distinct allowed privilege/data actions within 10m.
+description: "One identity has five or more denials followed by at least two distinct allowed sensitive operations. The window is ten minutes. Confirm agent ownership and review access to secrets, roles, policies or pod execution."
 author: Detection Engineering
 date: 2026-12-23
 logsource:

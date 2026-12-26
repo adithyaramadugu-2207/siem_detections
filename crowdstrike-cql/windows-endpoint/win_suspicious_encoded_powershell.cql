@@ -1,6 +1,6 @@
-// Description: Flags PowerShell launches with encoding, hidden window or policy bypass options.
+// Description: PowerShell arguments include encoding, hidden window or policy bypass markers. Inspect the complete arguments and execution result.
 // CVE: No specific CVE mapped
-// Rule name: PowerShell launches with encoding, hidden window or policy bypass options
+// Rule name: PowerShell arguments include encoding, hidden window or policy bypass markers
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, ComputerName, UserName

@@ -1,6 +1,6 @@
-// Description: Detects unprivileged Linux processes from user-writable paths spawning root shells or BPF privilege-escalation indicators (CVE-2026-52910).
+// Description: A process under a temporary or home directory launches a Linux shell or Python as root. Verify parent privileges and how the child obtained root access.
 // CVE: CVE-2026-52910
-// Rule name: Linux root shell or BPF activity from user-writable paths
+// Rule name: A process under a temporary or home directory launches a Linux shell or Python as root
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, event_platform, UID, cid, aid, ImageFileName, ParentProcessId, TargetProcessId, UserName, CommandLine, ComputerName

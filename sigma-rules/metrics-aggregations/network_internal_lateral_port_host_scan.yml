@@ -1,10 +1,10 @@
-# Rule name: Internal host probing >=15 distinct internal targets across >=3 lateral-movement ports within 10m
+# Rule name: One internal IP contacts at least 15 internal targets across three or more remote access ports in ten minutes
 # Prerequisites: Sigma backend | Metrics aggregations | Network flow records with per-connection counters
 # Escalation: score 92 when $distinct_hosts >= 30 and $distinct_ports >= 4 in the same window. See attack/tuning.csv for backend metrics.
 # Log source mapping: flattened UDM | window
 # Reference membership (ref.NAME): internal_source_networks, internal_target_networks
 # Route input matches through attack/correlation_windows.py before applying the final selection.
-title: Internal host probing >=15 distinct internal targets across >=3 lateral-movement ports within 10m - input e
+title: "One internal IP contacts at least 15 internal targets across three or more remote access ports in ten minutes - input e"
 name: network_internal_lateral_port_host_scan_e
 id: fcd9be9e-0e91-5bde-b5a4-ad5a193168c3
 status: experimental
@@ -40,11 +40,10 @@ detection:
   condition: s1 and s2 and s3 and s4 and s5 and (s6 or s7 or s8 or s9 or s10 or s11 or s12)
 level: medium
 ---
-title: "Internal host probing >=15 distinct internal targets across >=3 lateral-movement ports within 10m"
+title: "One internal IP contacts at least 15 internal targets across three or more remote access ports in ten minutes"
 id: 4c4e8608-4aae-53ea-88b1-80fa30d9ece6
 status: experimental
-description: Detects an internal host probing >=15 distinct internal targets across >=3 lateral-movement ports within 10m. Addresses rapid internal discovery and lateral movement in <30m ransomware
-  intrusions. Threshold separates normal file-server access from sweeps. Assumes internal firewall/NDR logs.
+description: "One internal IP contacts at least 15 internal targets across three or more remote access ports in ten minutes. Connections on the selected ports may reflect scanning or administration. Review the source role."
 author: Detection Engineering
 date: 2026-12-23
 tags:

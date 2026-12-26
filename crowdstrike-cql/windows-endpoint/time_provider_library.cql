@@ -1,6 +1,6 @@
-// Description: Registry console sets a time provider DLL.
+// Description: Reg.exe requests a Windows time provider DLL change. Verify the resulting state and review the initiating process and user.
 // CVE: No specific CVE mapped
-// Rule name: Registry console sets a time provider DLL
+// Rule name: Reg.exe requests a Windows time provider DLL change
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId

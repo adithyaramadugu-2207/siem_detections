@@ -1,6 +1,6 @@
-// Description: IIS administration utility installs a native module from a public user directory.
+// Description: AppCmd requests IIS module installation with a DLL path under Users Public. Confirm the module was registered and loaded.
 // CVE: No specific CVE mapped
-// Rule name: IIS administration utility installs a native module from a public user directory
+// Rule name: AppCmd requests IIS module installation with a DLL path under Users Public
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId

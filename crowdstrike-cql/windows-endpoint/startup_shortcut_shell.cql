@@ -1,6 +1,6 @@
-// Description: PowerShell saves a startup shortcut with encoded command arguments.
+// Description: PowerShell references saving a startup shortcut with encoded command arguments. Verify the resulting state and review the initiating process and user.
 // CVE: No specific CVE mapped
-// Rule name: PowerShell saves a startup shortcut with encoded command arguments
+// Rule name: PowerShell references saving a startup shortcut with encoded command arguments
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId

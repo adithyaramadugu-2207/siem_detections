@@ -1,6 +1,6 @@
-// Description: Detects low-and-slow C2 beaconing using low standard deviation (stddev) in outbound byte sizes across repeated flows to a single external IP over 2h.
+// Description: At least 24 small outbound flows show little variation in bytes sent. For one IP pair in two hours, each flow sends under 4096 bytes and the standard deviation is below 50 bytes. Review the timing separately.
 // CVE: No specific CVE mapped
-// Rule name: Repeated outbound flows with unusually uniform byte counts
+// Rule name: At least 24 small outbound flows show little variation in bytes sent
 // Prerequisites: Google SecOps | Metrics aggregations | Network flow records with per-connection counters
 // UDM events and products: NETWORK_CONNECTION
 // Required UDM fields: metadata.event_type, network.direction, network.sent_bytes, principal.ip, target.ip, metadata.id
@@ -13,7 +13,7 @@
 rule repeated_outbound_flows_with_unusually_uniform_byte_counts {
   meta:
     author = "Detection Engineering"
-    description = "Detects low-and-slow C2 beaconing using low standard deviation (stddev) in outbound byte sizes across repeated flows to a single external IP over 2h."
+    description = "At least 24 small outbound flows show little variation in bytes sent. For one IP pair in two hours, each flow sends under 4096 bytes and the standard deviation is below 50 bytes. Review the timing separately."
     severity = "MEDIUM"
 
   events:

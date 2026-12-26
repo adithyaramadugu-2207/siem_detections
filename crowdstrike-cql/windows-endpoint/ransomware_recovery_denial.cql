@@ -1,6 +1,6 @@
-// Description: Flags commands that delete recovery data or disable Windows recovery.
+// Description: Command line requests shadow copy or backup catalog deletion or a BCDEdit recovery disable operation. Check command results and whether recovery options changed.
 // CVE: No specific CVE mapped
-// Rule name: Commands that delete recovery data or disable Windows recovery
+// Rule name: Command line requests shadow copy or backup catalog deletion or a BCDEdit recovery disable operation
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, CommandLine, @timestamp, cid, ComputerName, UserName, ParentBaseFileName, ImageFileName

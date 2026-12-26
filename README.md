@@ -20,6 +20,12 @@ The [overlap review](attack/overlaps.md) consolidated four narrower alerts into 
 
 ### Find and deploy a rule
 
+### What each alert means
+
+Use the [name audit](attack/name-audit.csv) to compare all 820 family titles with their SecOps event fields, grouping, time window and alert condition. Filter **Review** to **Revised** for 83 corrected families. **Screened** means the consistency checks did not lead to an edit. The table records the previous titles for migration. Full event predicates and thresholds are in the linked rule paths.
+
+A command requesting a change does not establish success. Events grouped by host may involve different users or processes. Check each endpoint query for its supported branch. For example, the Zimbra endpoint queries cover process launches while SecOps also checks JSP creation. Use the family ID or Sigma UUID for integrations. Existing SecOps identifiers remain stable, even where historical names describe an investigation hypothesis.
+
 Search the [rule name and prerequisite catalog](attack/rule-names.csv) by behavior, log source or family ID. The family ID matches the filename without its extension. For older paths, drop the leading administrative label (ckc, p1 through p3, v20, gap, review, parent, audit, priority, signal, watch, detect or metrics) and its underscore. Use windows_security_log_clear and linux_log_file_shred for the two log-specific exceptions. The repeated POST rule is now part of proxy_high_volume_http_post_exfil. The Kubernetes cluster binding declaration is now kubernetes_cluster_admin_binding_created. Update external references when migrating. Sigma UUIDs are unchanged.
 
 - **Google SecOps** — Verify parser output against the listed UDM fields and populate the named reference lists. Check that joined events share the expected keys. Specialized evidence streams require upstream collection.

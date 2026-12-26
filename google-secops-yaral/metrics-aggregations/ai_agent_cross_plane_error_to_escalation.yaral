@@ -1,7 +1,7 @@
-// Description: Detects autonomous/AI agent or machine identities triggering >=5 access denials followed by >=2 distinct allowed privilege/data actions within 10m.
+// Description: One identity has five or more denials followed by at least two distinct allowed sensitive operations. The window is ten minutes. Confirm agent ownership and review access to secrets, roles, policies or pod execution.
 // CVE: No specific CVE mapped
-// Rule name: Agent access denials followed by privileged or data operations
-// Prerequisites: Google SecOps | Metrics aggregations | AI agent identity and cloud API authorization audit
+// Rule name: One identity has five or more denials followed by at least two distinct allowed sensitive operations
+// Prerequisites: Google SecOps | Metrics aggregations | Authorization logs with stable actor IDs and operation names. Scope to agent identities for AI investigations.
 // Required UDM fields: principal.user.userid, security_result.action, metadata.product_event_type, metadata.event_timestamp.seconds, metadata.id
 // Severity: CRITICAL
 // Original tags: T1078, T1098
@@ -12,7 +12,7 @@
 rule agent_access_denials_followed_by_privileged_or_data_operations {
   meta:
     author = "Detection Engineering"
-    description = "Detects autonomous/AI agent or machine identities triggering >=5 access denials followed by >=2 distinct allowed privilege/data actions within 10m."
+    description = "One identity has five or more denials followed by at least two distinct allowed sensitive operations. The window is ten minutes. Confirm agent ownership and review access to secrets, roles, policies or pod execution."
     severity = "CRITICAL"
 
   events:

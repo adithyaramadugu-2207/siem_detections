@@ -1,6 +1,6 @@
-// Description: Packet capture spans interfaces and writes to shared memory.
+// Description: tcpdump requests capture on all interfaces with an output path under /dev/shm. Check for an actual capture file and authorized diagnostics.
 // CVE: No specific CVE mapped
-// Rule name: Packet capture spans interfaces and writes to shared memory
+// Rule name: tcpdump requests capture on all interfaces with an output path under /dev/shm
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId

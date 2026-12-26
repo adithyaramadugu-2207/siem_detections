@@ -1,6 +1,6 @@
-// Description: AutoIt runs with a downloaded script path.
+// Description: AutoIt launches with an AU3 script path under Downloads. Verify the resulting state and review the initiating process and user.
 // CVE: No specific CVE mapped
-// Rule name: AutoIt runs with a downloaded script path
+// Rule name: AutoIt launches with an AU3 script path under Downloads
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId

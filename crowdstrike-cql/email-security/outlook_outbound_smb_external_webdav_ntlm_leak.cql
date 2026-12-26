@@ -1,6 +1,6 @@
-// Description: Detects OUTLOOK.EXE initiating outbound SMB (445/139) or suspicious external WebDAV connections for Net-NTLMv2 capture (CVE-2026-124194).
+// Description: Outlook initiates outbound traffic on port 80, 139 or 445 outside RFC 1918 address ranges. Verify the protocol and authentication exchange before investigating a possible credential leak.
 // CVE: CVE-2026-124194
-// Rule name: OUTLOOK.EXE initiating outbound SMB (445/139) or suspicious external WebDAV connections for Net-NTLMv2 capture
+// Rule name: Outlook initiates outbound traffic on port 80, 139 or 445 outside RFC 1918 address ranges
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Email security
 // Event streams: NetworkConnectIP4, ProcessRollup2
 // Query fields: ContextProcessId, TargetProcessId, aid, #event_simpleName, ImageFileName, RemotePort, RemoteAddressIP4, @timestamp, cid, ComputerName, UserName

@@ -1,6 +1,6 @@
-// Description: Preferences utility writes a macOS login hook.
+// Description: The macOS defaults utility requests a LoginHook write for loginwindow. Verify the preference was saved and inspect the referenced script.
 // CVE: No specific CVE mapped
-// Rule name: Preferences utility writes a macOS login hook
+// Rule name: The macOS defaults utility requests a LoginHook write for loginwindow
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId

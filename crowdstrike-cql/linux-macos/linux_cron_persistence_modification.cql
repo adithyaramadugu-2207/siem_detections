@@ -1,6 +1,6 @@
-// Description: Flags cron file changes or interactive crontab editing.
+// Description: Cron file activity or a command requesting crontab editing. Verify the resulting state and review the initiating process and user.
 // CVE: No specific CVE mapped
-// Rule name: Cron file changes or interactive crontab editing
+// Rule name: Cron file activity or a command requesting crontab editing
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
 // Event streams: /(ProcessRollup2|FileWritten)/
 // Query fields: #event_simpleName, TargetFileName, CommandLine, @timestamp, cid, ComputerName, UserName

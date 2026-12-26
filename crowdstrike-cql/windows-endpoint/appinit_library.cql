@@ -1,6 +1,6 @@
-// Description: Registry console sets an AppInit DLL path.
+// Description: Reg.exe requests an AppInit DLL path change. Verify the resulting state and review the initiating process and user.
 // CVE: No specific CVE mapped
-// Rule name: Registry console sets an AppInit DLL path
+// Rule name: Reg.exe requests an AppInit DLL path change
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId

@@ -1,6 +1,6 @@
-// Description: Zimbra service launches a suspicious command or writes a JSP file. Investigate as partial evidence. Check mail maintenance, package updates and approved JSP deployments on the server.
+// Description: A service on a Zimbra server launches an interpreter or transfer utility with command markers. This query covers only process creation.
 // CVE: No specific CVE mapped
-// Rule name: Zimbra service launches a suspicious command or writes a JSP file
+// Rule name: Zimbra service launches an interpreter or transfer tool with command markers or creates a JSP file
 // Severity: HIGH
 // MITRE ATT&CK: T1059, T1505.003
 // Enterprise visibility: Partial

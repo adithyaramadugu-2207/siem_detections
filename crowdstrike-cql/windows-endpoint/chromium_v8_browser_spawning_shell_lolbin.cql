@@ -1,6 +1,6 @@
-// Description: Detects Chromium-based browsers spawning command/script interpreters or LOLBins indicative of post-exploit sandbox escape (CVE-2026-85046).
+// Description: Chromium browser launches a command interpreter, script host, DLL loader or curl. Check browser extensions and protocol handlers before attributing exploitation.
 // CVE: CVE-2026-85046
-// Rule name: Chromium-based browsers spawning command/script interpreters or LOLBins
+// Rule name: Chromium browser launches a command interpreter, script host, DLL loader or curl
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ParentBaseFileName, ImageFileName, @timestamp, cid, ComputerName, UserName, CommandLine

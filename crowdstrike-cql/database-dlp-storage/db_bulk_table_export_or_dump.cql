@@ -1,6 +1,6 @@
-// Description: Flags launches of database dump or export utilities.
+// Description: Launch of mysqldump, pg_dump, bcp or sqlcmd. Review arguments and output files to determine whether a database export occurred.
 // CVE: No specific CVE mapped
-// Rule name: Launches of database dump or export utilities
+// Rule name: Launch of mysqldump, pg_dump, bcp or sqlcmd
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Database, DLP and storage
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, @timestamp, cid, ComputerName, UserName, CommandLine

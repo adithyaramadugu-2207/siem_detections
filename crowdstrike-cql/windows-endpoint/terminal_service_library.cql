@@ -1,6 +1,6 @@
-// Description: Registry console sets the Terminal Services library.
+// Description: Reg.exe requests a Terminal Services ServiceDll change. Verify the resulting state and review the initiating process and user.
 // CVE: No specific CVE mapped
-// Rule name: Registry console sets the Terminal Services library
+// Rule name: Reg.exe requests a Terminal Services ServiceDll change
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId

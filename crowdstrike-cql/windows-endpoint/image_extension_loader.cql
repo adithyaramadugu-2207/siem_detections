@@ -1,6 +1,6 @@
-// Description: The DLL loader references an export on a downloaded file with a JPEG extension.
+// Description: Rundll32 arguments reference a Downloads path and a JPEG filename followed by a comma. Check the file type, origin and export invocation.
 // CVE: No specific CVE mapped
-// Rule name: DLL loader references an export on a downloaded file with a JPEG extension
+// Rule name: Rundll32 arguments reference a Downloads path and a JPEG filename followed by a comma
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId

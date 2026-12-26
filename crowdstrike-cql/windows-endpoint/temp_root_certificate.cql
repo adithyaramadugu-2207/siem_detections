@@ -1,6 +1,6 @@
-// Description: Certificate utility adds a temporary CER file to a root trust store.
+// Description: Certutil requests adding a CER file from a temporary path to a root trust store. Verify the resulting state and review the initiating process and user.
 // CVE: No specific CVE mapped
-// Rule name: Certificate utility adds a temporary CER file to a root trust store
+// Rule name: Certutil requests adding a CER file from a temporary path to a root trust store
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId

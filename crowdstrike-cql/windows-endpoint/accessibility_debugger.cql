@@ -1,6 +1,6 @@
-// Description: Registry console sets a debugger for the Sticky Keys executable.
+// Description: Reg.exe requests a debugger for the Sticky Keys executable. Verify the resulting state and review the initiating process and user.
 // CVE: No specific CVE mapped
-// Rule name: Registry console sets a debugger for the Sticky Keys executable
+// Rule name: Reg.exe requests a debugger for the Sticky Keys executable
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId

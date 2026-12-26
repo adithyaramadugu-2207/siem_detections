@@ -1,6 +1,6 @@
-// Description: Registry console writes the LSA security package list.
+// Description: Reg.exe requests a write to the LSA Security Packages value. Confirm the registry change and inspect any referenced security providers.
 // CVE: No specific CVE mapped
-// Rule name: Registry console writes the LSA security package list
+// Rule name: Reg.exe requests a write to the LSA Security Packages value
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId

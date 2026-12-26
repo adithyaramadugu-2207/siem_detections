@@ -1,6 +1,6 @@
-// Description: Service Control creates a service referencing a temporary path.
+// Description: Sc.exe requests service creation with a binary path argument containing temp. Confirm service registration and validate the executable path and permissions.
 // CVE: No specific CVE mapped
-// Rule name: Service Control creates a service referencing a temporary path
+// Rule name: Sc.exe requests service creation with a binary path argument containing temp
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, ParentBaseFileName, TargetProcessId

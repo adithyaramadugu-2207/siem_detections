@@ -1,6 +1,6 @@
-// Description: AppleScript simulates keyboard input in a command referencing Terminal and an HTTPS download.
+// Description: AppleScript arguments reference System Events keystrokes, Terminal, curl and HTTPS. Confirm whether simulated input or a download occurred.
 // CVE: No specific CVE mapped
-// Rule name: AppleScript simulates keyboard input in a command referencing Terminal and an HTTPS download
+// Rule name: AppleScript arguments reference System Events keystrokes, Terminal, curl and HTTPS
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId

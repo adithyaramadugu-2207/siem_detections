@@ -1,6 +1,6 @@
-// Description: Registry console adds a library to AppCertDLLs.
+// Description: Reg.exe requests an AppCertDLLs library addition. Verify the resulting state and review the initiating process and user.
 // CVE: No specific CVE mapped
-// Rule name: Registry console adds a library to AppCertDLLs
+// Rule name: Reg.exe requests an AppCertDLLs library addition
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, TargetProcessId

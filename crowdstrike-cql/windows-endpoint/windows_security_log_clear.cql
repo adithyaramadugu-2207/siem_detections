@@ -1,6 +1,6 @@
-// Description: Windows event utility clears the Security log.
+// Description: Wevtutil arguments request clearing the Windows Security log. Verify the resulting state and review the initiating process and user.
 // CVE: No specific CVE mapped
-// Rule name: Windows event utility clears the Security log
+// Rule name: Wevtutil arguments request clearing the Windows Security log
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
 // Query fields: #event_simpleName, ImageFileName, CommandLine, @timestamp, cid, aid, ComputerName, UserName, ParentBaseFileName, TargetProcessId
