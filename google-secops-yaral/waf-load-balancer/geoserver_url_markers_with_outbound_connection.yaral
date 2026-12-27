@@ -1,0 +1,46 @@
+// Description: GeoServer request markers coincide with an outbound connection on the same host. Review the request and network destination within 15 minutes to assess possible injection.
+// CVE: CVE-2026-120705, CVE-2026-129243
+// Rule name: GeoServer request markers coincide with an outbound connection on the same host
+// Prerequisites: Google SecOps | WAF and load balancer | Inbound WAF or reverse proxy access logs with network connection logs
+// UDM events and products: NETWORK_HTTP, NETWORK_CONNECTION
+// Required UDM fields: metadata.event_type, target.hostname, target.url, principal.hostname, network.direction, target.port, target.ip
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-120705
+// MITRE ATT&CK: T1190
+// Enterprise visibility: Partial
+// Severity: HIGH
+// Triage: Authorized web assessment or malformed application traffic. Check client, path, enforcement, response status and backend execution.
+
+rule geoserver_url_markers_with_outbound_connection {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "GeoServer request markers coincide with an outbound connection on the same host. Review the request and network destination within 15 minutes to assess possible injection."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0001 Initial Access"
+    mitre_attack_technique = "T1190"
+    reference = "CVE-2026-120705, CVE-2026-129243"
+
+  events:
+    $http.metadata.event_type = "NETWORK_HTTP"
+    $http.target.hostname = $geo_host
+    $http.target.url = /(\/geoserver\/.*(GetFeatureById|ENTITY|file:\/\/|;\/|\.\.\/))/ nocase
+
+    $net.metadata.event_type = "NETWORK_CONNECTION"
+    $net.principal.hostname = $geo_host
+    $net.network.direction = "OUTBOUND"
+    $net.target.port != 53
+    $net.target.port != 123
+
+  match:
+    $geo_host over 15m
+
+  outcome:
+    $risk_score = 86
+    $urls = array_distinct($http.target.url)
+    $dest_ips = array_distinct($net.target.ip)
+
+  condition:
+    $http and $net
+
+  options:
+    suppression_window = 1h
+}

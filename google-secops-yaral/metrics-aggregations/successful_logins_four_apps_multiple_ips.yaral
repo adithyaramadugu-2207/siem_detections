@@ -1,0 +1,43 @@
+// Description: One account signs in successfully to at least four applications from two or more IPs in 20 minutes. Review source attribution and expected single sign-on activity.
+// CVE: No specific CVE mapped
+// Rule name: One account signs in successfully to at least four applications from two or more IPs in 20 minutes
+// Prerequisites: Google SecOps | Metrics aggregations | Directory or identity provider authentication audit with authentication logs
+// UDM events and products: USER_LOGIN
+// Required UDM fields: metadata.event_type, security_result.action, principal.user.userid, target.application, principal.ip
+// Severity: MEDIUM
+// Original tags: T1550.001, T1528
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+// Triage: Shared exits, browser retries or identity synchronization. Review device, sign-in status, client and principal history.
+
+rule successful_logins_four_apps_multiple_ips {
+  meta:
+    author = "Detection Engineering"
+    description = "One account signs in successfully to at least four applications from two or more IPs in 20 minutes. Review source attribution and expected single sign-on activity."
+    severity = "MEDIUM"
+
+  events:
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.security_result.action = "ALLOW"
+    $e.principal.user.userid = $user
+    $e.target.application = $app
+    $e.principal.ip = $src_ip
+    $user != ""
+    $app != ""
+    $src_ip != ""
+
+  match:
+    $user over 20m
+
+  outcome:
+    $risk_score = 60
+    $distinct_apps = count_distinct($app)
+    $distinct_ips = count_distinct($src_ip)
+    $apps = array_distinct($app)
+
+  condition:
+    $e and $distinct_apps >= 4 and $distinct_ips >= 2
+
+  options:
+    suppression_window = 2h
+}

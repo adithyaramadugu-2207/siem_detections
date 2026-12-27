@@ -1,0 +1,46 @@
+# Rule name: One host runs at least three recovery or disk wipe commands with at least two distinct command lines in ten minutes
+# Prerequisites: Sigma backend | Metrics aggregations | Endpoint process creation with image and command line
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: "One host runs at least three recovery or disk wipe commands with at least two distinct command lines in ten minutes - input e"
+name: repeated_recovery_or_disk_wipe_commands_e
+id: 8e0c9370-0efc-53a0-a4e9-a715e923f013
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.process.command_line|re: .+
+  s2:
+    principal.hostname|re: .+
+  s3:
+    metadata.event_type: PROCESS_LAUNCH
+  s4:
+    target.process.command_line|re: (?i)(vssadmin.*delete\s+shadows|wmic.*shadowcopy\s+delete|wbadmin\s+delete\s+catalog|bcdedit.*recoveryenabled\s+no|cipher\s+/w)
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
+title: "One host runs at least three recovery or disk wipe commands with at least two distinct command lines in ten minutes"
+id: 64c0453a-9750-5a15-9851-f0894dbaaaf5
+status: experimental
+description: "One host runs at least three recovery or disk wipe commands with at least two distinct command lines in ten minutes. Verify shadow copy, backup catalog, recovery setting and free space changes."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+- attack.impact
+- attack.t1490
+logsource:
+  product: udm
+  service: correlated_windows
+detection:
+  selection:
+    family: repeated_recovery_or_disk_wipe_commands
+    complete: true
+    event_count|gte: 3
+    distinct_cmds|gte: 2
+  condition: selection
+falsepositives:
+- "Software packaging, security agents or recovery drills. Verify signer, parent process, affected paths and recovery state."
+level: critical

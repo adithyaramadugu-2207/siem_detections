@@ -1,0 +1,12 @@
+// Description: Launch of mysqldump, pg_dump, bcp or sqlcmd. Review arguments and output files to determine whether a database export occurred.
+// CVE: No specific CVE mapped
+// Rule name: Launch of mysqldump, pg_dump, bcp or sqlcmd
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Database, DLP and storage
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName
+// Related YARA-L rule: database_dump_or_sql_client_launch
+// Severity: MEDIUM
+// MITRE ATT&CK: T1213.006
+// Enterprise visibility: Partial
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName In ("mysqldump", "mysqldump.exe", "pg_dump", "pg_dump.exe", "bcp.exe")

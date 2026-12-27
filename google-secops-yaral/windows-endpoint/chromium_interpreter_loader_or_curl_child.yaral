@@ -1,0 +1,41 @@
+// Description: Chromium browser launches a command interpreter, script host, DLL loader or curl. Check browser extensions and protocol handlers before attributing exploitation.
+// CVE: CVE-2026-85046
+// Rule name: Chromium browser launches a command interpreter, script host, DLL loader or curl
+// Prerequisites: Google SecOps | Windows | Endpoint process creation with image and command line
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: principal.hostname, metadata.event_type, principal.process.file.full_path, target.process.file.full_path, target.process.command_line
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-85046
+// MITRE ATT&CK: T1203
+// Enterprise visibility: Partial
+// Severity: CRITICAL
+// Triage: Software packaging, security agents or recovery drills. Verify signer, parent process, affected paths and recovery state.
+
+rule chromium_interpreter_loader_or_curl_child {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Chromium browser launches a command interpreter, script host, DLL loader or curl. Check browser extensions and protocol handlers before attributing exploitation."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "TA0002 Execution"
+    mitre_attack_technique = "T1203"
+    reference = "CVE-2026-85046"
+
+  events:
+    $e.principal.hostname = $host
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.process.file.full_path = /(chrome|msedge|brave)(\.exe)?$/ nocase
+    $e.target.process.file.full_path = /(cmd\.exe|powershell\.exe|pwsh\.exe|mshta\.exe|rundll32\.exe|wscript\.exe|\/bin\/sh|\/bin\/bash|curl)$/ nocase
+
+  match:
+    $host over 10m
+
+  outcome:
+    $risk_score = 92
+    $parents = array_distinct($e.principal.process.file.full_path)
+    $cmds = array_distinct($e.target.process.command_line)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

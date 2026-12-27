@@ -1,0 +1,43 @@
+// Description: At least 20 object read events report over 1 GiB sent by one cloud identity and source IP in one hour. Confirm the byte direction in the storage parser and investigate the recipient.
+// CVE: No specific CVE mapped
+// Rule name: At least 20 object read events report over 1 GiB sent by one cloud identity and source IP in one hour
+// Prerequisites: Google SecOps | Metrics aggregations | Object storage access logs with sent byte counters
+// Required UDM fields: metadata.vendor_name, metadata.product_event_type, network.sent_bytes, principal.user.userid, principal.ip, metadata.id
+// Severity: HIGH
+// Original tags: T1530
+// MITRE ATT&CK: T1530
+// Enterprise visibility: Partial
+// Triage: Backup jobs and initial synchronization. Verify the approved device, object ownership and actual transfer destination.
+
+rule cloud_object_reads_over_one_gib {
+  meta:
+    author = "Detection Engineering"
+    description = "At least 20 object read events report over 1 GiB sent by one cloud identity and source IP in one hour. Confirm the byte direction in the storage parser and investigate the recipient."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0009 Collection"
+    mitre_attack_technique = "T1530"
+
+  events:
+    $e.metadata.vendor_name = /Amazon|Microsoft|Google/ nocase
+    $e.metadata.product_event_type = /(GetObject|GetBlob|storage\.objects\.get)/ nocase
+    $e.network.sent_bytes > 0
+    $e.principal.user.userid = $actor
+    $e.principal.ip = $src_ip
+    $actor != ""
+    $src_ip != ""
+
+  match:
+    $actor, $src_ip over 1h
+
+  outcome:
+    $risk_score = 80
+    $total_bytes = sum($e.network.sent_bytes)
+    $avg_bytes = avg($e.network.sent_bytes)
+    $read_count = count($e.metadata.id)
+
+  condition:
+    $e and $total_bytes > 1073741824 and $read_count >= 20
+
+  options:
+    suppression_window = 2h
+}

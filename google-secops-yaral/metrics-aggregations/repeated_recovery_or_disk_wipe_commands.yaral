@@ -1,0 +1,43 @@
+// Description: One host runs at least three recovery or disk wipe commands with at least two distinct command lines in ten minutes. Verify shadow copy, backup catalog, recovery setting and free space changes.
+// CVE: No specific CVE mapped
+// Rule name: One host runs at least three recovery or disk wipe commands with at least two distinct command lines in ten minutes
+// Prerequisites: Google SecOps | Metrics aggregations | Endpoint process creation with image and command line
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.command_line, metadata.id
+// Severity: CRITICAL
+// Original tags: T1490
+// MITRE ATT&CK: T1490
+// Enterprise visibility: Partial
+// Triage: Software packaging, security agents or recovery drills. Verify signer, parent process, affected paths and recovery state.
+
+rule repeated_recovery_or_disk_wipe_commands {
+  meta:
+    author = "Detection Engineering"
+    description = "One host runs at least three recovery or disk wipe commands with at least two distinct command lines in ten minutes. Verify shadow copy, backup catalog, recovery setting and free space changes."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "TA0040 Impact"
+    mitre_attack_technique = "T1490"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.command_line = /(vssadmin.*delete\s+shadows|wmic.*shadowcopy\s+delete|wbadmin\s+delete\s+catalog|bcdedit.*recoveryenabled\s+no|cipher\s+\/w)/ nocase
+    $e.target.process.command_line = $cmd
+    $host != ""
+    $cmd != ""
+
+  match:
+    $host over 10m
+
+  outcome:
+    $risk_score = 96
+    $event_count = count($e.metadata.id)
+    $distinct_cmds = count_distinct($cmd)
+    $commands = array_distinct($cmd)
+
+  condition:
+    $e and $event_count >= 3 and $distinct_cmds >= 2
+
+  options:
+    suppression_window = 30m
+}

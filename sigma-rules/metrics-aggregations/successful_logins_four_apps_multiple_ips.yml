@@ -1,0 +1,45 @@
+# Rule name: One account signs in successfully to at least four applications from two or more IPs in 20 minutes
+# Prerequisites: Sigma backend | Metrics aggregations | Directory or identity provider authentication audit with authentication logs
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: "One account signs in successfully to at least four applications from two or more IPs in 20 minutes - input e"
+name: successful_logins_four_apps_multiple_ips_e
+id: 0619c114-6db9-5c56-b8d0-f0d3a093391f
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.application|re: .+
+  s2:
+    principal.ip|re: .+
+  s3:
+    principal.user.userid|re: .+
+  s4:
+    metadata.event_type: USER_LOGIN
+  s5:
+    security_result.action: ALLOW
+  condition: s1 and s2 and s3 and s4 and s5
+level: informational
+---
+title: "One account signs in successfully to at least four applications from two or more IPs in 20 minutes"
+id: c67a3596-aa4e-5fdd-8a50-f24ca730bb9e
+status: experimental
+description: "One account signs in successfully to at least four applications from two or more IPs in 20 minutes. Review source attribution and expected single sign-on activity."
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: udm
+  service: correlated_windows
+detection:
+  selection:
+    family: successful_logins_four_apps_multiple_ips
+    complete: true
+    distinct_apps|gte: 4
+    distinct_ips|gte: 2
+  condition: selection
+falsepositives:
+- "Shared exits, browser retries or identity synchronization. Review device, sign-in status, client and principal history."
+level: medium

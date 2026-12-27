@@ -1,0 +1,47 @@
+# Rule name: One IP generates at least 15 blocked logins across ten or more accounts in 15 minutes
+# Prerequisites: Sigma backend | Metrics aggregations | Identity provider authentication results with source IP and account with authentication logs
+# Escalation: score 94 when $distinct_users >= 25 and $unique_evidence >= 50 in the same window. See attack/tuning.csv for backend metrics.
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: "One IP generates at least 15 blocked logins across ten or more accounts in 15 minutes - input e"
+name: blocked_logins_15_events_ten_accounts_e
+id: 4d411354-4edf-5c11-8f88-3e9e66c8d924
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    target.user.userid|re: .+
+  s3:
+    metadata.event_type: USER_LOGIN
+  s4:
+    security_result.action: BLOCK
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
+title: "One IP generates at least 15 blocked logins across ten or more accounts in 15 minutes"
+id: 339572da-01b7-51d5-8832-027ceeb57564
+status: experimental
+description: "One IP generates at least 15 blocked logins across ten or more accounts in 15 minutes. Investigate password spraying and shared network sources."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+- attack.credential_access
+- attack.t1110.003
+logsource:
+  product: udm
+  service: correlated_windows
+detection:
+  selection:
+    family: blocked_logins_15_events_ten_accounts
+    complete: true
+    distinct_users|gte: 10
+    total_failures|gte: 15
+  condition: selection
+falsepositives:
+- "Shared exits and broken application credentials can affect many accounts. Validate unique event volume and account spread."
+level: high

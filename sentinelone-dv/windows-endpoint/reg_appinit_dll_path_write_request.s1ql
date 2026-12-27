@@ -1,0 +1,20 @@
+// Description: Reg.exe requests an AppInit DLL path change. Verify the resulting state and review the initiating process and user.
+// CVE: No specific CVE mapped
+// Rule name: Reg.exe requests an AppInit DLL path change
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: reg_appinit_dll_path_write_request
+// Severity: HIGH
+// Rationale: This registration can load code in many GUI processes.
+// Source: Windows process creation with host, full executable path and original arguments.
+// Tuning: Check legacy hooks and verify the load setting and Secure Boot state.
+// MITRE ATT&CK: T1546.010
+// Enterprise visibility: Direct
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "reg.exe"
+AND TgtProcCmdLine ContainsCIS " add "
+AND TgtProcCmdLine ContainsCIS "\Windows NT\CurrentVersion\Windows"
+AND TgtProcCmdLine ContainsCIS "/v AppInit_DLLs"
+AND TgtProcCmdLine ContainsCIS " /d "
+AND TgtProcCmdLine ContainsCIS ".dll"

@@ -1,0 +1,20 @@
+// Description: A web worker launches rc-update to request an OpenRC service addition to the default runlevel. Verify the resulting state and review the initiating process and user.
+// CVE: No specific CVE mapped
+// Rule name: A web worker launches rc-update to request an OpenRC service addition to the default runlevel
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Linux
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, OS, TgtProcName, SrcProcName, TgtProcCmdLine
+// Related YARA-L rule: web_worker_openrc_default_runlevel_add_request
+// Severity: MEDIUM
+// Rationale: An unexpected boot registration can persist after restart. Success remains unverified.
+// MITRE ATT&CK: T1547
+// Enterprise visibility: Partial
+// Kill chain: Installation
+// Data: Linux process launches with command line and parent image.
+// False positives and tuning: Exclude approved management portals and verify runlevel membership.
+// Reference: https://attack.mitre.org/techniques/T1547/
+
+ObjectType = "Process" AND EventType = "Process Creation" AND OS = "Linux" AND TgtProcName = "rc-update"
+AND SrcProcName In ("nginx", "httpd", "apache2", "php-fpm")
+AND TgtProcCmdLine ContainsCIS " default"
+AND TgtProcCmdLine ContainsCIS " add "

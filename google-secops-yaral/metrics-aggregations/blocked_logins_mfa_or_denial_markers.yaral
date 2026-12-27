@@ -1,0 +1,41 @@
+// Description: One account has eight or more blocked logins with MFA, prompt, denial or timeout text in 15 minutes. Verify the authentication factor before attributing push fatigue.
+// CVE: No specific CVE mapped
+// Rule name: One account has eight or more blocked logins with MFA, prompt, denial or timeout text in 15 minutes
+// Prerequisites: Google SecOps | Metrics aggregations | Identity provider MFA challenge and push response logs with authentication logs
+// UDM events and products: USER_LOGIN
+// Required UDM fields: metadata.product_name, metadata.event_type, security_result.action, security_result.description, target.user.userid, metadata.id, principal.ip
+// Severity: MEDIUM
+// Original tags: T1621
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+// Triage: Generic timeouts and access denials are common. Prioritize events explicitly describing MFA or push activity.
+
+rule blocked_logins_mfa_or_denial_markers {
+  meta:
+    author = "Detection Engineering"
+    description = "One account has eight or more blocked logins with MFA, prompt, denial or timeout text in 15 minutes. Verify the authentication factor before attributing push fatigue."
+    severity = "MEDIUM"
+
+  events:
+    $e.metadata.product_name = /Entra|Azure AD|Okta|Duo/ nocase
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.security_result.action = "BLOCK"
+    $e.security_result.description = /(MFA|push|prompt|denied|timeout)/ nocase
+    $e.target.user.userid = $user
+    $user != ""
+
+  match:
+    $user over 15m
+
+  outcome:
+    $mfa_denials = count($e.metadata.id)
+    $src_ips = array_distinct($e.principal.ip)
+    $push_events = sum(if(re.regex($e.security_result.description, `(?i)\b(mfa|push|multifactor|multi.factor)\b`), 1, 0))
+    $risk_score = if($push_events >= 5, 86, 60)
+
+  condition:
+    $e and $mfa_denials >= 8
+
+  options:
+    suppression_window = 1h
+}

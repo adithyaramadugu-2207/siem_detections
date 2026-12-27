@@ -1,0 +1,44 @@
+// Description: PAN-OS or Panorama log markers coincide with an outbound connection. Review SAML, maintenance, management execution or appweb messages and connections sharing the same IP within 20 minutes.
+// CVE: No specific CVE mapped
+// Rule name: PAN-OS or Panorama log markers coincide with an outbound connection
+// Prerequisites: Google SecOps | vpn-remote-access | PAN-OS management audit and firewall egress with appliance IP
+// Required UDM fields: metadata.vendor_name, metadata.product_name, metadata.description, principal.ip, metadata.event_type, network.direction, target.port, target.ip
+// Severity: HIGH
+// MITRE ATT&CK: T1190
+// Enterprise visibility: Partial
+// Tuning: Confirm management exposure and exploit evidence. Egress alone is inconclusive.
+
+rule panos_management_markers_with_egress {
+  meta:
+    author = "Detection Engineering"
+    description = "PAN-OS or Panorama log markers coincide with an outbound connection. Review SAML, maintenance, management execution or appweb messages and connections sharing the same IP within 20 minutes."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0001 Initial Access"
+    mitre_attack_technique = "T1190"
+
+  events:
+    $pan.metadata.vendor_name = "Palo Alto Networks"
+    $pan.metadata.product_name = /PAN-OS|Panorama/ nocase
+    $pan.metadata.description = /(saml.*(signature|validation|error)|maintenance.?mode|mgmt.*exec|appweb)/ nocase
+    $pan.principal.ip = $fw_ip
+
+    $net.metadata.event_type = "NETWORK_CONNECTION"
+    $net.principal.ip = $fw_ip
+    $net.network.direction = "OUTBOUND"
+    $net.target.port != 53
+    $net.target.port != 123
+
+  match:
+    $fw_ip over 20m
+
+  outcome:
+    $risk_score = 80
+    $dest_ips = array_distinct($net.target.ip)
+    $dest_ports = array_distinct($net.target.port)
+
+  condition:
+    $pan and $net
+
+  options:
+    suppression_window = 1h
+}

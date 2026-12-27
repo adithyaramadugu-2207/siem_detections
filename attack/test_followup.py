@@ -31,7 +31,7 @@ examples = {
     'domain_cache_query': [' query ', '\\SECURITY\\Cache ', '/v NL$2'],
     'gpp_secret_search': ['cpassword', r'\SYSVOL', 'item.xml'],
     'public_screensaver': [' add ', r'\Control Panel\Desktop','/v SCRNSAVE.EXE',' /d ',r'\Users\Public','file.scr'],
-    'accessibility_debugger': [' add ', r'\Image File Execution Options\sethc.exe','/v Debugger',' /d '],
+    'reg_sethc_debugger_write_request': [' add ', r'\Image File Execution Options\sethc.exe','/v Debugger',' /d '],
     'active_setup_shell': [' add ', r'\Active Setup\Installed Components','/v StubPath',' /d ','powershell.exe'],
     'print_monitor_driver': [' add ',r'\Control\Print\Monitors','/v Driver',' /d ','.dll'],
     'profiler_public_library': [' COR_PROFILER_PATH ',r'\Users\Public','.dll'],

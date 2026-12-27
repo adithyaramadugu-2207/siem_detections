@@ -1,0 +1,14 @@
+// Description: A service on a Zimbra server launches an interpreter or transfer utility with command markers. This query covers only process creation.
+// CVE: No specific CVE mapped
+// Rule name: Zimbra service launches an interpreter or transfer tool with command markers or creates a JSP file
+// Severity: HIGH
+// MITRE ATT&CK: T1059, T1505.003
+// Enterprise visibility: Partial
+// Prerequisites: Linux Zimbra hosts only. Process creation with hostname, child and parent image paths and child arguments. Process branch only. Monitor JSP creation separately.
+// Related YARA-L rule: zimbra_child_command_markers_or_jsp_creation
+
+ObjectType = "Process" AND EventType = "Process Creation"
+AND OS = "Linux"
+AND TgtProcName In ("sh", "bash", "dash", "python", "python3", "perl", "curl", "wget")
+AND SrcProcName In ("zmsnmptrap", "snmptrapd", "snmpd", "postfix", "java", "nginx")
+AND (TgtProcCmdLine ContainsCIS "id" OR TgtProcCmdLine ContainsCIS "whoami" OR TgtProcCmdLine ContainsCIS "curl" OR TgtProcCmdLine ContainsCIS "wget" OR TgtProcCmdLine ContainsCIS "bash" OR TgtProcCmdLine ContainsCIS "base64" OR TgtProcCmdLine ContainsCIS "/opt/zimbra")

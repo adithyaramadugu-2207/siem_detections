@@ -1,0 +1,63 @@
+# Rule name: PAN-OS or Panorama log markers coincide with an outbound connection
+# Prerequisites: Sigma backend | vpn-remote-access | PAN-OS management audit and firewall egress with appliance IP
+# Log source mapping: flattened UDM | temporal
+# Load all documents together. Alert only on the final correlation.
+title: "PAN-OS or Panorama log markers coincide with an outbound connection - input pan"
+name: panos_management_markers_with_egress_pan
+id: b2c85964-48ae-5f6e-bdd1-3de4be0605e4
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.vendor_name|cased: Palo Alto Networks
+  s3:
+    metadata.product_name|re: (?i)PAN-OS|Panorama
+  s4:
+    metadata.description|re: (?i)(saml.*(signature|validation|error)|maintenance.?mode|mgmt.*exec|appweb)
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
+title: "PAN-OS or Panorama log markers coincide with an outbound connection - input net"
+name: panos_management_markers_with_egress_net
+id: deed301d-a983-597d-b7eb-658a43bb4512
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_CONNECTION
+  s3:
+    network.direction: OUTBOUND
+  s4:
+    target.port: 53
+  s5:
+    target.port: 123
+  condition: s1 and s2 and s3 and not s4 and not s5
+level: informational
+---
+title: "PAN-OS or Panorama log markers coincide with an outbound connection"
+id: 43ed3739-6860-556e-8808-fa7dc424ac87
+status: experimental
+falsepositives:
+- Confirm management exposure and exploit evidence. Egress alone is inconclusive.
+level: high
+tags:
+- attack.t1190
+correlation:
+  type: temporal
+  rules:
+  - panos_management_markers_with_egress_pan
+  - panos_management_markers_with_egress_net
+  group-by:
+  - principal.ip
+  timespan: 20m
+description: "PAN-OS or Panorama log markers coincide with an outbound connection. Review SAML, maintenance, management execution or appweb messages and connections sharing the same IP within 20 minutes."

@@ -25,15 +25,15 @@ examples = {
     'odbc_temp_library': ['REGSVR', '\\Temp\\', 'sample.dll'],
     'mavinject_library': ['/INJECTRUNNING', 'sample.dll'],
     'ifeo_debugger': [' add ', '\\Image File Execution Options\\', '/v Debugger', ' /d '],
-    'appinit_library': [' add ', r'\Windows NT\CurrentVersion\Windows', '/v AppInit_DLLs', ' /d ', '.dll'],
+    'reg_appinit_dll_path_write_request': [' add ', r'\Windows NT\CurrentVersion\Windows', '/v AppInit_DLLs', ' /d ', '.dll'],
     'disable_powershell_log': [' sl ', 'Microsoft-Windows-PowerShell/Operational', '/e:false'],
     'winlogon_password_query': [' query ', r'\Winlogon', '/v DefaultPassword'],
-    'temp_root_certificate': ['-addstore', ' root ', '\\Temp\\', '.cer'],
+    'certutil_temp_cer_root_store_add_request': ['-addstore', ' root ', '\\Temp\\', '.cer'],
     'rdp_console_redirect': ['/dest:console', ' 22 '],
     'truncate_auth_log': [' -s 0 ', '/var/log/auth.log'],
     'shell_null_history': ['HISTFILE=/dev/null', ' bash ', ' -i '],
     'mac_quarantine_removal': [' -d ', 'com.apple.quarantine', '/Downloads/', '.app'],
-    'bashrc_fetch_append': [' -c ', 'curl ', 'https://', '>>', '.bashrc'],
+    'bash_curl_https_bashrc_append_markers': [' -c ', 'curl ', 'https://', '>>', '.bashrc'],
     'history_password_search': ['password', '.bash_history'],
 }
 central = {

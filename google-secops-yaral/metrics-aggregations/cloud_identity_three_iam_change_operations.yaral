@@ -1,0 +1,40 @@
+// Description: One cloud identity invokes at least three distinct IAM change operations in ten minutes. Check whether user, key, policy or role changes succeeded and were approved.
+// CVE: No specific CVE mapped
+// Rule name: One cloud identity invokes at least three distinct IAM change operations in ten minutes
+// Prerequisites: Google SecOps | Metrics aggregations | Cloud provider management and data access audit
+// Required UDM fields: metadata.vendor_name, metadata.product_event_type, principal.user.userid, metadata.id
+// Severity: HIGH
+// Original tags: T1098.001, T1098.003
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+// Triage: Infrastructure pipelines and role chaining. Compare session issuer, action set, approvals and effective permissions.
+
+rule cloud_identity_three_iam_change_operations {
+  meta:
+    author = "Detection Engineering"
+    description = "One cloud identity invokes at least three distinct IAM change operations in ten minutes. Check whether user, key, policy or role changes succeeded and were approved."
+    severity = "HIGH"
+
+  events:
+    $e.metadata.vendor_name = /Amazon|Microsoft|Google/ nocase
+    $e.metadata.product_event_type = /(CreateUser|CreateAccessKey|AttachUserPolicy|AttachRolePolicy|PutRolePolicy|AddRoleAssignment|SetIamPolicy|UpdateRole)/ nocase
+    $e.principal.user.userid = $actor
+    $e.metadata.product_event_type = $op
+    $actor != ""
+    $op != ""
+
+  match:
+    $actor over 10m
+
+  outcome:
+    $risk_score = 80
+    $distinct_ops = count_distinct($op)
+    $total_ops = count($e.metadata.id)
+    $ops = array_distinct($op)
+
+  condition:
+    $e and $distinct_ops >= 3
+
+  options:
+    suppression_window = 1h
+}

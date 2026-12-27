@@ -44,7 +44,7 @@ samples = {
     'db_mssql_xp_cmdshell_enabled_or_exec': ('EXEC xp_cmdshell', "sp_configure 'xp_cmdshell', 0"),
     'idp_ad_domain_admin_group_addition': ('Domain Admins', 'Test Domain Admins'),
     'idp_ad_kerberoasting_rc4_tgs_burst': ('Ticket Encryption Type: 0x17', 'Failure Code: 0x17'),
-    'identity_mfa_fatigue_push_bombing': ('MFA push denied', 'session timeout'),
+    'blocked_logins_mfa_or_denial_markers': ('MFA push denied', 'session timeout'),
     'vpn_local_admin_account_created_on_gateway': ('role=admin', 'role=guest'),
     'idp_conditional_access_policy_modified': ('policy disabled', 'policy description updated'),
 }

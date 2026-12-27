@@ -1,0 +1,43 @@
+// Description: Acronis or cPanel process launches an interpreter or transfer tool with command markers. Check the child arguments for account discovery, shadow file access, permission changes, transfer tools or encoding.
+// CVE: CVE-2026-152070, CVE-2026-152079
+// Rule name: Acronis or cPanel process launches an interpreter or transfer tool with command markers
+// Prerequisites: Google SecOps | Linux or macOS | Endpoint process creation with image and command line
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: principal.hostname, metadata.event_type, principal.process.file.full_path, target.process.file.full_path, target.process.command_line
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-152070
+// Original tags: T1068, T1059
+// Severity: CRITICAL
+// MITRE ATT&CK: T1059
+// Enterprise visibility: Partial
+// Triage: Package installation or configuration management. Verify effective user, parent process, binary provenance and destination path.
+
+rule acronis_cpanel_child_command_markers {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Acronis or cPanel process launches an interpreter or transfer tool with command markers. Check the child arguments for account discovery, shadow file access, permission changes, transfer tools or encoding."
+    severity = "CRITICAL"
+    reference = "CVE-2026-152070, CVE-2026-152079"
+    mitre_attack_tactic = "TA0002 Execution"
+    mitre_attack_technique = "T1059"
+
+  events:
+    $e.principal.hostname = $host
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.process.file.full_path = /(acronis|cpsrvd|whostmgr|cpanel)/ nocase
+    $e.target.process.file.full_path = /\/(sh|bash|python3?|perl|curl|wget)$/
+    $e.target.process.command_line = /(id|whoami|\/etc\/shadow|chmod|curl|wget|base64)/ nocase
+
+  match:
+    $host over 10m
+
+  outcome:
+    $risk_score = 92
+    $parents = array_distinct($e.principal.process.file.full_path)
+    $cmds = array_distinct($e.target.process.command_line)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

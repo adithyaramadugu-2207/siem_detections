@@ -1,0 +1,43 @@
+// Description: Outbound traffic for one IP pair exceeds 512 MiB total and averages over 10 MiB per flow in one hour. Check destination ownership and transferred content before attributing exfiltration.
+// CVE: No specific CVE mapped
+// Rule name: Outbound traffic for one IP pair exceeds 512 MiB total and averages over 10 MiB per flow in one hour
+// Prerequisites: Google SecOps | Metrics aggregations | Network flow records with per-connection counters
+// UDM events and products: NETWORK_CONNECTION
+// Required UDM fields: metadata.event_type, network.direction, network.sent_bytes, principal.ip, target.ip, metadata.id
+// Severity: MEDIUM
+// Original tags: T1048
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+// Triage: Replication, health checks or monitoring agents. Validate direction, session identifiers, transfer size and peer ownership.
+
+rule outbound_flows_over_512_mib_high_average {
+  meta:
+    author = "Detection Engineering"
+    description = "Outbound traffic for one IP pair exceeds 512 MiB total and averages over 10 MiB per flow in one hour. Check destination ownership and transferred content before attributing exfiltration."
+    severity = "MEDIUM"
+
+  events:
+    $e.metadata.event_type = "NETWORK_CONNECTION"
+    $e.network.direction = "OUTBOUND"
+    $e.network.sent_bytes > 0
+    $e.principal.ip = $src_ip
+    $e.target.ip = $dst_ip
+    $src_ip != ""
+    $dst_ip != ""
+
+  match:
+    $src_ip, $dst_ip over 1h
+
+  outcome:
+    $risk_score = 60
+    $total_bytes = sum($e.network.sent_bytes)
+    $avg_bytes = avg($e.network.sent_bytes)
+    $max_bytes = max($e.network.sent_bytes)
+    $flow_count = count($e.metadata.id)
+
+  condition:
+    $e and $total_bytes > 536870912 and $avg_bytes > 10485760
+
+  options:
+    suppression_window = 2h
+}

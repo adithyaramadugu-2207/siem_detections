@@ -1,0 +1,45 @@
+# Rule name: One host launches at least five distinct interpreter or utility paths from three or more parent paths
+# Prerequisites: Sigma backend | Metrics aggregations | Endpoint process creation with image and command line
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: "One host launches at least five distinct interpreter or utility paths from three or more parent paths - input e"
+name: host_interpreter_utility_launches_multiple_parents_e
+id: 25e562f0-47ee-584e-ba0c-773030dc7378
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.process.file.full_path|re: .+
+  s2:
+    principal.hostname|re: .+
+  s3:
+    principal.process.file.full_path|re: .+
+  s4:
+    metadata.event_type: PROCESS_LAUNCH
+  s5:
+    target.process.file.full_path|re: (?i)\\(powershell|pwsh|cmd|wscript|cscript|mshta|rundll32|regsvr32|certutil|bitsadmin|wmic)\.exe$
+  condition: s1 and s2 and s3 and s4 and s5
+level: informational
+---
+title: "One host launches at least five distinct interpreter or utility paths from three or more parent paths"
+id: 14c1fe61-2716-5833-8ae3-c69441266654
+status: experimental
+description: "One host launches at least five distinct interpreter or utility paths from three or more parent paths. Review the parent and child paths in the 15-minute window for administrative scripts."
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: udm
+  service: correlated_windows
+detection:
+  selection:
+    family: host_interpreter_utility_launches_multiple_parents
+    complete: true
+    distinct_children|gte: 5
+    distinct_parents|gte: 3
+  condition: selection
+falsepositives:
+- "Software packaging, security agents or recovery drills. Verify signer, parent process, affected paths and recovery state."
+level: high

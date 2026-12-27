@@ -1,0 +1,46 @@
+# Rule name: One cloud identity makes at least 25 discovery calls across six or more API operations in 15 minutes
+# Prerequisites: Sigma backend | Metrics aggregations | Cloud provider management and data access audit
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: "One cloud identity makes at least 25 discovery calls across six or more API operations in 15 minutes - input e"
+name: cloud_discovery_six_api_operations_e
+id: c0701344-99d5-5cd1-8c34-78aff83c3c1f
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.user.userid|re: .+
+  s2:
+    metadata.product_event_type|re: .+
+  s3:
+    metadata.vendor_name|re: (?i)Amazon|Microsoft|Google
+  s4:
+    metadata.product_event_type|re: (?i)^(List|Describe|Get|Enumerate)
+  condition: s1 and s2 and s3 and s4
+level: medium
+---
+title: "One cloud identity makes at least 25 discovery calls across six or more API operations in 15 minutes"
+id: aa5ada8d-af3e-5b22-b6d3-981642604fd3
+status: experimental
+description: "One cloud identity makes at least 25 discovery calls across six or more API operations in 15 minutes. Review inventory jobs and compare the APIs with the identity's normal scope."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+- attack.discovery
+- attack.t1580
+logsource:
+  product: udm
+  service: correlated_windows
+detection:
+  selection:
+    family: cloud_discovery_six_api_operations
+    complete: true
+    distinct_apis|gte: 6
+    total_calls|gte: 25
+  condition: selection
+falsepositives:
+- "Infrastructure pipelines and role chaining. Compare session issuer, action set, approvals and effective permissions."
+level: medium

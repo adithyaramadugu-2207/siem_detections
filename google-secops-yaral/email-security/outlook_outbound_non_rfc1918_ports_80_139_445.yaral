@@ -1,0 +1,44 @@
+// Description: Outlook initiates outbound traffic on port 80, 139 or 445 outside RFC 1918 address ranges. Verify the protocol and authentication exchange before investigating a possible credential leak.
+// CVE: CVE-2026-124194
+// Rule name: Outlook initiates outbound traffic on port 80, 139 or 445 outside RFC 1918 address ranges
+// Prerequisites: Google SecOps | Email security | Outbound network events with Outlook image, destination IP, destination port and host
+// UDM events and products: NETWORK_CONNECTION
+// Required UDM fields: principal.hostname, metadata.event_type, principal.process.file.full_path, network.direction, target.port, target.ip
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-124194
+// Original tags: T1187, T1566
+// Severity: HIGH
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+// Triage: Certificate enrollment, print services or approved security assessments. Confirm request identity and subsequent protocol evidence.
+
+rule outlook_outbound_non_rfc1918_ports_80_139_445 {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Outlook initiates outbound traffic on port 80, 139 or 445 outside RFC 1918 address ranges. Verify the protocol and authentication exchange before investigating a possible credential leak."
+    severity = "HIGH"
+    reference = "CVE-2026-124194"
+
+  events:
+    $e.principal.hostname = $host
+    $e.metadata.event_type = "NETWORK_CONNECTION"
+    $e.principal.process.file.full_path = /outlook\.exe$/ nocase
+    $e.network.direction = "OUTBOUND"
+    ($e.target.port = 445 or $e.target.port = 139 or $e.target.port = 80)
+    not net.ip_in_range_cidr($e.target.ip, "10.0.0.0/8")
+    not net.ip_in_range_cidr($e.target.ip, "172.16.0.0/12")
+    not net.ip_in_range_cidr($e.target.ip, "192.168.0.0/16")
+
+  match:
+    $host over 10m
+
+  outcome:
+    $risk_score = 80
+    $dest_ips = array_distinct($e.target.ip)
+    $dest_ports = array_distinct($e.target.port)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

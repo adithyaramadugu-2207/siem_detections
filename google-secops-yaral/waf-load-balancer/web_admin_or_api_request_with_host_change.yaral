@@ -1,0 +1,44 @@
+// Description: HTTP 200 on an admin, API, system or registration path coincides with a change on the same host. Within 15 minutes the host records user creation, group modification or a settings change. Verify Drupal deployment and actor attribution separately.
+// CVE: CVE-2026-154269
+// Rule name: HTTP 200 on an admin, API, system or registration path coincides with a change on the same host
+// Prerequisites: Google SecOps | WAF and load balancer | Inbound WAF or reverse proxy access logs
+// UDM events and products: NETWORK_HTTP
+// Required UDM fields: metadata.event_type, target.url, network.http.response_code, principal.ip, target.hostname
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-154269
+// Original tags: T1190, T1068
+// Severity: HIGH
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+// Triage: Authorized web assessment or malformed application traffic. Check client, path, enforcement, response status and backend execution.
+
+rule web_admin_or_api_request_with_host_change {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "HTTP 200 on an admin, API, system or registration path coincides with a change on the same host. Within 15 minutes the host records user creation, group modification or a settings change. Verify Drupal deployment and actor attribution separately."
+    severity = "HIGH"
+    reference = "CVE-2026-154269"
+
+  events:
+    $http.metadata.event_type = "NETWORK_HTTP"
+    $http.target.url = /(\/admin\/|\/jsonapi\/|\/system\/|\/user\/register)/ nocase
+    $http.network.http.response_code = 200
+    $http.principal.ip = $src_ip
+    $http.target.hostname = $web_host
+
+    $adm.target.hostname = $web_host
+    ($adm.metadata.event_type = "USER_CREATION" or $adm.metadata.event_type = "GROUP_MODIFICATION" or $adm.metadata.event_type = "SETTING_MODIFICATION")
+
+  match:
+    $web_host, $src_ip over 15m
+
+  outcome:
+    $risk_score = 86
+    $urls = array_distinct($http.target.url)
+    $source_ips = array_distinct($src_ip)
+
+  condition:
+    $http and $adm
+
+  options:
+    suppression_window = 1h
+}

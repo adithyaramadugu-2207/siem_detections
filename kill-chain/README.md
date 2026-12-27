@@ -280,7 +280,7 @@ Persistence includes account grants, services and configuration changes. Privile
 
 ### Azure
 
-**Azure deletes a diagnostic setting** · Direct · [Sigma](05-installation/azure/diagnostics_delete.yml) · [YARA-L](../google-secops-yaral/cloud-infrastructure/diagnostics_delete.yaral)
+**Azure Activity records a diagnostic settings deletion operation** · Direct · [Sigma](05-installation/azure/azure_diagnostic_settings_delete_operation.yml) · [YARA-L](../google-secops-yaral/cloud-infrastructure/azure_diagnostic_settings_delete_operation.yaral)
 
 - [T1685 Disable or Modify Tools → T1685.002 Disable or Modify Cloud Log](https://attack.mitre.org/techniques/T1685/002/) · TA0112 Defense Impairment
 - **High** — Audit export may stop before downstream controls can respond.
@@ -375,14 +375,14 @@ Persistence includes account grants, services and configuration changes. Privile
 
 ### Windows
 
-**Windows event utility clears the Security log** · Direct · [Sigma](05-installation/windows/windows_security_log_clear.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/windows_security_log_clear.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/windows_security_log_clear.cql) · [S1QL](../sentinelone-dv/windows-endpoint/windows_security_log_clear.s1ql)
+**Wevtutil arguments request clearing the Windows Security log** · Direct · [Sigma](05-installation/windows/wevtutil_security_log_clear_request.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/wevtutil_security_log_clear_request.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/wevtutil_security_log_clear_request.cql) · [S1QL](../sentinelone-dv/windows-endpoint/wevtutil_security_log_clear_request.s1ql)
 
 - [T1685 Disable or Modify Tools → T1685.005 Clear Windows Event Logs](https://attack.mitre.org/techniques/T1685/005/) · TA0112 Defense Impairment
 - **High** — Loss of local evidence can conceal further activity.
 - **Source** — Windows process creation with full image, command line. One matching event.
 - **False positives** — Forensic lab resets. **Tune** — Limit to documented maintenance and confirm Windows event 1102.
 
-**Service Control creates a service referencing a temporary path** · Direct · [Sigma](05-installation/windows/service_temp.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/service_temp.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/service_temp.cql) · [S1QL](../sentinelone-dv/windows-endpoint/service_temp.s1ql)
+**Sc.exe requests service creation with a binary path argument containing temp** · Direct · [Sigma](05-installation/windows/sc_service_create_temp_binpath_request.yml) · [YARA-L](../google-secops-yaral/windows-endpoint/sc_service_create_temp_binpath_request.yaral) · [CQL](../crowdstrike-cql/windows-endpoint/sc_service_create_temp_binpath_request.cql) · [S1QL](../sentinelone-dv/windows-endpoint/sc_service_create_temp_binpath_request.s1ql)
 
 - [T1543 Create or Modify System Process → T1543.003 Windows Service](https://attack.mitre.org/techniques/T1543/003/) · TA0003 Persistence, TA0004 Privilege Escalation
 - **High** — A writable path can supply a privileged service executable.
@@ -646,15 +646,15 @@ The 64 families map to **58 distinct exact ATT&CK IDs**. 29 have at least one di
 | [T1490 Inhibit System Recovery](https://attack.mitre.org/techniques/T1490/) | 7 [delete_backup](07-actions-on-objectives/gcp/delete_backup.yml), 7 [delete_backup_catalog](07-actions-on-objectives/windows/delete_backup_catalog.yml) |
 | [T1543.001 Launch Agent](https://attack.mitre.org/techniques/T1543/001/) | 5 [launch_agent](05-installation/macos/launch_agent.yml) |
 | [T1543.002 Systemd Service](https://attack.mitre.org/techniques/T1543/002/) | 5 [systemd_link_tmp](05-installation/linux/systemd_link_tmp.yml) |
-| [T1543.003 Windows Service](https://attack.mitre.org/techniques/T1543/003/) | 5 [service_temp](05-installation/windows/service_temp.yml) |
+| [T1543.003 Windows Service](https://attack.mitre.org/techniques/T1543/003/) | 5 [sc_service_create_temp_binpath_request](05-installation/windows/sc_service_create_temp_binpath_request.yml) |
 | [T1556.009 Conditional Access Policies](https://attack.mitre.org/techniques/T1556/009/) | 5 [disable_conditional_access](05-installation/entra-id/disable_conditional_access.yml) |
 | [T1567.002 Exfiltration to Cloud Storage](https://attack.mitre.org/techniques/T1567/002/) | 7 [storage_dlp](07-actions-on-objectives/cloud-dlp/storage_dlp.yml) |
 | [T1571 Non-Standard Port](https://attack.mitre.org/techniques/T1571/) | 6 [protocol_tunnel](06-command-and-control/network-firewall/protocol_tunnel.yml) |
 | [T1572 Protocol Tunneling](https://attack.mitre.org/techniques/T1572/) | 6 [ssh_reverse](06-command-and-control/linux/ssh_reverse.yml), 6 [plink_reverse](06-command-and-control/windows/plink_reverse.yml) |
 | [T1609 Container Administration Command](https://attack.mitre.org/techniques/T1609/) | 4 [exec_shell](04-exploitation/kubernetes/exec_shell.yml) |
 | [T1651 Cloud Administration Command](https://attack.mitre.org/techniques/T1651/) | 4 [vm_run_command](04-exploitation/azure/vm_run_command.yml) |
-| [T1685.002 Disable or Modify Cloud Log](https://attack.mitre.org/techniques/T1685/002/) | 5 [stop_trail](05-installation/aws/stop_trail.yml), 5 [diagnostics_delete](05-installation/azure/diagnostics_delete.yml) |
-| [T1685.005 Clear Windows Event Logs](https://attack.mitre.org/techniques/T1685/005/) | 5 [windows_security_log_clear](05-installation/windows/windows_security_log_clear.yml) |
+| [T1685.002 Disable or Modify Cloud Log](https://attack.mitre.org/techniques/T1685/002/) | 5 [stop_trail](05-installation/aws/stop_trail.yml), 5 [azure_diagnostic_settings_delete_operation](05-installation/azure/azure_diagnostic_settings_delete_operation.yml) |
+| [T1685.005 Clear Windows Event Logs](https://attack.mitre.org/techniques/T1685/005/) | 5 [wevtutil_security_log_clear_request](05-installation/windows/wevtutil_security_log_clear_request.yml) |
 | [T1686.002 Network Device Firewall](https://attack.mitre.org/techniques/T1686/002/) | 5 [edge_filter_removal](05-installation/network-appliances/edge_filter_removal.yml) |
 
 ### Partial visibility only

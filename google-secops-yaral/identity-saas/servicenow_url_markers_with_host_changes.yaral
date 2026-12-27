@@ -1,0 +1,44 @@
+// Description: ServiceNow URL markers coincide with user, group or settings changes on the same host. The 15-minute correlation links the host. Check whether the HTTP client caused the change.
+// CVE: CVE-2026-138442
+// Rule name: ServiceNow URL markers coincide with user, group or settings changes on the same host
+// Prerequisites: Google SecOps | Identity and SaaS | ServiceNow application audit with HTTP access logs
+// UDM events and products: NETWORK_HTTP
+// Required UDM fields: metadata.event_type, target.url, principal.ip, target.hostname, metadata.product_name, principal.user.userid
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-138442
+// Original tags: T1190, T1059
+// Severity: HIGH
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+// Triage: Provisioning or account recovery. Check immutable principal, client, authentication outcome and change authorization.
+
+rule servicenow_url_markers_with_host_changes {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "ServiceNow URL markers coincide with user, group or settings changes on the same host. The 15-minute correlation links the host. Check whether the HTTP client caused the change."
+    severity = "HIGH"
+    reference = "CVE-2026-138442"
+
+  events:
+    $http.metadata.event_type = "NETWORK_HTTP"
+    $http.target.url = /(sys\.scripts\.do|\/api\/now\/|Glide|reflection)/ nocase
+    $http.principal.ip = $src_ip
+    $http.target.hostname = $sn_host
+
+    $aud.metadata.product_name = /ServiceNow/ nocase
+    $aud.target.hostname = $sn_host
+    ($aud.metadata.event_type = "USER_RESOURCE_UPDATE_CONTENT" or $aud.metadata.event_type = "GROUP_MODIFICATION" or $aud.metadata.event_type = "SETTING_MODIFICATION")
+
+  match:
+    $sn_host, $src_ip over 15m
+
+  outcome:
+    $risk_score = 86
+    $urls = array_distinct($http.target.url)
+    $users = array_distinct($aud.principal.user.userid)
+
+  condition:
+    $http and $aud
+
+  options:
+    suppression_window = 1h
+}

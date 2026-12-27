@@ -1,0 +1,41 @@
+// Description: Package manager or Node launches a shell or transfer tool with network or credential markers. Review the arguments and package lifecycle scripts for exposure of environment data.
+// CVE: No specific CVE mapped
+// Rule name: Package manager or Node launches a shell or transfer tool with network or credential markers
+// Prerequisites: Google SecOps | Linux or macOS | Endpoint process creation with image and command line
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: principal.hostname, metadata.event_type, principal.process.file.full_path, target.process.file.full_path, target.process.command_line
+// Severity: HIGH
+// Match window: 10m
+// MITRE ATT&CK: T1195.001
+// Enterprise visibility: Partial
+// Triage: Package installation or configuration management. Verify effective user, parent process, binary provenance and destination path.
+
+rule package_manager_node_child_command_markers {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Package manager or Node launches a shell or transfer tool with network or credential markers. Review the arguments and package lifecycle scripts for exposure of environment data."
+    severity = "HIGH"
+    mitre_attack_technique = "T1195.001"
+    mitre_attack_tactic = "TA0001 Initial Access"
+
+  events:
+    $e.principal.hostname = $host
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.process.file.full_path = /(npm|yarn|pnpm|pip|pip3|node)(\.exe)?$/ nocase
+    $e.target.process.file.full_path = /(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe|curl|wget)$/ nocase
+    $e.target.process.command_line = /(http|https|env|token|secret|aws|ssh|base64)/ nocase
+
+  match:
+    $host over 10m
+
+  outcome:
+    $risk_score = 85
+    $parents = array_distinct($e.principal.process.file.full_path)
+    $cmds = array_distinct($e.target.process.command_line)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

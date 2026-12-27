@@ -33,17 +33,17 @@ for k,r in review.items():
 examples = {
     'user_logon_script': [r'\Environment', '/v UserInitMprLogonScript'],
     'office_test_library': [r'\Microsoft\Office test\Special\Perf', '.dll'],
-    'terminal_service_library': [r'\Services\TermService\Parameters', '/v ServiceDll', '.dll'],
-    'appcert_library': [r'\Control\Session Manager\AppCertDlls', '.dll'],
-    'time_provider_library': [r'\Services\W32Time\TimeProviders', '/v DllName', '.dll'],
+    'reg_terminal_services_dll_write_request': [r'\Services\TermService\Parameters', '/v ServiceDll', '.dll'],
+    'reg_appcertdlls_add_request': [r'\Control\Session Manager\AppCertDlls', '.dll'],
+    'reg_time_provider_dll_write_request': [r'\Services\W32Time\TimeProviders', '/v DllName', '.dll'],
     'winlogon_userinit': [r'\Windows NT\CurrentVersion\Winlogon', '/v Userinit', r'\Users\Public'],
-    'lsa_security_packages': [r'\Control\Lsa', '/v ', 'Security Packages', 'REG_MULTI_SZ'],
-    'lsa_notification_packages': [r'\Control\Lsa', '/v ', 'Notification Packages', 'REG_MULTI_SZ'],
+    'reg_lsa_security_packages_write_request': [r'\Control\Lsa', '/v ', 'Security Packages', 'REG_MULTI_SZ'],
+    'reg_lsa_notification_packages_write_request': [r'\Control\Lsa', '/v ', 'Notification Packages', 'REG_MULTI_SZ'],
 }
 for parts in examples.values():
     parts[:0] = [' add ', ' /d ']
 examples.update({
-    'mac_login_hook': [' write ', 'com.apple.loginwindow', ' LoginHook '],
+    'macos_defaults_loginhook_write_request': [' write ', 'com.apple.loginwindow', ' LoginHook '],
     'timer_from_temp': [' enable ', '/tmp/', '.timer'],
     'python_site_hook': [' /tmp/', '/site-packages/sitecustomize.py'],
     'kerberos_cache_copy': [' /tmp/krb5cc_', ' /dev/shm/'],

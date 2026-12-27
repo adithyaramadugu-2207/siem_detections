@@ -42,7 +42,7 @@ examples = {
     'outlook_remote_homepage':[' add ',r'\Microsoft\Office',r'\Outlook\WebView\Inbox','/v URL ','/d http://example.invalid'],
     'temporary_app_signing':['--force','--sign','Developer ID Application:','/tmp/sample.app'],
     'untrusted_installer_package':['-allowUntrusted',' -pkg /tmp/sample.pkg',' -target /'],
-    'scripted_terminal_input':['System Events','keystroke','Terminal','curl ','https://'],
+    'applescript_terminal_keystroke_curl_markers':['System Events','keystroke','Terminal','curl ','https://'],
 }
 central = {
     'replaced_image_control_channel':['"WINDOWS_SYSMON"','"25"','"Image is replaced"','$host, $guid over 10m after $image','%confirmed_c2_rules','$image and $flow','sent_bytes > 0'],

@@ -1,0 +1,19 @@
+// Description: Certutil requests adding a CER file from a temporary path to a root trust store. Verify the resulting state and review the initiating process and user.
+// CVE: No specific CVE mapped
+// Rule name: Certutil requests adding a CER file from a temporary path to a root trust store
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: certutil_temp_cer_root_store_add_request
+// Severity: HIGH
+// Rationale: An unapproved root can enable trusted interception.
+// Source: Windows process creation with host, full executable path and original arguments.
+// Tuning: Verify enterprise PKI deployment and certificate fingerprint.
+// MITRE ATT&CK: T1553.004
+// Enterprise visibility: Direct
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "certutil.exe"
+AND TgtProcCmdLine ContainsCIS "-addstore"
+AND TgtProcCmdLine ContainsCIS "root"
+AND TgtProcCmdLine ContainsCIS "\Temp\"
+AND TgtProcCmdLine ContainsCIS ".cer"

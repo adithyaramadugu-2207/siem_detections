@@ -38,7 +38,7 @@ parent = 'principal.process.file.full_path|re'
 child = 'target.process.file.full_path|re'
 for prefix, image, command in [('chromium_v8_oob', 'chrome.exe', 'cmd.exe'),
                                 ('quantum_catdv', 'catdv.exe', 'powershell.exe'),
-                                ('zimbra_snmp', 'snmptrapd', 'bash')]:
+                                ('zimbra_child_command_markers_or_jsp_creation', 'snmptrapd', 'bash')]:
     d = documents(prefix, True)[0]['detection']
     pat = d.get('native', d.get('parent'))[parent]
     assert re.search(pat, '/bin/' + image) and not re.search(pat, 'other' + image)

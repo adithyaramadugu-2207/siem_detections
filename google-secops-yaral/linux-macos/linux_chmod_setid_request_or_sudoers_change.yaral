@@ -1,0 +1,37 @@
+// Description: Chmod arguments request set-ID permissions or a sudoers file changes. Verify the resulting state and review the initiating process and user.
+// CVE: No specific CVE mapped
+// Rule name: Chmod arguments request set-ID permissions or a sudoers file changes
+// Prerequisites: Google SecOps | Linux | Endpoint process creation with image and command line or file permission changes
+// UDM events and products: PROCESS_LAUNCH, FILE_MODIFICATION
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, target.file.full_path
+// Severity: HIGH
+// Match window: 15m
+// MITRE ATT&CK: T1548.001, T1548.003
+// Enterprise visibility: Partial
+// Triage: Package or configuration management. Confirm package origin, executing UID, parent and file changes.
+
+rule linux_chmod_setid_request_or_sudoers_change {
+  meta:
+    author = "Detection Engineering"
+    description = "Chmod arguments request set-ID permissions or a sudoers file changes. Verify the resulting state and review the initiating process and user."
+    severity = "HIGH"
+    mitre_attack_technique = "T1548.001, T1548.003"
+    mitre_attack_tactic = "TA0004 Privilege Escalation"
+
+  events:
+    ($e.metadata.event_type = "PROCESS_LAUNCH" or $e.metadata.event_type = "FILE_MODIFICATION")
+    $e.principal.hostname = $host
+    (($e.target.process.file.full_path = /\/chmod$/ nocase and $e.target.process.command_line = /(\+s|u\+s|\s4[0-7]{3}\s)/) or $e.target.file.full_path = /^\/etc\/sudoers/ nocase)
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = 80
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

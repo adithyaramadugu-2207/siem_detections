@@ -1,0 +1,65 @@
+# Rule name: High or critical iOS or iPadOS security event coincides with outbound DNS or connection activity
+# Prerequisites: Sigma backend | Endpoint alerts | iOS MDM or mobile threat defense alerts and network flows
+# Log source mapping: flattened UDM | temporal
+# Load all documents together. Alert only on the final correlation.
+title: "High or critical iOS or iPadOS security event coincides with outbound DNS or connection activity - input mdm"
+name: ios_high_severity_event_with_outbound_traffic_mdm
+id: 0e27fedb-d03a-5a16-90d5-32ffb63c7017
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.product_name|re: (?i)(Intune|Jamf|Workspace ONE|MobileIron|Lookout|Zimperium)
+  s3:
+    principal.platform|re: (?i)IOS|IPADOS
+  s4:
+    security_result.severity: HIGH
+  s5:
+    security_result.severity: CRITICAL
+  condition: s1 and s2 and s3 and (s4 or s5)
+level: informational
+---
+title: "High or critical iOS or iPadOS security event coincides with outbound DNS or connection activity - input net"
+name: ios_high_severity_event_with_outbound_traffic_net
+id: 8018004a-2e89-5244-866f-18c3db9f4a9a
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    metadata.event_type: NETWORK_CONNECTION
+  s3:
+    metadata.event_type: NETWORK_DNS
+  s4:
+    network.direction: OUTBOUND
+  condition: s1 and (s2 or s3) and s4
+level: informational
+---
+title: "High or critical iOS or iPadOS security event coincides with outbound DNS or connection activity"
+id: 6b40a03d-c5ad-59d6-a547-f31edc99ef97
+status: experimental
+description: "High or critical iOS or iPadOS security event coincides with outbound DNS or connection activity. Both events share a source IP within 30 minutes. Check device attribution and destination reputation."
+references:
+- CVE-2026-145459
+author: Detection Engineering
+date: 2026-12-23
+falsepositives:
+- "Endpoint simulations and quarantined detections. Check verdict disposition, asset, hash and duplicate incident IDs."
+level: high
+correlation:
+  type: temporal
+  rules:
+  - ios_high_severity_event_with_outbound_traffic_mdm
+  - ios_high_severity_event_with_outbound_traffic_net
+  group-by:
+  - principal.ip
+  timespan: 30m

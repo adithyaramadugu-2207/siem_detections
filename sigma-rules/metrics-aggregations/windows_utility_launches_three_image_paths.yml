@@ -1,0 +1,43 @@
+# Rule name: One host records at least eight launches across three or more Windows utility paths in ten minutes
+# Prerequisites: Sigma backend | Metrics aggregations | Endpoint process creation with image and command line
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: "One host records at least eight launches across three or more Windows utility paths in ten minutes - input e"
+name: windows_utility_launches_three_image_paths_e
+id: ad1daf61-282a-5465-a467-b8b1bda6b081
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.hostname|re: .+
+  s2:
+    target.process.file.full_path|re: .+
+  s3:
+    metadata.event_type: PROCESS_LAUNCH
+  s4:
+    target.process.file.full_path|re: (?i)\\(certutil|bitsadmin|mshta|rundll32|regsvr32|wmic|cmstp|msiexec)\.exe$
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
+title: "One host records at least eight launches across three or more Windows utility paths in ten minutes"
+id: 3d93d99a-e7e6-52fc-b97d-31c85bda8ae1
+status: experimental
+description: "One host records at least eight launches across three or more Windows utility paths in ten minutes. Review the process tree for coordinated use of built-in utilities."
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: udm
+  service: correlated_windows
+detection:
+  selection:
+    family: windows_utility_launches_three_image_paths
+    complete: true
+    distinct_lolbins|gte: 3
+    lolbin_runs|gte: 8
+  condition: selection
+falsepositives:
+- "Software packaging, security agents or recovery drills. Verify signer, parent process, affected paths and recovery state."
+level: high

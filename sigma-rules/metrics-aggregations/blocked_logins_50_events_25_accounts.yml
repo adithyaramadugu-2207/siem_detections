@@ -1,0 +1,43 @@
+# Rule name: One IP generates at least 50 blocked logins across 25 or more accounts in ten minutes
+# Prerequisites: Sigma backend | Metrics aggregations | Identity provider authentication results with source IP and account with authentication logs
+# Log source mapping: flattened UDM | window
+# Route input matches through attack/correlation_windows.py before applying the final selection.
+title: "One IP generates at least 50 blocked logins across 25 or more accounts in ten minutes - input e"
+name: blocked_logins_50_events_25_accounts_e
+id: a1ce305d-4598-525a-9010-5830fc61c46c
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.ip|re: .+
+  s2:
+    target.user.userid|re: .+
+  s3:
+    metadata.event_type: USER_LOGIN
+  s4:
+    security_result.action: BLOCK
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
+title: "One IP generates at least 50 blocked logins across 25 or more accounts in ten minutes"
+id: faa620ed-0e06-5e58-923b-01a87746f93f
+status: experimental
+description: "One IP generates at least 50 blocked logins across 25 or more accounts in ten minutes. Investigate credential stuffing and shared authentication gateways."
+author: Detection Engineering
+date: 2026-12-23
+logsource:
+  product: udm
+  service: correlated_windows
+detection:
+  selection:
+    family: blocked_logins_50_events_25_accounts
+    complete: true
+    total_failures|gte: 50
+    distinct_users|gte: 25
+  condition: selection
+falsepositives:
+- "Shared exits, browser retries or identity synchronization. Review device, sign-in status, client and principal history."
+level: high

@@ -1,0 +1,40 @@
+// Description: One IP generates at least 50 blocked logins across 25 or more accounts in ten minutes. Investigate credential stuffing and shared authentication gateways.
+// CVE: No specific CVE mapped
+// Rule name: One IP generates at least 50 blocked logins across 25 or more accounts in ten minutes
+// Prerequisites: Google SecOps | Metrics aggregations | Identity provider authentication results with source IP and account with authentication logs
+// UDM events and products: USER_LOGIN
+// Required UDM fields: metadata.event_type, security_result.action, principal.ip, target.user.userid, metadata.id
+// Severity: HIGH
+// Original tags: T1110.004
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+// Triage: Shared exits, browser retries or identity synchronization. Review device, sign-in status, client and principal history.
+
+rule blocked_logins_50_events_25_accounts {
+  meta:
+    author = "Detection Engineering"
+    description = "One IP generates at least 50 blocked logins across 25 or more accounts in ten minutes. Investigate credential stuffing and shared authentication gateways."
+    severity = "HIGH"
+
+  events:
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.security_result.action = "BLOCK"
+    $e.principal.ip = $src_ip
+    $e.target.user.userid = $user
+    $src_ip != ""
+    $user != ""
+
+  match:
+    $src_ip over 10m
+
+  outcome:
+    $risk_score = 88
+    $total_failures = count($e.metadata.id)
+    $distinct_users = count_distinct($user)
+
+  condition:
+    $e and $total_failures >= 50 and $distinct_users >= 25
+
+  options:
+    suppression_window = 1h
+}

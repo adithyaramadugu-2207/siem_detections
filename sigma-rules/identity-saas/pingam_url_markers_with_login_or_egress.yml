@@ -1,0 +1,65 @@
+# Rule name: PingAM or OpenAM URL markers coincide with login or outbound activity on the same host
+# Prerequisites: Sigma backend | Identity and SaaS | Identity provider sign-in and application audit with network connection logs with HTTP access logs
+# Log source mapping: flattened UDM | temporal
+# Reference membership (ref.NAME): 2e, 252e
+# Load all documents together. Alert only on the final correlation.
+title: "PingAM or OpenAM URL markers coincide with login or outbound activity on the same host - input http"
+name: pingam_url_markers_with_login_or_egress_http
+id: 08401ec1-1ae1-5ec2-b2d0-a615f2d44f61
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.hostname|re: .+
+  s2:
+    metadata.product_name|re: (?i)PingAM|OpenAM|Ping Identity
+  s3:
+    metadata.event_type: NETWORK_HTTP
+  s4:
+    target.url|re: (?i)(%2e%2e|%252e|;|\\|\.\.)
+  condition: s1 and s2 and s3 and s4
+level: informational
+---
+title: "PingAM or OpenAM URL markers coincide with login or outbound activity on the same host - input post"
+name: pingam_url_markers_with_login_or_egress_post
+id: fe1b651c-b841-5acd-ad80-13bc23c5f9c5
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    target.hostname|re: .+
+  s2:
+    metadata.event_type: USER_LOGIN
+  s3:
+    metadata.event_type: NETWORK_CONNECTION
+  s4:
+    network.direction: OUTBOUND
+  condition: s1 and (s2 or (s3 and s4))
+level: informational
+---
+title: "PingAM or OpenAM URL markers coincide with login or outbound activity on the same host"
+id: c55cac9d-7dad-5e9e-b9db-bd3bea774b88
+status: experimental
+description: "PingAM or OpenAM URL markers coincide with login or outbound activity on the same host. Check request encoding and identify any related login or outbound connection within 15 minutes."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+- attack.initial_access
+- attack.t1190
+falsepositives:
+- "Shared exits, browser retries or identity synchronization. Review device, sign-in status, client and principal history."
+level: high
+correlation:
+  type: temporal
+  rules:
+  - pingam_url_markers_with_login_or_egress_http
+  - pingam_url_markers_with_login_or_egress_post
+  group-by:
+  - target.hostname
+  timespan: 15m

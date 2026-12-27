@@ -1,0 +1,42 @@
+// Description: The macOS defaults utility requests a LoginHook write for loginwindow. Verify the preference was saved and inspect the referenced script.
+// CVE: No specific CVE mapped
+// Rule name: The macOS defaults utility requests a LoginHook write for loginwindow
+// Prerequisites: Google SecOps | Unix | Unix process creation with host, full executable path and original arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
+// Severity: HIGH
+// Rationale: Legacy login hooks can provide recurring privileged execution.
+// Tuning: Scope to systems supporting login hooks and verify device management jobs.
+// MITRE ATT&CK: T1037.002
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule macos_defaults_loginhook_write_request {
+  meta:
+    author = "Detection Engineering"
+    description = "The macOS defaults utility requests a LoginHook write for loginwindow. Verify the preference was saved and inspect the referenced script."
+    severity = "HIGH"
+    mitre_attack_technique = "T1037.002"
+    mitre_attack_tactic = "TA0003 Persistence, TA0004 Privilege Escalation"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])defaults$/ nocase
+    $e.target.process.command_line = /\s+write\s+/ nocase
+    $e.target.process.command_line = /com\.apple\.loginwindow/ nocase
+    $e.target.process.command_line = /\s+LoginHook\s+/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

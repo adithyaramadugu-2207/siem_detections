@@ -1,0 +1,17 @@
+// Description: AutoIt launches with an AU3 script path under Downloads. Verify the resulting state and review the initiating process and user.
+// CVE: No specific CVE mapped
+// Rule name: AutoIt launches with an AU3 script path under Downloads
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: autoit_downloads_au3_launch
+// Severity: MEDIUM
+// Rationale: Downloaded automation can perform unattended desktop actions.
+// Source: Windows process creation with host, target image and arguments.
+// Tuning: Verify the script origin and exclude approved software packaging.
+// MITRE ATT&CK: T1059.010
+// Enterprise visibility: Direct
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "AutoIt3.exe"
+AND TgtProcCmdLine ContainsCIS "\Downloads\"
+AND TgtProcCmdLine ContainsCIS ".au3"

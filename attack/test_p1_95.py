@@ -41,14 +41,14 @@ examples = {
     'shim_install':[' -q ', '\\Temp\\', '.sdb'],
     'profile_append':['Add-Content', '\\WindowsPowerShell\\','profile.ps1','FromBase64String'],
     'user_com_library':[' add ',r'HKCU\Software\Classes\CLSID',r'\InprocServer32',' /ve ',' /d ','\\Users\\Public\\','.dll'],
-    'authentication_package':[' add ',r'\Control\Lsa','/v ','Authentication Packages','REG_MULTI_SZ',' /d '],
+    'reg_lsa_authentication_packages_write_request':[' add ',r'\Control\Lsa','/v ','Authentication Packages','REG_MULTI_SZ',' /d '],
     'print_processor_library':[' add ',r'\Control\Print\Environments','\\Print Processors\\','/v Driver',' /d ','.dll'],
     'network_provider_library':[' add ','\\Services\\',r'\NetworkProvider','/v ProviderPath',' /d ','\\Users\\','.dll'],
-    'bulk_download_unblock':['Get-ChildItem',r'\Downloads','-Recurse','Unblock-File'],
+    'powershell_recursive_downloads_unblock_file':['Get-ChildItem',r'\Downloads','-Recurse','Unblock-File'],
     'extension_insecure_update':[' add ',r'\Google\Chrome\ExtensionInstallForcelist',' /d ','a'*32+';http://'],
     'temporary_vsix':['--install-extension','\\Temp\\','.vsix','--force'],
     'outlook_addin_load':[' add ','\\Microsoft\\Office\\Outlook\\Addins\\','/v LoadBehavior','REG_DWORD',' /d 3'],
-    'iis_public_module':[' install module ','/image:','\\Users\\Public\\','.dll'],
+    'appcmd_public_dll_module_install_request':[' install module ','/image:','\\Users\\Public\\','.dll'],
     'privileged_restart_container':[' run ','--restart=always','--privileged',' -v /:/'],
 }
 central = {

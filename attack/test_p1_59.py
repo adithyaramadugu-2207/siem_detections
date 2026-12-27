@@ -38,7 +38,7 @@ for k,r in review.items():
 
 examples = {
     'word_template_replace':['Copy-Item',r'\Downloads',r'-Destination C:\Microsoft\Templates\Normal.dotm',r'\Microsoft\Templates\Normal.dotm','-Force'],
-    'startup_shortcut_shell':['CreateShortcut',r'\Start Menu\Programs\Startup','.lnk','.TargetPath','.Arguments','-EncodedCommand','.Save()'],
+    'powershell_encoded_startup_shortcut_markers':['CreateShortcut',r'\Start Menu\Programs\Startup','.lnk','.TargetPath','.Arguments','-EncodedCommand','.Save()'],
     'public_path_prepend':[' PATH C:\\Users\\Public\\sample;',r'C:\Users\Public',' /M'],
     'shell_exit_trap':[' -c ','trap ','/tmp/','curl ','https://',' EXIT'],
     'temporary_dylib_insert':[' /tmp/sample.dylib ','/Applications/','.app/Contents/MacOS/'],

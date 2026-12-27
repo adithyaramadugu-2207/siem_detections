@@ -1,0 +1,12 @@
+// Description: Command line requests shell history removal, audit shutdown or audit rule deletion. Verify the change on the host and inspect the initiating session.
+// CVE: No specific CVE mapped
+// Rule name: Command line requests shell history removal, audit shutdown or audit rule deletion
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Linux
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcCmdLine
+// Related YARA-L rule: linux_history_or_audit_removal_commands
+// Severity: HIGH
+// MITRE ATT&CK: T1070.003, T1685.004
+// Enterprise visibility: Direct
+
+ObjectType = "Process" AND EventType = "Process Creation" AND (TgtProcCmdLine ContainsCIS "history -c" OR TgtProcCmdLine ContainsCIS ".bash_history" OR TgtProcCmdLine ContainsCIS "stop auditd")

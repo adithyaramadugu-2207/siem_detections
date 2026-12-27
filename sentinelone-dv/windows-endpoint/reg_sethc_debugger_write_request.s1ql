@@ -1,0 +1,19 @@
+// Description: Reg.exe requests a debugger for the Sticky Keys executable. Verify the resulting state and review the initiating process and user.
+// CVE: No specific CVE mapped
+// Rule name: Reg.exe requests a debugger for the Sticky Keys executable
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: reg_sethc_debugger_write_request
+// Severity: HIGH
+// Rationale: Accessibility program redirection may enable unexpected execution at sign-in.
+// Source: Windows process creation with host, image path and complete arguments.
+// Tuning: Validate authorized debugging and check effective debugger data. Deduplicate the broader IFEO alert.
+// MITRE ATT&CK: T1546.008
+// Enterprise visibility: Direct
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "reg.exe"
+AND TgtProcCmdLine ContainsCIS " add "
+AND TgtProcCmdLine ContainsCIS "\Image File Execution Options\sethc.exe"
+AND TgtProcCmdLine ContainsCIS "/v Debugger"
+AND TgtProcCmdLine ContainsCIS " /d "

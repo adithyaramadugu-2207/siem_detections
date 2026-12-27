@@ -1,0 +1,38 @@
+// Description: One mailbox user generates at least 30 access, send or inbox rule events in 15 minutes. Review the mix of operations and expected client synchronization.
+// CVE: No specific CVE mapped
+// Rule name: One mailbox user generates at least 30 access, send or inbox rule events in 15 minutes
+// Prerequisites: Google SecOps | Metrics aggregations | Mail tenant activity, message trace and administration audit
+// Required UDM fields: metadata.product_name, metadata.product_event_type, principal.user.userid, metadata.id, principal.ip
+// Severity: MEDIUM
+// Original tags: T1114.002
+// MITRE ATT&CK: Unmapped
+// Enterprise visibility: Context
+// Triage: A single busy mail client can generate a large read burst. Check for multiple operation types and inbox changes.
+
+rule mailbox_access_send_or_rule_event_burst {
+  meta:
+    author = "Detection Engineering"
+    description = "One mailbox user generates at least 30 access, send or inbox rule events in 15 minutes. Review the mix of operations and expected client synchronization."
+    severity = "MEDIUM"
+
+  events:
+    $e.metadata.product_name = /Office 365|M365|Exchange|OWA|Google Workspace/ nocase
+    $e.metadata.product_event_type = /(MailItemsAccessed|Send|New-InboxRule|Set-InboxRule)/ nocase
+    $e.principal.user.userid = $user
+    $user != ""
+
+  match:
+    $user over 15m
+
+  outcome:
+    $event_count = count($e.metadata.id)
+    $distinct_ops = count_distinct($e.metadata.product_event_type)
+    $src_ips = array_distinct($e.principal.ip)
+    $risk_score = if($distinct_ops >= 3, 82, 60)
+
+  condition:
+    $e and $event_count >= 30
+
+  options:
+    suppression_window = 1h
+}

@@ -1,0 +1,44 @@
+// Description: Reg.exe requests an AppInit DLL path change. Verify the resulting state and review the initiating process and user.
+// CVE: No specific CVE mapped
+// Rule name: Reg.exe requests an AppInit DLL path change
+// Prerequisites: Google SecOps | Windows | Windows process creation with host, full executable path and original arguments.
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line, metadata.id
+// Severity: HIGH
+// Rationale: This registration can load code in many GUI processes.
+// Tuning: Check legacy hooks and verify the load setting and Secure Boot state.
+// MITRE ATT&CK: T1546.010
+// Enterprise visibility: Direct
+// Match window: 5m
+
+rule reg_appinit_dll_path_write_request {
+  meta:
+    author = "Detection Engineering"
+    description = "Reg.exe requests an AppInit DLL path change. Verify the resulting state and review the initiating process and user."
+    severity = "HIGH"
+    mitre_attack_technique = "T1546.010"
+    mitre_attack_tactic = "TA0004 Privilege Escalation, TA0003 Persistence"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.hostname = $host
+    $e.target.process.file.full_path = /(^|[\\\/])reg\.exe$/ nocase
+    $e.target.process.command_line = /\s+add\s+/ nocase
+    $e.target.process.command_line = /\\Windows\s+NT\\CurrentVersion\\Windows/ nocase
+    $e.target.process.command_line = /\/v\s+AppInit_DLLs/ nocase
+    $e.target.process.command_line = /\s+\/d\s+/ nocase
+    $e.target.process.command_line = /\.dll\b/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 85
+    $observed = count_distinct($e.metadata.id)
+
+  condition:
+    $e
+
+  options:
+    suppression_window = 30m
+}

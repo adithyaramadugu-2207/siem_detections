@@ -1,0 +1,20 @@
+// Description: Reg.exe requests a Windows time provider DLL change. Verify the resulting state and review the initiating process and user.
+// CVE: No specific CVE mapped
+// Rule name: Reg.exe requests a Windows time provider DLL change
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: reg_time_provider_dll_write_request
+// Severity: HIGH
+// Rationale: The time service may load the new provider with service privileges.
+// Source: Windows process creation with host, full executable path and original arguments.
+// Tuning: Baseline hypervisor guest tools and time synchronization agents.
+// MITRE ATT&CK: T1547.003
+// Enterprise visibility: Direct
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "reg.exe"
+AND TgtProcCmdLine ContainsCIS " add "
+AND TgtProcCmdLine ContainsCIS " /d "
+AND TgtProcCmdLine ContainsCIS "\Services\W32Time\TimeProviders"
+AND TgtProcCmdLine ContainsCIS "/v DllName"
+AND TgtProcCmdLine ContainsCIS ".dll"

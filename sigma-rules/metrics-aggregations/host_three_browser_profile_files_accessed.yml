@@ -1,0 +1,51 @@
+# Rule name: At least three distinct browser profile files are opened or read on one host in five minutes
+# Prerequisites: Sigma backend | Metrics aggregations | Endpoint process and file activity
+# Log source mapping: flattened UDM | value_count
+# Load all documents together. Alert only on the final correlation.
+title: "At least three distinct browser profile files are opened or read on one host in five minutes - input e"
+name: host_three_browser_profile_files_accessed_e
+id: f8bb1e7d-6b43-52ee-8f0b-e68403b20049
+status: experimental
+description: Input only. Retain the source event, original time and role for correlation.
+logsource:
+  product: udm
+  service: normalized
+detection:
+  s1:
+    principal.hostname|re: .+
+  s2:
+    target.file.full_path|re: .+
+  s3:
+    metadata.event_type: FILE_READ
+  s4:
+    metadata.event_type: FILE_OPEN
+  s5:
+    principal.process.file.full_path|re: (?i)(chrome|msedge|firefox|brave|opera|Code)\.exe$
+  s6:
+    target.file.full_path|re: (?i)\\(Google\\Chrome|Microsoft\\Edge|BraveSoftware)\\User Data\\.*(Login Data|Cookies|Local State|Web Data)$
+  condition: s1 and s2 and (s3 or s4) and not s5 and s6
+level: informational
+---
+title: "At least three distinct browser profile files are opened or read on one host in five minutes"
+id: 8b58eb59-b923-5198-9cc5-5dd7a625d111
+status: experimental
+description: "At least three distinct browser profile files are opened or read on one host in five minutes. Selected browser and editor images are excluded. Different processes can contribute to the host total."
+author: Detection Engineering
+date: 2026-12-23
+tags:
+- attack.credential_access
+- attack.t1539
+- attack.t1555.003
+falsepositives:
+- "Software packaging, security agents or recovery drills. Verify signer, parent process, affected paths and recovery state."
+level: critical
+correlation:
+  type: value_count
+  condition:
+    gte: 3
+    field: target.file.full_path
+  rules:
+  - host_three_browser_profile_files_accessed_e
+  group-by:
+  - principal.hostname
+  timespan: 5m

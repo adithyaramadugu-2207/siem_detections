@@ -1,0 +1,12 @@
+// Description: PowerShell arguments include encoding, hidden window or policy bypass markers. Inspect the complete arguments and execution result.
+// CVE: No specific CVE mapped
+// Rule name: PowerShell arguments include encoding, hidden window or policy bypass markers
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: powershell_encoding_hidden_or_bypass_arguments
+// Severity: MEDIUM
+// MITRE ATT&CK: T1059.001
+// Enterprise visibility: Direct
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName In ("powershell.exe", "pwsh.exe") AND (TgtProcCmdLine ContainsCIS "-enc" OR TgtProcCmdLine ContainsCIS "hidden" OR TgtProcCmdLine ContainsCIS "bypass")

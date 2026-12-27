@@ -1,0 +1,18 @@
+// Description: The macOS defaults utility requests a LoginHook write for loginwindow. Verify the preference was saved and inspect the referenced script.
+// CVE: No specific CVE mapped
+// Rule name: The macOS defaults utility requests a LoginHook write for loginwindow
+// Prerequisites: SentinelOne agent with Deep Visibility event collection | Unix
+// Event filters: ObjectType = "Process", EventType = "Process Creation"
+// Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
+// Related YARA-L rule: macos_defaults_loginhook_write_request
+// Severity: HIGH
+// Rationale: Legacy login hooks can provide recurring privileged execution.
+// Source: Unix process creation with host, full executable path and original arguments.
+// Tuning: Scope to systems supporting login hooks and verify device management jobs.
+// MITRE ATT&CK: T1037.002
+// Enterprise visibility: Direct
+
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "defaults"
+AND TgtProcCmdLine ContainsCIS " write "
+AND TgtProcCmdLine ContainsCIS "com.apple.loginwindow"
+AND TgtProcCmdLine ContainsCIS " LoginHook "
