@@ -1,0 +1,38 @@
+// Description: Detects Grafana XSS/open-redirect URI patterns correlated with API key creation or bulk dashboard access (CVE-2025-4123).
+// CVE: CVE-2025-4123
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2025-4123
+// MITRE ATT&CK: T1566, T1213
+// Severity: HIGH
+
+rule grafana_xss_open_redirect_api_abuse {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects Grafana XSS/open-redirect URI patterns correlated with API key creation or bulk dashboard access (CVE-2025-4123)."
+    severity = "HIGH"
+    mitre_attack_tactic = "Initial Access, Collection"
+    mitre_attack_technique = "T1566, T1213"
+    reference = "CVE-2025-4123"
+
+  events:
+    $http.metadata.event_type = "NETWORK_HTTP"
+    $http.target.hostname = $graf_host
+    $http.target.url = /(\/public\/|\/render\/).*(<script|%3cscript|javascript:|redirect=http)/ nocase
+
+    $api.target.hostname = $graf_host
+    $api.metadata.event_type = /USER_RESOURCE_CREATION|NETWORK_HTTP/
+    $api.target.url = /\/api\/(auth\/keys|serviceaccounts|dashboards)/ nocase
+
+  match:
+    $graf_host over 15m
+
+  outcome:
+    $risk_score = 84
+    $src_ips = array_distinct($http.principal.ip)
+    $urls = array_distinct($http.target.url)
+
+  condition:
+    $http and $api
+
+  options:
+    suppression_window = 1h
+}

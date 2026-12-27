@@ -1,0 +1,26 @@
+title: Ivanti MobileIron Sentry Command Injection HTTP or System Anomaly
+status: experimental
+level: critical
+description: Detects suspicious HTTP/API requests or unexpected command execution indicators on Ivanti Sentry (CVE-2026-10520).
+logsource:
+  product: ivanti
+  service: sentry
+detection:
+  selection:
+    cs-uri-stem|contains:
+      - '/mics/'
+      - '/api/'
+    cs-uri-query|contains:
+      - ';'
+      - '|'
+      - '$('
+      - '`'
+  condition: selection
+falsepositives:
+  - Approved UEM administrative API calls containing benign URL parameters
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - attack.execution
+  - attack.t1059
+  - cve.2026-10520

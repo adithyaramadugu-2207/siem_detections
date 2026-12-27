@@ -1,0 +1,26 @@
+title: Grafana XSS or Open Redirect Exploitation Attempt
+status: experimental
+level: high
+description: Detects Grafana URL patterns indicative of XSS or open-redirect exploitation (CVE-2025-4123).
+logsource:
+  category: webserver
+detection:
+  selection_path:
+    cs-uri-stem|contains:
+      - '/public/'
+      - '/render/'
+  selection_payload:
+    cs-uri-query|contains:
+      - '<script'
+      - '%3cscript'
+      - 'javascript:'
+      - 'redirect=http'
+  condition: selection_path and selection_payload
+falsepositives:
+  - Authorized web application vulnerability scanners
+tags:
+  - attack.initial_access
+  - attack.t1566
+  - attack.collection
+  - attack.t1213
+  - cve.2025-4123

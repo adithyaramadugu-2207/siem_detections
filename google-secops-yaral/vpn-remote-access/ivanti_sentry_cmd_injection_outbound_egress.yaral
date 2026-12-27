@@ -1,0 +1,42 @@
+// Description: Detects Ivanti/MobileIron Sentry admin/gateway anomalies correlated with unexpected outbound egress (CVE-2026-10520).
+// CVE: CVE-2026-10520
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-10520
+// MITRE ATT&CK: T1190, T1059
+// Severity: CRITICAL
+
+rule ivanti_sentry_cmd_injection_outbound_egress {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects Ivanti/MobileIron Sentry admin/gateway anomalies correlated with unexpected outbound egress (CVE-2026-10520)."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Initial Access, Execution"
+    mitre_attack_technique = "T1190, T1059"
+    reference = "CVE-2026-10520"
+
+  events:
+    $sen.metadata.vendor_name = /Ivanti|MobileIron/ nocase
+    $sen.metadata.product_name = /Sentry/ nocase
+    $sen.metadata.event_type = /NETWORK_HTTP|USER_LOGIN|GENERIC_EVENT/
+    $sen.principal.ip = $sentry_ip
+
+    $net.metadata.event_type = "NETWORK_CONNECTION"
+    $net.principal.ip = $sentry_ip
+    $net.network.direction = "OUTBOUND"
+    $net.target.port != 53
+    $net.target.port != 123
+    $net.target.port != 443
+
+  match:
+    $sentry_ip over 20m
+
+  outcome:
+    $risk_score = 94
+    $dest_ips = array_distinct($net.target.ip)
+    $dest_ports = array_distinct($net.target.port)
+
+  condition:
+    $sen and $net
+
+  options:
+    suppression_window = 1h
+}

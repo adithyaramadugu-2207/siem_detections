@@ -1,0 +1,30 @@
+title: Windows IKEEXT svchost Spawning Unexpected Shell or LOLBin
+status: experimental
+level: critical
+description: Detects svchost.exe hosting IKEEXT spawning command/script interpreters (CVE-2026-33824).
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_parent:
+    ParentImage|endswith: '\svchost.exe'
+    ParentCommandLine|contains: 'IKEEXT'
+  selection_child:
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\wscript.exe'
+      - '\cscript.exe'
+      - '\rundll32.exe'
+      - '\certutil.exe'
+  condition: selection_parent and selection_child
+falsepositives:
+  - Legitimate Windows administrative troubleshooting scripts triggered by VPN services
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - attack.t1133
+  - attack.execution
+  - attack.t1059
+  - cve.2026-33824

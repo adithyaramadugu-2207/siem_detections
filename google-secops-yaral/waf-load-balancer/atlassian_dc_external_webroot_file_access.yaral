@@ -1,0 +1,36 @@
+// Description: Detects HTTP 200 requests accessing sensitive Atlassian Data Center web-root files (CVE-2026-21589).
+// CVE: CVE-2026-21589
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-21589
+// MITRE ATT&CK: T1190, T1552
+// Severity: HIGH
+
+rule atlassian_dc_external_webroot_file_access {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects HTTP 200 requests accessing sensitive Atlassian Data Center web-root files (CVE-2026-21589)."
+    severity = "HIGH"
+    mitre_attack_tactic = "Initial Access, Credential Access"
+    mitre_attack_technique = "T1190, T1552"
+    reference = "CVE-2026-21589"
+
+  events:
+    $http.metadata.event_type = "NETWORK_HTTP"
+    $http.target.url = /(\/WEB-INF\/|web\.xml|seraph-config\.xml|crowd\.properties|confluence\.cfg\.xml)/ nocase
+    $http.network.http.response_code = 200
+    $http.principal.ip = $src_ip
+    $http.target.hostname = $app_host
+
+  match:
+    $app_host, $src_ip over 10m
+
+  outcome:
+    $risk_score = 86
+    $urls = array_distinct($http.target.url)
+    $hit_count = count($http.metadata.id)
+
+  condition:
+    $http
+
+  options:
+    suppression_window = 30m
+}
