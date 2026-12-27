@@ -6,6 +6,8 @@ Multi-platform threat detection repository organized by **technology** and **fea
 - **CrowdStrike Falcon (`crowdstrike-cql/`):** **342** host/endpoint-feasible CQL queries.
 - **SentinelOne (`sentinelone-dv/`):** **342** host/endpoint-feasible Deep Visibility queries.
 
+[Deploy your first disabled rule in development](secops/FIRST_DEPLOYMENT.md) with Cloud Shell, GitHub environments and Terraform.
+
 [Google SecOps Detection as Code](secops/README.md) covers all 825 families and 214 reference lists. The [GitHub workflow](.github/workflows/secops.yaml) validates pull requests and supports manual promotion through development, staging and production. No tenant is enrolled by default.
 
 [Platform audit and deployment requirements](attack/platform-audit.md) · [ATT&CK mapping decisions](attack/metadata-review.csv)
