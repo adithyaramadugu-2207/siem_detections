@@ -1,24 +1,12 @@
-title: Atlassian Data Center Sensitive Web-Root File Access
-status: experimental
-level: high
-description: Detects successful HTTP 200 access to sensitive Atlassian Data Center web-root files (CVE-2026-21589).
-logsource:
-  category: webserver
-detection:
-  selection:
-    cs-uri-stem|contains:
-      - '/WEB-INF/'
-      - 'web.xml'
-      - 'seraph-config.xml'
-      - 'crowd.properties'
-      - 'confluence.cfg.xml'
-    sc-status: 200
-  condition: selection
-falsepositives:
-  - Authorized internal vulnerability scanners
-tags:
-  - attack.initial_access
-  - attack.t1190
-  - attack.credential_access
-  - attack.t1552
-  - cve.2026-21589
+# Rule name: Atlassian configuration file request returns HTTP 200
+# Prerequisites: Sigma backend | Flattened UDM | Atlassian public ingress HTTP logs with original client IP, virtual host, URL and response status.
+# CVE: No specific CVE mapped
+title: "Atlassian configuration file request returns HTTP 200"
+id: "46f144e5-b8f3-5fbb-a97e-91674cddbd20"
+status: "experimental"
+description: "Atlassian configuration file request returns HTTP 200. Investigate as partial evidence. Inspect response content for soft errors and check authorized scanner schedules."
+tags: ["attack.t1190"]
+logsource: {"product": "udm"}
+detection: {"selection": {"metadata.event_type": "NETWORK_HTTP", "network.http.response_code": 200, "target.url|re": "(?i)^[^?#]*/(WEB-INF/[^?#]+|web\\.xml|seraph-config\\.xml|crowd\\.properties|confluence\\.cfg\\.xml)([?#]|$)"}, "condition": "selection"}
+falsepositives: ["Inspect response content for soft errors and check authorized scanner schedules."]
+level: "high"

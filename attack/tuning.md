@@ -1,6 +1,6 @@
 # Alert triage and false positives
 
-The [family register](tuning.csv) covers 820 families. Each row gives the grouping key, time window, base condition, previous and current priority, and an investigation note. Read the native predicates before changing a threshold. A tuning note is a hypothesis to verify, never an automatic exclusion.
+The [family register](tuning.csv) covers 825 families. Each row gives the grouping key, time window, base condition, previous and current priority, and an investigation note. Read the native predicates before changing a threshold. A tuning note is a hypothesis to verify, never an automatic exclusion.
 
 ## What changes at deployment
 

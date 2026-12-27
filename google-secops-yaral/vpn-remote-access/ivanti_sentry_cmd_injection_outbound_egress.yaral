@@ -1,41 +1,37 @@
-// Description: Detects Ivanti/MobileIron Sentry admin/gateway anomalies correlated with unexpected outbound egress (CVE-2026-10520).
-// CVE: CVE-2026-10520
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-10520
-// MITRE ATT&CK: T1190, T1059
-// Severity: CRITICAL
+// Description: Ivanti Sentry injection markers followed by outbound traffic. Investigate as partial evidence. Check approved API jobs and verify the destination against gateway integrations.
+// CVE: No specific CVE mapped
+// Rule name: Ivanti Sentry injection markers followed by outbound traffic
+// Severity: HIGH
+// MITRE ATT&CK: T1190
+// Enterprise visibility: Partial
+// Prerequisites: Ivanti Sentry HTTP logs with full URL and gateway IP in target.ip plus allowed outbound flows with pre-NAT principal.ip, destination IP, direction and port.
+// Required UDM fields: metadata.event_timestamp.seconds, metadata.event_type, metadata.product_name, metadata.vendor_name, network.direction, principal.ip, target.ip, target.port, target.url
 
 rule ivanti_sentry_cmd_injection_outbound_egress {
   meta:
-    author = "Detection Engineering (@author)"
-    description = "Detects Ivanti/MobileIron Sentry admin/gateway anomalies correlated with unexpected outbound egress (CVE-2026-10520)."
-    severity = "CRITICAL"
-    mitre_attack_tactic = "Initial Access, Execution"
-    mitre_attack_technique = "T1190, T1059"
-    reference = "CVE-2026-10520"
+    author = "Detection Engineering"
+    description = "Ivanti Sentry injection markers followed by outbound traffic. Investigate as partial evidence. Check approved API jobs and verify the destination against gateway integrations."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0001 Initial Access"
+    mitre_attack_technique = "T1190"
 
   events:
-    $sen.metadata.vendor_name = /Ivanti|MobileIron/ nocase
-    $sen.metadata.product_name = /Sentry/ nocase
-    $sen.metadata.event_type = /NETWORK_HTTP|USER_LOGIN|GENERIC_EVENT/
-    $sen.principal.ip = $sentry_ip
-
-    $net.metadata.event_type = "NETWORK_CONNECTION"
-    $net.principal.ip = $sentry_ip
-    $net.network.direction = "OUTBOUND"
-    $net.target.port != 53
-    $net.target.port != 123
-    $net.target.port != 443
+    ($audit.metadata.event_type = "NETWORK_HTTP" and $audit.metadata.vendor_name = /Ivanti|MobileIron/ nocase and $audit.metadata.product_name = /Sentry/ nocase and $audit.target.url = /\/(mics|api)\/[^?]*\?[^#]*(;|%3b|\||%7c|\$\(|%24%28|\x60|%60)/ nocase)
+    $audit.target.ip = $device
+    ($flow.metadata.event_type = "NETWORK_CONNECTION" and $flow.network.direction = "OUTBOUND" and $flow.target.port > 0 and $flow.target.ip != "") and $flow.target.port != 53 and $flow.target.port != 123 and $flow.target.port != 443
+    $flow.principal.ip = $device
+    $audit.metadata.event_timestamp.seconds < $flow.metadata.event_timestamp.seconds
 
   match:
-    $sentry_ip over 20m
+    $device over 20m
 
   outcome:
-    $risk_score = 94
-    $dest_ips = array_distinct($net.target.ip)
-    $dest_ports = array_distinct($net.target.port)
+    $risk_score = 82
+    $dest_ips = array_distinct($flow.target.ip)
+    $dest_ports = array_distinct($flow.target.port)
 
   condition:
-    $sen and $net
+    $audit and $flow
 
   options:
     suppression_window = 1h

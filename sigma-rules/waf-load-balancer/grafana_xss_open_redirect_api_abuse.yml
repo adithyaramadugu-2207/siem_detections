@@ -1,26 +1,21 @@
-title: Grafana XSS or Open Redirect Exploitation Attempt
-status: experimental
-level: high
-description: Detects Grafana URL patterns indicative of XSS or open-redirect exploitation (CVE-2025-4123).
-logsource:
-  category: webserver
-detection:
-  selection_path:
-    cs-uri-stem|contains:
-      - '/public/'
-      - '/render/'
-  selection_payload:
-    cs-uri-query|contains:
-      - '<script'
-      - '%3cscript'
-      - 'javascript:'
-      - 'redirect=http'
-  condition: selection_path and selection_payload
-falsepositives:
-  - Authorized web application vulnerability scanners
-tags:
-  - attack.initial_access
-  - attack.t1566
-  - attack.collection
-  - attack.t1213
-  - cve.2025-4123
+# Rule name: Grafana suspicious URL followed by key or account creation or dashboard access
+# Prerequisites: Sigma backend | Flattened UDM | Grafana public ingress HTTP logs with original client IP, virtual host, full URL, method and status.
+# CVE: No specific CVE mapped
+title: "Grafana suspicious URL followed by key or account creation or dashboard access http"
+name: "grafana_xss_open_redirect_api_abuse_http"
+logsource: {"product": "udm"}
+detection: {"selection": {"metadata.event_type": "NETWORK_HTTP", "target.url|re": "(?i)/(public|render)/.*(<script|%3cscript|javascript:|redirect=https?(:|%3a))"}, "condition": "selection"}
+---
+title: "Grafana suspicious URL followed by key or account creation or dashboard access api"
+name: "grafana_xss_open_redirect_api_abuse_api"
+logsource: {"product": "udm"}
+detection: {"ok": {"metadata.event_type": "NETWORK_HTTP", "network.http.response_code": [200, 201]}, "create": {"network.http.method": "POST", "target.url|re": "(?i)^[^?#]*/api/(auth/keys|serviceaccounts(/[0-9]+/tokens)?)/?([?#]|$)"}, "read": {"network.http.method": "GET", "target.url|re": "(?i)^[^?#]*/api/dashboards/(uid|db)/[^/?#]+"}, "condition": "ok and (create or read)"}
+---
+title: "Grafana suspicious URL followed by key or account creation or dashboard access"
+id: "dde52200-81fb-5574-9e90-3caf4763825d"
+status: "experimental"
+description: "Grafana suspicious URL followed by key or account creation or dashboard access. Investigate as partial evidence. Check shared proxies and dashboard automation. Verify the session and API result."
+tags: ["attack.t1190"]
+correlation: {"type": "temporal_ordered", "rules": ["grafana_xss_open_redirect_api_abuse_http", "grafana_xss_open_redirect_api_abuse_api"], "group-by": ["target.hostname", "principal.ip"], "timespan": "15m"}
+falsepositives: ["Check shared proxies and dashboard automation. Verify the session and API result."]
+level: "high"

@@ -1,0 +1,124 @@
+name: SecOps catalog
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Protected GitHub environment
+        type: choice
+        required: true
+        options: [development, staging, production]
+      approved_digest:
+        description: Leave blank to plan, or supply the reviewed plan digest to apply
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
+        with:
+          terraform_version: 1.13.5
+          terraform_wrapper: false
+      - name: Verify catalog and offline rule structure
+        run: |
+          python3 check_rules.py
+          python3 attack/build.py --check
+          python3 secops/catalog.py
+          python3 secops/test_release.py
+      - name: Validate and mock all families
+        working-directory: secops
+        run: |
+          terraform fmt -check
+          terraform init -backend=false -lockfile=readonly -input=false
+          terraform validate
+          python3 test_catalog.py
+          cd bootstrap
+          terraform fmt -check
+          terraform init -backend=false -lockfile=readonly -input=false
+          terraform validate
+          terraform test
+
+  release:
+    needs: validate
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: ${{ inputs.target }}
+    concurrency:
+      group: secops-${{ inputs.target }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: secops
+    env:
+      TF_IN_AUTOMATION: 'true'
+      TF_INPUT: '0'
+      TF_VAR_project: ${{ vars.SECOPS_PROJECT }}
+      TF_VAR_location: ${{ vars.SECOPS_LOCATION }}
+      TF_VAR_instance: ${{ vars.SECOPS_INSTANCE }}
+      TARGET: ${{ inputs.target }}
+      APPROVED: ${{ inputs.approved_digest }}
+      STATE_BUCKET: ${{ vars.STATE_BUCKET }}
+      LIST_URI: ${{ vars.LIST_URI }}
+      PRIOR_BUCKET: ${{ vars.PRIOR_BUCKET }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
+        with:
+          terraform_version: 1.13.5
+          terraform_wrapper: false
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.WIF_SERVICE_ACCOUNT }}
+          project_id: ${{ vars.SECOPS_PROJECT }}
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db
+      - name: Check promotion and load private data
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${STATE_BUCKET:?}" "${TF_VAR_project:?}" "${TF_VAR_location:?}" "${TF_VAR_instance:?}"
+          case "$TARGET" in
+            development) prior="" ;;
+            staging) prior=development ;;
+            production) prior=staging ;;
+            *) exit 1 ;;
+          esac
+          if [[ -n "$prior" ]]; then
+            test "${PRIOR_BUCKET:?}" != "$STATE_BUCKET"
+            gcloud storage cat "gs://$PRIOR_BUCKET/releases/$prior/$GITHUB_SHA" | grep -Fxq "$GITHUB_SHA"
+          fi
+          if [[ -n "$LIST_URI" ]]; then
+            [[ "$LIST_URI" == gs://* ]]
+            gcloud storage cat "$LIST_URI" > private.json
+          fi
+          python3 catalog.py --release "$TARGET"
+      - name: Plan and verify approval
+        run: |
+          set -euo pipefail
+          umask 077
+          terraform init -lockfile=readonly -backend-config="bucket=$STATE_BUCKET" -backend-config="prefix=secops/$TARGET"
+          terraform plan -lock-timeout=5m -parallelism=4 -var-file=release.tfvars.json -out=release.tfplan > "$RUNNER_TEMP/plan.log"
+          terraform show -json release.tfplan | python3 release.py
+      - name: Apply only the reviewed plan and record promotion
+        if: inputs.approved_digest != ''
+        run: |
+          set -euo pipefail
+          terraform apply -lock-timeout=5m -parallelism=4 release.tfplan
+          printf '%s\n' "$GITHUB_SHA" | gcloud storage cp - "gs://$STATE_BUCKET/releases/$TARGET/$GITHUB_SHA"

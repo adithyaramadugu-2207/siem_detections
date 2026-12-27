@@ -1,10 +1,12 @@
 # Detection Rules Repository (`siem_detections`)
 
 Multi-platform threat detection repository organized by **technology** and **feasibility**:
-- **Google SecOps SIEM (`google-secops-yaral/`):** **820** YARA-L 2.0 rules across **19** categories (including **32** metrics/aggregation rules in `metrics-aggregations/`).
-- **Sigma (`sigma-rules/`):** **820** Sigma YAML rules (1:1 parity across all 19 categories).
-- **CrowdStrike Falcon (`crowdstrike-cql/`):** **341** host/endpoint-feasible CQL queries.
-- **SentinelOne (`sentinelone-dv/`):** **341** host/endpoint-feasible Deep Visibility queries.
+- **Google SecOps SIEM (`google-secops-yaral/`):** **825** YARA-L 2.0 rules across **19** categories (including **32** metrics/aggregation rules in `metrics-aggregations/`).
+- **Sigma (`sigma-rules/`):** **825** Sigma YAML rules (1:1 parity across all 19 categories).
+- **CrowdStrike Falcon (`crowdstrike-cql/`):** **342** host/endpoint-feasible CQL queries.
+- **SentinelOne (`sentinelone-dv/`):** **342** host/endpoint-feasible Deep Visibility queries.
+
+[Google SecOps Detection as Code](secops/README.md) covers all 825 families and 214 reference lists. The [GitHub workflow](.github/workflows/secops.yaml) validates pull requests and supports manual promotion through development, staging and production. No tenant is enrolled by default.
 
 [Platform audit and deployment requirements](attack/platform-audit.md) · [ATT&CK mapping decisions](attack/metadata-review.csv)
 
@@ -12,7 +14,7 @@ The inventory includes the original 790 families, 20 gap-review additions and te
 
 ### False-positive tuning
 
-The [820-family tuning register](attack/tuning.csv) lists benign scenarios and triage checks. The [deployment guide](attack/tuning.md) covers 77 severity changes and 43 escalation thresholds. The five latest families use revised event predicates. Validate routing locally before enabling automated responses.
+The [825-family tuning register](attack/tuning.csv) lists benign scenarios and triage checks. The [deployment guide](attack/tuning.md) covers 77 severity changes and 43 escalation thresholds. The five latest families use revised event predicates. Validate routing locally before enabling automated responses.
 
 ### Consolidated alerts
 
@@ -22,7 +24,7 @@ The [overlap review](attack/overlaps.md) consolidated four narrower alerts into 
 
 ### What each alert means
 
-Use the [name audit](attack/name-audit.csv) to compare all 820 family titles with their SecOps event fields, grouping, time window and alert condition. Filter **Review** to **Revised** for 83 corrected families. **Screened** means the consistency checks did not lead to an edit. The table records the previous titles for migration. Full event predicates and thresholds are in the linked rule paths.
+Use the [name audit](attack/name-audit.csv) to compare all 825 family titles with their SecOps event fields, grouping, time window and alert condition. Filter **Review** to **Revised** for 83 corrected families. **Screened** means the consistency checks did not lead to an edit. The table records the previous titles for migration. Full event predicates and thresholds are in the linked rule paths.
 
 A command requesting a change does not establish success. Events grouped by host may involve different users or processes. Check each endpoint query for its supported branch. For example, the Zimbra endpoint queries cover process launches while SecOps also checks JSP creation. The [83-family migration table](attack/name-migration.csv) maps each previous family ID and SecOps rule name to one new identifier. The new identifier is the filename stem across all available platforms and the name inside the SecOps rule. Categories and Sigma UUIDs are unchanged.
 
@@ -46,9 +48,19 @@ The [85-parent review](attack/parents-85.csv) adds four Linux families across al
 
 The [72-ID P3 review](attack/p3-72.csv) adds seven conditional SIEM-only reconnaissance detections. [Configure collection and route mappings](attack/README.md#p3-reconnaissance) before enabling them.
 
-The [final 29-ID P2 review](attack/p2-29.csv) adds seven Windows and Linux process detections and 22 conditional SIEM selections for specialized evidence. See the [deployment notes](attack/README.md#review-of-29-p2-gaps). The repository now contains **479 SIEM Only** families and **341 SIEM + EDR** families. Each has a Sigma file. Count each family once across translations. The [64-family Kill Chain pack](kill-chain/README.md) is a subset.
+The [final 29-ID P2 review](attack/p2-29.csv) adds seven Windows and Linux process detections and 22 conditional SIEM selections for specialized evidence. See the [deployment notes](attack/README.md#review-of-29-p2-gaps). The repository now contains **483 SIEM Only** families and **342 SIEM + EDR** families. Each has a Sigma file. Count each family once across translations. The [64-family Kill Chain pack](kill-chain/README.md) is a subset.
 
-## Five additional families
+## Appliance, web and Windows additions
+
+These five high-severity signals provide partial evidence. Confirm exploitation separately. Keep correlations within a tenant and scope each web feed to its public application. Sigma uses flattened UDM and requires ordered temporal correlation for the three two-event rules. SecOps compares whole seconds, so same-second events are excluded.
+
+- **Cisco vManage and Ivanti Sentry** are SIEM only. Correlate suspicious management activity with allowed outbound traffic within 20 minutes. Map the appliance to target.ip on the audit event and principal.ip on the flow. Sigma requires field aliases. Exclude routine exports and approved integrations after checking the destination.
+- **Atlassian and Grafana** are SIEM only. Inspect the actual HTTP 200 body for Atlassian configuration requests. For Grafana, check for a successful key or account creation request or dashboard read within 15 minutes from the same client to the same site. Shared proxies can conflate users.
+- **Windows IKEEXT** uses SIEM and EDR. The service host must launch a listed child process. Falcon requires ParentCommandLine enrichment from the parent process. Shared service hosts without an IKEEXT marker are a blind spot.
+
+Run `python attack/test_appliance_web_ike.py` for regression fixtures.
+
+## Earlier hybrid, web and process additions
 
 All five use flattened UDM fields in Sigma and carry partial ATT&CK credit. These alerts do not establish a specific vulnerability or successful compromise.
 
@@ -59,7 +71,7 @@ All five use flattened UDM fields in Sigma and carry partial ATT&CK credit. Thes
 
 ## Query performance
 
-Run `python attack/query_profile.py > query-profile.csv` to inventory the current rule files, including additions awaiting catalog registration. The [profiler](attack/query_profile.py) counts syntax patterns. Blank endpoint columns indicate SIEM-only placement. The validated catalog includes all 820 families.
+Run `python attack/query_profile.py > query-profile.csv` to inventory the current rule files, including additions awaiting catalog registration. The [profiler](attack/query_profile.py) counts syntax patterns. Blank endpoint columns indicate SIEM-only placement. The validated catalog includes all 825 families.
 
 - Start replay tests with `usb_shortcut_replication` for regex filtering, `script_or_office_remote_thread` for joins and `idp_multi_country_login` for distinct counts. Compare matched event IDs, alert groups, elapsed time and bytes scanned on identical input and time ranges.
 - Selected flat AND filters put less common literals or parent image checks earlier. Term frequency in the rule library is a heuristic. Actual selectivity and evaluation order depend on the data and backend.
@@ -73,10 +85,10 @@ Run `python check_rules.py`, `python attack/test_metadata.py`, `python attack/te
 
 ```text
 detection-rules-repo/
-├── google-secops-yaral/   # 820 Google SecOps YARA-L 2.0 rules (.yaral)
-├── sigma-rules/           # 820 Sigma YAML rules (.yml)
-├── crowdstrike-cql/       # 341 CrowdStrike Falcon CQL queries (.cql)
-└── sentinelone-dv/        # 341 SentinelOne Deep Visibility queries (.s1ql)
+├── google-secops-yaral/   # 825 Google SecOps YARA-L 2.0 rules (.yaral)
+├── sigma-rules/           # 825 Sigma YAML rules (.yml)
+├── crowdstrike-cql/       # 342 CrowdStrike Falcon CQL queries (.cql)
+└── sentinelone-dv/        # 342 SentinelOne Deep Visibility queries (.s1ql)
 ```
 
 ## Conventions
@@ -103,10 +115,10 @@ detection-rules-repo/
 | `threat-intel` | 13 | 13 | 0 | 0 |
 | `virtualization` | 15 | 15 | 0 | 0 |
 | `vpn-remote-access` | 31 | 31 | 4 | 4 |
-| `waf-load-balancer` | 31 | 31 | 0 | 0 |
+| `waf-load-balancer` | 33 | 33 | 0 | 0 |
 | `web-proxy` | 23 | 23 | 0 | 0 |
-| `windows-endpoint` | 225 | 225 | 224 | 224 |
-| **Total** | **820** | **820** | **341** | **341** |
+| `windows-endpoint` | 226 | 226 | 225 | 225 |
+| **Total** | **825** | **825** | **342** | **342** |
 
 ## Complete Rule Index
 

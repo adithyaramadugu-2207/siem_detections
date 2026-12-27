@@ -1,0 +1,1 @@
+Place one value per line in <list_id>.txt. Blank lines and duplicates are ignored. Only use synthetic or public values in this public repository. Supply sensitive values from protected storage before planning. Terraform state and plans include list contents.

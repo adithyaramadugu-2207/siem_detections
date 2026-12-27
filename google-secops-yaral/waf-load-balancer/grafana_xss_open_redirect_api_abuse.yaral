@@ -1,34 +1,36 @@
-// Description: Detects Grafana XSS/open-redirect URI patterns correlated with API key creation or bulk dashboard access (CVE-2025-4123).
-// CVE: CVE-2025-4123
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2025-4123
-// MITRE ATT&CK: T1566, T1213
+// Description: Grafana suspicious URL followed by key or account creation or dashboard access. Investigate as partial evidence. Check shared proxies and dashboard automation. Verify the session and API result.
+// CVE: No specific CVE mapped
+// Rule name: Grafana suspicious URL followed by key or account creation or dashboard access
 // Severity: HIGH
+// MITRE ATT&CK: T1190
+// Enterprise visibility: Partial
+// Prerequisites: Grafana public ingress HTTP logs with original client IP, virtual host, full URL, method and status.
+// Required UDM fields: metadata.event_timestamp.seconds, metadata.event_type, network.http.method, network.http.response_code, principal.ip, target.hostname, target.url
 
 rule grafana_xss_open_redirect_api_abuse {
   meta:
-    author = "Detection Engineering (@author)"
-    description = "Detects Grafana XSS/open-redirect URI patterns correlated with API key creation or bulk dashboard access (CVE-2025-4123)."
+    author = "Detection Engineering"
+    description = "Grafana suspicious URL followed by key or account creation or dashboard access. Investigate as partial evidence. Check shared proxies and dashboard automation. Verify the session and API result."
     severity = "HIGH"
-    mitre_attack_tactic = "Initial Access, Collection"
-    mitre_attack_technique = "T1566, T1213"
-    reference = "CVE-2025-4123"
+    mitre_attack_tactic = "TA0001 Initial Access"
+    mitre_attack_technique = "T1190"
 
   events:
-    $http.metadata.event_type = "NETWORK_HTTP"
-    $http.target.hostname = $graf_host
-    $http.target.url = /(\/public\/|\/render\/).*(<script|%3cscript|javascript:|redirect=http)/ nocase
-
-    $api.target.hostname = $graf_host
-    $api.metadata.event_type = /USER_RESOURCE_CREATION|NETWORK_HTTP/
-    $api.target.url = /\/api\/(auth\/keys|serviceaccounts|dashboards)/ nocase
+    ($http.metadata.event_type = "NETWORK_HTTP" and $http.target.url = /\/(public|render)\/.*(<script|%3cscript|javascript:|redirect=https?(:|%3a))/ nocase)
+    $http.target.hostname = $site
+    $http.principal.ip = $client
+    ($api.metadata.event_type = "NETWORK_HTTP" and ($api.network.http.response_code = 200 or $api.network.http.response_code = 201)) and (($api.network.http.method = "POST" and $api.target.url = /^[^?#]*\/api\/(auth\/keys|serviceaccounts(\/[0-9]+\/tokens)?)\/?([?#]|$)/ nocase) or ($api.network.http.method = "GET" and $api.target.url = /^[^?#]*\/api\/dashboards\/(uid|db)\/[^\/?#]+/ nocase))
+    $api.target.hostname = $site
+    $api.principal.ip = $client
+    $http.metadata.event_timestamp.seconds < $api.metadata.event_timestamp.seconds
 
   match:
-    $graf_host over 15m
+    $site, $client over 15m
 
   outcome:
-    $risk_score = 84
-    $src_ips = array_distinct($http.principal.ip)
+    $risk_score = 80
     $urls = array_distinct($http.target.url)
+    $api_urls = array_distinct($api.target.url)
 
   condition:
     $http and $api

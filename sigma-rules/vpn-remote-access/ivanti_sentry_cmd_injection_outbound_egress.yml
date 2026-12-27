@@ -1,26 +1,21 @@
-title: Ivanti MobileIron Sentry Command Injection HTTP or System Anomaly
-status: experimental
-level: critical
-description: Detects suspicious HTTP/API requests or unexpected command execution indicators on Ivanti Sentry (CVE-2026-10520).
-logsource:
-  product: ivanti
-  service: sentry
-detection:
-  selection:
-    cs-uri-stem|contains:
-      - '/mics/'
-      - '/api/'
-    cs-uri-query|contains:
-      - ';'
-      - '|'
-      - '$('
-      - '`'
-  condition: selection
-falsepositives:
-  - Approved UEM administrative API calls containing benign URL parameters
-tags:
-  - attack.initial_access
-  - attack.t1190
-  - attack.execution
-  - attack.t1059
-  - cve.2026-10520
+# Rule name: Ivanti Sentry injection markers followed by outbound traffic
+# Prerequisites: Sigma backend | Flattened UDM | Ivanti Sentry HTTP logs with full URL and gateway IP in target.ip plus allowed outbound flows with pre-NAT principal.ip, destination IP, direction and port.
+# CVE: No specific CVE mapped
+title: "Ivanti Sentry injection markers followed by outbound traffic audit"
+name: "ivanti_sentry_cmd_injection_outbound_egress_audit"
+logsource: {"product": "udm"}
+detection: {"selection": {"metadata.event_type": "NETWORK_HTTP", "metadata.vendor_name|re": "(?i)Ivanti|MobileIron", "metadata.product_name|re": "(?i)Sentry", "target.url|re": "(?i)/(mics|api)/[^?]*\\?[^#]*(;|%3b|\\||%7c|\\$\\(|%24%28|\\x60|%60)"}, "condition": "selection"}
+---
+title: "Ivanti Sentry injection markers followed by outbound traffic flow"
+name: "ivanti_sentry_cmd_injection_outbound_egress_flow"
+logsource: {"product": "udm"}
+detection: {"outbound": {"metadata.event_type": "NETWORK_CONNECTION", "network.direction": "OUTBOUND", "target.port|gt": 0, "target.ip|re": ".+"}, "routine": {"target.port": [53, 123, 443]}, "condition": "outbound and not routine"}
+---
+title: "Ivanti Sentry injection markers followed by outbound traffic"
+id: "bfca8545-d5c0-5157-a988-aca53922b3ec"
+status: "experimental"
+description: "Ivanti Sentry injection markers followed by outbound traffic. Investigate as partial evidence. Check approved API jobs and verify the destination against gateway integrations."
+tags: ["attack.t1190"]
+correlation: {"type": "temporal_ordered", "rules": ["ivanti_sentry_cmd_injection_outbound_egress_audit", "ivanti_sentry_cmd_injection_outbound_egress_flow"], "group-by": ["device"], "timespan": "20m", "aliases": {"device": {"ivanti_sentry_cmd_injection_outbound_egress_audit": "target.ip", "ivanti_sentry_cmd_injection_outbound_egress_flow": "principal.ip"}}}
+falsepositives: ["Check approved API jobs and verify the destination against gateway integrations."]
+level: "high"

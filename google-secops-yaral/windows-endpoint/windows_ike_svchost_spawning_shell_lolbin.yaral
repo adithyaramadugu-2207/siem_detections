@@ -1,30 +1,29 @@
-// Description: Detects svchost.exe (IKEEXT) spawning command/script interpreters indicative of IKE RCE post-exploitation (CVE-2026-33824).
-// CVE: CVE-2026-33824
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-33824
-// MITRE ATT&CK: T1190, T1133, T1059
-// Severity: CRITICAL
+// Description: Windows IKEEXT service host launches a shell, script host or utility. Investigate as partial evidence. Verify VPN diagnostics and inspect the child arguments and service identity.
+// CVE: No specific CVE mapped
+// Rule name: Windows IKEEXT service host launches a shell, script host or utility
+// Severity: HIGH
+// MITRE ATT&CK: T1059
+// Enterprise visibility: Partial
+// Prerequisites: Windows process creation with host, parent image and command line, child image and arguments.
+// Required UDM fields: metadata.event_type, principal.hostname, principal.process.command_line, principal.process.file.full_path, target.process.command_line, target.process.file.full_path
 
 rule windows_ike_svchost_spawning_shell_lolbin {
   meta:
-    author = "Detection Engineering (@author)"
-    description = "Detects svchost.exe (IKEEXT) spawning command/script interpreters indicative of IKE RCE post-exploitation (CVE-2026-33824)."
-    severity = "CRITICAL"
-    mitre_attack_tactic = "Initial Access, Execution"
-    mitre_attack_technique = "T1190, T1133, T1059"
-    reference = "CVE-2026-33824"
+    author = "Detection Engineering"
+    description = "Windows IKEEXT service host launches a shell, script host or utility. Investigate as partial evidence. Verify VPN diagnostics and inspect the child arguments and service identity."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0002 Execution"
+    mitre_attack_technique = "T1059"
 
   events:
+    ($e.metadata.event_type = "PROCESS_LAUNCH" and $e.principal.process.file.full_path = /(^|[\\\/])svchost\.exe$/ nocase and $e.principal.process.command_line = /IKEEXT/ nocase and $e.target.process.file.full_path = /(^|[\\\/])(cmd|powershell|pwsh|wscript|cscript|rundll32|certutil)\.exe$/ nocase)
     $e.principal.hostname = $host
-    $e.metadata.event_type = "PROCESS_LAUNCH"
-    $e.principal.process.file.full_path = /svchost\.exe$/ nocase
-    $e.principal.process.command_line = /IKEEXT/ nocase
-    $e.target.process.file.full_path = /(cmd|powershell|pwsh|wscript|cscript|rundll32|certutil)\.exe$/ nocase
 
   match:
     $host over 10m
 
   outcome:
-    $risk_score = 94
+    $risk_score = 85
     $parents = array_distinct($e.principal.process.command_line)
     $cmds = array_distinct($e.target.process.command_line)
 

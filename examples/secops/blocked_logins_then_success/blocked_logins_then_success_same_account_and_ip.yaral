@@ -1,0 +1,46 @@
+// Prerequisites: One identity realm per product, one decision per USER_LOGIN.
+// BLOCK must mean bad credentials and ALLOW must mean completed sign-in.
+// CVE: Not applicable. Behavioral detection.
+rule blocked_logins_then_success_same_account_and_ip {
+  meta:
+    rule_name = "Five blocked logins followed by success from the same IP"
+    author = "<YOUR_SOC_TEAM>"
+    description = "Detects possible password guessing followed by access within ten minutes."
+    version = "1.0.0"
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0006 Credential Access"
+    mitre_attack_technique = "T1110.001"
+    reference = "https://attack.mitre.org/techniques/T1110/001/"
+    documentation = "https://docs.cloud.google.com/chronicle/docs/yara-l/windowing-logic"
+
+  events:
+    $fail.metadata.event_type = "USER_LOGIN"
+    $fail.security_result.action = "BLOCK"
+    $fail.target.user.userid = $account
+    $fail.principal.ip = $source
+    $fail.metadata.product_name = $product
+
+    $ok.metadata.event_type = "USER_LOGIN"
+    $ok.security_result.action = "ALLOW"
+    $ok.target.user.userid = $account
+    $ok.principal.ip = $source
+    $ok.metadata.product_name = $product
+
+    // Optional exclusions. Create STRING lists before enabling.
+    // not $ok.target.user.userid in %approved_login_test_accounts
+    // not $ok.principal.ip in %approved_login_test_ips
+
+  match:
+    $account, $source, $product over 10m before $ok
+
+  outcome:
+    $risk_score = 85
+    $severity = "HIGH"
+    $blocked_attempts = count_distinct($fail.metadata.id)
+
+  condition:
+    $ok and #fail >= 5
+
+  options:
+    allow_zero_values = false
+}
