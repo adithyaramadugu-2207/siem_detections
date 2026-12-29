@@ -1,0 +1,20 @@
+index=detections sourcetype=dac:normalized
+``` Description: A vendor feed reports one to four events in the last hour. ```
+``` Native correlation (watermark): 0 < event count < 5 per metadata.vendor_name in 1h (start excluded, end included) at the final watermark. Silent groups are invisible. ```
+``` MITRE ATT&CK: Context only (no Enterprise technique assigned) ```
+| where (d_source="udm.normalized" AND ((isnotnull(d_metadata_vendor_name) AND match(d_metadata_vendor_name, ".+")) AND (isnotnull(d_metadata_vendor_name) AND match(d_metadata_vendor_name, "(?i)(CrowdStrike|SentinelOne|Palo Alto Networks|Amazon)"))))
+| eval role="0"
+| eval key0=case(role="0",d_metadata_vendor_name)
+| where len(key0)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| addinfo
+| eval cutoff=floor(info_max_time)-1
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| eval window_end=cutoff
+| where r0f0<=window_end AND r0f0>=window_end-3599
+| stats count AS m0 BY key0 window_end
+| where m0 < 5
+| eval _time=window_end

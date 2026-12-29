@@ -1,0 +1,30 @@
+// Description: Counts at least 15 requests to administrative web paths from one IP.
+// Native correlation (rolling): event count >= 15 per principal.ip in 15m (start excluded, end included).
+// MITRE ATT&CK: T1595.003 Wordlist Scanning (Partial)
+FROM dac-normalized-*
+| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)WAF|Cloudflare|BIG-IP|FortiWeb)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^NETWORK_HTTP$)"""
+| GROK d_target_url """(?<hit3>(?i)(/mgmt/tm/|/wp-login\.php|/phpmyadmin|/actuator))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_url IS NOT NULL) AND (hit3 IS NOT NULL))))
+| EVAL stamp = TO_LONG(@timestamp) / 1000, cutoff = TO_LONG(NOW()) / 1000
+| WHERE stamp <= cutoff AND d_metadata_id IS NOT NULL AND d_metadata_id != ""
+| EVAL role = 0
+| EVAL key0 = d_principal_ip
+| WHERE key0 IS NOT NULL AND key0 != ""
+| EVAL slot0 = stamp / 900
+| EVAL slot = MV_APPEND(slot0, slot0 + 1)
+| MV_EXPAND slot
+| STATS rows0 = VALUES(CONCAT(TO_STRING(stamp), ":", TO_BASE64(COALESCE(d_metadata_id, "")))) WHERE role == 0, window_end = VALUES(stamp) BY key0, slot, cutoff
+| MV_EXPAND rows0
+| DISSECT rows0 "%{part0_0}:%{part0_1}"
+| EVAL r0f0 = TO_LONG(part0_0)
+| EVAL r0f1 = FROM_BASE64(part0_1)
+| WHERE r0f0 IS NOT NULL
+| MV_EXPAND window_end
+| WHERE window_end / 900 == slot
+| WHERE r0f0 <= window_end AND r0f0 >= window_end - 899
+| STATS vals0 = VALUES(r0f1) WHERE r0f1 != "" BY key0, window_end
+| EVAL m0 = MV_COUNT(vals0)
+| WHERE m0 >= 15
+| KEEP key0, window_end, m0

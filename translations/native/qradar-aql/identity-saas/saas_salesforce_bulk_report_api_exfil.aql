@@ -1,0 +1,14 @@
+/* Description: Repeated Salesforce report export or bulk API activity. */
+/* Native correlation (snapshot): event count >= 10 per principal.user.userid in 30m (start excluded, end included). */
+/* MITRE ATT&CK: T1213.004 Customer Relationship Management Software (Partial) */
+SELECT "d_principal_user_userid" AS key0,
+  COUNT("d_metadata_id") AS m0
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Salesforce).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" IMATCHES '.*(?:(ReportExport|BulkApi|ApiEvent)).*'))))
+  AND "d_principal_user_userid" IS NOT NULL
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 1800000
+GROUP BY key0
+HAVING m0 >= 10
+LAST 31 MINUTES

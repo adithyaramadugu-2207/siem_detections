@@ -1,0 +1,15 @@
+/* Description: One client hits 25 distinct missing administrative paths. */
+/* Native correlation (snapshot): distinct count of target.url >= 25 per principal.ip and target.hostname in 5m (start excluded, end included). */
+/* MITRE ATT&CK: T1595.003 Wordlist Scanning (Partial) */
+SELECT "d_principal_ip" AS key0,
+  "d_target_hostname" AS key1,
+  UNIQUECOUNT("d_target_url") AS m0
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_HTTP$).*')) AND (("d_network_http_response_code" IS NOT NULL) AND "d_network_http_response_code" = 404) AND (("d_target_url" IS NOT NULL) AND ("d_target_url" IMATCHES '.*(?:/(admin|api|backup|config|debug|internal|manage|private|test|wp-)[^?]*$).*')) AND (("d_target_url" IS NOT NULL) AND ("d_target_url" MATCHES '.*(?:.+).*'))))
+  AND "d_principal_ip" IS NOT NULL AND "d_target_hostname" IS NOT NULL
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 300000
+GROUP BY key0, key1
+HAVING m0 >= 25
+LAST 6 MINUTES

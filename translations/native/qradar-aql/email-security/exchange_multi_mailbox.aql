@@ -1,0 +1,14 @@
+/* Description: One Exchange actor accesses five distinct mailboxes in fifteen minutes. */
+/* Native correlation (snapshot): distinct count of target.user.userid >= 5 per principal.user.userid in 15m (start excluded, end included). */
+/* MITRE ATT&CK: T1114.002 Remote Email Collection (Direct) */
+SELECT "d_principal_user_userid" AS key0,
+  UNIQUECOUNT("d_target_user_userid") AS m0
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^OFFICE_365$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^MailItemsAccessed$).*')) AND (("d_target_user_userid" IS NOT NULL) AND ("d_target_user_userid" MATCHES '.*(?:.+).*'))))
+  AND "d_principal_user_userid" IS NOT NULL
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 900000
+GROUP BY key0
+HAVING m0 >= 5
+LAST 16 MINUTES

@@ -1,0 +1,30 @@
+index=detections sourcetype=dac:normalized
+``` Description: ServiceNow URL markers coincide with user, group or settings changes on the same host. ```
+``` Native correlation (rolling): Within 15m inclusive per target.hostname, require http and aud. Group http separately by principal.ip. ```
+``` MITRE ATT&CK: Context only (no Enterprise technique assigned) ```
+| where ((d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)(sys\\.scripts\\.do|/api/now/|Glide|reflection)")))) OR (d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)ServiceNow")) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_RESOURCE_UPDATE_CONTENT$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^GROUP_MODIFICATION$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^SETTING_MODIFICATION$"))))))
+| eval role=mvappend(if((d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)(sys\\.scripts\\.do|/api/now/|Glide|reflection)")))),"0",null()), if((d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)ServiceNow")) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_RESOURCE_UPDATE_CONTENT$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^GROUP_MODIFICATION$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^SETTING_MODIFICATION$"))))),"1",null()))
+| mvexpand role
+| eval key0=case(role="0",d_target_hostname, role="1",d_target_hostname)
+| where len(key0)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/900)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eval item1=if(role="1",json_object("r1f0",stamp, "r1f1",d_metadata_id),null())
+| eventstats values(item1) AS matches1 BY key0 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| eval r0f2=d_principal_ip
+| mvexpand matches1
+| spath input=matches1 path=r1f0 output=r1f0
+| spath input=matches1 path=r1f1 output=r1f1
+| eval window_end=max(tonumber(r0f0), tonumber(r1f0))
+| where floor(window_end/900)=slot
+| where r0f0<=window_end AND r0f0>=window_end-900
+| where r1f0<=window_end AND r1f0>=window_end-900
+| dedup key0 window_end r0f2
+| table key0 window_end r0f2
+| eval _time=window_end

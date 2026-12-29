@@ -1,0 +1,25 @@
+index=detections sourcetype=dac:normalized
+``` Description: One account and IP establish remote interactive logons to four Windows hosts. ```
+``` Native correlation (rolling): distinct count of target.hostname >= 4 per target.user.userid and principal.ip in 10m (start excluded, end included). ```
+``` MITRE ATT&CK: T1021.001 Remote Desktop Protocol (Direct) ```
+| where (d_source="udm.normalized" AND ((isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^WINEVTLOG$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^4624$")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)\\bLogonType\\s*[:=]\\s*10\\b")) AND NOT ((isnotnull(d_principal_ip) AND match(d_principal_ip, "^-$"))) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, ".+"))))
+| eval role="0"
+| eval key0=case(role="0",d_target_user_userid)
+| eval key1=case(role="0",d_principal_ip)
+| where len(key0)>0 AND len(key1)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/600)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eventstats values(stamp) AS window_end BY key0 key1 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| eval r0f2=d_target_hostname
+| mvexpand window_end
+| where floor(window_end/600)=slot
+| where r0f0<=window_end AND r0f0>=window_end-599
+| stats dc(r0f2) AS m0 BY key0 key1 window_end
+| where m0 >= 4
+| eval _time=window_end

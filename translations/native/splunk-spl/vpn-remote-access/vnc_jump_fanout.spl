@@ -1,0 +1,25 @@
+index=detections sourcetype=dac:normalized
+``` Description: One account opens VNC sessions to three protected hosts through a remote access gateway in five minutes. ```
+``` Native correlation (rolling): distinct count of target.hostname >= 3 per principal.user.userid and principal.ip in 5m (start excluded, end included). ```
+``` MITRE ATT&CK: T1021.005 VNC (Direct) ```
+| where (d_source="udm.normalized" AND (isnotnull(d_ref_established_vnc_sessions) AND isnotnull(d_ref_protected_vnc_hosts) AND isnotnull(d_ref_remote_access_brokers) AND isnotnull(d_ref_vnc_support_staff) AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_ref_remote_access_brokers) AND match(d_ref_remote_access_brokers, "(?i)^true$")) AND (isnotnull(d_ref_established_vnc_sessions) AND match(d_ref_established_vnc_sessions, "(?i)^true$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_ref_vnc_support_staff) AND match(d_ref_vnc_support_staff, "(?i)^false$")) AND (isnotnull(d_ref_protected_vnc_hosts) AND match(d_ref_protected_vnc_hosts, "(?i)^true$")))))
+| eval role="0"
+| eval key0=case(role="0",d_principal_user_userid)
+| eval key1=case(role="0",d_principal_ip)
+| where len(key0)>0 AND len(key1)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/300)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eventstats values(stamp) AS window_end BY key0 key1 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| eval r0f2=d_target_hostname
+| mvexpand window_end
+| where floor(window_end/300)=slot
+| where r0f0<=window_end AND r0f0>=window_end-299
+| stats dc(r0f2) AS m0 BY key0 key1 window_end
+| where m0 >= 3
+| eval _time=window_end

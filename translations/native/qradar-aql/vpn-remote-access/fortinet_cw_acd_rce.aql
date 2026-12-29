@@ -1,0 +1,17 @@
+/* Description: Correlates a Fortinet cw_acd crash or restart with outbound network activity. */
+/* Native correlation (snapshot): crash and net on distinct event IDs, any order, per principal.ip in 30m (start excluded, end included). */
+/* MITRE ATT&CK: Context only (no Enterprise technique assigned) */
+SELECT "d_principal_ip" AS key0,
+  SUM(IF ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_vendor_name" IS NOT NULL) AND ("d_metadata_vendor_name" MATCHES '.*(?:^Fortinet$).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:cw_acd.*(crash|segmentation|signal|restart|terminated)).*')))) THEN 1 ELSE 0) AS hits0,
+  SUM(IF ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_CONNECTION$).*')) AND (("d_network_direction" IS NOT NULL) AND ("d_network_direction" IMATCHES '.*(?:^OUTBOUND$).*')) AND NOT ((("d_target_port" IS NOT NULL) AND "d_target_port" = 53)) AND NOT ((("d_target_port" IS NOT NULL) AND "d_target_port" = 123)))) THEN 1 ELSE 0) AS hits1,
+  UNIQUECOUNT("d_metadata_id") AS identities
+FROM events
+WHERE (("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_vendor_name" IS NOT NULL) AND ("d_metadata_vendor_name" MATCHES '.*(?:^Fortinet$).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:cw_acd.*(crash|segmentation|signal|restart|terminated)).*')))) OR ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_CONNECTION$).*')) AND (("d_network_direction" IS NOT NULL) AND ("d_network_direction" IMATCHES '.*(?:^OUTBOUND$).*')) AND NOT ((("d_target_port" IS NOT NULL) AND "d_target_port" = 53)) AND NOT ((("d_target_port" IS NOT NULL) AND "d_target_port" = 123)))))
+  AND (NOT (("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_vendor_name" IS NOT NULL) AND ("d_metadata_vendor_name" MATCHES '.*(?:^Fortinet$).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:cw_acd.*(crash|segmentation|signal|restart|terminated)).*'))))) OR ("d_principal_ip" IS NOT NULL))
+  AND (NOT (("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_CONNECTION$).*')) AND (("d_network_direction" IS NOT NULL) AND ("d_network_direction" IMATCHES '.*(?:^OUTBOUND$).*')) AND NOT ((("d_target_port" IS NOT NULL) AND "d_target_port" = 53)) AND NOT ((("d_target_port" IS NOT NULL) AND "d_target_port" = 123))))) OR ("d_principal_ip" IS NOT NULL))
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 1800000
+GROUP BY key0
+HAVING hits0 > 0 AND hits1 > 0 AND identities >= 2
+LAST 31 MINUTES

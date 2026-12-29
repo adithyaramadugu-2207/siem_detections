@@ -1,0 +1,17 @@
+/* Description: One actor delivers at least twelve distinct equal-sized sensitive parts of the same object to an unmanaged site. */
+/* Native correlation (snapshot): distinct count of metadata.product_log_id >= 12 per principal.user.userid and target.hostname and target.resource.name and network.sent_bytes in 10m (start excluded, end included). */
+/* MITRE ATT&CK: T1030 Data Transfer Size Limits (Partial) */
+SELECT "d_principal_user_userid" AS key0,
+  "d_target_hostname" AS key1,
+  "d_target_resource_name" AS key2,
+  "d_network_sent_bytes" AS key3,
+  UNIQUECOUNT("d_metadata_product_log_id") AS m0
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND (("d_ref_approved_multipart_hosts" IS NOT NULL) AND ("d_ref_completed_upload_events" IS NOT NULL) AND ("d_ref_sensitive_unmanaged_upload_policies" IS NOT NULL) AND ("d_ref_transfer_dlp_products" IS NOT NULL) AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_target_resource_name" IS NOT NULL) AND ("d_target_resource_name" MATCHES '.*(?:.+).*')) AND (("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*')) AND (("d_network_sent_bytes" IS NOT NULL) AND "d_network_sent_bytes" > 0) AND (("d_ref_transfer_dlp_products" IS NOT NULL) AND ("d_ref_transfer_dlp_products" IMATCHES '.*(?:^true$).*')) AND (("d_ref_completed_upload_events" IS NOT NULL) AND ("d_ref_completed_upload_events" IMATCHES '.*(?:^true$).*')) AND (("d_ref_sensitive_unmanaged_upload_policies" IS NOT NULL) AND ("d_ref_sensitive_unmanaged_upload_policies" IMATCHES '.*(?:^true$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_ref_approved_multipart_hosts" IS NOT NULL) AND ("d_ref_approved_multipart_hosts" IMATCHES '.*(?:^false$).*')) AND (("d_network_sent_bytes" IS NOT NULL) AND "d_network_sent_bytes" >= 65536) AND (("d_network_sent_bytes" IS NOT NULL) AND "d_network_sent_bytes" < 1048576) AND (("d_metadata_product_log_id" IS NOT NULL) AND ("d_metadata_product_log_id" MATCHES '.*(?:.+).*')))))
+  AND "d_principal_user_userid" IS NOT NULL AND "d_target_hostname" IS NOT NULL AND "d_target_resource_name" IS NOT NULL AND "d_network_sent_bytes" IS NOT NULL
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 600000
+GROUP BY key0, key1, key2, key3
+HAVING m0 >= 12
+LAST 11 MINUTES

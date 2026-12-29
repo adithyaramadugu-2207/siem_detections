@@ -1,6 +1,6 @@
 # Detection Rules Repository (`siem_detections`)
 
-**Rule headers** describe the signal and list Enterprise ATT&CK v20.1 techniques above the filters. Direct and partial labels describe visibility. Context-only signals have no assigned technique. For 184 families, the Splunk, Sentinel, Elastic and QRadar queries select inputs. The separate **Correlation required** comment gives the grouping, conditions and time window. Complete the [correlation step](translations/README.md) before alerting. After editing source metadata, refresh the ATT&CK catalog, run `python -B translations/headers.py --write` and `python -B translations/build.py --write`.
+**Rule headers** describe the signal and list Enterprise ATT&CK v20.1 techniques above the filters. Direct and partial labels describe visibility. Context-only signals have no assigned technique. The original collectors identify inputs with **Correlation required** comments. Choose a [native correlation query](translations/README.md#native-correlation) or complete the reducer step before alerting. After editing source metadata, refresh the ATT&CK catalog, run `python -B translations/headers.py --write` and `python -B translations/build.py --write`.
 
 **Nine-platform audit** covers 6,012 rule files in 830 families. Run `python -B translations/verify.py` for offline checks. See [field mappings and regression tests](translations/README.md#audited-inputs) before updating collectors. Live parser acceptance and alert volume require tenant testing.
 
@@ -19,7 +19,9 @@ Multi-platform threat detection repository organized by **technology** and **fea
 
 The catalog covers **830 families** with 486 SIEM-only families and 344 endpoint pairs. The [cross-platform index](translations/index.csv) adds paths, source keys, shared filters, thresholds and Defender limitations to the [original rule index](#complete-rule-index). Use the [deployment guide](translations/README.md) and [field map](translations/fields.csv) before importing queries.
 
-**Splunk, Sentinel, Elastic and QRadar require normalized inputs.** Each has 646 single selectors and 184 candidate queries requiring the supplied [correlation step](translations/events.py). Two pairs per platform share collection filters and have distinct alert logic. Schedule the 828 unique collectors once per platform. The 344 Defender queries use native Advanced Hunting tables. Eight cover only the endpoint portion of their SIEM rule.
+**Native correlation** adds 707 optional searches for 184 families alongside the 6,012 existing files. The [deployment matrix](translations/native.csv) lists all 736 platform placements, their windows and fallback paths. Splunk, Sentinel and Elastic each have 179 rolling and five cutoff-based searches. QRadar has 155 snapshot searches and 29 reducer-only families. Keep the [reducer](translations/events.py) for continuous QRadar coverage between snapshots.
+
+**Splunk, Sentinel, Elastic and QRadar require normalized inputs.** Each has 646 single selectors and 184 original correlation filters. In collector mode, schedule the 828 unique filters once per platform. Two pairs share collection filters and have distinct alert logic. The 344 Defender queries use native Advanced Hunting tables. Eight cover only the endpoint portion of their SIEM rule.
 
 [Deploy your first disabled rule in development](secops/FIRST_DEPLOYMENT.md) with Cloud Shell, GitHub environments and Terraform.
 

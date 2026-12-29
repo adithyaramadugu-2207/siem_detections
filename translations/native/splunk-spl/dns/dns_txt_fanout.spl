@@ -1,0 +1,24 @@
+index=detections sourcetype=dac:normalized
+``` Description: A client requests 30 distinct long TXT names. ```
+``` Native correlation (rolling): distinct count of network.dns.questions.name >= 30 per principal.ip in 5m (start excluded, end included). ```
+``` MITRE ATT&CK: T1071.004 DNS (Partial) ```
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_DNS$")) AND (isnotnull(d_network_dns_questions_type) AND tonumber(d_network_dns_questions_type) = 16) AND (isnotnull(d_network_dns_questions_name) AND match(d_network_dns_questions_name, "(?i)^[a-z0-9_-]{42,63}\\.")) AND (isnotnull(d_network_dns_questions_name) AND match(d_network_dns_questions_name, ".+"))))
+| eval role="0"
+| eval key0=case(role="0",d_principal_ip)
+| where len(key0)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/300)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eventstats values(stamp) AS window_end BY key0 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| eval r0f2=d_network_dns_questions_name
+| mvexpand window_end
+| where floor(window_end/300)=slot
+| where r0f0<=window_end AND r0f0>=window_end-299
+| stats dc(r0f2) AS m0 BY key0 window_end
+| where m0 >= 30
+| eval _time=window_end

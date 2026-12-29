@@ -1,0 +1,15 @@
+/* Description: One application permits five response events that failed grounding checks in ten minutes. */
+/* Native correlation (snapshot): distinct count of metadata.id >= 5 per metadata.product_name and target.application in 10m (start excluded, end included). */
+/* MITRE ATT&CK: Context only (no Enterprise technique assigned) */
+SELECT "d_metadata_product_name" AS key0,
+  "d_target_application" AS key1,
+  UNIQUECOUNT("d_metadata_id") AS m0
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND (("d_ref_ai_gateway_products" IS NOT NULL) AND ("d_ref_ai_grounding_failure_rules" IS NOT NULL) AND ((("d_target_application" IS NOT NULL) AND ("d_target_application" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" MATCHES '.*(?:.+).*')) AND (("d_ref_ai_gateway_products" IS NOT NULL) AND ("d_ref_ai_gateway_products" IMATCHES '.*(?:^true$).*')) AND (("d_ref_ai_grounding_failure_rules" IS NOT NULL) AND ("d_ref_ai_grounding_failure_rules" IMATCHES '.*(?:^true$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')))))
+  AND "d_metadata_product_name" IS NOT NULL AND "d_target_application" IS NOT NULL
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 600000
+GROUP BY key0, key1
+HAVING m0 >= 5
+LAST 11 MINUTES

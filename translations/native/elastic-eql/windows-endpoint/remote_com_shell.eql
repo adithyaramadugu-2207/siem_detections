@@ -1,0 +1,45 @@
+// Description: Remote COM activation precedes a shell launched by the activated MMC process.
+// Native correlation (rolling): Within 2m inclusive per rpc.target.hostname = child.principal.hostname and rpc.target.process.pid = child.principal.process.pid, require rpc and child. child must occur strictly after the first rpc.
+// MITRE ATT&CK: T1021.003 Distributed Component Object Model (Partial)
+FROM dac-normalized-*
+| GROK d_target_hostname """(?<hit0>.+)"""
+| GROK d_target_process_pid """(?<hit1>.+)"""
+| GROK d_ref_remote_com_auditors """(?<hit2>(?i)^true$)"""
+| GROK d_ref_completed_remote_mmc_activations """(?<hit3>(?i)^true$)"""
+| GROK d_security_result_action """(?<hit4>(?i)^ALLOW$)"""
+| GROK d_principal_hostname """(?<hit5>.+)"""
+| GROK d_ref_approved_com_clients """(?<hit6>(?i)^false$)"""
+| GROK d_principal_process_pid """(?<hit7>.+)"""
+| GROK d_metadata_event_type """(?<hit8>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_principal_process_file_full_path """(?<hit9>(?i)(^|[\\/])mmc\.exe$)"""
+| GROK d_target_process_file_full_path """(?<hit10>(?i)(^|[\\/])(cmd|powershell|pwsh)\.exe$)"""
+| WHERE ((d_source == "udm.normalized" AND ((d_ref_approved_com_clients IS NOT NULL) AND (d_ref_completed_remote_mmc_activations IS NOT NULL) AND (d_ref_remote_com_auditors IS NOT NULL) AND (((d_target_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_target_process_pid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_remote_com_auditors IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_completed_remote_mmc_activations IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_principal_hostname IS NOT NULL) AND (hit5 IS NOT NULL)) AND NOT (((d_principal_hostname IS NOT NULL) AND (d_target_hostname IS NOT NULL) AND d_principal_hostname == d_target_hostname)) AND ((d_ref_approved_com_clients IS NOT NULL) AND (hit6 IS NOT NULL))))) OR (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_principal_process_pid IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit8 IS NOT NULL)) AND ((d_principal_process_file_full_path IS NOT NULL) AND (hit9 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit10 IS NOT NULL)))))
+| EVAL stamp = TO_LONG(@timestamp) / 1000, cutoff = TO_LONG(NOW()) / 1000
+| WHERE stamp <= cutoff AND d_metadata_id IS NOT NULL AND d_metadata_id != ""
+| EVAL role = [0, 1]
+| MV_EXPAND role
+| WHERE (role == 0 AND (d_source == "udm.normalized" AND ((d_ref_approved_com_clients IS NOT NULL) AND (d_ref_completed_remote_mmc_activations IS NOT NULL) AND (d_ref_remote_com_auditors IS NOT NULL) AND (((d_target_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_target_process_pid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_remote_com_auditors IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_completed_remote_mmc_activations IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_principal_hostname IS NOT NULL) AND (hit5 IS NOT NULL)) AND NOT (((d_principal_hostname IS NOT NULL) AND (d_target_hostname IS NOT NULL) AND d_principal_hostname == d_target_hostname)) AND ((d_ref_approved_com_clients IS NOT NULL) AND (hit6 IS NOT NULL)))))) OR (role == 1 AND (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_principal_process_pid IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit8 IS NOT NULL)) AND ((d_principal_process_file_full_path IS NOT NULL) AND (hit9 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit10 IS NOT NULL)))))
+| EVAL key0 = CASE(role == 0, d_target_hostname, d_principal_hostname)
+| WHERE key0 IS NOT NULL AND key0 != ""
+| EVAL key1 = CASE(role == 0, d_target_process_pid, d_principal_process_pid)
+| WHERE key1 IS NOT NULL AND key1 != ""
+| EVAL slot0 = stamp / 120
+| EVAL slot = MV_APPEND(slot0, slot0 + 1)
+| MV_EXPAND slot
+| STATS rows0 = VALUES(CONCAT(TO_STRING(stamp), ":", TO_BASE64(COALESCE(d_metadata_id, "")))) WHERE role == 0, rows1 = VALUES(CONCAT(TO_STRING(stamp), ":", TO_BASE64(COALESCE(d_metadata_id, "")))) WHERE role == 1 BY key0, key1, slot, cutoff
+| MV_EXPAND rows0
+| DISSECT rows0 "%{part0_0}:%{part0_1}"
+| EVAL r0f0 = TO_LONG(part0_0)
+| EVAL r0f1 = FROM_BASE64(part0_1)
+| WHERE r0f0 IS NOT NULL
+| MV_EXPAND rows1
+| DISSECT rows1 "%{part1_0}:%{part1_1}"
+| EVAL r1f0 = TO_LONG(part1_0)
+| EVAL r1f1 = FROM_BASE64(part1_1)
+| WHERE r1f0 IS NOT NULL
+| EVAL window_end = GREATEST(r0f0, r1f0)
+| WHERE window_end / 120 == slot
+| WHERE r0f0 <= window_end AND r0f0 >= window_end - 120
+| WHERE r1f0 <= window_end AND r1f0 >= window_end - 120
+| WHERE r1f0 > r0f0
+| STATS tuples = COUNT(*) BY key0, key1, window_end

@@ -1,0 +1,24 @@
+index=detections sourcetype=dac:normalized
+``` Description: One user makes ten allowed HTTP submissions to the same unsanctioned AI host. ```
+``` Native correlation (rolling): distinct count of metadata.id >= 10 per principal.user.userid and target.hostname in 10m (start excluded, end included). ```
+``` MITRE ATT&CK: Context only (no Enterprise technique assigned) ```
+| where (d_source="ai_ml.audit" AND (isnotnull(d_ref_ai_unsanctioned_hosts) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND ((isnotnull(d_network_http_method) AND match(d_network_http_method, "(?i)^POST$")) OR (isnotnull(d_network_http_method) AND match(d_network_http_method, "(?i)^PUT$")) OR (isnotnull(d_network_http_method) AND match(d_network_http_method, "(?i)^PATCH$"))) AND (isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_ref_ai_unsanctioned_hosts) AND match(d_ref_ai_unsanctioned_hosts, "(?i)^true$")) AND (isnotnull(d_metadata_id) AND match(d_metadata_id, ".+")))))
+| eval role="0"
+| eval key0=case(role="0",d_principal_user_userid)
+| eval key1=case(role="0",d_target_hostname)
+| where len(key0)>0 AND len(key1)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/600)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eventstats values(stamp) AS window_end BY key0 key1 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| mvexpand window_end
+| where floor(window_end/600)=slot
+| where r0f0<=window_end AND r0f0>=window_end-599
+| stats dc(r0f1) AS m0 BY key0 key1 window_end
+| where m0 >= 10
+| eval _time=window_end

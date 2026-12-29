@@ -1,0 +1,24 @@
+index=detections sourcetype=dac:normalized
+``` Description: A listed agent makes three sensitive API calls from an IP outside the approved egress list. ```
+``` Native correlation (rolling): event count >= 3 per principal.user.userid and principal.ip in 15m (start excluded, end included). ```
+``` MITRE ATT&CK: T1555.006 Cloud Secrets Management Stores (Partial) ```
+| where (d_source="udm.normalized" AND (isnotnull(d_ref_ai_agent_ids) AND isnotnull(d_ref_ai_trusted_egress_ips) AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_ref_ai_agent_ids) AND match(d_ref_ai_agent_ids, "(?i)^true$")) AND (isnotnull(d_ref_ai_trusted_egress_ips) AND match(d_ref_ai_trusted_egress_ips, "(?i)^false$")) AND ((isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^AWS_CLOUDTRAIL$")) OR (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^GCP_CLOUDAUDIT$"))) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(^|\\.)(GetSecretValue|AccessSecretVersion|AssumeRole|CreateAccessKey|CreateServiceAccountKey)$")))))
+| eval role="0"
+| eval key0=case(role="0",d_principal_user_userid)
+| eval key1=case(role="0",d_principal_ip)
+| where len(key0)>0 AND len(key1)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/900)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eventstats values(stamp) AS window_end BY key0 key1 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| mvexpand window_end
+| where floor(window_end/900)=slot
+| where r0f0<=window_end AND r0f0>=window_end-899
+| stats count AS m0 BY key0 key1 window_end
+| where m0 >= 3
+| eval _time=window_end

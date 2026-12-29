@@ -89,9 +89,9 @@ class Filter:
     def negate(self, value):
         return ('not(' if self.d == 'sentinel' else 'NOT (') + value + ')'
 
-    def render(self, docs):
+    def predicates(self, docs):
         expressions = []
-        for doc in roles(docs):
+        for doc in docs:
             tag = source(doc)
             if not re.fullmatch(r'[\w.-]+', tag):
                 raise ValueError(tag)
@@ -99,7 +99,10 @@ class Filter:
                       'elastic': f'd_source == "{tag}"', 'aql': f'"d_source" = \'{tag}\''}
             pred = select(doc, self.atom, self.join, self.negate)
             expressions.append(self.join('and', [scopes[self.d], pred]))
-        expr = self.join('or', expressions)
+        return expressions
+
+    def render(self, docs):
+        expr = self.join('or', self.predicates(roles(docs)))
         if self.d == 'spl':
             return 'index=detections sourcetype=dac:normalized\n| where ' + expr + '\n| table _time d_source d_body'
         if self.d == 'sentinel':

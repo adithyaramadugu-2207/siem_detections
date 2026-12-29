@@ -1,0 +1,14 @@
+/* Description: One IP generates rejected logins for 15 different users. */
+/* Native correlation (snapshot): distinct count of target.user.userid >= 15 per principal.ip in 10m (start excluded, end included). */
+/* MITRE ATT&CK: T1110.003 Password Spraying (Partial) */
+SELECT "d_principal_ip" AS key0,
+  UNIQUECOUNT("d_target_user_userid") AS m0
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_LOGIN$).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:(Entra|Azure AD|Okta)).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^BLOCK$).*')) AND (("d_target_user_userid" IS NOT NULL) AND ("d_target_user_userid" MATCHES '.*(?:.+).*'))))
+  AND "d_principal_ip" IS NOT NULL
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 600000
+GROUP BY key0
+HAVING m0 >= 15
+LAST 11 MINUTES

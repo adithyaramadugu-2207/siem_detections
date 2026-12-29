@@ -18,6 +18,7 @@ commands = [
     ['translations/headers.py'],
     ['translations/build.py'],
     ['translations/test_translations.py'],
+    ['translations/test_native.py'],
 ]
 for cmd in commands:
     subprocess.run([sys.executable, '-B', *cmd], cwd=root, check=True)

@@ -1,0 +1,19 @@
+// Description: Compute audit records a burst of snapshot deletion requests.
+// Native correlation (rolling): distinct count of target.resource.name >= 5 per principal.user.userid in 10m (start excluded, end included).
+// MITRE ATT&CK: T1490 Inhibit System Recovery (Direct)
+let cutoff = tolong(datetime_diff("second", now(), datetime(1970-01-01)));
+let role0 = DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^GCP_CLOUDAUDIT$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)(^|\.)compute\.snapshots\.delete$")) and (isnotempty(tostring(evt["target.resource.name"])) and (tostring(evt["target.resource.name"]) matches regex @".+"))))
+| project key0=tostring(evt["principal.user.userid"]), r0f0=tolong(tostring(evt["metadata.event_timestamp.seconds"])), r0f1=tostring(evt["metadata.id"]), r0f2=tostring(evt["target.resource.name"])
+| where isnotempty(key0) and isnotempty(r0f1) and r0f0 <= cutoff
+| summarize arg_min(r0f0, *) by r0f1;
+role0 | project key0, window_end=r0f0
+| distinct key0, window_end
+| extend time_slot=window_end / 600
+| join kind=inner (role0 | extend slot0=r0f0 / 600
+    | mv-expand time_slot=pack_array(slot0, slot0+1) to typeof(long)) on key0, time_slot
+| where r0f0 between (window_end - 599 .. window_end)
+| summarize m0=count_distinctif(r0f2, isnotempty(r0f2)) by key0, window_end
+| where m0 >= 5
+| extend TimeGenerated=unixtime_seconds_todatetime(window_end)

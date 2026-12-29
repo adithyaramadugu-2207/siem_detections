@@ -1,0 +1,24 @@
+index=detections sourcetype=dac:normalized
+``` Description: One cloud identity makes at least 25 discovery calls across six or more API operations in 15 minutes. ```
+``` Native correlation (rolling): Within 15m inclusive per principal.user.userid, require distinct count of metadata.product_event_type >= 6 and event count >= 25. ```
+``` MITRE ATT&CK: T1580 Cloud Infrastructure Discovery (Partial) ```
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, ".+")) AND (isnotnull(d_metadata_vendor_name) AND match(d_metadata_vendor_name, "(?i)Amazon|Microsoft|Google")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)^(List|Describe|Get|Enumerate)"))))
+| eval role="0"
+| eval key0=case(role="0",d_principal_user_userid)
+| where len(key0)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/900)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eventstats values(stamp) AS window_end BY key0 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| eval r0f2=d_metadata_product_event_type
+| mvexpand window_end
+| where floor(window_end/900)=slot
+| where r0f0<=window_end AND r0f0>=window_end-900
+| stats dc(r0f2) AS m0 count AS m1 BY key0 window_end
+| where m0 >= 6 AND m1 >= 25
+| eval _time=window_end

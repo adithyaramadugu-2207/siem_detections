@@ -1,0 +1,39 @@
+// Description: One user delivers sensitive data to the same unmanaged host in the same minute of three consecutive UTC hours.
+// Native correlation (rolling): Within 150m inclusive per principal.user.userid and target.hostname and security_result.rule_name, require distinct count of UTC hour of metadata.event_timestamp.seconds >= 3 and distinct count of UTC minute of metadata.event_timestamp.seconds = 1.
+// MITRE ATT&CK: T1029 Scheduled Transfer (Partial)
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_security_result_rule_name """(?<hit1>.+)"""
+| GROK d_target_hostname """(?<hit2>.+)"""
+| GROK d_ref_transfer_dlp_products """(?<hit3>(?i)^true$)"""
+| GROK d_ref_completed_upload_events """(?<hit4>(?i)^true$)"""
+| GROK d_ref_sensitive_unmanaged_upload_policies """(?<hit5>(?i)^true$)"""
+| GROK d_security_result_action """(?<hit6>(?i)^ALLOW$)"""
+| GROK d_ref_approved_scheduled_destinations """(?<hit7>(?i)^false$)"""
+| WHERE (d_source == "udm.normalized" AND ((d_ref_approved_scheduled_destinations IS NOT NULL) AND (d_ref_completed_upload_events IS NOT NULL) AND (d_ref_sensitive_unmanaged_upload_policies IS NOT NULL) AND (d_ref_transfer_dlp_products IS NOT NULL) AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_security_result_rule_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_hostname IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_transfer_dlp_products IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_ref_completed_upload_events IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_ref_sensitive_unmanaged_upload_policies IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_network_sent_bytes IS NOT NULL) AND TO_LONG(d_network_sent_bytes) > 0) AND ((d_ref_approved_scheduled_destinations IS NOT NULL) AND (hit7 IS NOT NULL)))))
+| EVAL stamp = TO_LONG(@timestamp) / 1000, cutoff = TO_LONG(NOW()) / 1000
+| WHERE stamp <= cutoff AND d_metadata_id IS NOT NULL AND d_metadata_id != ""
+| EVAL role = 0
+| EVAL key0 = d_principal_user_userid
+| WHERE key0 IS NOT NULL AND key0 != ""
+| EVAL key1 = d_target_hostname
+| WHERE key1 IS NOT NULL AND key1 != ""
+| EVAL key2 = d_security_result_rule_name
+| WHERE key2 IS NOT NULL AND key2 != ""
+| EVAL slot0 = stamp / 9000
+| EVAL slot = MV_APPEND(slot0, slot0 + 1)
+| MV_EXPAND slot
+| STATS rows0 = VALUES(CONCAT(TO_STRING(stamp), ":", TO_BASE64(COALESCE(d_metadata_id, "")))) WHERE role == 0, window_end = VALUES(stamp) BY key0, key1, key2, slot, cutoff
+| MV_EXPAND rows0
+| DISSECT rows0 "%{part0_0}:%{part0_1}"
+| EVAL r0f0 = TO_LONG(part0_0)
+| EVAL r0f1 = FROM_BASE64(part0_1)
+| WHERE r0f0 IS NOT NULL
+| MV_EXPAND window_end
+| WHERE window_end / 9000 == slot
+| WHERE r0f0 <= window_end AND r0f0 >= window_end - 9000
+| STATS vals0 = VALUES((r0f0 / 3600) % 24), vals1 = VALUES((r0f0 / 60) % 60) BY key0, key1, key2, window_end
+| EVAL m0 = MV_COUNT(vals0)
+| EVAL m1 = MV_COUNT(vals1)
+| WHERE m0 >= 3 AND m1 == 1
+| KEEP key0, key1, key2, window_end, m0, m1

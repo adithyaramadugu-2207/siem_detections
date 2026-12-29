@@ -20,7 +20,7 @@ $tables = @{
     DetectionEvents_CL = 'TimeGenerated:datetime, SourceKey:string, EventJson:string'
 }
 $failed = 0
-$queries = Get-ChildItem -Path 'sentinel-kql','mde-kql' -Filter '*.kql' -File -Recurse
+$queries = Get-ChildItem -Path 'sentinel-kql','mde-kql','translations/native/sentinel-kql' -Filter '*.kql' -File -Recurse
 foreach ($file in $queries) {
     $body = [IO.File]::ReadAllText($file.FullName)
     $prefix = ''

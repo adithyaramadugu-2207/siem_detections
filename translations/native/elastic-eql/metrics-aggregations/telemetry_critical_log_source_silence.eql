@@ -1,0 +1,24 @@
+// Description: A vendor feed reports one to four events in the last hour.
+// Native correlation (watermark): 0 < event count < 5 per metadata.vendor_name in 1h (start excluded, end included) at the final watermark. Silent groups are invisible.
+// MITRE ATT&CK: Context only (no Enterprise technique assigned)
+FROM dac-normalized-*
+| GROK d_metadata_vendor_name """(?<hit0>.+)"""
+| GROK d_metadata_vendor_name """(?<hit1>(?i)(CrowdStrike|SentinelOne|Palo Alto Networks|Amazon))"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_vendor_name IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_vendor_name IS NOT NULL) AND (hit1 IS NOT NULL))))
+| EVAL stamp = TO_LONG(@timestamp) / 1000, cutoff = TO_LONG(NOW()) / 1000
+| WHERE stamp <= cutoff AND d_metadata_id IS NOT NULL AND d_metadata_id != ""
+| EVAL role = 0
+| EVAL key0 = d_metadata_vendor_name
+| WHERE key0 IS NOT NULL AND key0 != ""
+| STATS rows0 = VALUES(CONCAT(TO_STRING(stamp), ":", TO_BASE64(COALESCE(d_metadata_id, "")))) WHERE role == 0 BY key0, cutoff
+| MV_EXPAND rows0
+| DISSECT rows0 "%{part0_0}:%{part0_1}"
+| EVAL r0f0 = TO_LONG(part0_0)
+| EVAL r0f1 = FROM_BASE64(part0_1)
+| WHERE r0f0 IS NOT NULL
+| EVAL window_end = cutoff
+| WHERE r0f0 <= window_end AND r0f0 >= window_end - 3599
+| STATS vals0 = VALUES(r0f1) WHERE r0f1 != "" BY key0, window_end
+| EVAL m0 = MV_COUNT(vals0)
+| WHERE m0 < 5
+| KEEP key0, window_end, m0

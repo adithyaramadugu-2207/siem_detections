@@ -1,0 +1,23 @@
+// Description: Flags successful VPN logins without a matching successful identity provider login.
+// Native correlation (watermark): For each vpn, no idp for the same principal.user.userid in the preceding 15m (both endpoints included). Wait 15m after vpn for a complete watermark.
+// MITRE ATT&CK: T1133 External Remote Services (Partial)
+let cutoff = tolong(datetime_diff("second", now(), datetime(1970-01-01)));
+let role0 = DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)GlobalProtect|NetScaler|AnyConnect|FortiGate|Ivanti|SMA")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$"))))
+| project key0=tostring(evt["principal.user.userid"]), r0f0=tolong(tostring(evt["metadata.event_timestamp.seconds"])), r0f1=tostring(evt["metadata.id"])
+| where isnotempty(key0) and isnotempty(r0f1) and r0f0 <= cutoff
+| summarize arg_min(r0f0, *) by r0f1;
+let role1 = DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Entra|Okta|Azure AD")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$"))))
+| project key0=tostring(evt["principal.user.userid"]), r1f0=tolong(tostring(evt["metadata.event_timestamp.seconds"])), r1f1=tostring(evt["metadata.id"])
+| where isnotempty(key0) and isnotempty(r1f1) and r1f0 <= cutoff
+| summarize arg_min(r1f0, *) by r1f1;
+let blocked = role0 | join kind=inner (role1) on key0
+| where r1f0 between (r0f0 - 900 .. r0f0) | distinct r0f1;
+role0 | where r0f0 <= cutoff - 900
+| join kind=leftanti (blocked) on r0f1
+| extend window_end=r0f0 + 900
+| distinct key0, window_end
+| extend TimeGenerated=unixtime_seconds_todatetime(window_end)

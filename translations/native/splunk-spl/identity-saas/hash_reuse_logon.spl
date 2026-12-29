@@ -1,0 +1,32 @@
+index=detections sourcetype=dac:normalized
+``` Description: An identity sensor flags pass-the-hash activity matching a successful NTLM network logon. ```
+``` Native correlation (rolling): finding and login on distinct event IDs, any order, per target.user.userid and principal.ip and target.hostname in 10m (start excluded, end included). ```
+``` MITRE ATT&CK: T1550.002 Pass the Hash (Partial) ```
+| where ((d_source="udm.normalized" AND (isnotnull(d_ref_confirmed_hash_reuse) AND isnotnull(d_ref_reuse_identity_sensors) AND ((isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_ref_reuse_identity_sensors) AND match(d_ref_reuse_identity_sensors, "(?i)^true$")) AND (isnotnull(d_ref_confirmed_hash_reuse) AND match(d_ref_confirmed_hash_reuse, "(?i)^true$"))))) OR (d_source="udm.normalized" AND ((isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^WINEVTLOG$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^4624$")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "^LogonType=3 AuthenticationPackage=NTLM$")))))
+| eval role=mvappend(if((d_source="udm.normalized" AND (isnotnull(d_ref_confirmed_hash_reuse) AND isnotnull(d_ref_reuse_identity_sensors) AND ((isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_ref_reuse_identity_sensors) AND match(d_ref_reuse_identity_sensors, "(?i)^true$")) AND (isnotnull(d_ref_confirmed_hash_reuse) AND match(d_ref_confirmed_hash_reuse, "(?i)^true$"))))),"0",null()), if((d_source="udm.normalized" AND ((isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^WINEVTLOG$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^4624$")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "^LogonType=3 AuthenticationPackage=NTLM$")))),"1",null()))
+| mvexpand role
+| eval key0=case(role="0",d_target_user_userid, role="1",d_target_user_userid)
+| eval key1=case(role="0",d_principal_ip, role="1",d_principal_ip)
+| eval key2=case(role="0",d_target_hostname, role="1",d_target_hostname)
+| where len(key0)>0 AND len(key1)>0 AND len(key2)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/600)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eval item1=if(role="1",json_object("r1f0",stamp, "r1f1",d_metadata_id),null())
+| eventstats values(item1) AS matches1 BY key0 key1 key2 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| mvexpand matches1
+| spath input=matches1 path=r1f0 output=r1f0
+| spath input=matches1 path=r1f1 output=r1f1
+| eval window_end=max(tonumber(r0f0), tonumber(r1f0))
+| where floor(window_end/600)=slot
+| where r0f0<=window_end AND r0f0>=window_end-599
+| where r1f0<=window_end AND r1f0>=window_end-599
+| where r0f1 != r1f1
+| dedup key0 key1 key2 window_end
+| table key0 key1 key2 window_end
+| eval _time=window_end

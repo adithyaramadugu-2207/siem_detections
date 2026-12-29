@@ -1,0 +1,14 @@
+/* Description: Counts at least 10 file changes or moves with extensions associated with ransomware. */
+/* Native correlation (snapshot): event count >= 10 per principal.hostname in 15m (start excluded, end included). */
+/* MITRE ATT&CK: T1486 Data Encrypted for Impact (Partial) */
+SELECT "d_principal_hostname" AS key0,
+  COUNT("d_metadata_id") AS m0
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^FILE_MODIFICATION$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^FILE_MOVE$).*'))) AND (("d_target_file_full_path" IS NOT NULL) AND ("d_target_file_full_path" IMATCHES '.*(?:\.(locked|encrypted|enc|ransom|crypt)$).*'))))
+  AND "d_principal_hostname" IS NOT NULL
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 900000
+GROUP BY key0
+HAVING m0 >= 10
+LAST 16 MINUTES

@@ -1,0 +1,25 @@
+index=detections sourcetype=dac:normalized
+``` Description: One client requests at least 60 distinct employee name records in five minutes with successful GET responses. ```
+``` Native correlation (rolling): distinct count of cs-uri-stem >= 60 per c-ip and cs-host in 5m (start excluded, end included). ```
+``` MITRE ATT&CK: T1589.003 Employee Names (Partial) ```
+| where (d_source="webserver" AND ((isnotnull(d_cs_method) AND match(d_cs_method, "(?i)^GET$")) AND (isnotnull(d_sc_status) AND tonumber(d_sc_status) = 200) AND (isnotnull(d_cs_uri_stem) AND match(d_cs_uri_stem, "^/staff/[a-z0-9_-]+/full-name$"))))
+| eval role="0"
+| eval key0=case(role="0",d_c_ip)
+| eval key1=case(role="0",d_cs_host)
+| where len(key0)>0 AND len(key1)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/300)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eventstats values(stamp) AS window_end BY key0 key1 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| eval r0f2=d_cs_uri_stem
+| mvexpand window_end
+| where floor(window_end/300)=slot
+| where r0f0<=window_end AND r0f0>=window_end-299
+| stats dc(r0f2) AS m0 BY key0 key1 window_end
+| where m0 >= 60
+| eval _time=window_end

@@ -1,0 +1,25 @@
+index=detections sourcetype=dac:normalized
+``` Description: One account signs in successfully to at least four applications from two or more IPs in 20 minutes. ```
+``` Native correlation (rolling): Within 20m inclusive per principal.user.userid, require distinct count of target.application >= 4 and distinct count of principal.ip >= 2. ```
+``` MITRE ATT&CK: Context only (no Enterprise technique assigned) ```
+| where (d_source="udm.normalized" AND ((isnotnull(d_target_application) AND match(d_target_application, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$"))))
+| eval role="0"
+| eval key0=case(role="0",d_principal_user_userid)
+| where len(key0)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/1200)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eventstats values(stamp) AS window_end BY key0 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| eval r0f2=d_target_application
+| eval r0f3=d_principal_ip
+| mvexpand window_end
+| where floor(window_end/1200)=slot
+| where r0f0<=window_end AND r0f0>=window_end-1200
+| stats dc(r0f2) AS m0 dc(r0f3) AS m1 BY key0 window_end
+| where m0 >= 4 AND m1 >= 2
+| eval _time=window_end

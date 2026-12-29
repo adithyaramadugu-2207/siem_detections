@@ -1,0 +1,15 @@
+/* Description: One host launches at least five distinct interpreter or utility paths from three or more parent paths. */
+/* Native correlation (snapshot): Within 15m inclusive per principal.hostname, require distinct count of target.process.file.full_path >= 5 and distinct count of principal.process.file.full_path >= 3. */
+/* MITRE ATT&CK: Context only (no Enterprise technique assigned) */
+SELECT "d_principal_hostname" AS key0,
+  UNIQUECOUNT("d_target_process_file_full_path") AS m0,
+  UNIQUECOUNT("d_principal_process_file_full_path") AS m1
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND ((("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" MATCHES '.*(?:.+).*')) AND (("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_principal_process_file_full_path" IS NOT NULL) AND ("d_principal_process_file_full_path" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) AND (("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:\\(powershell|pwsh|cmd|wscript|cscript|mshta|rundll32|regsvr32|certutil|bitsadmin|wmic)\.exe$).*'))))
+  AND "d_principal_hostname" IS NOT NULL
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 901000
+GROUP BY key0
+HAVING m0 >= 5 AND m1 >= 3
+LAST 16 MINUTES

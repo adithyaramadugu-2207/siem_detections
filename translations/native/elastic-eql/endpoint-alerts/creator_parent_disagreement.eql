@@ -1,0 +1,48 @@
+// Description: A script host creates a shell with an independently reported, different trusted parent.
+// Native correlation (rolling): Within 1m inclusive per principal.hostname and target.process.product_specific_process_id, require kernel and tree. kernel.principal.process.product_specific_process_id != tree.principal.process.product_specific_process_id.
+// MITRE ATT&CK: T1134.004 Parent PID Spoofing (Partial)
+FROM dac-normalized-*
+| GROK d_target_process_product_specific_process_id """(?<hit0>.+)"""
+| GROK d_principal_hostname """(?<hit1>.+)"""
+| GROK d_ref_kernel_creator_sensors """(?<hit2>(?i)^true$)"""
+| GROK d_ref_actual_creator_events """(?<hit3>(?i)^true$)"""
+| GROK d_principal_process_product_specific_process_id """(?<hit4>.+)"""
+| GROK d_principal_process_file_full_path """(?<hit5>(?i)\\(wscript|cscript|mshta)\.exe$)"""
+| GROK d_target_process_file_full_path """(?<hit6>(?i)\\(powershell|cmd|pwsh)\.exe$)"""
+| GROK d_ref_assigned_parent_sensors """(?<hit7>(?i)^true$)"""
+| GROK d_ref_assigned_parent_events """(?<hit8>(?i)^true$)"""
+| GROK d_principal_process_file_full_path """(?<hit9>(?i)\\(explorer|services|winlogon)\.exe$)"""
+| WHERE ((d_source == "udm.normalized" AND ((d_ref_actual_creator_events IS NOT NULL) AND (d_ref_kernel_creator_sensors IS NOT NULL) AND (((d_target_process_product_specific_process_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_hostname IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_kernel_creator_sensors IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_actual_creator_events IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_principal_process_product_specific_process_id IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_principal_process_file_full_path IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit6 IS NOT NULL))))) OR (d_source == "udm.normalized" AND ((d_ref_assigned_parent_events IS NOT NULL) AND (d_ref_assigned_parent_sensors IS NOT NULL) AND (((d_target_process_product_specific_process_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_hostname IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_assigned_parent_sensors IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_ref_assigned_parent_events IS NOT NULL) AND (hit8 IS NOT NULL)) AND ((d_principal_process_product_specific_process_id IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_principal_process_file_full_path IS NOT NULL) AND (hit9 IS NOT NULL))))))
+| EVAL stamp = TO_LONG(@timestamp) / 1000, cutoff = TO_LONG(NOW()) / 1000
+| WHERE stamp <= cutoff AND d_metadata_id IS NOT NULL AND d_metadata_id != ""
+| EVAL role = [0, 1]
+| MV_EXPAND role
+| WHERE (role == 0 AND (d_source == "udm.normalized" AND ((d_ref_actual_creator_events IS NOT NULL) AND (d_ref_kernel_creator_sensors IS NOT NULL) AND (((d_target_process_product_specific_process_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_hostname IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_kernel_creator_sensors IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_actual_creator_events IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_principal_process_product_specific_process_id IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_principal_process_file_full_path IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit6 IS NOT NULL)))))) OR (role == 1 AND (d_source == "udm.normalized" AND ((d_ref_assigned_parent_events IS NOT NULL) AND (d_ref_assigned_parent_sensors IS NOT NULL) AND (((d_target_process_product_specific_process_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_hostname IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_assigned_parent_sensors IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_ref_assigned_parent_events IS NOT NULL) AND (hit8 IS NOT NULL)) AND ((d_principal_process_product_specific_process_id IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_principal_process_file_full_path IS NOT NULL) AND (hit9 IS NOT NULL))))))
+| EVAL key0 = CASE(role == 0, d_principal_hostname, d_principal_hostname)
+| WHERE key0 IS NOT NULL AND key0 != ""
+| EVAL key1 = CASE(role == 0, d_target_process_product_specific_process_id, d_target_process_product_specific_process_id)
+| WHERE key1 IS NOT NULL AND key1 != ""
+| EVAL slot0 = stamp / 60
+| EVAL slot = MV_APPEND(slot0, slot0 + 1)
+| MV_EXPAND slot
+| STATS rows0 = VALUES(CONCAT(TO_STRING(stamp), ":", TO_BASE64(COALESCE(d_metadata_id, "")), ":", TO_BASE64(COALESCE(d_principal_process_product_specific_process_id, "")))) WHERE role == 0, rows1 = VALUES(CONCAT(TO_STRING(stamp), ":", TO_BASE64(COALESCE(d_metadata_id, "")), ":", TO_BASE64(COALESCE(d_principal_process_product_specific_process_id, "")))) WHERE role == 1 BY key0, key1, slot, cutoff
+| MV_EXPAND rows0
+| DISSECT rows0 "%{part0_0}:%{part0_1}:%{part0_2}"
+| EVAL r0f0 = TO_LONG(part0_0)
+| EVAL r0f1 = FROM_BASE64(part0_1)
+| EVAL r0f2 = FROM_BASE64(part0_2)
+| WHERE r0f0 IS NOT NULL
+| MV_EXPAND rows1
+| DISSECT rows1 "%{part1_0}:%{part1_1}:%{part1_2}"
+| EVAL r1f0 = TO_LONG(part1_0)
+| EVAL r1f1 = FROM_BASE64(part1_1)
+| EVAL r1f2 = FROM_BASE64(part1_2)
+| WHERE r1f0 IS NOT NULL
+| EVAL window_end = GREATEST(r0f0, r1f0)
+| WHERE window_end / 60 == slot
+| WHERE r0f0 <= window_end AND r0f0 >= window_end - 60
+| WHERE r1f0 <= window_end AND r1f0 >= window_end - 60
+| WHERE r0f2 != ""
+| WHERE r1f2 != ""
+| WHERE r0f2 != r1f2
+| STATS tuples = COUNT(*) BY key0, key1, window_end

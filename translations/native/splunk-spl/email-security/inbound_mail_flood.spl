@@ -1,0 +1,25 @@
+index=detections sourcetype=dac:normalized
+``` Description: A mailbox receives at least 150 distinct inbound messages from 50 senders in five minutes. ```
+``` Native correlation (rolling): Within 5m inclusive per network.email.to, require distinct count of network.email.mail_id >= 150 and distinct count of network.email.from >= 50. ```
+``` MITRE ATT&CK: T1667 Email Bombing (Partial) ```
+| where (d_source="udm.normalized" AND (isnotnull(d_ref_inbound_delivery_gateways) AND ((isnotnull(d_network_email_to) AND match(d_network_email_to, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^EMAIL_TRANSACTION$")) AND (isnotnull(d_ref_inbound_delivery_gateways) AND match(d_ref_inbound_delivery_gateways, "(?i)^true$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^INBOUND$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_network_email_from) AND match(d_network_email_from, ".+")) AND (isnotnull(d_network_email_mail_id) AND match(d_network_email_mail_id, ".+")))))
+| eval role="0"
+| eval key0=case(role="0",d_network_email_to)
+| where len(key0)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/300)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eventstats values(stamp) AS window_end BY key0 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| eval r0f2=d_network_email_mail_id
+| eval r0f3=d_network_email_from
+| mvexpand window_end
+| where floor(window_end/300)=slot
+| where r0f0<=window_end AND r0f0>=window_end-300
+| stats dc(r0f2) AS m0 dc(r0f3) AS m1 BY key0 window_end
+| where m0 >= 150 AND m1 >= 50
+| eval _time=window_end

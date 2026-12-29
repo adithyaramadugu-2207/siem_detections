@@ -1,0 +1,25 @@
+index=detections sourcetype=dac:normalized
+``` Description: One IP contacts at least 15 hostnames on selected top-level domains with HTTP sends averaging under 4 KiB. ```
+``` Native correlation (rolling): Within 15m inclusive per principal.ip, require distinct count of target.hostname >= 15 and mean of network.sent_bytes < 4096. ```
+``` MITRE ATT&CK: Context only (no Enterprise technique assigned) ```
+| where (d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, "(?i)\\.(top|xyz|tk|ml|ga|cf|zip|click|rest)$")) AND (isnotnull(d_network_sent_bytes) AND tonumber(d_network_sent_bytes) > 0)))
+| eval role="0"
+| eval key0=case(role="0",d_principal_ip)
+| where len(key0)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/900)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eventstats values(stamp) AS window_end BY key0 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| eval r0f2=d_target_hostname
+| eval r0f3=d_network_sent_bytes
+| mvexpand window_end
+| where floor(window_end/900)=slot
+| where r0f0<=window_end AND r0f0>=window_end-900
+| stats dc(r0f2) AS m0 avg(eval(tonumber(r0f3))) AS m1 BY key0 window_end
+| where m0 >= 15 AND m1 < 4096
+| eval _time=window_end

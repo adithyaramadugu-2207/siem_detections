@@ -1,0 +1,14 @@
+/* Description: One mail sender reaches at least 20 distinct recipient addresses in ten minutes. */
+/* Native correlation (snapshot): distinct count of target.user.email_addresses >= 20 per principal.user.userid in 10m (start excluded, end included). */
+/* MITRE ATT&CK: Context only (no Enterprise technique assigned) */
+SELECT "d_principal_user_userid" AS key0,
+  UNIQUECOUNT("d_target_user_email_addresses") AS m0
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND ((("d_target_user_email_addresses" IS NOT NULL) AND ("d_target_user_email_addresses" MATCHES '.*(?:.+).*')) AND (("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Office 365|M365|Exchange|Google Workspace).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^Send$).*'))))
+  AND "d_principal_user_userid" IS NOT NULL
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 600000
+GROUP BY key0
+HAVING m0 >= 20
+LAST 11 MINUTES

@@ -1,0 +1,14 @@
+/* Description: Compute audit records a burst of snapshot deletion requests. */
+/* Native correlation (snapshot): distinct count of target.resource.name >= 5 per principal.user.userid in 10m (start excluded, end included). */
+/* MITRE ATT&CK: T1490 Inhibit System Recovery (Direct) */
+SELECT "d_principal_user_userid" AS key0,
+  UNIQUECOUNT("d_target_resource_name") AS m0
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^GCP_CLOUDAUDIT$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" IMATCHES '.*(?:(^|\.)compute\.snapshots\.delete$).*')) AND (("d_target_resource_name" IS NOT NULL) AND ("d_target_resource_name" MATCHES '.*(?:.+).*'))))
+  AND "d_principal_user_userid" IS NOT NULL
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 600000
+GROUP BY key0
+HAVING m0 >= 5
+LAST 11 MINUTES

@@ -166,8 +166,12 @@ def main():
     lines = (unpack(json.loads(line)) for line in sys.stdin if line.strip())
     if args.action == 'normalize':
         schema = defaultdict(set)
+        from native import needed, plan_for
         for row in catalog_rows.values():
-            for doc in roles(load(row)):
+            docs = load(row)
+            for doc in roles(docs):
+                if len(docs) > 1:
+                    schema[source(doc)].update(needed(plan_for(row['Family'], docs)))
                 schema[source(doc)].update(columns([doc]))
         for tag, event in lines:
             if tag not in schema:

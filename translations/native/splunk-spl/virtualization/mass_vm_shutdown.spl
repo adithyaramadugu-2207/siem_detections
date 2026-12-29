@@ -1,0 +1,24 @@
+index=detections sourcetype=dac:normalized
+``` Description: One operator powers off five distinct virtual machines. ```
+``` Native correlation (rolling): distinct count of target.resource.name >= 5 per principal.user.userid in 10m (start excluded, end included). ```
+``` MITRE ATT&CK: T1529 System Shutdown/Reboot (Partial) ```
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^VMWARE_VCENTER$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)(^|[.])VmPoweredOffEvent$")) AND (isnotnull(d_target_resource_name) AND match(d_target_resource_name, ".+"))))
+| eval role="0"
+| eval key0=case(role="0",d_principal_user_userid)
+| where len(key0)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/600)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eventstats values(stamp) AS window_end BY key0 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| eval r0f2=d_target_resource_name
+| mvexpand window_end
+| where floor(window_end/600)=slot
+| where r0f0<=window_end AND r0f0>=window_end-599
+| stats dc(r0f2) AS m0 BY key0 window_end
+| where m0 >= 5
+| eval _time=window_end

@@ -1,0 +1,25 @@
+index=detections sourcetype=dac:normalized
+``` Description: One process image on a host changes at least 25 file paths in 30 or more operations in five minutes. ```
+``` Native correlation (rolling): Within 5m inclusive per principal.hostname and principal.process.file.full_path, require event count >= 30 and distinct count of target.file.full_path >= 25. ```
+``` MITRE ATT&CK: Context only (no Enterprise technique assigned) ```
+| where (d_source="udm.normalized" AND ((isnotnull(d_target_file_full_path) AND match(d_target_file_full_path, ".+")) AND (isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_principal_process_file_full_path) AND match(d_principal_process_file_full_path, ".+")) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^FILE_MODIFICATION$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^FILE_MOVE$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^FILE_DELETION$"))) AND NOT ((isnotnull(d_principal_process_file_full_path) AND match(d_principal_process_file_full_path, "(?i)(^|[\\\\/])(MsMpEng|tiworker|trustedinstaller|svchost|msiexec)\\.exe$")))))
+| eval role="0"
+| eval key0=case(role="0",d_principal_hostname)
+| eval key1=case(role="0",d_principal_process_file_full_path)
+| where len(key0)>0 AND len(key1)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/300)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eventstats values(stamp) AS window_end BY key0 key1 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| eval r0f2=d_target_file_full_path
+| mvexpand window_end
+| where floor(window_end/300)=slot
+| where r0f0<=window_end AND r0f0>=window_end-300
+| stats count AS m0 dc(r0f2) AS m1 BY key0 key1 window_end
+| where m0 >= 30 AND m1 >= 25
+| eval _time=window_end

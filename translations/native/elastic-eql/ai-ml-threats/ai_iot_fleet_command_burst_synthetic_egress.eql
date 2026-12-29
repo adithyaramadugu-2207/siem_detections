@@ -1,0 +1,42 @@
+// Description: A listed IoT device issues 30 command events and contacts three or more outbound destinations.
+// Native correlation (rolling): Within 5m inclusive per principal.ip, require cmd and net. Require cmd distinct count of metadata.id >= 30 and net distinct count of target.ip >= 3.
+// MITRE ATT&CK: T1071.005 Publish/Subscribe Protocols (Partial)
+FROM dac-normalized-*
+| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_ref_ai_iot_device_ips """(?<hit1>(?i)^true$)"""
+| GROK d_metadata_description """(?<hit2>(?i)(mqtt|coap).*(command|execute|ota update))"""
+| GROK d_metadata_event_type """(?<hit3>(?i)^NETWORK_CONNECTION$)"""
+| GROK d_network_direction """(?<hit4>(?i)^OUTBOUND$)"""
+| GROK d_target_ip """(?<hit5>.+)"""
+| WHERE ((d_source == "udm.normalized" AND ((d_ref_ai_iot_device_ips IS NOT NULL) AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_ref_ai_iot_device_ips IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit2 IS NOT NULL))))) OR (d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_network_direction IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_ip IS NOT NULL) AND (hit5 IS NOT NULL)) AND NOT (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 123)) AND NOT (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 53)))))
+| EVAL stamp = TO_LONG(@timestamp) / 1000, cutoff = TO_LONG(NOW()) / 1000
+| WHERE stamp <= cutoff AND d_metadata_id IS NOT NULL AND d_metadata_id != ""
+| EVAL role = [0, 1]
+| MV_EXPAND role
+| WHERE (role == 0 AND (d_source == "udm.normalized" AND ((d_ref_ai_iot_device_ips IS NOT NULL) AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_ref_ai_iot_device_ips IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit2 IS NOT NULL)))))) OR (role == 1 AND (d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_network_direction IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_ip IS NOT NULL) AND (hit5 IS NOT NULL)) AND NOT (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 123)) AND NOT (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 53)))))
+| EVAL key0 = CASE(role == 0, d_principal_ip, d_principal_ip)
+| WHERE key0 IS NOT NULL AND key0 != ""
+| EVAL slot0 = stamp / 300
+| EVAL slot = MV_APPEND(slot0, slot0 + 1)
+| MV_EXPAND slot
+| STATS rows0 = VALUES(CONCAT(TO_STRING(stamp), ":", TO_BASE64(COALESCE(d_metadata_id, "")))) WHERE role == 0, rows1 = VALUES(CONCAT(TO_STRING(stamp), ":", TO_BASE64(COALESCE(d_metadata_id, "")), ":", TO_BASE64(COALESCE(d_target_ip, "")))) WHERE role == 1, window_end = VALUES(stamp) BY key0, slot, cutoff
+| MV_EXPAND rows0
+| DISSECT rows0 "%{part0_0}:%{part0_1}"
+| EVAL r0f0 = TO_LONG(part0_0)
+| EVAL r0f1 = FROM_BASE64(part0_1)
+| WHERE r0f0 IS NOT NULL
+| MV_EXPAND rows1
+| DISSECT rows1 "%{part1_0}:%{part1_1}:%{part1_2}"
+| EVAL r1f0 = TO_LONG(part1_0)
+| EVAL r1f1 = FROM_BASE64(part1_1)
+| EVAL r1f2 = FROM_BASE64(part1_2)
+| WHERE r1f0 IS NOT NULL
+| MV_EXPAND window_end
+| WHERE window_end / 300 == slot
+| WHERE r0f0 <= window_end AND r0f0 >= window_end - 300
+| WHERE r1f0 <= window_end AND r1f0 >= window_end - 300
+| STATS vals0 = VALUES(r0f1) WHERE r0f1 != "", vals1 = VALUES(r1f2) WHERE r1f2 != "" BY key0, window_end
+| EVAL m0 = MV_COUNT(vals0)
+| EVAL m1 = MV_COUNT(vals1)
+| WHERE m0 >= 30 AND m1 >= 3
+| KEEP key0, window_end, m0, m1

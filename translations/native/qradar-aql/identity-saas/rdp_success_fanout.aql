@@ -1,0 +1,15 @@
+/* Description: One account and IP establish remote interactive logons to four Windows hosts. */
+/* Native correlation (snapshot): distinct count of target.hostname >= 4 per target.user.userid and principal.ip in 10m (start excluded, end included). */
+/* MITRE ATT&CK: T1021.001 Remote Desktop Protocol (Direct) */
+SELECT "d_target_user_userid" AS key0,
+  "d_principal_ip" AS key1,
+  UNIQUECOUNT("d_target_hostname") AS m0
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND ((("d_target_user_userid" IS NOT NULL) AND ("d_target_user_userid" MATCHES '.*(?:.+).*')) AND (("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^WINEVTLOG$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^4624$).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:\bLogonType\s*[:=]\s*10\b).*')) AND NOT ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:^-$).*'))) AND (("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*'))))
+  AND "d_target_user_userid" IS NOT NULL AND "d_principal_ip" IS NOT NULL
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 600000
+GROUP BY key0, key1
+HAVING m0 >= 4
+LAST 11 MINUTES

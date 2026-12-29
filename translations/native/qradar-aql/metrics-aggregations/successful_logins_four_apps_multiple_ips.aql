@@ -1,0 +1,15 @@
+/* Description: One account signs in successfully to at least four applications from two or more IPs in 20 minutes. */
+/* Native correlation (snapshot): Within 20m inclusive per principal.user.userid, require distinct count of target.application >= 4 and distinct count of principal.ip >= 2. */
+/* MITRE ATT&CK: Context only (no Enterprise technique assigned) */
+SELECT "d_principal_user_userid" AS key0,
+  UNIQUECOUNT("d_target_application") AS m0,
+  UNIQUECOUNT("d_principal_ip") AS m1
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND ((("d_target_application" IS NOT NULL) AND ("d_target_application" MATCHES '.*(?:.+).*')) AND (("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_LOGIN$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*'))))
+  AND "d_principal_user_userid" IS NOT NULL
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 1201000
+GROUP BY key0
+HAVING m0 >= 4 AND m1 >= 2
+LAST 21 MINUTES

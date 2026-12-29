@@ -1,0 +1,14 @@
+/* Description: At least three distinct browser profile files are opened or read on one host in five minutes. */
+/* Native correlation (snapshot): distinct count of target.file.full_path >= 3 per principal.hostname in 5m (start excluded, end included). */
+/* MITRE ATT&CK: T1555.003 Credentials from Web Browsers | T1539 Steal Web Session Cookie (Partial) */
+SELECT "d_principal_hostname" AS key0,
+  UNIQUECOUNT("d_target_file_full_path") AS m0
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_target_file_full_path" IS NOT NULL) AND ("d_target_file_full_path" MATCHES '.*(?:.+).*')) AND ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^FILE_READ$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^FILE_OPEN$).*'))) AND NOT ((("d_principal_process_file_full_path" IS NOT NULL) AND ("d_principal_process_file_full_path" IMATCHES '.*(?:(^|[\\/])(chrome|msedge|firefox|brave|opera|Code)\.exe$).*'))) AND (("d_target_file_full_path" IS NOT NULL) AND ("d_target_file_full_path" IMATCHES '.*(?:\\(Google\\Chrome|Microsoft\\Edge|BraveSoftware)\\User Data\\.*(Login Data|Cookies|Local State|Web Data)$).*'))))
+  AND "d_principal_hostname" IS NOT NULL
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 300000
+GROUP BY key0
+HAVING m0 >= 3
+LAST 6 MINUTES

@@ -1,0 +1,53 @@
+// Description: A low-privilege change to a tracked installer executable precedes a matching SYSTEM launch by msiexec.exe.
+// Native correlation (rolling): Within 30m inclusive per principal.hostname and change.target.file.full_path = launch.target.process.file.full_path and change.target.file.sha256 = launch.target.process.file.sha256, require change and launch. launch must occur strictly after change.
+// MITRE ATT&CK: T1574.005 Executable Installer File Permissions Weakness (Partial)
+FROM dac-normalized-*
+| GROK d_target_file_sha256 """(?<hit0>.+)"""
+| GROK d_principal_hostname """(?<hit1>.+)"""
+| GROK d_target_file_full_path """(?<hit2>.+)"""
+| GROK d_ref_protected_binary_fim_products """(?<hit3>(?i)^true$)"""
+| GROK d_ref_confirmed_low_privilege_writes """(?<hit4>(?i)^true$)"""
+| GROK d_metadata_event_type """(?<hit5>(?i)^FILE_MODIFICATION$)"""
+| GROK d_metadata_event_type """(?<hit6>(?i)^FILE_CREATION$)"""
+| GROK d_principal_user_userid """(?<hit7>.+)"""
+| GROK d_principal_user_userid """(?<hit8>^S-1-5-18$)"""
+| GROK d_ref_tracked_installer_executables """(?<hit9>(?i)^true$)"""
+| GROK d_target_file_sha256 """(?<hit10>^[a-f0-9]{64}$)"""
+| GROK d_ref_approved_installer_digests """(?<hit11>(?i)^false$)"""
+| GROK d_target_process_file_sha256 """(?<hit12>.+)"""
+| GROK d_target_process_file_full_path """(?<hit13>.+)"""
+| GROK d_metadata_event_type """(?<hit14>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_principal_process_file_full_path """(?<hit15>(?i)^[a-z]:\\windows\\(system32|syswow64)\\msiexec\.exe$)"""
+| GROK d_target_user_userid """(?<hit16>^S-1-5-18$)"""
+| WHERE ((d_source == "udm.normalized" AND ((d_ref_approved_installer_digests IS NOT NULL) AND (d_ref_confirmed_low_privilege_writes IS NOT NULL) AND (d_ref_protected_binary_fim_products IS NOT NULL) AND (d_ref_tracked_installer_executables IS NOT NULL) AND (((d_target_file_sha256 IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_hostname IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_protected_binary_fim_products IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_ref_confirmed_low_privilege_writes IS NOT NULL) AND (hit4 IS NOT NULL)) AND (((d_metadata_event_type IS NOT NULL) AND (hit5 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit6 IS NOT NULL))) AND ((d_principal_user_userid IS NOT NULL) AND (hit7 IS NOT NULL)) AND NOT (((d_principal_user_userid IS NOT NULL) AND (hit8 IS NOT NULL))) AND ((d_ref_tracked_installer_executables IS NOT NULL) AND (hit9 IS NOT NULL)) AND ((d_target_file_sha256 IS NOT NULL) AND (hit10 IS NOT NULL)) AND ((d_ref_approved_installer_digests IS NOT NULL) AND (hit11 IS NOT NULL))))) OR (d_source == "udm.normalized" AND (((d_target_process_file_sha256 IS NOT NULL) AND (hit12 IS NOT NULL)) AND ((d_principal_hostname IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit13 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit14 IS NOT NULL)) AND ((d_principal_process_file_full_path IS NOT NULL) AND (hit15 IS NOT NULL)) AND ((d_target_user_userid IS NOT NULL) AND (hit16 IS NOT NULL)))))
+| EVAL stamp = TO_LONG(@timestamp) / 1000, cutoff = TO_LONG(NOW()) / 1000
+| WHERE stamp <= cutoff AND d_metadata_id IS NOT NULL AND d_metadata_id != ""
+| EVAL role = [0, 1]
+| MV_EXPAND role
+| WHERE (role == 0 AND (d_source == "udm.normalized" AND ((d_ref_approved_installer_digests IS NOT NULL) AND (d_ref_confirmed_low_privilege_writes IS NOT NULL) AND (d_ref_protected_binary_fim_products IS NOT NULL) AND (d_ref_tracked_installer_executables IS NOT NULL) AND (((d_target_file_sha256 IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_hostname IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_protected_binary_fim_products IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_ref_confirmed_low_privilege_writes IS NOT NULL) AND (hit4 IS NOT NULL)) AND (((d_metadata_event_type IS NOT NULL) AND (hit5 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit6 IS NOT NULL))) AND ((d_principal_user_userid IS NOT NULL) AND (hit7 IS NOT NULL)) AND NOT (((d_principal_user_userid IS NOT NULL) AND (hit8 IS NOT NULL))) AND ((d_ref_tracked_installer_executables IS NOT NULL) AND (hit9 IS NOT NULL)) AND ((d_target_file_sha256 IS NOT NULL) AND (hit10 IS NOT NULL)) AND ((d_ref_approved_installer_digests IS NOT NULL) AND (hit11 IS NOT NULL)))))) OR (role == 1 AND (d_source == "udm.normalized" AND (((d_target_process_file_sha256 IS NOT NULL) AND (hit12 IS NOT NULL)) AND ((d_principal_hostname IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit13 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit14 IS NOT NULL)) AND ((d_principal_process_file_full_path IS NOT NULL) AND (hit15 IS NOT NULL)) AND ((d_target_user_userid IS NOT NULL) AND (hit16 IS NOT NULL)))))
+| EVAL key0 = CASE(role == 0, d_principal_hostname, d_principal_hostname)
+| WHERE key0 IS NOT NULL AND key0 != ""
+| EVAL key1 = CASE(role == 0, d_target_file_full_path, d_target_process_file_full_path)
+| WHERE key1 IS NOT NULL AND key1 != ""
+| EVAL key2 = CASE(role == 0, d_target_file_sha256, d_target_process_file_sha256)
+| WHERE key2 IS NOT NULL AND key2 != ""
+| EVAL slot0 = stamp / 1800
+| EVAL slot = MV_APPEND(slot0, slot0 + 1)
+| MV_EXPAND slot
+| STATS rows0 = VALUES(CONCAT(TO_STRING(stamp), ":", TO_BASE64(COALESCE(d_metadata_id, "")))) WHERE role == 0, rows1 = VALUES(CONCAT(TO_STRING(stamp), ":", TO_BASE64(COALESCE(d_metadata_id, "")))) WHERE role == 1 BY key0, key1, key2, slot, cutoff
+| MV_EXPAND rows0
+| DISSECT rows0 "%{part0_0}:%{part0_1}"
+| EVAL r0f0 = TO_LONG(part0_0)
+| EVAL r0f1 = FROM_BASE64(part0_1)
+| WHERE r0f0 IS NOT NULL
+| MV_EXPAND rows1
+| DISSECT rows1 "%{part1_0}:%{part1_1}"
+| EVAL r1f0 = TO_LONG(part1_0)
+| EVAL r1f1 = FROM_BASE64(part1_1)
+| WHERE r1f0 IS NOT NULL
+| EVAL window_end = GREATEST(r0f0, r1f0)
+| WHERE window_end / 1800 == slot
+| WHERE r0f0 <= window_end AND r0f0 >= window_end - 1800
+| WHERE r1f0 <= window_end AND r1f0 >= window_end - 1800
+| WHERE r1f0 > r0f0
+| STATS tuples = COUNT(*) BY key0, key1, key2, window_end

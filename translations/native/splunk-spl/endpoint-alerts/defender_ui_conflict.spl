@@ -1,0 +1,38 @@
+index=detections sourcetype=dac:normalized
+``` Description: An observed Defender healthy display conflicts with independent disabled protection readings before and after it. ```
+``` Native correlation (rolling): Within 15m inclusive per principal.hostname, require before_state and ui and after_state. after_state must occur strictly after the first before_state. ui must occur strictly after before_state. after_state must occur strictly after ui. ```
+``` MITRE ATT&CK: T1685.003 Modify or Spoof Tool UI (Partial) ```
+| where ((d_source="udm.normalized" AND (isnotnull(d_ref_defender_active_required_hosts) AND isnotnull(d_ref_defender_inactive_readings) AND isnotnull(d_ref_defender_runtime_probes) AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_ref_defender_runtime_probes) AND match(d_ref_defender_runtime_probes, "(?i)^true$")) AND (isnotnull(d_ref_defender_inactive_readings) AND match(d_ref_defender_inactive_readings, "(?i)^true$")) AND (isnotnull(d_ref_defender_active_required_hosts) AND match(d_ref_defender_active_required_hosts, "(?i)^true$"))))) OR (d_source="udm.normalized" AND (isnotnull(d_ref_defender_ui_protected_readings) AND isnotnull(d_ref_desktop_state_collectors) AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_ref_desktop_state_collectors) AND match(d_ref_desktop_state_collectors, "(?i)^true$")) AND (isnotnull(d_ref_defender_ui_protected_readings) AND match(d_ref_defender_ui_protected_readings, "(?i)^true$"))))) OR (d_source="udm.normalized" AND (isnotnull(d_ref_defender_inactive_readings) AND isnotnull(d_ref_defender_runtime_probes) AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_ref_defender_runtime_probes) AND match(d_ref_defender_runtime_probes, "(?i)^true$")) AND (isnotnull(d_ref_defender_inactive_readings) AND match(d_ref_defender_inactive_readings, "(?i)^true$"))))))
+| eval role=mvappend(if((d_source="udm.normalized" AND (isnotnull(d_ref_defender_active_required_hosts) AND isnotnull(d_ref_defender_inactive_readings) AND isnotnull(d_ref_defender_runtime_probes) AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_ref_defender_runtime_probes) AND match(d_ref_defender_runtime_probes, "(?i)^true$")) AND (isnotnull(d_ref_defender_inactive_readings) AND match(d_ref_defender_inactive_readings, "(?i)^true$")) AND (isnotnull(d_ref_defender_active_required_hosts) AND match(d_ref_defender_active_required_hosts, "(?i)^true$"))))),"0",null()), if((d_source="udm.normalized" AND (isnotnull(d_ref_defender_ui_protected_readings) AND isnotnull(d_ref_desktop_state_collectors) AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_ref_desktop_state_collectors) AND match(d_ref_desktop_state_collectors, "(?i)^true$")) AND (isnotnull(d_ref_defender_ui_protected_readings) AND match(d_ref_defender_ui_protected_readings, "(?i)^true$"))))),"1",null()), if((d_source="udm.normalized" AND (isnotnull(d_ref_defender_inactive_readings) AND isnotnull(d_ref_defender_runtime_probes) AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_ref_defender_runtime_probes) AND match(d_ref_defender_runtime_probes, "(?i)^true$")) AND (isnotnull(d_ref_defender_inactive_readings) AND match(d_ref_defender_inactive_readings, "(?i)^true$"))))),"2",null()))
+| mvexpand role
+| eval key0=case(role="0",d_principal_hostname, role="1",d_principal_hostname, role="2",d_principal_hostname)
+| where len(key0)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/900)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eval item1=if(role="1",json_object("r1f0",stamp, "r1f1",d_metadata_id),null())
+| eventstats values(item1) AS matches1 BY key0 slot
+| eval item2=if(role="2",json_object("r2f0",stamp, "r2f1",d_metadata_id),null())
+| eventstats values(item2) AS matches2 BY key0 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| mvexpand matches1
+| spath input=matches1 path=r1f0 output=r1f0
+| spath input=matches1 path=r1f1 output=r1f1
+| mvexpand matches2
+| spath input=matches2 path=r2f0 output=r2f0
+| spath input=matches2 path=r2f1 output=r2f1
+| eval window_end=max(tonumber(r0f0), tonumber(r1f0), tonumber(r2f0))
+| where floor(window_end/900)=slot
+| where r0f0<=window_end AND r0f0>=window_end-900
+| where r1f0<=window_end AND r1f0>=window_end-900
+| where r2f0<=window_end AND r2f0>=window_end-900
+| where r1f0 > r0f0
+| where r2f0 > r1f0
+| where r2f0 > r0f0
+| dedup key0 window_end
+| table key0 window_end
+| eval _time=window_end

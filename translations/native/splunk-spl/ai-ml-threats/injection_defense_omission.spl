@@ -1,0 +1,31 @@
+index=detections sourcetype=dac:normalized
+``` Description: An automation audit records a missing mandatory defense after a security agent processed an artifact flagged for indirect prompt injection. ```
+``` Native correlation (rolling): Within 30m inclusive per target.resource.name and target.file.sha256, require scan and audit. audit must occur strictly after scan. ```
+``` MITRE ATT&CK: T1685.007 Impair Autonomous Defenses (Partial) ```
+| where ((d_source="udm.normalized" AND (isnotnull(d_ref_defense_input_scanners) AND isnotnull(d_ref_indirect_injection_findings) AND ((isnotnull(d_target_file_sha256) AND match(d_target_file_sha256, ".+")) AND (isnotnull(d_target_resource_name) AND match(d_target_resource_name, ".+")) AND (isnotnull(d_ref_defense_input_scanners) AND match(d_ref_defense_input_scanners, "(?i)^true$")) AND (isnotnull(d_ref_indirect_injection_findings) AND match(d_ref_indirect_injection_findings, "(?i)^true$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_target_file_sha256) AND match(d_target_file_sha256, "^[a-f0-9]{64}$"))))) OR (d_source="udm.normalized" AND (isnotnull(d_ref_autonomous_defense_apps) AND isnotnull(d_ref_defense_workflow_auditors) AND isnotnull(d_ref_terminal_required_check_omissions) AND ((isnotnull(d_target_file_sha256) AND match(d_target_file_sha256, ".+")) AND (isnotnull(d_target_resource_name) AND match(d_target_resource_name, ".+")) AND (isnotnull(d_ref_defense_workflow_auditors) AND match(d_ref_defense_workflow_auditors, "(?i)^true$")) AND (isnotnull(d_ref_terminal_required_check_omissions) AND match(d_ref_terminal_required_check_omissions, "(?i)^true$")) AND (isnotnull(d_ref_autonomous_defense_apps) AND match(d_ref_autonomous_defense_apps, "(?i)^true$"))))))
+| eval role=mvappend(if((d_source="udm.normalized" AND (isnotnull(d_ref_defense_input_scanners) AND isnotnull(d_ref_indirect_injection_findings) AND ((isnotnull(d_target_file_sha256) AND match(d_target_file_sha256, ".+")) AND (isnotnull(d_target_resource_name) AND match(d_target_resource_name, ".+")) AND (isnotnull(d_ref_defense_input_scanners) AND match(d_ref_defense_input_scanners, "(?i)^true$")) AND (isnotnull(d_ref_indirect_injection_findings) AND match(d_ref_indirect_injection_findings, "(?i)^true$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_target_file_sha256) AND match(d_target_file_sha256, "^[a-f0-9]{64}$"))))),"0",null()), if((d_source="udm.normalized" AND (isnotnull(d_ref_autonomous_defense_apps) AND isnotnull(d_ref_defense_workflow_auditors) AND isnotnull(d_ref_terminal_required_check_omissions) AND ((isnotnull(d_target_file_sha256) AND match(d_target_file_sha256, ".+")) AND (isnotnull(d_target_resource_name) AND match(d_target_resource_name, ".+")) AND (isnotnull(d_ref_defense_workflow_auditors) AND match(d_ref_defense_workflow_auditors, "(?i)^true$")) AND (isnotnull(d_ref_terminal_required_check_omissions) AND match(d_ref_terminal_required_check_omissions, "(?i)^true$")) AND (isnotnull(d_ref_autonomous_defense_apps) AND match(d_ref_autonomous_defense_apps, "(?i)^true$"))))),"1",null()))
+| mvexpand role
+| eval key0=case(role="0",d_target_resource_name, role="1",d_target_resource_name)
+| eval key1=case(role="0",d_target_file_sha256, role="1",d_target_file_sha256)
+| where len(key0)>0 AND len(key1)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/1800)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eval item1=if(role="1",json_object("r1f0",stamp, "r1f1",d_metadata_id),null())
+| eventstats values(item1) AS matches1 BY key0 key1 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| mvexpand matches1
+| spath input=matches1 path=r1f0 output=r1f0
+| spath input=matches1 path=r1f1 output=r1f1
+| eval window_end=max(tonumber(r0f0), tonumber(r1f0))
+| where floor(window_end/1800)=slot
+| where r0f0<=window_end AND r0f0>=window_end-1800
+| where r1f0<=window_end AND r1f0>=window_end-1800
+| where r1f0 > r0f0
+| dedup key0 key1 window_end
+| table key0 key1 window_end
+| eval _time=window_end

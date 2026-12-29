@@ -1,0 +1,30 @@
+index=detections sourcetype=dac:normalized
+``` Description: Correlates Barracuda ESG activity with outbound traffic outside common mail and infrastructure ports. ```
+``` Native correlation (rolling): esg and net on distinct event IDs, any order, per esg.device_join.ip = net.principal.ip in 20m (start excluded, end included). ```
+``` MITRE ATT&CK: Context only (no Enterprise technique assigned) ```
+| where ((d_source="udm.normalized" AND ((isnotnull(d_device_join_ip) AND match(d_device_join_ip, ".+")) AND (isnotnull(d_metadata_vendor_name) AND match(d_metadata_vendor_name, "^Barracuda$")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Email Security Gateway|ESG")) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^SETTING_MODIFICATION$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$"))))) OR (d_source="udm.normalized" AND (((isnotnull(d_target_port) AND tonumber(d_target_port) > 0) AND (isnotnull(d_target_ip) AND match(d_target_ip, ".+"))) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_CONNECTION$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^OUTBOUND$")) AND NOT ((isnotnull(d_target_port) AND tonumber(d_target_port) = 25)) AND NOT ((isnotnull(d_target_port) AND tonumber(d_target_port) = 465)) AND NOT ((isnotnull(d_target_port) AND tonumber(d_target_port) = 587)) AND NOT ((isnotnull(d_target_port) AND tonumber(d_target_port) = 53)) AND NOT ((isnotnull(d_target_port) AND tonumber(d_target_port) = 123)))))
+| eval role=mvappend(if((d_source="udm.normalized" AND ((isnotnull(d_device_join_ip) AND match(d_device_join_ip, ".+")) AND (isnotnull(d_metadata_vendor_name) AND match(d_metadata_vendor_name, "^Barracuda$")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Email Security Gateway|ESG")) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^SETTING_MODIFICATION$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$"))))),"0",null()), if((d_source="udm.normalized" AND (((isnotnull(d_target_port) AND tonumber(d_target_port) > 0) AND (isnotnull(d_target_ip) AND match(d_target_ip, ".+"))) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_CONNECTION$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^OUTBOUND$")) AND NOT ((isnotnull(d_target_port) AND tonumber(d_target_port) = 25)) AND NOT ((isnotnull(d_target_port) AND tonumber(d_target_port) = 465)) AND NOT ((isnotnull(d_target_port) AND tonumber(d_target_port) = 587)) AND NOT ((isnotnull(d_target_port) AND tonumber(d_target_port) = 53)) AND NOT ((isnotnull(d_target_port) AND tonumber(d_target_port) = 123)))),"1",null()))
+| mvexpand role
+| eval key0=case(role="0",d_device_join_ip, role="1",d_principal_ip)
+| where len(key0)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/1200)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eval item1=if(role="1",json_object("r1f0",stamp, "r1f1",d_metadata_id),null())
+| eventstats values(item1) AS matches1 BY key0 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| mvexpand matches1
+| spath input=matches1 path=r1f0 output=r1f0
+| spath input=matches1 path=r1f1 output=r1f1
+| eval window_end=max(tonumber(r0f0), tonumber(r1f0))
+| where floor(window_end/1200)=slot
+| where r0f0<=window_end AND r0f0>=window_end-1199
+| where r1f0<=window_end AND r1f0>=window_end-1199
+| where r0f1 != r1f1
+| dedup key0 window_end
+| table key0 window_end
+| eval _time=window_end

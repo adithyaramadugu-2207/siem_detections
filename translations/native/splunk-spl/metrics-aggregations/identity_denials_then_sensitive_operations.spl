@@ -1,0 +1,32 @@
+index=detections sourcetype=dac:normalized
+``` Description: One identity has five or more denials followed by at least two distinct allowed sensitive operations. ```
+``` Native correlation (rolling): Within 10m inclusive per principal.user.userid, require err and ok. ok must occur strictly after err. Require err event count >= 5 and ok distinct count of metadata.product_event_type >= 2. ```
+``` MITRE ATT&CK: Context only (no Enterprise technique assigned) ```
+| where ((d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^BLOCK$")))) OR (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, ".+")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)(AssumeRole|GetSecretValue|CreateRole|AttachPolicy|SetIamPolicy|pods/exec)")))))
+| eval role=mvappend(if((d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^BLOCK$")))),"0",null()), if((d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, ".+")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)(AssumeRole|GetSecretValue|CreateRole|AttachPolicy|SetIamPolicy|pods/exec)")))),"1",null()))
+| mvexpand role
+| eval key0=case(role="0",d_principal_user_userid, role="1",d_principal_user_userid)
+| where len(key0)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/600)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eval item1=if(role="1",json_object("r1f0",stamp, "r1f1",d_metadata_id, "r1f2",d_metadata_product_event_type),null())
+| eventstats values(item1) AS matches1 BY key0 slot
+| eventstats values(stamp) AS window_end BY key0 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| mvexpand matches1
+| spath input=matches1 path=r1f0 output=r1f0
+| spath input=matches1 path=r1f1 output=r1f1
+| spath input=matches1 path=r1f2 output=r1f2
+| mvexpand window_end
+| where floor(window_end/600)=slot
+| where r0f0<=window_end AND r0f0>=window_end-600
+| where r1f0<=window_end AND r1f0>=window_end-600
+| where r1f0 > r0f0
+| stats dc(r0f1) AS m0 dc(r1f2) AS m1 BY key0 window_end
+| where m0 >= 5 AND m1 >= 2
+| eval _time=window_end

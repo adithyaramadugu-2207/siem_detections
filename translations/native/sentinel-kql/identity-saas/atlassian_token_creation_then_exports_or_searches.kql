@@ -1,0 +1,28 @@
+// Description: Atlassian token creation event precedes at least ten export or search events for the same user.
+// Native correlation (rolling): Within 30m inclusive per principal.user.userid, require tok and exp. exp must occur strictly after the first tok. Require exp distinct count of metadata.id >= 10.
+// MITRE ATT&CK: T1213 Data from Information Repositories (Partial)
+let cutoff = tolong(datetime_diff("second", now(), datetime(1970-01-01)));
+let role0 = DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Atlassian|Jira|Confluence")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)(api_token_created|create.*token)"))))
+| project key0=tostring(evt["principal.user.userid"]), r0f0=tolong(tostring(evt["metadata.event_timestamp.seconds"])), r0f1=tostring(evt["metadata.id"])
+| where isnotempty(key0) and isnotempty(r0f1) and r0f0 <= cutoff
+| summarize arg_min(r0f0, *) by r0f1;
+let role1 = DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Atlassian|Jira|Confluence")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)(space_exported|issue_exported|search_rest_api)"))))
+| project key0=tostring(evt["principal.user.userid"]), r1f0=tolong(tostring(evt["metadata.event_timestamp.seconds"])), r1f1=tostring(evt["metadata.id"])
+| where isnotempty(key0) and isnotempty(r1f1) and r1f0 <= cutoff
+| summarize arg_min(r1f0, *) by r1f1;
+role0
+| join kind=inner (role1) on key0
+| extend window_end=max_of(r0f0, r1f0)
+| where window_end - min_of(r0f0, r1f0) <= 1800
+| where r1f0 > r0f0
+| extend first_time=min_of(r0f0, r1f0)
+| join kind=inner (union (role0 | project key0, endpoint=r0f0), (role1 | project key0, endpoint=r1f0) | distinct key0, endpoint) on key0
+| where endpoint >= window_end and endpoint - first_time <= 1800
+| extend window_end=endpoint
+| summarize m0=count_distinctif(r1f1, isnotempty(r1f1)) by key0, window_end
+| where m0 >= 10
+| extend TimeGenerated=unixtime_seconds_todatetime(window_end)

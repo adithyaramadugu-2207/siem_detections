@@ -1,0 +1,34 @@
+// Description: Inbound RDP traffic is blocked across 20 addresses on one port.
+// Native correlation (rolling): distinct count of target.ip >= 20 per principal.ip and target.port in 5m (start excluded, end included).
+// MITRE ATT&CK: T1595.001 Scanning IP Blocks (Partial)
+FROM dac-normalized-*
+| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^NETWORK_CONNECTION$)"""
+| GROK d_network_direction """(?<hit2>(?i)^INBOUND$)"""
+| GROK d_security_result_action """(?<hit3>(?i)^BLOCK$)"""
+| GROK d_target_ip """(?<hit4>.+)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) > 0) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_network_direction IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 3389) AND ((d_security_result_action IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_ip IS NOT NULL) AND (hit4 IS NOT NULL))))
+| EVAL stamp = TO_LONG(@timestamp) / 1000, cutoff = TO_LONG(NOW()) / 1000
+| WHERE stamp <= cutoff AND d_metadata_id IS NOT NULL AND d_metadata_id != ""
+| EVAL role = 0
+| EVAL key0 = d_principal_ip
+| WHERE key0 IS NOT NULL AND key0 != ""
+| EVAL key1 = d_target_port
+| WHERE key1 IS NOT NULL AND key1 != ""
+| EVAL slot0 = stamp / 300
+| EVAL slot = MV_APPEND(slot0, slot0 + 1)
+| MV_EXPAND slot
+| STATS rows0 = VALUES(CONCAT(TO_STRING(stamp), ":", TO_BASE64(COALESCE(d_metadata_id, "")), ":", TO_BASE64(COALESCE(d_target_ip, "")))) WHERE role == 0, window_end = VALUES(stamp) BY key0, key1, slot, cutoff
+| MV_EXPAND rows0
+| DISSECT rows0 "%{part0_0}:%{part0_1}:%{part0_2}"
+| EVAL r0f0 = TO_LONG(part0_0)
+| EVAL r0f1 = FROM_BASE64(part0_1)
+| EVAL r0f2 = FROM_BASE64(part0_2)
+| WHERE r0f0 IS NOT NULL
+| MV_EXPAND window_end
+| WHERE window_end / 300 == slot
+| WHERE r0f0 <= window_end AND r0f0 >= window_end - 299
+| STATS vals0 = VALUES(r0f2) WHERE r0f2 != "" BY key0, key1, window_end
+| EVAL m0 = MV_COUNT(vals0)
+| WHERE m0 >= 20
+| KEEP key0, key1, window_end, m0

@@ -8,6 +8,7 @@ from pathlib import Path
 
 from common import ROOT, catalog, column, load, roles, source
 from headers import annotate
+from native import Native, needed, plan_for
 from render import Filter
 from mde import render
 from events import columns, PLANS
@@ -42,6 +43,7 @@ def main():
     counts = Counter()
     outputs = {}
     reducers = set()
+    native = [['Family', 'Target', 'Mode', 'Window', 'Native query', 'Fallback collector', 'Reason']]
     for key, row in sorted(families.items()):
         docs = load(row)
         inputs = roles(docs)
@@ -49,6 +51,10 @@ def main():
         mode = plan.get('type', 'single')
         if len(docs) > 1:
             reducers.add(key)
+            native_plan = plan_for(key, docs)
+            for f in needed(native_plan):
+                for tag in {source(d) for d in inputs}:
+                    fields[f].add(tag)
             names = [d['name'] for d in inputs]
             if key in PLANS:
                 mode = 'compound'
@@ -75,6 +81,13 @@ def main():
                 continue
             path = Path(folder, row['Category'], key + '.' + ext)
             expected[dialect].add(path)
+            if plan and dialect != 'mde':
+                out, status = Native(key, docs, dialect).render(row)
+                extra = Path('translations/native') / path
+                if out:
+                    outputs[ROOT / extra] = out
+                native.append([key, dialect, status if out else 'reducer', native_plan['window'],
+                               extra.as_posix() if out else '', path.as_posix(), '' if out else status])
             if dialect == 'mde':
                 query, gaps = render(key, docs)
                 scope = ', '.join(gaps) or 'native hunt'
@@ -100,6 +113,10 @@ def main():
         files = {p.relative_to(ROOT) for p in (ROOT / folder).rglob('*.' + ext)}
         if files - expected[d]:
             raise ValueError(f'Unregistered files: {files - expected[d]}')
+    outputs[HERE / 'native.csv'] = table(native)
+    for f in (HERE / 'native').rglob('*'):
+        if f.is_file() and f not in outputs:
+            raise ValueError(f'Unexpected native file: {f}')
     outputs[HERE / 'index.csv'] = table(index)
     outputs[HERE / 'fields.csv'] = table([['Input field', 'Projected property', 'QRadar type', 'Input sources']] +
                                          [[k, column(k), 'numeric' if k in numeric else 'text', ', '.join(sorted(v))] for k, v in sorted(fields.items())])

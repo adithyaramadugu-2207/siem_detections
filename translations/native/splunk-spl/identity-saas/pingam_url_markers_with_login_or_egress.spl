@@ -1,0 +1,30 @@
+index=detections sourcetype=dac:normalized
+``` Description: PingAM or OpenAM URL markers coincide with login or outbound activity on the same host. ```
+``` Native correlation (rolling): http and post on distinct event IDs, any order, per http.target.hostname = post.device_join.hostname in 15m (start excluded, end included). ```
+``` MITRE ATT&CK: T1190 Exploit Public-Facing Application (Partial) ```
+| where ((d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)PingAM|OpenAM|Ping Identity")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)(%2e%2e|%252e|;|\\\\|\\.\\.)")))) OR (d_source="udm.normalized" AND ((isnotnull(d_device_join_hostname) AND match(d_device_join_hostname, ".+")) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) OR ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_CONNECTION$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^OUTBOUND$")))))))
+| eval role=mvappend(if((d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)PingAM|OpenAM|Ping Identity")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)(%2e%2e|%252e|;|\\\\|\\.\\.)")))),"0",null()), if((d_source="udm.normalized" AND ((isnotnull(d_device_join_hostname) AND match(d_device_join_hostname, ".+")) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) OR ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_CONNECTION$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^OUTBOUND$")))))),"1",null()))
+| mvexpand role
+| eval key0=case(role="0",d_target_hostname, role="1",d_device_join_hostname)
+| where len(key0)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/900)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eval item1=if(role="1",json_object("r1f0",stamp, "r1f1",d_metadata_id),null())
+| eventstats values(item1) AS matches1 BY key0 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| mvexpand matches1
+| spath input=matches1 path=r1f0 output=r1f0
+| spath input=matches1 path=r1f1 output=r1f1
+| eval window_end=max(tonumber(r0f0), tonumber(r1f0))
+| where floor(window_end/900)=slot
+| where r0f0<=window_end AND r0f0>=window_end-899
+| where r1f0<=window_end AND r1f0>=window_end-899
+| where r0f1 != r1f1
+| dedup key0 window_end
+| table key0 window_end
+| eval _time=window_end

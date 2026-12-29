@@ -1,0 +1,32 @@
+index=detections sourcetype=dac:normalized
+``` Description: A low-privilege change to a tracked installer executable precedes a matching SYSTEM launch by msiexec.exe. ```
+``` Native correlation (rolling): Within 30m inclusive per principal.hostname and change.target.file.full_path = launch.target.process.file.full_path and change.target.file.sha256 = launch.target.process.file.sha256, require change and launch. launch must occur strictly after change. ```
+``` MITRE ATT&CK: T1574.005 Executable Installer File Permissions Weakness (Partial) ```
+| where ((d_source="udm.normalized" AND (isnotnull(d_ref_approved_installer_digests) AND isnotnull(d_ref_confirmed_low_privilege_writes) AND isnotnull(d_ref_protected_binary_fim_products) AND isnotnull(d_ref_tracked_installer_executables) AND ((isnotnull(d_target_file_sha256) AND match(d_target_file_sha256, ".+")) AND (isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_target_file_full_path) AND match(d_target_file_full_path, ".+")) AND (isnotnull(d_ref_protected_binary_fim_products) AND match(d_ref_protected_binary_fim_products, "(?i)^true$")) AND (isnotnull(d_ref_confirmed_low_privilege_writes) AND match(d_ref_confirmed_low_privilege_writes, "(?i)^true$")) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^FILE_MODIFICATION$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^FILE_CREATION$"))) AND (isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND NOT ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, "^S-1-5-18$"))) AND (isnotnull(d_ref_tracked_installer_executables) AND match(d_ref_tracked_installer_executables, "(?i)^true$")) AND (isnotnull(d_target_file_sha256) AND match(d_target_file_sha256, "^[a-f0-9]{64}$")) AND (isnotnull(d_ref_approved_installer_digests) AND match(d_ref_approved_installer_digests, "(?i)^false$"))))) OR (d_source="udm.normalized" AND ((isnotnull(d_target_process_file_sha256) AND match(d_target_process_file_sha256, ".+")) AND (isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_principal_process_file_full_path) AND match(d_principal_process_file_full_path, "(?i)^[a-z]:\\\\windows\\\\(system32|syswow64)\\\\msiexec\\.exe$")) AND (isnotnull(d_target_user_userid) AND match(d_target_user_userid, "^S-1-5-18$")))))
+| eval role=mvappend(if((d_source="udm.normalized" AND (isnotnull(d_ref_approved_installer_digests) AND isnotnull(d_ref_confirmed_low_privilege_writes) AND isnotnull(d_ref_protected_binary_fim_products) AND isnotnull(d_ref_tracked_installer_executables) AND ((isnotnull(d_target_file_sha256) AND match(d_target_file_sha256, ".+")) AND (isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_target_file_full_path) AND match(d_target_file_full_path, ".+")) AND (isnotnull(d_ref_protected_binary_fim_products) AND match(d_ref_protected_binary_fim_products, "(?i)^true$")) AND (isnotnull(d_ref_confirmed_low_privilege_writes) AND match(d_ref_confirmed_low_privilege_writes, "(?i)^true$")) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^FILE_MODIFICATION$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^FILE_CREATION$"))) AND (isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND NOT ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, "^S-1-5-18$"))) AND (isnotnull(d_ref_tracked_installer_executables) AND match(d_ref_tracked_installer_executables, "(?i)^true$")) AND (isnotnull(d_target_file_sha256) AND match(d_target_file_sha256, "^[a-f0-9]{64}$")) AND (isnotnull(d_ref_approved_installer_digests) AND match(d_ref_approved_installer_digests, "(?i)^false$"))))),"0",null()), if((d_source="udm.normalized" AND ((isnotnull(d_target_process_file_sha256) AND match(d_target_process_file_sha256, ".+")) AND (isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_principal_process_file_full_path) AND match(d_principal_process_file_full_path, "(?i)^[a-z]:\\\\windows\\\\(system32|syswow64)\\\\msiexec\\.exe$")) AND (isnotnull(d_target_user_userid) AND match(d_target_user_userid, "^S-1-5-18$")))),"1",null()))
+| mvexpand role
+| eval key0=case(role="0",d_principal_hostname, role="1",d_principal_hostname)
+| eval key1=case(role="0",d_target_file_full_path, role="1",d_target_process_file_full_path)
+| eval key2=case(role="0",d_target_file_sha256, role="1",d_target_process_file_sha256)
+| where len(key0)>0 AND len(key1)>0 AND len(key2)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/1800)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eval item1=if(role="1",json_object("r1f0",stamp, "r1f1",d_metadata_id),null())
+| eventstats values(item1) AS matches1 BY key0 key1 key2 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| mvexpand matches1
+| spath input=matches1 path=r1f0 output=r1f0
+| spath input=matches1 path=r1f1 output=r1f1
+| eval window_end=max(tonumber(r0f0), tonumber(r1f0))
+| where floor(window_end/1800)=slot
+| where r0f0<=window_end AND r0f0>=window_end-1800
+| where r1f0<=window_end AND r1f0>=window_end-1800
+| where r1f0 > r0f0
+| dedup key0 key1 key2 window_end
+| table key0 key1 key2 window_end
+| eval _time=window_end

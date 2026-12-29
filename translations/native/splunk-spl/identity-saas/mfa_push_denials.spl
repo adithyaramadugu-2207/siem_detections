@@ -1,0 +1,23 @@
+index=detections sourcetype=dac:normalized
+``` Description: Five distinct rejected push notifications target one user in five minutes. ```
+``` Native correlation (rolling): distinct count of metadata.id >= 5 per target.user.userid in 5m (start excluded, end included). ```
+``` MITRE ATT&CK: T1621 Multi-Factor Authentication Request Generation (Partial) ```
+| where (d_source="udm.normalized" AND ((isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Okta")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^user\\.mfa\\.okta_verify\\.deny_push$"))))
+| eval role="0"
+| eval key0=case(role="0",d_target_user_userid)
+| where len(key0)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/300)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eventstats values(stamp) AS window_end BY key0 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| mvexpand window_end
+| where floor(window_end/300)=slot
+| where r0f0<=window_end AND r0f0>=window_end-299
+| stats dc(r0f1) AS m0 BY key0 window_end
+| where m0 >= 5
+| eval _time=window_end

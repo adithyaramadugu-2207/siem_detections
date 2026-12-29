@@ -1,0 +1,31 @@
+index=detections sourcetype=dac:normalized
+``` Description: Atlassian token creation event precedes at least ten export or search events for the same user. ```
+``` Native correlation (rolling): Within 30m inclusive per principal.user.userid, require tok and exp. exp must occur strictly after the first tok. Require exp distinct count of metadata.id >= 10. ```
+``` MITRE ATT&CK: T1213 Data from Information Repositories (Partial) ```
+| where ((d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Atlassian|Jira|Confluence")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)(api_token_created|create.*token)")))) OR (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Atlassian|Jira|Confluence")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)(space_exported|issue_exported|search_rest_api)")))))
+| eval role=mvappend(if((d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Atlassian|Jira|Confluence")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)(api_token_created|create.*token)")))),"0",null()), if((d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Atlassian|Jira|Confluence")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)(space_exported|issue_exported|search_rest_api)")))),"1",null()))
+| mvexpand role
+| eval key0=case(role="0",d_principal_user_userid, role="1",d_principal_user_userid)
+| where len(key0)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/1800)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eval item1=if(role="1",json_object("r1f0",stamp, "r1f1",d_metadata_id),null())
+| eventstats values(item1) AS matches1 BY key0 slot
+| eventstats values(stamp) AS window_end BY key0 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| mvexpand matches1
+| spath input=matches1 path=r1f0 output=r1f0
+| spath input=matches1 path=r1f1 output=r1f1
+| mvexpand window_end
+| where floor(window_end/1800)=slot
+| where r0f0<=window_end AND r0f0>=window_end-1800
+| where r1f0<=window_end AND r1f0>=window_end-1800
+| where r1f0 > r0f0
+| stats dc(r1f1) AS m0 BY key0 window_end
+| where m0 >= 10
+| eval _time=window_end

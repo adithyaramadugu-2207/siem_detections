@@ -1,0 +1,15 @@
+/* Description: One user receives at least 30 HTTP 429 responses to inference requests on one listed AI host in five minutes. */
+/* Native correlation (snapshot): distinct count of metadata.id >= 30 per principal.user.userid and target.hostname in 5m (start excluded, end included). */
+/* MITRE ATT&CK: T1496.004 Cloud Service Hijacking (Partial) */
+SELECT "d_principal_user_userid" AS key0,
+  "d_target_hostname" AS key1,
+  UNIQUECOUNT("d_metadata_id") AS m0
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND (("d_ref_ai_llm_hosts" IS NOT NULL) AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_HTTP$).*')) AND (("d_ref_ai_llm_hosts" IS NOT NULL) AND ("d_ref_ai_llm_hosts" IMATCHES '.*(?:^true$).*')) AND (("d_network_http_method" IS NOT NULL) AND ("d_network_http_method" MATCHES '.*(?:^POST$).*')) AND (("d_network_http_response_code" IS NOT NULL) AND "d_network_http_response_code" = 429) AND (("d_target_url" IS NOT NULL) AND ("d_target_url" IMATCHES '.*(?:^[^?#]*/(v1/(chat/completions|responses|messages|completions)|[^/?#]+:(streamGenerateContent|generateContent))/?(\?|$)).*')))))
+  AND "d_principal_user_userid" IS NOT NULL AND "d_target_hostname" IS NOT NULL
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 300000
+GROUP BY key0, key1
+HAVING m0 >= 30
+LAST 6 MINUTES

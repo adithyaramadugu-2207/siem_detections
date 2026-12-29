@@ -1,0 +1,33 @@
+// Description: One user downloads 60 distinct SharePoint objects.
+// Native correlation (rolling): distinct count of target.resource.name >= 60 per principal.user.userid in 10m (start excluded, end included).
+// MITRE ATT&CK: T1213.002 Sharepoint (Partial)
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_log_type """(?<hit1>(?i)^OFFICE_365$)"""
+| GROK d_metadata_product_event_type """(?<hit2>^FileDownloaded$)"""
+| GROK d_metadata_product_name """(?<hit3>(?i)(Office 365|Microsoft 365|SharePoint))"""
+| GROK d_target_resource_name """(?<hit4>(?i)sharepoint[.]com/)"""
+| GROK d_target_resource_name """(?<hit5>.+)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_resource_name IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_resource_name IS NOT NULL) AND (hit5 IS NOT NULL))))
+| EVAL stamp = TO_LONG(@timestamp) / 1000, cutoff = TO_LONG(NOW()) / 1000
+| WHERE stamp <= cutoff AND d_metadata_id IS NOT NULL AND d_metadata_id != ""
+| EVAL role = 0
+| EVAL key0 = d_principal_user_userid
+| WHERE key0 IS NOT NULL AND key0 != ""
+| EVAL slot0 = stamp / 600
+| EVAL slot = MV_APPEND(slot0, slot0 + 1)
+| MV_EXPAND slot
+| STATS rows0 = VALUES(CONCAT(TO_STRING(stamp), ":", TO_BASE64(COALESCE(d_metadata_id, "")), ":", TO_BASE64(COALESCE(d_target_resource_name, "")))) WHERE role == 0, window_end = VALUES(stamp) BY key0, slot, cutoff
+| MV_EXPAND rows0
+| DISSECT rows0 "%{part0_0}:%{part0_1}:%{part0_2}"
+| EVAL r0f0 = TO_LONG(part0_0)
+| EVAL r0f1 = FROM_BASE64(part0_1)
+| EVAL r0f2 = FROM_BASE64(part0_2)
+| WHERE r0f0 IS NOT NULL
+| MV_EXPAND window_end
+| WHERE window_end / 600 == slot
+| WHERE r0f0 <= window_end AND r0f0 >= window_end - 599
+| STATS vals0 = VALUES(r0f2) WHERE r0f2 != "" BY key0, window_end
+| EVAL m0 = MV_COUNT(vals0)
+| WHERE m0 >= 60
+| KEEP key0, window_end, m0

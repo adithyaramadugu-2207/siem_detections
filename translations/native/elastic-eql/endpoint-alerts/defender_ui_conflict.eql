@@ -1,0 +1,46 @@
+// Description: An observed Defender healthy display conflicts with independent disabled protection readings before and after it.
+// Native correlation (rolling): Within 15m inclusive per principal.hostname, require before_state and ui and after_state. after_state must occur strictly after the first before_state. ui must occur strictly after before_state. after_state must occur strictly after ui.
+// MITRE ATT&CK: T1685.003 Modify or Spoof Tool UI (Partial)
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_ref_defender_runtime_probes """(?<hit1>(?i)^true$)"""
+| GROK d_ref_defender_inactive_readings """(?<hit2>(?i)^true$)"""
+| GROK d_ref_defender_active_required_hosts """(?<hit3>(?i)^true$)"""
+| GROK d_ref_desktop_state_collectors """(?<hit4>(?i)^true$)"""
+| GROK d_ref_defender_ui_protected_readings """(?<hit5>(?i)^true$)"""
+| WHERE ((d_source == "udm.normalized" AND ((d_ref_defender_active_required_hosts IS NOT NULL) AND (d_ref_defender_inactive_readings IS NOT NULL) AND (d_ref_defender_runtime_probes IS NOT NULL) AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_ref_defender_runtime_probes IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_defender_inactive_readings IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_defender_active_required_hosts IS NOT NULL) AND (hit3 IS NOT NULL))))) OR (d_source == "udm.normalized" AND ((d_ref_defender_ui_protected_readings IS NOT NULL) AND (d_ref_desktop_state_collectors IS NOT NULL) AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_ref_desktop_state_collectors IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_ref_defender_ui_protected_readings IS NOT NULL) AND (hit5 IS NOT NULL))))) OR (d_source == "udm.normalized" AND ((d_ref_defender_inactive_readings IS NOT NULL) AND (d_ref_defender_runtime_probes IS NOT NULL) AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_ref_defender_runtime_probes IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_defender_inactive_readings IS NOT NULL) AND (hit2 IS NOT NULL))))))
+| EVAL stamp = TO_LONG(@timestamp) / 1000, cutoff = TO_LONG(NOW()) / 1000
+| WHERE stamp <= cutoff AND d_metadata_id IS NOT NULL AND d_metadata_id != ""
+| EVAL role = [0, 1, 2]
+| MV_EXPAND role
+| WHERE (role == 0 AND (d_source == "udm.normalized" AND ((d_ref_defender_active_required_hosts IS NOT NULL) AND (d_ref_defender_inactive_readings IS NOT NULL) AND (d_ref_defender_runtime_probes IS NOT NULL) AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_ref_defender_runtime_probes IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_defender_inactive_readings IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_defender_active_required_hosts IS NOT NULL) AND (hit3 IS NOT NULL)))))) OR (role == 1 AND (d_source == "udm.normalized" AND ((d_ref_defender_ui_protected_readings IS NOT NULL) AND (d_ref_desktop_state_collectors IS NOT NULL) AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_ref_desktop_state_collectors IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_ref_defender_ui_protected_readings IS NOT NULL) AND (hit5 IS NOT NULL)))))) OR (role == 2 AND (d_source == "udm.normalized" AND ((d_ref_defender_inactive_readings IS NOT NULL) AND (d_ref_defender_runtime_probes IS NOT NULL) AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_ref_defender_runtime_probes IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_defender_inactive_readings IS NOT NULL) AND (hit2 IS NOT NULL))))))
+| EVAL key0 = CASE(role == 0, d_principal_hostname, CASE(role == 1, d_principal_hostname, d_principal_hostname))
+| WHERE key0 IS NOT NULL AND key0 != ""
+| EVAL slot0 = stamp / 900
+| EVAL slot = MV_APPEND(slot0, slot0 + 1)
+| MV_EXPAND slot
+| STATS rows0 = VALUES(CONCAT(TO_STRING(stamp), ":", TO_BASE64(COALESCE(d_metadata_id, "")))) WHERE role == 0, rows1 = VALUES(CONCAT(TO_STRING(stamp), ":", TO_BASE64(COALESCE(d_metadata_id, "")))) WHERE role == 1, rows2 = VALUES(CONCAT(TO_STRING(stamp), ":", TO_BASE64(COALESCE(d_metadata_id, "")))) WHERE role == 2 BY key0, slot, cutoff
+| MV_EXPAND rows0
+| DISSECT rows0 "%{part0_0}:%{part0_1}"
+| EVAL r0f0 = TO_LONG(part0_0)
+| EVAL r0f1 = FROM_BASE64(part0_1)
+| WHERE r0f0 IS NOT NULL
+| MV_EXPAND rows1
+| DISSECT rows1 "%{part1_0}:%{part1_1}"
+| EVAL r1f0 = TO_LONG(part1_0)
+| EVAL r1f1 = FROM_BASE64(part1_1)
+| WHERE r1f0 IS NOT NULL
+| MV_EXPAND rows2
+| DISSECT rows2 "%{part2_0}:%{part2_1}"
+| EVAL r2f0 = TO_LONG(part2_0)
+| EVAL r2f1 = FROM_BASE64(part2_1)
+| WHERE r2f0 IS NOT NULL
+| EVAL window_end = GREATEST(r0f0, r1f0, r2f0)
+| WHERE window_end / 900 == slot
+| WHERE r0f0 <= window_end AND r0f0 >= window_end - 900
+| WHERE r1f0 <= window_end AND r1f0 >= window_end - 900
+| WHERE r2f0 <= window_end AND r2f0 >= window_end - 900
+| WHERE r1f0 > r0f0
+| WHERE r2f0 > r1f0
+| WHERE r2f0 > r0f0
+| STATS tuples = COUNT(*) BY key0, window_end

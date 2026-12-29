@@ -1,0 +1,25 @@
+index=detections sourcetype=dac:normalized
+``` Description: At least 24 small outbound flows show little variation in bytes sent. ```
+``` Native correlation (rolling): Within 2h inclusive per principal.ip and target.ip, require event count >= 24 and population standard deviation of network.sent_bytes < 50. ```
+``` MITRE ATT&CK: Context only (no Enterprise technique assigned) ```
+| where (d_source="udm.normalized" AND ((isnotnull(d_target_ip) AND match(d_target_ip, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_CONNECTION$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^OUTBOUND$")) AND (isnotnull(d_network_sent_bytes) AND tonumber(d_network_sent_bytes) > 0) AND (isnotnull(d_network_sent_bytes) AND tonumber(d_network_sent_bytes) < 4096)))
+| eval role="0"
+| eval key0=case(role="0",d_principal_ip)
+| eval key1=case(role="0",d_target_ip)
+| where len(key0)>0 AND len(key1)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/7200)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eventstats values(stamp) AS window_end BY key0 key1 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| eval r0f2=d_network_sent_bytes
+| mvexpand window_end
+| where floor(window_end/7200)=slot
+| where r0f0<=window_end AND r0f0>=window_end-7200
+| stats count AS m0 stdevp(eval(tonumber(r0f2))) AS m1 BY key0 key1 window_end
+| where m0 >= 24 AND m1 < 50
+| eval _time=window_end

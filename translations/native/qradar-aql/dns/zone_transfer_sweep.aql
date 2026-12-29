@@ -1,0 +1,15 @@
+/* Description: One client requests at least 3 distinct authoritative zones in five minutes via AXFR. */
+/* Native correlation (snapshot): distinct count of QueryName >= 3 per ClientIP and ServerIP in 5m (start excluded, end included). */
+/* MITRE ATT&CK: T1590.002 DNS (Partial) */
+SELECT "d_client_ip" AS key0,
+  "d_serverip" AS key1,
+  UNIQUECOUNT("d_queryname") AS m0
+FROM events
+WHERE ("d_source" = 'dns' AND ((("d_querytype" IS NOT NULL) AND "d_querytype" = 252) AND (("d_queryname" IS NOT NULL) AND ("d_queryname" MATCHES '.*(?:.+).*'))))
+  AND "d_client_ip" IS NOT NULL AND "d_serverip" IS NOT NULL
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 300000
+GROUP BY key0, key1
+HAVING m0 >= 3
+LAST 6 MINUTES

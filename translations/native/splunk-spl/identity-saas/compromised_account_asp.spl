@@ -1,0 +1,30 @@
+index=detections sourcetype=dac:normalized
+``` Description: A newly created Google Workspace application password shows use after a confirmed account compromise. ```
+``` Native correlation (rolling): Within 24h inclusive per target.user.userid, require incident and asp. asp must occur strictly after incident. ```
+``` MITRE ATT&CK: T1697 Steal Application Specific Passwords (Partial) ```
+| where ((d_source="udm.normalized" AND (isnotnull(d_ref_confirmed_account_compromises) AND isnotnull(d_ref_identity_incident_sources) AND ((isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_ref_identity_incident_sources) AND match(d_ref_identity_incident_sources, "(?i)^true$")) AND (isnotnull(d_ref_confirmed_account_compromises) AND match(d_ref_confirmed_account_compromises, "(?i)^true$"))))) OR (d_source="udm.normalized" AND (isnotnull(d_ref_new_used_asp_events) AND isnotnull(d_ref_workspace_asp_collectors) AND ((isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_ref_workspace_asp_collectors) AND match(d_ref_workspace_asp_collectors, "(?i)^true$")) AND (isnotnull(d_ref_new_used_asp_events) AND match(d_ref_new_used_asp_events, "(?i)^true$")) AND (isnotnull(d_target_resource_name) AND match(d_target_resource_name, ".+"))))))
+| eval role=mvappend(if((d_source="udm.normalized" AND (isnotnull(d_ref_confirmed_account_compromises) AND isnotnull(d_ref_identity_incident_sources) AND ((isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_ref_identity_incident_sources) AND match(d_ref_identity_incident_sources, "(?i)^true$")) AND (isnotnull(d_ref_confirmed_account_compromises) AND match(d_ref_confirmed_account_compromises, "(?i)^true$"))))),"0",null()), if((d_source="udm.normalized" AND (isnotnull(d_ref_new_used_asp_events) AND isnotnull(d_ref_workspace_asp_collectors) AND ((isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_ref_workspace_asp_collectors) AND match(d_ref_workspace_asp_collectors, "(?i)^true$")) AND (isnotnull(d_ref_new_used_asp_events) AND match(d_ref_new_used_asp_events, "(?i)^true$")) AND (isnotnull(d_target_resource_name) AND match(d_target_resource_name, ".+"))))),"1",null()))
+| mvexpand role
+| eval key0=case(role="0",d_target_user_userid, role="1",d_target_user_userid)
+| where len(key0)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/86400)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eval item1=if(role="1",json_object("r1f0",stamp, "r1f1",d_metadata_id),null())
+| eventstats values(item1) AS matches1 BY key0 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| mvexpand matches1
+| spath input=matches1 path=r1f0 output=r1f0
+| spath input=matches1 path=r1f1 output=r1f1
+| eval window_end=max(tonumber(r0f0), tonumber(r1f0))
+| where floor(window_end/86400)=slot
+| where r0f0<=window_end AND r0f0>=window_end-86400
+| where r1f0<=window_end AND r1f0>=window_end-86400
+| where r1f0 > r0f0
+| dedup key0 window_end
+| table key0 window_end
+| eval _time=window_end

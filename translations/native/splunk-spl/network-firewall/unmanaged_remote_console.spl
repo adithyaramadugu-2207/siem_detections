@@ -1,0 +1,30 @@
+index=detections sourcetype=dac:normalized
+``` Description: An unapproved hardware console identified by NAC establishes an external remote control session. ```
+``` Native correlation (rolling): Within 30m inclusive per device.target.asset_id = session.principal.asset_id, require device and session. session must occur strictly after the first device. ```
+``` MITRE ATT&CK: T1219.003 Remote Access Hardware (Partial) ```
+| where ((d_source="udm.normalized" AND (isnotnull(d_ref_approved_console_devices) AND isnotnull(d_ref_nac_inventory_sources) AND isnotnull(d_ref_verified_remote_kvm_attachments) AND ((isnotnull(d_target_asset_id) AND match(d_target_asset_id, ".+")) AND (isnotnull(d_ref_nac_inventory_sources) AND match(d_ref_nac_inventory_sources, "(?i)^true$")) AND (isnotnull(d_ref_verified_remote_kvm_attachments) AND match(d_ref_verified_remote_kvm_attachments, "(?i)^true$")) AND (isnotnull(d_ref_approved_console_devices) AND match(d_ref_approved_console_devices, "(?i)^false$"))))) OR (d_source="udm.normalized" AND (isnotnull(d_ref_console_session_sources) AND isnotnull(d_ref_established_external_console_sessions) AND ((isnotnull(d_principal_asset_id) AND match(d_principal_asset_id, ".+")) AND (isnotnull(d_ref_console_session_sources) AND match(d_ref_console_session_sources, "(?i)^true$")) AND (isnotnull(d_ref_established_external_console_sessions) AND match(d_ref_established_external_console_sessions, "(?i)^true$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, ".+"))))))
+| eval role=mvappend(if((d_source="udm.normalized" AND (isnotnull(d_ref_approved_console_devices) AND isnotnull(d_ref_nac_inventory_sources) AND isnotnull(d_ref_verified_remote_kvm_attachments) AND ((isnotnull(d_target_asset_id) AND match(d_target_asset_id, ".+")) AND (isnotnull(d_ref_nac_inventory_sources) AND match(d_ref_nac_inventory_sources, "(?i)^true$")) AND (isnotnull(d_ref_verified_remote_kvm_attachments) AND match(d_ref_verified_remote_kvm_attachments, "(?i)^true$")) AND (isnotnull(d_ref_approved_console_devices) AND match(d_ref_approved_console_devices, "(?i)^false$"))))),"0",null()), if((d_source="udm.normalized" AND (isnotnull(d_ref_console_session_sources) AND isnotnull(d_ref_established_external_console_sessions) AND ((isnotnull(d_principal_asset_id) AND match(d_principal_asset_id, ".+")) AND (isnotnull(d_ref_console_session_sources) AND match(d_ref_console_session_sources, "(?i)^true$")) AND (isnotnull(d_ref_established_external_console_sessions) AND match(d_ref_established_external_console_sessions, "(?i)^true$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, ".+"))))),"1",null()))
+| mvexpand role
+| eval key0=case(role="0",d_target_asset_id, role="1",d_principal_asset_id)
+| where len(key0)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/1800)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eval item1=if(role="1",json_object("r1f0",stamp, "r1f1",d_metadata_id),null())
+| eventstats values(item1) AS matches1 BY key0 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| mvexpand matches1
+| spath input=matches1 path=r1f0 output=r1f0
+| spath input=matches1 path=r1f1 output=r1f1
+| eval window_end=max(tonumber(r0f0), tonumber(r1f0))
+| where floor(window_end/1800)=slot
+| where r0f0<=window_end AND r0f0>=window_end-1800
+| where r1f0<=window_end AND r1f0>=window_end-1800
+| where r1f0 > r0f0
+| dedup key0 window_end
+| table key0 window_end
+| eval _time=window_end

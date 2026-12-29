@@ -1,0 +1,36 @@
+index=detections sourcetype=dac:normalized
+``` Description: An application accepts a signed cookie for a privileged identity different from the recorded issuance subject. ```
+``` Native correlation (rolling): Within 1h inclusive per target.application and network.session_id, require issue and use. use must occur strictly after the first issue. issue.target.user.userid != use.target.user.userid. ```
+``` MITRE ATT&CK: T1606.001 Web Cookies (Partial) ```
+| where ((d_source="udm.normalized" AND (isnotnull(d_ref_cookie_issuers) AND isnotnull(d_ref_successful_cookie_issuance) AND ((isnotnull(d_target_application) AND match(d_target_application, ".+")) AND (isnotnull(d_network_session_id) AND match(d_network_session_id, ".+")) AND (isnotnull(d_ref_cookie_issuers) AND match(d_ref_cookie_issuers, "(?i)^true$")) AND (isnotnull(d_ref_successful_cookie_issuance) AND match(d_ref_successful_cookie_issuance, "(?i)^true$")) AND (isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+"))))) OR (d_source="udm.normalized" AND (isnotnull(d_ref_accepted_signed_cookie_events) AND isnotnull(d_ref_cookie_validators) AND isnotnull(d_ref_privileged_cookie_subjects) AND ((isnotnull(d_target_application) AND match(d_target_application, ".+")) AND (isnotnull(d_network_session_id) AND match(d_network_session_id, ".+")) AND (isnotnull(d_ref_cookie_validators) AND match(d_ref_cookie_validators, "(?i)^true$")) AND (isnotnull(d_ref_accepted_signed_cookie_events) AND match(d_ref_accepted_signed_cookie_events, "(?i)^true$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_ref_privileged_cookie_subjects) AND match(d_ref_privileged_cookie_subjects, "(?i)^true$"))))))
+| eval role=mvappend(if((d_source="udm.normalized" AND (isnotnull(d_ref_cookie_issuers) AND isnotnull(d_ref_successful_cookie_issuance) AND ((isnotnull(d_target_application) AND match(d_target_application, ".+")) AND (isnotnull(d_network_session_id) AND match(d_network_session_id, ".+")) AND (isnotnull(d_ref_cookie_issuers) AND match(d_ref_cookie_issuers, "(?i)^true$")) AND (isnotnull(d_ref_successful_cookie_issuance) AND match(d_ref_successful_cookie_issuance, "(?i)^true$")) AND (isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+"))))),"0",null()), if((d_source="udm.normalized" AND (isnotnull(d_ref_accepted_signed_cookie_events) AND isnotnull(d_ref_cookie_validators) AND isnotnull(d_ref_privileged_cookie_subjects) AND ((isnotnull(d_target_application) AND match(d_target_application, ".+")) AND (isnotnull(d_network_session_id) AND match(d_network_session_id, ".+")) AND (isnotnull(d_ref_cookie_validators) AND match(d_ref_cookie_validators, "(?i)^true$")) AND (isnotnull(d_ref_accepted_signed_cookie_events) AND match(d_ref_accepted_signed_cookie_events, "(?i)^true$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_ref_privileged_cookie_subjects) AND match(d_ref_privileged_cookie_subjects, "(?i)^true$"))))),"1",null()))
+| mvexpand role
+| eval key0=case(role="0",d_target_application, role="1",d_target_application)
+| eval key1=case(role="0",d_network_session_id, role="1",d_network_session_id)
+| where len(key0)>0 AND len(key1)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/3600)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eval item1=if(role="1",json_object("r1f0",stamp, "r1f1",d_metadata_id, "r1f2",d_target_user_userid),null())
+| eventstats values(item1) AS matches1 BY key0 key1 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| eval r0f2=d_target_user_userid
+| mvexpand matches1
+| spath input=matches1 path=r1f0 output=r1f0
+| spath input=matches1 path=r1f1 output=r1f1
+| spath input=matches1 path=r1f2 output=r1f2
+| eval window_end=max(tonumber(r0f0), tonumber(r1f0))
+| where floor(window_end/3600)=slot
+| where r0f0<=window_end AND r0f0>=window_end-3600
+| where r1f0<=window_end AND r1f0>=window_end-3600
+| where r0f2 != ""
+| where r1f2 != ""
+| where r0f2 != r1f2
+| where r1f0 > r0f0
+| dedup key0 key1 window_end
+| table key0 key1 window_end
+| eval _time=window_end

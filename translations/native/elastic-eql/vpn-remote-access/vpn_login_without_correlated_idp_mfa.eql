@@ -1,0 +1,39 @@
+// Description: Flags successful VPN logins without a matching successful identity provider login.
+// Native correlation (watermark): For each vpn, no idp for the same principal.user.userid in the preceding 15m (both endpoints included). Wait 15m after vpn for a complete watermark.
+// MITRE ATT&CK: T1133 External Remote Services (Partial)
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)GlobalProtect|NetScaler|AnyConnect|FortiGate|Ivanti|SMA)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^USER_LOGIN$)"""
+| GROK d_security_result_action """(?<hit3>(?i)^ALLOW$)"""
+| GROK d_metadata_product_name """(?<hit4>(?i)Entra|Okta|Azure AD)"""
+| WHERE ((d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit3 IS NOT NULL)))) OR (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit3 IS NOT NULL)))))
+| EVAL stamp = TO_LONG(@timestamp) / 1000, cutoff = TO_LONG(NOW()) / 1000
+| WHERE stamp <= cutoff AND d_metadata_id IS NOT NULL AND d_metadata_id != ""
+| EVAL role = [0, 1]
+| MV_EXPAND role
+| WHERE (role == 0 AND (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit3 IS NOT NULL))))) OR (role == 1 AND (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit3 IS NOT NULL)))))
+| EVAL key0 = CASE(role == 0, d_principal_user_userid, d_principal_user_userid)
+| WHERE key0 IS NOT NULL AND key0 != ""
+| EVAL slot0 = stamp / 900
+| EVAL slot = MV_APPEND(slot0, slot0 + 1)
+| MV_EXPAND slot
+| STATS rows0 = VALUES(CONCAT(TO_STRING(stamp), ":", TO_BASE64(COALESCE(d_metadata_id, "")))) WHERE role == 0, rows1 = VALUES(CONCAT(TO_STRING(stamp), ":", TO_BASE64(COALESCE(d_metadata_id, "")))) WHERE role == 1 BY key0, slot, cutoff
+| MV_EXPAND rows0
+| DISSECT rows0 "%{part0_0}:%{part0_1}"
+| EVAL r0f0 = TO_LONG(part0_0)
+| EVAL r0f1 = FROM_BASE64(part0_1)
+| WHERE r0f0 IS NOT NULL
+| EVAL rows1 = COALESCE(rows1, "-1:eA==")
+| MV_EXPAND rows1
+| DISSECT rows1 "%{part1_0}:%{part1_1}"
+| EVAL r1f0 = TO_LONG(part1_0)
+| EVAL r1f1 = FROM_BASE64(part1_1)
+| WHERE r1f0 IS NOT NULL
+| WHERE r0f0 / 900 == slot
+| WHERE r0f0 + 900 <= cutoff
+| EVAL seen = CASE(r1f0 >= r0f0 - 900 AND r1f0 <= r0f0, 1, 0)
+| STATS blocked = MAX(seen) BY key0, r0f0, r0f1
+| WHERE blocked == 0
+| EVAL window_end = r0f0 + 900
+| STATS tuples = COUNT(*) BY key0, window_end

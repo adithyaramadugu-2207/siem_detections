@@ -1,0 +1,24 @@
+index=detections sourcetype=dac:normalized
+``` Description: Repeated blocked requests with explicit guardrail or prompt injection verdicts from one IP at one AI product. ```
+``` Native correlation (rolling): event count >= 25 per principal.ip and metadata.product_name in 10m (start excluded, end included). ```
+``` MITRE ATT&CK: Context only (no Enterprise technique assigned) ```
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Bedrock|Vertex|Azure AI|OpenAI|SageMaker")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^BLOCK$")) AND ((isnotnull(d_security_result_summary) AND match(d_security_result_summary, "(?i)guardrail|prompt.?injection|jailbreak|content.?filter")) OR (isnotnull(d_security_result_description) AND match(d_security_result_description, "(?i)guardrail|prompt.?injection|jailbreak|content.?filter")))))
+| eval role="0"
+| eval key0=case(role="0",d_principal_ip)
+| eval key1=case(role="0",d_metadata_product_name)
+| where len(key0)>0 AND len(key1)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/600)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eventstats values(stamp) AS window_end BY key0 key1 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| mvexpand window_end
+| where floor(window_end/600)=slot
+| where r0f0<=window_end AND r0f0>=window_end-599
+| stats count AS m0 BY key0 key1 window_end
+| where m0 >= 25
+| eval _time=window_end

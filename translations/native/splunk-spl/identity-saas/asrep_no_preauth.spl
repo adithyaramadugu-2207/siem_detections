@@ -1,0 +1,24 @@
+index=detections sourcetype=dac:normalized
+``` Description: One source requests successful Kerberos tickets without preauthentication for three accounts. ```
+``` Native correlation (rolling): distinct count of target.user.userid >= 3 per principal.ip in 10m (start excluded, end included). ```
+``` MITRE ATT&CK: T1558.004 AS-REP Roasting (Partial) ```
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^WINEVTLOG$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^4768$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)\\bPreAuthType\\s*[:=]\\s*(0x)?0+\\b")) AND (isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+"))))
+| eval role="0"
+| eval key0=case(role="0",d_principal_ip)
+| where len(key0)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/600)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eventstats values(stamp) AS window_end BY key0 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| eval r0f2=d_target_user_userid
+| mvexpand window_end
+| where floor(window_end/600)=slot
+| where r0f0<=window_end AND r0f0>=window_end-599
+| stats dc(r0f2) AS m0 BY key0 window_end
+| where m0 >= 3
+| eval _time=window_end

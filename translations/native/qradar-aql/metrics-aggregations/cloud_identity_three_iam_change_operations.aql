@@ -1,0 +1,14 @@
+/* Description: One cloud identity invokes at least three distinct IAM change operations in ten minutes. */
+/* Native correlation (snapshot): distinct count of metadata.product_event_type >= 3 per principal.user.userid in 10m (start excluded, end included). */
+/* MITRE ATT&CK: Context only (no Enterprise technique assigned) */
+SELECT "d_principal_user_userid" AS key0,
+  UNIQUECOUNT("d_metadata_product_event_type") AS m0
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:.+).*')) AND (("d_metadata_vendor_name" IS NOT NULL) AND ("d_metadata_vendor_name" IMATCHES '.*(?:Amazon|Microsoft|Google).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" IMATCHES '.*(?:(CreateUser|CreateAccessKey|AttachUserPolicy|AttachRolePolicy|PutRolePolicy|AddRoleAssignment|SetIamPolicy|UpdateRole)).*'))))
+  AND "d_principal_user_userid" IS NOT NULL
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 600000
+GROUP BY key0
+HAVING m0 >= 3
+LAST 11 MINUTES

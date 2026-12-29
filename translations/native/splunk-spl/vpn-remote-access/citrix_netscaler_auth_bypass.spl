@@ -1,0 +1,35 @@
+index=detections sourcetype=dac:normalized
+``` Description: Flags successful NetScaler logins without a matching successful identity provider login. ```
+``` Native correlation (watermark): For each ns, no idp for the same principal.user.userid in the preceding 15m (both endpoints included). Wait 15m after ns for a complete watermark. Group ns separately by principal.ip. ```
+``` MITRE ATT&CK: T1133 External Remote Services (Partial) ```
+| where ((d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_vendor_name) AND match(d_metadata_vendor_name, "^Citrix$")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)NetScaler|ADC|Gateway")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")))) OR (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Entra|Okta|Azure AD")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")))))
+| eval role=mvappend(if((d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_vendor_name) AND match(d_metadata_vendor_name, "^Citrix$")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)NetScaler|ADC|Gateway")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")))),"0",null()), if((d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Entra|Okta|Azure AD")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")))),"1",null()))
+| mvexpand role
+| eval key0=case(role="0",d_principal_user_userid, role="1",d_principal_user_userid)
+| where len(key0)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/900)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| addinfo
+| eval cutoff=floor(info_max_time)-1
+| eval item1=if(role="1",json_object("r1f0",stamp, "r1f1",d_metadata_id),null())
+| eventstats values(item1) AS matches1 BY key0 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| eval r0f2=d_principal_ip
+| where slot=slot0
+| where stamp + 900 <= cutoff
+| eval matches1=mvappend(matches1,"{}")
+| mvexpand matches1
+| spath input=matches1 path=r1f0 output=r1f0
+| spath input=matches1 path=r1f1 output=r1f1
+| eval seen=if(r1f0>=stamp-900 AND r1f0<=stamp,1,0)
+| eventstats max(seen) AS blocked BY r0f1
+| where blocked=0
+| eval window_end=stamp+900
+| dedup key0 window_end r0f2
+| table key0 window_end r0f2
+| eval _time=window_end

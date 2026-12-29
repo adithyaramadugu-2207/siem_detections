@@ -1,0 +1,37 @@
+// Description: One user makes ten allowed HTTP submissions to the same unsanctioned AI host.
+// Native correlation (rolling): distinct count of metadata.id >= 10 per principal.user.userid and target.hostname in 10m (start excluded, end included).
+// MITRE ATT&CK: Context only (no Enterprise technique assigned)
+FROM dac-normalized-*
+| GROK d_metadata_event_type """(?<hit0>(?i)^NETWORK_HTTP$)"""
+| GROK d_network_http_method """(?<hit1>(?i)^POST$)"""
+| GROK d_network_http_method """(?<hit2>(?i)^PUT$)"""
+| GROK d_network_http_method """(?<hit3>(?i)^PATCH$)"""
+| GROK d_principal_user_userid """(?<hit4>.+)"""
+| GROK d_target_hostname """(?<hit5>.+)"""
+| GROK d_security_result_action """(?<hit6>(?i)^ALLOW$)"""
+| GROK d_ref_ai_unsanctioned_hosts """(?<hit7>(?i)^true$)"""
+| GROK d_metadata_id """(?<hit8>.+)"""
+| WHERE (d_source == "ai_ml.audit" AND ((d_ref_ai_unsanctioned_hosts IS NOT NULL) AND (((d_metadata_event_type IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_network_http_method IS NOT NULL) AND (hit1 IS NOT NULL)) OR ((d_network_http_method IS NOT NULL) AND (hit2 IS NOT NULL)) OR ((d_network_http_method IS NOT NULL) AND (hit3 IS NOT NULL))) AND ((d_principal_user_userid IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_hostname IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_ref_ai_unsanctioned_hosts IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_metadata_id IS NOT NULL) AND (hit8 IS NOT NULL)))))
+| EVAL stamp = TO_LONG(@timestamp) / 1000, cutoff = TO_LONG(NOW()) / 1000
+| WHERE stamp <= cutoff AND d_metadata_id IS NOT NULL AND d_metadata_id != ""
+| EVAL role = 0
+| EVAL key0 = d_principal_user_userid
+| WHERE key0 IS NOT NULL AND key0 != ""
+| EVAL key1 = d_target_hostname
+| WHERE key1 IS NOT NULL AND key1 != ""
+| EVAL slot0 = stamp / 600
+| EVAL slot = MV_APPEND(slot0, slot0 + 1)
+| MV_EXPAND slot
+| STATS rows0 = VALUES(CONCAT(TO_STRING(stamp), ":", TO_BASE64(COALESCE(d_metadata_id, "")))) WHERE role == 0, window_end = VALUES(stamp) BY key0, key1, slot, cutoff
+| MV_EXPAND rows0
+| DISSECT rows0 "%{part0_0}:%{part0_1}"
+| EVAL r0f0 = TO_LONG(part0_0)
+| EVAL r0f1 = FROM_BASE64(part0_1)
+| WHERE r0f0 IS NOT NULL
+| MV_EXPAND window_end
+| WHERE window_end / 600 == slot
+| WHERE r0f0 <= window_end AND r0f0 >= window_end - 599
+| STATS vals0 = VALUES(r0f1) WHERE r0f1 != "" BY key0, key1, window_end
+| EVAL m0 = MV_COUNT(vals0)
+| WHERE m0 >= 10
+| KEEP key0, key1, window_end, m0

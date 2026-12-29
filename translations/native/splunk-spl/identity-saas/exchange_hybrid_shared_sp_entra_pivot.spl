@@ -1,0 +1,30 @@
+index=detections sourcetype=dac:normalized
+``` Description: Exchange hybrid service principal signs in and changes cloud roles or permissions. ```
+``` Native correlation (rolling): hybrid_sp_login and hybrid_sp_change on distinct event IDs, any order, per principal.user.userid in 30m (start excluded, end included). ```
+``` MITRE ATT&CK: T1098.003 Additional Cloud Roles (Partial) ```
+| where ((d_source="exchange_hybrid_udm" AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Entra|Azure AD")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")))) OR (d_source="exchange_hybrid_udm" AND ((isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Entra|Azure AD|M365")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)^(Add member to role|Add app role assignment to service principal|Add delegated permission grant|Consent to application)$")) AND (isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")))))
+| eval role=mvappend(if((d_source="exchange_hybrid_udm" AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Entra|Azure AD")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")))),"0",null()), if((d_source="exchange_hybrid_udm" AND ((isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Entra|Azure AD|M365")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)^(Add member to role|Add app role assignment to service principal|Add delegated permission grant|Consent to application)$")) AND (isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")))),"1",null()))
+| mvexpand role
+| eval key0=case(role="0",d_principal_user_userid, role="1",d_principal_user_userid)
+| where len(key0)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/1800)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eval item1=if(role="1",json_object("r1f0",stamp, "r1f1",d_metadata_id),null())
+| eventstats values(item1) AS matches1 BY key0 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| mvexpand matches1
+| spath input=matches1 path=r1f0 output=r1f0
+| spath input=matches1 path=r1f1 output=r1f1
+| eval window_end=max(tonumber(r0f0), tonumber(r1f0))
+| where floor(window_end/1800)=slot
+| where r0f0<=window_end AND r0f0>=window_end-1799
+| where r1f0<=window_end AND r1f0>=window_end-1799
+| where r0f1 != r1f1
+| dedup key0 window_end
+| table key0 window_end
+| eval _time=window_end

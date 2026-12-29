@@ -1,0 +1,32 @@
+index=detections sourcetype=dac:normalized
+``` Description: Successful login follows at least 20 blocked logins from two or more IPs for one account. ```
+``` Native correlation (rolling): Within 1h inclusive per target.user.userid, require fail and succ. succ must occur strictly after fail. Require fail event count >= 20 and fail distinct count of principal.ip >= 2. ```
+``` MITRE ATT&CK: Context only (no Enterprise technique assigned) ```
+| where ((d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^BLOCK$")))) OR (d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")))))
+| eval role=mvappend(if((d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^BLOCK$")))),"0",null()), if((d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")))),"1",null()))
+| mvexpand role
+| eval key0=case(role="0",d_target_user_userid, role="1",d_target_user_userid)
+| where len(key0)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/3600)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eval item1=if(role="1",json_object("r1f0",stamp, "r1f1",d_metadata_id),null())
+| eventstats values(item1) AS matches1 BY key0 slot
+| eventstats values(stamp) AS window_end BY key0 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| eval r0f2=d_principal_ip
+| mvexpand matches1
+| spath input=matches1 path=r1f0 output=r1f0
+| spath input=matches1 path=r1f1 output=r1f1
+| mvexpand window_end
+| where floor(window_end/3600)=slot
+| where r0f0<=window_end AND r0f0>=window_end-3600
+| where r1f0<=window_end AND r1f0>=window_end-3600
+| where r1f0 > r0f0
+| stats dc(r0f1) AS m0 dc(r0f2) AS m1 BY key0 window_end
+| where m0 >= 20 AND m1 >= 2
+| eval _time=window_end

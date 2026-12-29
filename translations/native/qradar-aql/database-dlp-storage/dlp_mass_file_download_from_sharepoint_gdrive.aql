@@ -1,0 +1,14 @@
+/* Description: Counts at least 50 cloud file download events by one user. */
+/* Native correlation (snapshot): event count >= 50 per principal.user.userid in 15m (start excluded, end included). */
+/* MITRE ATT&CK: T1213 Data from Information Repositories (Partial) */
+SELECT "d_principal_user_userid" AS key0,
+  COUNT("d_metadata_id") AS m0
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:DLP|Office 365|SharePoint|Google Drive|Netskope).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" IMATCHES '.*(?:(FileDownloaded|download)).*'))))
+  AND "d_principal_user_userid" IS NOT NULL
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 900000
+GROUP BY key0
+HAVING m0 >= 50
+LAST 16 MINUTES

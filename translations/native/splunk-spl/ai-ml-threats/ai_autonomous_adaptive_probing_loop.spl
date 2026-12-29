@@ -1,0 +1,31 @@
+index=detections sourcetype=dac:normalized
+``` Description: Five blocked Bedrock discovery calls and three allowed inference calls by the same identity and IP within two minutes. ```
+``` Native correlation (rolling): Within 2m inclusive per principal.user.userid and principal.ip, require err and ok. Require err event count >= 5 and ok event count >= 3. ```
+``` MITRE ATT&CK: T1526 Cloud Service Discovery (Partial) ```
+| where ((d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^AWS_CLOUDTRAIL$")) AND (isnotnull(d_target_application) AND match(d_target_application, "^bedrock\\.amazonaws\\.com$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^(ListFoundationModels|ListInferenceProfiles|GetFoundationModelAvailability)$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^BLOCK$")))) OR (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^AWS_CLOUDTRAIL$")) AND (isnotnull(d_target_application) AND match(d_target_application, "^bedrock\\.amazonaws\\.com$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream)$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")))))
+| eval role=mvappend(if((d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^AWS_CLOUDTRAIL$")) AND (isnotnull(d_target_application) AND match(d_target_application, "^bedrock\\.amazonaws\\.com$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^(ListFoundationModels|ListInferenceProfiles|GetFoundationModelAvailability)$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^BLOCK$")))),"0",null()), if((d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^AWS_CLOUDTRAIL$")) AND (isnotnull(d_target_application) AND match(d_target_application, "^bedrock\\.amazonaws\\.com$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream)$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")))),"1",null()))
+| mvexpand role
+| eval key0=case(role="0",d_principal_user_userid, role="1",d_principal_user_userid)
+| eval key1=case(role="0",d_principal_ip, role="1",d_principal_ip)
+| where len(key0)>0 AND len(key1)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/120)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eval item1=if(role="1",json_object("r1f0",stamp, "r1f1",d_metadata_id),null())
+| eventstats values(item1) AS matches1 BY key0 key1 slot
+| eventstats values(stamp) AS window_end BY key0 key1 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| mvexpand matches1
+| spath input=matches1 path=r1f0 output=r1f0
+| spath input=matches1 path=r1f1 output=r1f1
+| mvexpand window_end
+| where floor(window_end/120)=slot
+| where r0f0<=window_end AND r0f0>=window_end-120
+| where r1f0<=window_end AND r1f0>=window_end-120
+| stats dc(r0f1) AS m0 dc(r1f1) AS m1 BY key0 key1 window_end
+| where m0 >= 5 AND m1 >= 3
+| eval _time=window_end

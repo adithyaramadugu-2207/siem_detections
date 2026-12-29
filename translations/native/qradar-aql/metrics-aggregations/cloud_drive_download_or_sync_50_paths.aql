@@ -1,0 +1,15 @@
+/* Description: One user generates at least 75 download or sync events across 50 or more file paths in 30 minutes. */
+/* Native correlation (snapshot): Within 30m inclusive per principal.user.userid, require distinct count of target.file.full_path >= 50 and event count >= 75. */
+/* MITRE ATT&CK: Context only (no Enterprise technique assigned) */
+SELECT "d_principal_user_userid" AS key0,
+  UNIQUECOUNT("d_target_file_full_path") AS m0,
+  COUNT("d_metadata_id") AS m1
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND ((("d_target_file_full_path" IS NOT NULL) AND ("d_target_file_full_path" MATCHES '.*(?:.+).*')) AND (("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Office 365|M365|SharePoint|OneDrive|Google Workspace|Google Drive).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" IMATCHES '.*(?:(FileDownloaded|FileSyncDownloadedFull|download)).*'))))
+  AND "d_principal_user_userid" IS NOT NULL
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 1801000
+GROUP BY key0
+HAVING m0 >= 50 AND m1 >= 75
+LAST 31 MINUTES

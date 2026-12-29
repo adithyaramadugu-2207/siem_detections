@@ -1,0 +1,24 @@
+index=detections sourcetype=dac:normalized
+``` Description: One cloud identity generates at least 20 events across four or more principal locations in 30 minutes. ```
+``` Native correlation (rolling): Within 30m inclusive per principal.user.userid, require distinct count of principal.location.name >= 4 and event count >= 20. ```
+``` MITRE ATT&CK: Context only (no Enterprise technique assigned) ```
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_principal_location_name) AND match(d_principal_location_name, ".+")) AND (isnotnull(d_metadata_vendor_name) AND match(d_metadata_vendor_name, "(?i)Amazon|Microsoft|Google"))))
+| eval role="0"
+| eval key0=case(role="0",d_principal_user_userid)
+| where len(key0)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/1800)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eventstats values(stamp) AS window_end BY key0 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| eval r0f2=d_principal_location_name
+| mvexpand window_end
+| where floor(window_end/1800)=slot
+| where r0f0<=window_end AND r0f0>=window_end-1800
+| stats dc(r0f2) AS m0 count AS m1 BY key0 window_end
+| where m0 >= 4 AND m1 >= 20
+| eval _time=window_end

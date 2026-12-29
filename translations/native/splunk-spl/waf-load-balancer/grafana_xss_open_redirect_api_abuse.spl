@@ -1,0 +1,32 @@
+index=detections sourcetype=dac:normalized
+``` Description: Grafana suspicious URL followed by key or account creation or dashboard access. ```
+``` Native correlation (rolling): http then api on distinct event IDs, strictly increasing timestamps in seconds, per target.hostname and principal.ip in 15m (start excluded, end included). ```
+``` MITRE ATT&CK: T1190 Exploit Public-Facing Application (Partial) ```
+| where ((d_source="udm" AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)/(public|render)/.*(<script|%3cscript|javascript:|redirect=https?(:|%3a))")))) OR (d_source="udm" AND (((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND ((isnotnull(d_network_http_response_code) AND tonumber(d_network_http_response_code) = 200) OR (isnotnull(d_network_http_response_code) AND tonumber(d_network_http_response_code) = 201))) AND (((isnotnull(d_network_http_method) AND match(d_network_http_method, "(?i)^POST$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)^[^?#]*/api/(auth/keys|serviceaccounts(/[0-9]+/tokens)?)/?([?#]|$)"))) OR ((isnotnull(d_network_http_method) AND match(d_network_http_method, "(?i)^GET$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)^[^?#]*/api/dashboards/(uid|db)/[^/?#]+")))))))
+| eval role=mvappend(if((d_source="udm" AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)/(public|render)/.*(<script|%3cscript|javascript:|redirect=https?(:|%3a))")))),"0",null()), if((d_source="udm" AND (((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND ((isnotnull(d_network_http_response_code) AND tonumber(d_network_http_response_code) = 200) OR (isnotnull(d_network_http_response_code) AND tonumber(d_network_http_response_code) = 201))) AND (((isnotnull(d_network_http_method) AND match(d_network_http_method, "(?i)^POST$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)^[^?#]*/api/(auth/keys|serviceaccounts(/[0-9]+/tokens)?)/?([?#]|$)"))) OR ((isnotnull(d_network_http_method) AND match(d_network_http_method, "(?i)^GET$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)^[^?#]*/api/dashboards/(uid|db)/[^/?#]+")))))),"1",null()))
+| mvexpand role
+| eval key0=case(role="0",d_target_hostname, role="1",d_target_hostname)
+| eval key1=case(role="0",d_principal_ip, role="1",d_principal_ip)
+| where len(key0)>0 AND len(key1)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/900)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eval item1=if(role="1",json_object("r1f0",stamp, "r1f1",d_metadata_id),null())
+| eventstats values(item1) AS matches1 BY key0 key1 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| mvexpand matches1
+| spath input=matches1 path=r1f0 output=r1f0
+| spath input=matches1 path=r1f1 output=r1f1
+| eval window_end=max(tonumber(r0f0), tonumber(r1f0))
+| where floor(window_end/900)=slot
+| where r0f0<=window_end AND r0f0>=window_end-899
+| where r1f0<=window_end AND r1f0>=window_end-899
+| where r0f1 != r1f1
+| where r1f0 > r0f0
+| dedup key0 key1 window_end
+| table key0 key1 window_end
+| eval _time=window_end

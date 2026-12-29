@@ -1,0 +1,14 @@
+/* Description: One client successfully uses local administrator identities on three member computers in five minutes. */
+/* Native correlation (snapshot): distinct count of target.hostname >= 3 per principal.ip in 5m (start excluded, end included). */
+/* MITRE ATT&CK: T1078.003 Local Accounts (Direct) */
+SELECT "d_principal_ip" AS key0,
+  UNIQUECOUNT("d_target_hostname") AS m0
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND (("d_ref_admin_management_ips" IS NOT NULL) AND ("d_ref_windows_member_hosts" IS NOT NULL) AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^WINEVTLOG$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^4624$).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" MATCHES '.*(?:^LogonType=(3|10) AccountScope=Local IsAdmin=true$).*')) AND (("d_ref_windows_member_hosts" IS NOT NULL) AND ("d_ref_windows_member_hosts" IMATCHES '.*(?:^true$).*')) AND (("d_target_user_userid" IS NOT NULL) AND ("d_target_user_userid" MATCHES '.*(?:.+).*')) AND (("d_ref_admin_management_ips" IS NOT NULL) AND ("d_ref_admin_management_ips" IMATCHES '.*(?:^false$).*')))))
+  AND "d_principal_ip" IS NOT NULL
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 300000
+GROUP BY key0
+HAVING m0 >= 3
+LAST 6 MINUTES

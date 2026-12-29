@@ -1,0 +1,14 @@
+/* Description: One OpenAI session identity creates at least five API keys. */
+/* Native correlation (snapshot): distinct count of metadata.id >= 5 per principal.user.userid in 10m (start excluded, end included). */
+/* MITRE ATT&CK: T1098.001 Additional Cloud Credentials (Direct) */
+SELECT "d_principal_user_userid" AS key0,
+  UNIQUECOUNT("d_metadata_id") AS m0
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^OPENAI_AUDITLOG$).*')) AND (("d_security_result_summary" IS NOT NULL) AND ("d_security_result_summary" MATCHES '.*(?:^(api_key\.created)$).*'))))
+  AND "d_principal_user_userid" IS NOT NULL
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 600000
+GROUP BY key0
+HAVING m0 >= 5
+LAST 11 MINUTES

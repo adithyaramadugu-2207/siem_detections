@@ -1,0 +1,25 @@
+index=detections sourcetype=dac:normalized
+``` Description: One user delivers sensitive data to the same unmanaged host in the same minute of three consecutive UTC hours. ```
+``` Native correlation (rolling): Within 150m inclusive per principal.user.userid and target.hostname and security_result.rule_name, require distinct count of UTC hour of metadata.event_timestamp.seconds >= 3 and distinct count of UTC minute of metadata.event_timestamp.seconds = 1. ```
+``` MITRE ATT&CK: T1029 Scheduled Transfer (Partial) ```
+| where (d_source="udm.normalized" AND (isnotnull(d_ref_approved_scheduled_destinations) AND isnotnull(d_ref_completed_upload_events) AND isnotnull(d_ref_sensitive_unmanaged_upload_policies) AND isnotnull(d_ref_transfer_dlp_products) AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_security_result_rule_name) AND match(d_security_result_rule_name, ".+")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_ref_transfer_dlp_products) AND match(d_ref_transfer_dlp_products, "(?i)^true$")) AND (isnotnull(d_ref_completed_upload_events) AND match(d_ref_completed_upload_events, "(?i)^true$")) AND (isnotnull(d_ref_sensitive_unmanaged_upload_policies) AND match(d_ref_sensitive_unmanaged_upload_policies, "(?i)^true$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_network_sent_bytes) AND tonumber(d_network_sent_bytes) > 0) AND (isnotnull(d_ref_approved_scheduled_destinations) AND match(d_ref_approved_scheduled_destinations, "(?i)^false$")))))
+| eval role="0"
+| eval key0=case(role="0",d_principal_user_userid)
+| eval key1=case(role="0",d_target_hostname)
+| eval key2=case(role="0",d_security_result_rule_name)
+| where len(key0)>0 AND len(key1)>0 AND len(key2)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/9000)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eventstats values(stamp) AS window_end BY key0 key1 key2 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| mvexpand window_end
+| where floor(window_end/9000)=slot
+| where r0f0<=window_end AND r0f0>=window_end-9000
+| stats dc(eval(floor(r0f0/3600) % 24)) AS m0 dc(eval(floor(r0f0/60) % 60)) AS m1 BY key0 key1 key2 window_end
+| where m0 >= 3 AND m1 = 1
+| eval _time=window_end

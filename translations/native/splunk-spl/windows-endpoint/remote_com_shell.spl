@@ -1,0 +1,31 @@
+index=detections sourcetype=dac:normalized
+``` Description: Remote COM activation precedes a shell launched by the activated MMC process. ```
+``` Native correlation (rolling): Within 2m inclusive per rpc.target.hostname = child.principal.hostname and rpc.target.process.pid = child.principal.process.pid, require rpc and child. child must occur strictly after the first rpc. ```
+``` MITRE ATT&CK: T1021.003 Distributed Component Object Model (Partial) ```
+| where ((d_source="udm.normalized" AND (isnotnull(d_ref_approved_com_clients) AND isnotnull(d_ref_completed_remote_mmc_activations) AND isnotnull(d_ref_remote_com_auditors) AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_target_process_pid) AND match(d_target_process_pid, ".+")) AND (isnotnull(d_ref_remote_com_auditors) AND match(d_ref_remote_com_auditors, "(?i)^true$")) AND (isnotnull(d_ref_completed_remote_mmc_activations) AND match(d_ref_completed_remote_mmc_activations, "(?i)^true$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND NOT ((isnotnull(d_principal_hostname) AND isnotnull(d_target_hostname) AND d_principal_hostname = d_target_hostname)) AND (isnotnull(d_ref_approved_com_clients) AND match(d_ref_approved_com_clients, "(?i)^false$"))))) OR (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_principal_process_pid) AND match(d_principal_process_pid, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_principal_process_file_full_path) AND match(d_principal_process_file_full_path, "(?i)(^|[\\\\/])mmc\\.exe$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(^|[\\\\/])(cmd|powershell|pwsh)\\.exe$")))))
+| eval role=mvappend(if((d_source="udm.normalized" AND (isnotnull(d_ref_approved_com_clients) AND isnotnull(d_ref_completed_remote_mmc_activations) AND isnotnull(d_ref_remote_com_auditors) AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_target_process_pid) AND match(d_target_process_pid, ".+")) AND (isnotnull(d_ref_remote_com_auditors) AND match(d_ref_remote_com_auditors, "(?i)^true$")) AND (isnotnull(d_ref_completed_remote_mmc_activations) AND match(d_ref_completed_remote_mmc_activations, "(?i)^true$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND NOT ((isnotnull(d_principal_hostname) AND isnotnull(d_target_hostname) AND d_principal_hostname = d_target_hostname)) AND (isnotnull(d_ref_approved_com_clients) AND match(d_ref_approved_com_clients, "(?i)^false$"))))),"0",null()), if((d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_principal_process_pid) AND match(d_principal_process_pid, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_principal_process_file_full_path) AND match(d_principal_process_file_full_path, "(?i)(^|[\\\\/])mmc\\.exe$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(^|[\\\\/])(cmd|powershell|pwsh)\\.exe$")))),"1",null()))
+| mvexpand role
+| eval key0=case(role="0",d_target_hostname, role="1",d_principal_hostname)
+| eval key1=case(role="0",d_target_process_pid, role="1",d_principal_process_pid)
+| where len(key0)>0 AND len(key1)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/120)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eval item1=if(role="1",json_object("r1f0",stamp, "r1f1",d_metadata_id),null())
+| eventstats values(item1) AS matches1 BY key0 key1 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| mvexpand matches1
+| spath input=matches1 path=r1f0 output=r1f0
+| spath input=matches1 path=r1f1 output=r1f1
+| eval window_end=max(tonumber(r0f0), tonumber(r1f0))
+| where floor(window_end/120)=slot
+| where r0f0<=window_end AND r0f0>=window_end-120
+| where r1f0<=window_end AND r1f0>=window_end-120
+| where r1f0 > r0f0
+| dedup key0 key1 window_end
+| table key0 key1 window_end
+| eval _time=window_end

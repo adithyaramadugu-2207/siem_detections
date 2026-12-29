@@ -1,0 +1,14 @@
+/* Description: An actor outside the approved vector readers makes at least 20 direct vector read or list requests in ten minutes. */
+/* Native correlation (snapshot): distinct count of metadata.id >= 20 per principal.user.userid in 10m (start excluded, end included). */
+/* MITRE ATT&CK: T1213.006 Databases (Partial) */
+SELECT "d_principal_user_userid" AS key0,
+  UNIQUECOUNT("d_metadata_id") AS m0
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND (("d_ref_ai_vector_readers" IS NOT NULL) AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^AWS_CLOUDTRAIL$).*')) AND (("d_target_application" IS NOT NULL) AND ("d_target_application" MATCHES '.*(?:^s3vectors\.amazonaws\.com$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^(GetVectors|ListVectors)$).*')) AND (("d_ref_ai_vector_readers" IS NOT NULL) AND ("d_ref_ai_vector_readers" IMATCHES '.*(?:^false$).*')))))
+  AND "d_principal_user_userid" IS NOT NULL
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 600000
+GROUP BY key0
+HAVING m0 >= 20
+LAST 11 MINUTES

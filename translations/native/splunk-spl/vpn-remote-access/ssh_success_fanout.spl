@@ -1,0 +1,25 @@
+index=detections sourcetype=dac:normalized
+``` Description: One source and account log in successfully to six SSH servers in five minutes. ```
+``` Native correlation (rolling): distinct count of target.hostname >= 6 per target.user.userid and principal.ip in 5m (start excluded, end included). ```
+``` MITRE ATT&CK: T1021.004 SSH (Direct) ```
+| where (d_source="udm.normalized" AND ((isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_target_application) AND match(d_target_application, "(?i)^(ssh|sshd|openssh)$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, ".+"))))
+| eval role="0"
+| eval key0=case(role="0",d_target_user_userid)
+| eval key1=case(role="0",d_principal_ip)
+| where len(key0)>0 AND len(key1)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/300)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eventstats values(stamp) AS window_end BY key0 key1 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| eval r0f2=d_target_hostname
+| mvexpand window_end
+| where floor(window_end/300)=slot
+| where r0f0<=window_end AND r0f0>=window_end-299
+| stats dc(r0f2) AS m0 BY key0 key1 window_end
+| where m0 >= 6
+| eval _time=window_end

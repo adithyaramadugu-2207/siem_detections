@@ -1,0 +1,14 @@
+/* Description: A network operator requests configurations on five devices in five minutes. */
+/* Native correlation (snapshot): distinct count of target.hostname >= 5 per principal.user.userid in 5m (start excluded, end included). */
+/* MITRE ATT&CK: T1602.002 Network Device Configuration Dump (Direct) */
+SELECT "d_principal_user_userid" AS key0,
+  UNIQUECOUNT("d_target_hostname") AS m0
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Cisco IOS|NX-OS).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:\bshow\s+(running-config|startup-config)\b).*')) AND (("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*'))))
+  AND "d_principal_user_userid" IS NOT NULL
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 300000
+GROUP BY key0
+HAVING m0 >= 5
+LAST 6 MINUTES

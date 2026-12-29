@@ -1,0 +1,14 @@
+/* Description: One source requests successful Kerberos tickets without preauthentication for three accounts. */
+/* Native correlation (snapshot): distinct count of target.user.userid >= 3 per principal.ip in 10m (start excluded, end included). */
+/* MITRE ATT&CK: T1558.004 AS-REP Roasting (Partial) */
+SELECT "d_principal_ip" AS key0,
+  UNIQUECOUNT("d_target_user_userid") AS m0
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^WINEVTLOG$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^4768$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:\bPreAuthType\s*[:=]\s*(0x)?0+\b).*')) AND (("d_target_user_userid" IS NOT NULL) AND ("d_target_user_userid" MATCHES '.*(?:.+).*'))))
+  AND "d_principal_ip" IS NOT NULL
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 600000
+GROUP BY key0
+HAVING m0 >= 3
+LAST 11 MINUTES

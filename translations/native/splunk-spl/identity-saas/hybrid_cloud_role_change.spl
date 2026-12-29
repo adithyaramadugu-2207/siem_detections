@@ -1,0 +1,32 @@
+index=detections sourcetype=dac:normalized
+``` Description: A synchronized account enters a cloud administration portal and grants a privileged role in the same session. ```
+``` Native correlation (rolling): login then grant on distinct event IDs, strictly increasing timestamps in seconds, per principal.user.userid and network.session_id in 15m (start excluded, end included). ```
+``` MITRE ATT&CK: T1021.007 Cloud Services (Partial) ```
+| where ((d_source="udm.normalized" AND (isnotnull(d_ref_cloud_admin_portals) AND isnotnull(d_ref_entra_portal_signins) AND isnotnull(d_ref_synchronized_directory_users) AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_network_session_id) AND match(d_network_session_id, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_ref_entra_portal_signins) AND match(d_ref_entra_portal_signins, "(?i)^true$")) AND (isnotnull(d_ref_cloud_admin_portals) AND match(d_ref_cloud_admin_portals, "(?i)^true$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_ref_synchronized_directory_users) AND match(d_ref_synchronized_directory_users, "(?i)^true$"))))) OR (d_source="udm.normalized" AND (isnotnull(d_ref_approved_cloud_role_managers) AND isnotnull(d_ref_entra_directory_audit) AND isnotnull(d_ref_protected_directory_roles) AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_network_session_id) AND match(d_network_session_id, ".+")) AND (isnotnull(d_ref_entra_directory_audit) AND match(d_ref_entra_directory_audit, "(?i)^true$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^Add member to role$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_ref_protected_directory_roles) AND match(d_ref_protected_directory_roles, "(?i)^true$")) AND (isnotnull(d_ref_approved_cloud_role_managers) AND match(d_ref_approved_cloud_role_managers, "(?i)^false$"))))))
+| eval role=mvappend(if((d_source="udm.normalized" AND (isnotnull(d_ref_cloud_admin_portals) AND isnotnull(d_ref_entra_portal_signins) AND isnotnull(d_ref_synchronized_directory_users) AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_network_session_id) AND match(d_network_session_id, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_ref_entra_portal_signins) AND match(d_ref_entra_portal_signins, "(?i)^true$")) AND (isnotnull(d_ref_cloud_admin_portals) AND match(d_ref_cloud_admin_portals, "(?i)^true$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_ref_synchronized_directory_users) AND match(d_ref_synchronized_directory_users, "(?i)^true$"))))),"0",null()), if((d_source="udm.normalized" AND (isnotnull(d_ref_approved_cloud_role_managers) AND isnotnull(d_ref_entra_directory_audit) AND isnotnull(d_ref_protected_directory_roles) AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_network_session_id) AND match(d_network_session_id, ".+")) AND (isnotnull(d_ref_entra_directory_audit) AND match(d_ref_entra_directory_audit, "(?i)^true$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^Add member to role$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_ref_protected_directory_roles) AND match(d_ref_protected_directory_roles, "(?i)^true$")) AND (isnotnull(d_ref_approved_cloud_role_managers) AND match(d_ref_approved_cloud_role_managers, "(?i)^false$"))))),"1",null()))
+| mvexpand role
+| eval key0=case(role="0",d_principal_user_userid, role="1",d_principal_user_userid)
+| eval key1=case(role="0",d_network_session_id, role="1",d_network_session_id)
+| where len(key0)>0 AND len(key1)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/900)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eval item1=if(role="1",json_object("r1f0",stamp, "r1f1",d_metadata_id),null())
+| eventstats values(item1) AS matches1 BY key0 key1 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| mvexpand matches1
+| spath input=matches1 path=r1f0 output=r1f0
+| spath input=matches1 path=r1f1 output=r1f1
+| eval window_end=max(tonumber(r0f0), tonumber(r1f0))
+| where floor(window_end/900)=slot
+| where r0f0<=window_end AND r0f0>=window_end-899
+| where r1f0<=window_end AND r1f0>=window_end-899
+| where r0f1 != r1f1
+| where r1f0 > r0f0
+| dedup key0 key1 window_end
+| table key0 key1 window_end
+| eval _time=window_end

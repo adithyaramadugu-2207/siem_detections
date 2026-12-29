@@ -1,0 +1,31 @@
+index=detections sourcetype=dac:normalized
+``` Description: One principal uploads and deploys models in quick succession, check release approval. ```
+``` Native correlation (rolling): start then next on distinct event IDs, strictly increasing timestamps in seconds, per principal.user.userid in 30m (start excluded, end included). ```
+``` MITRE ATT&CK: Context only (no Enterprise technique assigned) ```
+| where ((d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^GCP_CLOUDAUDIT$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^(google\\.cloud\\.aiplatform\\.v1(beta1)?\\.ModelService\\.UploadModel)$")))) OR (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^GCP_CLOUDAUDIT$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^(google\\.cloud\\.aiplatform\\.v1(beta1)?\\.EndpointService\\.DeployModel)$")))))
+| eval role=mvappend(if((d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^GCP_CLOUDAUDIT$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^(google\\.cloud\\.aiplatform\\.v1(beta1)?\\.ModelService\\.UploadModel)$")))),"0",null()), if((d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^GCP_CLOUDAUDIT$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^(google\\.cloud\\.aiplatform\\.v1(beta1)?\\.EndpointService\\.DeployModel)$")))),"1",null()))
+| mvexpand role
+| eval key0=case(role="0",d_principal_user_userid, role="1",d_principal_user_userid)
+| where len(key0)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/1800)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eval item1=if(role="1",json_object("r1f0",stamp, "r1f1",d_metadata_id),null())
+| eventstats values(item1) AS matches1 BY key0 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| mvexpand matches1
+| spath input=matches1 path=r1f0 output=r1f0
+| spath input=matches1 path=r1f1 output=r1f1
+| eval window_end=max(tonumber(r0f0), tonumber(r1f0))
+| where floor(window_end/1800)=slot
+| where r0f0<=window_end AND r0f0>=window_end-1799
+| where r1f0<=window_end AND r1f0>=window_end-1799
+| where r0f1 != r1f1
+| where r1f0 > r0f0
+| dedup key0 window_end
+| table key0 window_end
+| eval _time=window_end

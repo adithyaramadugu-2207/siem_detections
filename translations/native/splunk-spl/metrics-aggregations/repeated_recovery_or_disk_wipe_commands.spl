@@ -1,0 +1,24 @@
+index=detections sourcetype=dac:normalized
+``` Description: One host runs at least three recovery or disk wipe commands with at least two distinct command lines in ten minutes. ```
+``` Native correlation (rolling): Within 10m inclusive per principal.hostname, require event count >= 3 and distinct count of target.process.command_line >= 2. ```
+``` MITRE ATT&CK: T1490 Inhibit System Recovery (Partial) ```
+| where (d_source="udm.normalized" AND ((isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, ".+")) AND (isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)(vssadmin.*delete\\s+shadows|wmic.*shadowcopy\\s+delete|wbadmin\\s+delete\\s+catalog|bcdedit.*recoveryenabled\\s+no|cipher\\s+/w)"))))
+| eval role="0"
+| eval key0=case(role="0",d_principal_hostname)
+| where len(key0)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/600)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eventstats values(stamp) AS window_end BY key0 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| eval r0f2=d_target_process_command_line
+| mvexpand window_end
+| where floor(window_end/600)=slot
+| where r0f0<=window_end AND r0f0>=window_end-600
+| stats count AS m0 dc(r0f2) AS m1 BY key0 window_end
+| where m0 >= 3 AND m1 >= 2
+| eval _time=window_end

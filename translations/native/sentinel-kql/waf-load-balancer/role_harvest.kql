@@ -1,0 +1,19 @@
+// Description: One client requests at least 40 distinct organizational role records in five minutes with successful GET responses.
+// Native correlation (rolling): distinct count of cs-uri-stem >= 40 per c-ip and cs-host in 5m (start excluded, end included).
+// MITRE ATT&CK: T1591.004 Identify Roles (Partial)
+let cutoff = tolong(datetime_diff("second", now(), datetime(1970-01-01)));
+let role0 = DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "webserver" and ((isnotempty(tostring(evt["cs-method"])) and (tostring(evt["cs-method"]) matches regex @"(?i)^GET$")) and (isnotempty(tostring(evt["sc-status"])) and tolong(tostring(evt["sc-status"])) == 200) and (isnotempty(tostring(evt["cs-uri-stem"])) and (tostring(evt["cs-uri-stem"]) matches regex @"^/org-chart/[a-z0-9_-]+/role$"))))
+| project key0=tostring(evt["c-ip"]), key1=tostring(evt["cs-host"]), r0f0=tolong(tostring(evt["metadata.event_timestamp.seconds"])), r0f1=tostring(evt["metadata.id"]), r0f2=tostring(evt["cs-uri-stem"])
+| where isnotempty(key0) and isnotempty(key1) and isnotempty(r0f1) and r0f0 <= cutoff
+| summarize arg_min(r0f0, *) by r0f1;
+role0 | project key0, key1, window_end=r0f0
+| distinct key0, key1, window_end
+| extend time_slot=window_end / 300
+| join kind=inner (role0 | extend slot0=r0f0 / 300
+    | mv-expand time_slot=pack_array(slot0, slot0+1) to typeof(long)) on key0, key1, time_slot
+| where r0f0 between (window_end - 299 .. window_end)
+| summarize m0=count_distinctif(r0f2, isnotempty(r0f2)) by key0, key1, window_end
+| where m0 >= 40
+| extend TimeGenerated=unixtime_seconds_todatetime(window_end)

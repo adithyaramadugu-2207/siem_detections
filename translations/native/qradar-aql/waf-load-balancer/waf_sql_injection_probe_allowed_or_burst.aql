@@ -1,0 +1,14 @@
+/* Description: Counts at least five requests containing SQL injection patterns. */
+/* Native correlation (snapshot): event count >= 5 per principal.ip in 15m (start excluded, end included). */
+/* MITRE ATT&CK: T1190 Exploit Public-Facing Application (Partial) */
+SELECT "d_principal_ip" AS key0,
+  COUNT("d_metadata_id") AS m0
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:WAF|Cloudflare|Imperva|BIG-IP|FortiWeb|AWS WAF).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_HTTP$).*')) AND (("d_target_url" IS NOT NULL) AND ("d_target_url" IMATCHES '.*(?:(union.*select|information_schema|sleep\(\d+\)|benchmark\()).*'))))
+  AND "d_principal_ip" IS NOT NULL
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 900000
+GROUP BY key0
+HAVING m0 >= 5
+LAST 16 MINUTES

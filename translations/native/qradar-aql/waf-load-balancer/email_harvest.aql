@@ -1,0 +1,15 @@
+/* Description: One client requests at least 60 distinct staff email records in five minutes with successful GET responses. */
+/* Native correlation (snapshot): distinct count of cs-uri-stem >= 60 per c-ip and cs-host in 5m (start excluded, end included). */
+/* MITRE ATT&CK: T1589.002 Email Addresses (Partial) */
+SELECT "d_c_ip" AS key0,
+  "d_cs_host" AS key1,
+  UNIQUECOUNT("d_cs_uri_stem") AS m0
+FROM events
+WHERE ("d_source" = 'webserver' AND ((("d_cs_method" IS NOT NULL) AND ("d_cs_method" IMATCHES '.*(?:^GET$).*')) AND (("d_sc_status" IS NOT NULL) AND "d_sc_status" = 200) AND (("d_cs_uri_stem" IS NOT NULL) AND ("d_cs_uri_stem" MATCHES '.*(?:^/directory/[a-z0-9_-]+/email$).*'))))
+  AND "d_c_ip" IS NOT NULL AND "d_cs_host" IS NOT NULL
+  AND "d_metadata_id" IS NOT NULL
+  AND starttime <= NOW()
+  AND starttime > NOW() - 300000
+GROUP BY key0, key1
+HAVING m0 >= 60
+LAST 6 MINUTES

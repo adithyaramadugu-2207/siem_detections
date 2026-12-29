@@ -177,7 +177,7 @@ The [final register](p2-29.csv) covers all 29 IDs deferred in the [31-ID review]
 | IncidentChange | Link the original external session, service change and continuing alternate access to one confirmed intruder. Exclude responder activity. |
 | ChallengeReview | Join the application sign-in, expected policy, browser consistency and challenge assessment by request. Require confirmed absence of exemptions. No challenge alone is normal for many users. |
 
-**Validation**. Run python attack/test_p2_29.py. The [synthetic samples](p2-29-samples.jsonl) are positive fixtures for field mapping only. They do not test the upstream collection. Replay controls with missing fields and near-threshold counts in each console. Check five-minute grouping and 30-minute suppression by hostname or evidence ID. Keep the raw record references for triage.
+**Validation**. Run python attack/test_p2_reviews.py --review 29. The [synthetic samples](p2-29-samples.jsonl) are positive fixtures for field mapping only. They do not test the upstream collection. Replay controls with missing fields and near-threshold counts in each console. Check five-minute grouping and 30-minute suppression by hostname or evidence ID. Keep the raw record references for triage.
 
 | ID | Partial signal | Platforms | Validation and tuning |
 |---|---|---|---|
@@ -229,7 +229,7 @@ The [register](p2-31.csv) covers all 31 IDs deferred by the [33-ID review](p2-33
 
 **Evidence**. Both cases require different digests for the same transfer. HTML additionally requires a known malicious script present only downstream. File comparison cannot distinguish tampering from corruption. Exclude legitimate transformations and inspect the evidence before attributing intent. A single endpoint cannot establish where the change occurred.
 
-**Deployment**. Ingest output directly for Sigma. Map EventType to metadata.product_event_type, Timestamp to event time, TransferId to metadata.product_log_id and ObjectId to target.resource.name. Preserve the remaining selection fields as same-named additional strings. Isolate tenants. Validate five-minute grouping and 30-minute suppression by transfer and object. Run python attack/test_p2_31.py and replay matched and negative records in the target consoles.
+**Deployment**. Ingest output directly for Sigma. Map EventType to metadata.product_event_type, Timestamp to event time, TransferId to metadata.product_log_id and ObjectId to target.resource.name. Preserve the remaining selection fields as same-named additional strings. Isolate tenants. Validate five-minute grouping and 30-minute suppression by transfer and object. Run python attack/test_p2_reviews.py --review 31 and replay matched and negative records in the target consoles.
 
 | ID | Partial signal | Platforms | Validation and tuning |
 |---|---|---|---|
@@ -247,7 +247,7 @@ Every record needs integer Timestamp in Unix seconds, Client (stable endpoint ho
 - **One-way communication**. Include all HTTP activity for each monitored client and service, including unrelated requests. Supply Kind http, Method, integer Status, RequestBodyBytes and ResponseBodyBytes. Assign Role confirmed_tasking only to a known command resource on a legitimate service. Use an opaque ResourceId for the exact resource. Require bodyless GETs returning nonempty 2xx responses in five distinct minutes for one resource. Any non-GET, request body or opaque traffic in the group suppresses this selection. A GET can carry return data in headers or query strings. This cannot prove one-way communication.
 - **Bandwidth hijacking**. Supply Kind flow with nonoverlapping integer SentBytes and ReceivedBytes deltas per minute. Require Role residential_relay from verified relay infrastructure and Approval unapproved from policy. Exclude generic provider websites. Require traffic in both directions during five distinct minutes and at least 100 MiB each way across qualifying records. Tune LIMIT against normal bandwidth. This cannot establish unauthorized resale by itself.
 
-**Output**. Ingest emitted JSON lines directly for Sigma. For SecOps map EventType to metadata.product_event_type, Timestamp to event time, Client to principal.hostname and Service to target.hostname. Preserve the selection fields including ActiveMinutes as same-named additional strings. Group by client and service over ten minutes with 30-minute suppression. Keep resource IDs and byte counts available for triage. Run python attack/test_p2_33.py and replay both controls and matches before deployment.
+**Output**. Ingest emitted JSON lines directly for Sigma. For SecOps map EventType to metadata.product_event_type, Timestamp to event time, Client to principal.hostname and Service to target.hostname. Preserve the selection fields including ActiveMinutes as same-named additional strings. Group by client and service over ten minutes with 30-minute suppression. Keep resource IDs and byte counts available for triage. Run python attack/test_p2_reviews.py --review 33 and replay both controls and matches before deployment.
 
 | ID | Partial signal | Platforms | Validation and tuning |
 |---|---|---|---|
@@ -277,7 +277,7 @@ Both rules need enriched proxy decisions. Supply a stable endpoint hostname and 
 | Confidence | additional.fields["Confidence"] | high |
 | Role | additional.fields["Role"] | bootstrap or tasking |
 
-Run python attack/test_p2_35.py and replay positive and negative controls in the deployment consoles. Verify domain normalization, action mapping, response provenance and suppression.
+Run python attack/test_p2_reviews.py --review 35 and replay positive and negative controls in the deployment consoles. Verify domain normalization, action mapping, response provenance and suppression.
 
 | ID | Partial signal | Platforms | Validation and tuning |
 |---|---|---|---|
@@ -292,7 +292,7 @@ The [register](p2-37.csv) covers all IDs deferred by the [40-ID review](p2-40.cs
 - **Firewall**. The [adapter](firewall_sequence.py) reads newline-delimited JSON from standard input and writes candidate records to standard output. Run python attack/firewall_sequence.py with one tenant per stream. Supply Timestamp as integer Unix seconds in nondecreasing order, Sensor as a stable firewall ID, SourceIp and DestinationIp from the same side of NAT, Protocol as TCP, DestinationPort as an integer and Action as BLOCK or ALLOW. Feed all decisions, not just denials. State is in memory and resets on restart.
 - **Sequence**. For one sensor and address pair, the four most recent consecutive TCP blocks must target four distinct ports. The next allowed connection must target the first port within 60 seconds of its denial. Timestamps must strictly increase. Ties, missing initial denials and other sequence lengths can cause misses. Check for approved access brokers, scanning, NAT and policy deployments. An allow decision cannot establish service access.
 - **Mapping**. Use adapter output directly for Sigma. For SecOps map EventType to metadata.product_event_type, Timestamp to event time, SourceIp to principal.ip, DestinationIp and DestinationPort to target.ip and target.port. Preserve PriorAction, FinalAction, DistinctIntermediatePorts and Window as additional strings. Keep Sensor for triage. The five-minute grouping and 30-minute suppression apply after sequence detection.
-- **Validation**. Run python attack/test_p2_37.py and replay both matching and negative samples in each console. Include trimmed filenames, interleaved traffic and delayed firewall events.
+- **Validation**. Run python attack/test_p2_reviews.py --review 37 and replay both matching and negative samples in each console. Include trimmed filenames, interleaved traffic and delayed firewall events.
 
 | ID | Partial signal | Platforms | Validation and tuning |
 |---|---|---|---|
@@ -308,7 +308,7 @@ These rules select normalized records after enrichment. No endpoint process even
 - **EcsContainerStart**. Join a successful CloudTrail RunTask response to the [ECS task state change](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs_task_events.html) by account, region and TaskArn (target.resource.name). Verify interactive session attribution independently. Emit one record per container whose own lastStatus is RUNNING. Preserve its imageDigest as ImageDigest including the sha256 prefix. Do not mix sidecar status and another container's digest. Missing digests and scheduled service starts are blind spots.
 - **WorkflowPackageInstall**. Join a human-initiated GitHub Actions workflow_dispatch run to its successful non-dry-run [pip installation report](https://pip.pypa.io/en/stable/reference/installation-report/). Map RunId to metadata.product_log_id. Match the selected package and version to a requested wheel in the same run attempt and job. Require the downloaded wheel SHA-256 from archive metadata and exclude source builds, transitive dependencies and cache entries without matching provenance. A dispatch event alone does not establish human action. Installation does not prove library execution.
 - **EdgeRequest**. Map Cloudflare RayID to metadata.product_log_id and ClientIP to principal.ip. Require login POST traffic with BotScore 1. Populate DetectionReason only for an observed [Cloudflare detection ID](https://developers.cloudflare.com/bots/additional-configurations/detection-ids/) verified to identify a header-order mismatch for the claimed browser. Set ApprovedAutomation false only after checking the allowlist. Missing detection details disable this selection. Proxies can change header order.
-- **Validation**. Run python attack/test_p2_40.py. Replay positive records, pending containers, dry runs, missing verdicts and unrelated bot detections. Review five-minute grouping and 30-minute suppression by actor and task, actor and run, or client IP. Shared egress can merge distinct clients.
+- **Validation**. Run python attack/test_p2_reviews.py --review 40. Replay positive records, pending containers, dry runs, missing verdicts and unrelated bot detections. Review five-minute grouping and 30-minute suppression by actor and task, actor and run, or client IP. Shared egress can merge distinct clients.
 
 | ID | Partial signal | Platforms | Validation and tuning |
 |---|---|---|---|
@@ -323,7 +323,7 @@ The [register](p2-43.csv) covers all 43 IDs deferred by the [46-ID review](p2-46
 - **Windows**. Collect parent and child images on process creation. Map the immediate parent to principal.process.file.full_path, the child to target.process.file.full_path and the endpoint to principal.hostname. The selector looks for Explorer and a child path containing a backslash followed by Downloads and ending in .pdf.exe. This includes Downloads-prefixed paths and misses renamed folders. Confirm user interaction and file reputation before declaring malicious execution.
 - **WirelessLease**. Join the controller success event, NAC inventory and assigned DHCP lease in the same site and client session. Require a production lease within five minutes after authentication on a corporate WLAN. Mark DeviceApproval unauthorized only for an explicit policy violation. Unknown or randomized addresses alone are insufficient. Map ClientMac and LeaseIp to principal.mac and principal.ip. Exclude isolated remediation VLANs and confirm the controller admitted the client.
 - **RecaptchaAssessment**. Ingest server-side [reCAPTCHA assessment responses](https://cloud.google.com/recaptcha/docs/reference/rest/v1/projects.assessments) for challenge-enabled login keys. Verify the expected action and site, map the assessment name to metadata.product_log_id and expand each reason separately. Require a valid token, PASSED challenge, AUTOMATION reason and score of 0.0 through 0.3. Preserve the exact score as a one-decimal string without rounding higher scores down. Do not log tokens. NOCAPTCHA does not indicate a solved challenge. A passed challenge cannot distinguish a bot from human assistance.
-- **Deployment**. Both central rules use EventType as metadata.product_event_type and remaining classification fields as same-named additional strings. Keep unknown fields unset. Run python attack/test_p2_43.py and replay controls with benign file endings, failed authentication, guest leases and higher scores. Verify five-minute grouping and 30-minute suppression per host, client and lease, or assessment ID.
+- **Deployment**. Both central rules use EventType as metadata.product_event_type and remaining classification fields as same-named additional strings. Keep unknown fields unset. Run python attack/test_p2_reviews.py --review 43 and replay controls with benign file endings, failed authentication, guest leases and higher scores. Verify five-minute grouping and 30-minute suppression per host, client and lease, or assessment ID.
 
 | ID | Partial signal | Platforms | Validation and tuning |
 |---|---|---|---|
@@ -340,7 +340,7 @@ These rules select pre-correlated events. The input schemas below require local 
 - **FirmwareBootSequence**. Use controller audit and power-on diagnostics for the same physical server and BIOS bank. Map DeviceName to principal.hostname. Pair a completed write with the first subsequent boot before any other write. Require a positive integrity failure, a confirmed boot halt and an explicit unapproved change. A timeout, missing heartbeat or live-scan mismatch alone is insufficient. Exclude recovery tests and check power or flash failures. The sequence cannot establish intent.
 - **VerifiedCallReport**. Map a tenant-unique CallId to metadata.product_log_id. Join an answered inbound call to a structured employee report using the call ID and recipient. Require a claimed IT role and request for a verification code. Set SupportConfirmation to denied only when the service desk independently confirms it did not make the call. Exclude exercises explicitly. Do not ingest codes, transcripts or recordings. Caller ID alone is insufficient. Unreported calls are blind spots.
 - **Stripe Connect**. Join verified [Stripe events](https://docs.stripe.com/api/events/types) by live connected account and exact destination ID. Match account.external_account.created for a bank account to the [payout](https://docs.stripe.com/api/payouts/object) destination. Require a manual payout and a positive treasury inventory decision that the beneficiary was unapproved at creation. Set BankAgeMinutes to elapsed time from bank addition to payout creation, rounded up to whole minutes, as an unpadded decimal string. Require a strictly positive interval of at most 60 minutes. Use payout.paid as EventType, PayoutId as metadata.product_log_id and ConnectedAccountId as target.resource.name. Deduplicate retries and use source timestamps even if delivery is delayed. Reconcile later failures or reversals before declaring loss. Retain opaque identifiers only.
-- **Validation**. Run python attack/test_p2_46.py. Replay known positive cases and approved changes, unconfirmed reports, test-mode payouts and out-of-window events. Check five-minute grouping and 30-minute suppression per device, call or account and payout. Those windows apply after correlation.
+- **Validation**. Run python attack/test_p2_reviews.py --review 46. Replay known positive cases and approved changes, unconfirmed reports, test-mode payouts and out-of-window events. Check five-minute grouping and 30-minute suppression per device, call or account and payout. Those windows apply after correlation.
 
 | ID | Partial signal | Platforms | Validation and tuning |
 |---|---|---|---|
@@ -357,7 +357,7 @@ These selections require upstream correlation. Event names and status labels bel
 - **System firmware**. For supported [Dell iDRAC BIOS live scans](https://dl.dell.com/manuals/common/dell-emc-idrac9-security-root-of-trust-bios-live-scanning.pdf), emit BiosLiveScan only for the BIOS stage. Compare a completed scan reporting an integrity mismatch to the last successful clean result on the same board. Exclude collection failures and approved updates. Investigate corruption and service history before attributing persistence.
 - **Component firmware**. Emit ComponentMeasurement only for an authenticated, fresh SPDM measurement of NIC firmware. Match the component serial, model, hardware revision, release and measurement index to a trusted vendor manifest. Require an actual digest mismatch and explicit absence of an approved change. Device authentication alone is insufficient. Unsupported adapters and missing references remain blind spots.
 - **Hardware additions**. Emit AccessPortObservation from a link-up, a new LLDP neighbor advertising enabled bridge capability and at least two distinct dynamic source MAC addresses learned after link-up on the same switch port within five minutes. Clear stale entries from the calculation. Serialize LearnedMacCount as an unpadded decimal string. Require a single-device port policy and a confirmed unauthorized neighbor. Exclude trunks, phones, docks and approved virtualization. Silent bridges may be missed.
-- **Validation**. Run python attack/test_p2_49.py. Replay approved changes, collection failures, incomplete reference data and single-MAC observations alongside positive examples. Confirm five-minute grouping and 30-minute suppression per device, device and component, or switch and port. The firmware rules consume management-plane evidence unavailable in ordinary endpoint process events.
+- **Validation**. Run python attack/test_p2_reviews.py --review 49. Replay approved changes, collection failures, incomplete reference data and single-MAC observations alongside positive examples. Confirm five-minute grouping and 30-minute suppression per device, device and component, or switch and port. The firmware rules consume management-plane evidence unavailable in ordinary endpoint process events.
 
 | ID | Partial signal | Platforms | Validation and tuning |
 |---|---|---|---|
@@ -373,7 +373,7 @@ The [register](p2-52.csv) covers all 52 IDs deferred by the [55-ID review](p2-55
 - **ROMMON**. Use BootStage ROMMON only if the platform explicitly identifies that monitor. Do not infer ROMMON from a generic bootstrap measurement. Verify maintenance history and preserve the attestation report.
 - **OS image**. Use BootStage OS and require LoaderStatus match from the same boot. This excludes ambiguous loader changes. Investigate hotfixes and packaging differences. Neither rule establishes malicious modification or detects memory-only changes after boot.
 - **Identity**. Ingest the [classic Defender for Identity alert](https://learn.microsoft.com/en-us/defender-for-identity/alerts-mdi-classic) through AlertInfo. Map ServiceSource to metadata.product_name, Title to security_result.rule_name and AlertId to metadata.product_log_id. Verify the exact English alert name in the tenant. This forwards a provider finding and covers only suspected Exchange account relay. It cannot confirm name poisoning, the relay transport or successful access. Deduplicate against existing incident routing.
-- **Validation**. Run python attack/test_p2_52.py and replay approved updates, missing baselines, matching digests and unrelated identity alerts. Verify five-minute grouping and 30-minute suppression per device or alert ID. Scope device names to one tenant.
+- **Validation**. Run python attack/test_p2_reviews.py --review 52 and replay approved updates, missing baselines, matching digests and unrelated identity alerts. Verify five-minute grouping and 30-minute suppression per device or alert ID. Scope device names to one tenant.
 
 | ID | Partial signal | Platforms | Validation and tuning |
 |---|---|---|---|
@@ -388,7 +388,7 @@ The [register](p2-55.csv) records all 55 IDs deferred by the [58-ID review](p2-5
 - **SharePoint**. Map [Purview audit](https://learn.microsoft.com/en-us/purview/audit-log-activities) Operation to metadata.product_event_type, Workload to metadata.product_name and the complete ObjectId URL to target.url. The selection covers FileMalwareDetected under commercial SharePoint sites and teams using the default Shared Documents path. Custom or localized libraries need path adjustments. Verify access grants, uploader and activity before quarantine. A verdict alone cannot establish intent or execution.
 - **Portal integrity**. Use a trusted external monitor. Compare each rendered password form to the approved form on the same portal and release. Resolve the action against the document base, normalize the destination origin and check identity provider approvals. Emit PortalFormComparison with PortalHost in target.hostname and the resolved ActionUrl in target.url. Strip query strings and fragments. Do not submit credentials. Require an explicit unapproved external origin. This misses same-origin collection and script-only interception.
 - **Network OS**. Emit NetworkDeviceBoot only after verifying the active image digest independently of CLI version text. Map DeviceName to principal.hostname and ActiveImageSHA256 to target.file.sha256. Compare the verified image with the last verified boot and the minimum approved release for that hardware and train using vendor release ordering. Require a downgrade below the floor with no authorized change. Unknown or incomparable releases must stay unclassified. Verify recovery and failover records.
-- **Deployment**. For the last two selections, map EventType to metadata.product_event_type and preserve other classification fields as same-named additional strings. Scope joins by tenant and asset. Missing inventory or approval data must not become unapproved. Run python attack/test_p2_55.py and replay both positive and negative cases in the target consoles. Confirm five-minute grouping and 30-minute suppression by object URL, portal or device.
+- **Deployment**. For the last two selections, map EventType to metadata.product_event_type and preserve other classification fields as same-named additional strings. Scope joins by tenant and asset. Missing inventory or approval data must not become unapproved. Run python attack/test_p2_reviews.py --review 55 and replay both positive and negative cases in the target consoles. Confirm five-minute grouping and 30-minute suppression by object URL, portal or device.
 
 | ID | Partial signal | Platforms | Validation and tuning |
 |---|---|---|---|
@@ -405,7 +405,7 @@ These rules require normalized records and site-specific enrichment. Map EventTy
 - **SNMP**. Emit SnmpSession per [Zeek SNMP session](https://docs.zeek.org/en/current/scripts/base/protocols/snmp/main.zeek.html). Map id.orig_h and id.resp_h to principal.ip and target.ip. Classify the target from inventory and check the manager against authorized source and device pairs. Serialize counters as unpadded decimal strings. The initial thresholds count variable bindings, with at least 10 in bulk requests and 1,000 in responses. Tune by device class. Encrypted payloads and walks split across sessions may be missed. Counts cannot prove a complete MIB dump. Exclude community strings from alerts.
 - **GitHub Actions**. Emit ActionsJobExecution per executed step. Map RunId to metadata.product_log_id and Repository to target.resource.name. Join the event, repository, run attempt, job and exact revision. Require a [privileged pull request workflow](https://docs.github.com/en/actions/reference/security/secure-use), a checkout matching an untrusted fork head and step evidence that a script changed in that revision ran with effective contents write permission before approval. Check approvals at execution time. A checkout or workflow definition alone is insufficient. Do not ingest tokens or secrets.
 - **Public homepage**. Emit PublicPageComparison for the same canonical public homepage and locale from two independent external probes within five minutes. Require both HTTP 200 responses to yield the same lowercase SHA-256 digest of normalized visible text after excluding dynamic regions. Map Hostname to target.hostname. Set ProbeAgreement to independent_match only after this comparison. Compare the digest to the approved release manifest and check change authorization. Lowercase and trim the first visible main heading for Headline. Only explicit English takeover messages match. Image-only changes and localized messages are blind spots.
-- **Validation**. Run python attack/test_p2_58.py. Replay both sides of the count thresholds, approved workflows and maintenance pages. Check five-minute grouping and 30-minute suppression per manager and device, run and repository, or hostname.
+- **Validation**. Run python attack/test_p2_reviews.py --review 58. Replay both sides of the count thresholds, approved workflows and maintenance pages. Check five-minute grouping and 30-minute suppression per manager and device, run and repository, or hostname.
 
 | ID | Partial signal | Platforms | Validation and tuning |
 |---|---|---|---|
@@ -422,7 +422,7 @@ Map EventType or eventName to metadata.product_event_type. Preserve remaining cl
 - **Attachment signature**. Join delivered inbound mail and PE analysis using the original attachment digest. Map MessageId to metadata.product_log_id and AttachmentSHA256 to target.file.sha256. Emit MailAttachmentAnalysis with PublisherClaim allowlisted only if the claimed publisher matches a protected identity. Require an embedded signature with a verified digest mismatch. Missing signatures, expired certificates and untrusted chains alone do not qualify. The signature status comes from gateway inspection, independent of endpoint execution.
 - **Wireless**. Emit WirelessAssociation for an observed association with a known managed client. Map ClientMac to principal.mac and BSSID to target.mac in colon-separated format. Join the exact SSID and site to the expected security mode and radio inventory. Require a confirmed unauthorized BSSID and open security where enterprise authentication is expected. A probe, inventory miss or guest SSID alone is insufficient. Association does not prove credential capture.
 - **Dashboard**. Use [CloudWatch read management events](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/logging_cw_api_calls.html) with product AWS CloudTrail. Map userIdentity.arn to principal.user.userid and requestParameters.dashboardName to target.resource.name. Preserve eventSource, userIdentity.type and sessionCredentialFromConsole as strings. Derive ReadResult success only from a completed GetDashboard event without an error. Target commercial AWS root sessions only. Console credentials may also be used by an external client, so confirm interactive activity before attributing GUI discovery.
-- **Validation**. Run python attack/test_p2_61.py. Replay valid signatures, authorized radios and failed dashboard reads alongside positive samples. Verify five-minute grouping and 30-minute suppression by digest and message, radio and client, or actor and dashboard.
+- **Validation**. Run python attack/test_p2_reviews.py --review 61. Replay valid signatures, authorized radios and failed dashboard reads alongside positive samples. Verify five-minute grouping and 30-minute suppression by digest and message, radio and client, or actor and dashboard.
 
 | ID | Partial signal | Platforms | Validation and tuning |
 |---|---|---|---|
@@ -442,7 +442,7 @@ All four require upstream joins. Scope each join to a tenant. Map EventType to m
 - **Teams**. Normalize [Defender MessageEvents](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-messageevents-table) with vendor Microsoft and TeamsMessageId in metadata.product_log_id. Set SenderScope from verified sender and recipient tenant identities. An external thread alone is insufficient. Normalize a correlated phishing verdict to ThreatTypes Phish. Join the exact message link to the sandbox form.
 - **Email**. Emit MailAttachmentAnalysis for each rendered HTML attachment. Map MessageId to metadata.product_log_id and AttachmentSHA256 to target.file.sha256. Count distinct envelope recipients across the message. Confirm a password field and external POST destination on the same form.
 - **Both lures**. Map the resolved HTTP or HTTPS FormActionUrl to target.url and require independent evidence for ActionTrust untrusted. Exclude known identity services and simulations. Do not collect credentials. Neither selection establishes submission.
-- **Validation**. Run python attack/test_p2_65.py. Replay matching and negative records including zero counters, internal senders and blocked mail. Verify five-minute grouping and 30-minute suppression per attack and resource or message.
+- **Validation**. Run python attack/test_p2_reviews.py --review 65. Replay matching and negative records including zero counters, internal senders and blocked mail. Verify five-minute grouping and 30-minute suppression per attack and resource or message.
 
 | ID | Partial signal | Platforms | Validation and tuning |
 |---|---|---|---|
@@ -461,7 +461,7 @@ These selections require normalized events. Map EventType to metadata.product_ev
 - **Application exhaustion**. For REQUEST_FLOOD join route and worker metrics to the same Shield resource and overlapping five-minute interval. Only enrich when the route maps to the affected worker pool. Suggested starting thresholds are RouteCost high for a profiled expensive handler, RouteRate surge for at least five times its normal same-hour request rate, and WorkerPool saturated for sustained utilization above 95 percent with queued work. Require a nonzero baseline. Recheck on later polls before deduplication if metrics were unavailable.
 - **Fast flux**. Emit DnsAnswerWindow per normalized QueryName (target.hostname) and resolver every ten minutes. Use Window 10m and RecordType A. Deduplicate repeated answers, ignore ordering and count changes between consecutive address sets. Require at least four changes, 20 distinct addresses and five origin ASNs with a maximum original TTL of 1–60 seconds. Use unpadded decimal strings for ChangedSets, DistinctIPs, DistinctASNs and MaxTTL. Set ProviderClass to non_cdn only after provider classification. Exclude partial windows and incomplete ASN data. This cannot establish command traffic.
 - **Spearphishing link**. Emit MailLinkAnalysis per delivered message and analyzed link. Map MessageId to metadata.product_log_id and LandingUrl to target.url. Count unique envelope recipients across the entire message. Require a rendered password form whose POST destination is on a different registrable domain from the landing page and independently rated untrusted. Exclude legitimate identity redirects. The signal cannot confirm submission or sender intent.
-- **Validation**. Run python attack/test_p2_69.py. Replay positive records and controls including ordinary DNS rotation, a healthy worker pool and trusted form actions. Test five-minute grouping and 30-minute suppression by attack and resource, domain or message before enabling alerts.
+- **Validation**. Run python attack/test_p2_reviews.py --review 69. Replay positive records and controls including ordinary DNS rotation, a healthy worker pool and trusted form actions. Test five-minute grouping and 30-minute suppression by attack and resource, domain or message before enabling alerts.
 
 | ID | Partial signal | Platforms | Validation and tuning |
 |---|---|---|---|
@@ -480,7 +480,7 @@ These are normalized selections. Map Sigma EventType to metadata.product_event_t
 - **Domain fronting**. Build DecryptedCdnRequest only from the same TLS connection and HTTP transaction on a known CDN. Normalize SNI and Authority to lowercase hostnames without ports, compare their registrable domains using a current public suffix list, and set NameRelation to different_registered_domains only on mismatch. Map Authority to target.hostname and ClientIp to principal.ip. Require an explicitly trusted SNI, current malicious authority verdict, confirmed absence of connection reuse and a 2xx response. Exclude approved aliases. Encrypted or unpaired requests are blind spots.
 - **Confluence**. Normalize a [Data Center audit](https://confluence.atlassian.com/conf84/audit-log-events-in-confluence-1255448975.html) space export action to Space export with product Confluence. Map ActorId to principal.user.userid and SpaceKey to target.resource.name. Join the space classification and approved exporter inventory by site, space and actor. An audit event alone cannot prove a completed download.
 - **Impersonation**. Use Microsoft [EmailEvents](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-emailevents-table) from Defender XDR. Expand detection methods into individual verdicts paired with their threat types, normalizing user impersonation to Impersonation user. Preserve original inbox delivery and map NetworkMessageId to metadata.product_log_id and RecipientEmailAddress to target.user.email_addresses. Check later remediation. Successful delivery does not establish user interaction.
-- **Validation**. Run python attack/test_p2_73.py. Replay each selection and negative control after adapting the fields in your tenant. Check five-minute grouping and 30-minute suppression per child digest, client and authority, actor and space, or message and recipient.
+- **Validation**. Run python attack/test_p2_reviews.py --review 73. Replay each selection and negative control after adapting the fields in your tenant. Check five-minute grouping and 30-minute suppression per child digest, client and authority, actor and space, or message and recipient.
 
 | ID | Partial signal | Platforms | Validation and tuning |
 |---|---|---|---|
@@ -496,7 +496,7 @@ The [register](p2-78.csv) covers all 78 IDs deferred in the [84-ID review](p2-84
 - **Windows** requires PowerShell process starts with hostname, executable path and complete arguments. Terms match in any order within one process event. Verify the actual alphabet or RSA operation and its connection to received commands. Standard Base64 implementations can also use six-bit shifts. Script files, encoded arguments and PowerShell Core are blind spots.
 - **Mail sandbox** requires a custom adapter. Emit one InboundAttachmentDetonation event per child download observed during isolated analysis of an inbound attachment. Derive ParentMime from the original attachment, not an embedded page. Populate ChildOrigin from the observed URL scheme, ChildAction from browser telemetry and ChildFormat from the reconstructed file bytes. Map all four to additional fields. Put the child digest in target.file.sha256 and Sigma ChildSHA256. Never combine properties from unrelated downloads. The detections cover blob downloads of PE files only. They cannot establish delivery or user execution.
 - **Teams** uses [Microsoft Graph activity logs](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/microsoftgraphactivitylogs) for the [chat export endpoint](https://learn.microsoft.com/en-us/graph/api/chats-getallmessages?view=graph-rest-1.0). Set vendor Microsoft and product event type MicrosoftGraphActivityLogs. Map AppId to principal.application, RequestUri to target.url, RequestMethod and ResponseStatusCode to HTTP method and response code. Preserve ResponseSizeBytes as a decimal additional field and a number in Sigma. Set ExportApproval to unapproved only after a successful tenant and AppId lookup against a complete approval inventory. Leave missing or unknown identities unclassified. The 100,000-byte threshold is a starting point per response. Smaller pages, national clouds and beta paths are outside scope.
-- **Validation**. Run python attack/test_p2_78.py. Replay controls with a missing argument, a non-executable blob, an approved client and a 99,999-byte response. Verify the five-minute grouping and 30-minute suppression per host, child digest or application. Scope approval and grouping to one tenant per deployment.
+- **Validation**. Run python attack/test_p2_reviews.py --review 78. Replay controls with a missing argument, a non-executable blob, an approved client and a 99,999-byte response. Verify the five-minute grouping and 30-minute suppression per host, child digest or application. Scope approval and grouping to one tenant per deployment.
 
 | ID | Partial signal | Platforms | Validation and tuning |
 |---|---|---|---|
@@ -514,7 +514,7 @@ The [register](p2-84.csv) covers all IDs deferred in the [91-ID review](p2-91.cs
 - **AWS** requires successful CloudTrail RunInstances responses. Emit one event per returned instance ID, mapped to target.resource.name and Sigma instanceId. Set product to AWS CloudTrail and product event type to eventName. Preserve eventSource and [userIdentity.type](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-user-identity.html) as additional fields. Enrich regionHistory with unused only for an account and region with complete prior inventory, no previous workloads in your baseline and no approved rollout. Leave unknown regions unclassified. This selection covers root only.
 - **Salesforce** requires [ReportEvent](https://developer.salesforce.com/docs/platform/field-reference/references/field-reference/salesforce-field-reference-reportevent.html) with a populated export format, email header and at least 10,000 processed rows per event. Use vendor Salesforce and event type ReportEvent. Map UserId to principal.user.userid. Preserve ExportFileFormat, ColumnHeaders and decimal RowsProcessed as additional strings. Sigma needs numeric rows. Drop placeholder formats and avoid summing repeated execution records. Tune the threshold to the organization.
 - **Mail** requires an inbound gateway adapter for [olevba](https://github.com/decalage2/oletools/blob/master/oletools/olevba.py). Emit product olevba and type InboundAttachment with one finding per attachment. Map the VBA Stomping keyword to security_result.rule_name and the attachment digest to target.file.sha256. Sigma uses EventType, Keyword and SHA256. This covers gateway analysis only. A mismatch does not prove macro execution.
-- **Validation**. Run python attack/test_p2_84.py. Replay matches and controls including missing region history, a 9,999-row export, benign macro findings and incomplete command lines. Verify the five-minute grouping and 30-minute suppression per host, instance, user or digest in the target console.
+- **Validation**. Run python attack/test_p2_reviews.py --review 84. Replay matches and controls including missing region history, a 9,999-row export, benign macro findings and incomplete command lines. Verify the five-minute grouping and 30-minute suppression per host, instance, user or digest in the target console.
 
 | ID | Partial signal | Platforms | Validation and tuning |
 |---|---|---|---|
@@ -531,7 +531,7 @@ The [register](p2-91.csv) covers every ID deferred in the [100-ID review](p2-100
 
 - **Windows** requires PowerShell process starts with hostname, image path and full arguments. All terms must appear in one event. Terms can occur in any order, including inside quoted text. Confirm the data flow before assigning intent. Script files, encoded arguments and PowerShell Core can bypass these selections. Keep full command lines in restricted source logs.
 - **Twilio Verify** requires API error logs with [Fraud Guard code 60410](https://www.twilio.com/docs/api/errors/60410). Normalize vendor and product to Twilio and Verify, the error code to metadata.product_event_type and the service SID to target.resource.name. For Sigma supply numeric code and a populated ServiceSid. Enrich from request context if needed. A prefix block indicates suspected abuse. Check verification volume and billed sends separately. No endpoint translation applies.
-- **Validation**. Run python attack/test_p2_91.py. Replay one matching and one incomplete event per family. For Twilio use a different error code and a missing service SID as negative controls. Check the 30-minute suppression window per host or service before deployment.
+- **Validation**. Run python attack/test_p2_reviews.py --review 91. Replay one matching and one incomplete event per family. For Twilio use a different error code and a missing service SID as negative controls. Check the 30-minute suppression window per host or service before deployment.
 
 | ID | Partial signal | Platforms | Validation and tuning |
 |---|---|---|---|
@@ -551,7 +551,7 @@ Windows rules require full PowerShell arguments, executable path and hostname. T
 
 Cisco requires configuration change logging. Map CFGLOG_LOGGEDCMD to metadata.product_event_type, the device to principal.hostname and the command message to metadata.description. Normalize spacing and retain the logged command prefix. The rule covers the explicit TFTP form only. A configuration request does not prove a reboot.
 
-Run python attack/test_p2_100.py before deployment. Replay matched events, commands missing one term and Cisco removal commands in the target consoles. Review the 30-minute per-host suppression window for busy devices.
+Run python attack/test_p2_reviews.py --review 100 before deployment. Replay matched events, commands missing one term and Cisco removal commands in the target consoles. Review the 30-minute per-host suppression window for busy devices.
 
 | ID | Partial signal | Platforms | Validation and tuning |
 |---|---|---|---|
@@ -575,7 +575,7 @@ Five daily intelligence families also entered the inventory. ONLYOFFICE and GeoS
 - Map [Defender UrlClickEvents](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-urlclickevents-table) Workload, ThreatTypes and ActionType to target.application, security_result.rule_name and security_result.action_details. Normalize individual verdicts, AccountUpn to principal.user.userid, ReportId to metadata.product_log_id and Url to target.url. Check that permitted clicks retain a verdict in your feed. Blocked clicks and missing verdicts are blind spots.
 - Map [GuardDuty EC2 findings](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-ec2.html) type to security_result.rule_name and instance ID to target.resource.name. Populate additional fields accountId and archived as strings. Confirm traffic direction and process ownership. Tor contact alone cannot establish multi-hop use.
 - Cisco requires DHCP snooping or dynamic ARP inspection. Normalize product_event_type to the exact mnemonic in each rule, retain the message in metadata.description and extract principal.hostname and interface into the host and port fields. Drops may reflect stale bindings or misconfigured trust.
-- Run python attack/test_p2_111.py and replay both hits and controls in each console. Check blocked clicks, archived findings, unrelated switch messages and missing command arguments.
+- Run python attack/test_p2_reviews.py --review 111 and replay both hits and controls in each console. Check blocked clicks, archived findings, unrelated switch messages and missing command arguments.
 
 | ID | Evidence | Signal | Platforms |
 |---|---|---|---|
@@ -599,7 +599,7 @@ The [register](p2-126.csv) covers all IDs deferred by the [144-ID review](p2-144
 - **VMware**. The PowerCLI search observes the Windows management client. Confirm [guest execution](https://developer.broadcom.com/powercli/latest/vmware.vimautomation.core/commands/invoke-vmscript) with guest and vCenter records. The separate ESXi selection needs shell.log mapped to product_event_type, VMware to vendor_name, the host to principal.hostname and command text to metadata.description. It covers only the long option form. Verify actual VM state and authorized emergency shutdowns.
 - **Cisco IOS**. Enable configuration change logging. Map the device hostname, Cisco vendor, CFGLOG_LOGGEDCMD event type and original logged command text. The selection covers removal of a remote logging host. Verify change tickets and remaining destinations. The two device Sigma rules require normalized EventType and Message fields.
 - **AWS**. Require CloudTrail management events with the full commercial root ARN in principal.user.userid, eventName in product_event_type and eventSource in target.application. Verify caller type, document identity, target list, error codes and node invocation results. SendCommand alone cannot prove successful deployment or movement.
-- **Validation**. Run python attack/test_p2_126.py and replay sanitized records with alternate parents, missing argument fragments, routine device commands and an assumed role. Do not include guest credentials in alert results. Treat all rules as experimental until verified in the target console.
+- **Validation**. Run python attack/test_p2_reviews.py --review 126 and replay sanitized records with alternate parents, missing argument fragments, routine device commands and an assumed role. Do not include guest credentials in alert results. Treat all rules as experimental until verified in the target console.
 
 | ID | Evidence | Signal | Platforms |
 |---|---|---|---|
@@ -626,7 +626,7 @@ The [register](p2-144.csv) covers every ID deferred by the [164-ID review](p2-16
 - **Office context**. Ten rules require Word, Excel, PowerPoint or Outlook as the immediate creator. Verify Sysmon or EDR parent image mapping and full arguments. Compare with authorized reporting, mailbox inventory and diagnostics. Test the same child under Explorer. Intervening shells and scripts on disk can escape these rules.
 - **Windows activity**. Confirm the actual direction and volume of copy operations with share access, destination writes and file hashes. A service request can fail. API references, input checks, timing checks and script decompression in source text require independent runtime confirmation. Check script blocks and actual effects before escalating.
 - **Linux activity**. Verify executable identity, resulting artifact type and file location for packing, embedding and symbol removal. Confirm the actual virtual disk and guest launch for QEMU. Exclude approved build, training and virtualization hosts only after checking the job owner.
-- **Replay**. Run python attack/test_p2_144.py and replay sanitized records with the correct image and markers, then remove one marker or change the parent. Verify whitespace, quoting and short option handling per platform. Keep sensitive arguments out of case summaries.
+- **Replay**. Run python attack/test_p2_reviews.py --review 144 and replay sanitized records with the correct image and markers, then remove one marker or change the parent. Verify whitespace, quoting and short option handling per platform. Keep sensitive arguments out of case summaries.
 
 | ID | Evidence | Signal | Platforms |
 |---|---|---|---|
@@ -656,7 +656,7 @@ The [decision register](p2-164.csv) accounts for all IDs deferred by the [186-ID
 - **Office parent filters**. Twelve families require Word, Excel, PowerPoint or Outlook to launch the observed process directly. Check parent image attribution and process command lines in each sensor. Test the same child under Explorer as a negative control. Intervening shells, renamed images and missing arguments can cause misses. Review signed automation and document origin.
 - **Windows execution and changes**. Check the actual handler, manifest location, completed ACL or registry change, stream name, and resulting processes as applicable. Verify that deleted tasks had previously provided persistence. A proxy setting alone does not prove a control channel. Check scripts for data flow before attributing library archiving or credential capture. Keep credentials out of alerts.
 - **Linux**. Require process creation with full arguments for Lua and shred. Check the script or file actually referenced. Confirm shared-memory development workloads and retention jobs before excluding them. The specific image names and option spacing limit coverage.
-- **Validation**. Run python attack/test_p2_164.py and test sanitized process events in the target consoles. Verify the image, each required fragment and parent relationship independently. Match syntax and whitespace handling differ across backends. Review authorized activity over a maintenance cycle before alerting.
+- **Validation**. Run python attack/test_p2_reviews.py --review 164 and test sanitized process events in the target consoles. Verify the image, each required fragment and parent relationship independently. Match syntax and whitespace handling differ across backends. Review authorized activity over a maintenance cycle before alerting.
 
 | ID | Evidence | Signal | Platforms |
 |---|---|---|---|
@@ -690,7 +690,7 @@ The [review register](p2-186.csv) revisits each ID deferred by the [210-ID revie
 - **Exchange**. Collect mailbox audit records for [HardDelete](https://learn.microsoft.com/en-us/purview/audit-log-activities). Normalize Exchange to product_name, operation to product_event_type and [LogonType 1](https://learn.microsoft.com/en-us/office/office-365-management-api/office-365-management-activity-api-schema) to Admin in additional.fields. Map successful results to ALLOW, UserId to principal and MailboxOwnerUPN to target. Sigma uses the raw numeric logon type. Verify retention actions and administrative remediation before escalation.
 - **AWS**. Map CloudTrail eventSource to target.application, eventName to product_event_type and the commercial caller ARN to principal.user.userid. Check root identity, response errors, image provenance and whether a consumer pulled the image. A PutImage request alone cannot establish malicious content.
 
-Run python attack/test_p2_186.py. Replay sanitized events with an unrelated parent, a missing argument, a mailbox owner and an assumed role in the relevant consoles. Literal spacing and path normalization can affect parity.
+Run python attack/test_p2_reviews.py --review 186. Replay sanitized events with an unrelated parent, a missing argument, a mailbox owner and an assumed role in the relevant consoles. Literal spacing and path normalization can affect parity.
 
 | ID | Evidence | Signal | Platforms |
 |---|---|---|---|
@@ -724,7 +724,7 @@ The [follow-up register](p2-210.csv) records the 210 IDs deferred by the [first 
 - **Windows**. Require full original process arguments. Verify remote targets, effective ACLs and output files. Baseline installers, help desk diagnostics and signed management scripts. Method names in PowerShell text require confirmation with script logging and process or network events. Protect clipboard and input data.
 - **Linux, macOS and containers**. Verify target ownership, effective mount namespace and resulting file changes. The two CLI rules require process creation on the client running docker or kubectl. Control-plane logs alone will not match. Check the destination context, audit result and authorization separately.
 - **CloudTrail**. Enable Lambda Invoke data events and EC2 management events. Normalize eventSource, eventName and the exact commercial root ARN as described in the previous review. Verify userIdentity.type and exclude approved emergency use. For volume changes check the snapshot or image and task completion. Replacement alone cannot establish rollback.
-- **Testing**. Run python attack/test_p2_210.py. Test each vendor console with sanitized positive and negative records. Literal fragments miss alternate paths, whitespace and switches. An approved administrator can match the same arguments. Suppress only verified workflows.
+- **Testing**. Run python attack/test_p2_reviews.py --review 210. Test each vendor console with sanitized positive and negative records. Literal fragments miss alternate paths, whitespace and switches. An approved administrator can match the same arguments. Suppress only verified workflows.
 
 | ID | Evidence | Signal | Platforms |
 |---|---|---|---|
@@ -761,7 +761,7 @@ The [decision register](p2-230.csv) covers the 230 P2 IDs without evidence at e1
 - **Linux and macOS** require endpoint process collection. Verify service start, capture permissions, resource fork direction, reference file order and effective Finder settings as appropriate. A command line alone cannot prove an operation succeeded.
 - **AWS** requires CloudTrail management events for IAM. Map eventSource to target.application, eventName to metadata.product_event_type and userIdentity.arn to principal.user.userid. Only commercial partition root ARNs match. Verify they come from root sessions. Review emergency access and errorCode separately. Denied requests can match. IAM calls have no corresponding endpoint searches.
 - **Translation limits**. Sigma uses Image and CommandLine or raw CloudTrail fields. Map those fields before conversion. EDR searches and Sigma can match different spacing or path formats. In particular, legacy DV and Sigma use literal fragments. Avoid duplicate alerts across platforms. Grouping and suppression are specific to SecOps.
-- **Replay**. Run python attack/test_p2_230.py, then test actual records with the required markers, one missing marker, another image and an assumed role. Pilot with authorized administrators. Do not run the command fragments.
+- **Replay**. Run python attack/test_p2_reviews.py --review 230, then test actual records with the required markers, one missing marker, another image and an assumed role. Pilot with authorized administrators. Do not run the command fragments.
 
 The Sigma column in the repository matrix counts available family translations. The family inventory retains original pack paths for pack entries and uses sigma-rules elsewhere. File availability does not establish equivalent behavior or vendor compilation.
 
@@ -798,7 +798,7 @@ Keep these rules disabled until the required data has been verified. Use tenant-
 - **Browser**. Map verified signed-in activity from browser_session_collectors and authenticated_browser_activity to the exact browser process GUID, opaque non-secret session ID and protected_browser_apps entry. Normalize Sysmon event 8 from sysmon_enriched_products with source image as principal and TargetProcessGuid as target process key. Do not infer a session from host or user alone. Test a different GUID and a normal signed helper outside temporary storage. Session closure and browser process isolation can affect attribution.
 - **Security UI**. Restrict defender_active_required_hosts to machines requiring active Defender. Use defender_runtime_probes and defender_inactive_readings for independent disabled-state samples, preferably five minutes apart. Use desktop_state_collectors and defender_ui_protected_readings for an observed healthy Defender display on the same device. A backend health response cannot substitute for UI evidence. Store categorical observations only. Verify against service recovery, passive mode and maintenance. Test one disabled sample or an unrelated host. Two readings do not establish continuous downtime or deliberate spoofing.
 
-Run python attack/test_p1_3.py for static checks. Replay sanitized records in SecOps. Strict second-level ordering excludes simultaneous events.
+Run python attack/test_p1_reviews.py --review 3 for static checks. Replay sanitized records in SecOps. Strict second-level ordering excludes simultaneous events.
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
@@ -813,7 +813,7 @@ The [register](p1-5.csv) covers all five P1 gaps at 7ad8a14. The 390 IDs then co
 - **Google Workspace**. [MITRE](https://attack.mitre.org/techniques/T1697/) includes generating an application password on a compromised account. Map identity_incident_sources and confirmed_account_compromises to independently confirmed incidents timestamped at compromise onset. Compare successive complete [Directory ASP inventories](https://developers.google.com/workspace/admin/directory/reference/rest/v1/asps) by user and codeId. Only emit new_used_asp_events from workspace_asp_collectors for a new codeId with creationTime after the baseline and nonzero lastTimeUsed at or after creation. Use creationTime as event time, codeId as target.resource.name and the same immutable target.user.userid on both feeds. Never collect the secret. Exclude initial snapshots and existing credentials. Late ingestion may require historical replay. Same-second creation and events outside 24 hours are missed.
 - **SSH**. Populate ssh_channel_auditors and accepted_ssh_mux_sessions only from verified successful session opens over an existing [ControlMaster](https://man.openbsd.org/ssh_config#ControlMaster). Join the local socket instance and master process start key to the authenticated connection. Map the original caller login identity to principal.user.userid and the master owner to target.user.userid using the same identity namespace. Populate protected_ssh_master_owners with reviewed identities. Use the master connection ID as network.session_id. Reject unknown IDs. Connection attempts and ordinary SSH logs alone are insufficient. Same-user theft is invisible.
 
-Run python attack/test_p1_5.py and replay sanitized controls including first snapshots, denied channels and same-owner sessions. Neither rule proves unauthorized use. At that stage the remaining gaps required kernel-specific memory verification (T1055.014), authenticated browser manipulation (T1185) and independent UI versus protection state comparison (T1685.003).
+Run python attack/test_p1_reviews.py --review 5 and replay sanitized controls including first snapshots, denied channels and same-owner sessions. Neither rule proves unauthorized use. At that stage the remaining gaps required kernel-specific memory verification (T1055.014), authenticated browser manipulation (T1185) and independent UI versus protection state comparison (T1685.003).
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
@@ -827,7 +827,7 @@ The [register](p1-7.csv) covers the seven P1 gaps at 08a37a0. The 392 IDs then i
 - **Outlook forms**. Restrict outlook_form_auditors and committed_form_publications to successful form publication records. Map mailbox ID to target.user.userid and form ID to target.resource.name. A separate decoder must identify a process launch in an event handler and map its finding to security_result.rule_name using form_handler_process_actions. Map the exact published definition SHA-256 to target.file.sha256 and maintain approved_form_hashes from reviewed releases. Test a script-free form and approved digest as controls. Publication alone cannot establish client execution.
 - **Autonomous defenses**. Use defense_input_scanners and indirect_injection_findings for explicit detections on allowed input. Use defense_workflow_auditors, terminal_required_check_omissions and autonomous_defense_apps for an independent final audit of mandatory checks skipped after retries, excluding policy exceptions. Both feeds need the same unique run ID in target.resource.name and lowercase input SHA-256 in target.file.sha256. A blocked artifact, different run or completed check should fail. Same-second and delayed audits beyond 30 minutes are blind spots. Investigate outages before attributing causality.
 
-Run python attack/test_p1_7.py and replay sanitized controls in SecOps. Remaining blockers include kernel memory provenance for T1055.014, authenticated browser state for T1185, cross-user control socket attribution for T1563.001, independent UI and engine comparison for T1685.003 and verified extraction of an existing application password for T1697.
+Run python attack/test_p1_reviews.py --review 7 and replay sanitized controls in SecOps. Remaining blockers include kernel memory provenance for T1055.014, authenticated browser state for T1185, cross-user control socket attribution for T1563.001, independent UI and engine comparison for T1685.003 and verified extraction of an existing application password for T1697.
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
@@ -843,7 +843,7 @@ Both rules depend on central release inventories unavailable to standalone endpo
 - **macOS**. Restrict mac_image_sensors and confirmed_dylib_loads to verified image loads. File opens alone are insufficient. Map the loader to principal.process.file and the module to target.file. Populate tracked_libcrypto_consumers with builds that resolve libcrypto by search path and approved_libcrypto_hashes with their approved dependencies. Check the actual dyld lookup sequence and exclude authorized development builds.
 - **Windows**. Populate tracked_system_net_callers with parent builds verified to request net.exe by bare name and approved_system_net_hashes with the expected system binaries. Preserve the original command line and actual child path and hash. Join parent hashes by process instance. Verify search order independently because the command line can differ from the image requested.
 
-Run python attack/test_p1_9.py. Replay sanitized events with approved and unknown hashes, expected and temporary paths, and a fully qualified Windows invocation. Other dependency names and paths remain blind spots.
+Run python attack/test_p1_reviews.py --review 9. Replay sanitized events with approved and unknown hashes, expected and temporary paths, and a fully qualified Windows invocation. Other dependency names and paths remain blind spots.
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
@@ -859,7 +859,7 @@ The [register](p1-11.csv) covers all 11 P1 gaps at 882e035. The 396 IDs then com
 - Map the writer SID to principal.user.userid on the change and the child SID to target.user.userid on launch. Verify the process feed records parent paths and child hashes. Both rules need centralized inventory and privilege enrichment beyond standalone endpoint searches. Leave disabled where enrichment is unavailable.
 - Replay sanitized records with the same host, path and hash followed by a SYSTEM launch within 30 minutes. Test mismatched hashes, approved upgrades, reversed order and non-SYSTEM launches as negatives. Same-second events, delayed starts, other service accounts and indirect parent chains are blind spots. Verify the parent signature and check maintenance history.
 
-Run python attack/test_p1_11.py for offline checks.
+Run python attack/test_p1_reviews.py --review 11 for offline checks.
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
@@ -873,7 +873,7 @@ The [register](p1-13.csv) reviews all P1 gaps at 7c4b973. The 398 IDs then compr
 - **Entra**. Join [risk detections](https://learn.microsoft.com/en-us/graph/api/resources/riskdetection?view=graph-rest-1.0) to successful sign-ins by tenant, request ID and immutable user ID. Handle delayed detections and discard ambiguous joins. Emit USER_LOGIN with ALLOW, the riskEventType in product_event_type, request ID in product_log_id and user ID in target.user.userid. Populate entra_enriched_products with the trusted feed and entra_successful_otp_steps with exact rule_name labels derived only from successful interactive SMS or OATH second-factor steps. Exclude satisfied-by-claim and push-only records. Investigate session issuance independently. This does not prove capture of the code.
 - **DLL**. Enable targeted [Sysmon event 7](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon) collection. Join event 1 by host and ProcessGuid to supply principal.process.file.sha256. Map ImageLoaded and its digest to target.file. Populate sysmon_enriched_products with verified products, system_version_dll_loaders with executable hashes independently known to require the system library and approved_version_dll_hashes with approved module digests across supported builds. Normalize hashes to lowercase, reject placeholders and monitor inventory freshness. A mismatched library requires investigation of legitimate packaging and actual resolution order.
 
-Run python attack/test_p1_13.py. Replay sanitized records and verify that approved hashes, unrelated paths, other risk events and mismatched request IDs do not alert.
+Run python attack/test_p1_reviews.py --review 13. Replay sanitized records and verify that approved hashes, unrelated paths, other risk events and mismatched request IDs do not alert.
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
@@ -888,7 +888,7 @@ The [register](p1-15.csv) reviews all 15 P1 gaps at c24483a. The 400 IDs then in
 - Resolve the affected DC or destination service host to target.hostname. Maintain normalized FQDNs in mdi_domain_controllers and mdi_sensitive_services respectively. Reject records with only a reporting sensor or client address. Missing enrichment or renamed titles will suppress matches.
 - Check [classic alert availability](https://learn.microsoft.com/en-us/defender-for-identity/alerts-mdi-classic) before enabling the skeleton key selection. Verify authentication integrity independently. For the [XDR AP-REQ finding](https://learn.microsoft.com/en-us/defender-for-identity/alerts-xdr), investigate ticket acceptance and issuance across all relevant realms. Incomplete KDC logs cannot establish forgery.
 
-Run python attack/test_p1_15.py. Replay sanitized alerts with matching and unrelated assets. Generic downgrade events and AS-REQ findings should fail. No Falcon or SentinelOne process translation can reproduce these centralized findings.
+Run python attack/test_p1_reviews.py --review 15. Replay sanitized alerts with matching and unrelated assets. Generic downgrade events and AS-REQ findings should fail. No Falcon or SentinelOne process translation can reproduce these centralized findings.
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
@@ -902,7 +902,7 @@ The [decision register](p1-17.csv) covers the 17 P1 gaps at 0ffe4ae. The 402 IDs
 - **Windows** requires inline PowerShell arguments. Check memory telemetry for an altered thread local storage callback and execution during initialization. Source inspection can match. Ordinary PE parsing without a remote write should fail. Encoded commands and scripts on disk are blind spots.
 - **Kubernetes** requires process creation visibility inside Linux containers, including full curl arguments and node identity. API audit events alone are insufficient. Verify the actual file, workload identity, network destination and response. The selection tests separate substrings and cannot prove delivery. Normal bearer header use should fail. Legacy DV requires literal spacing. Other mount paths and clients are blind spots.
 
-Run python attack/test_p1_17.py and replay sanitized records in each console. Never include live tokens.
+Run python attack/test_p1_reviews.py --review 17 and replay sanitized records in each console. Never include live tokens.
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
@@ -913,7 +913,7 @@ Run python attack/test_p1_17.py and replay sanitized records in each console. Ne
 
 The [register](p1-20.csv) reviews the 20 P1 IDs open at 8efa1e5. The 404 IDs then included 17 P1, 230 P2, 72 P3 and 85 parents.
 
-All three leads require full Windows PowerShell process arguments. API names in source text may match without execution. Encoded input, scripts on disk, numeric constants and compiled tools can escape these selections. Check approved interop tests and source scans. Confirm a mapped PE at the remote thread start, a changed extra window slot in the shell, or a foreign callback executed by the list owner respectively. Routine window styling or sorting alone should fail. Run python attack/test_p1_20.py and replay controls in each console.
+All three leads require full Windows PowerShell process arguments. API names in source text may match without execution. Encoded input, scripts on disk, numeric constants and compiled tools can escape these selections. Check approved interop tests and source scans. Confirm a mapped PE at the remote thread start, a changed extra window slot in the shell, or a foreign callback executed by the list owner respectively. Routine window styling or sorting alone should fail. Run python attack/test_p1_reviews.py --review 20 and replay controls in each console.
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
@@ -934,7 +934,7 @@ All four selections require process creation with full target image and command 
 | Process doppelgänging | Link the rolled-back transaction to the image section and resulting process. Inline API names alone can occur in test source. | Transaction handling without native process creation |
 | KernelCallbackTable | Confirm a modified callback in the target process and execution at the new address. | Ordinary GUI messaging without remote writes |
 
-Run python attack/test_p1_24.py and replay sanitized positive and negative process events in each console.
+Run python attack/test_p1_reviews.py --review 24 and replay sanitized positive and negative process events in each console.
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
@@ -957,7 +957,7 @@ All five rules require Windows process creation with the full target image and o
 | New token | Correlate a new type 9 logon and outbound identity with the caller. The local SID may stay unchanged. | Ordinary credential validation |
 | LSA package | Inspect the actual Security Packages value, module signer and LSASS load history. Check platform protection policies. | Registry query or approved system directory DLL |
 
-Run python attack/test_p1_29.py for offline selector tests. Replay sanitized process records in each console. Legacy DV uses literal whitespace. The rules do not prove that any call succeeded or that a module loaded.
+Run python attack/test_p1_reviews.py --review 29 for offline selector tests. Replay sanitized process records in each console. Legacy DV uses literal whitespace. The rules do not prove that any call succeeded or that a module loaded.
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
@@ -978,7 +978,7 @@ All four detections require full process creation arguments. They identify co-oc
 - **Linux modules** requires inline Python and a shared object reference under /dev/shm. Check loaded file mappings and exclude known build workers. SecOps and Falcon allow versioned Python 3 names. Legacy DV uses a broader substring. Test a normal system library as a control.
 - **macOS** covers the short [LLDB](https://lldb.llvm.org/man/lldb.html) name selector with a core capture request. Verify that securityd was the actual target and that attachment succeeded. Exclude approved diagnostics. PID-based targeting and interactive commands are blind spots.
 
-Run python attack/test_p1_33.py offline. Replay the examples with one required term removed in each console. Legacy DV uses literal whitespace.
+Run python attack/test_p1_reviews.py --review 33 offline. Replay the examples with one required term removed in each console. Legacy DV uses literal whitespace.
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
@@ -997,7 +997,7 @@ The [decision register](p1-37.csv) tracks all P1 IDs open at 1b602a7. Four new l
 - **Linux tracing** requires a trusted central sensor in linux_trace_sensors. Populate successful_ptrace_poke_operations with successful [PTRACE_POKETEXT and PTRACE_POKEDATA](https://man7.org/linux/man-pages/man2/ptrace.2.html) event types only. Resolve the target at syscall time using namespace and process lifetime, then map its full path and stable instance key. Populate protected_linux_service_images with exact service paths. Test denied writes and read-only requests. A write does not establish execution.
 - **Windows lineage** requires two independent records within one minute. Populate kernel_creator_sensors and actual_creator_events from kernel creator telemetry, assigned_parent_sensors and assigned_parent_events from process tree data. Map creator and assigned parent respectively to principal.process and the same child to target.process. Normalize all product_specific_process_id values to one shared process start key scheme before comparison. Reject placeholders, recycled PIDs and inconsistent hostnames. Replay an unrelated child and a matching parent as negative controls. Standard parent-only feeds cannot supply this comparison.
 
-Use tenant-scoped STRING reference lists. Keep the two central detections disabled until enrichment and join semantics are verified. Run python attack/test_p1_37.py and replay positive and negative records in each console.
+Use tenant-scoped STRING reference lists. Keep the two central detections disabled until enrichment and join semantics are verified. Run python attack/test_p1_reviews.py --review 37 and replay positive and negative records in each console.
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
@@ -1020,7 +1020,7 @@ Create the STRING reference lists named in each central rule using verified loca
 - **Windows** requires child and parent process images and original vault arguments. Check parent attribution and drive normalization. Compare the service image with its configured unquoted path. A nested Program.exe should fail the root check. Review approved inventory scripts and confirm credential access separately from enumeration.
 - **macOS** requires original defaults arguments. Compare temporary app references with authorized provisioning and inspect the saved host preference and next login. A preference read should fail. Direct plist edits can bypass this signal.
 
-Run python attack/test_p1_43.py offline and replay representative records in each console before deployment.
+Run python attack/test_p1_reviews.py --review 43 offline and replay representative records in each console before deployment.
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
@@ -1044,7 +1044,7 @@ Enable each rule only where the fields below have been verified. Scope correlati
 - **Windows and Linux** require original process arguments. For [Outlook](https://cloud.google.com/blog/topics/threat-intelligence/breaking-the-rules-tough-outlook-for-home-page-attacks), confirm legacy rendering is enabled. For [proc memory](https://attack.mitre.org/techniques/T1055/009/), verify the write succeeded and correlate with target execution. Check reversed input and output as a negative control. Legacy DV uses substrings and can include nonnumeric paths.
 - **macOS** requires process events for codesign, installer and osascript. Compare against approved build agents, package deployment and accessibility automation. Inspect actual signature, package hooks and desktop activity. Test a trusted package without an override and a signing operation outside temporary storage.
 
-Run python attack/test_p1_50.py for offline checks and replay the controls in the relevant consoles.
+Run python attack/test_p1_reviews.py --review 50 for offline checks and replay the controls in the relevant consoles.
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
@@ -1070,7 +1070,7 @@ Scope each rule to one organization. Check the [UDM fields](https://docs.cloud.g
 - **Messaging** needs chat_audit_sources and confirmed_message_reads with credential classifications from chat_credential_classifiers. Exclude approved_chat_reviewers. Enrich target.resource.name with a globally unique message ID and network.session_id with an opaque conversation ID. Use only confirmed reads. Avoid storing message text. Test five distinct classified messages in two conversations in five minutes against duplicates and a single conversation.
 - **SFTP** needs transfer_dlp_products and completed_sftp_public_key_exchange restricted to completed SFTP delivery with independently verified asymmetric key exchange. Require sensitive_unmanaged_upload_policies and exclude approved_sftp_partners. Test 1 MiB versus one byte less, blocked uploads and incomplete sessions. Verify independence from the control channel before assigning [T1048.002](https://attack.mitre.org/techniques/T1048/002/) during investigation.
 
-Run python attack/test_p1_59.py for offline checks. Replay the cases in the corresponding vendor consoles before deployment.
+Run python attack/test_p1_reviews.py --review 59 for offline checks. Replay the cases in the corresponding vendor consoles before deployment.
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
@@ -1100,7 +1100,7 @@ Use a single organization per scope, canonical identifiers and populated STRING 
 - **API authorization** requires api_authorization_sources and accepted_delegated_token_events scoped to protected_api_audiences. Map an opaque identifier unique to one access token to network.session_id. Never ingest the token. Require one independently verified device ID and one trusted client IP per request. Replay two events with different devices and IPs, then hold the device fixed or change the token. Exclude shared brokers and unstable IDs.
 - **DLP** requires transfer_dlp_products, completed_upload_events and sensitive_unmanaged_upload_policies. Exclude approved_scheduled_destinations. In 150 minutes, require three distinct UTC hours and one minute-of-hour per actor, site and policy. Test across midnight and perturb one timestamp. A different minute in the window can suppress the match. Review scheduling records and synchronization jobs.
 
-Run python attack/test_p1_74.py for offline checks and replay the controls in vendor consoles.
+Run python attack/test_p1_reviews.py --review 74 for offline checks and replay the controls in vendor consoles.
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
@@ -1139,7 +1139,7 @@ Use a separate scope per organization. Reference lists are STRING lists containi
 - **On-premises Exchange** requires successful [Install-TransportAgent](https://learn.microsoft.com/en-us/powershell/module/exchange/install-transportagent) audit results from exchange_server_audit with agent name in target.resource.name. Set protected_exchange_servers and transport_deployers. Reject failed commands and confirm actual agent enablement.
 - **DLP** requires transfer_dlp_products. Use completed_bluetooth_sends and sensitive_unmanaged_bluetooth_policies only for verified delivery to an unmanaged receiver. Map its identity to target.asset_id and file size to target.file.size. A Bluetooth application launch or blocked copy is insufficient. For completed_upload_events and sensitive_unmanaged_upload_policies, require an unmanaged destination, stable source object ID in target.resource.name, unique part ID in metadata.product_log_id and per-part payload size in network.sent_bytes. Exclude approved_multipart_hosts. Test twelve equal parts of 64 KiB against eleven, retries of one part, mixed objects and parts of 1 MiB. Common multipart clients can also produce fixed-size requests.
 
-Run python attack/test_p1_95.py for offline selection and inventory checks. Replay sanitized samples in each applicable vendor console before enabling the alerts.
+Run python attack/test_p1_reviews.py --review 95 for offline selection and inventory checks. Replay sanitized samples in each applicable vendor console before enabling the alerts.
 
 | ID | Visibility | Rule | Deployment |
 |---|---|---|---|
