@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. Counts at least 10 blocked login attempts against one account. ```
+``` Description: Counts at least 10 blocked login attempts against one account. ```
+``` Correlation required: event count >= 10 per target.user.userid in 15m (start excluded, end included). ```
 ``` MITRE ATT&CK: T1110.001 Password Guessing (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^BLOCK$"))))
 | table _time d_source d_body

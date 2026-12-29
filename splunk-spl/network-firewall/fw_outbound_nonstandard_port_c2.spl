@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. Counts at least 50 allowed high-port connections between the same IP pair. ```
+``` Description: Counts at least 50 allowed high-port connections between the same IP pair. ```
+``` Correlation required: event count >= 50 per principal.ip and target.ip in 15m (start excluded, end included). ```
 ``` MITRE ATT&CK: T1571 Non-Standard Port (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_target_ip) AND match(d_target_ip, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_CONNECTION$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^OUTBOUND$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_target_port) AND tonumber(d_target_port) > 1024) AND NOT ((isnotnull(d_target_port) AND tonumber(d_target_port) = 8080)) AND NOT ((isnotnull(d_target_port) AND tonumber(d_target_port) = 8443))))
 | table _time d_source d_body

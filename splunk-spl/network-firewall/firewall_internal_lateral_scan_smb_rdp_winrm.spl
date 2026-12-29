@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. Flags a source reaching at least 10 private destinations on remote management or file sharing ports. ```
+``` Description: Flags a source reaching at least 10 private destinations on remote management or file sharing ports. ```
+``` Correlation required: distinct count of target.ip >= 10 per principal.ip in 10m (start excluded, end included). ```
 ``` MITRE ATT&CK: T1046 Network Service Discovery (Direct) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_CONNECTION$")) AND ((isnotnull(d_target_port) AND tonumber(d_target_port) = 22) OR (isnotnull(d_target_port) AND tonumber(d_target_port) = 135) OR (isnotnull(d_target_port) AND tonumber(d_target_port) = 445) OR (isnotnull(d_target_port) AND tonumber(d_target_port) = 3389) OR (isnotnull(d_target_port) AND tonumber(d_target_port) = 5985) OR (isnotnull(d_target_port) AND tonumber(d_target_port) = 5986)) AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, "^10\\.")) OR (isnotnull(d_principal_ip) AND match(d_principal_ip, "^172\\.(1[6-9]|2[0-9]|3[01])\\.")) OR (isnotnull(d_principal_ip) AND match(d_principal_ip, "^192\\.168\\."))) AND ((isnotnull(d_target_ip) AND match(d_target_ip, "^10\\.")) OR (isnotnull(d_target_ip) AND match(d_target_ip, "^172\\.(1[6-9]|2[0-9]|3[01])\\.")) OR (isnotnull(d_target_ip) AND match(d_target_ip, "^192\\.168\\.")))))
 | table _time d_source d_body

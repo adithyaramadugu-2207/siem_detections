@@ -3,6 +3,7 @@ import csv
 import re
 
 from common import ROOT, catalog
+from requirements_text import requirement
 
 with (ROOT / 'kill-chain/pack-coverage.csv').open(encoding='utf8') as stream:
     TECHNIQUES = {r['ATT&CK 20.1 ID']: r['Name'] for r in csv.DictReader(stream)}
@@ -31,9 +32,12 @@ def comments(row, target, candidates=False):
         if row['Family'] in signals:
             row = dict(row, Signal=signals[row['Family']])
     description = re.split(r'(?<=\.) (?=[A-Z])', row['Signal'], maxsplit=1)[0]
+    if candidates and row['Family'] == 'telemetry_critical_log_source_silence':
+        description = 'A vendor feed reports one to four events in the last hour.'
+    lines = ['Description: ' + description]
     if candidates:
-        description = 'Candidate events only. ' + description
-    lines = ['Description: ' + description, 'MITRE ATT&CK: ' + mapping(row)]
+        lines.append('Correlation required: ' + requirement(row['Family'], row['Category']))
+    lines.append('MITRE ATT&CK: ' + mapping(row))
     left, right = {'Sigma': ('# ', ''), 'spl': ('``` ', ' ```'),
                    'aql': ('/* ', ' */')}.get(target, ('// ', ''))
     assert all('\n' not in line and '*/' not in line and '```' not in line for line in lines)

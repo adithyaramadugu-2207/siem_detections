@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. Counts at least 15 Kerberos service ticket events containing the RC4 marker from one IP. ```
+``` Description: Counts at least 15 Kerberos service ticket events containing the RC4 marker from one IP. ```
+``` Correlation required: event count >= 15 per principal.ip in 15m (start excluded, end included). ```
 ``` MITRE ATT&CK: T1558.003 Kerberoasting (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^4769$")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)0x17"))))
 | table _time d_source d_body

@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. One Exchange actor accesses five distinct mailboxes in fifteen minutes. ```
+``` Description: One Exchange actor accesses five distinct mailboxes in fifteen minutes. ```
+``` Correlation required: distinct count of target.user.userid >= 5 per principal.user.userid in 15m (start excluded, end included). ```
 ``` MITRE ATT&CK: T1114.002 Remote Email Collection (Direct) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^OFFICE_365$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^MailItemsAccessed$")) AND (isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+"))))
 | table _time d_source d_body

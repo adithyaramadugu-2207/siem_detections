@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. Grafana suspicious URL followed by key or account creation or dashboard access. ```
+``` Description: Grafana suspicious URL followed by key or account creation or dashboard access. ```
+``` Correlation required: http then api on distinct event IDs, strictly increasing timestamps in seconds, per target.hostname and principal.ip in 15m (start excluded, end included). ```
 ``` MITRE ATT&CK: T1190 Exploit Public-Facing Application (Partial) ```
 | where ((d_source="udm" AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)/(public|render)/.*(<script|%3cscript|javascript:|redirect=https?(:|%3a))")))) OR (d_source="udm" AND (((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND ((isnotnull(d_network_http_response_code) AND tonumber(d_network_http_response_code) = 200) OR (isnotnull(d_network_http_response_code) AND tonumber(d_network_http_response_code) = 201))) AND (((isnotnull(d_network_http_method) AND match(d_network_http_method, "(?i)^POST$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)^[^?#]*/api/(auth/keys|serviceaccounts(/[0-9]+/tokens)?)/?([?#]|$)"))) OR ((isnotnull(d_network_http_method) AND match(d_network_http_method, "(?i)^GET$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)^[^?#]*/api/dashboards/(uid|db)/[^/?#]+")))))))
 | table _time d_source d_body

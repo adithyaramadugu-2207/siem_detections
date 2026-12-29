@@ -1,6 +1,7 @@
-// Description: Candidate events only. Atlassian token creation event precedes at least ten export or search events for the same user.
+// Description: Atlassian token creation event precedes at least ten export or search events for the same user.
+// Correlation required: Within 30m inclusive per principal.user.userid, require tok and exp. exp must occur strictly after the first tok. Require exp distinct count of metadata.id >= 10.
 // MITRE ATT&CK: T1213 Data from Information Repositories (Partial)
-// Candidates only. Run events.py finish atlassian_token_creation_then_exports_or_searches
+// Run events.py finish atlassian_token_creation_then_exports_or_searches
 // Family: atlassian_token_creation_then_exports_or_searches
 DetectionEvents_CL
 | extend evt = parse_json(EventJson)

@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. One client requests at least 3 distinct authoritative zones in five minutes via AXFR. ```
+``` Description: One client requests at least 3 distinct authoritative zones in five minutes via AXFR. ```
+``` Correlation required: distinct count of QueryName >= 3 per ClientIP and ServerIP in 5m (start excluded, end included). ```
 ``` MITRE ATT&CK: T1590.002 DNS (Partial) ```
 | where (d_source="dns" AND ((isnotnull(d_querytype) AND tonumber(d_querytype) = 252) AND (isnotnull(d_queryname) AND match(d_queryname, ".+"))))
 | table _time d_source d_body

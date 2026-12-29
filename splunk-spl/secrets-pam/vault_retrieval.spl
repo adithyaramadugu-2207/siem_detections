@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. One vault user generates ten password retrieval records. ```
+``` Description: One vault user generates ten password retrieval records. ```
+``` Correlation required: distinct count of metadata.id >= 10 per principal.user.userid in 5m (start excluded, end included). ```
 ``` MITRE ATT&CK: T1555.005 Password Managers (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^CYBERARK_PAM$")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)(retrieve|show|view)(d|ed)? (account )?password"))))
 | table _time d_source d_body

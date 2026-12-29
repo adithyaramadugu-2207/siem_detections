@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. A client repeatedly polls a messaging bot API. ```
+``` Description: A client repeatedly polls a messaging bot API. ```
+``` Correlation required: distinct count of metadata.id >= 12 per principal.ip in 10m (start excluded, end included). ```
 ``` MITRE ATT&CK: T1071.001 Web Protocols (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, "(?i)^api\\.telegram\\.org$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)/getUpdates(\\?|$)")) AND (isnotnull(d_network_http_response_code) AND tonumber(d_network_http_response_code) = 200)))
 | table _time d_source d_body

@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. Correlates SonicWall API access with account or configuration changes. ```
+``` Description: Correlates SonicWall API access with account or configuration changes. ```
+``` Correlation required: api and cfg on distinct event IDs, any order, per target.hostname in 20m (start excluded, end included). ```
 ``` MITRE ATT&CK: T1098 Account Manipulation (Partial) ```
 | where ((d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_metadata_vendor_name) AND match(d_metadata_vendor_name, "^SonicWall$")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)SMA|1000")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)/api/|/rest/")))) OR (d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_metadata_vendor_name) AND match(d_metadata_vendor_name, "^SonicWall$")) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^SETTING_MODIFICATION$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_CREATION$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_RESOURCE_UPDATE_CONTENT$"))))))
 | table _time d_source d_body

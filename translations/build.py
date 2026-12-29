@@ -89,7 +89,7 @@ def main():
             if dialect in ('sentinel', 'mde'):
                 body = '// Family: ' + key + '\n' + body
                 if dialect == 'sentinel' and plan:
-                    body = '// Candidates only. Run events.py finish ' + key + '\n' + body
+                    body = '// Run events.py finish ' + key + '\n' + body
             outputs[ROOT / path] = annotate(row, dialect, body, bool(plan) and dialect != 'mde')
             paths.append(path.as_posix())
         index.append([key, mode, ', '.join(sources), owner, json.dumps(plan, sort_keys=True) if plan else '',

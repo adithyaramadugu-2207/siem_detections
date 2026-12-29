@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. Atlassian token creation event precedes at least ten export or search events for the same user. ```
+``` Description: Atlassian token creation event precedes at least ten export or search events for the same user. ```
+``` Correlation required: Within 30m inclusive per principal.user.userid, require tok and exp. exp must occur strictly after the first tok. Require exp distinct count of metadata.id >= 10. ```
 ``` MITRE ATT&CK: T1213 Data from Information Repositories (Partial) ```
 | where ((d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Atlassian|Jira|Confluence")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)(api_token_created|create.*token)")))) OR (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Atlassian|Jira|Confluence")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)(space_exported|issue_exported|search_rest_api)")))))
 | table _time d_source d_body

@@ -6,7 +6,7 @@ from dialect_checks import check
 from sigma.collection import SigmaCollection
 
 from common import ROOT, catalog, load, matches, roles, source
-from events import TIME, ID, correlate, dispatch, normalize, unpack
+from events import PLANS, TIME, ID, correlate, dispatch, normalize, unpack
 from build import TARGETS, SHARED
 from headers import comments
 
@@ -33,6 +33,13 @@ def verify_inventory():
             header = comments(row, target, entry['Mode'] != 'single' and target != 'mde')
             offset = query.index('\n') + 1 if target == 'spl' else 0
             assert query.startswith(header, offset), entry[target]
+            expected = entry['Mode'] != 'single' and target != 'mde'
+            assert query.count('Correlation required:') == int(expected), entry[target]
+            if expected:
+                plan = PLANS.get(key) or load(row)[-1]['correlation']
+                span = plan.get('window') or plan['timespan']
+                line = next(x for x in header.splitlines() if 'Correlation required:' in x)
+                assert span in line and 'Description:' not in line, entry[target]
             query = query[:offset] + query[offset + len(header):]
             body = '\n'.join(x for x in query.splitlines() if not x.startswith('//'))
             assert body and '\x00' not in body and '\uFFFD' not in body, entry[target]

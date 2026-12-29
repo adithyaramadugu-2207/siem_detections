@@ -1,6 +1,7 @@
-// Description: Candidate events only. A low-privilege change to a tracked installer executable precedes a matching SYSTEM launch by msiexec.exe.
+// Description: A low-privilege change to a tracked installer executable precedes a matching SYSTEM launch by msiexec.exe.
+// Correlation required: Within 30m inclusive per principal.hostname and change.target.file.full_path = launch.target.process.file.full_path and change.target.file.sha256 = launch.target.process.file.sha256, require change and launch. launch must occur strictly after change.
 // MITRE ATT&CK: T1574.005 Executable Installer File Permissions Weakness (Partial)
-// Candidates only. Run events.py finish privileged_installer_replacement
+// Run events.py finish privileged_installer_replacement
 // Family: privileged_installer_replacement
 DetectionEvents_CL
 | extend evt = parse_json(EventJson)

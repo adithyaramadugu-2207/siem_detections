@@ -1,6 +1,6 @@
 # Detection Rules Repository (`siem_detections`)
 
-**Rule headers** describe the signal and list Enterprise ATT&CK v20.1 techniques above the filters. Direct and partial labels describe visibility. Context-only signals have no assigned technique. Candidate queries require the correlation step. After editing source metadata, refresh the ATT&CK catalog, run `python -B translations/headers.py --write` and `python -B translations/build.py --write`.
+**Rule headers** describe the signal and list Enterprise ATT&CK v20.1 techniques above the filters. Direct and partial labels describe visibility. Context-only signals have no assigned technique. For 184 families, the Splunk, Sentinel, Elastic and QRadar queries select inputs. The separate **Correlation required** comment gives the grouping, conditions and time window. Complete the [correlation step](translations/README.md) before alerting. After editing source metadata, refresh the ATT&CK catalog, run `python -B translations/headers.py --write` and `python -B translations/build.py --write`.
 
 **Nine-platform audit** covers 6,012 rule files in 830 families. Run `python -B translations/verify.py` for offline checks. See [field mappings and regression tests](translations/README.md#audited-inputs) before updating collectors. Live parser acceptance and alert volume require tenant testing.
 

@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. One cloud identity makes at least 25 discovery calls across six or more API operations in 15 minutes. ```
+``` Description: One cloud identity makes at least 25 discovery calls across six or more API operations in 15 minutes. ```
+``` Correlation required: Within 15m inclusive per principal.user.userid, require distinct count of metadata.product_event_type >= 6 and event count >= 25. ```
 ``` MITRE ATT&CK: T1580 Cloud Infrastructure Discovery (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, ".+")) AND (isnotnull(d_metadata_vendor_name) AND match(d_metadata_vendor_name, "(?i)Amazon|Microsoft|Google")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)^(List|Describe|Get|Enumerate)"))))
 | table _time d_source d_body

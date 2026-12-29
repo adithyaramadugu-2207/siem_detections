@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. Counts at least 25 NXDOMAIN responses for one source. ```
+``` Description: Counts at least 25 NXDOMAIN responses for one source. ```
+``` Correlation required: event count >= 25 per principal.ip in 15m (start excluded, end included). ```
 ``` MITRE ATT&CK: T1568.002 Domain Generation Algorithms (Partial) ```
 | where (d_source="dns.query" AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_DNS$")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_network_dns_response_code) AND tonumber(d_network_dns_response_code) = 3)))
 | table _time d_source d_body

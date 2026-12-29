@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. One client requests RC4 tickets for ten distinct service accounts. ```
+``` Description: One client requests RC4 tickets for ten distinct service accounts. ```
+``` Correlation required: distinct count of target.user.userid >= 10 per principal.ip in 5m (start excluded, end included). ```
 ``` MITRE ATT&CK: T1558.003 Kerberoasting (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^WINEVTLOG$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^4769$")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)TicketEncryptionType.{0,12}0x17\\b")) AND (isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+"))))
 | table _time d_source d_body

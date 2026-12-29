@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. At least 20 object read events report over 1 GiB sent by one cloud identity and source IP in one hour. ```
+``` Description: At least 20 object read events report over 1 GiB sent by one cloud identity and source IP in one hour. ```
+``` Correlation required: Within 1h inclusive per principal.user.userid and principal.ip, require sum of network.sent_bytes > 1073741824 and event count >= 20. ```
 ``` MITRE ATT&CK: T1530 Data from Cloud Storage (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_vendor_name) AND match(d_metadata_vendor_name, "(?i)Amazon|Microsoft|Google")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)(GetObject|GetBlob|storage\\.objects\\.get)")) AND (isnotnull(d_network_sent_bytes) AND tonumber(d_network_sent_bytes) > 0)))
 | table _time d_source d_body

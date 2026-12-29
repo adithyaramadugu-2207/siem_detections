@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. Counts at least five requests containing SQL injection patterns. ```
+``` Description: Counts at least five requests containing SQL injection patterns. ```
+``` Correlation required: event count >= 5 per principal.ip in 15m (start excluded, end included). ```
 ``` MITRE ATT&CK: T1190 Exploit Public-Facing Application (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)WAF|Cloudflare|Imperva|BIG-IP|FortiWeb|AWS WAF")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)(union.*select|information_schema|sleep\\(\\d+\\)|benchmark\\()"))))
 | table _time d_source d_body

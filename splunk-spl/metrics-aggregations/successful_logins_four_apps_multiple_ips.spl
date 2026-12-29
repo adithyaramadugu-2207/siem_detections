@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. One account signs in successfully to at least four applications from two or more IPs in 20 minutes. ```
+``` Description: One account signs in successfully to at least four applications from two or more IPs in 20 minutes. ```
+``` Correlation required: Within 20m inclusive per principal.user.userid, require distinct count of target.application >= 4 and distinct count of principal.ip >= 2. ```
 ``` MITRE ATT&CK: Context only (no Enterprise technique assigned) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_target_application) AND match(d_target_application, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$"))))
 | table _time d_source d_body

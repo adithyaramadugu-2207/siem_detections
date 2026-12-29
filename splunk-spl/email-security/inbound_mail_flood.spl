@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. A mailbox receives at least 150 distinct inbound messages from 50 senders in five minutes. ```
+``` Description: A mailbox receives at least 150 distinct inbound messages from 50 senders in five minutes. ```
+``` Correlation required: Within 5m inclusive per network.email.to, require distinct count of network.email.mail_id >= 150 and distinct count of network.email.from >= 50. ```
 ``` MITRE ATT&CK: T1667 Email Bombing (Partial) ```
 | where (d_source="udm.normalized" AND (isnotnull(d_ref_inbound_delivery_gateways) AND ((isnotnull(d_network_email_to) AND match(d_network_email_to, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^EMAIL_TRANSACTION$")) AND (isnotnull(d_ref_inbound_delivery_gateways) AND match(d_ref_inbound_delivery_gateways, "(?i)^true$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^INBOUND$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_network_email_from) AND match(d_network_email_from, ".+")) AND (isnotnull(d_network_email_mail_id) AND match(d_network_email_mail_id, ".+")))))
 | table _time d_source d_body

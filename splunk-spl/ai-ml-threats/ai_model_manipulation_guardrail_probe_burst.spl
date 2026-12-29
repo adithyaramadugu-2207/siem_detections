@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. Repeated blocked requests with explicit guardrail or prompt injection verdicts from one IP at one AI product. ```
+``` Description: Repeated blocked requests with explicit guardrail or prompt injection verdicts from one IP at one AI product. ```
+``` Correlation required: event count >= 25 per principal.ip and metadata.product_name in 10m (start excluded, end included). ```
 ``` MITRE ATT&CK: Context only (no Enterprise technique assigned) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Bedrock|Vertex|Azure AI|OpenAI|SageMaker")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^BLOCK$")) AND ((isnotnull(d_security_result_summary) AND match(d_security_result_summary, "(?i)guardrail|prompt.?injection|jailbreak|content.?filter")) OR (isnotnull(d_security_result_description) AND match(d_security_result_description, "(?i)guardrail|prompt.?injection|jailbreak|content.?filter")))))
 | table _time d_source d_body

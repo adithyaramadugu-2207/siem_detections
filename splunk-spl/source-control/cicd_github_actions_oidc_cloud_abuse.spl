@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. GitHub Actions web identity session followed by sensitive AWS operations. ```
+``` Description: GitHub Actions web identity session followed by sensitive AWS operations. ```
+``` Correlation required: oidc then act on distinct event IDs, strictly increasing timestamps in seconds, per principal.user.userid in 15m (start excluded, end included). ```
 ``` MITRE ATT&CK: T1078.004 Cloud Accounts (Partial) ```
 | where ((d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^AssumeRoleWithWebIdentity$")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)token\\.actions\\.githubusercontent\\.com")))) OR (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)(CreateAccessKey|GetSecretValue|PutBucketPolicy|AttachRolePolicy)")))))
 | table _time d_source d_body

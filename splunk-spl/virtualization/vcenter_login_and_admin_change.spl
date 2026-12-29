@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. Correlates vCenter login or generic activity with account or group changes on the same host. ```
+``` Description: Correlates vCenter login or generic activity with account or group changes on the same host. ```
+``` Correlation required: auth and adm on distinct event IDs, any order, per target.hostname in 20m (start excluded, end included). ```
 ``` MITRE ATT&CK: T1098 Account Manipulation (Partial) ```
 | where ((d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_metadata_vendor_name) AND match(d_metadata_vendor_name, "(?i)VMware|Broadcom")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)vCenter|vmdir|SSO")) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^GENERIC_EVENT$"))))) OR (d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_metadata_vendor_name) AND match(d_metadata_vendor_name, "(?i)VMware|Broadcom")) AND (((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_CREATION$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^GROUP_MODIFICATION$"))) OR (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)(Administrators|CAAdmins|vmdir.*add)"))))))
 | table _time d_source d_body

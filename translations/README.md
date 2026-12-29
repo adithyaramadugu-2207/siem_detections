@@ -2,6 +2,10 @@
 
 The [family index](index.csv) lists all 830 families, input sources, paths, correlation requirements and Defender limitations. The [property map](fields.csv) links flattened source keys to projected properties. The canonical input is the standalone Sigma file in the same category. A source change requires regeneration and review. Existing filenames stay stable. Elastic files under `elastic-eql` use **ES|QL**, including files with the historical `.eql` suffix. Paste them into the ES|QL editor.
 
+## Reading correlation comments
+
+The description states the intended signal. **Correlation required** means the filter returns inputs for the reducer. Use the corresponding Sigma input names without the family prefix to identify roles. All listed tests must hold. Standard windows exclude the start and include the end. Compound windows include both endpoints. Absence checks look back from the login and wait for complete ingestion. A low-count check requires at least one observed event. Rebuild the comments with the queries whenever a threshold, key or window changes.
+
 ## Before enabling alerts
 
 Use an isolated tenant, a bounded batch and one source mapping at a time. The four SIEM targets use a **normalized feed**. Existing vendor indexes or default tables need an ingestion mapping. Defender uses native Advanced Hunting tables. All queries are for hunting until tested with tenant data. Never treat a matched role as a completed sequence.

@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. One user downloads 60 distinct SharePoint objects. ```
+``` Description: One user downloads 60 distinct SharePoint objects. ```
+``` Correlation required: distinct count of target.resource.name >= 60 per principal.user.userid in 10m (start excluded, end included). ```
 ``` MITRE ATT&CK: T1213.002 Sharepoint (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^OFFICE_365$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^FileDownloaded$")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)(Office 365|Microsoft 365|SharePoint)")) AND (isnotnull(d_target_resource_name) AND match(d_target_resource_name, "(?i)sharepoint[.]com/")) AND (isnotnull(d_target_resource_name) AND match(d_target_resource_name, ".+"))))
 | table _time d_source d_body

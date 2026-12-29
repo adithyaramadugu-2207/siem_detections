@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. Azure requests writes to five distinct snapshot resources within ten minutes. ```
+``` Description: Azure requests writes to five distinct snapshot resources within ten minutes. ```
+``` Correlation required: distinct count of target.resource.name >= 5 per principal.user.userid in 10m (start excluded, end included). ```
 ``` MITRE ATT&CK: T1578.001 Create Snapshot (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^AZURE_ACTIVITY$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)^Microsoft\\.Compute/snapshots/write$")) AND (isnotnull(d_target_resource_name) AND match(d_target_resource_name, ".+"))))
 | table _time d_source d_body

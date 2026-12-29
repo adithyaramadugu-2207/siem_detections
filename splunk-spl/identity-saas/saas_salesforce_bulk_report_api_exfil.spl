@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. Repeated Salesforce report export or bulk API activity. ```
+``` Description: Repeated Salesforce report export or bulk API activity. ```
+``` Correlation required: event count >= 10 per principal.user.userid in 30m (start excluded, end included). ```
 ``` MITRE ATT&CK: T1213.004 Customer Relationship Management Software (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Salesforce")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)(ReportExport|BulkApi|ApiEvent)"))))
 | table _time d_source d_body

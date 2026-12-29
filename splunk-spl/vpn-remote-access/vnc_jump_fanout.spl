@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. One account opens VNC sessions to three protected hosts through a remote access gateway in five minutes. ```
+``` Description: One account opens VNC sessions to three protected hosts through a remote access gateway in five minutes. ```
+``` Correlation required: distinct count of target.hostname >= 3 per principal.user.userid and principal.ip in 5m (start excluded, end included). ```
 ``` MITRE ATT&CK: T1021.005 VNC (Direct) ```
 | where (d_source="udm.normalized" AND (isnotnull(d_ref_established_vnc_sessions) AND isnotnull(d_ref_protected_vnc_hosts) AND isnotnull(d_ref_remote_access_brokers) AND isnotnull(d_ref_vnc_support_staff) AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_ref_remote_access_brokers) AND match(d_ref_remote_access_brokers, "(?i)^true$")) AND (isnotnull(d_ref_established_vnc_sessions) AND match(d_ref_established_vnc_sessions, "(?i)^true$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_ref_vnc_support_staff) AND match(d_ref_vnc_support_staff, "(?i)^false$")) AND (isnotnull(d_ref_protected_vnc_hosts) AND match(d_ref_protected_vnc_hosts, "(?i)^true$")))))
 | table _time d_source d_body

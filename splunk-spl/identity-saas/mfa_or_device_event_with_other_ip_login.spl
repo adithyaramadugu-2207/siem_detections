@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. MFA or device activity coincides with a successful login from another IP for the same account. ```
+``` Description: MFA or device activity coincides with a successful login from another IP for the same account. ```
+``` Correlation required: Within 30m inclusive per idp_chg.target.user.userid = sess.principal.user.userid, require idp_chg and sess. sess.principal.ip != idp_chg.principal.ip. ```
 ``` MITRE ATT&CK: T1556.006 Multi-Factor Authentication (Partial) ```
 | where ((d_source="udm.normalized" AND ((isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Entra|Okta|Azure AD")) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_RESOURCE_UPDATE_CONTENT$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$"))) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)(MFA|device.?code|Register device|authenticator)")))) OR (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Entra|Okta|Office 365|M365")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")))))
 | table _time d_source d_body

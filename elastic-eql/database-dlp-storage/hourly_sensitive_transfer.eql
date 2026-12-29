@@ -1,4 +1,5 @@
-// Description: Candidate events only. One user delivers sensitive data to the same unmanaged host in the same minute of three consecutive UTC hours.
+// Description: One user delivers sensitive data to the same unmanaged host in the same minute of three consecutive UTC hours.
+// Correlation required: Within 150m inclusive per principal.user.userid and target.hostname and security_result.rule_name, require distinct count of UTC hour of metadata.event_timestamp.seconds >= 3 and distinct count of UTC minute of metadata.event_timestamp.seconds = 1.
 // MITRE ATT&CK: T1029 Scheduled Transfer (Partial)
 FROM dac-normalized-*
 | GROK d_principal_user_userid """(?<hit0>.+)"""

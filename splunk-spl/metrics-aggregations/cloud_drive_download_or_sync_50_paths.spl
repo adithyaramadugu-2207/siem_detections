@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. One user generates at least 75 download or sync events across 50 or more file paths in 30 minutes. ```
+``` Description: One user generates at least 75 download or sync events across 50 or more file paths in 30 minutes. ```
+``` Correlation required: Within 30m inclusive per principal.user.userid, require distinct count of target.file.full_path >= 50 and event count >= 75. ```
 ``` MITRE ATT&CK: Context only (no Enterprise technique assigned) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_target_file_full_path) AND match(d_target_file_full_path, ".+")) AND (isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Office 365|M365|SharePoint|OneDrive|Google Workspace|Google Drive")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)(FileDownloaded|FileSyncDownloadedFull|download)"))))
 | table _time d_source d_body

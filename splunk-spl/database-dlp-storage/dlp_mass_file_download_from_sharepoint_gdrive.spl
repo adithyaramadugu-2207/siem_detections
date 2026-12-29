@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. Counts at least 50 cloud file download events by one user. ```
+``` Description: Counts at least 50 cloud file download events by one user. ```
+``` Correlation required: event count >= 50 per principal.user.userid in 15m (start excluded, end included). ```
 ``` MITRE ATT&CK: T1213 Data from Information Repositories (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)DLP|Office 365|SharePoint|Google Drive|Netskope")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)(FileDownloaded|download)"))))
 | table _time d_source d_body

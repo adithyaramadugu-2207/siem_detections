@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. One source and account log in successfully to six SSH servers in five minutes. ```
+``` Description: One source and account log in successfully to six SSH servers in five minutes. ```
+``` Correlation required: distinct count of target.hostname >= 6 per target.user.userid and principal.ip in 5m (start excluded, end included). ```
 ``` MITRE ATT&CK: T1021.004 SSH (Direct) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_target_application) AND match(d_target_application, "(?i)^(ssh|sshd|openssh)$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, ".+"))))
 | table _time d_source d_body

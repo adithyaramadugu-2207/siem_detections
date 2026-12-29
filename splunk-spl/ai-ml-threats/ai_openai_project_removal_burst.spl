@@ -1,5 +1,6 @@
 index=detections sourcetype=dac:normalized
-``` Description: Candidate events only. An OpenAI actor generates at least three project archive or deletion events. ```
+``` Description: An OpenAI actor generates at least three project archive or deletion events. ```
+``` Correlation required: distinct count of metadata.id >= 3 per principal.user.userid in 10m (start excluded, end included). ```
 ``` MITRE ATT&CK: T1485 Data Destruction (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^OPENAI_AUDITLOG$")) AND (isnotnull(d_security_result_summary) AND match(d_security_result_summary, "^(project\\.(archived|deleted))$"))))
 | table _time d_source d_body
