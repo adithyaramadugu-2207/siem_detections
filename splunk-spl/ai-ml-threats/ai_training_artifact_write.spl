@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: An unapproved writer requests a write or deletion in protected S3 training storage. ```
+``` MITRE ATT&CK: T1565.001 Stored Data Manipulation (Partial) ```
 | where (d_source="udm.normalized" AND (isnotnull(d_ref_ai_training_resources) AND isnotnull(d_ref_ai_training_writers) AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^AWS_CLOUDTRAIL$")) AND (isnotnull(d_target_application) AND match(d_target_application, "^s3\\.amazonaws\\.com$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^(PutObject|CopyObject|DeleteObject)$")) AND (isnotnull(d_ref_ai_training_writers) AND match(d_ref_ai_training_writers, "(?i)^false$")) AND (isnotnull(d_ref_ai_training_resources) AND match(d_ref_ai_training_resources, "(?i)^true$")))))
 | table _time d_source d_body

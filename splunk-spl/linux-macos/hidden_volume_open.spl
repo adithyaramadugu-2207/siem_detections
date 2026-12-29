@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A volume utility references a hidden container in temporary storage. ```
+``` MITRE ATT&CK: T1564.005 Hidden File System (Partial) ```
 | where (d_source="linux.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)/cryptsetup$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i)open")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)--type tcrypt")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)--tcrypt-hidden")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)/tmp/")))))
 | table _time d_source d_body

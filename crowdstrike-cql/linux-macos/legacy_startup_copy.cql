@@ -1,5 +1,7 @@
 // Description: A temporary directory is recursively copied into legacy macOS StartupItems.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1037.005
+// Technique scope: Startup Items (Partial)
 // Rule name: Temporary directory is recursively copied into legacy macOS StartupItems
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A startup bundle can run during boot on supported systems.
 // Source: Unix process creation with host, image path and complete arguments.
 // Tuning: Check legacy support and actual bundle contents against installer history.
-// MITRE ATT&CK: T1037.005
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

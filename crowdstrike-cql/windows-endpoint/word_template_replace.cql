@@ -1,5 +1,7 @@
 // Description: PowerShell references Downloads and requests a forced overwrite of the default Word template.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1137.001
+// Technique scope: Office Template Macros (Partial)
 // Rule name: PowerShell references Downloads and requests a forced overwrite of the default Word template
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A replacement template may introduce recurring macro execution.
 // Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Check copy direction and macro contents. Exclude approved Office deployments.
-// MITRE ATT&CK: T1137.001
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

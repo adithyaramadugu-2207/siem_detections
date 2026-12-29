@@ -1,5 +1,7 @@
 // Description: Linux copy references a temporary file and a udev rule directory.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1546.017
+// Technique scope: Udev Rules (Partial)
 // Rule name: Linux copy references a temporary file and a udev rule directory
 // Prerequisites: SentinelOne agent with Deep Visibility event collection | Linux
 // Event filters: ObjectType = "Process", EventType = "Process Creation"
@@ -9,7 +11,6 @@
 // Rationale: A device rule can launch programs when hardware events occur.
 // Source: Process creation with complete executable path, host and arguments.
 // Tuning: Exclude signed device provisioning and check actual destination and file contents.
-// MITRE ATT&CK: T1546.017
 // Enterprise visibility: Partial
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "cp" AND TgtProcCmdLine ContainsCIS "/tmp/" AND TgtProcCmdLine ContainsCIS ".rules" AND TgtProcCmdLine ContainsCIS "/etc/udev/rules.d"

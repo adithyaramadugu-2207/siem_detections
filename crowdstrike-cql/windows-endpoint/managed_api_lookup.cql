@@ -1,5 +1,7 @@
 // Description: PowerShell references native procedure lookup and delegate conversion.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1027.007
+// Technique scope: Dynamic API Resolution (Partial)
 // Rule name: PowerShell references native procedure lookup and delegate conversion
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A dynamically resolved call can obscure the API used.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Check script block records, interop tooling and actual runtime invocation.
-// MITRE ATT&CK: T1027.007
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

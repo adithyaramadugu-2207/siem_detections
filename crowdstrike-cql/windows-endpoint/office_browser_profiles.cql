@@ -1,5 +1,7 @@
 // Description: Office launches PowerShell referencing Chrome profile directory enumeration.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1217
+// Technique scope: Browser Information Discovery (Partial)
 // Rule name: Office launches PowerShell referencing Chrome profile directory enumeration
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Browser inventory can identify active profiles for further access.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Confirm the effective path and approved profile migration tooling.
-// MITRE ATT&CK: T1217
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

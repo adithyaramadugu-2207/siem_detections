@@ -1,5 +1,7 @@
 // Description: AppleScript requests a hidden login item referencing temporary storage.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1547.015
+// Technique scope: Login Items (Direct)
 // Rule name: AppleScript requests a hidden login item referencing temporary storage
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A staged application may start at subsequent sign-ins.
 // Source: Unix process creation with host, image path and complete arguments.
 // Tuning: Check device enrollment scripts and inspect effective login items.
-// MITRE ATT&CK: T1547.015
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

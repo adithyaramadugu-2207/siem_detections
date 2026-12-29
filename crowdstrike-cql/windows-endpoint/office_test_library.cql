@@ -1,5 +1,7 @@
 // Description: Registry console assigns a DLL under the Office test performance key.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1137.002
+// Technique scope: Office Test (Direct)
 // Rule name: Registry console assigns a DLL under the Office test performance key
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Office can load the registered library on startup.
 // Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Validate test harnesses and inspect subsequent Office module loads.
-// MITRE ATT&CK: T1137.002
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

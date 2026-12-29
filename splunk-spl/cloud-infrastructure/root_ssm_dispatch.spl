@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: The AWS root identity requests command dispatch through Systems Manager. ```
+``` MITRE ATT&CK: T1072 Software Deployment Tools (Partial) ```
 | where (d_source="aws.cloudtrail" AND ((isnotnull(d_eventsource) AND match(d_eventsource, "(?i)^ssm\\.amazonaws\\.com$")) AND (isnotnull(d_eventname) AND match(d_eventname, "(?i)^SendCommand$")) AND (isnotnull(d_useridentity_arn) AND match(d_useridentity_arn, "^arn:aws:iam::[0-9]{12}:root$"))))
 | table _time d_source d_body

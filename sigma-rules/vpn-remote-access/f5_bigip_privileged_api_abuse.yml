@@ -1,5 +1,7 @@
+# Description: Correlates BIG-IP management API requests with account changes, settings changes or outbound traffic.
+# MITRE ATT&CK: T1098 Account Manipulation (Partial)
 # Rule name: BIG-IP management API requests with account changes, settings changes or outbound traffic
-# Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs
+# Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs Join audit target hostname to the appliance. Use the flow source hostname for outbound activity.
 # Log source mapping: flattened UDM | temporal
 # Load all documents together. Alert only on the final correlation.
 title: BIG-IP management API requests with account changes, settings changes or outbound traffic - input api
@@ -32,7 +34,7 @@ logsource:
   service: normalized
 detection:
   s1:
-    target.hostname|re: .+
+    device_join.hostname|re: .+
   s2:
     metadata.event_type: USER_CREATION
   s3:
@@ -62,6 +64,7 @@ correlation:
   rules:
   - f5_bigip_privileged_api_abuse_api
   - f5_bigip_privileged_api_abuse_post
-  group-by:
-  - target.hostname
+  group-by: [appliance]
+  aliases:
+    appliance: {"f5_bigip_privileged_api_abuse_api": "target.hostname", "f5_bigip_privileged_api_abuse_post": "device_join.hostname"}
   timespan: 20m

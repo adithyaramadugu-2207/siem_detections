@@ -1,5 +1,7 @@
 // Description: Netsh requests disabling all Windows firewall profiles.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1686.003
+// Technique scope: Windows Host Firewall (Direct)
 // Rule name: Netsh requests disabling all Windows firewall profiles
 // Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
 // Event filters: ObjectType = "Process", EventType = "Process Creation"
@@ -9,7 +11,6 @@
 // Rationale: Host traffic filtering may be removed across every network profile.
 // Source: Process creation with complete executable path, host and arguments.
 // Tuning: Check troubleshooting approvals and verify immediate re-enablement.
-// MITRE ATT&CK: T1686.003
 // Enterprise visibility: Direct
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "netsh.exe" AND TgtProcCmdLine ContainsCIS "advfirewall" AND TgtProcCmdLine ContainsCIS "allprofiles" AND TgtProcCmdLine ContainsCIS "state off"

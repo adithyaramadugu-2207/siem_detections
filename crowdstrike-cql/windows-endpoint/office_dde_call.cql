@@ -1,5 +1,7 @@
 // Description: Office launches PowerShell referencing Excel DDE channel initiation and command execution.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1559.002
+// Technique scope: Dynamic Data Exchange (Partial)
 // Rule name: Office launches PowerShell referencing Excel DDE channel initiation and command execution
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: An unexpected document may dispatch commands through an automation channel.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Check approved finance workflows, actual DDE traffic and downstream process activity.
-// MITRE ATT&CK: T1559.002
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

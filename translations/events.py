@@ -29,6 +29,18 @@ def normalize(tag, event, keys):
     """Return an ingest row. Map event time to the destination's native timestamp."""
     if not event.get(ID) or type(event.get(TIME)) is not int:
         raise ValueError('Event ID and integer epoch seconds are required')
+    event = dict(event)
+    kind = event.get('metadata.event_type')
+    if event.get('principal.platform') == 'IPADOS':
+        event['principal.platform'] = 'IOS'
+    for key, path in (
+        ('device_join.ip', 'target.ip' if kind in ('USER_LOGIN', 'NETWORK_HTTP') else 'principal.ip'),
+        ('device_join.hostname', 'principal.hostname' if kind == 'NETWORK_CONNECTION' else 'target.hostname'),
+    ):
+        if key in keys:
+            event.pop(key, None)
+            if event.get(path):
+                event[key] = event[path]
     result = {'d_source': tag, 'd_body': json.dumps(event, separators=(',', ':'))}
     for k in keys:
         v = event.get(k)

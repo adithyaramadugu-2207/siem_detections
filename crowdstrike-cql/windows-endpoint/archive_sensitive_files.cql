@@ -1,5 +1,7 @@
 // Description: 7-Zip requests password protected archive creation involving Documents.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1560.001
+// Technique scope: Archive via Utility (Partial)
 // Rule name: 7-Zip requests password protected archive creation involving Documents
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Protected staging may precede file transfer.
 // Source: Process creation with complete executable path, host and arguments.
 // Tuning: Check approved backup tools and avoid copying command lines with passwords.
-// MITRE ATT&CK: T1560.001
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

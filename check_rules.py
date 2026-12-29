@@ -77,7 +77,7 @@ assert set(names) == {name for _, name in sigma}
 for folder in ('sigma-rules', 'kill-chain'):
     for p in Path(folder).rglob('*.yml'):
         text = p.read_text(encoding='utf8')
-        assert text.startswith('# Rule name: ' + titles[p.stem] + '\n# Prerequisites: '), p
+        assert re.match(r'# Description: [^\n]+\n# MITRE ATT&CK: [^\n]+\n# Rule name: ' + re.escape(titles[p.stem]) + r'\n# Prerequisites: ', text), p
         assert 'title: ' + json.dumps(titles[p.stem], ensure_ascii=False) in text.splitlines(), p
 assert sigma == sets[0], sigma ^ sets[0]
 indexed = re.findall(r'^\| `(\w+)` \| `([\w-]+)` \| (SIEM Only|SIEM \+ EDR) \|',readme,re.M)

@@ -1,4 +1,6 @@
+// Description: Command line references a public repository download.
+// MITRE ATT&CK: T1105 Ingress Tool Transfer (Partial)
 // Family: resdev_endpoint_tool_acquisition_public_repo
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(git|curl|wget|powershell|pwsh|certutil)(\.exe)?$") and (ProcessCommandLine matches regex @"(?i)(raw\.githubusercontent\.com|gist\.githubusercontent\.com|pastebin\.com/raw|github\.com/.*/releases/download)"))
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])(git|curl|wget|powershell|pwsh|certutil)(\.exe)?$") and (ProcessCommandLine matches regex @"(?i)(raw\.githubusercontent\.com|gist\.githubusercontent\.com|pastebin\.com/raw|github\.com/.*/releases/download)"))

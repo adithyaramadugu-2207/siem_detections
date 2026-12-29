@@ -1,5 +1,7 @@
 // Description: PowerShell combines Base64 decoding with a managed assembly load and entry point invocation.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1620
+// Technique scope: Reflective Code Loading (Partial)
 // Rule name: PowerShell combines Base64 decoding with a managed assembly load and entry point invocation
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: This combination suggests in-memory execution of decoded code.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Review signed deployment wrappers and test harnesses. Confirm the decoded bytes flow into the loader using script block logs.
-// MITRE ATT&CK: T1620
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

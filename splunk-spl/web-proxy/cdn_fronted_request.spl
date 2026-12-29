@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A successful CDN request pairs a trusted TLS name with a malicious HTTP authority in a different registered domain. ```
+``` MITRE ATT&CK: T1090.004 Domain Fronting (Partial) ```
 | where (d_source="proxy" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^DecryptedCdnRequest$")) AND (isnotnull(d_namerelation) AND match(d_namerelation, "(?i)^different_registered_domains$")) AND (isnotnull(d_snitrust) AND match(d_snitrust, "(?i)^trusted$")) AND (isnotnull(d_authorityverdict) AND match(d_authorityverdict, "(?i)^malicious$")) AND (isnotnull(d_connectionreuse) AND match(d_connectionreuse, "(?i)^false$")) AND (isnotnull(d_statusclass) AND match(d_statusclass, "(?i)^2xx$")) AND (isnotnull(d_authority) AND match(d_authority, "^[a-z0-9.-]+$")) AND (isnotnull(d_clientip) AND match(d_clientip, ".+")) AND (isnotnull(d_sni) AND match(d_sni, ".+"))))
 | table _time d_source d_body

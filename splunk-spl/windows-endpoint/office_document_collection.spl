@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Office references recursive spreadsheet collection and copying with public storage. ```
+``` MITRE ATT&CK: T1119 Automated Collection (Partial) ```
 | where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\powershell\\.exe$")) AND ((isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\winword\\.exe$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\excel\\.exe$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\powerpnt\\.exe$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\outlook\\.exe$"))) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i)Get-ChildItem")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)-Recurse")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)Copy-Item")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\*\\.xlsx")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\\\Users\\\\Public")))))
 | table _time d_source d_body

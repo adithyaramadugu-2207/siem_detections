@@ -1,5 +1,7 @@
 // Description: Event utility requests disabling the PowerShell Operational channel.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1685.001
+// Technique scope: Disable or Modify Windows Event Log (Direct)
 // Rule name: Event utility requests disabling the PowerShell Operational channel
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Loss of security audit events can conceal later activity.
 // Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Check maintenance windows and confirm the resulting channel state.
-// MITRE ATT&CK: T1685.001
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

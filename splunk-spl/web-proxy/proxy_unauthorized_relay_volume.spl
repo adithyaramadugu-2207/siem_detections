@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A client sustains high bidirectional traffic to a confirmed residential proxy relay without authorization. ```
+``` MITRE ATT&CK: T1496.002 Bandwidth Hijacking (Partial) ```
 | where (d_source="proxy.proxy_windows" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^RelayTrafficWindow$")) AND (isnotnull(d_role) AND match(d_role, "(?i)^residential_relay$")) AND (isnotnull(d_approval) AND match(d_approval, "(?i)^unapproved$")) AND (isnotnull(d_bidirectionalvolume) AND match(d_bidirectionalvolume, "(?i)^high$")) AND (isnotnull(d_activeminutes) AND match(d_activeminutes, "^([5-9]|10)$")) AND (isnotnull(d_client) AND match(d_client, ".+")) AND (isnotnull(d_service) AND match(d_service, ".+"))))
 | table _time d_source d_body

@@ -1,5 +1,7 @@
 // Description: Office launches PowerShell referencing text decoding and a binary write in temporary storage.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1027.013
+// Technique scope: Encrypted/Encoded File (Partial)
 // Rule name: Office launches PowerShell referencing text decoding and a binary write in temporary storage
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A document may reconstruct an encoded file on disk.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Check the decoded file type and exclude approved document extraction.
-// MITRE ATT&CK: T1027.013
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

@@ -1,5 +1,7 @@
 // Description: PowerShell references a named file stream in shared storage.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1564.004
+// Technique scope: NTFS File Attributes (Partial)
 // Rule name: PowerShell references a named file stream in shared storage
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Alternate streams can hide content from ordinary file listings.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Inspect the actual stream name and exclude legitimate origin metadata.
-// MITRE ATT&CK: T1564.004
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

@@ -1,3 +1,5 @@
+/* Description: Candidate events only. One user generates at least 75 download or sync events across 50 or more file paths in 30 minutes. */
+/* MITRE ATT&CK: Context only (no Enterprise technique assigned) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'udm.normalized' AND ((("d_target_file_full_path" IS NOT NULL) AND ("d_target_file_full_path" MATCHES '.*(?:.+).*')) AND (("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Office 365|M365|SharePoint|OneDrive|Google Workspace|Google Drive).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" IMATCHES '.*(?:(FileDownloaded|FileSyncDownloadedFull|download)).*'))))

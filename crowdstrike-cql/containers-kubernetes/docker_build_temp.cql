@@ -1,5 +1,7 @@
 // Description: Docker build arguments reference a tagged image and shared memory.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1612
+// Technique scope: Build Image on Host (Direct)
 // Rule name: Docker build arguments reference a tagged image and shared memory
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Containers kubernetes
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: An ephemeral build context can obscure image provenance.
 // Source: Linux process creation with host, target image and arguments.
 // Tuning: Check the actual build context and approved CI agents.
-// MITRE ATT&CK: T1612
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

@@ -1,3 +1,5 @@
+/* Description: A malicious attachment adds unreachable blocks around an unchanged execution path. */
+/* MITRE ATT&CK: T1027.016 Junk Code Insertion (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'evidence_attachmentcomparison' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^AttachmentComparison$).*')) AND (("d_evidenceid" IS NOT NULL) AND ("d_evidenceid" MATCHES '.*(?:.+).*')) AND (("d_sandboxverdict" IS NOT NULL) AND ("d_sandboxverdict" IMATCHES '.*(?:^malicious$).*')) AND (("d_referencematch" IS NOT NULL) AND ("d_referencematch" IMATCHES '.*(?:^verified$).*')) AND (("d_newblocks" IS NOT NULL) AND ("d_newblocks" IMATCHES '.*(?:^unreachable$).*')) AND (("d_addedblockcount" IS NOT NULL) AND ("d_addedblockcount" MATCHES '.*(?:^([2-9][0-9]|[1-9][0-9]{2,})$).*')) AND (("d_reachabletrace" IS NOT NULL) AND ("d_reachabletrace" IMATCHES '.*(?:^unchanged$).*'))))

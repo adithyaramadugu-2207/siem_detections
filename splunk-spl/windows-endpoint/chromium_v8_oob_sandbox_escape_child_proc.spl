@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Chromium browser launches a shell, script host or transfer utility. ```
+``` MITRE ATT&CK: T1203 Exploitation for Client Execution (Partial) ```
 | where (d_source="udm" AND ((isnotnull(d_principal_process_file_full_path) AND match(d_principal_process_file_full_path, "(?i)(^|[\\\\/])(chrome\\.exe|msedge\\.exe|brave\\.exe|chrome|msedge|brave)$")) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(^|[\\\\/])(cmd\\.exe|powershell\\.exe|pwsh\\.exe|mshta\\.exe|rundll32\\.exe|wscript\\.exe|sh|bash|curl)$")))))
 | table _time d_source d_body

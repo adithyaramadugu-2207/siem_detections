@@ -1,5 +1,7 @@
 // Description: A Windows port forwarding rule targets remote desktop traffic.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1090.001
+// Technique scope: Internal Proxy (Partial)
 // Rule name: Windows port forwarding rule targets remote desktop traffic
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: An unexpected local relay can obscure the origin of remote access.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Verify destination, effective listener and approved management gateways.
-// MITRE ATT&CK: T1090.001
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

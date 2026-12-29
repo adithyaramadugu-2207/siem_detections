@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: An unexpected administrator registers a transport agent on a protected Exchange server. ```
+``` MITRE ATT&CK: T1505.002 Transport Agent (Direct) ```
 | where (d_source="udm.normalized" AND (isnotnull(d_ref_exchange_server_audit) AND isnotnull(d_ref_protected_exchange_servers) AND isnotnull(d_ref_transport_deployers) AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_target_resource_name) AND match(d_target_resource_name, ".+")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_ref_exchange_server_audit) AND match(d_ref_exchange_server_audit, "(?i)^true$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^Install-TransportAgent$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_ref_protected_exchange_servers) AND match(d_ref_protected_exchange_servers, "(?i)^true$")) AND (isnotnull(d_ref_transport_deployers) AND match(d_ref_transport_deployers, "(?i)^false$")))))
 | table _time d_source d_body

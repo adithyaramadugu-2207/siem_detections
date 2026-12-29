@@ -1,5 +1,7 @@
 // Description: Search utility looks for password references in Bash history.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1552.003
+// Technique scope: Shell History (Direct)
 // Rule name: Search utility looks for password references in Bash history
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Historical command arguments can contain credentials.
 // Source: Unix process creation with host, full executable path and original arguments.
 // Tuning: Identify approved secret scanning. Protect the matching output.
-// MITRE ATT&CK: T1552.003
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

@@ -1,3 +1,5 @@
+/* Description: An unapproved configuration change disables healthy cryptographic hardware. */
+/* MITRE ATT&CK: T1600.002 Disable Crypto Hardware (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'evidence_devicepolicyaudit' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^DevicePolicyAudit$).*')) AND (("d_evidenceid" IS NOT NULL) AND ("d_evidenceid" MATCHES '.*(?:.+).*')) AND (("d_setting" IS NOT NULL) AND ("d_setting" IMATCHES '.*(?:^crypto_hardware$).*')) AND (("d_before" IS NOT NULL) AND ("d_before" IMATCHES '.*(?:^enabled$).*')) AND (("d_after" IS NOT NULL) AND ("d_after" IMATCHES '.*(?:^disabled$).*')) AND (("d_changeapproval" IS NOT NULL) AND ("d_changeapproval" IMATCHES '.*(?:^unapproved$).*')) AND (("d_hardwarehealth" IS NOT NULL) AND ("d_hardwarehealth" IMATCHES '.*(?:^healthy$).*')) AND (("d_effectivestate" IS NOT NULL) AND ("d_effectivestate" IMATCHES '.*(?:^verified$).*'))))

@@ -1,3 +1,5 @@
+/* Description: Office or a script host creates a thread in a sensitive Windows process. */
+/* MITRE ATT&CK: T1055 Process Injection (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^WINDOWS_SYSMON$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^8$).*')) AND (("d_principal_process_file_full_path" IS NOT NULL) AND ("d_principal_process_file_full_path" IMATCHES '.*(?:(^|[\\/])(winword|excel|mshta|wscript|cscript|powershell|pwsh)\.exe$).*')) AND (("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:(^|[\\/])(lsass|winlogon|services|svchost|explorer)\.exe$).*'))))

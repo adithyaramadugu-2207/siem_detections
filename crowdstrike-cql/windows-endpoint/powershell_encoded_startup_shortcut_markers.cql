@@ -1,5 +1,7 @@
 // Description: PowerShell references saving a startup shortcut with encoded command arguments. Verify the resulting state and review the initiating process and user.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1547.009
+// Technique scope: Shortcut Modification (Partial)
 // Rule name: PowerShell references saving a startup shortcut with encoded command arguments
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: The shortcut may run a program during future user sign-ins.
 // Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Inspect the saved link target and verify software deployment provenance.
-// MITRE ATT&CK: T1547.009
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

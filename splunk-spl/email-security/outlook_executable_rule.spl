@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: An enabled Outlook rule has a decoded program-launch or script action. ```
+``` MITRE ATT&CK: T1137.005 Outlook Rules (Direct) ```
 | where (d_source="udm.normalized" AND (isnotnull(d_ref_committed_inbox_rule_changes) AND isnotnull(d_ref_enabled_executable_rule_findings) AND isnotnull(d_ref_mailbox_rule_auditors) AND ((isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_target_resource_name) AND match(d_target_resource_name, ".+")) AND (isnotnull(d_ref_mailbox_rule_auditors) AND match(d_ref_mailbox_rule_auditors, "(?i)^true$")) AND (isnotnull(d_ref_committed_inbox_rule_changes) AND match(d_ref_committed_inbox_rule_changes, "(?i)^true$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_ref_enabled_executable_rule_findings) AND match(d_ref_enabled_executable_rule_findings, "(?i)^true$")))))
 | table _time d_source d_body

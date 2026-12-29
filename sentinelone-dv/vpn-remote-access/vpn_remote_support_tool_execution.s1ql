@@ -1,12 +1,13 @@
 // Description: Flags remote support tools running from user or temporary directories.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1219.002
+// Technique scope: Remote Desktop Software (Partial)
 // Rule name: Remote support tools running from user or temporary directories
 // Prerequisites: SentinelOne agent with Deep Visibility event collection | VPN and remote access
 // Event filters: ObjectType = "Process", EventType = "Process Creation"
 // Query fields: ObjectType, EventType, TgtProcName, TgtProcImagePath
 // Related YARA-L rule: remote_support_tools_running_from_user_or_temporary_directories
 // Severity: HIGH
-// MITRE ATT&CK: T1219.002
 // Enterprise visibility: Partial
 
-ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName In ("anydesk.exe", "teamviewer.exe", "screenconnect.client.exe", "rustdesk.exe", "syncro.exe") AND (TgtProcImagePath ContainsCIS "\Users" OR TgtProcImagePath ContainsCIS "\Temp" OR TgtProcImagePath ContainsCIS "\Downloads" OR TgtProcImagePath ContainsCIS "\AppData")
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName In ("anydesk.exe", "teamviewer.exe", "screenconnect.client.exe", "screenconnect.exe", "teamviewerqs.exe", "teamviewer_service.exe", "anydeskmsi.exe", "rustdesk.exe", "syncro.exe") AND (TgtProcImagePath ContainsCIS "\Users" OR TgtProcImagePath ContainsCIS "\Temp" OR TgtProcImagePath ContainsCIS "\Downloads" OR TgtProcImagePath ContainsCIS "\AppData")

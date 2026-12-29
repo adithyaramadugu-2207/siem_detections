@@ -1,12 +1,13 @@
 // Description: Flags IIS worker processes launching interpreters or writing scripts and libraries to web paths.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1505.003
+// Technique scope: Web Shell (Partial)
 // Rule name: IIS worker processes launching interpreters or writing scripts and libraries to web paths
 // Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
 // Event filters: ObjectType = "Process", EventType = "Process Creation", ObjectType = "File", EventType = "File Creation"
 // Query fields: ObjectType, EventType, SrcProcName, TgtProcName, TgtFilePath
 // Related YARA-L rule: iis_worker_processes_launching_interpreters_or_writing_scripts_and_libraries_to_web_paths
 // Severity: HIGH
-// MITRE ATT&CK: T1505.003
 // Enterprise visibility: Partial
 
 (ObjectType = "Process" AND EventType = "Process Creation" AND SrcProcName = "w3wp.exe" AND TgtProcName In ("cmd.exe", "powershell.exe", "pwsh.exe", "wscript.exe", "cscript.exe", "certutil.exe", "rundll32.exe")) OR (ObjectType = "File" AND EventType = "File Creation" AND SrcProcName = "w3wp.exe" AND (TgtFilePath ContainsCIS "_layouts" OR TgtFilePath ContainsCIS "inetpub" OR TgtFilePath ContainsCIS "WebServerExtensions") AND (TgtFilePath EndsWithCIS ".aspx" OR TgtFilePath EndsWithCIS ".ashx" OR TgtFilePath EndsWithCIS ".asmx" OR TgtFilePath EndsWithCIS ".dll" OR TgtFilePath EndsWithCIS ".ps1"))

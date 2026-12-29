@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Flags command lines referencing registry hive export or Active Directory database extraction. ```
+``` MITRE ATT&CK: T1003.002 Security Account Manager | T1003.003 NTDS (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)(reg\\s+save\\s+hklm\\\\(sam|system|security)|ntdsutil.*ifm|esentutl.*ntds\\.dit)"))))
 | table _time d_source d_body

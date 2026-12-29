@@ -1,3 +1,5 @@
+/* Description: A ransomware sample deliberately skips writable system files while modifying documents. */
+/* MITRE ATT&CK: T1679 Selective Exclusion (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'evidence_sandboxfiletrace' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^SandboxFileTrace$).*')) AND (("d_evidenceid" IS NOT NULL) AND ("d_evidenceid" MATCHES '.*(?:.+).*')) AND (("d_sampleverdict" IS NOT NULL) AND ("d_sampleverdict" IMATCHES '.*(?:^ransomware$).*')) AND (("d_changeddocuments" IS NOT NULL) AND ("d_changeddocuments" MATCHES '.*(?:^([2-9][0-9]|[1-9][0-9]{2,})$).*')) AND (("d_skippedsystemfiles" IS NOT NULL) AND ("d_skippedsystemfiles" MATCHES '.*(?:^[1-9][0-9]+$).*')) AND (("d_exclusionbranch" IS NOT NULL) AND ("d_exclusionbranch" IMATCHES '.*(?:^observed$).*')) AND (("d_skippedfileswritable" IS NOT NULL) AND ("d_skippedfileswritable" IMATCHES '.*(?:^true$).*'))))

@@ -1,5 +1,7 @@
+// Description: Flags command lines piping curl or wget output to an interpreter.
+// MITRE ATT&CK: T1059.004 Unix Shell | T1105 Ingress Tool Transfer (Partial)
 // Family: linux_curl_wget_pipe_to_shell
 DetectionEvents_CL
 | extend evt = parse_json(EventJson)
-| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)(curl|wget).*\|\s*(sh|bash|python|perl)"))))
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\b(curl|wget)\b.*\|\s*((/usr)?/bin/)?(sh|bash|dash|zsh|python[23]?|perl)\b"))))
 | project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,5 +1,7 @@
 // Description: Reg.exe requests a Windows time provider DLL change. Verify the resulting state and review the initiating process and user.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1547.003
+// Technique scope: Time Providers (Direct)
 // Rule name: Reg.exe requests a Windows time provider DLL change
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: The time service may load the new provider with service privileges.
 // Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Baseline hypervisor guest tools and time synchronization agents.
-// MITRE ATT&CK: T1547.003
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

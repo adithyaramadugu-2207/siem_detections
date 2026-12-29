@@ -1,3 +1,5 @@
+/* Description: Candidate events only. At least three users generate consent or OAuth grant events for one application in an hour. */
+/* MITRE ATT&CK: Context only (no Enterprise technique assigned) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'udm.normalized' AND ((("d_target_application" IS NOT NULL) AND ("d_target_application" MATCHES '.*(?:.+).*')) AND (("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Entra|Azure AD|Office 365|Google Workspace).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:(Consent to application|OAuth2PermissionGrant|oauth.*grant)).*'))))

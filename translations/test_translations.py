@@ -8,6 +8,7 @@ from sigma.collection import SigmaCollection
 from common import ROOT, catalog, load, matches, roles, source
 from events import TIME, ID, correlate, dispatch, normalize, unpack
 from build import TARGETS, SHARED
+from headers import comments
 
 rows = catalog()
 here = ROOT / 'translations'
@@ -29,6 +30,10 @@ def verify_inventory():
                 assert not entry[target]
                 continue
             query = (ROOT / entry[target]).read_text(encoding='utf8')
+            header = comments(row, target, entry['Mode'] != 'single' and target != 'mde')
+            offset = query.index('\n') + 1 if target == 'spl' else 0
+            assert query.startswith(header, offset), entry[target]
+            query = query[:offset] + query[offset + len(header):]
             body = '\n'.join(x for x in query.splitlines() if not x.startswith('//'))
             assert body and '\x00' not in body and '\uFFFD' not in body, entry[target]
             assert body.startswith(dict(mde=('Device', 'union ', 'let '), sentinel='DetectionEvents_CL\n',

@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Forced registry deletion targets Windows network profiles. ```
+``` MITRE ATT&CK: T1070.007 Clear Network Connection History and Configurations (Partial) ```
 | where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\reg\\.exe$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i) delete ")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)NetworkList\\\\Profiles")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i) /f")))))
 | table _time d_source d_body

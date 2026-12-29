@@ -1,5 +1,7 @@
+// Description: Flags launches of tunneling tools such as Chisel, Ligolo, Plink or ngrok.
+// MITRE ATT&CK: T1572 Protocol Tunneling (Partial)
 // Family: vpn_rdp_tunneling_chisel_ligolo_plink
 DetectionEvents_CL
 | extend evt = parse_json(EventJson)
-| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(chisel|ligolo|plink|ngrok|frpc)(\.exe)?$"))))
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])(chisel|ligolo|plink|ngrok|frpc)(\.exe)?$"))))
 | project TimeGenerated, d_source=SourceKey, d_body=EventJson

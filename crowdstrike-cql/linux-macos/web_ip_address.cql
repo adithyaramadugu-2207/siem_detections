@@ -1,5 +1,7 @@
 // Description: A web worker directly launches ip to list interface addresses.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1016
+// Technique scope: System Network Configuration Discovery (Partial)
 // Rule name: Web worker directly launches ip to list interface addresses
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
 // Event streams: ProcessRollup2
@@ -7,7 +9,6 @@
 // Related YARA-L rule: web_worker_directly_launches_ip_to_list_interface_addresses
 // Severity: MEDIUM
 // Rationale: Direct inventory from a web worker can indicate unauthorized command execution. Success remains unverified.
-// MITRE ATT&CK: T1016
 // Enterprise visibility: Partial
 // Kill chain: Actions on Objectives
 // Data: Linux process launches with command line and parent image.

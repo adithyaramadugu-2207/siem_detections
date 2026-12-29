@@ -1,3 +1,5 @@
+/* Description: PowerShell combines Defender path exclusion discovery with an executable download request. */
+/* MITRE ATT&CK: T1564.012 File/Path Exclusions (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'windows.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:\\powershell\.exe$).*')) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:Get-MpPreference).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:ExclusionPath).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:Invoke-WebRequest).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:-OutFile).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:\.exe).*')))))

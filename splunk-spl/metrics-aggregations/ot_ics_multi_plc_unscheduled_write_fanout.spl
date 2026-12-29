@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Candidate events only. Detects coordinated OT/ICS sabotage where a single source IP issues industrial write/setpoint commands to >=3 distinct PLCs/RTUs within 10m. ```
+``` MITRE ATT&CK: Context only (no Enterprise technique assigned) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_target_ip) AND match(d_target_ip, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND ((isnotnull(d_network_application_protocol) AND match(d_network_application_protocol, "(?i)^MODBUS$")) OR (isnotnull(d_network_application_protocol) AND match(d_network_application_protocol, "(?i)^DNP3$")) OR (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)\\b(modbus|dnp3|s7comm|opc.?ua|enip)\\b"))) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)(write|setpoint|coil|register|modify)"))))
 | table _time d_source d_body

@@ -1,3 +1,5 @@
+# Description: ONLYOFFICE or DocumentServer process launches a shell or transfer utility.
+# MITRE ATT&CK: T1190 Exploit Public-Facing Application (Partial)
 # Rule name: ONLYOFFICE or DocumentServer process launches a shell or transfer utility
 # Prerequisites: Sigma backend | Linux or macOS | Endpoint process creation with image and command line
 # Log source mapping: flattened UDM | selection
@@ -20,7 +22,7 @@ detection:
   s3:
     principal.process.file.full_path|re: (?i)(onlyoffice|documentserver|docservice)
   s4:
-    target.process.file.full_path|re: (?i)(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe|curl|wget)$
+    target.process.file.full_path|re: "(?i)(^|[\\\\/])(sh|bash|dash|zsh|ksh|fish|cmd\\.exe|powershell\\.exe|pwsh\\.exe|curl|wget)$"
   condition: s1 and s2 and s3 and s4
 falsepositives:
 - "Package installation or configuration management. Verify effective user, parent process, binary provenance and destination path."

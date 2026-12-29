@@ -1,3 +1,5 @@
+/* Description: A network appliance activates an unapproved key strength policy below its baseline. */
+/* MITRE ATT&CK: T1600.001 Reduce Key Space (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'evidence_devicepolicyaudit' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^DevicePolicyAudit$).*')) AND (("d_evidenceid" IS NOT NULL) AND ("d_evidenceid" MATCHES '.*(?:.+).*')) AND (("d_setting" IS NOT NULL) AND ("d_setting" IMATCHES '.*(?:^key_strength$).*')) AND (("d_before" IS NOT NULL) AND ("d_before" IMATCHES '.*(?:^compliant$).*')) AND (("d_after" IS NOT NULL) AND ("d_after" IMATCHES '.*(?:^below_policy$).*')) AND (("d_changeapproval" IS NOT NULL) AND ("d_changeapproval" IMATCHES '.*(?:^unapproved$).*')) AND (("d_effectivestate" IS NOT NULL) AND ("d_effectivestate" IMATCHES '.*(?:^verified$).*'))))

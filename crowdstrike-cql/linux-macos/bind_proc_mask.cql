@@ -1,5 +1,7 @@
 // Description: Bind mount references the null device and a procfs path.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1564.013
+// Technique scope: Bind Mounts (Partial)
 // Rule name: Bind mount references the null device and a procfs path
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A procfs entry may become hidden from inspection.
 // Source: Linux process creation with host, target image and arguments.
 // Tuning: Check mount direction, namespaces and legitimate container isolation.
-// MITRE ATT&CK: T1564.013
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

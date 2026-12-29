@@ -1,11 +1,12 @@
 // Description: CI runner child references account changes or cloud identity commands.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1098
+// Technique scope: Account Manipulation (Partial)
 // Rule name: CI runner child references account changes or cloud identity commands
 // Prerequisites: CrowdStrike Falcon LogScale | source-control | Runner host process creation with parent and arguments
 // Related YARA-L rule: cicd_self_hosted_runner_persistence
 // Scope: Validate parent context and expected administrative activity.
 // Severity: HIGH
-// MITRE ATT&CK: T1098
 // Enterprise visibility: Partial
 // Tuning: Review the account modification branch separately from cloud discovery.
 

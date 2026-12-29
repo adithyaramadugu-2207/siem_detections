@@ -1,5 +1,7 @@
 // Description: Reg.exe requests a write to the LSA Authentication Packages value. Verify the resulting state and review the initiating process and user.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1547.002
+// Technique scope: Authentication Package (Direct)
 // Rule name: Reg.exe requests a write to the LSA Authentication Packages value
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: New authentication packages can execute in a privileged security process.
 // Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Compare the package list with the host baseline and verify signers after approved SSO changes.
-// MITRE ATT&CK: T1547.002
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

@@ -1,3 +1,5 @@
+/* Description: An actor outside the approved publisher list requests creation or modification of a Bedrock agent action group. */
+/* MITRE ATT&CK: Context only (no Enterprise technique assigned) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'udm.normalized' AND (("d_ref_ai_agent_publishers" IS NOT NULL) AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^AWS_CLOUDTRAIL$).*')) AND (("d_target_application" IS NOT NULL) AND ("d_target_application" MATCHES '.*(?:^bedrock\.amazonaws\.com$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^(CreateAgentActionGroup|UpdateAgentActionGroup)$).*')) AND (("d_ref_ai_agent_publishers" IS NOT NULL) AND ("d_ref_ai_agent_publishers" IMATCHES '.*(?:^false$).*')))))

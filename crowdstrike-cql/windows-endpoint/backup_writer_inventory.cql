@@ -1,5 +1,7 @@
 // Description: Office requests Volume Shadow Copy writer inventory.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1518.002
+// Technique scope: Backup Software Discovery (Partial)
 // Rule name: Office requests Volume Shadow Copy writer inventory
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Registered writers may reveal backup components.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Confirm observed writers and approved backup diagnostics.
-// MITRE ATT&CK: T1518.002
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

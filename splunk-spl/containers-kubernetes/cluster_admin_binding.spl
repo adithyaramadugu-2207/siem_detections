@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Kubernetes cluster-admin binding created. ```
+``` MITRE ATT&CK: T1098.006 Additional Container Cluster Roles (Direct) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_metadata_id) AND match(d_metadata_id, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^KUBERNETES_AUDIT$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)/clusterrolebindings(\\?|$)")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "^ResponseComplete$")) AND (isnotnull(d_target_group_group_display_name) AND match(d_target_group_group_display_name, "^cluster-admin$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^create$"))))
 | table _time d_source d_body

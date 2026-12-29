@@ -1,3 +1,5 @@
+/* Description: Confluence records a restricted space export by an actor outside the approved exporter inventory. */
+/* MITRE ATT&CK: T1213.001 Confluence (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'confluence.audit' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^Space export$).*')) AND (("d_spacesensitivity" IS NOT NULL) AND ("d_spacesensitivity" IMATCHES '.*(?:^restricted$).*')) AND (("d_exportapproval" IS NOT NULL) AND ("d_exportapproval" IMATCHES '.*(?:^unapproved$).*')) AND (("d_actorid" IS NOT NULL) AND ("d_actorid" MATCHES '.*(?:.+).*')) AND (("d_spacekey" IS NOT NULL) AND ("d_spacekey" MATCHES '.*(?:.+).*'))))

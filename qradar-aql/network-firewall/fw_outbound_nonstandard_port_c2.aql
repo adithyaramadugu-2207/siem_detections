@@ -1,3 +1,5 @@
+/* Description: Candidate events only. Counts at least 50 allowed high-port connections between the same IP pair. */
+/* MITRE ATT&CK: T1571 Non-Standard Port (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'udm.normalized' AND ((("d_target_ip" IS NOT NULL) AND ("d_target_ip" MATCHES '.*(?:.+).*')) AND (("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_CONNECTION$).*')) AND (("d_network_direction" IS NOT NULL) AND ("d_network_direction" IMATCHES '.*(?:^OUTBOUND$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_target_port" IS NOT NULL) AND "d_target_port" > 1024) AND NOT ((("d_target_port" IS NOT NULL) AND "d_target_port" = 8080)) AND NOT ((("d_target_port" IS NOT NULL) AND "d_target_port" = 8443))))

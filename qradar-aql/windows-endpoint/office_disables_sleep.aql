@@ -1,3 +1,5 @@
+/* Description: Office requests disabling the AC standby timeout. */
+/* MITRE ATT&CK: T1653 Power Settings (Direct) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'windows.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:\\powercfg\.exe$).*')) AND ((("d_parentimage" IS NOT NULL) AND ("d_parentimage" IMATCHES '.*(?:\\winword\.exe$).*')) OR (("d_parentimage" IS NOT NULL) AND ("d_parentimage" IMATCHES '.*(?:\\excel\.exe$).*')) OR (("d_parentimage" IS NOT NULL) AND ("d_parentimage" IMATCHES '.*(?:\\powerpnt\.exe$).*')) OR (("d_parentimage" IS NOT NULL) AND ("d_parentimage" IMATCHES '.*(?:\\outlook\.exe$).*'))) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:standby-timeout-ac 0).*'))))

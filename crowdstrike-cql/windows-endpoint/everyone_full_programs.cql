@@ -1,5 +1,7 @@
 // Description: Recursive ACL change under Program Files references Everyone and full access.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1222.001
+// Technique scope: Windows Permissions (Partial)
 // Rule name: Recursive ACL change under Program Files references Everyone and full access
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Broad write rights can compromise executable integrity.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Review effective ACL and approved installer changes.
-// MITRE ATT&CK: T1222.001
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

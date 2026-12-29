@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Flags VPN gateway account or configuration changes from outside private IPv4 ranges. ```
+``` MITRE ATT&CK: T1098 Account Manipulation (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)GlobalProtect|NetScaler|ASA|FortiOS|Ivanti|SMA")) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^SETTING_MODIFICATION$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_CREATION$"))) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND NOT (((isnotnull(d_principal_ip) AND match(d_principal_ip, "^10\\.")) OR (isnotnull(d_principal_ip) AND match(d_principal_ip, "^172\\.(1[6-9]|2[0-9]|3[01])\\.")) OR (isnotnull(d_principal_ip) AND match(d_principal_ip, "^192\\.168\\."))))))
 | table _time d_source d_body

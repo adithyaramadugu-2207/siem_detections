@@ -1,5 +1,7 @@
 // Description: PowerShell references an explicit HTTP proxy alongside download and upload calls and evaluation.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1090.002
+// Technique scope: External Proxy (Partial)
 // Rule name: PowerShell references an explicit HTTP proxy alongside download and upload calls and evaluation
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A proxy may relay remote tasks and responses.
 // Source: Windows process creation with hostname, image path and full arguments.
 // Tuning: Exclude managed proxy scripts and confirm the relay is external and carried the tasking.
-// MITRE ATT&CK: T1090.002
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

@@ -1,12 +1,13 @@
 // Description: Flags SQL Server launching a command shell, PowerShell or Windows Script Host.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1059
+// Technique scope: Command and Scripting Interpreter (Partial)
 // Rule name: SQL Server launching a command shell, PowerShell or Windows Script Host
 // Prerequisites: Google SecOps | Database, DLP and storage | Endpoint process creation with image and command line
 // UDM events and products: PROCESS_LAUNCH
 // Required UDM fields: metadata.event_type, principal.process.file.full_path, target.process.file.full_path, metadata.id
 // Severity: HIGH
 // Match window: 5m
-// MITRE ATT&CK: T1059
 // Enterprise visibility: Partial
 // Triage: Database migrations or privileged maintenance. Verify SQL text, principal, success status and approved session.
 
@@ -20,8 +21,8 @@ rule sql_server_launching_a_command_shell_powershell_or_windows_script_host {
 
   events:
     $e.metadata.event_type = "PROCESS_LAUNCH"
-    $e.principal.process.file.full_path = /sqlservr\.exe$/ nocase
-    $e.target.process.file.full_path = /(cmd|powershell|wscript)\.exe$/ nocase
+    $e.principal.process.file.full_path = /(^|[\\\/])sqlservr\.exe$/ nocase
+    $e.target.process.file.full_path = /(^|[\\\/])(cmd|powershell|wscript)\.exe$/ nocase
     $e.metadata.id = $event_id
 
   match:

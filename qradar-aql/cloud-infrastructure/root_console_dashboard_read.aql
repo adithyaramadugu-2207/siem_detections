@@ -1,3 +1,5 @@
+/* Description: CloudTrail records a successful CloudWatch dashboard read using root console session credentials. */
+/* MITRE ATT&CK: T1538 Cloud Service Dashboard (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'aws.cloudtrail' AND ((("d_eventname" IS NOT NULL) AND ("d_eventname" IMATCHES '.*(?:^GetDashboard$).*')) AND (("d_eventsource" IS NOT NULL) AND ("d_eventsource" IMATCHES '.*(?:^monitoring\.amazonaws\.com$).*')) AND (("d_useridentity_type" IS NOT NULL) AND ("d_useridentity_type" IMATCHES '.*(?:^Root$).*')) AND (("d_sessioncredentialfromconsole" IS NOT NULL) AND ("d_sessioncredentialfromconsole" IMATCHES '.*(?:^true$).*')) AND (("d_readresult" IS NOT NULL) AND ("d_readresult" IMATCHES '.*(?:^success$).*')) AND (("d_useridentity_arn" IS NOT NULL) AND ("d_useridentity_arn" MATCHES '.*(?:^arn:aws:iam::[0-9]{12}:root$).*')) AND (("d_requestparameters_dashboardname" IS NOT NULL) AND ("d_requestparameters_dashboardname" MATCHES '.*(?:.+).*'))))

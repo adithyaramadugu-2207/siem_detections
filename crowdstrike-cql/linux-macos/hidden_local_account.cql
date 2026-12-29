@@ -1,5 +1,7 @@
 // Description: Directory Service marks a local account as hidden.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1564.002
+// Technique scope: Hidden Users (Direct)
 // Rule name: Directory Service marks a local account as hidden
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux or macOS
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Hiding an account can conceal persistent access.
 // Source: macos process creation with host, target image and arguments.
 // Tuning: Validate management service accounts against provisioning records.
-// MITRE ATT&CK: T1564.002
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

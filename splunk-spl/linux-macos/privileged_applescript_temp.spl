@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: AppleScript requests administrator privileges for a shell action referencing a temporary path. ```
+``` MITRE ATT&CK: T1548.004 Elevated Execution with Prompt (Direct) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(^|[\\\\/])osascript$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)do\\s+shell\\s+script")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)with\\s+administrator\\s+privileges")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)/tmp/"))))
 | table _time d_source d_body

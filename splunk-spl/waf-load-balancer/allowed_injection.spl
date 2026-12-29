@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: WAF permits an injection pattern on an externally served application. ```
+``` MITRE ATT&CK: T1190 Exploit Public-Facing Application (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_network_http_response_code) AND tonumber(d_network_http_response_code) = 200) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)(union(\\s|%20|\\+)+select|%2e%2e%2f.*etc%2fpasswd)"))))
 | table _time d_source d_body

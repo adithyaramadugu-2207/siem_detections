@@ -1,5 +1,7 @@
 // Description: Systemd enables a timer unit from a temporary location.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1053.006
+// Technique scope: Systemd Timers (Direct)
 // Rule name: Systemd enables a timer unit from a temporary location
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A staged timer can schedule recurring execution.
 // Source: Unix process creation with host, full executable path and original arguments.
 // Tuning: Check temporary build hosts and the associated service unit.
-// MITRE ATT&CK: T1053.006
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

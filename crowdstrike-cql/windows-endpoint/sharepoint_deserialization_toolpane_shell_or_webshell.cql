@@ -1,11 +1,12 @@
 // Description: IIS worker writes or modifies a script or library in a SharePoint path.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1505.003
+// Technique scope: Web Shell (Partial)
 // Rule name: IIS worker writes or modifies a script or library in a SharePoint path
 // Prerequisites: CrowdStrike Falcon LogScale | windows-endpoint | Windows file creation and modification with source process
 // Related YARA-L rule: sharepoint_deserialization_toolpane_shell_or_webshell
 // Scope: Validate parent context and expected administrative activity.
 // Severity: CRITICAL
-// MITRE ATT&CK: T1505.003
 // Enterprise visibility: Partial
 // Tuning: Exclude approved SharePoint deployments. Inspect the changed script or library.
 

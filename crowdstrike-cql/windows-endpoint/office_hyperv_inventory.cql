@@ -1,5 +1,7 @@
 // Description: Office references Hyper-V machine state enumeration.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1673
+// Technique scope: Virtual Machine Discovery (Partial)
 // Rule name: Office references Hyper-V machine state enumeration
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Virtual workload information can guide follow-on targeting.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Check the Hyper-V module, operator and authorized reporting.
-// MITRE ATT&CK: T1673
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

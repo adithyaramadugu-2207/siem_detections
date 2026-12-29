@@ -1,5 +1,7 @@
 // Description: PowerShell references a thread context change with suspension, remote memory writing and resumption.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1055.003
+// Technique scope: Thread Execution Hijacking (Partial)
 // Rule name: PowerShell references a thread context change with suspension, remote memory writing and resumption
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: This combination can indicate an attempt to redirect execution in a live thread.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Exclude approved debugger tests. Confirm the target thread existed before the write and resumed at the modified address.
-// MITRE ATT&CK: T1055.003
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

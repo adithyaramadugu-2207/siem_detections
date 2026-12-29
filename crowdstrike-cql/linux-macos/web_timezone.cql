@@ -1,5 +1,7 @@
 // Description: A web worker directly requests the system time zone using timedatectl.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1614
+// Technique scope: System Location Discovery (Partial)
 // Rule name: Web worker directly requests the system time zone using timedatectl
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
 // Event streams: ProcessRollup2
@@ -7,7 +9,6 @@
 // Related YARA-L rule: web_worker_directly_requests_the_system_time_zone_using_timedatectl
 // Severity: MEDIUM
 // Rationale: Direct inventory from a web worker can indicate unauthorized command execution. Success remains unverified.
-// MITRE ATT&CK: T1614
 // Enterprise visibility: Partial
 // Kill chain: Actions on Objectives
 // Data: Linux process launches with command line and parent image.

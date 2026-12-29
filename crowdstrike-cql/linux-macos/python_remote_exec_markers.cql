@@ -1,5 +1,7 @@
 // Description: Inline Python combines network retrieval with dynamic execution markers.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1059.006
+// Technique scope: Python (Partial)
 // Rule name: Inline Python combines network retrieval with dynamic execution markers
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: The interpreter may execute unreviewed remote content.
 // Source: Linux process creation with host, target image and arguments.
 // Tuning: Confirm data flow and approved bootstrap tooling.
-// MITRE ATT&CK: T1059.006
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

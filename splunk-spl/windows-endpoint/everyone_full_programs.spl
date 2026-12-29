@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Recursive ACL change under Program Files references Everyone and full access. ```
+``` MITRE ATT&CK: T1222.001 Windows Permissions (Partial) ```
 | where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\icacls\\.exe$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i)/grant")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)Everyone:F")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)/T")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\\\Program Files")))))
 | table _time d_source d_body

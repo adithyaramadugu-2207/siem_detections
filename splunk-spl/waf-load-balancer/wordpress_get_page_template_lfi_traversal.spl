@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: PHP traversal in a WordPress pagename request returns HTTP 200 or 302. ```
+``` MITRE ATT&CK: T1190 Exploit Public-Facing Application (Partial) ```
 | where (d_source="udm" AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND ((isnotnull(d_network_http_response_code) AND tonumber(d_network_http_response_code) = 200) OR (isnotnull(d_network_http_response_code) AND tonumber(d_network_http_response_code) = 302)) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)(^|[?&])pagename=[^&#]*(%252e%252e|%2e%2e|\\.\\.)[^&#]*\\.php"))))
 | table _time d_source d_body

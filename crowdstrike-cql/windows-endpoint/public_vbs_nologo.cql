@@ -1,5 +1,7 @@
 // Description: Console script host runs a public profile VBScript without its banner.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1059.005
+// Technique scope: Visual Basic (Direct)
 // Rule name: Console script host runs a public profile VBScript without its banner
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Shared storage allows script substitution.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Check deployment logon scripts and file provenance.
-// MITRE ATT&CK: T1059.005
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

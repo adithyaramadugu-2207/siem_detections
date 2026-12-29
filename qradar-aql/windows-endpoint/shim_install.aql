@@ -1,3 +1,5 @@
+/* Description: Quiet shim database installation references a temporary file. */
+/* MITRE ATT&CK: T1546.011 Application Shimming (Direct) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) AND (("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:(^|[\\/])sdbinst\.exe$).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:\s+-q\s+).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:\\Temp\\).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:\.sdb\b).*')) AND NOT ((("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:\s-u\b).*')))))

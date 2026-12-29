@@ -1,3 +1,5 @@
+/* Description: A successful CDN request pairs a trusted TLS name with a malicious HTTP authority in a different registered domain. */
+/* MITRE ATT&CK: T1090.004 Domain Fronting (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'proxy' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^DecryptedCdnRequest$).*')) AND (("d_namerelation" IS NOT NULL) AND ("d_namerelation" IMATCHES '.*(?:^different_registered_domains$).*')) AND (("d_snitrust" IS NOT NULL) AND ("d_snitrust" IMATCHES '.*(?:^trusted$).*')) AND (("d_authorityverdict" IS NOT NULL) AND ("d_authorityverdict" IMATCHES '.*(?:^malicious$).*')) AND (("d_connectionreuse" IS NOT NULL) AND ("d_connectionreuse" IMATCHES '.*(?:^false$).*')) AND (("d_statusclass" IS NOT NULL) AND ("d_statusclass" IMATCHES '.*(?:^2xx$).*')) AND (("d_authority" IS NOT NULL) AND ("d_authority" MATCHES '.*(?:^[a-z0-9.-]+$).*')) AND (("d_clientip" IS NOT NULL) AND ("d_clientip" MATCHES '.*(?:.+).*')) AND (("d_sni" IS NOT NULL) AND ("d_sni" MATCHES '.*(?:.+).*'))))

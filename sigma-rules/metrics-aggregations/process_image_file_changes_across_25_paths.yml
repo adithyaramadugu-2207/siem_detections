@@ -1,3 +1,5 @@
+# Description: One process image on a host changes at least 25 file paths in 30 or more operations in five minutes.
+# MITRE ATT&CK: Context only (no Enterprise technique assigned)
 # Rule name: One process image on a host changes at least 25 file paths in 30 or more operations in five minutes
 # Prerequisites: Sigma backend | Metrics aggregations | Endpoint process and file activity
 # Escalation: score 98 when $distinct_files >= 100 and $unique_evidence >= 150 in the same window. See attack/tuning.csv for backend metrics.
@@ -25,7 +27,7 @@ detection:
   s6:
     metadata.event_type: FILE_DELETION
   s7:
-    principal.process.file.full_path|re: (?i)(MsMpEng|tiworker|trustedinstaller|svchost|msiexec)\.exe$
+    principal.process.file.full_path|re: "(?i)(^|[\\\\/])(MsMpEng|tiworker|trustedinstaller|svchost|msiexec)\\.exe$"
   condition: s1 and s2 and s3 and (s4 or s5 or s6) and not s7
 level: informational
 ---

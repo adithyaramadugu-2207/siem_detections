@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Candidate events only. One CloudTrail principal issues 500 Bedrock inference requests. ```
+``` MITRE ATT&CK: T1496.004 Cloud Service Hijacking (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^AWS_CLOUDTRAIL$")) AND (isnotnull(d_target_application) AND match(d_target_application, "^bedrock\\.amazonaws\\.com$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)^(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream)$"))))
 | table _time d_source d_body

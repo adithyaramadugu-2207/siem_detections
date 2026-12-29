@@ -1,5 +1,7 @@
 // Description: Outlook initiates outbound traffic on port 80, 139 or 445 outside RFC 1918 address ranges. Verify the protocol and authentication exchange before investigating a possible credential leak.
 // CVE: CVE-2026-124194
+// MITRE ATT&CK: Unmapped
+// Technique scope: Context only (no Enterprise technique assigned)
 // Rule name: Outlook initiates outbound traffic on port 80, 139 or 445 outside RFC 1918 address ranges
 // Prerequisites: Google SecOps | Email security | Outbound network events with Outlook image, destination IP, destination port and host
 // UDM events and products: NETWORK_CONNECTION
@@ -7,9 +9,8 @@
 // Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-124194
 // Original tags: T1187, T1566
 // Severity: HIGH
-// MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
-// Triage: Certificate enrollment, print services or approved security assessments. Confirm request identity and subsequent protocol evidence.
+// Triage: Outlook can load remote images over HTTP. Check proxy logs for approved content hosts and prioritize unexpected SMB authentication.
 
 rule outlook_outbound_non_rfc1918_ports_80_139_445 {
   meta:
@@ -21,9 +22,12 @@ rule outlook_outbound_non_rfc1918_ports_80_139_445 {
   events:
     $e.principal.hostname = $host
     $e.metadata.event_type = "NETWORK_CONNECTION"
-    $e.principal.process.file.full_path = /outlook\.exe$/ nocase
+    $e.principal.process.file.full_path = /(^|[\\\/])outlook\.exe$/ nocase
     $e.network.direction = "OUTBOUND"
     ($e.target.port = 445 or $e.target.port = 139 or $e.target.port = 80)
+    $e.target.ip != ""
+    not net.ip_in_range_cidr($e.target.ip, "127.0.0.0/8")
+    not net.ip_in_range_cidr($e.target.ip, "169.254.0.0/16")
     not net.ip_in_range_cidr($e.target.ip, "10.0.0.0/8")
     not net.ip_in_range_cidr($e.target.ip, "172.16.0.0/12")
     not net.ip_in_range_cidr($e.target.ip, "192.168.0.0/16")

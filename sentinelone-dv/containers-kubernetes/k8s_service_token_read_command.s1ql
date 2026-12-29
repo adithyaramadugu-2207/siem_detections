@@ -1,12 +1,13 @@
 // Description: Flags command lines referencing the mounted Kubernetes service account token with a file reading utility.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1552.001
+// Technique scope: Credentials In Files (Partial)
 // Rule name: Command lines referencing the mounted Kubernetes service account token with a file reading utility
 // Prerequisites: SentinelOne agent with Deep Visibility event collection | Containers kubernetes
 // Event filters: ObjectType = "Process", EventType = "Process Creation"
 // Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
 // Related YARA-L rule: command_lines_referencing_the_mounted_kubernetes_service_account_token_with_a_file_reading_utility
 // Severity: HIGH
-// MITRE ATT&CK: T1552.001
 // Enterprise visibility: Partial
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName In ("cat", "cp", "base64", "head", "tail") AND TgtProcCmdLine ContainsCIS "/var/run/secrets/kubernetes.io/serviceaccount/token"

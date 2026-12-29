@@ -1,5 +1,7 @@
 // Description: Disk copying utility targets a numbered process memory file with input from temporary storage.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1055.009
+// Technique scope: Proc Memory (Partial)
 // Rule name: Disk copying utility targets a numbered process memory file with input from temporary storage
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A direct memory write request can alter another process.
 // Source: Unix process creation with host, image path and complete arguments.
 // Tuning: Verify write success and source ownership. Review authorized debugging and forensic activity.
-// MITRE ATT&CK: T1055.009
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

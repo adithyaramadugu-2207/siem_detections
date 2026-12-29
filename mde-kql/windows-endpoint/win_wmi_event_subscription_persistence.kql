@@ -1,4 +1,6 @@
+// Description: Flags WMI subscription artifacts or WMI provider child interpreters.
+// MITRE ATT&CK: T1546.003 Windows Management Instrumentation Event Subscription (Partial)
 // Family: win_wmi_event_subscription_persistence
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and ((ProcessCommandLine matches regex @"(?i)(CommandLineEventConsumer|__EventFilter|__FilterToConsumerBinding)") or ((iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)wmiprvse\.exe$") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(cmd|powershell|mshta|wscript)\.exe$"))))
+| where (isnotempty(DeviceName) and ((ProcessCommandLine matches regex @"(?i)(CommandLineEventConsumer|__EventFilter|__FilterToConsumerBinding)") or ((iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)(^|[\\/])wmiprvse\.exe$") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])(cmd|powershell|mshta|wscript)\.exe$"))))

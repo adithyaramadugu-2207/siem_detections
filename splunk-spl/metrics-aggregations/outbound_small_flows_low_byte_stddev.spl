@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Candidate events only. At least 24 small outbound flows show little variation in bytes sent. ```
+``` MITRE ATT&CK: Context only (no Enterprise technique assigned) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_target_ip) AND match(d_target_ip, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_CONNECTION$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^OUTBOUND$")) AND (isnotnull(d_network_sent_bytes) AND tonumber(d_network_sent_bytes) > 0) AND (isnotnull(d_network_sent_bytes) AND tonumber(d_network_sent_bytes) < 4096)))
 | table _time d_source d_body

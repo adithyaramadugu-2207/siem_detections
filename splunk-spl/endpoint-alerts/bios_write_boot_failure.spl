@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: An unapproved BIOS write precedes a failed integrity check and halted boot on the same server. ```
+``` MITRE ATT&CK: T1495 Firmware Corruption (Partial) ```
 | where (d_source="hardware.bmc" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^FirmwareBootSequence$")) AND (isnotnull(d_component) AND match(d_component, "(?i)^BIOS$")) AND (isnotnull(d_writeresult) AND match(d_writeresult, "(?i)^completed$")) AND (isnotnull(d_nextbootintegrity) AND match(d_nextbootintegrity, "(?i)^failed$")) AND (isnotnull(d_bootoutcome) AND match(d_bootoutcome, "(?i)^halted$")) AND (isnotnull(d_changeapproval) AND match(d_changeapproval, "(?i)^unapproved$")) AND (isnotnull(d_devicename) AND match(d_devicename, ".+"))))
 | table _time d_source d_body

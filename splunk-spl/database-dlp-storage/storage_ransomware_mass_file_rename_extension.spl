@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Candidate events only. Counts at least 10 file changes or moves with extensions associated with ransomware. ```
+``` MITRE ATT&CK: T1486 Data Encrypted for Impact (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^FILE_MODIFICATION$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^FILE_MOVE$"))) AND (isnotnull(d_target_file_full_path) AND match(d_target_file_full_path, "(?i)\\.(locked|encrypted|enc|ransom|crypt)$"))))
 | table _time d_source d_body

@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A web worker launches rc-update to request an OpenRC service addition to the default runlevel. ```
+``` MITRE ATT&CK: T1547 Boot or Logon Autostart Execution (Partial) ```
 | where (d_source="linux.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)/rc-update$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i) add ")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i) default"))) AND ((isnotnull(d_parentimage) AND match(d_parentimage, "(?i)/nginx$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)/httpd$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)/apache2$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)/php-fpm$")))))
 | table _time d_source d_body

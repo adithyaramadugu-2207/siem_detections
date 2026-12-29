@@ -1,5 +1,7 @@
 // Description: Registry console assigns a DLL to a print port monitor.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1547.010
+// Technique scope: Port Monitors (Direct)
 // Rule name: Registry console assigns a DLL to a print port monitor
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: The spooler can load registered libraries with elevated privileges.
 // Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Baseline managed print installations and confirm module signatures.
-// MITRE ATT&CK: T1547.010
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

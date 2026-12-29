@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A Shield request flood coincides with a surge on a costly route and application worker saturation. ```
+``` MITRE ATT&CK: T1499.003 Application Exhaustion Flood (Partial) ```
 | where (d_source="aws.shield" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^ShieldAttackVector$")) AND (isnotnull(d_vectortype) AND match(d_vectortype, "(?i)^REQUEST_FLOOD$")) AND (isnotnull(d_routecost) AND match(d_routecost, "(?i)^high$")) AND (isnotnull(d_routerate) AND match(d_routerate, "(?i)^surge$")) AND (isnotnull(d_workerpool) AND match(d_workerpool, "(?i)^saturated$")) AND (isnotnull(d_attackid) AND match(d_attackid, ".+")) AND (isnotnull(d_resourcearn) AND match(d_resourcearn, "^arn:.+"))))
 | table _time d_source d_body

@@ -1,5 +1,7 @@
 // Description: Environment utility starts interactive Bash with history directed to the null device.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1690
+// Technique scope: Prevent Command History Logging (Direct)
 // Rule name: Environment utility starts interactive Bash with history directed to the null device
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Interactive commands may leave no persistent shell history.
 // Source: Unix process creation with host, full executable path and original arguments.
 // Tuning: Exclude ephemeral lab shells and documented privacy controls.
-// MITRE ATT&CK: T1690
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

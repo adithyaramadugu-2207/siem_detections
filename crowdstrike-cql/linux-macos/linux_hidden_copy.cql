@@ -1,5 +1,7 @@
 // Description: Copy arguments reference shared memory and a hidden temporary path.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1564.001
+// Technique scope: Hidden Files and Directories (Partial)
 // Rule name: Copy arguments reference shared memory and a hidden temporary path
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A hidden destination can conceal staged material.
 // Source: Linux process creation with host, target image and arguments.
 // Tuning: Verify source and destination ordering and exclude build jobs.
-// MITRE ATT&CK: T1564.001
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

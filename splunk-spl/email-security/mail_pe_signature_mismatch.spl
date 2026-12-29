@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A delivered inbound executable claims a trusted publisher but fails the Authenticode digest check. ```
+``` MITRE ATT&CK: T1036.001 Invalid Code Signature (Partial) ```
 | where (d_source="email.attachment_sandbox" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^MailAttachmentAnalysis$")) AND (isnotnull(d_direction) AND match(d_direction, "(?i)^inbound$")) AND (isnotnull(d_delivery) AND match(d_delivery, "(?i)^delivered$")) AND (isnotnull(d_attachmentformat) AND match(d_attachmentformat, "(?i)^PE$")) AND (isnotnull(d_signaturetype) AND match(d_signaturetype, "(?i)^embedded$")) AND (isnotnull(d_publisherclaim) AND match(d_publisherclaim, "(?i)^allowlisted$")) AND (isnotnull(d_signaturestatus) AND match(d_signaturestatus, "(?i)^HashMismatch$")) AND (isnotnull(d_attachmentsha256) AND match(d_attachmentsha256, "^[a-fA-F0-9]{64}$")) AND (isnotnull(d_messageid) AND match(d_messageid, ".+"))))
 | table _time d_source d_body

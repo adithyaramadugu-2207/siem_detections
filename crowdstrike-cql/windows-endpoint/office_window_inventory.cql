@@ -1,5 +1,7 @@
 // Description: Office launches a verbose task listing with window information.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1010
+// Technique scope: Application Window Discovery (Partial)
 // Rule name: Office launches a verbose task listing with window information
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Window titles can expose interactive applications.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Check reporting add-ins and whether output included window titles.
-// MITRE ATT&CK: T1010
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

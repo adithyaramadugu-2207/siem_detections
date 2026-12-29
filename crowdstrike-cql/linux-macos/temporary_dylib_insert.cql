@@ -1,5 +1,7 @@
 // Description: Mach-O editing utility requests adding a temporary dynamic library to an installed application.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1546.006
+// Technique scope: LC_LOAD_DYLIB Addition (Direct)
 // Rule name: Mach-O editing utility requests adding a temporary dynamic library to an installed application
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: An added library load command can execute code at application startup.
 // Source: Unix process creation with host, image path and complete arguments.
 // Tuning: Verify approved instrumentation, actual load commands and application signing state.
-// MITRE ATT&CK: T1546.006
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

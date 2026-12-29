@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Windows Explorer initiates SMB outside private and local IPv4 ranges. ```
+``` MITRE ATT&CK: T1187 Forced Authentication (Partial) ```
 | where (d_source="udm" AND (((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_CONNECTION$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^OUTBOUND$")) AND (isnotnull(d_principal_process_file_full_path) AND match(d_principal_process_file_full_path, "(?i)(^|[\\\\/])(explorer)\\.exe$")) AND ((isnotnull(d_target_port) AND tonumber(d_target_port) = 445) OR (isnotnull(d_target_port) AND tonumber(d_target_port) = 139)) AND (isnotnull(d_target_ip) AND match(d_target_ip, "^[0-9]{1,3}(\\.[0-9]{1,3}){3}$"))) AND NOT ((isnotnull(d_target_ip) AND match(d_target_ip, "^(10\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.|192\\.168\\.|127\\.|169\\.254\\.)")))))
 | table _time d_source d_body

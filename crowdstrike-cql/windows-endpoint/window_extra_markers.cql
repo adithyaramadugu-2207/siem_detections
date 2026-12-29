@@ -1,5 +1,7 @@
 // Description: PowerShell references taskbar window pointer access together with a remote memory write.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1055.011
+// Technique scope: Extra Window Memory Injection (Partial)
 // Rule name: PowerShell references taskbar window pointer access together with a remote memory write
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Changing window data may redirect execution in the shell.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Exclude shell extensions and verify a nonnegative extra window offset and callback execution.
-// MITRE ATT&CK: T1055.011
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

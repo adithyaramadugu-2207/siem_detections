@@ -1,12 +1,13 @@
 // Description: Flags sc.exe commands referencing kernel drivers in user-writable directories.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1543.003
+// Technique scope: Windows Service (Partial)
 // Rule name: Driver file creation or kernel service commands referencing user-writable paths
 // Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
 // Event filters: ObjectType = "Process", EventType = "Process Creation"
 // Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
 // Related YARA-L rule: driver_file_creation_or_kernel_service_commands_referencing_user_writable_paths
 // Severity: CRITICAL
-// MITRE ATT&CK: T1543.003
 // Enterprise visibility: Partial
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "sc.exe" AND TgtProcCmdLine ContainsCIS "kernel" AND (TgtProcCmdLine ContainsCIS "\Users" OR TgtProcCmdLine ContainsCIS "\Temp" OR TgtProcCmdLine ContainsCIS "\ProgramData")

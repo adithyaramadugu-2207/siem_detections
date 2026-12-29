@@ -1,5 +1,7 @@
 // Description: A one-time scheduler reads a temporary job file for immediate or relative execution.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1053.002
+// Technique scope: At (Direct)
 // Rule name: One-time scheduler reads a temporary job file for immediate or relative execution
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Staged scripts can execute outside the original interactive session.
 // Source: Unix process creation with host, image path and complete arguments.
 // Tuning: Review batch automation and confirm the scheduler accepted the job.
-// MITRE ATT&CK: T1053.002
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

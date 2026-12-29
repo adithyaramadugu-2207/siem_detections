@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: An unauthorized device authenticates to a corporate wireless network and receives a production address. ```
+``` MITRE ATT&CK: T1669 Wi-Fi Networks (Partial) ```
 | where (d_source="network.wlan" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^WirelessLease$")) AND (isnotnull(d_networkscope) AND match(d_networkscope, "(?i)^corporate$")) AND (isnotnull(d_authentication) AND match(d_authentication, "(?i)^success$")) AND (isnotnull(d_deviceapproval) AND match(d_deviceapproval, "(?i)^unauthorized$")) AND (isnotnull(d_leasescope) AND match(d_leasescope, "(?i)^production$")) AND (isnotnull(d_clientmac) AND match(d_clientmac, ".+")) AND (isnotnull(d_leaseip) AND match(d_leaseip, ".+"))))
 | table _time d_source d_body

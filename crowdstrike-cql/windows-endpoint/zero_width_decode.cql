@@ -1,5 +1,7 @@
 // Description: PowerShell references two zero width characters alongside decoding and dynamic execution.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1027.018
+// Technique scope: Invisible Unicode (Partial)
 // Rule name: PowerShell references two zero width characters alongside decoding and dynamic execution
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A decoder may recover executable content hidden in text.
 // Source: Windows process creation with hostname, image path and full arguments.
 // Tuning: Exclude encoding tests and verify character use and decoded script content.
-// MITRE ATT&CK: T1027.018
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

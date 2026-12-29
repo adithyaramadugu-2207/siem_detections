@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Flags allowed mail with DMARC, SPF or DKIM failure markers. ```
+``` MITRE ATT&CK: T1684.002 Email Spoofing (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_metadata_id) AND match(d_metadata_id, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Proofpoint|Mimecast|Barracuda|Exchange|Gmail")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)(dmarc=fail|spf=fail|dkim=fail)"))))
 | table _time d_source d_body

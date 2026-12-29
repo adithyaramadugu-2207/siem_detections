@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Confluence records a restricted space export by an actor outside the approved exporter inventory. ```
+``` MITRE ATT&CK: T1213.001 Confluence (Partial) ```
 | where (d_source="confluence.audit" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^Space export$")) AND (isnotnull(d_spacesensitivity) AND match(d_spacesensitivity, "(?i)^restricted$")) AND (isnotnull(d_exportapproval) AND match(d_exportapproval, "(?i)^unapproved$")) AND (isnotnull(d_actorid) AND match(d_actorid, ".+")) AND (isnotnull(d_spacekey) AND match(d_spacekey, ".+"))))
 | table _time d_source d_body

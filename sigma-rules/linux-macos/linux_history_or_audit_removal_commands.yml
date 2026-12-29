@@ -1,3 +1,5 @@
+# Description: Command line requests shell history removal, audit shutdown or audit rule deletion.
+# MITRE ATT&CK: T1070.003 Clear Command History | T1685.004 Disable or Modify Linux Audit System Log (Direct)
 # Rule name: Command line requests shell history removal, audit shutdown or audit rule deletion
 # Prerequisites: Sigma backend | Linux | Endpoint process creation with image and command line
 # Log source mapping: flattened UDM | selection
@@ -20,7 +22,7 @@ detection:
   s2:
     metadata.event_type: PROCESS_LAUNCH
   s3:
-    target.process.command_line|re: (?i)(history\s+-c|rm.*\.bash_history|systemctl\s+stop\s+auditd|auditctl\s+-D)
+    target.process.command_line|re: "(?i)\\b(history\\s+-c\\b|rm\\s+[^;|]*\\.bash_history\\b|systemctl\\s+stop\\s+auditd\\b|auditctl\\s+-D\\b)"
   condition: s1 and s2 and s3
 falsepositives:
 - "Package or configuration management. Confirm package origin, executing UID, parent and file changes."

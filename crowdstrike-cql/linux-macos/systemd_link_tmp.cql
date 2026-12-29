@@ -1,5 +1,7 @@
 // Description: Systemd links a service unit from temporary storage.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1543.002 Systemd Service | TA0003 Persistence, TA0004 Privilege Escalation
+// Technique scope: Systemd Service (Direct)
 // Rule name: Systemd links a service unit from temporary storage
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
 // Event streams: ProcessRollup2
@@ -8,7 +10,6 @@
 // Severity: HIGH
 // Rationale: Linked untrusted unit files can control later service execution.
 // Kill chain: Installation | Linux | Direct
-// MITRE ATT&CK: T1543.002 Systemd Service | TA0003 Persistence, TA0004 Privilege Escalation
 // Data: Linux process creation with full image, command line.
 // False positives: Short-lived development sandboxes.
 // Tuning: Exclude disposable build hosts and inspect backing units.

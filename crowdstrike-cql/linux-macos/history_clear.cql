@@ -1,5 +1,7 @@
 // Description: A Bash process explicitly references history clearing.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1070.003 Clear Command History | TA0005 Stealth
+// Technique scope: Clear Command History (Direct)
 // Rule name: Bash process explicitly references history clearing
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
 // Event streams: ProcessRollup2
@@ -8,7 +10,6 @@
 // Severity: MEDIUM
 // Rationale: Loss of command evidence can mask follow-on collection.
 // Kill chain: Actions on objectives | Linux | Direct
-// MITRE ATT&CK: T1070.003 Clear Command History | TA0005 Stealth
 // Data: Linux process creation with full image, command line.
 // False positives: Disposable CI environments.
 // Tuning: Check interactive sessions and exclude only ephemeral build pools.

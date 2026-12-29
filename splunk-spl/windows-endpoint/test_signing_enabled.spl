@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Boot configuration utility requests Windows test signing. ```
+``` MITRE ATT&CK: T1553.006 Code Signing Policy Modification (Direct) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(^|[\\\\/])bcdedit\\.exe$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)\\s[-/]set\\s")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)\\stestSigning\\s+on(\\s|$)"))))
 | table _time d_source d_body

@@ -1,3 +1,5 @@
+# Description: Flags Outlook or Thunderbird launching a shell, script host or DLL loader.
+# MITRE ATT&CK: T1059 Command and Scripting Interpreter (Partial)
 # Rule name: Outlook or Thunderbird launching a shell, script host or DLL loader
 # Prerequisites: Sigma backend | Email security | Endpoint process creation with image and command line
 # Log source mapping: flattened UDM | selection
@@ -19,10 +21,10 @@ detection:
   s2:
     metadata.event_type: PROCESS_LAUNCH
   s3:
-    principal.process.file.full_path|re: (?i)(outlook|thunderbird)\.exe$
+    principal.process.file.full_path|re: "(?i)(^|[\\\\/])(outlook|thunderbird)\\.exe$"
   s4:
-    target.process.file.full_path|re: (?i)(powershell|cmd|wscript|cscript|mshta|rundll32)\.exe$
+    target.process.file.full_path|re: "(?i)(^|[\\\\/])(powershell|cmd|wscript|cscript|mshta|rundll32)\\.exe$"
   condition: s1 and s2 and s3 and s4
 falsepositives:
-- "Email hygiene, mailbox synchronization and approved routing. Check message trace, delivery action and administrator identity."
+- "Mail add-ins can launch scripts. Verify the add-in publisher, command line and parent path before excluding an approved workflow."
 level: critical

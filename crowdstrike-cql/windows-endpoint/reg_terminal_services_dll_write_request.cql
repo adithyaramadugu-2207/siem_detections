@@ -1,5 +1,7 @@
 // Description: Reg.exe requests a Terminal Services ServiceDll change. Verify the resulting state and review the initiating process and user.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1505.005
+// Technique scope: Terminal Services DLL (Partial)
 // Rule name: Reg.exe requests a Terminal Services ServiceDll change
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Library substitution can change remote desktop behavior.
 // Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Verify repair activity and compare the signed library against the system baseline.
-// MITRE ATT&CK: T1505.005
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

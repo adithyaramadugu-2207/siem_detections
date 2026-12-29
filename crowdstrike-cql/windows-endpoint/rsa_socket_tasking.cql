@@ -1,5 +1,7 @@
 // Description: PowerShell references TCP access and bidirectional RSA transforms alongside dynamic evaluation.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1573.002
+// Technique scope: Asymmetric Cryptography (Partial)
 // Rule name: PowerShell references TCP access and bidirectional RSA transforms alongside dynamic evaluation
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Asymmetric encryption may conceal remote instructions.
 // Source: Windows process creation with hostname, image path and full arguments.
 // Tuning: Exclude approved secure administration and verify RSA protects task traffic rather than an unrelated key.
-// MITRE ATT&CK: T1573.002
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

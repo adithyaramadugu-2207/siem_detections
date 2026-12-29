@@ -1,5 +1,7 @@
 // Description: Application virtualization injector targets a running process with a DLL.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1218.013, T1055.001
+// Technique scope: Mavinject | Dynamic-link Library Injection (Direct)
 // Rule name: Application virtualization injector targets a running process with a DLL
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Explicit injection requests can transfer execution into another process.
 // Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Baseline App-V deployments and verify library provenance.
-// MITRE ATT&CK: T1218.013, T1055.001
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

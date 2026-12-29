@@ -1,5 +1,7 @@
 // Description: The filesystem utility requests a size change for an executable in user temporary storage.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1027.001
+// Technique scope: Binary Padding (Partial)
 // Rule name: Filesystem utility requests a size change for an executable in user temporary storage
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Extending an image can conceal its original representation.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Verify file growth, unchanged executable sections and appended bytes and exclude installers.
-// MITRE ATT&CK: T1027.001
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

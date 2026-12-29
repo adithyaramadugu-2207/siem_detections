@@ -1,11 +1,12 @@
 // Description: At least three distinct browser profile files are opened or read on one host in five minutes. Selected browser and editor images are excluded. Different processes can contribute to the host total.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1555.003, T1539
+// Technique scope: Credentials from Web Browsers | Steal Web Session Cookie (Partial)
 // Rule name: At least three distinct browser profile files are opened or read on one host in five minutes
 // Prerequisites: Google SecOps | Metrics aggregations | Endpoint process and file activity
 // Required UDM fields: metadata.event_type, principal.hostname, principal.process.file.full_path, target.file.full_path, metadata.id
 // Severity: CRITICAL
 // Original tags: T1555.003, T1539
-// MITRE ATT&CK: T1555.003, T1539
 // Enterprise visibility: Partial
 // Triage: Software packaging, security agents or recovery drills. Verify signer, parent process, affected paths and recovery state.
 
@@ -20,7 +21,7 @@ rule host_three_browser_profile_files_accessed {
   events:
     ($e.metadata.event_type = "FILE_READ" or $e.metadata.event_type = "FILE_OPEN")
     $e.principal.hostname = $host
-    not $e.principal.process.file.full_path = /(chrome|msedge|firefox|brave|opera|Code)\.exe$/ nocase
+    not $e.principal.process.file.full_path = /(^|[\\\/])(chrome|msedge|firefox|brave|opera|Code)\.exe$/ nocase
     $e.target.file.full_path = /\\(Google\\Chrome|Microsoft\\Edge|BraveSoftware)\\User Data\\.*(Login Data|Cookies|Local State|Web Data)$/ nocase
     $e.target.file.full_path = $target_file
     $host != ""

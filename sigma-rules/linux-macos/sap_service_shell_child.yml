@@ -1,3 +1,5 @@
+# Description: Flags SAP service processes launching command interpreters.
+# MITRE ATT&CK: T1059 Command and Scripting Interpreter (Partial)
 # Rule name: SAP service processes launching command interpreters
 # Prerequisites: Sigma backend | Linux or macOS | Endpoint process creation with image and command line
 # Log source mapping: flattened UDM | selection
@@ -21,7 +23,7 @@ detection:
   s3:
     principal.process.file.full_path|re: (?i)(sapstartsrv|disp\+work|icman)
   s4:
-    target.process.file.full_path|re: (?i)(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe)$
+    target.process.file.full_path|re: "(?i)(^|[\\\\/])(sh|bash|dash|zsh|ksh|fish|cmd\\.exe|powershell\\.exe|pwsh\\.exe)$"
   condition: s1 and s2 and s3 and s4
 falsepositives:
 - "Package installation or configuration management. Verify effective user, parent process, binary provenance and destination path."

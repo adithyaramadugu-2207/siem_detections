@@ -1,5 +1,7 @@
 // Description: Launchctl requests a system bootstrap using a temporary property list.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1569.001
+// Technique scope: Launchctl (Direct)
 // Rule name: Launchctl requests a system bootstrap using a temporary property list
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux or macOS
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A writable service definition may execute with elevated rights.
 // Source: macos process creation with host, target image and arguments.
 // Tuning: Review management deployments and actual launchd jobs.
-// MITRE ATT&CK: T1569.001
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

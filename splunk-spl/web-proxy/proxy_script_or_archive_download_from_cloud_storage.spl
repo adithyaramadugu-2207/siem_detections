@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Flags requests for executables, scripts or archives on public cloud storage. ```
+``` MITRE ATT&CK: T1105 Ingress Tool Transfer (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)(s3\\.amazonaws\\.com|blob\\.core\\.windows\\.net|storage\\.googleapis\\.com).*\\.(exe|msi|zip|iso|ps1)$"))))
 | table _time d_source d_body

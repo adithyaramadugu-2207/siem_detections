@@ -1,5 +1,7 @@
 // Description: Registry console points the screen saver at a public user directory.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1546.002
+// Technique scope: Screensaver (Direct)
 // Rule name: Registry console points the screen saver at a public user directory
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A user-writable program can run after an idle period.
 // Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Verify corporate screen saver deployment and the signed binary.
-// MITRE ATT&CK: T1546.002
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

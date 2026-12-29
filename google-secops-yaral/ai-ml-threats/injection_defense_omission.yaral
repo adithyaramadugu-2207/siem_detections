@@ -1,5 +1,7 @@
 // Description: An automation audit records a missing mandatory defense after a security agent processed an artifact flagged for indirect prompt injection.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1685.007
+// Technique scope: Impair Autonomous Defenses (Partial)
 // Rule name: Required defense missing after suspected indirect prompt injection
 // Prerequisites: Google SecOps | AI and ML | Independent artifact scanner and security workflow audit linked by run ID and input digest.
 // Required UDM fields: metadata.product_name, security_result.rule_name, security_result.action, target.resource.name, target.file.sha256, metadata.product_event_type, target.application, metadata.event_timestamp.seconds, metadata.id
@@ -7,7 +9,6 @@
 // Severity: HIGH
 // Rationale: A required check may have been suppressed by untrusted input in an automated security investigation.
 // Tuning: Check approved exceptions, service outages and retries. Verify the final job state against independent action logs.
-// MITRE ATT&CK: T1685.007
 // Enterprise visibility: Partial
 // Match window: 30m after $scan
 
@@ -44,5 +45,5 @@ rule required_defense_missing_after_suspected_indirect_prompt_injection {
     $scan and $audit
 
   options:
-    suppression_window = 30m
+    suppression_window = 31m
 }

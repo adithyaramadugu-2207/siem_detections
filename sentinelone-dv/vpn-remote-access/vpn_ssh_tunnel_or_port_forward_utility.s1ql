@@ -1,12 +1,13 @@
 // Description: Flags SSH commands requesting local, remote or dynamic forwarding.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1572
+// Technique scope: Protocol Tunneling (Direct)
 // Rule name: SSH commands requesting local, remote or dynamic forwarding
 // Prerequisites: SentinelOne agent with Deep Visibility event collection | VPN and remote access
 // Event filters: ObjectType = "Process", EventType = "Process Creation"
 // Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
 // Related YARA-L rule: ssh_commands_requesting_local_remote_or_dynamic_forwarding
 // Severity: MEDIUM
-// MITRE ATT&CK: T1572
 // Enterprise visibility: Direct
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName In ("ssh", "ssh.exe") AND (TgtProcCmdLine ContainsCIS " -L " OR TgtProcCmdLine ContainsCIS " -R " OR TgtProcCmdLine ContainsCIS " -D ")

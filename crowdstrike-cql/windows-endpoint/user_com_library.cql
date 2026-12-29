@@ -1,5 +1,7 @@
 // Description: A user COM registration points to a library in a public user folder.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1546.015
+// Technique scope: Component Object Model Hijacking (Partial)
 // Rule name: User COM registration points to a library in a public user folder
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Per-user class resolution can redirect a trusted application to a writable location.
 // Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Compare the class ID with the machine registration and verify subsequent module loads.
-// MITRE ATT&CK: T1546.015
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

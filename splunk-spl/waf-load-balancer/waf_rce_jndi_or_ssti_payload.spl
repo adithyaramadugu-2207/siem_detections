@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Flags request URLs containing JNDI lookup markers or template injection probes. ```
+``` MITRE ATT&CK: T1190 Exploit Public-Facing Application (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)WAF|Cloudflare|Imperva|BIG-IP|FortiWeb")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)(\\$\\{jndi:|\\{\\{.*7\\*7|%24%7Bjndi)"))))
 | table _time d_source d_body

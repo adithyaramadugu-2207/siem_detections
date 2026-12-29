@@ -1,3 +1,5 @@
+/* Description: Candidate events only. Counts at least five requests containing SQL injection patterns. */
+/* MITRE ATT&CK: T1190 Exploit Public-Facing Application (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:WAF|Cloudflare|Imperva|BIG-IP|FortiWeb|AWS WAF).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_HTTP$).*')) AND (("d_target_url" IS NOT NULL) AND ("d_target_url" IMATCHES '.*(?:(union.*select|information_schema|sleep\(\d+\)|benchmark\()).*'))))

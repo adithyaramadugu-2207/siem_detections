@@ -1,4 +1,6 @@
+// Description: Flags SAP service processes launching command interpreters.
+// MITRE ATT&CK: T1059 Command and Scripting Interpreter (Partial)
 // Family: sap_service_shell_child
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)(sapstartsrv|disp\+work|icman)") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe)$"))
+| where (isnotempty(DeviceName) and (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)(sapstartsrv|disp\+work|icman)") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])(sh|bash|dash|zsh|ksh|fish|cmd\.exe|powershell\.exe|pwsh\.exe)$"))

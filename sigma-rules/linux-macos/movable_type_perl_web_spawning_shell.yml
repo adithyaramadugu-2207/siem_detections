@@ -1,3 +1,5 @@
+# Description: Movable Type web process starts a shell or download tool.
+# MITRE ATT&CK: T1059 Command and Scripting Interpreter (Partial)
 # Rule name: Movable Type web process starts a shell or download tool
 # Prerequisites: Sigma backend | linux-macos | Process creation with parent arguments and child image
 # Log source mapping: flattened UDM | selection
@@ -13,7 +15,7 @@ detection:
   s2:
     metadata.event_type: PROCESS_LAUNCH
   s3:
-    principal.process.file.full_path|re: (?i)(perl|httpd|apache2|nginx)(\.exe)?$
+    principal.process.file.full_path|re: "(?i)(^|[\\\\/])(perl|httpd|apache2|nginx)(\\.exe)?$"
   s4:
     principal.process.command_line|re: (?i)(mt\.cgi|movabletype|mt-)
   s5:

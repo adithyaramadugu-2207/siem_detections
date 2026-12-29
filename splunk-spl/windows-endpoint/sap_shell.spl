@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: SAP starts a command interpreter referencing PowerShell. ```
+``` MITRE ATT&CK: T1059.003 Windows Command Shell (Direct) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(^|[\\\\/])cmd\\.exe$")) AND (isnotnull(d_principal_process_file_full_path) AND match(d_principal_process_file_full_path, "(?i)(^|[\\\\/])sapstartsrv\\.exe$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)/c.*powershell"))))
 | table _time d_source d_body

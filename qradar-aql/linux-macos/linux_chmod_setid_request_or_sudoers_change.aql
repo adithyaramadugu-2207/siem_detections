@@ -1,3 +1,5 @@
+/* Description: Chmod arguments request set-ID permissions or a sudoers file changes. */
+/* MITRE ATT&CK: T1548.001 Setuid and Setgid | T1548.003 Sudo and Sudo Caching (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^FILE_MODIFICATION$).*'))) AND (((("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:/chmod$).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" MATCHES '.*(?:(\+s|u\+s|\s4[0-7]{3}\s)).*'))) OR (("d_target_file_full_path" IS NOT NULL) AND ("d_target_file_full_path" IMATCHES '.*(?:^/etc/sudoers).*')))))

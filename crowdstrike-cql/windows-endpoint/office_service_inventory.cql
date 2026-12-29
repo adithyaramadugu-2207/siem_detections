@@ -1,5 +1,7 @@
 // Description: Office starts a query for all service states.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1007
+// Technique scope: System Service Discovery (Direct)
 // Rule name: Office starts a query for all service states
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A document process rarely needs a full service inventory.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Check support macros and remote target arguments.
-// MITRE ATT&CK: T1007
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

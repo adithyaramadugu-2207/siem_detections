@@ -1,3 +1,5 @@
+/* Description: Repeated control frames contain mostly nonsemantic padding. */
+/* MITRE ATT&CK: T1001.001 Junk Data (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'evidence_protocoltrace' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^ProtocolTrace$).*')) AND (("d_evidenceid" IS NOT NULL) AND ("d_evidenceid" MATCHES '.*(?:.+).*')) AND (("d_peerverdict" IS NOT NULL) AND ("d_peerverdict" IMATCHES '.*(?:^confirmed_c2$).*')) AND (("d_decoder" IS NOT NULL) AND ("d_decoder" IMATCHES '.*(?:^validated$).*')) AND (("d_padding" IS NOT NULL) AND ("d_padding" IMATCHES '.*(?:^nonsemantic$).*')) AND (("d_paddingpercent" IS NOT NULL) AND ("d_paddingpercent" MATCHES '.*(?:^([6-9][0-9]|100)$).*')) AND (("d_distinctframes" IS NOT NULL) AND ("d_distinctframes" MATCHES '.*(?:^([5-9]|[1-9][0-9]+)$).*'))))

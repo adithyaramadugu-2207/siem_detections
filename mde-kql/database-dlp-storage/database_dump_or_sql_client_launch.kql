@@ -1,4 +1,6 @@
+// Description: Launch of mysqldump, pg_dump, bcp or sqlcmd.
+// MITRE ATT&CK: T1213.006 Databases (Partial)
 // Family: database_dump_or_sql_client_launch
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(mysqldump|pg_dump|bcp|sqlcmd)(\.exe)?$"))
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])(mysqldump|pg_dump|bcp|sqlcmd)(\.exe)?$"))

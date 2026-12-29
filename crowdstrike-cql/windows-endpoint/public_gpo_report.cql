@@ -1,5 +1,7 @@
 // Description: Group Policy results are exported to public HTML storage.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1615
+// Technique scope: Group Policy Discovery (Direct)
 // Rule name: Group Policy results are exported to public HTML storage
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Policy details may become readable by other users.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Confirm help desk ticket and report ACL.
-// MITRE ATT&CK: T1615
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

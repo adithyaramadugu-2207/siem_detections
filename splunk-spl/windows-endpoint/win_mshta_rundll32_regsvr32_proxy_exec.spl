@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
-| where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(mshta|rundll32|regsvr32)\\.exe$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)(http|javascript:|vbscript:|scrobj\\.dll|\\.sct)"))))
+``` Description: Flags signed Windows utilities invoked with remote URLs or script execution indicators. ```
+``` MITRE ATT&CK: T1218.005 Mshta | T1218.010 Regsvr32 | T1218.011 Rundll32 (Partial) ```
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(^|[\\\\/])(mshta|rundll32|regsvr32)\\.exe$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)(http|javascript:|vbscript:|scrobj\\.dll|\\.sct)"))))
 | table _time d_source d_body

@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Short lived DNS answers rotate across many addresses and networks in ten minutes outside known delivery providers. ```
+``` MITRE ATT&CK: T1568.001 Fast Flux DNS (Partial) ```
 | where (d_source="dns.resolver_summary" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^DnsAnswerWindow$")) AND (isnotnull(d_window) AND match(d_window, "(?i)^10m$")) AND (isnotnull(d_providerclass) AND match(d_providerclass, "(?i)^non_cdn$")) AND (isnotnull(d_recordtype) AND match(d_recordtype, "(?i)^A$")) AND (isnotnull(d_queryname) AND match(d_queryname, ".+")) AND (isnotnull(d_distinctips) AND match(d_distinctips, "^([2-9][0-9]|[1-9][0-9]{2,})$")) AND (isnotnull(d_distinctasns) AND match(d_distinctasns, "^([5-9]|[1-9][0-9]+)$")) AND (isnotnull(d_maxttl) AND match(d_maxttl, "^([1-9]|[1-5][0-9]|60)$")) AND (isnotnull(d_changedsets) AND match(d_changedsets, "^([4-9]|[1-9][0-9]+)$"))))
 | table _time d_source d_body

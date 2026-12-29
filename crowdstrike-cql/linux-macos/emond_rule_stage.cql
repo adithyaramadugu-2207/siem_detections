@@ -1,5 +1,7 @@
 // Description: A temporary property list is copied to the macOS event monitor rules directory.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1546.014
+// Technique scope: Emond (Partial)
 // Rule name: Temporary property list is copied to the macOS event monitor rules directory
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: An active legacy event monitor may execute the staged rule.
 // Source: Unix process creation with host, image path and complete arguments.
 // Tuning: Restrict to hosts with emond present and check the loaded rule.
-// MITRE ATT&CK: T1546.014
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

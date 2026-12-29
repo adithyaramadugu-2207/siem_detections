@@ -1,5 +1,7 @@
 // Description: Boot configuration utility requests Windows test signing.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1553.006
+// Technique scope: Code Signing Policy Modification (Direct)
 // Rule name: Boot configuration utility requests Windows test signing
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Test signing can permit drivers outside normal production signing controls.
 // Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Scope to production assets and check approved driver testing and effective boot state.
-// MITRE ATT&CK: T1553.006
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

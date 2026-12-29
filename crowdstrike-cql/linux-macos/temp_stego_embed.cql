@@ -1,5 +1,7 @@
 // Description: Steghide requests embedding a file in a carrier with temporary storage involved.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1027.003
+// Technique scope: Steganography (Direct)
 // Rule name: Steghide requests embedding a file in a carrier with temporary storage involved
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Content can be concealed inside a benign-looking media file.
 // Source: Linux process creation with host, target image and arguments.
 // Tuning: Review forensic training activity and verify carrier creation without projecting command arguments.
-// MITRE ATT&CK: T1027.003
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

@@ -1,5 +1,9 @@
 # Detection Rules Repository (`siem_detections`)
 
+**Rule headers** describe the signal and list Enterprise ATT&CK v20.1 techniques above the filters. Direct and partial labels describe visibility. Context-only signals have no assigned technique. Candidate queries require the correlation step. After editing source metadata, refresh the ATT&CK catalog, run `python -B translations/headers.py --write` and `python -B translations/build.py --write`.
+
+**Nine-platform audit** covers 6,012 rule files in 830 families. Run `python -B translations/verify.py` for offline checks. See [field mappings and regression tests](translations/README.md#audited-inputs) before updating collectors. Live parser acceptance and alert volume require tenant testing.
+
 Multi-platform threat detection repository organized by **technology** and **feasibility**:
 - **Google SecOps SIEM (`google-secops-yaral/`):** **830** YARA-L 2.0 rules across **19** categories (including **32** metrics/aggregation rules in `metrics-aggregations/`).
 - **Sigma (`sigma-rules/`):** **830** Sigma YAML rules (1:1 parity across all 19 categories).
@@ -27,7 +31,7 @@ The inventory includes the original 790 families, 20 gap-review additions and te
 
 ### False-positive tuning
 
-The [830-family tuning register](attack/tuning.csv) lists benign scenarios and triage checks. The [deployment guide](attack/tuning.md) covers 84 severity changes and 43 escalation thresholds. The five latest families use revised event predicates. Validate routing locally before enabling automated responses.
+The [830-family tuning register](attack/tuning.csv) lists benign scenarios and triage checks. The [deployment guide](attack/tuning.md) covers 86 severity changes and 43 escalation thresholds. The five latest families use revised event predicates. Validate routing locally before enabling automated responses.
 
 ### Consolidated alerts
 

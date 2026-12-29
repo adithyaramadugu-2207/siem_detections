@@ -1,3 +1,5 @@
+/* Description: Office references recursive text file discovery and reads on an administrative share. */
+/* MITRE ATT&CK: T1039 Data from Network Shared Drive (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'windows.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:\\powershell\.exe$).*')) AND ((("d_parentimage" IS NOT NULL) AND ("d_parentimage" IMATCHES '.*(?:\\winword\.exe$).*')) OR (("d_parentimage" IS NOT NULL) AND ("d_parentimage" IMATCHES '.*(?:\\excel\.exe$).*')) OR (("d_parentimage" IS NOT NULL) AND ("d_parentimage" IMATCHES '.*(?:\\powerpnt\.exe$).*')) OR (("d_parentimage" IS NOT NULL) AND ("d_parentimage" IMATCHES '.*(?:\\outlook\.exe$).*'))) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:Get-ChildItem).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:\\C\$\\Users).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:-Recurse).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:\*\.txt).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:Get-Content).*')))))

@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: An unapproved configuration change disables healthy cryptographic hardware. ```
+``` MITRE ATT&CK: T1600.002 Disable Crypto Hardware (Partial) ```
 | where (d_source="evidence_devicepolicyaudit" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^DevicePolicyAudit$")) AND (isnotnull(d_evidenceid) AND match(d_evidenceid, ".+")) AND (isnotnull(d_setting) AND match(d_setting, "(?i)^crypto_hardware$")) AND (isnotnull(d_before) AND match(d_before, "(?i)^enabled$")) AND (isnotnull(d_after) AND match(d_after, "(?i)^disabled$")) AND (isnotnull(d_changeapproval) AND match(d_changeapproval, "(?i)^unapproved$")) AND (isnotnull(d_hardwarehealth) AND match(d_hardwarehealth, "(?i)^healthy$")) AND (isnotnull(d_effectivestate) AND match(d_effectivestate, "(?i)^verified$"))))
 | table _time d_source d_body

@@ -1,3 +1,5 @@
+# Description: Flags remote support tools running from user or temporary directories.
+# MITRE ATT&CK: T1219.002 Remote Desktop Software (Partial)
 # Rule name: Remote support tools running from user or temporary directories
 # Prerequisites: Sigma backend | VPN and remote access | Endpoint process creation with image and command line
 # Log source mapping: flattened UDM | selection
@@ -19,7 +21,7 @@ detection:
   s2:
     metadata.event_type: PROCESS_LAUNCH
   s3:
-    target.process.file.full_path|re: (?i)(anydesk|teamviewer|screenconnect|rustdesk|syncro)\.exe$
+    target.process.file.full_path|re: "(?i)(^|[\\\\/])(anydesk(msi)?|teamviewer(qs|_service)?|screenconnect([.]client)?|rustdesk|syncro)\\.exe$"
   s4:
     target.process.file.full_path|re: (?i)\\(Users|Temp|Downloads|AppData)\\
   condition: s1 and s2 and s3 and s4

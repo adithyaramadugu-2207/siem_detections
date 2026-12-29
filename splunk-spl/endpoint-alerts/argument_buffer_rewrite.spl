@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A sandbox observes a command line buffer changed before a child resumes. ```
+``` MITRE ATT&CK: T1564.010 Process Argument Spoofing (Partial) ```
 | where (d_source="evidence_sandboxprocesstrace" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^SandboxProcessTrace$")) AND (isnotnull(d_evidenceid) AND match(d_evidenceid, ".+")) AND (isnotnull(d_sampleverdict) AND match(d_sampleverdict, "(?i)^malicious$")) AND (isnotnull(d_targetfield) AND match(d_targetfield, "(?i)^PEB\\.CommandLine$")) AND (isnotnull(d_remotewrite) AND match(d_remotewrite, "(?i)^observed$")) AND (isnotnull(d_initialargsmatch) AND match(d_initialargsmatch, "(?i)^false$")) AND (isnotnull(d_threadresumed) AND match(d_threadresumed, "(?i)^true$"))))
 | table _time d_source d_body

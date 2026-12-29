@@ -1,5 +1,7 @@
 // Description: Office launches PowerShell referencing measured sleep duration.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1497.003
+// Technique scope: Time Based Checks (Partial)
 // Rule name: Office launches PowerShell referencing measured sleep duration
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Elapsed time checks can identify accelerated analysis environments.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Verify conditional execution and exclude performance instrumentation.
-// MITRE ATT&CK: T1497.003
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

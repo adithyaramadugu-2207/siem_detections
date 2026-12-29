@@ -1,3 +1,5 @@
+/* Description: CloudTrail records a root EC2 launch with an instance ID in an account region classified as unused. */
+/* MITRE ATT&CK: T1535 Unused/Unsupported Cloud Regions (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'aws.cloudtrail' AND ((("d_eventname" IS NOT NULL) AND ("d_eventname" IMATCHES '.*(?:^RunInstances$).*')) AND (("d_eventsource" IS NOT NULL) AND ("d_eventsource" IMATCHES '.*(?:^ec2\.amazonaws\.com$).*')) AND (("d_useridentity_type" IS NOT NULL) AND ("d_useridentity_type" IMATCHES '.*(?:^Root$).*')) AND (("d_regionhistory" IS NOT NULL) AND ("d_regionhistory" IMATCHES '.*(?:^unused$).*')) AND (("d_instanceid" IS NOT NULL) AND ("d_instanceid" MATCHES '.*(?:^i-[0-9a-f]+$).*'))))

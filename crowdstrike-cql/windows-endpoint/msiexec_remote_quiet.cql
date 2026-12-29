@@ -1,5 +1,7 @@
 // Description: Windows Installer requests a remote MSI with reduced UI.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1218.007
+// Technique scope: Msiexec (Direct)
 // Rule name: Windows Installer requests a remote MSI with reduced UI
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A remote package can run with little user interaction.
 // Source: Process creation with complete executable path, host and arguments.
 // Tuning: Exclude signed deployment packages from trusted repositories only.
-// MITRE ATT&CK: T1218.007
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: PowerShell references transacted file access, section creation, rollback and native process creation together. ```
+``` MITRE ATT&CK: T1055.013 Process Doppelgänging (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(^|[\\\\/])powershell\\.exe$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)CreateFileTransacted")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)NtCreateSection")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)RollbackTransaction")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)::NtCreateProcessEx\\("))))
 | table _time d_source d_body

@@ -1,3 +1,5 @@
+/* Description: Candidate events only. Inbound RDP traffic is blocked across 20 addresses on one port. */
+/* MITRE ATT&CK: T1595.001 Scanning IP Blocks (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_target_port" IS NOT NULL) AND "d_target_port" > 0) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_CONNECTION$).*')) AND (("d_network_direction" IS NOT NULL) AND ("d_network_direction" IMATCHES '.*(?:^INBOUND$).*')) AND (("d_target_port" IS NOT NULL) AND "d_target_port" = 3389) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^BLOCK$).*')) AND (("d_target_ip" IS NOT NULL) AND ("d_target_ip" MATCHES '.*(?:.+).*'))))

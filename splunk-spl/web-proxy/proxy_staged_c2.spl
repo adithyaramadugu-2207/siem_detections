@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A client reaches a tasking domain after a successful bootstrap request for the same campaign. ```
+``` MITRE ATT&CK: T1104 Multi-Stage Channels (Partial) ```
 | where (d_source="proxy.proxy_channels" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^ProxyChannelPair$")) AND (isnotnull(d_firstrole) AND match(d_firstrole, "(?i)^bootstrap$")) AND (isnotnull(d_firstaction) AND match(d_firstaction, "(?i)^ALLOW$")) AND (isnotnull(d_nextrole) AND match(d_nextrole, "(?i)^tasking$")) AND (isnotnull(d_nextaction) AND match(d_nextaction, "(?i)^ALLOW$")) AND (isnotnull(d_confidence) AND match(d_confidence, "(?i)^high$")) AND (isnotnull(d_nextresult) AND match(d_nextresult, "(?i)^2xx$")) AND (isnotnull(d_distinctdomains) AND match(d_distinctdomains, "(?i)^true$")) AND (isnotnull(d_firstresult) AND match(d_firstresult, "(?i)^2xx$"))))
 | table _time d_source d_body

@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A verified network boot report shows an unexpected ROMMON measurement outside an approved change. ```
+``` MITRE ATT&CK: T1542.004 ROMMONkit (Partial) ```
 | where (d_source="cisco.boot_integrity" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^BootIntegrityMeasurement$")) AND (isnotnull(d_reportverification) AND match(d_reportverification, "(?i)^verified$")) AND (isnotnull(d_baselinescope) AND match(d_baselinescope, "(?i)^exact_release$")) AND (isnotnull(d_measurementstatus) AND match(d_measurementstatus, "(?i)^mismatch$")) AND (isnotnull(d_changeapproval) AND match(d_changeapproval, "(?i)^unapproved$")) AND (isnotnull(d_bootstage) AND match(d_bootstage, "(?i)^ROMMON$")) AND (isnotnull(d_devicename) AND match(d_devicename, ".+")) AND (isnotnull(d_measureddigest) AND match(d_measureddigest, "^([a-fA-F0-9]{64}|[a-fA-F0-9]{128})$"))))
 | table _time d_source d_body

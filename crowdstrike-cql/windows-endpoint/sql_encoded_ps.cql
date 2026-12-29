@@ -1,5 +1,7 @@
 // Description: SQL Server starts PowerShell with an encoded command option.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1059.001 PowerShell | TA0002 Execution
+// Technique scope: PowerShell (Direct)
 // Rule name: SQL Server starts PowerShell with an encoded command option
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -8,7 +10,6 @@
 // Severity: HIGH
 // Rationale: Execution under a database service identity creates a high-impact pivot.
 // Kill chain: Exploitation | SQL Server | Direct
-// MITRE ATT&CK: T1059.001 PowerShell | TA0002 Execution
 // Data: SQL Server process creation with full image, command line and parent image.
 // False positives: Database maintenance automation.
 // Tuning: Verify SQL Agent ownership and approved job definitions.

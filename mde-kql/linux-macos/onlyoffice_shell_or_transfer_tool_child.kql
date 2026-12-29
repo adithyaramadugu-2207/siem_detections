@@ -1,4 +1,6 @@
+// Description: ONLYOFFICE or DocumentServer process launches a shell or transfer utility.
+// MITRE ATT&CK: T1190 Exploit Public-Facing Application (Partial)
 // Family: onlyoffice_shell_or_transfer_tool_child
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)(onlyoffice|documentserver|docservice)") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe|curl|wget)$"))
+| where (isnotempty(DeviceName) and (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)(onlyoffice|documentserver|docservice)") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])(sh|bash|dash|zsh|ksh|fish|cmd\.exe|powershell\.exe|pwsh\.exe|curl|wget)$"))

@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Mach-O editing utility requests adding a temporary dynamic library to an installed application. ```
+``` MITRE ATT&CK: T1546.006 LC_LOAD_DYLIB Addition (Direct) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(^|[\\\\/])insert_dylib$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)\\s(/private)?/tmp/\\S+\\.dylib\\s")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)/Applications/")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)\\.app/Contents/MacOS/"))))
 | table _time d_source d_body

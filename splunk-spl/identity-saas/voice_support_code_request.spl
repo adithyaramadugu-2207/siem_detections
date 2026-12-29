@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: An employee reports an inbound caller claiming IT support requested a verification code and the real support team denies the call. ```
+``` MITRE ATT&CK: T1598.004 Spearphishing Voice (Partial) ```
 | where (d_source="telephony.incident_review" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^VerifiedCallReport$")) AND (isnotnull(d_direction) AND match(d_direction, "(?i)^inbound$")) AND (isnotnull(d_callstatus) AND match(d_callstatus, "(?i)^answered$")) AND (isnotnull(d_callerclaim) AND match(d_callerclaim, "(?i)^IT_support$")) AND (isnotnull(d_requesteddata) AND match(d_requesteddata, "(?i)^verification_code$")) AND (isnotnull(d_supportconfirmation) AND match(d_supportconfirmation, "(?i)^denied$")) AND (isnotnull(d_exercise) AND match(d_exercise, "(?i)^false$")) AND (isnotnull(d_callid) AND match(d_callid, ".+"))))
 | table _time d_source d_body

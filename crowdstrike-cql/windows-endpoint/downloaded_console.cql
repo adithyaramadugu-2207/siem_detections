@@ -1,5 +1,7 @@
 // Description: Management console receives a downloaded snap-in document.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1218.014
+// Technique scope: MMC (Partial)
 // Rule name: Management console receives a downloaded snap-in document
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A console document can trigger unexpected active content.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Check document origin and resulting child processes.
-// MITRE ATT&CK: T1218.014
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

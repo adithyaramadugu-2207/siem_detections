@@ -1,12 +1,13 @@
 // Description: Flags launches of tunneling tools such as Chisel, Ligolo, Plink or ngrok.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1572
+// Technique scope: Protocol Tunneling (Partial)
 // Rule name: Launches of tunneling tools such as Chisel, Ligolo, Plink or ngrok
 // Prerequisites: Google SecOps | VPN and remote access | Endpoint process creation with image and command line
 // UDM events and products: PROCESS_LAUNCH
 // Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path
 // Severity: HIGH
 // Match window: 15m
-// MITRE ATT&CK: T1572
 // Enterprise visibility: Partial
 // Triage: Gateway upgrades, federated authentication and support activity. Check appliance role, login status, maintenance window and source address.
 
@@ -21,7 +22,7 @@ rule launches_of_tunneling_tools_such_as_chisel_ligolo_plink_or_ngrok {
   events:
     $e.metadata.event_type = "PROCESS_LAUNCH"
     $e.principal.hostname = $host
-    $e.target.process.file.full_path = /(chisel|ligolo|plink|ngrok|frpc)(\.exe)?$/ nocase
+    $e.target.process.file.full_path = /(^|[\\\/])(chisel|ligolo|plink|ngrok|frpc)(\.exe)?$/ nocase
 
   match:
     $host over 15m

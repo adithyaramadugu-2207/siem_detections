@@ -1,5 +1,7 @@
 // Description: The macOS security utility requests a decrypted keychain dump.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1555.001
+// Technique scope: Keychain (Direct)
 // Rule name: MacOS security utility requests a decrypted keychain dump
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | macOS
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Decrypted entries may expose multiple credentials.
 // Source: Process creation with complete executable path, host and arguments.
 // Tuning: Exclude supervised keychain migrations after reviewing parent identity.
-// MITRE ATT&CK: T1555.001
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

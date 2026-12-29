@@ -1,12 +1,13 @@
 // Description: Flags Explorer or a browser launching a script interpreter with download or execution indicators.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1204.004
+// Technique scope: Malicious Copy and Paste (Partial)
 // Rule name: Explorer or a browser launching a script interpreter with download or execution indicators
 // Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
 // Event filters: ObjectType = "Process", EventType = "Process Creation"
 // Query fields: ObjectType, EventType, SrcProcName, TgtProcName, TgtProcCmdLine
 // Related YARA-L rule: explorer_or_a_browser_launching_a_script_interpreter_with_download_or_execution_indicators
 // Severity: CRITICAL
-// MITRE ATT&CK: T1204.004
 // Enterprise visibility: Partial
 
-ObjectType = "Process" AND EventType = "Process Creation" AND SrcProcName In ("explorer.exe", "msedge.exe", "chrome.exe", "firefox.exe", "brave.exe") AND TgtProcName In ("powershell.exe", "pwsh.exe", "cmd.exe", "mshta.exe", "wscript.exe", "cscript.exe") AND (TgtProcCmdLine ContainsCIS "http" OR TgtProcCmdLine ContainsCIS "irm " OR TgtProcCmdLine ContainsCIS "iex" OR TgtProcCmdLine ContainsCIS "-enc" OR TgtProcCmdLine ContainsCIS "curl")
+ObjectType = "Process" AND EventType = "Process Creation" AND SrcProcName In ("explorer.exe", "msedge.exe", "chrome.exe", "firefox.exe", "brave.exe") AND TgtProcName In ("powershell.exe", "pwsh.exe", "cmd.exe", "mshta.exe", "wscript.exe", "cscript.exe") AND (TgtProcCmdLine ContainsCIS "http://" OR TgtProcCmdLine ContainsCIS "https://" OR TgtProcCmdLine ContainsCIS "irm " OR TgtProcCmdLine ContainsCIS "iex " OR TgtProcCmdLine ContainsCIS "invoke-expression" OR TgtProcCmdLine ContainsCIS "invoke-restmethod" OR TgtProcCmdLine ContainsCIS " -enc " OR TgtProcCmdLine ContainsCIS " -enc:" OR TgtProcCmdLine ContainsCIS " -encodedcommand " OR TgtProcCmdLine ContainsCIS " -encodedcommand:" OR TgtProcCmdLine ContainsCIS " -e " OR TgtProcCmdLine ContainsCIS "frombase64" OR TgtProcCmdLine ContainsCIS "curl" OR TgtProcCmdLine ContainsCIS "bitsadmin")

@@ -1,5 +1,7 @@
 // Description: Office references recursive spreadsheet collection and copying with public storage.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1119
+// Technique scope: Automated Collection (Partial)
 // Rule name: Office references recursive spreadsheet collection and copying with public storage
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Automated document copying can collect sensitive records at scale.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Confirm source and destination, volume and approved export workflows.
-// MITRE ATT&CK: T1119
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

@@ -1,5 +1,7 @@
 // Description: PowerShell references a raw paste lookup alongside TCP connection and dynamic execution.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1102.001
+// Technique scope: Dead Drop Resolver (Partial)
 // Rule name: PowerShell references a raw paste lookup alongside TCP connection and dynamic execution
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A public paste can supply a changing control endpoint.
 // Source: Windows process creation with hostname, image path and full arguments.
 // Tuning: Exclude test harnesses and confirm the paste returned the actual connection destination.
-// MITRE ATT&CK: T1102.001
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

@@ -1,4 +1,6 @@
+// Description: Flags signed Windows utilities invoked with remote URLs or script execution indicators.
+// MITRE ATT&CK: T1218.005 Mshta | T1218.010 Regsvr32 | T1218.011 Rundll32 (Partial)
 // Family: win_mshta_rundll32_regsvr32_proxy_exec
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(mshta|rundll32|regsvr32)\.exe$") and (ProcessCommandLine matches regex @"(?i)(http|javascript:|vbscript:|scrobj\.dll|\.sct)"))
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])(mshta|rundll32|regsvr32)\.exe$") and (ProcessCommandLine matches regex @"(?i)(http|javascript:|vbscript:|scrobj\.dll|\.sct)"))

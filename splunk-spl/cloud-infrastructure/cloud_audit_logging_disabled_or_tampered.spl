@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Flags changes that may interrupt cloud audit trails, diagnostic settings or log sinks. ```
+``` MITRE ATT&CK: T1685.002 Disable or Modify Cloud Log (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_vendor_name) AND match(d_metadata_vendor_name, "(?i)Amazon|Microsoft|Google")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)(StopLogging|DeleteTrail|UpdateTrail|DeleteDiagnosticSetting|DeleteSink|UpdateSink)"))))
 | table _time d_source d_body

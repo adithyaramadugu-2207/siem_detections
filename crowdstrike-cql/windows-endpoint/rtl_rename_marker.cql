@@ -1,5 +1,7 @@
 // Description: PowerShell references a right-to-left override in an executable rename operation.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1036.002
+// Technique scope: Right-to-Left Override (Partial)
 // Rule name: PowerShell references a right-to-left override in an executable rename operation
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A rendered filename may conceal the real extension.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Verify original Unicode code points and actual filename changes and exclude test suites.
-// MITRE ATT&CK: T1036.002
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

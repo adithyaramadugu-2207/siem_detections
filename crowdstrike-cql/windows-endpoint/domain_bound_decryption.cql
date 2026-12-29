@@ -1,5 +1,7 @@
 // Description: PowerShell references the user domain alongside key derivation and in-memory assembly loading.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1480.001
+// Technique scope: Environmental Keying (Partial)
 // Rule name: PowerShell references the user domain alongside key derivation and in-memory assembly loading
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A loader may bind payload decryption to a target domain.
 // Source: Windows process creation with hostname, image path and full arguments.
 // Tuning: Exclude enterprise licensing and confirm the domain actually contributes to the decryption key.
-// MITRE ATT&CK: T1480.001
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

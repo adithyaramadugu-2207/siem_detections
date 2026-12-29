@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Candidate events only. One account has eight or more blocked logins with MFA, prompt, denial or timeout text in 15 minutes. ```
+``` MITRE ATT&CK: Context only (no Enterprise technique assigned) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Entra|Azure AD|Okta|Duo")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^BLOCK$")) AND (isnotnull(d_security_result_description) AND match(d_security_result_description, "(?i)(MFA|push|prompt|denied|timeout)"))))
 | table _time d_source d_body

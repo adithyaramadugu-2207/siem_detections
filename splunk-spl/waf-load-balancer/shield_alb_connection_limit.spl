@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A Shield request flood overlaps connection limit rejections on the same Application Load Balancer. ```
+``` MITRE ATT&CK: T1499.002 Service Exhaustion Flood (Partial) ```
 | where (d_source="aws.shield" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^ShieldAttackVector$")) AND (isnotnull(d_vectortype) AND match(d_vectortype, "(?i)^REQUEST_FLOOD$")) AND (isnotnull(d_resourcekind) AND match(d_resourcekind, "(?i)^application_load_balancer$")) AND (isnotnull(d_attackid) AND match(d_attackid, ".+")) AND (isnotnull(d_resourcearn) AND match(d_resourcearn, "^arn:.+")) AND (isnotnull(d_rejectedconnectioncount) AND match(d_rejectedconnectioncount, "^[1-9][0-9]*$"))))
 | table _time d_source d_body

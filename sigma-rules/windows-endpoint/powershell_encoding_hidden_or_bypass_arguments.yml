@@ -1,3 +1,5 @@
+# Description: PowerShell arguments include encoding, hidden window or policy bypass markers.
+# MITRE ATT&CK: T1059.001 PowerShell (Direct)
 # Rule name: PowerShell arguments include encoding, hidden window or policy bypass markers
 # Prerequisites: Sigma backend | Windows | Endpoint process creation with image and command line
 # Log source mapping: flattened UDM | selection
@@ -19,7 +21,7 @@ detection:
   s2:
     metadata.event_type: PROCESS_LAUNCH
   s3:
-    target.process.file.full_path|re: (?i)(powershell|pwsh)\.exe$
+    target.process.file.full_path|re: "(?i)(^|[\\\\/])(powershell|pwsh)\\.exe$"
   s4:
     target.process.command_line|re: (?i)(-enc|-encodedcommand|-w\s+hidden|-ep\s+bypass)
   condition: s1 and s2 and s3 and s4

@@ -1,3 +1,5 @@
+/* Description: tcpdump requests capture on all interfaces with an output path under /dev/shm. */
+/* MITRE ATT&CK: T1040 Network Sniffing (Direct) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'linux.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:/tcpdump$).*')) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?: -i any ).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?: -w ).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:/dev/shm/).*')))))

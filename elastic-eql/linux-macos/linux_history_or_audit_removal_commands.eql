@@ -1,6 +1,8 @@
+// Description: Command line requests shell history removal, audit shutdown or audit rule deletion.
+// MITRE ATT&CK: T1070.003 Clear Command History | T1685.004 Disable or Modify Linux Audit System Log (Direct)
 FROM dac-normalized-*
 | GROK d_principal_hostname """(?<hit0>.+)"""
 | GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
-| GROK d_target_process_command_line """(?<hit2>(?i)(history\s+-c|rm.*\.bash_history|systemctl\s+stop\s+auditd|auditctl\s+-D))"""
+| GROK d_target_process_command_line """(?<hit2>(?i)\b(history\s+-c\b|rm\s+[^;|]*\.bash_history\b|systemctl\s+stop\s+auditd\b|auditctl\s+-D\b))"""
 | WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit2 IS NOT NULL))))
 | KEEP @timestamp, d_source, d_body

@@ -1,5 +1,7 @@
+// Description: A non-browser command references browser credentials or session stores.
+// MITRE ATT&CK: T1555.003 Credentials from Web Browsers | T1539 Steal Web Session Cookie (Partial)
 // Family: infostealer_browser_cookie_cred_access
 // Endpoint evidence only. FILE_OPEN requires SIEM confirmation. FILE_READ requires SIEM confirmation.
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and not((iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)(chrome|msedge|firefox|brave|opera|Code)\.exe$")) and (ProcessCommandLine matches regex @"(?i)(Login Data|Local State|\\User Data\\.*Cookies)"))
+| where (isnotempty(DeviceName) and not((iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)(^|[\\/])(chrome|msedge|firefox|brave|opera|Code)\.exe$")) and (ProcessCommandLine matches regex @"(?i)(Login Data|Local State|\\User Data\\.*Cookies)"))

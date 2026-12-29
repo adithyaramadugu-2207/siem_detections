@@ -1,3 +1,5 @@
+// Description: Candidate events only. One process image on a host changes at least 25 file paths in 30 or more operations in five minutes.
+// MITRE ATT&CK: Context only (no Enterprise technique assigned)
 FROM dac-normalized-*
 | GROK d_target_file_full_path """(?<hit0>.+)"""
 | GROK d_principal_hostname """(?<hit1>.+)"""
@@ -5,6 +7,6 @@ FROM dac-normalized-*
 | GROK d_metadata_event_type """(?<hit3>(?i)^FILE_MODIFICATION$)"""
 | GROK d_metadata_event_type """(?<hit4>(?i)^FILE_MOVE$)"""
 | GROK d_metadata_event_type """(?<hit5>(?i)^FILE_DELETION$)"""
-| GROK d_principal_process_file_full_path """(?<hit6>(?i)(MsMpEng|tiworker|trustedinstaller|svchost|msiexec)\.exe$)"""
+| GROK d_principal_process_file_full_path """(?<hit6>(?i)(^|[\\/])(MsMpEng|tiworker|trustedinstaller|svchost|msiexec)\.exe$)"""
 | WHERE (d_source == "udm.normalized" AND (((d_target_file_full_path IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_hostname IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_principal_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND (((d_metadata_event_type IS NOT NULL) AND (hit3 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit4 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit5 IS NOT NULL))) AND NOT (((d_principal_process_file_full_path IS NOT NULL) AND (hit6 IS NOT NULL)))))
 | KEEP @timestamp, d_source, d_body

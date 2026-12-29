@@ -1,12 +1,13 @@
 // Description: Flags command lines piping curl or wget output to an interpreter.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1059.004, T1105
+// Technique scope: Unix Shell | Ingress Tool Transfer (Partial)
 // Rule name: Command lines piping curl or wget output to an interpreter
 // Prerequisites: Google SecOps | Linux | Endpoint process creation with image and command line
 // UDM events and products: PROCESS_LAUNCH
 // Required UDM fields: metadata.event_type, principal.hostname, target.process.command_line
 // Severity: HIGH
 // Match window: 15m
-// MITRE ATT&CK: T1059.004, T1105
 // Enterprise visibility: Partial
 // Triage: Package or configuration management. Confirm package origin, executing UID, parent and file changes.
 
@@ -21,7 +22,7 @@ rule command_lines_piping_curl_or_wget_output_to_an_interpreter {
   events:
     $e.metadata.event_type = "PROCESS_LAUNCH"
     $e.principal.hostname = $host
-    $e.target.process.command_line = /(curl|wget).*\|\s*(sh|bash|python|perl)/ nocase
+    $e.target.process.command_line = /\b(curl|wget)\b.*\|\s*((\/usr)?\/bin\/)?(sh|bash|dash|zsh|python[23]?|perl)\b/ nocase
 
   match:
     $host over 15m

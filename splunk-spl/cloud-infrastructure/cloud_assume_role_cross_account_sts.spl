@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Flags role assumption or token issuance with cross-account or external principal markers. ```
+``` MITRE ATT&CK: T1078.004 Cloud Accounts (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_vendor_name) AND match(d_metadata_vendor_name, "(?i)Amazon|Microsoft|Google")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)(AssumeRole|GenerateAccessToken|Impersonate)")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)cross.account|external.?principal"))))
 | table _time d_source d_body

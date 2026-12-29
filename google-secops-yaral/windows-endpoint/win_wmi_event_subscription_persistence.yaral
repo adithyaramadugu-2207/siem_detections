@@ -1,12 +1,13 @@
 // Description: Flags WMI subscription artifacts or WMI provider child interpreters.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1546.003
+// Technique scope: Windows Management Instrumentation Event Subscription (Partial)
 // Rule name: WMI subscription artifacts or WMI provider child interpreters
 // Prerequisites: Google SecOps | Windows | Endpoint process creation with image and command line
 // UDM events and products: PROCESS_LAUNCH
 // Required UDM fields: metadata.event_type, principal.hostname, target.process.command_line, principal.process.file.full_path, target.process.file.full_path
 // Severity: HIGH
 // Match window: 15m
-// MITRE ATT&CK: T1546.003
 // Enterprise visibility: Partial
 // Triage: Endpoint maintenance or incident response. Check process lineage, signature, privileged session and resulting state.
 
@@ -21,7 +22,7 @@ rule wmi_subscription_artifacts_or_wmi_provider_child_interpreters {
   events:
     ($e.metadata.event_type = "PROCESS_LAUNCH")
     $e.principal.hostname = $host
-    ($e.target.process.command_line = /(CommandLineEventConsumer|__EventFilter|__FilterToConsumerBinding)/ nocase or $e.principal.process.file.full_path = /wmiprvse\.exe$/ nocase and $e.target.process.file.full_path = /(cmd|powershell|mshta|wscript)\.exe$/ nocase)
+    ($e.target.process.command_line = /(CommandLineEventConsumer|__EventFilter|__FilterToConsumerBinding)/ nocase or $e.principal.process.file.full_path = /(^|[\\\/])wmiprvse\.exe$/ nocase and $e.target.process.file.full_path = /(^|[\\\/])(cmd|powershell|mshta|wscript)\.exe$/ nocase)
 
   match:
     $host over 15m

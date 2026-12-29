@@ -1,3 +1,5 @@
+/* Description: A valid login reCAPTCHA assessment reports a passed challenge and automation with a low score. */
+/* MITRE ATT&CK: T1696.001 Automate CAPTCHA Completion (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'gcp.recaptcha' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^RecaptchaAssessment$).*')) AND (("d_tokenproperties_valid" IS NOT NULL) AND ("d_tokenproperties_valid" IMATCHES '.*(?:^true$).*')) AND (("d_tokenproperties_action" IS NOT NULL) AND ("d_tokenproperties_action" IMATCHES '.*(?:^login$).*')) AND (("d_riskanalysis_challenge" IS NOT NULL) AND ("d_riskanalysis_challenge" IMATCHES '.*(?:^PASSED$).*')) AND (("d_riskanalysis_reasons" IS NOT NULL) AND ("d_riskanalysis_reasons" IMATCHES '.*(?:^AUTOMATION$).*')) AND (("d_assessmentname" IS NOT NULL) AND ("d_assessmentname" MATCHES '.*(?:.+).*')) AND (("d_riskanalysis_score" IS NOT NULL) AND ("d_riskanalysis_score" MATCHES '.*(?:^0[.][0-3]$).*'))))

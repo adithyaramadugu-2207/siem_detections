@@ -1,3 +1,5 @@
+/* Description: Flags policy deletion, rule disablement or broad firewall configuration changes. */
+/* MITRE ATT&CK: T1686 Disable or Modify System Firewall (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^SETTING_MODIFICATION$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^SYSTEM_AUDIT_LOG_WIPE$).*'))) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:(policy.*delete|rule.*disable|any-any.*allow|nat.*modify)).*'))))

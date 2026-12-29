@@ -1,4 +1,6 @@
+// Description: Movable Type web process starts a shell or download tool.
+// MITRE ATT&CK: T1059 Command and Scripting Interpreter (Partial)
 // Family: movable_type_perl_web_spawning_shell
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)(perl|httpd|apache2|nginx)(\.exe)?$") and (InitiatingProcessCommandLine matches regex @"(?i)(mt\.cgi|movabletype|mt-)") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])(sh|bash|dash|cmd\.exe|powershell\.exe|curl|wget)$"))
+| where (isnotempty(DeviceName) and (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)(^|[\\/])(perl|httpd|apache2|nginx)(\.exe)?$") and (InitiatingProcessCommandLine matches regex @"(?i)(mt\.cgi|movabletype|mt-)") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])(sh|bash|dash|cmd\.exe|powershell\.exe|curl|wget)$"))

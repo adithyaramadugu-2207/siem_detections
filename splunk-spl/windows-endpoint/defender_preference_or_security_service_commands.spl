@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Command line references Defender preferences or endpoint protection service control. ```
+``` MITRE ATT&CK: T1685 Disable or Modify Tools (Direct) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)(Set-MpPreference.*DisableRealtimeMonitoring|Add-MpPreference.*ExclusionPath|sc\\s+(stop|delete)\\s+(WinDefend|Sense|CSFalconService))"))))
 | table _time d_source d_body

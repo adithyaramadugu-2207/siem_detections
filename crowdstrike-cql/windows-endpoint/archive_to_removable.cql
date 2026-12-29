@@ -1,5 +1,7 @@
 // Description: PowerShell combines USB disk and partition discovery with an archive copy request.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1052.001
+// Technique scope: Exfiltration over USB (Partial)
 // Rule name: PowerShell combines USB disk and partition discovery with an archive copy request
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Archives may leave the host on removable media.
 // Source: Windows process creation with hostname, image path and full arguments.
 // Tuning: Exclude backup workflows and verify USB bus type and destination writes before declaring exfiltration.
-// MITRE ATT&CK: T1052.001
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

@@ -1,5 +1,7 @@
 // Description: Control Panel opens an applet from a public profile.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1218.002
+// Technique scope: Control Panel (Direct)
 // Rule name: Control Panel opens an applet from a public profile
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: An applet can load executable code from shared storage.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Check the resolved applet and enterprise support tools.
-// MITRE ATT&CK: T1218.002
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

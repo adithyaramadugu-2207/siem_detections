@@ -1,5 +1,7 @@
 // Description: PlistBuddy changes program arguments in a launch agent definition.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1647
+// Technique scope: Plist File Modification (Direct)
 // Rule name: PlistBuddy changes program arguments in a launch agent definition
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux or macOS
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: The next login could execute changed instructions.
 // Source: macos process creation with host, target image and arguments.
 // Tuning: Check effective plist and authorized application updates.
-// MITRE ATT&CK: T1647
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

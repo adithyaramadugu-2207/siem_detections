@@ -1,9 +1,12 @@
+// Description: Candidate events only. Mitel request markers coincide with an outbound connection from the same IP.
+// MITRE ATT&CK: T1190 Exploit Public-Facing Application (Partial)
 FROM dac-normalized-*
-| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_target_ip """(?<hit0>.+)"""
 | GROK d_metadata_vendor_name """(?<hit1>^Mitel$)"""
 | GROK d_metadata_product_name """(?<hit2>(?i)MiCollab|MiVoice|MiVB)"""
 | GROK d_target_url """(?<hit3>(?i)(\.\.|%2e%2e|upload|union.*select|reconcile))"""
-| GROK d_metadata_event_type """(?<hit4>(?i)^NETWORK_CONNECTION$)"""
-| GROK d_network_direction """(?<hit5>(?i)^OUTBOUND$)"""
-| WHERE ((d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_vendor_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_url IS NOT NULL) AND (hit3 IS NOT NULL)))) OR (d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_network_direction IS NOT NULL) AND (hit5 IS NOT NULL)) AND NOT (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 53)) AND NOT (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 123)) AND NOT (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 5060)) AND NOT (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 5061)))))
+| GROK d_principal_ip """(?<hit4>.+)"""
+| GROK d_metadata_event_type """(?<hit5>(?i)^NETWORK_CONNECTION$)"""
+| GROK d_network_direction """(?<hit6>(?i)^OUTBOUND$)"""
+| WHERE ((d_source == "udm.normalized" AND (((d_target_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_vendor_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_url IS NOT NULL) AND (hit3 IS NOT NULL)))) OR (d_source == "udm.normalized" AND ((((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) > 0) AND ((d_target_ip IS NOT NULL) AND (hit0 IS NOT NULL))) AND ((d_principal_ip IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_network_direction IS NOT NULL) AND (hit6 IS NOT NULL)) AND NOT (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 53)) AND NOT (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 123)) AND NOT (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 5060)) AND NOT (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 5061)))))
 | KEEP @timestamp, d_source, d_body

@@ -1,5 +1,7 @@
 // Description: AppleScript arguments reference System Events keystrokes, Terminal, curl and HTTPS. Confirm whether simulated input or a download occurred.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1674
+// Technique scope: Input Injection (Partial)
 // Rule name: AppleScript arguments reference System Events keystrokes, Terminal, curl and HTTPS
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Simulated input can cause actions in the logged-in desktop session.
 // Source: Unix process creation with host, image path and complete arguments.
 // Tuning: Review approved UI automation and accessibility permissions. Confirm actual input delivery.
-// MITRE ATT&CK: T1674
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

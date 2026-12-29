@@ -1,5 +1,7 @@
 // Description: Installer utility requests installation of an untrusted temporary package on the macOS system volume.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1546.016
+// Technique scope: Installer Packages (Partial)
 // Rule name: Installer utility requests installation of an untrusted temporary package on the macOS system volume
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Installer package hooks can execute with installation privileges.
 // Source: Unix process creation with host, image path and complete arguments.
 // Tuning: Inspect package scripts and signature status and validate deployment approval.
-// MITRE ATT&CK: T1546.016
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

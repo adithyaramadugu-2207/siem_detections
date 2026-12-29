@@ -1,5 +1,7 @@
 // Description: Quiet shim database installation references a temporary file.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1546.011
+// Technique scope: Application Shimming (Direct)
 // Rule name: Quiet shim database installation references a temporary file
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Installed compatibility shims can change how trusted programs execute.
 // Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Check packaging systems and validate the database registration and targeted binaries.
-// MITRE ATT&CK: T1546.011
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

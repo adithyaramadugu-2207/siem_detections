@@ -1,12 +1,13 @@
 // Description: High or critical iOS or iPadOS security event coincides with outbound DNS or connection activity. Both events share a source IP within 30 minutes. Check device attribution and destination reputation.
 // CVE: CVE-2026-145459
+// MITRE ATT&CK: Unmapped
+// Technique scope: Context only (no Enterprise technique assigned)
 // Rule name: High or critical iOS or iPadOS security event coincides with outbound DNS or connection activity
 // Prerequisites: Google SecOps | Endpoint alerts | iOS MDM or mobile threat defense alerts and network flows
 // Required UDM fields: metadata.product_name, principal.platform, security_result.severity, principal.ip, metadata.event_type, network.direction, security_result.summary, target.ip
 // Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-145459
 // Original tags: T1190, T1059
 // Severity: HIGH
-// MITRE ATT&CK: Unmapped
 // Enterprise visibility: Context
 // Triage: Endpoint simulations and quarantined detections. Check verdict disposition, asset, hash and duplicate incident IDs.
 
@@ -19,7 +20,7 @@ rule ios_high_severity_event_with_outbound_traffic {
 
   events:
     $mdm.metadata.product_name = /(Intune|Jamf|Workspace ONE|MobileIron|Lookout|Zimperium)/ nocase
-    $mdm.principal.platform = /IOS|IPADOS/ nocase
+    $mdm.principal.platform = "IOS"
     ($mdm.security_result.severity = "HIGH" or $mdm.security_result.severity = "CRITICAL")
     $mdm.principal.ip = $dev_ip
 

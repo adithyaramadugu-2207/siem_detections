@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Exchange records a successful administrator hard deletion in a mailbox. ```
+``` MITRE ATT&CK: T1070.008 Clear Mailbox Data (Direct) ```
 | where (d_source="m365.audit" AND ((isnotnull(d_workload) AND match(d_workload, "(?i)^Exchange$")) AND (isnotnull(d_operation) AND match(d_operation, "(?i)^HardDelete$")) AND (isnotnull(d_logontype) AND tonumber(d_logontype) = 1) AND (isnotnull(d_resultstatus) AND match(d_resultstatus, "(?i)^Succeeded$")) AND isnotnull(d_userid) AND isnotnull(d_mailboxownerupn)))
 | table _time d_source d_body

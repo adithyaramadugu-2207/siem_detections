@@ -1,10 +1,13 @@
+// Description: Candidate events only. PingAM or OpenAM URL markers coincide with login or outbound activity on the same host.
+// MITRE ATT&CK: T1190 Exploit Public-Facing Application (Partial)
 FROM dac-normalized-*
 | GROK d_target_hostname """(?<hit0>.+)"""
 | GROK d_metadata_product_name """(?<hit1>(?i)PingAM|OpenAM|Ping Identity)"""
 | GROK d_metadata_event_type """(?<hit2>(?i)^NETWORK_HTTP$)"""
 | GROK d_target_url """(?<hit3>(?i)(%2e%2e|%252e|;|\\|\.\.))"""
-| GROK d_metadata_event_type """(?<hit4>(?i)^USER_LOGIN$)"""
-| GROK d_metadata_event_type """(?<hit5>(?i)^NETWORK_CONNECTION$)"""
-| GROK d_network_direction """(?<hit6>(?i)^OUTBOUND$)"""
-| WHERE ((d_source == "udm.normalized" AND (((d_target_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_url IS NOT NULL) AND (hit3 IS NOT NULL)))) OR (d_source == "udm.normalized" AND (((d_target_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_metadata_event_type IS NOT NULL) AND (hit4 IS NOT NULL)) OR (((d_metadata_event_type IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_network_direction IS NOT NULL) AND (hit6 IS NOT NULL)))))))
+| GROK d_device_join_hostname """(?<hit4>.+)"""
+| GROK d_metadata_event_type """(?<hit5>(?i)^USER_LOGIN$)"""
+| GROK d_metadata_event_type """(?<hit6>(?i)^NETWORK_CONNECTION$)"""
+| GROK d_network_direction """(?<hit7>(?i)^OUTBOUND$)"""
+| WHERE ((d_source == "udm.normalized" AND (((d_target_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_url IS NOT NULL) AND (hit3 IS NOT NULL)))) OR (d_source == "udm.normalized" AND (((d_device_join_hostname IS NOT NULL) AND (hit4 IS NOT NULL)) AND (((d_metadata_event_type IS NOT NULL) AND (hit5 IS NOT NULL)) OR (((d_metadata_event_type IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_network_direction IS NOT NULL) AND (hit7 IS NOT NULL)))))))
 | KEEP @timestamp, d_source, d_body

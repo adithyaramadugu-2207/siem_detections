@@ -1,5 +1,7 @@
 // Description: Linux copy references temporary storage and an XDG autostart entry.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1547.013
+// Technique scope: XDG Autostart Entries (Partial)
 // Rule name: Linux copy references temporary storage and an XDG autostart entry
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: User startup files can run on subsequent desktop logins.
 // Source: Process creation with complete executable path, host and arguments.
 // Tuning: Verify managed desktop provisioning and inspect the destination entry.
-// MITRE ATT&CK: T1547.013
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

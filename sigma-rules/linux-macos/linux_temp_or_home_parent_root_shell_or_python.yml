@@ -1,3 +1,5 @@
+# Description: A process under a temporary or home directory launches a Linux shell or Python as root.
+# MITRE ATT&CK: T1059 Command and Scripting Interpreter (Partial)
 # Rule name: A process under a temporary or home directory launches a Linux shell or Python as root
 # Prerequisites: Sigma backend | Linux | Endpoint process creation with image and command line
 # Log source mapping: flattened UDM | selection
@@ -23,7 +25,7 @@ detection:
   s3:
     principal.process.file.full_path|re: ^/(tmp|dev/shm|var/tmp|home)/
   s4:
-    principal.process.file.full_path|re: (sudo|su|pkexec)$
+    principal.process.file.full_path|re: "(^|[\\\\/])(sudo|su|pkexec)$"
   s5:
     target.user.userid|cased: root
   s6:

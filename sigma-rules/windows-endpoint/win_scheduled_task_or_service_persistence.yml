@@ -1,3 +1,5 @@
+# Description: Flags task or service creation commands referencing user-writable paths.
+# MITRE ATT&CK: T1053.005 Scheduled Task | T1543.003 Windows Service (Partial)
 # Rule name: Task or service creation commands referencing user-writable paths
 # Prerequisites: Sigma backend | Windows | Endpoint process creation with image and command line
 # Log source mapping: flattened UDM | selection
@@ -22,7 +24,7 @@ detection:
   s2:
     metadata.event_type: PROCESS_LAUNCH
   s3:
-    target.process.file.full_path|re: (?i)(schtasks|sc)\.exe$
+    target.process.file.full_path|re: "(?i)(^|[\\\\/])(schtasks|sc)\\.exe$"
   s4:
     target.process.command_line|re: (?i)(/create|create\s+).*\\(Users|Temp|ProgramData|AppData)\\
   condition: s1 and (s2) and s3 and s4

@@ -1,8 +1,10 @@
+// Description: LSASS process activity or command lines referencing credential dumping tools.
+// MITRE ATT&CK: T1003.001 LSASS Memory (Partial)
 FROM dac-normalized-*
 | GROK d_principal_hostname """(?<hit0>.+)"""
 | GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_OPEN$)"""
 | GROK d_metadata_event_type """(?<hit2>(?i)^PROCESS_LAUNCH$)"""
-| GROK d_principal_process_file_full_path """(?<hit3>(?i)(MsMpEng|csrss|wininit|services|svchost|lsass)\.exe$)"""
+| GROK d_principal_process_file_full_path """(?<hit3>(?i)(^|[\\/])(MsMpEng|csrss|wininit|services|svchost|lsass)\.exe$)"""
 | GROK d_target_process_file_full_path """(?<hit4>(?i)\\lsass\.exe$)"""
 | GROK d_target_process_command_line """(?<hit5>(?i)(comsvcs\.dll.*MiniDump|procdump.*lsass|sekurlsa))"""
 | WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL))) AND NOT (((d_principal_process_file_full_path IS NOT NULL) AND (hit3 IS NOT NULL))) AND (((d_target_process_file_full_path IS NOT NULL) AND (hit4 IS NOT NULL)) OR ((d_target_process_command_line IS NOT NULL) AND (hit5 IS NOT NULL)))))

@@ -1,5 +1,7 @@
 // Description: BITS job notification configured to launch PowerShell.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1197
+// Technique scope: BITS Jobs (Direct)
 // Rule name: BITS job notification configured to launch PowerShell
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A queued job can launch a shell independently of the original caller.
 // Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Validate software distribution jobs by owner and job ID.
-// MITRE ATT&CK: T1197
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

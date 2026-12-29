@@ -1,5 +1,7 @@
+# Description: PingAM or OpenAM URL markers coincide with login or outbound activity on the same host.
+# MITRE ATT&CK: T1190 Exploit Public-Facing Application (Partial)
 # Rule name: PingAM or OpenAM URL markers coincide with login or outbound activity on the same host
-# Prerequisites: Sigma backend | Identity and SaaS | Identity provider sign-in and application audit with network connection logs with HTTP access logs
+# Prerequisites: Sigma backend | Identity and SaaS | Identity provider sign-in and application audit with network connection logs with HTTP access logs Join audit target hostname to the appliance. Use the flow source hostname for outbound activity.
 # Log source mapping: flattened UDM | temporal
 # Reference membership (ref.NAME): 2e, 252e
 # Load all documents together. Alert only on the final correlation.
@@ -33,7 +35,7 @@ logsource:
   service: normalized
 detection:
   s1:
-    target.hostname|re: .+
+    device_join.hostname|re: .+
   s2:
     metadata.event_type: USER_LOGIN
   s3:
@@ -60,6 +62,7 @@ correlation:
   rules:
   - pingam_url_markers_with_login_or_egress_http
   - pingam_url_markers_with_login_or_egress_post
-  group-by:
-  - target.hostname
+  group-by: [appliance]
+  aliases:
+    appliance: {"pingam_url_markers_with_login_or_egress_http": "target.hostname", "pingam_url_markers_with_login_or_egress_post": "device_join.hostname"}
   timespan: 15m

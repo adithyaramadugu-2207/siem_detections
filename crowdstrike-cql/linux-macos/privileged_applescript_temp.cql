@@ -1,5 +1,7 @@
 // Description: AppleScript requests administrator privileges for a shell action referencing a temporary path.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1548.004
+// Technique scope: Elevated Execution with Prompt (Direct)
 // Rule name: AppleScript requests administrator privileges for a shell action referencing a temporary path
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: An interactive elevation request can run staged content with administrative rights.
 // Source: Unix process creation with host, image path and complete arguments.
 // Tuning: Validate installers and determine whether the prompt was accepted.
-// MITRE ATT&CK: T1548.004
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

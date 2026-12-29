@@ -1,3 +1,5 @@
+/* Description: Candidate events only. Repeated blocked requests with explicit guardrail or prompt injection verdicts from one IP at one AI product. */
+/* MITRE ATT&CK: Context only (no Enterprise technique assigned) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Bedrock|Vertex|Azure AI|OpenAI|SageMaker).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^BLOCK$).*')) AND ((("d_security_result_summary" IS NOT NULL) AND ("d_security_result_summary" IMATCHES '.*(?:guardrail|prompt.?injection|jailbreak|content.?filter).*')) OR (("d_security_result_description" IS NOT NULL) AND ("d_security_result_description" IMATCHES '.*(?:guardrail|prompt.?injection|jailbreak|content.?filter).*')))))

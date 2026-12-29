@@ -14,6 +14,8 @@ commands = [
     ['secops/test_release.py'],
     ['examples/secops/blocked_logins_then_success/test_cases.py'],
     *[[p.relative_to(root).as_posix()] for p in sorted((root / 'attack').glob('test*.py'))],
+    ['translations/test_audit.py'],
+    ['translations/headers.py'],
     ['translations/build.py'],
     ['translations/test_translations.py'],
 ]

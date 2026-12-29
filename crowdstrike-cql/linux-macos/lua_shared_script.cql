@@ -1,5 +1,7 @@
 // Description: Lua references a script in shared memory.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1059.011
+// Technique scope: Lua (Direct)
 // Rule name: Lua references a script in shared memory
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: An ephemeral script can execute outside managed application paths.
 // Source: Linux process creation with host, target image and arguments.
 // Tuning: Confirm the script argument and exclude development containers.
-// MITRE ATT&CK: T1059.011
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

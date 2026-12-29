@@ -1,5 +1,7 @@
 // Description: Registry utility arguments reference a service ImagePath update and a public profile executable.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1574.011
+// Technique scope: Services Registry Permissions Weakness (Partial)
 // Rule name: Registry utility arguments reference a service ImagePath update and a public profile executable
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A service start could execute a user-controlled file with service privileges.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Check deployment tooling, effective key permissions, previous service ownership and the actual executable loaded.
-// MITRE ATT&CK: T1574.011
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

@@ -1,5 +1,7 @@
 // Description: Office or a script host launches the Windows vault utility to enumerate credentials.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1555.004
+// Technique scope: Windows Credential Manager (Partial)
 // Rule name: Office or a script host launches the Windows vault utility to enumerate credentials
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: This parent and child combination may signal credential collection.
 // Source: Windows process creation with host, parent image, target image and arguments.
 // Tuning: Review approved inventory scripts and check for subsequent vault reads. Enumeration alone cannot establish secret retrieval.
-// MITRE ATT&CK: T1555.004
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

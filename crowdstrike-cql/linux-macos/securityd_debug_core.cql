@@ -1,5 +1,7 @@
 // Description: LLDB targets securityd by name with an explicit core capture request.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1555.002
+// Technique scope: Securityd Memory (Partial)
 // Rule name: LLDB targets securityd by name with an explicit core capture request
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | macOS
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A memory snapshot of the security daemon could expose credential material.
 // Source: macOS process creation with host, target image and arguments.
 // Tuning: Confirm the target binary and approved diagnostics. Check attachment outcome and protect any resulting dump.
-// MITRE ATT&CK: T1555.002
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

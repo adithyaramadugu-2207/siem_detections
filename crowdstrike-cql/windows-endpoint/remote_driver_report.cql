@@ -1,5 +1,7 @@
 // Description: Driverquery requests a remote verbose machine-readable driver list.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1652
+// Technique scope: Device Driver Discovery (Partial)
 // Rule name: Driverquery requests a remote verbose machine-readable driver list
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Detailed driver inventory may inform later targeting.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Check management agent ancestry and expected inventory schedule.
-// MITRE ATT&CK: T1652
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Flags inbox rules that forward, redirect, hide or delete messages. ```
+``` MITRE ATT&CK: T1114.003 Email Forwarding Rule | T1564.008 Email Hiding Rules (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Office 365|M365|Exchange|Google Workspace|Gmail")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)(New-InboxRule|Set-InboxRule|Set-Mailbox|create_filter|forwarding)")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)(ForwardTo|RedirectTo|DeleteMessage|MoveToFolder.*RSS|MarkAsRead)"))))
 | table _time d_source d_body

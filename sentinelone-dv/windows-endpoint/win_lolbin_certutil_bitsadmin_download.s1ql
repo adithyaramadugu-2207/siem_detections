@@ -1,12 +1,13 @@
 // Description: Flags Certutil or BITSAdmin commands with download or transfer indicators.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1105, T1140
+// Technique scope: Ingress Tool Transfer | Deobfuscate/Decode Files or Information (Partial)
 // Rule name: Certutil or BITSAdmin commands with transfer or decoding indicators
 // Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
 // Event filters: ObjectType = "Process", EventType = "Process Creation"
 // Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
 // Related YARA-L rule: certutil_or_bitsadmin_commands_with_transfer_or_decoding_indicators
 // Severity: HIGH
-// MITRE ATT&CK: T1105, T1140
 // Enterprise visibility: Partial
 
-ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName In ("certutil.exe", "bitsadmin.exe") AND (TgtProcCmdLine ContainsCIS "urlcache" OR TgtProcCmdLine ContainsCIS "transfer" OR TgtProcCmdLine ContainsCIS "http")
+ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName In ("certutil.exe", "bitsadmin.exe") AND (TgtProcCmdLine ContainsCIS "-decode" OR TgtProcCmdLine ContainsCIS "urlcache" OR TgtProcCmdLine ContainsCIS "transfer" OR TgtProcCmdLine ContainsCIS "http")

@@ -1,5 +1,7 @@
 // Description: Office requests share information including hidden shares.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1135
+// Technique scope: Network Share Discovery (Direct)
 // Rule name: Office requests share information including hidden shares
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A document may enumerate reachable resources.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Confirm the target and exclude approved reporting tools.
-// MITRE ATT&CK: T1135
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

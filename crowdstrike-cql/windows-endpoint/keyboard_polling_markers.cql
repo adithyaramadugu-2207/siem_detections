@@ -1,5 +1,7 @@
 // Description: PowerShell references keyboard polling, foreground window inspection and file appends.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1056.001
+// Technique scope: Keylogging (Partial)
 // Rule name: PowerShell references keyboard polling, foreground window inspection and file appends
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: The combination may record user input with window context.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Check accessibility tooling and confirm runtime behavior without collecting keystrokes.
-// MITRE ATT&CK: T1056.001
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

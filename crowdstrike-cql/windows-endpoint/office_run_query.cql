@@ -1,5 +1,7 @@
 // Description: Office queries startup registry entries.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1012
+// Technique scope: Query Registry (Direct)
 // Rule name: Office queries startup registry entries
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: The query can reveal existing persistence locations.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Verify legitimate startup diagnostics and requested values.
-// MITRE ATT&CK: T1012
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

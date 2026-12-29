@@ -1,5 +1,7 @@
+// Description: Flags remote support tools running from user or temporary directories.
+// MITRE ATT&CK: T1219.002 Remote Desktop Software (Partial)
 // Family: vpn_remote_support_tool_execution
 DetectionEvents_CL
 | extend evt = parse_json(EventJson)
-| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(anydesk|teamviewer|screenconnect|rustdesk|syncro)\.exe$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)\\(Users|Temp|Downloads|AppData)\\"))))
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])(anydesk(msi)?|teamviewer(qs|_service)?|screenconnect([.]client)?|rustdesk|syncro)\.exe$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)\\(Users|Temp|Downloads|AppData)\\"))))
 | project TimeGenerated, d_source=SourceKey, d_body=EventJson

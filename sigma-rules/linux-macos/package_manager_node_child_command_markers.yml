@@ -1,3 +1,5 @@
+# Description: Package manager or Node launches a shell or transfer tool with network or credential markers.
+# MITRE ATT&CK: T1195.001 Compromise Software Dependencies and Development Tools (Partial)
 # Rule name: Package manager or Node launches a shell or transfer tool with network or credential markers
 # Prerequisites: Sigma backend | Linux or macOS | Endpoint process creation with image and command line
 # Log source mapping: flattened UDM | selection
@@ -19,9 +21,9 @@ detection:
   s2:
     metadata.event_type: PROCESS_LAUNCH
   s3:
-    principal.process.file.full_path|re: (?i)(npm|yarn|pnpm|pip|pip3|node)(\.exe)?$
+    principal.process.file.full_path|re: "(?i)(^|[\\\\/])(npm|yarn|pnpm|pip|pip3|node)(\\.exe)?$"
   s4:
-    target.process.file.full_path|re: (?i)(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe|curl|wget)$
+    target.process.file.full_path|re: "(?i)(^|[\\\\/])(sh|bash|dash|zsh|ksh|fish|cmd\\.exe|powershell\\.exe|pwsh\\.exe|curl|wget)$"
   s5:
     target.process.command_line|re: (?i)(http|https|env|token|secret|aws|ssh|base64)
   condition: s1 and s2 and s3 and s4 and s5

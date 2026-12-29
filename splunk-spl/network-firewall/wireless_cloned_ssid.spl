@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A managed client associates with an unauthorized open access point advertising an enterprise protected SSID. ```
+``` MITRE ATT&CK: T1557.004 Evil Twin (Partial) ```
 | where (d_source="network_connection.wids" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^WirelessAssociation$")) AND (isnotnull(d_associationresult) AND match(d_associationresult, "(?i)^success$")) AND (isnotnull(d_clientinventory) AND match(d_clientinventory, "(?i)^managed$")) AND (isnotnull(d_bssidapproval) AND match(d_bssidapproval, "(?i)^unauthorized$")) AND (isnotnull(d_expectedsecurity) AND match(d_expectedsecurity, "(?i)^enterprise$")) AND (isnotnull(d_observedsecurity) AND match(d_observedsecurity, "(?i)^open$")) AND (isnotnull(d_bssid) AND match(d_bssid, "^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$")) AND (isnotnull(d_clientmac) AND match(d_clientmac, ".+")) AND (isnotnull(d_ssid) AND match(d_ssid, ".+"))))
 | table _time d_source d_body

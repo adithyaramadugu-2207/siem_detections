@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Office requests disabling the AC standby timeout. ```
+``` MITRE ATT&CK: T1653 Power Settings (Direct) ```
 | where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\powercfg\\.exe$")) AND ((isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\winword\\.exe$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\excel\\.exe$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\powerpnt\\.exe$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\outlook\\.exe$"))) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)standby-timeout-ac 0"))))
 | table _time d_source d_body

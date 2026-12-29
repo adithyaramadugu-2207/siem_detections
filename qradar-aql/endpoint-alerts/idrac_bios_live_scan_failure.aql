@@ -1,3 +1,5 @@
+/* Description: An out-of-band BIOS live scan reports an integrity mismatch after a clean scan without an approved update. */
+/* MITRE ATT&CK: T1542.001 System Firmware (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'dell.idrac' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^BiosLiveScan$).*')) AND (("d_collectionstatus" IS NOT NULL) AND ("d_collectionstatus" IMATCHES '.*(?:^complete$).*')) AND (("d_integrityresult" IS NOT NULL) AND ("d_integrityresult" IMATCHES '.*(?:^mismatch$).*')) AND (("d_previousresult" IS NOT NULL) AND ("d_previousresult" IMATCHES '.*(?:^pass$).*')) AND (("d_changeapproval" IS NOT NULL) AND ("d_changeapproval" IMATCHES '.*(?:^unapproved$).*')) AND (("d_devicename" IS NOT NULL) AND ("d_devicename" MATCHES '.*(?:.+).*'))))

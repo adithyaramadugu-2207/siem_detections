@@ -58,3 +58,15 @@ python translations/events.py finish idp_brute_force_single_account_lockout < fe
 ## Maintenance and verification
 
 Use Python 3.11+ in a virtual environment. Install the pinned dependencies from [requirements.txt](requirements.txt). `python translations/build.py --write` rebuilds the five trees and indexes from Sigma. Inspect the diff and rerun `python translations/verify.py`. Run `pwsh -File translations/test_kql.ps1` for additional Kusto compiler checks using the pinned Microsoft package. Both run in CI without cloud credentials. The Kusto check uses table fixtures, not tenant data. Other target checks cover generated text, source consistency and offline fixtures. Test in each vendor console before deployment. Google SecOps Terraform does not deploy these translations.
+
+## Audited inputs
+
+Update ingestion before replacing the appliance collectors. Use events.py normalize or implement these derived fields in both the flattened Sigma input and the translated feed, including d_body.
+
+- device_join.ip uses target.ip on USER_LOGIN and NETWORK_HTTP and principal.ip on local appliance events. Match against the outbound source before NAT.
+- device_join.hostname uses principal.hostname on NETWORK_CONNECTION and target.hostname on administrative events. Keep naming consistent across products. Leave missing identities empty. Never substitute the client or peer.
+- Map IPADOS to IOS in principal.platform before ingest. The [UDM field reference](https://docs.cloud.google.com/chronicle/docs/reference/udm-field-list) is the source for [the reviewed subset](udm_subset.json). Review additions against that reference. The subset covers paths and used enum literals, including explicit handling of timestamp seconds, structured additional fields and the registry key path.
+
+[Regression tests](test_audit.py) check field paths, enum literals, [suppression intervals](https://docs.cloud.google.com/chronicle/docs/yara-l/options-syntax), appliance attribution and executable boundaries. Run test_kql.ps1 separately for Kusto analysis against fixture schemas. Offline checks cannot establish parser availability, tenant false-positive rates or live rule compilation.
+
+Ivanti, Barracuda and Expressway activity paired with outbound flows is medium-confidence context. Verify maintenance windows, destination reputation and audit results before escalation. Replay known benign traffic and confirmed incidents in shadow mode before enabling alerts. SentinelOne command substrings approximate regular expressions and can miss unusual whitespace or quoting. For log clearing, retain Windows audit events alongside process telemetry.

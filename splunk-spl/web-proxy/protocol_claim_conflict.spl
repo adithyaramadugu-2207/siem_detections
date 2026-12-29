@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A stream with a TLS preamble carries independently decoded control traffic without a valid handshake. ```
+``` MITRE ATT&CK: T1001.003 Protocol or Service Impersonation (Partial) ```
 | where (d_source="evidence_protocoltrace" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^ProtocolTrace$")) AND (isnotnull(d_evidenceid) AND match(d_evidenceid, ".+")) AND (isnotnull(d_peerverdict) AND match(d_peerverdict, "(?i)^confirmed_c2$")) AND (isnotnull(d_claimedprotocol) AND match(d_claimedprotocol, "(?i)^TLS$")) AND (isnotnull(d_handshake) AND match(d_handshake, "(?i)^invalid$")) AND (isnotnull(d_decodedprotocol) AND match(d_decodedprotocol, "(?i)^custom_binary$")) AND (isnotnull(d_bidirectional) AND match(d_bidirectional, "(?i)^true$"))))
 | table _time d_source d_body

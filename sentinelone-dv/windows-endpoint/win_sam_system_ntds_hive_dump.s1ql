@@ -1,12 +1,13 @@
 // Description: Flags command lines referencing registry hive export or Active Directory database extraction.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1003.002, T1003.003
+// Technique scope: Security Account Manager | NTDS (Partial)
 // Rule name: Command lines referencing registry hive export or Active Directory database extraction
 // Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
 // Event filters: ObjectType = "Process", EventType = "Process Creation"
 // Query fields: ObjectType, EventType, TgtProcCmdLine
 // Related YARA-L rule: command_lines_referencing_registry_hive_export_or_active_directory_database_extraction
 // Severity: CRITICAL
-// MITRE ATT&CK: T1003.002, T1003.003
 // Enterprise visibility: Partial
 
 ObjectType = "Process" AND EventType = "Process Creation" AND (TgtProcCmdLine ContainsCIS "reg save hklm" OR TgtProcCmdLine ContainsCIS "ntdsutil" OR TgtProcCmdLine ContainsCIS "ntds.dit")

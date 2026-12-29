@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A sandbox traces a DNS answer into a computed connection destination outside the answer set. ```
+``` MITRE ATT&CK: T1568.003 DNS Calculation (Partial) ```
 | where (d_source="evidence_resolvertrace" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^ResolverTrace$")) AND (isnotnull(d_evidenceid) AND match(d_evidenceid, ".+")) AND (isnotnull(d_tracesource) AND match(d_tracesource, "(?i)^instrumented_sandbox$")) AND (isnotnull(d_answerused) AND match(d_answerused, "(?i)^true$")) AND (isnotnull(d_destinationorigin) AND match(d_destinationorigin, "(?i)^computed$")) AND (isnotnull(d_destinationinanswers) AND match(d_destinationinanswers, "(?i)^false$")) AND (isnotnull(d_peerverdict) AND match(d_peerverdict, "(?i)^confirmed_c2$")) AND (isnotnull(d_connection) AND match(d_connection, "(?i)^established$"))))
 | table _time d_source d_body

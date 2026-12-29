@@ -1,5 +1,7 @@
 // Description: Office starts PowerShell referencing COM shell execution.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1559.001
+// Technique scope: Component Object Model (Partial)
 // Rule name: Office starts PowerShell referencing COM shell execution
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: An unexpected document may delegate a launch to the shell.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Inspect script blocks and the resulting process before excluding document integrations.
-// MITRE ATT&CK: T1559.001
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

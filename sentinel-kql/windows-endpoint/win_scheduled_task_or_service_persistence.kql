@@ -1,5 +1,7 @@
+// Description: Flags task or service creation commands referencing user-writable paths.
+// MITRE ATT&CK: T1053.005 Scheduled Task | T1543.003 Windows Service (Partial)
 // Family: win_scheduled_task_or_service_persistence
 DetectionEvents_CL
 | extend evt = parse_json(EventJson)
-| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(schtasks|sc)\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)(/create|create\s+).*\\(Users|Temp|ProgramData|AppData)\\"))))
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])(schtasks|sc)\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)(/create|create\s+).*\\(Users|Temp|ProgramData|AppData)\\"))))
 | project TimeGenerated, d_source=SourceKey, d_body=EventJson

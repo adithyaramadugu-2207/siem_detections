@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Independent public probes observe the same unauthorized homepage replacement with a takeover message. ```
+``` MITRE ATT&CK: T1491.002 External Defacement (Partial) ```
 | where (d_source="webserver.public_integrity" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^PublicPageComparison$")) AND (isnotnull(d_pagerole) AND match(d_pagerole, "(?i)^homepage$")) AND (isnotnull(d_responsestatus) AND match(d_responsestatus, "(?i)^200$")) AND (isnotnull(d_baselinematch) AND match(d_baselinematch, "(?i)^false$")) AND (isnotnull(d_changeapproval) AND match(d_changeapproval, "(?i)^unapproved$")) AND (isnotnull(d_probeagreement) AND match(d_probeagreement, "(?i)^independent_match$")) AND (isnotnull(d_hostname) AND match(d_hostname, ".+")) AND (isnotnull(d_headline) AND match(d_headline, "^(hacked|defaced|owned) by .+")) AND (isnotnull(d_visibletexthash) AND match(d_visibletexthash, "^[a-f0-9]{64}$"))))
 | table _time d_source d_body

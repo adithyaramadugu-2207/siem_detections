@@ -1,5 +1,7 @@
 // Description: SSH requests reverse forwarding with failure enforcement.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1572 Protocol Tunneling | TA0011 Command and Control
+// Technique scope: Protocol Tunneling (Direct)
 // Rule name: SSH requests reverse forwarding with failure enforcement
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
 // Event streams: ProcessRollup2
@@ -8,7 +10,6 @@
 // Severity: HIGH
 // Rationale: A persistent reverse tunnel may cross segmentation controls.
 // Kill chain: Command and control | Linux | Direct
-// MITRE ATT&CK: T1572 Protocol Tunneling | TA0011 Command and Control
 // Data: Linux process creation with full image, command line.
 // False positives: Managed reverse tunnels.
 // Tuning: Restrict to documented bastions and automation identities.

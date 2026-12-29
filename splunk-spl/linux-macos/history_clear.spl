@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A Bash process explicitly references history clearing. ```
+``` MITRE ATT&CK: T1070.003 Clear Command History (Direct) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(^|[\\\\/])bash$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)history \\-c"))))
 | table _time d_source d_body

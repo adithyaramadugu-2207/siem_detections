@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Flags pod exec requests referencing a shell. ```
+``` MITRE ATT&CK: T1609 Container Administration Command (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_metadata_id) AND match(d_metadata_id, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Kubernetes|EKS|GKE|AKS")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^pods/exec$")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(/bin/sh|/bin/bash)"))))
 | table _time d_source d_body

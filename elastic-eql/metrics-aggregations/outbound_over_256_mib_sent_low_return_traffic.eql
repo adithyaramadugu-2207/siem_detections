@@ -1,3 +1,5 @@
+// Description: An outbound IP pair sends over 256 MiB and receives under 10 MiB in one hour.
+// MITRE ATT&CK: Context only (no Enterprise technique assigned)
 FROM dac-normalized-*
 | GROK d_stream """(?<hit0>(?i)^bidirectional$)"""
 | WHERE (d_source == "siem.overlap_windows" AND (((d_stream IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_sent IS NOT NULL) AND TO_LONG(d_sent) > 268435456) AND ((d_received IS NOT NULL) AND TO_LONG(d_received) < 10485760)))

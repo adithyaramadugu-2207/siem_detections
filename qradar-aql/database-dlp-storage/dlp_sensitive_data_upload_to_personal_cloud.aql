@@ -1,3 +1,5 @@
+/* Description: Flags upload events marked as containing sensitive data by a DLP or proxy product. */
+/* MITRE ATT&CK: T1567.002 Exfiltration to Cloud Storage (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'udm.normalized' AND ((("d_metadata_id" IS NOT NULL) AND ("d_metadata_id" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:DLP|Netskope|Zscaler|Purview).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:(SSN|Credit Card|Confidential|Source Code)).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" IMATCHES '.*(?:(Upload|FileUploaded)).*'))))

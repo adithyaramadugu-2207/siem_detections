@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Outbound connection to infrastructure flagged by threat intelligence. ```
+``` MITRE ATT&CK: Context only (no Enterprise technique assigned) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_target_ip) AND match(d_target_ip, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_CONNECTION$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^OUTBOUND$")) AND (isnotnull(d_security_result_threat_name) AND match(d_security_result_threat_name, "(?i)(bulletproof|c2_staging|bph|adversary_vps)"))))
 | table _time d_source d_body

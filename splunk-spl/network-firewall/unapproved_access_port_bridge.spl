@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: An unauthorized bridge appears on a single-device access port with a new link and multiple learned addresses. ```
+``` MITRE ATT&CK: T1200 Hardware Additions (Partial) ```
 | where (d_source="network.switch_inventory" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^AccessPortObservation$")) AND (isnotnull(d_portpolicy) AND match(d_portpolicy, "(?i)^single_device$")) AND (isnotnull(d_linktransition) AND match(d_linktransition, "(?i)^up$")) AND (isnotnull(d_newneighbor) AND match(d_newneighbor, "(?i)^true$")) AND (isnotnull(d_enabledcapability) AND match(d_enabledcapability, "(?i)^bridge$")) AND (isnotnull(d_deviceapproval) AND match(d_deviceapproval, "(?i)^unauthorized$")) AND (isnotnull(d_devicename) AND match(d_devicename, ".+")) AND (isnotnull(d_portid) AND match(d_portid, ".+")) AND (isnotnull(d_learnedmaccount) AND match(d_learnedmaccount, "^([2-9]|[1-9][0-9]+)$"))))
 | table _time d_source d_body

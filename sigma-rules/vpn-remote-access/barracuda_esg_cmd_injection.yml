@@ -1,5 +1,7 @@
+# Description: Correlates Barracuda ESG activity with outbound traffic outside common mail and infrastructure ports.
+# MITRE ATT&CK: Context only (no Enterprise technique assigned)
 # Rule name: Barracuda ESG activity with outbound traffic outside common mail and infrastructure ports
-# Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs with HTTP access logs with authentication logs
+# Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs with HTTP access logs with authentication logs Use the appliance target IP on requests and logins, the origin IP on local events and the pre-NAT flow source IP.
 # Log source mapping: flattened UDM | temporal
 # Load all documents together. Alert only on the final correlation.
 title: Barracuda ESG activity with outbound traffic outside common mail and infrastructure ports - input esg
@@ -12,7 +14,7 @@ logsource:
   service: normalized
 detection:
   s1:
-    principal.ip|re: .+
+    device_join.ip|re: .+
   s2:
     metadata.vendor_name|cased: Barracuda
   s3:
@@ -51,7 +53,10 @@ detection:
     target.port: 53
   s8:
     target.port: 123
-  condition: s1 and s2 and s3 and not s4 and not s5 and not s6 and not s7 and not s8
+  destination:
+    target.port|gt: 0
+    target.ip|re: .+
+  condition: destination and s1 and s2 and s3 and not s4 and not s5 and not s6 and not s7 and not s8
 level: informational
 ---
 title: "Barracuda ESG activity with outbound traffic outside common mail and infrastructure ports"
@@ -62,12 +67,13 @@ author: Detection Engineering
 date: 2026-12-23
 falsepositives:
 - "Gateway upgrades, federated authentication and support activity. Check appliance role, login status, maintenance window and source address."
-level: high
+level: medium
 correlation:
   type: temporal
   rules:
   - barracuda_esg_cmd_injection_esg
   - barracuda_esg_cmd_injection_net
-  group-by:
-  - principal.ip
+  group-by: [appliance]
+  aliases:
+    appliance: {"barracuda_esg_cmd_injection_esg": "device_join.ip", "barracuda_esg_cmd_injection_net": "principal.ip"}
   timespan: 20m

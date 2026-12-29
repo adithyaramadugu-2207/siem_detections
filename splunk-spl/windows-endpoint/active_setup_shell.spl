@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: An Active Setup component receives a PowerShell startup command. ```
+``` MITRE ATT&CK: T1547.014 Active Setup (Direct) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(^|[\\\\/])reg\\.exe$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)\\s+add\\s+")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)\\\\Active\\s+Setup\\\\Installed\\s+Components")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)/v\\s+StubPath")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)\\s+/d\\s+")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)powershell\\.exe"))))
 | table _time d_source d_body

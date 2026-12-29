@@ -1,5 +1,7 @@
 // Description: Correlates a non-SYSTEM BLF file creation in a user-writable path with a SYSTEM shell or loader on the same host.
 // CVE: CVE-2025-29824 (CLFS activity, exploitation unconfirmed)
+// MITRE ATT&CK: T1068
+// Technique scope: Exploitation for Privilege Escalation (Partial)
 // Rule name: Non-SYSTEM BLF file creation in a user-writable path with a SYSTEM shell or loader on the same host
 // Prerequisites: Google SecOps | Windows | Endpoint process creation with image and command line and BLF file creation
 // UDM events and products: FILE_CREATION, PROCESS_LAUNCH
@@ -7,7 +9,6 @@
 // Reference: https://www.microsoft.com/en-us/security/blog/2025/04/08/exploitation-of-clfs-zero-day-leads-to-ransomware-activity/
 // Severity: HIGH
 // Match window: 5m
-// MITRE ATT&CK: T1068
 // Enterprise visibility: Partial
 // Triage: Software deployment, diagnostics or endpoint management. Confirm signed image, initiating account, command arguments and process ancestry.
 
@@ -28,7 +29,7 @@ rule non_system_blf_file_creation_in_a_user_writable_path_with_a_system_shell_or
     $sys.metadata.event_type = "PROCESS_LAUNCH"
     $sys.principal.hostname = $host
     $sys.principal.user.userid = /SYSTEM/ nocase
-    $sys.target.process.file.full_path = /(cmd|powershell|pwsh|rundll32|regsvr32)\.exe$/ nocase
+    $sys.target.process.file.full_path = /(^|[\\\/])(cmd|powershell|pwsh|rundll32|regsvr32)\.exe$/ nocase
 
   match:
     $host over 5m

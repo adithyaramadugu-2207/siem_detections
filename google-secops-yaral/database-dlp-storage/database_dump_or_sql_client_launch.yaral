@@ -1,12 +1,13 @@
 // Description: Launch of mysqldump, pg_dump, bcp or sqlcmd. Review arguments and output files to determine whether a database export occurred.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1213.006
+// Technique scope: Databases (Partial)
 // Rule name: Launch of mysqldump, pg_dump, bcp or sqlcmd
 // Prerequisites: Google SecOps | Database, DLP and storage | Endpoint process creation with image and command line
 // UDM events and products: PROCESS_LAUNCH
 // Required UDM fields: metadata.event_type, target.process.file.full_path, principal.hostname
 // Severity: MEDIUM
 // Match window: 15m
-// MITRE ATT&CK: T1213.006
 // Enterprise visibility: Partial
 // Triage: Database migrations or privileged maintenance. Verify SQL text, principal, success status and approved session.
 
@@ -20,7 +21,7 @@ rule database_dump_or_sql_client_launch {
 
   events:
     $e.metadata.event_type = "PROCESS_LAUNCH"
-    $e.target.process.file.full_path = /(mysqldump|pg_dump|bcp|sqlcmd)(\.exe)?$/ nocase
+    $e.target.process.file.full_path = /(^|[\\\/])(mysqldump|pg_dump|bcp|sqlcmd)(\.exe)?$/ nocase
     $e.principal.hostname = $host
 
   match:

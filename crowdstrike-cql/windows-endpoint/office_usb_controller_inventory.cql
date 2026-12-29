@@ -1,5 +1,7 @@
 // Description: Office requests USB controller device associations.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1120
+// Technique scope: Peripheral Device Discovery (Direct)
 // Rule name: Office requests USB controller device associations
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A document may identify attached devices.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Validate approved inventory workbooks and WMI results.
-// MITRE ATT&CK: T1120
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

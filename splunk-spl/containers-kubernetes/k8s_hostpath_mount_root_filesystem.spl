@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Flags Kubernetes audit records mentioning hostPath volumes or container runtime sockets. ```
+``` MITRE ATT&CK: T1611 Escape to Host (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_metadata_id) AND match(d_metadata_id, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Kubernetes|EKS|GKE|AKS")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)(hostPath|docker\\.sock|containerd\\.sock)"))))
 | table _time d_source d_body

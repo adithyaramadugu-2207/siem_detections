@@ -1,5 +1,7 @@
 // Description: App-V publishing arguments reference PowerShell and a download method.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1216.002
+// Technique scope: SyncAppvPublishingServer (Partial)
 // Rule name: App-V publishing arguments reference PowerShell and a download method
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Publishing utilities rarely need inline script retrieval.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Verify management scripts and network activity.
-// MITRE ATT&CK: T1216.002
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

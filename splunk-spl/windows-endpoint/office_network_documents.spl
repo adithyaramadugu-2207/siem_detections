@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Office references recursive text file discovery and reads on an administrative share. ```
+``` MITRE ATT&CK: T1039 Data from Network Shared Drive (Partial) ```
 | where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\powershell\\.exe$")) AND ((isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\winword\\.exe$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\excel\\.exe$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\powerpnt\\.exe$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\outlook\\.exe$"))) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i)Get-ChildItem")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\\\C\\$\\\\Users")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)-Recurse")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\*\\.txt")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)Get-Content")))))
 | table _time d_source d_body

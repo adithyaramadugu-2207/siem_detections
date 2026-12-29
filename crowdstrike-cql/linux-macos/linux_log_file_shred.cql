@@ -1,5 +1,7 @@
 // Description: Shred requests removal of files under the system log directory.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1070.004
+// Technique scope: File Deletion (Direct)
 // Rule name: Shred requests removal of files under the system log directory
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Destructive log cleanup can erase incident evidence.
 // Source: Linux process creation with host, target image and arguments.
 // Tuning: Verify retention policy and the list of files actually removed.
-// MITRE ATT&CK: T1070.004
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

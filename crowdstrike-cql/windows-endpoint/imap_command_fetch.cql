@@ -1,5 +1,7 @@
 // Description: PowerShell combines an IMAP message body fetch with decoding and dynamic execution.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1071.003
+// Technique scope: Mail Protocols (Partial)
 // Rule name: PowerShell combines an IMAP message body fetch with decoding and dynamic execution
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Mailbox contents may supply remote instructions.
 // Source: Windows process creation with hostname, image path and full arguments.
 // Tuning: Exclude mail security tests and confirm mailbox access and message to process data flow.
-// MITRE ATT&CK: T1071.003
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

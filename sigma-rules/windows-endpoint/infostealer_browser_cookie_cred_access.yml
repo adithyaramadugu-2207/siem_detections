@@ -1,3 +1,5 @@
+# Description: Flags non-browser access or command references to browser credential and session stores.
+# MITRE ATT&CK: T1555.003 Credentials from Web Browsers | T1539 Steal Web Session Cookie (Partial)
 # Rule name: Non-browser access or command references to browser credential and session stores
 # Prerequisites: Sigma backend | Windows | Endpoint process creation with image and command line or browser credential store file opens and reads
 # Log source mapping: flattened UDM | selection
@@ -24,7 +26,7 @@ detection:
   s4:
     metadata.event_type: PROCESS_LAUNCH
   s5:
-    principal.process.file.full_path|re: (?i)(chrome|msedge|firefox|brave|opera|Code)\.exe$
+    principal.process.file.full_path|re: "(?i)(^|[\\\\/])(chrome|msedge|firefox|brave|opera|Code)\\.exe$"
   s6:
     target.file.full_path|re: (?i)\\(Google\\Chrome|Microsoft\\Edge|BraveSoftware)\\User Data\\.*(Login Data|Cookies|Local State|Web Data)$
   s7:

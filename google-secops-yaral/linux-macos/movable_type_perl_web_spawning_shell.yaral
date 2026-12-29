@@ -1,10 +1,11 @@
 // Description: Movable Type web process starts a shell or download tool.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1059
+// Technique scope: Command and Scripting Interpreter (Partial)
 // Rule name: Movable Type web process starts a shell or download tool
 // Prerequisites: Google SecOps | linux-macos | Process creation with parent arguments and child image
 // Required UDM fields: principal.hostname, metadata.event_type, principal.process.file.full_path, principal.process.command_line, target.process.file.full_path, target.process.command_line
 // Severity: HIGH
-// MITRE ATT&CK: T1059
 // Enterprise visibility: Partial
 // Tuning: Review CGI maintenance and confirm the web request.
 
@@ -19,7 +20,7 @@ rule movable_type_perl_web_spawning_shell {
   events:
     $e.principal.hostname = $host
     $e.metadata.event_type = "PROCESS_LAUNCH"
-    $e.principal.process.file.full_path = /(perl|httpd|apache2|nginx)(\.exe)?$/ nocase
+    $e.principal.process.file.full_path = /(^|[\\\/])(perl|httpd|apache2|nginx)(\.exe)?$/ nocase
     $e.principal.process.command_line = /(mt\.cgi|movabletype|mt-)/ nocase
     $e.target.process.file.full_path = /(^|[\\\/])(sh|bash|dash|cmd\.exe|powershell\.exe|curl|wget)$/ nocase
 

@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A Shield SYN flood coincides with TCP request queue drops on the directly addressed Linux server. ```
+``` MITRE ATT&CK: T1499.001 OS Exhaustion Flood (Partial) ```
 | where (d_source="aws.shield" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^ShieldAttackVector$")) AND (isnotnull(d_vectortype) AND match(d_vectortype, "(?i)^SYN_FLOOD$")) AND (isnotnull(d_resourcekind) AND match(d_resourcekind, "(?i)^elastic_ip$")) AND (isnotnull(d_addressbinding) AND match(d_addressbinding, "(?i)^direct_linux_host$")) AND (isnotnull(d_attackid) AND match(d_attackid, ".+")) AND (isnotnull(d_resourcearn) AND match(d_resourcearn, "^arn:.+")) AND (isnotnull(d_tcpreqqfulldropdelta) AND match(d_tcpreqqfulldropdelta, "^[1-9][0-9]*$"))))
 | table _time d_source d_body

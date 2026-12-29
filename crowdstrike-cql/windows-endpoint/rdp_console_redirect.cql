@@ -1,5 +1,7 @@
 // Description: A numbered terminal session is redirected to the console.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1563.002
+// Technique scope: RDP Hijacking (Partial)
 // Rule name: Numbered terminal session is redirected to the console
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A session switch can expose another user desktop.
 // Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Compare caller and session owner. Exclude approved kiosk recovery.
-// MITRE ATT&CK: T1563.002
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

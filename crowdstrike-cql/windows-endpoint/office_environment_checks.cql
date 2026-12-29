@@ -1,5 +1,7 @@
 // Description: Office starts PowerShell with hardware identity and virtualization checks.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1497.001
+// Technique scope: System Checks (Partial)
 // Rule name: Office starts PowerShell with hardware identity and virtualization checks
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Execution could depend on whether a host appears virtualized.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Review asset inventory macros and confirm conditional behavior.
-// MITRE ATT&CK: T1497.001
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

@@ -1,3 +1,5 @@
+/* Description: Defender reports an inbound phishing message delivered to the inbox with a user impersonation verdict. */
+/* MITRE ATT&CK: T1684.001 Impersonation (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'm365.emailevents' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^EmailEvents$).*')) AND (("d_emaildirection" IS NOT NULL) AND ("d_emaildirection" IMATCHES '.*(?:^Inbound$).*')) AND (("d_threattypes" IS NOT NULL) AND ("d_threattypes" IMATCHES '.*(?:^Phish$).*')) AND (("d_detectionmethod" IS NOT NULL) AND ("d_detectionmethod" IMATCHES '.*(?:^Impersonation user$).*')) AND (("d_deliveryaction" IS NOT NULL) AND ("d_deliveryaction" IMATCHES '.*(?:^Delivered$).*')) AND (("d_deliverylocation" IS NOT NULL) AND ("d_deliverylocation" IMATCHES '.*(?:^Inbox/folder$).*')) AND (("d_networkmessageid" IS NOT NULL) AND ("d_networkmessageid" MATCHES '.*(?:.+).*')) AND (("d_recipientemailaddress" IS NOT NULL) AND ("d_recipientemailaddress" MATCHES '.*(?:.+).*'))))

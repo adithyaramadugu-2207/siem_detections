@@ -1,3 +1,5 @@
+/* Description: VPN appliance accepts a session flagged by its authentication risk engine. */
+/* MITRE ATT&CK: T1133 External Remote Services (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_LOGIN$).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:(GlobalProtect|FortiGate|NetScaler)).*')) AND (("d_security_result_rule_name" IS NOT NULL) AND ("d_security_result_rule_name" MATCHES '.*(?:^anonymizer_source$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*'))))

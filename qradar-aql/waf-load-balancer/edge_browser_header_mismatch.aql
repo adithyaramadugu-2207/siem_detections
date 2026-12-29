@@ -1,3 +1,5 @@
+/* Description: Cloudflare reports automated login traffic with a header order inconsistent with the claimed browser. */
+/* MITRE ATT&CK: T1036.012 Browser Fingerprint (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'cloudflare.http_requests' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^EdgeRequest$).*')) AND (("d_routeclass" IS NOT NULL) AND ("d_routeclass" IMATCHES '.*(?:^login$).*')) AND (("d_clientrequestmethod" IS NOT NULL) AND ("d_clientrequestmethod" IMATCHES '.*(?:^POST$).*')) AND (("d_botscore" IS NOT NULL) AND ("d_botscore" IMATCHES '.*(?:^1$).*')) AND (("d_detectionreason" IS NOT NULL) AND ("d_detectionreason" IMATCHES '.*(?:^browser_header_order_mismatch$).*')) AND (("d_approvedautomation" IS NOT NULL) AND ("d_approvedautomation" IMATCHES '.*(?:^false$).*')) AND (("d_rayid" IS NOT NULL) AND ("d_rayid" MATCHES '.*(?:.+).*')) AND (("d_client_ip" IS NOT NULL) AND ("d_client_ip" MATCHES '.*(?:.+).*'))))

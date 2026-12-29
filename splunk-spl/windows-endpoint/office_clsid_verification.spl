@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Office starts shell extension verification with a class identifier. ```
+``` MITRE ATT&CK: T1218.012 Verclsid (Partial) ```
 | where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\verclsid\\.exe$")) AND ((isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\winword\\.exe$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\excel\\.exe$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\powerpnt\\.exe$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\outlook\\.exe$"))) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i)/S")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)/C")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\{")))))
 | table _time d_source d_body

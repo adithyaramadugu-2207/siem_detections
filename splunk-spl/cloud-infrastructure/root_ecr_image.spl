@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A commercial AWS root identity requests ECR image publication. ```
+``` MITRE ATT&CK: T1525 Implant Internal Image (Partial) ```
 | where (d_source="aws.cloudtrail" AND ((isnotnull(d_eventsource) AND match(d_eventsource, "(?i)^ecr\\.amazonaws\\.com$")) AND (isnotnull(d_eventname) AND match(d_eventname, "(?i)^PutImage$")) AND (isnotnull(d_useridentity_arn) AND match(d_useridentity_arn, "^arn:aws:iam::[0-9]{12}:root$"))))
 | table _time d_source d_body

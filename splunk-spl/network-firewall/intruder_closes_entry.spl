@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: An intruder disables the original entry service while retaining a separate session. ```
+``` MITRE ATT&CK: T1668 Exclusive Control (Partial) ```
 | where (d_source="evidence_incidentchange" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^IncidentChange$")) AND (isnotnull(d_evidenceid) AND match(d_evidenceid, ".+")) AND (isnotnull(d_sessionverdict) AND match(d_sessionverdict, "(?i)^confirmed_intrusion$")) AND (isnotnull(d_originalaccess) AND match(d_originalaccess, "(?i)^external$")) AND (isnotnull(d_sameactor) AND match(d_sameactor, "(?i)^true$")) AND (isnotnull(d_entryservice) AND match(d_entryservice, "(?i)^disabled$")) AND (isnotnull(d_alternatesession) AND match(d_alternatesession, "(?i)^active$")) AND (isnotnull(d_changeapproval) AND match(d_changeapproval, "(?i)^unapproved$"))))
 | table _time d_source d_body

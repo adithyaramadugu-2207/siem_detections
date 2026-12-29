@@ -1,3 +1,5 @@
+/* Description: Candidate events only. Counts at least 10 blocked VPN logins from one IP. */
+/* MITRE ATT&CK: T1110 Brute Force (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'vpn.authentication' AND ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_LOGIN$).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:GlobalProtect|NetScaler|AnyConnect|FortiGate|Ivanti).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^BLOCK$).*')) AND (("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*'))))

@@ -1,12 +1,13 @@
 // Description: Flags IIS worker processes launching interpreters or writing scripts and libraries to web paths.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1505.003
+// Technique scope: Web Shell (Partial)
 // Rule name: IIS worker processes launching interpreters or writing scripts and libraries to web paths
 // Prerequisites: Google SecOps | Windows | Endpoint process creation with image and command line or IIS web content file creation
 // UDM events and products: PROCESS_LAUNCH, FILE_CREATION
 // Required UDM fields: metadata.event_type, principal.hostname, principal.process.file.full_path, target.process.file.full_path, target.file.full_path, target.process.command_line
 // Severity: HIGH
 // Match window: 10m
-// MITRE ATT&CK: T1505.003
 // Enterprise visibility: Partial
 // Triage: Software deployment, diagnostics or endpoint management. Confirm signed image, initiating account, command arguments and process ancestry.
 
@@ -21,9 +22,9 @@ rule iis_worker_processes_launching_interpreters_or_writing_scripts_and_librarie
   events:
     ($proc.metadata.event_type = "PROCESS_LAUNCH" or $proc.metadata.event_type = "FILE_CREATION")
     $proc.principal.hostname = $host
-    $proc.principal.process.file.full_path = /w3wp\.exe$/ nocase
+    $proc.principal.process.file.full_path = /(^|[\\\/])w3wp\.exe$/ nocase
     (
-      $proc.target.process.file.full_path = /(cmd|powershell|pwsh|wscript|cscript|certutil|rundll32)\.exe$/ nocase or
+      $proc.target.process.file.full_path = /(^|[\\\/])(cmd|powershell|pwsh|wscript|cscript|certutil|rundll32)\.exe$/ nocase or
       $proc.target.file.full_path = /(_layouts|inetpub|WebServerExtensions).*\.(aspx|ashx|asmx|dll|ps1)$/ nocase
     )
 

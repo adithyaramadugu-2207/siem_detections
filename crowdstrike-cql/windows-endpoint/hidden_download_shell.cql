@@ -1,5 +1,7 @@
 // Description: Hidden PowerShell references HTTP content retrieval.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1564.003
+// Technique scope: Hidden Window (Partial)
 // Rule name: Hidden PowerShell references HTTP content retrieval
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Hidden retrieval can conceal remote script activity.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Verify signed deployment tools and inspect the destination.
-// MITRE ATT&CK: T1564.003
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

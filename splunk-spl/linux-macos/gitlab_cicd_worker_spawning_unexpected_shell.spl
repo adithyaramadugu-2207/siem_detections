@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: GitLab service starts a shell or network utility. ```
+``` MITRE ATT&CK: T1059.004 Unix Shell (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_principal_process_file_full_path) AND match(d_principal_process_file_full_path, "(?i)(gitlab-workhorse|gitaly|puma|gitlab-rails)")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "/(sh|bash|dash|python3?|curl|wget|nc)$"))))
 | table _time d_source d_body

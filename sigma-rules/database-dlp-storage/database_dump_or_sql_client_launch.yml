@@ -1,3 +1,5 @@
+# Description: Launch of mysqldump, pg_dump, bcp or sqlcmd.
+# MITRE ATT&CK: T1213.006 Databases (Partial)
 # Rule name: Launch of mysqldump, pg_dump, bcp or sqlcmd
 # Prerequisites: Sigma backend | Database, DLP and storage | Endpoint process creation with image and command line
 # Log source mapping: flattened UDM | selection
@@ -19,7 +21,7 @@ detection:
   s2:
     metadata.event_type: PROCESS_LAUNCH
   s3:
-    target.process.file.full_path|re: (?i)(mysqldump|pg_dump|bcp|sqlcmd)(\.exe)?$
+    target.process.file.full_path|re: "(?i)(^|[\\\\/])(mysqldump|pg_dump|bcp|sqlcmd)(\\.exe)?$"
   condition: s1 and s2 and s3
 falsepositives:
 - "Database migrations or privileged maintenance. Verify SQL text, principal, success status and approved session."

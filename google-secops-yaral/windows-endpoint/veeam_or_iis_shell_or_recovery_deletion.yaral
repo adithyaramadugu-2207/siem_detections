@@ -1,12 +1,13 @@
 // Description: Flags Veeam or IIS child commands and commands targeting backup or recovery services.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1490
+// Technique scope: Inhibit System Recovery (Partial)
 // Rule name: Veeam or IIS child commands and commands targeting backup or recovery services
 // Prerequisites: Google SecOps | Windows | Endpoint process creation with image and command line
 // UDM events and products: PROCESS_LAUNCH
 // Required UDM fields: principal.hostname, metadata.event_type, principal.process.file.full_path, target.process.file.full_path, target.process.command_line
 // Severity: CRITICAL
 // Match window: 10m
-// MITRE ATT&CK: T1490
 // Enterprise visibility: Partial
 // Triage: Software deployment, diagnostics or endpoint management. Confirm signed image, initiating account, command arguments and process ancestry.
 
@@ -23,7 +24,7 @@ rule veeam_or_iis_child_commands_and_commands_targeting_backup_or_recovery_servi
     $e.metadata.event_type = "PROCESS_LAUNCH"
     (
       ($e.principal.process.file.full_path = /(w3wp|Veeam)/ nocase and
-       $e.target.process.file.full_path = /(cmd|powershell|pwsh|vssadmin|wbadmin)\.exe$/ nocase) or
+       $e.target.process.file.full_path = /(^|[\\\/])(cmd|powershell|pwsh|vssadmin|wbadmin)\.exe$/ nocase) or
       $e.target.process.command_line = /(vssadmin.*delete\s+shadows|wbadmin\s+delete\s+catalog|sc\s+stop\s+Veeam)/ nocase
     )
 

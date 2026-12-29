@@ -1,5 +1,7 @@
 // Description: Robocopy references Outlook archives and public storage.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1114.001
+// Technique scope: Local Email Collection (Partial)
 // Rule name: Robocopy references Outlook archives and public storage
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Mailbox exports may be staged outside the user profile.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Verify copy direction and approved migrations.
-// MITRE ATT&CK: T1114.001
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

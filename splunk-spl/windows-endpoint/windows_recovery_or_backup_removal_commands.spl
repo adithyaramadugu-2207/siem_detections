@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Command line requests shadow copy or backup catalog deletion or a BCDEdit recovery disable operation. ```
+``` MITRE ATT&CK: T1490 Inhibit System Recovery (Direct) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)(vssadmin.*delete.*shadows|wmic.*shadowcopy.*delete|wbadmin.*delete.*catalog|bcdedit.*recoveryenabled.*no)"))))
 | table _time d_source d_body

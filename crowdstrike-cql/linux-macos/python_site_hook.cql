@@ -1,5 +1,7 @@
 // Description: A temporary file is copied into the Python site customization module.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1546.018
+// Technique scope: Python Startup Hooks (Direct)
 // Rule name: Temporary file is copied into the Python site customization module
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Python can load this module during interpreter startup.
 // Source: Unix process creation with host, full executable path and original arguments.
 // Tuning: Exclude managed virtual environment builds and verify module contents.
-// MITRE ATT&CK: T1546.018
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

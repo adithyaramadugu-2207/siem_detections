@@ -1,5 +1,7 @@
 // Description: Sc.exe requests service creation with a binary path argument containing temp. Confirm service registration and validate the executable path and permissions.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1543.003 Windows Service | TA0003 Persistence, TA0004 Privilege Escalation
+// Technique scope: Windows Service (Direct)
 // Rule name: Sc.exe requests service creation with a binary path argument containing temp
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -8,7 +10,6 @@
 // Severity: HIGH
 // Rationale: A writable path can supply a privileged service executable.
 // Kill chain: Installation | Windows | Direct
-// MITRE ATT&CK: T1543.003 Windows Service | TA0003 Persistence, TA0004 Privilege Escalation
 // Data: Windows process creation with full image, command line.
 // False positives: Legacy update agents.
 // Tuning: Confirm signer and service binary ownership before tuning.

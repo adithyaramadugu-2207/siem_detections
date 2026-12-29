@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A D-Bus transient unit request references a shell. ```
+``` MITRE ATT&CK: T1559 Inter-Process Communication (Partial) ```
 | where (d_source="linux.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)/busctl$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i) call ")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)org\\.freedesktop\\.systemd1\\.Manager")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)StartTransientUnit")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)/bin/sh")))))
 | table _time d_source d_body

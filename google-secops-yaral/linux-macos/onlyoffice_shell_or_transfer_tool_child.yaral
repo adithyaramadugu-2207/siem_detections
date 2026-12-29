@@ -1,11 +1,12 @@
 // Description: ONLYOFFICE or DocumentServer process launches a shell or transfer utility. Review scheduled conversions and document processing jobs.
 // CVE: CVE-2026-142119
+// MITRE ATT&CK: T1190
+// Technique scope: Exploit Public-Facing Application (Partial)
 // Rule name: ONLYOFFICE or DocumentServer process launches a shell or transfer utility
 // Prerequisites: Google SecOps | Linux or macOS | Endpoint process creation with image and command line
 // UDM events and products: PROCESS_LAUNCH
 // Required UDM fields: principal.hostname, metadata.event_type, principal.process.file.full_path, target.process.file.full_path, target.process.command_line
 // Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-142119
-// MITRE ATT&CK: T1190
 // Enterprise visibility: Partial
 // Severity: HIGH
 // Triage: Package installation or configuration management. Verify effective user, parent process, binary provenance and destination path.
@@ -23,7 +24,7 @@ rule onlyoffice_shell_or_transfer_tool_child {
     $e.principal.hostname = $host
     $e.metadata.event_type = "PROCESS_LAUNCH"
     $e.principal.process.file.full_path = /(onlyoffice|documentserver|docservice)/ nocase
-    $e.target.process.file.full_path = /(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe|curl|wget)$/ nocase
+    $e.target.process.file.full_path = /(^|[\\\/])(sh|bash|dash|zsh|ksh|fish|cmd\.exe|powershell\.exe|pwsh\.exe|curl|wget)$/ nocase
 
   match:
     $host over 10m

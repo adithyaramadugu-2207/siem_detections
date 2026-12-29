@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Container CLI requests a privileged auto-restarting container with the host root mounted. ```
+``` MITRE ATT&CK: T1543.005 Container Service (Direct) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(^|[\\\\/])docker$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)\\s+run\\s+")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)--restart=always")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)--privileged")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)\\s(-v\\s+|--volume=)/:/"))))
 | table _time d_source d_body

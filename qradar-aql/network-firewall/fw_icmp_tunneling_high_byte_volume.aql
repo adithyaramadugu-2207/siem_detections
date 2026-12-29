@@ -1,3 +1,5 @@
+/* Description: Flags outbound ICMP connections with more than 1 MiB sent. */
+/* MITRE ATT&CK: T1095 Non-Application Layer Protocol (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_CONNECTION$).*')) AND (("d_network_ip_protocol" IS NOT NULL) AND ("d_network_ip_protocol" IMATCHES '.*(?:^ICMP$).*')) AND (("d_network_direction" IS NOT NULL) AND ("d_network_direction" IMATCHES '.*(?:^OUTBOUND$).*')) AND (("d_network_sent_bytes" IS NOT NULL) AND "d_network_sent_bytes" > 1048576)))

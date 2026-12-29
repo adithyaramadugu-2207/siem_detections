@@ -1,5 +1,7 @@
 // Description: NLTest requests a comprehensive domain trust listing.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1482
+// Technique scope: Domain Trust Discovery (Direct)
 // Rule name: NLTest requests a comprehensive domain trust listing
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Trust inventory identifies potential movement paths.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Review help desk diagnostics and caller history.
-// MITRE ATT&CK: T1482
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

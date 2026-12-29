@@ -1,5 +1,7 @@
 // Description: Registry console requests the Winlogon default password value.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1552.002
+// Technique scope: Credentials in Registry (Direct)
 // Rule name: Registry console requests the Winlogon default password value
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A targeted read may expose an automatic logon credential.
 // Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Verify compliance scanners and recovery workflows. Do not export values.
-// MITRE ATT&CK: T1552.002
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

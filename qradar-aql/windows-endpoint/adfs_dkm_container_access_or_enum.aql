@@ -1,3 +1,5 @@
+/* Description: Detects Event 4662 access or CLI/PowerShell enumeration of the AD FS DKM container (CVE-2026-56155). */
+/* MITRE ATT&CK: Context only (no Enterprise technique assigned) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND NOT ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" IMATCHES '.*(?:(adfs|gmsa)).*'))) AND (((("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^4662$).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:(CN=ADFS|Program Data|EncryptedPfx)).*'))) OR ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:(CN=ADFS|EncryptedPfx|ADFSDump|Get-AdfsCertificate)).*'))))))

@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A removable device carries a verified malicious task between hosts and returns a matching result. ```
+``` MITRE ATT&CK: T1092 Communication Through Removable Media (Partial) ```
 | where (d_source="evidence_mediaroundtrip" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^MediaRoundTrip$")) AND (isnotnull(d_evidenceid) AND match(d_evidenceid, ".+")) AND (isnotnull(d_deviceidentity) AND match(d_deviceidentity, "(?i)^verified$")) AND (isnotnull(d_taskverdict) AND match(d_taskverdict, "(?i)^malicious$")) AND (isnotnull(d_taskconsumed) AND match(d_taskconsumed, "(?i)^true$")) AND (isnotnull(d_resultreturned) AND match(d_resultreturned, "(?i)^true$")) AND (isnotnull(d_distincthosts) AND match(d_distincthosts, "^([2-9]|[1-9][0-9]+)$")) AND (isnotnull(d_correlationidmatch) AND match(d_correlationidmatch, "(?i)^true$"))))
 | table _time d_source d_body

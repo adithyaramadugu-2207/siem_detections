@@ -1,5 +1,7 @@
 // Description: Office or a script host creates a thread in a sensitive Windows process.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1055
+// Technique scope: Process Injection (Partial)
 // Rule name: Office or a script host creates a thread in a sensitive Windows process
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: InjectedThread, ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: This cross-process execution edge can indicate injected code running under another identity.
 // Source: Sysmon 8 or EDR remote thread telemetry with both image names and host identity.
 // Tuning: Check signed add-ins, debugging and accessibility tools. Scope exceptions by image pair and host.
-// MITRE ATT&CK: T1055
 // Enterprise visibility: Partial
 
 #event_simpleName=InjectedThread

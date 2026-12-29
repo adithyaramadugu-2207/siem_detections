@@ -1,5 +1,7 @@
 // Description: Environment utility places a public user subdirectory first in the machine search path.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1574.007
+// Technique scope: Path Interception by PATH Environment Variable (Partial)
 // Rule name: Environment utility places a public user subdirectory first in the machine search path
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A writable directory can influence how later processes resolve executable names.
 // Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Check effective PATH order, directory ACLs and subsequent image resolution.
-// MITRE ATT&CK: T1574.007
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

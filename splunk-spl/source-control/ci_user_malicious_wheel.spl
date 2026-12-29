@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A manually dispatched workflow installs a user-selected Python wheel with a known malicious digest. ```
+``` MITRE ATT&CK: T1204.005 Malicious Library (Partial) ```
 | where (d_source="github.actions" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^WorkflowPackageInstall$")) AND (isnotnull(d_trigger) AND match(d_trigger, "(?i)^workflow_dispatch$")) AND (isnotnull(d_initiator) AND match(d_initiator, "(?i)^interactive_user$")) AND (isnotnull(d_inputmatch) AND match(d_inputmatch, "(?i)^exact$")) AND (isnotnull(d_packagetype) AND match(d_packagetype, "(?i)^wheel$")) AND (isnotnull(d_requested) AND match(d_requested, "(?i)^true$")) AND (isnotnull(d_installresult) AND match(d_installresult, "(?i)^installed$")) AND (isnotnull(d_artifactverdict) AND match(d_artifactverdict, "(?i)^malicious$")) AND (isnotnull(d_runid) AND match(d_runid, ".+")) AND (isnotnull(d_actorid) AND match(d_actorid, ".+")) AND (isnotnull(d_wheelsha256) AND match(d_wheelsha256, "^[a-f0-9]{64}$"))))
 | table _time d_source d_body

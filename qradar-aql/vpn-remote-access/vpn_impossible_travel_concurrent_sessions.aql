@@ -1,3 +1,5 @@
+/* Description: Candidate events only. Flags successful VPN logins for one account across at least two countries. */
+/* MITRE ATT&CK: T1078 Valid Accounts (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'vpn.authentication' AND ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_LOGIN$).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:GlobalProtect|NetScaler|AnyConnect|FortiGate|Ivanti).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_principal_location_country_or_region" IS NOT NULL) AND ("d_principal_location_country_or_region" MATCHES '.*(?:.+).*'))))

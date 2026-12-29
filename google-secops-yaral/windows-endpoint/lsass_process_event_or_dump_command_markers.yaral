@@ -1,12 +1,13 @@
 // Description: LSASS process activity or command lines referencing credential dumping tools. SecOps checks process opens or launches. Endpoint queries cover command-line indicators only. Verify actual memory access.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1003.001
+// Technique scope: LSASS Memory (Partial)
 // Rule name: LSASS process activity or command lines referencing credential dumping tools
 // Prerequisites: Google SecOps | Windows | Endpoint process creation with image and command line or process handle opens
 // UDM events and products: PROCESS_OPEN, PROCESS_LAUNCH
 // Required UDM fields: metadata.event_type, principal.hostname, principal.process.file.full_path, target.process.file.full_path, target.process.command_line
 // Severity: HIGH
 // Match window: 15m
-// MITRE ATT&CK: T1003.001
 // Enterprise visibility: Partial
 // Triage: Endpoint maintenance or incident response. Check process lineage, signature, privileged session and resulting state.
 
@@ -21,7 +22,7 @@ rule lsass_process_event_or_dump_command_markers {
   events:
     ($e.metadata.event_type = "PROCESS_OPEN" or $e.metadata.event_type = "PROCESS_LAUNCH")
     $e.principal.hostname = $host
-    not $e.principal.process.file.full_path = /(MsMpEng|csrss|wininit|services|svchost|lsass)\.exe$/ nocase
+    not $e.principal.process.file.full_path = /(^|[\\\/])(MsMpEng|csrss|wininit|services|svchost|lsass)\.exe$/ nocase
     ($e.target.process.file.full_path = /\\lsass\.exe$/ nocase or $e.target.process.command_line = /(comsvcs\.dll.*MiniDump|procdump.*lsass|sekurlsa)/ nocase)
 
   match:

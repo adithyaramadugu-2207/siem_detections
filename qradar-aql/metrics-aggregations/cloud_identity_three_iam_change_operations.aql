@@ -1,3 +1,5 @@
+/* Description: Candidate events only. One cloud identity invokes at least three distinct IAM change operations in ten minutes. */
+/* MITRE ATT&CK: Context only (no Enterprise technique assigned) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:.+).*')) AND (("d_metadata_vendor_name" IS NOT NULL) AND ("d_metadata_vendor_name" IMATCHES '.*(?:Amazon|Microsoft|Google).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" IMATCHES '.*(?:(CreateUser|CreateAccessKey|AttachUserPolicy|AttachRolePolicy|PutRolePolicy|AddRoleAssignment|SetIamPolicy|UpdateRole)).*'))))

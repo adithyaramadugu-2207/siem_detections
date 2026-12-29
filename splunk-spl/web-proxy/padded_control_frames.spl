@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Repeated control frames contain mostly nonsemantic padding. ```
+``` MITRE ATT&CK: T1001.001 Junk Data (Partial) ```
 | where (d_source="evidence_protocoltrace" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^ProtocolTrace$")) AND (isnotnull(d_evidenceid) AND match(d_evidenceid, ".+")) AND (isnotnull(d_peerverdict) AND match(d_peerverdict, "(?i)^confirmed_c2$")) AND (isnotnull(d_decoder) AND match(d_decoder, "(?i)^validated$")) AND (isnotnull(d_padding) AND match(d_padding, "(?i)^nonsemantic$")) AND (isnotnull(d_paddingpercent) AND match(d_paddingpercent, "^([6-9][0-9]|100)$")) AND (isnotnull(d_distinctframes) AND match(d_distinctframes, "^([5-9]|[1-9][0-9]+)$"))))
 | table _time d_source d_body

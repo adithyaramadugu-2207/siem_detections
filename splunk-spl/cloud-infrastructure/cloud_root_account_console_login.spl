@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Flags successful cloud logins by root or break-glass accounts. ```
+``` MITRE ATT&CK: T1078.004 Cloud Accounts (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_metadata_id) AND match(d_metadata_id, ".+")) AND (isnotnull(d_metadata_vendor_name) AND match(d_metadata_vendor_name, "(?i)Amazon|Microsoft|Google")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, "(?i)(root|breakglass)")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$"))))
 | table _time d_source d_body

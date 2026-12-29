@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A ledger value changes inside a validated transaction before commit without an authorized mutation. ```
+``` MITRE ATT&CK: T1565.003 Runtime Data Manipulation (Partial) ```
 | where (d_source="evidence_runtimeinvariant" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^RuntimeInvariant$")) AND (isnotnull(d_evidenceid) AND match(d_evidenceid, ".+")) AND (isnotnull(d_objectclass) AND match(d_objectclass, "(?i)^ledger$")) AND (isnotnull(d_inputvalidation) AND match(d_inputvalidation, "(?i)^passed$")) AND (isnotnull(d_runtimevaluematch) AND match(d_runtimevaluematch, "(?i)^false$")) AND (isnotnull(d_authorizedmutation) AND match(d_authorizedmutation, "(?i)^none$")) AND (isnotnull(d_commitresult) AND match(d_commitresult, "(?i)^accepted$")) AND (isnotnull(d_revisionmatch) AND match(d_revisionmatch, "(?i)^true$"))))
 | table _time d_source d_body

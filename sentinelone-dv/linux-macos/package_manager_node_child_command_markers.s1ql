@@ -1,12 +1,13 @@
 // Description: Package manager or Node launches a shell or transfer tool with network or credential markers. Review the arguments and package lifecycle scripts for exposure of environment data.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1195.001
+// Technique scope: Compromise Software Dependencies and Development Tools (Partial)
 // Rule name: Package manager or Node launches a shell or transfer tool with network or credential markers
 // Prerequisites: SentinelOne agent with Deep Visibility event collection | Linux or macOS
 // Event filters: ObjectType = "Process", EventType = "Process Creation"
 // Query fields: ObjectType, EventType, SrcProcName, TgtProcName, TgtProcCmdLine
 // Related YARA-L rule: package_manager_node_child_command_markers
 // Severity: HIGH
-// MITRE ATT&CK: T1195.001
 // Enterprise visibility: Partial
 
 ObjectType = "Process" AND EventType = "Process Creation" AND SrcProcName In ("npm", "npm.exe", "yarn", "pip", "pip3", "node", "node.exe") AND TgtProcName In ("sh", "bash", "cmd.exe", "powershell.exe", "pwsh.exe", "curl", "wget") AND (TgtProcCmdLine ContainsCIS "http" OR TgtProcCmdLine ContainsCIS "token" OR TgtProcCmdLine ContainsCIS "secret" OR TgtProcCmdLine ContainsCIS "base64")

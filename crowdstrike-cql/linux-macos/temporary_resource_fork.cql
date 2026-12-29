@@ -1,5 +1,7 @@
 // Description: A copy references temporary storage and a macOS resource fork.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1564.009
+// Technique scope: Resource Forking (Partial)
 // Rule name: Copy references temporary storage and a macOS resource fork
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux or macOS
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Alternate file content can escape normal inspection.
 // Source: macos process creation with host, target image and arguments.
 // Tuning: Check copy direction and legacy packaging tools.
-// MITRE ATT&CK: T1564.009
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

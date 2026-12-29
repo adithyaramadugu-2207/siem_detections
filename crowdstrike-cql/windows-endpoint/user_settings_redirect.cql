@@ -1,5 +1,7 @@
 // Description: A per-user Settings handler points to PowerShell.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1548.002
+// Technique scope: Bypass User Account Control (Partial)
 // Rule name: Per-user Settings handler points to PowerShell
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Unexpected handler redirection can precede an auto-elevated launch.
 // Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Check approved application handlers and confirm integrity transition in the process tree.
-// MITRE ATT&CK: T1548.002
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

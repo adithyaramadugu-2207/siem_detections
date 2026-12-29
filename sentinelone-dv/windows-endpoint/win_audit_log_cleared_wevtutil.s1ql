@@ -1,12 +1,13 @@
 // Description: Flags command lines associated with clearing Windows event logs.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1685.005
+// Technique scope: Clear Windows Event Logs (Direct)
 // Rule name: Windows event log clearing commands or security audit log clear events
 // Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
 // Event filters: ObjectType = "Process", EventType = "Process Creation"
 // Query fields: ObjectType, EventType, TgtProcCmdLine
 // Related YARA-L rule: windows_event_log_clearing_commands_or_security_audit_log_clear_events
 // Severity: HIGH
-// MITRE ATT&CK: T1685.005
 // Enterprise visibility: Direct
 
-ObjectType = "Process" AND EventType = "Process Creation" AND (TgtProcCmdLine ContainsCIS "wevtutil cl" OR TgtProcCmdLine ContainsCIS "Clear-EventLog")
+ObjectType = "Process" AND EventType = "Process Creation" AND ((TgtProcCmdLine ContainsCIS "Clear-EventLog" OR TgtProcCmdLine ContainsCIS "Remove-EventLog") OR (TgtProcCmdLine ContainsCIS "wevtutil" AND (TgtProcCmdLine ContainsCIS " cl " OR TgtProcCmdLine ContainsCIS " clear-log ")))

@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A delivered HTML response contains a known malicious script absent at the upstream boundary. ```
+``` MITRE ATT&CK: T1659 Content Injection (Partial) ```
 | where (d_source="proxy.boundary_pairs" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^BoundaryComparison$")) AND (isnotnull(d_transformpolicy) AND match(d_transformpolicy, "(?i)^none$")) AND (isnotnull(d_digestchanged) AND match(d_digestchanged, "(?i)^true$")) AND (isnotnull(d_kind) AND match(d_kind, "(?i)^html$")) AND (isnotnull(d_result) AND match(d_result, "(?i)^delivered$")) AND (isnotnull(d_newmaliciousscript) AND match(d_newmaliciousscript, "(?i)^true$")) AND (isnotnull(d_transferid) AND match(d_transferid, ".+")) AND (isnotnull(d_objectid) AND match(d_objectid, ".+"))))
 | table _time d_source d_body

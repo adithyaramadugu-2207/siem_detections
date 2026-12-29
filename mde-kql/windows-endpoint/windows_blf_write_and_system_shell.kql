@@ -1,3 +1,5 @@
+// Description: Correlates a non-SYSTEM BLF file creation in a user-writable path with a SYSTEM shell or loader on the same host.
+// MITRE ATT&CK: T1068 Exploitation for Privilege Escalation (Partial)
 // Family: windows_blf_write_and_system_shell
 let writes = DeviceFileEvents
 | where ActionType in ("FileCreated")
@@ -5,6 +7,6 @@ let writes = DeviceFileEvents
 | project DeviceId, WriteTime=Timestamp, FileName;
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (InitiatingProcessAccountName matches regex @"(?i)SYSTEM") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(cmd|powershell|pwsh|rundll32|regsvr32)\.exe$"))
+| where (isnotempty(DeviceName) and (InitiatingProcessAccountName matches regex @"(?i)SYSTEM") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])(cmd|powershell|pwsh|rundll32|regsvr32)\.exe$"))
 | join kind=inner (writes) on DeviceId
 | where abs(Timestamp - WriteTime) < 5m

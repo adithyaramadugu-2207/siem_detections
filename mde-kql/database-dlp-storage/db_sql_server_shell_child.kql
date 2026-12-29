@@ -1,4 +1,6 @@
+// Description: Flags SQL Server launching a command shell, PowerShell or Windows Script Host.
+// MITRE ATT&CK: T1059 Command and Scripting Interpreter (Partial)
 // Family: db_sql_server_shell_child
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(tostring(ReportId)) and (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)sqlservr\.exe$") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(cmd|powershell|wscript)\.exe$"))
+| where (isnotempty(tostring(ReportId)) and (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)(^|[\\/])sqlservr\.exe$") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])(cmd|powershell|wscript)\.exe$"))

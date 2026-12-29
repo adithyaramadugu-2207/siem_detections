@@ -1,5 +1,7 @@
 // Description: Office requests a domain password policy operation.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1201
+// Technique scope: Password Policy Discovery (Partial)
 // Rule name: Office requests a domain password policy operation
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A document can profile domain account controls.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Verify listing versus changes and business justification.
-// MITRE ATT&CK: T1201
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

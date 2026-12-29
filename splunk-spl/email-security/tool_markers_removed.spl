@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: An inbound program matches a known malicious tool after identifying markers disappeared. ```
+``` MITRE ATT&CK: T1027.005 Indicator Removal from Tools (Partial) ```
 | where (d_source="evidence_attachmentcomparison" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^AttachmentComparison$")) AND (isnotnull(d_evidenceid) AND match(d_evidenceid, ".+")) AND (isnotnull(d_reference) AND match(d_reference, "(?i)^known_malicious_tool$")) AND (isnotnull(d_codeequivalence) AND match(d_codeequivalence, "(?i)^verified$")) AND (isnotnull(d_referencemarkers) AND match(d_referencemarkers, "(?i)^present$")) AND (isnotnull(d_samplemarkers) AND match(d_samplemarkers, "(?i)^absent$")) AND (isnotnull(d_delivery) AND match(d_delivery, "(?i)^inbound$"))))
 | table _time d_source d_body

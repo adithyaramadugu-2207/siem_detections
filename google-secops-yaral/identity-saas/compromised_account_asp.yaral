@@ -1,5 +1,7 @@
 // Description: A newly created Google Workspace application password shows use after a confirmed account compromise.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1697
+// Technique scope: Steal Application Specific Passwords (Partial)
 // Rule name: Newly created Google Workspace application password shows use after a confirmed account compromise
 // Prerequisites: Google SecOps | Identity and SaaS | Confirmed identity incident timeline and Google Directory ASP inventory deltas with creation and use timestamps.
 // Required UDM fields: metadata.product_name, metadata.product_event_type, target.user.userid, target.resource.name, metadata.event_timestamp.seconds
@@ -7,7 +9,6 @@
 // Severity: HIGH
 // Rationale: An intruder may generate a second credential that permits access without an interactive MFA prompt.
 // Tuning: Check approved legacy client enrollment, account recovery and incident timing. Reconcile the credential ID with the owner.
-// MITRE ATT&CK: T1697
 // Enterprise visibility: Partial
 // Match window: 24h after $incident
 
@@ -40,5 +41,5 @@ rule newly_created_google_workspace_application_password_shows_use_after_a_confi
     $incident and $asp
 
   options:
-    suppression_window = 30m
+    suppression_window = 25h
 }

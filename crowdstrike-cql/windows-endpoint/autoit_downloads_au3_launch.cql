@@ -1,5 +1,7 @@
 // Description: AutoIt launches with an AU3 script path under Downloads. Verify the resulting state and review the initiating process and user.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1059.010
+// Technique scope: AutoHotKey & AutoIT (Direct)
 // Rule name: AutoIt launches with an AU3 script path under Downloads
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Downloaded automation can perform unattended desktop actions.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Verify the script origin and exclude approved software packaging.
-// MITRE ATT&CK: T1059.010
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

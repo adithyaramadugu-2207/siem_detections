@@ -1,5 +1,7 @@
 // Description: Reg.exe requests an AppInit DLL path change. Verify the resulting state and review the initiating process and user.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1546.010
+// Technique scope: AppInit DLLs (Direct)
 // Rule name: Reg.exe requests an AppInit DLL path change
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: This registration can load code in many GUI processes.
 // Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Check legacy hooks and verify the load setting and Secure Boot state.
-// MITRE ATT&CK: T1546.010
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

@@ -1,5 +1,7 @@
+// Description: A process runs a Windows event log clearing command.
+// MITRE ATT&CK: T1685.005 Clear Windows Event Logs (Direct)
 // Family: win_audit_log_cleared_wevtutil
 // Endpoint evidence only. SYSTEM_AUDIT_LOG_WIPE requires SIEM confirmation.
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (ProcessCommandLine matches regex @"(?i)(wevtutil\s+cl|Clear-EventLog|Remove-EventLog)"))
+| where (isnotempty(DeviceName) and (ProcessCommandLine matches regex @"(?i)\b(wevtutil(\.exe)?[""\x27]?\s+(cl|clear-log)|Clear-EventLog|Remove-EventLog)\b"))

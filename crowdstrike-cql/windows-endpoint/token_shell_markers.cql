@@ -1,5 +1,7 @@
 // Description: PowerShell references token duplication and token-based process creation alongside a command shell.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1134.002
+// Technique scope: Create Process with Token (Partial)
 // Rule name: PowerShell references token duplication and token-based process creation alongside a command shell
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: This combination warrants investigation for execution in another security context.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Check authorized management wrappers and verify the child token SID and logon session against the caller.
-// MITRE ATT&CK: T1134.002
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

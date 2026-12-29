@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Zimbra service launches an interpreter or transfer tool with command markers or creates a JSP file. ```
+``` MITRE ATT&CK: T1059 Command and Scripting Interpreter | T1505.003 Web Shell (Partial) ```
 | where (d_source="udm" AND ((isnotnull(d_principal_process_file_full_path) AND match(d_principal_process_file_full_path, "(?i)(^|[\\\\/])(zmsnmptrap|snmptrapd|snmpd|postfix|java|nginx)$")) AND (((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(^|[\\\\/])(sh|bash|dash|python|python3|perl|curl|wget)$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)(id|whoami|curl|wget|bash|base64|/opt/zimbra)"))) OR ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^FILE_CREATION$")) AND (isnotnull(d_target_file_full_path) AND match(d_target_file_full_path, "(?i)^/opt/zimbra/.*\\.jsp$"))))))
 | table _time d_source d_body

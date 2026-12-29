@@ -1,5 +1,7 @@
 // Description: ODBC configuration utility requests registration of a DLL from a temporary path.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1218.008
+// Technique scope: Odbcconf (Direct)
 // Rule name: ODBC configuration utility requests registration of a DLL from a temporary path
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: The trusted utility can load untrusted code.
 // Source: Windows process creation with host, full executable path and original arguments.
 // Tuning: Verify signed database client installers and staging folders.
-// MITRE ATT&CK: T1218.008
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

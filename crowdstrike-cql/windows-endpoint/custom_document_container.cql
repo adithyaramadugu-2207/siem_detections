@@ -1,5 +1,7 @@
 // Description: PowerShell references collecting documents and transforming bytes into a custom binary stream.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1560.003
+// Technique scope: Archive via Custom Method (Partial)
 // Rule name: PowerShell references collecting documents and transforming bytes into a custom binary stream
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A custom container may conceal collected documents.
 // Source: Windows process creation with full image path, host and command line.
 // Tuning: Check backup software and confirm multiple documents entered the same output.
-// MITRE ATT&CK: T1560.003
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2 event_platform=Win

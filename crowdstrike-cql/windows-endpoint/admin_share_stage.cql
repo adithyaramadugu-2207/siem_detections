@@ -1,5 +1,7 @@
 // Description: Recursive spreadsheet copy arguments reference documents and a remote public profile.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1074.002
+// Technique scope: Remote Data Staging (Partial)
 // Rule name: Recursive spreadsheet copy arguments reference documents and a remote public profile
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: An administrative share can aggregate sensitive data from multiple workstations.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Check source order, file transfer direction and approved migrations.
-// MITRE ATT&CK: T1074.002
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

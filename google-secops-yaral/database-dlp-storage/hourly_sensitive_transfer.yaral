@@ -1,5 +1,7 @@
 // Description: One user delivers sensitive data to the same unmanaged host in the same minute of three consecutive UTC hours.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1029
+// Technique scope: Scheduled Transfer (Partial)
 // Rule name: One user delivers sensitive data to the same unmanaged host in the same minute of three consecutive UTC hours
 // Prerequisites: Google SecOps | Database, DLP and storage | Completed DLP deliveries with original UTC timestamps and a stable transfer policy.
 // Required UDM fields: metadata.product_name, metadata.product_event_type, security_result.rule_name, security_result.action, network.sent_bytes, principal.user.userid, target.hostname, metadata.event_timestamp.seconds
@@ -7,7 +9,6 @@
 // Severity: HIGH
 // Rationale: Repeated timed delivery may indicate scheduled data removal.
 // Tuning: Exclude verified synchronization jobs and check scheduling records and data ownership.
-// MITRE ATT&CK: T1029
 // Enterprise visibility: Partial
 // Match window: 150m
 
@@ -42,5 +43,5 @@ rule one_user_delivers_sensitive_data_to_the_same_unmanaged_host_in_the_same_min
     $e and $hours >= 3 and $minutes = 1
 
   options:
-    suppression_window = 30m
+    suppression_window = 151m
 }

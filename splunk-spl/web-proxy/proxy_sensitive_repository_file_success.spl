@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Flags successful outbound requests for Git configuration, credentials or production environment files. ```
+``` MITRE ATT&CK: T1552.001 Credentials In Files (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_metadata_id) AND match(d_metadata_id, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^OUTBOUND$")) AND (isnotnull(d_network_http_response_code) AND tonumber(d_network_http_response_code) = 200) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)/(\\.git/(config|credentials)|\\.env\\.production)(\\?|$)"))))
 | table _time d_source d_body

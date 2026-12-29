@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A sandbox observes a malicious caller completing an unexpected operation through a privileged XPC service. ```
+``` MITRE ATT&CK: T1559.003 XPC Services (Partial) ```
 | where (d_source="evidence_sandboxxpctrace" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^SandboxXpcTrace$")) AND (isnotnull(d_evidenceid) AND match(d_evidenceid, ".+")) AND (isnotnull(d_callerverdict) AND match(d_callerverdict, "(?i)^malicious$")) AND (isnotnull(d_transport) AND match(d_transport, "(?i)^XPC$")) AND (isnotnull(d_serviceprivilege) AND match(d_serviceprivilege, "(?i)^root$")) AND (isnotnull(d_authorization) AND match(d_authorization, "(?i)^unexpected$")) AND (isnotnull(d_operationresult) AND match(d_operationresult, "(?i)^success$"))))
 | table _time d_source d_body

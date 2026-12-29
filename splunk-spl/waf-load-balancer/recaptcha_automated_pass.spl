@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A valid login reCAPTCHA assessment reports a passed challenge and automation with a low score. ```
+``` MITRE ATT&CK: T1696.001 Automate CAPTCHA Completion (Partial) ```
 | where (d_source="gcp.recaptcha" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^RecaptchaAssessment$")) AND (isnotnull(d_tokenproperties_valid) AND match(d_tokenproperties_valid, "(?i)^true$")) AND (isnotnull(d_tokenproperties_action) AND match(d_tokenproperties_action, "(?i)^login$")) AND (isnotnull(d_riskanalysis_challenge) AND match(d_riskanalysis_challenge, "(?i)^PASSED$")) AND (isnotnull(d_riskanalysis_reasons) AND match(d_riskanalysis_reasons, "(?i)^AUTOMATION$")) AND (isnotnull(d_assessmentname) AND match(d_assessmentname, ".+")) AND (isnotnull(d_riskanalysis_score) AND match(d_riskanalysis_score, "^0[.][0-3]$"))))
 | table _time d_source d_body

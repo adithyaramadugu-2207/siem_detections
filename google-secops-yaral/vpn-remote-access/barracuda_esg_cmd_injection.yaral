@@ -1,12 +1,13 @@
 // Description: Correlates Barracuda ESG activity with outbound traffic outside common mail and infrastructure ports.
 // CVE: No specific CVE mapped
-// Rule name: Barracuda ESG activity with outbound traffic outside common mail and infrastructure ports
-// Prerequisites: Google SecOps | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs with HTTP access logs with authentication logs
-// UDM events and products: Barracuda, USER_LOGIN, SETTING_MODIFICATION, NETWORK_HTTP, NETWORK_CONNECTION
-// Required UDM fields: metadata.vendor_name, metadata.product_name, metadata.event_type, principal.ip, network.direction, target.port, target.ip
-// Severity: HIGH
-// Match window: 20m
 // MITRE ATT&CK: Unmapped
+// Technique scope: Context only (no Enterprise technique assigned)
+// Rule name: Barracuda ESG activity with outbound traffic outside common mail and infrastructure ports
+// Prerequisites: Google SecOps | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs with HTTP access logs with authentication logs Use the appliance target IP on requests and logins, the origin IP on local events and the pre-NAT flow source IP.
+// UDM events and products: Barracuda, USER_LOGIN, SETTING_MODIFICATION, NETWORK_HTTP, NETWORK_CONNECTION
+// Required UDM fields: metadata.event_type, metadata.product_name, metadata.vendor_name, network.direction, principal.ip, target.ip, target.port
+// Severity: MEDIUM
+// Match window: 20m
 // Enterprise visibility: Context
 // Triage: Gateway upgrades, federated authentication and support activity. Check appliance role, login status, maintenance window and source address.
 
@@ -14,18 +15,21 @@ rule barracuda_esg_activity_with_outbound_traffic_outside_common_mail_and_infras
   meta:
     author = "Detection Engineering"
     description = "barracuda esg cmd injection"
-    severity = "HIGH"
+    severity = "MEDIUM"
 
 
   events:
     $esg.metadata.vendor_name = "Barracuda"
     $esg.metadata.product_name = /Email Security Gateway|ESG/ nocase
     ($esg.metadata.event_type = "USER_LOGIN" or $esg.metadata.event_type = "SETTING_MODIFICATION" or $esg.metadata.event_type = "NETWORK_HTTP")
-    $esg.principal.ip = $esg_ip
+    ((($esg.metadata.event_type = "USER_LOGIN" or $esg.metadata.event_type = "NETWORK_HTTP") and $esg.target.ip = $net.principal.ip) or
+     ($esg.metadata.event_type != "USER_LOGIN" and $esg.metadata.event_type != "NETWORK_HTTP" and $esg.principal.ip = $net.principal.ip))
 
     $net.metadata.event_type = "NETWORK_CONNECTION"
     $net.principal.ip = $esg_ip
     $net.network.direction = "OUTBOUND"
+    $net.target.port > 0
+    $net.target.ip != ""
     $net.target.port != 25
     $net.target.port != 465
     $net.target.port != 587
@@ -36,7 +40,7 @@ rule barracuda_esg_activity_with_outbound_traffic_outside_common_mail_and_infras
     $esg_ip over 20m
 
   outcome:
-    $risk_score = 80
+    $risk_score = 65
     $dest_ips = array_distinct($net.target.ip)
     $dest_ports = array_distinct($net.target.port)
 

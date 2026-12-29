@@ -1,5 +1,7 @@
+// Description: Command line references a public repository download.
+// MITRE ATT&CK: T1105 Ingress Tool Transfer (Partial)
 // Family: resdev_endpoint_tool_acquisition_public_repo
 DetectionEvents_CL
 | extend evt = parse_json(EventJson)
-| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(git|curl|wget|powershell|pwsh|certutil)(\.exe)?$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)(raw\.githubusercontent\.com|gist\.githubusercontent\.com|pastebin\.com/raw|github\.com/.*/releases/download)"))))
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])(git|curl|wget|powershell|pwsh|certutil)(\.exe)?$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)(raw\.githubusercontent\.com|gist\.githubusercontent\.com|pastebin\.com/raw|github\.com/.*/releases/download)"))))
 | project TimeGenerated, d_source=SourceKey, d_body=EventJson

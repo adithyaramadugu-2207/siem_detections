@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Office requests a startup registry write with explicit value data. ```
+``` MITRE ATT&CK: T1112 Modify Registry (Direct) ```
 | where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\reg\\.exe$")) AND ((isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\winword\\.exe$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\excel\\.exe$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\powerpnt\\.exe$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\outlook\\.exe$"))) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i) add ")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\\\CurrentVersion\\\\Run")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i) /d ")))))
 | table _time d_source d_body

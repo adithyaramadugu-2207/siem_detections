@@ -1,3 +1,5 @@
+# Description: Command line references a public repository download.
+# MITRE ATT&CK: T1105 Ingress Tool Transfer (Partial)
 # Rule name: Command line references a public repository download
 # Prerequisites: Sigma backend | windows-endpoint | Windows process creation with executable and command line
 # Log source mapping: flattened UDM | selection
@@ -13,7 +15,7 @@ detection:
   s2:
     metadata.event_type: PROCESS_LAUNCH
   s3:
-    target.process.file.full_path|re: (?i)(git|curl|wget|powershell|pwsh|certutil)(\.exe)?$
+    target.process.file.full_path|re: "(?i)(^|[\\\\/])(git|curl|wget|powershell|pwsh|certutil)(\\.exe)?$"
   s4:
     target.process.command_line|re: (?i)(raw\.githubusercontent\.com|gist\.githubusercontent\.com|pastebin\.com/raw|github\.com/.*/releases/download)
   condition: s1 and s2 and s3 and s4

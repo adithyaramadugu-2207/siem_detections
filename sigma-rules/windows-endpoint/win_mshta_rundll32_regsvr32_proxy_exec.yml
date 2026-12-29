@@ -1,3 +1,5 @@
+# Description: Flags signed Windows utilities invoked with remote URLs or script execution indicators.
+# MITRE ATT&CK: T1218.005 Mshta | T1218.010 Regsvr32 | T1218.011 Rundll32 (Partial)
 # Rule name: Signed Windows utilities invoked with remote URLs or script execution indicators
 # Prerequisites: Sigma backend | Windows | Endpoint process creation with image and command line
 # Log source mapping: flattened UDM | selection
@@ -21,7 +23,7 @@ detection:
   s2:
     metadata.event_type: PROCESS_LAUNCH
   s3:
-    target.process.file.full_path|re: (?i)(mshta|rundll32|regsvr32)\.exe$
+    target.process.file.full_path|re: "(?i)(^|[\\\\/])(mshta|rundll32|regsvr32)\\.exe$"
   s4:
     target.process.command_line|re: (?i)(http|javascript:|vbscript:|scrobj\.dll|\.sct)
   condition: s1 and s2 and s3 and s4

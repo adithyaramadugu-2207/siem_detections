@@ -1,3 +1,5 @@
+/* Description: Systemctl requests immediate enablement of a temporary service unit. */
+/* MITRE ATT&CK: T1569.003 Systemctl (Direct) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'linux.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:/systemctl$).*')) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?: enable ).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:--now).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:/tmp/).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:\.service).*')))))

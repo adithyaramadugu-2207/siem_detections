@@ -1,7 +1,9 @@
+// Description: Chromium browser launches a command interpreter, script host, DLL loader or curl.
+// MITRE ATT&CK: T1203 Exploitation for Client Execution (Partial)
 FROM dac-normalized-*
 | GROK d_principal_hostname """(?<hit0>.+)"""
 | GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
-| GROK d_principal_process_file_full_path """(?<hit2>(?i)(chrome|msedge|brave)(\.exe)?$)"""
-| GROK d_target_process_file_full_path """(?<hit3>(?i)(cmd\.exe|powershell\.exe|pwsh\.exe|mshta\.exe|rundll32\.exe|wscript\.exe|/bin/sh|/bin/bash|curl)$)"""
+| GROK d_principal_process_file_full_path """(?<hit2>(?i)(^|[\\/])(chrome|msedge|brave)(\.exe)?$)"""
+| GROK d_target_process_file_full_path """(?<hit3>(?i)(^|[\\/])(cmd\.exe|powershell\.exe|pwsh\.exe|mshta\.exe|rundll32\.exe|wscript\.exe|sh|bash|dash|zsh|ksh|fish|curl)$)"""
 | WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_principal_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit3 IS NOT NULL))))
 | KEEP @timestamp, d_source, d_body

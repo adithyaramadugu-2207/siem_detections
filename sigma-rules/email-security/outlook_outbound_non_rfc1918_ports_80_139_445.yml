@@ -1,3 +1,5 @@
+# Description: Outlook initiates outbound traffic on port 80, 139 or 445 outside RFC 1918 address ranges.
+# MITRE ATT&CK: Context only (no Enterprise technique assigned)
 # Rule name: Outlook initiates outbound traffic on port 80, 139 or 445 outside RFC 1918 address ranges
 # Prerequisites: Sigma backend | Email security | Outbound network events with Outlook image, destination IP, destination port and host
 # Log source mapping: flattened UDM | selection
@@ -18,7 +20,7 @@ detection:
   s2:
     metadata.event_type: NETWORK_CONNECTION
   s3:
-    principal.process.file.full_path|re: (?i)outlook\.exe$
+    principal.process.file.full_path|re: "(?i)(^|[\\\\/])outlook\\.exe$"
   s4:
     network.direction: OUTBOUND
   s5:
@@ -33,7 +35,11 @@ detection:
     target.ip|cidr: 172.16.0.0/12
   s10:
     target.ip|cidr: 192.168.0.0/16
-  condition: s1 and s2 and s3 and s4 and (s5 or s6 or s7) and not s8 and not s9 and not s10
+  destination:
+    target.ip|re: .+
+  local_ip:
+    target.ip|cidr: [127.0.0.0/8, 169.254.0.0/16]
+  condition: destination and not local_ip and s1 and s2 and s3 and s4 and (s5 or s6 or s7) and not s8 and not s9 and not s10
 falsepositives:
-- "Certificate enrollment, print services or approved security assessments. Confirm request identity and subsequent protocol evidence."
+- "Outlook can load remote images over HTTP. Check proxy logs for approved content hosts and prioritize unexpected SMB authentication."
 level: high

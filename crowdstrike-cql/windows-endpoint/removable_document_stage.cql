@@ -1,5 +1,7 @@
 // Description: PowerShell queries removable volumes and references copying Word documents into temporary storage.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1025
+// Technique scope: Data from Removable Media (Partial)
 // Rule name: PowerShell queries removable volumes and references copying Word documents into temporary storage
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Bulk collection into temporary storage may precede transfer.
 // Source: Windows process creation with hostname, image path and full arguments.
 // Tuning: Exclude managed imports and verify source volume identity and actual reads.
-// MITRE ATT&CK: T1025
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

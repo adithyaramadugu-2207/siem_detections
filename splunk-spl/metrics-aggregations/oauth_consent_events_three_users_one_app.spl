@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Candidate events only. At least three users generate consent or OAuth grant events for one application in an hour. ```
+``` MITRE ATT&CK: Context only (no Enterprise technique assigned) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_target_application) AND match(d_target_application, ".+")) AND (isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Entra|Azure AD|Office 365|Google Workspace")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)(Consent to application|OAuth2PermissionGrant|oauth.*grant)"))))
 | table _time d_source d_body

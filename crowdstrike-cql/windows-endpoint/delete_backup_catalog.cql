@@ -1,5 +1,7 @@
 // Description: Windows backup utility requests catalog deletion.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1490 Inhibit System Recovery | TA0040 Impact
+// Technique scope: Inhibit System Recovery (Direct)
 // Rule name: Windows backup utility requests catalog deletion
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -8,7 +10,6 @@
 // Severity: HIGH
 // Rationale: Catalog removal can frustrate recovery before destructive activity.
 // Kill chain: Actions on objectives | Windows | Direct
-// MITRE ATT&CK: T1490 Inhibit System Recovery | TA0040 Impact
 // Data: Windows process creation with full image, command line.
 // False positives: Recovery troubleshooting.
 // Tuning: Check backup operator and recovery ticket.

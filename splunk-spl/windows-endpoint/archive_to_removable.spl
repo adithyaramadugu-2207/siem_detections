@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: PowerShell combines USB disk and partition discovery with an archive copy request. ```
+``` MITRE ATT&CK: T1052.001 Exfiltration over USB (Partial) ```
 | where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\powershell\\.exe$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i)Get-Disk")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)BusType")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)USB")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)Get-Partition")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)DriveLetter")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)Copy-Item")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\*\\.zip")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)-Destination")))))
 | table _time d_source d_body

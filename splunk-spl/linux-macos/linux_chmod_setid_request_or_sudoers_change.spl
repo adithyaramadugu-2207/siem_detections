@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Chmod arguments request set-ID permissions or a sudoers file changes. ```
+``` MITRE ATT&CK: T1548.001 Setuid and Setgid | T1548.003 Sudo and Sudo Caching (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^FILE_MODIFICATION$"))) AND (((isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)/chmod$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(\\+s|u\\+s|\\s4[0-7]{3}\\s)"))) OR (isnotnull(d_target_file_full_path) AND match(d_target_file_full_path, "(?i)^/etc/sudoers")))))
 | table _time d_source d_body

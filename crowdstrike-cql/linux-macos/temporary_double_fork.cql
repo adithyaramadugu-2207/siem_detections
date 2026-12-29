@@ -1,5 +1,7 @@
 // Description: Python references daemonization and subprocess activity in shared memory.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1036.009
+// Technique scope: Break Process Trees (Partial)
 // Rule name: Python references daemonization and subprocess activity in shared memory
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A detached descendant can lose its original process ancestry.
 // Source: Linux process creation with full image path, host and command line.
 // Tuning: Exclude approved daemons and verify fork and adoption history.
-// MITRE ATT&CK: T1036.009
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2 event_platform=Lin

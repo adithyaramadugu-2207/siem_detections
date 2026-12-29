@@ -1,5 +1,7 @@
 // Description: Disk copying utility reads a whole disk device into temporary storage.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1006
+// Technique scope: Direct Volume Access (Direct)
 // Rule name: Disk copying utility reads a whole disk device into temporary storage
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Raw device access can bypass normal file access controls.
 // Source: Unix process creation with host, image path and complete arguments.
 // Tuning: Check authorized imaging and recovery jobs and verify bytes actually read.
-// MITRE ATT&CK: T1006
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

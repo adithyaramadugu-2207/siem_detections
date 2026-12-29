@@ -1,5 +1,7 @@
 // Description: The WinRM provider host launches PowerShell with an encoded command.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1021.006
+// Technique scope: Windows Remote Management (Direct)
 // Rule name: WinRM provider host launches PowerShell with an encoded command
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: An opaque child command under a remoting host warrants immediate review of the session.
 // Source: Windows process creation with direct parent image, child image, command line and host.
 // Tuning: Baseline orchestration jobs by service account and script digest. Verify the logon source.
-// MITRE ATT&CK: T1021.006
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

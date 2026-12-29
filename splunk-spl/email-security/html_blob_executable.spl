@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: An inbound HTML attachment produces a PE download from a locally constructed blob in detonation. ```
+``` MITRE ATT&CK: T1027.006 HTML Smuggling (Partial) ```
 | where (d_source="antivirus.mail_sandbox" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^InboundAttachmentDetonation$")) AND (isnotnull(d_parentmime) AND match(d_parentmime, "(?i)^text/html$")) AND (isnotnull(d_childorigin) AND match(d_childorigin, "(?i)^blob$")) AND (isnotnull(d_childaction) AND match(d_childaction, "(?i)^download$")) AND (isnotnull(d_childformat) AND match(d_childformat, "(?i)^PE$")) AND (isnotnull(d_childsha256) AND match(d_childsha256, "^[a-fA-F0-9]{64}$"))))
 | table _time d_source d_body

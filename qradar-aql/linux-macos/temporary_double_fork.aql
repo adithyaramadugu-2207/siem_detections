@@ -1,3 +1,5 @@
+/* Description: Python references daemonization and subprocess activity in shared memory. */
+/* MITRE ATT&CK: T1036.009 Break Process Trees (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'linux.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:/python3$).*')) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:os\.fork\().*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:os\.setsid\().*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:os\._exit\().*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:/dev/shm/).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:subprocess).*')))))

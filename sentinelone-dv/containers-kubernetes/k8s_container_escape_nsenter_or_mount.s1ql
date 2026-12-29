@@ -1,12 +1,13 @@
 // Description: Flags nsenter launches with mount, PID or init process targeting options.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1611
+// Technique scope: Escape to Host (Partial)
 // Rule name: Namespace utility launches with mount, PID or init process targeting options
 // Prerequisites: SentinelOne agent with Deep Visibility event collection | Containers kubernetes
 // Event filters: ObjectType = "Process", EventType = "Process Creation"
 // Query fields: ObjectType, EventType, TgtProcName, TgtProcCmdLine
 // Related YARA-L rule: namespace_utility_launches_with_mount_pid_or_init_process_targeting_options
 // Severity: CRITICAL
-// MITRE ATT&CK: T1611
 // Enterprise visibility: Partial
 
 ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcName = "nsenter" AND (TgtProcCmdLine ContainsCIS "--target 1" OR TgtProcCmdLine ContainsCIS "--mount" OR TgtProcCmdLine ContainsCIS "--pid")

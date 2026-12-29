@@ -1,10 +1,11 @@
 // Description: IIS worker writes or modifies a script or library in a SharePoint path.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1505.003
+// Technique scope: Web Shell (Partial)
 // Rule name: IIS worker writes or modifies a script or library in a SharePoint path
 // Prerequisites: Google SecOps | windows-endpoint | Windows file creation and modification with source process
 // Required UDM fields: principal.hostname, metadata.event_type, principal.process.file.full_path, target.file.full_path
 // Severity: CRITICAL
-// MITRE ATT&CK: T1505.003
 // Enterprise visibility: Partial
 // Tuning: Exclude approved SharePoint deployments. Inspect the changed script or library.
 
@@ -19,7 +20,7 @@ rule sharepoint_deserialization_toolpane_shell_or_webshell {
   events:
     $e.principal.hostname = $host
     ($e.metadata.event_type = "FILE_MODIFICATION" or $e.metadata.event_type = "FILE_CREATION")
-    $e.principal.process.file.full_path = /w3wp\.exe$/ nocase
+    $e.principal.process.file.full_path = /(^|[\\\/])w3wp\.exe$/ nocase
     $e.target.file.full_path = /(_layouts|Web ?Server ?Extensions|SharePoint).*\.(aspx|ashx|asmx|dll|ps1|asax)$/ nocase
 
   match:

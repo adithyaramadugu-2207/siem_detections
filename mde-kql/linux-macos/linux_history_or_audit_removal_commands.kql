@@ -1,4 +1,6 @@
+// Description: Command line requests shell history removal, audit shutdown or audit rule deletion.
+// MITRE ATT&CK: T1070.003 Clear Command History | T1685.004 Disable or Modify Linux Audit System Log (Direct)
 // Family: linux_history_or_audit_removal_commands
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (ProcessCommandLine matches regex @"(?i)(history\s+-c|rm.*\.bash_history|systemctl\s+stop\s+auditd|auditctl\s+-D)"))
+| where (isnotempty(DeviceName) and (ProcessCommandLine matches regex @"(?i)\b(history\s+-c\b|rm\s+[^;|]*\.bash_history\b|systemctl\s+stop\s+auditd\b|auditctl\s+-D\b)"))

@@ -1,5 +1,7 @@
 // Description: Office opens PowerShell with a system locale query.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1614.001
+// Technique scope: System Language Discovery (Direct)
 // Rule name: Office opens PowerShell with a system locale query
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Document behavior may depend on the system language.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Review localization workflows and confirm the query ran.
-// MITRE ATT&CK: T1614.001
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

@@ -1,3 +1,5 @@
+/* Description: An inbound program matches a known malicious tool after identifying markers disappeared. */
+/* MITRE ATT&CK: T1027.005 Indicator Removal from Tools (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'evidence_attachmentcomparison' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^AttachmentComparison$).*')) AND (("d_evidenceid" IS NOT NULL) AND ("d_evidenceid" MATCHES '.*(?:.+).*')) AND (("d_reference" IS NOT NULL) AND ("d_reference" IMATCHES '.*(?:^known_malicious_tool$).*')) AND (("d_codeequivalence" IS NOT NULL) AND ("d_codeequivalence" IMATCHES '.*(?:^verified$).*')) AND (("d_referencemarkers" IS NOT NULL) AND ("d_referencemarkers" IMATCHES '.*(?:^present$).*')) AND (("d_samplemarkers" IS NOT NULL) AND ("d_samplemarkers" IMATCHES '.*(?:^absent$).*')) AND (("d_delivery" IS NOT NULL) AND ("d_delivery" IMATCHES '.*(?:^inbound$).*'))))

@@ -1,5 +1,7 @@
 // Description: Office references recursive text file discovery and reads on an administrative share.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1039
+// Technique scope: Data from Network Shared Drive (Partial)
 // Rule name: Office references recursive text file discovery and reads on an administrative share
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Recursive file access may expose documents on network shares.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Confirm a network path, actual file reads and legitimate indexing.
-// MITRE ATT&CK: T1039
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

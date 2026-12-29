@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A ransomware sample deliberately skips writable system files while modifying documents. ```
+``` MITRE ATT&CK: T1679 Selective Exclusion (Partial) ```
 | where (d_source="evidence_sandboxfiletrace" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^SandboxFileTrace$")) AND (isnotnull(d_evidenceid) AND match(d_evidenceid, ".+")) AND (isnotnull(d_sampleverdict) AND match(d_sampleverdict, "(?i)^ransomware$")) AND (isnotnull(d_changeddocuments) AND match(d_changeddocuments, "^([2-9][0-9]|[1-9][0-9]{2,})$")) AND (isnotnull(d_skippedsystemfiles) AND match(d_skippedsystemfiles, "^[1-9][0-9]+$")) AND (isnotnull(d_exclusionbranch) AND match(d_exclusionbranch, "(?i)^observed$")) AND (isnotnull(d_skippedfileswritable) AND match(d_skippedfileswritable, "(?i)^true$"))))
 | table _time d_source d_body

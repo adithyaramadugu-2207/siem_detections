@@ -1,5 +1,7 @@
 // Description: MSHTA launches with an HTTPS argument.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1218.005 Mshta | TA0005 Stealth
+// Technique scope: Mshta (Direct)
 // Rule name: MSHTA launches with an HTTPS argument
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -8,7 +10,6 @@
 // Severity: HIGH
 // Rationale: A signed system utility can proxy execution of remote script content.
 // Kill chain: Exploitation | Windows | Direct
-// MITRE ATT&CK: T1218.005 Mshta | TA0005 Stealth
 // Data: Windows process creation with full image, command line.
 // False positives: Legacy intranet help applications.
 // Tuning: Allow verified internal application paths and trusted parents.

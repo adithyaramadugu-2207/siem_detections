@@ -1,5 +1,7 @@
 // Description: PowerShell arguments request unattended removal of disk partition information.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1561.002
+// Technique scope: Disk Structure Wipe (Direct)
 // Rule name: PowerShell arguments request unattended removal of disk partition information
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: The operation can make an entire volume inaccessible.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Check provisioning authorization and verify disk state before declaring impact.
-// MITRE ATT&CK: T1561.002
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

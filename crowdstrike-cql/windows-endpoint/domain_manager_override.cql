@@ -1,5 +1,7 @@
 // Description: Environment utility persists a machine-wide .NET domain manager assembly override.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1574.014
+// Technique scope: AppDomainManager (Partial)
 // Rule name: Environment utility persists a machine-wide .NET domain manager assembly override
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Subsequent managed processes may load an unexpected assembly.
 // Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Check approved runtime instrumentation, type override and loaded assembly.
-// MITRE ATT&CK: T1574.014
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

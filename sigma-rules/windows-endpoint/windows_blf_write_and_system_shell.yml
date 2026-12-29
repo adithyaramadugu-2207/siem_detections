@@ -1,3 +1,5 @@
+# Description: Correlates a non-SYSTEM BLF file creation in a user-writable path with a SYSTEM shell or loader on the same host.
+# MITRE ATT&CK: T1068 Exploitation for Privilege Escalation (Partial)
 # Rule name: Non-SYSTEM BLF file creation in a user-writable path with a SYSTEM shell or loader on the same host
 # Prerequisites: Sigma backend | Windows | Endpoint process creation with image and command line and BLF file creation
 # Log source mapping: flattened UDM | temporal
@@ -38,7 +40,7 @@ detection:
   s3:
     principal.user.userid|re: (?i)SYSTEM
   s4:
-    target.process.file.full_path|re: (?i)(cmd|powershell|pwsh|rundll32|regsvr32)\.exe$
+    target.process.file.full_path|re: "(?i)(^|[\\\\/])(cmd|powershell|pwsh|rundll32|regsvr32)\\.exe$"
   condition: s1 and s2 and s3 and s4
 level: informational
 ---

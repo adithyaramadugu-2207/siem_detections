@@ -1,4 +1,6 @@
+// Description: Flags remote support tools running from user or temporary directories.
+// MITRE ATT&CK: T1219.002 Remote Desktop Software (Partial)
 // Family: vpn_remote_support_tool_execution
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(anydesk|teamviewer|screenconnect|rustdesk|syncro)\.exe$") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)\\(Users|Temp|Downloads|AppData)\\"))
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])(anydesk(msi)?|teamviewer(qs|_service)?|screenconnect([.]client)?|rustdesk|syncro)\.exe$") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)\\(Users|Temp|Downloads|AppData)\\"))

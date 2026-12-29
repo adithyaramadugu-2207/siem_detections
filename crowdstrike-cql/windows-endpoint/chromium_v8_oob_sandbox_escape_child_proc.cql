@@ -1,8 +1,9 @@
 // Description: Chromium browser launches a shell, script host or transfer utility. Investigate as partial evidence. Verify browser automation, developer tooling and registered application handlers.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1203
+// Technique scope: Exploitation for Client Execution (Partial)
 // Rule name: Chromium browser launches a shell, script host or transfer utility
 // Severity: HIGH
-// MITRE ATT&CK: T1203
 // Enterprise visibility: Partial
 // Prerequisites: Process creation with hostname, child and parent image paths and child arguments.
 // Related YARA-L rule: chromium_v8_oob_sandbox_escape_child_proc

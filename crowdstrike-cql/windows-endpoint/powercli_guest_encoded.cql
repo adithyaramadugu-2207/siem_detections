@@ -1,5 +1,7 @@
 // Description: PowerCLI guest execution arguments reference an encoded command.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1675
+// Technique scope: ESXi Administration Command (Partial)
 // Rule name: PowerCLI guest execution arguments reference an encoded command
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A management host may dispatch obscured instructions into a virtual machine.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Confirm guest activity and authorized orchestration without logging credentials.
-// MITRE ATT&CK: T1675
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

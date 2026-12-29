@@ -1,5 +1,7 @@
 // Description: File utility requests zero length for the active authentication log.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1685.006
+// Technique scope: Clear Linux or Mac System Logs (Direct)
 // Rule name: File utility requests zero length for the active authentication log
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: This can destroy login history.
 // Source: Unix process creation with host, full executable path and original arguments.
 // Tuning: Check approved retention jobs and correlate file size changes.
-// MITRE ATT&CK: T1685.006
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

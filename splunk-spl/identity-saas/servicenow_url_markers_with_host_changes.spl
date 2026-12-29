@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Candidate events only. ServiceNow URL markers coincide with user, group or settings changes on the same host. ```
+``` MITRE ATT&CK: Context only (no Enterprise technique assigned) ```
 | where ((d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)(sys\\.scripts\\.do|/api/now/|Glide|reflection)")))) OR (d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)ServiceNow")) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_RESOURCE_UPDATE_CONTENT$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^GROUP_MODIFICATION$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^SETTING_MODIFICATION$"))))))
 | table _time d_source d_body

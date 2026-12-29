@@ -1,5 +1,7 @@
 // Description: InstallUtil requests uninstallation of a temporary assembly.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1218.004
+// Technique scope: InstallUtil (Direct)
 // Rule name: InstallUtil requests uninstallation of a temporary assembly
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Installer callbacks can execute untrusted code.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Verify publisher and exclude approved repair jobs.
-// MITRE ATT&CK: T1218.004
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

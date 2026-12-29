@@ -1,3 +1,5 @@
+/* Description: A non-deployer creates a scheduled workload in a Kubernetes system namespace. */
+/* MITRE ATT&CK: T1053.007 Container Orchestration Job (Direct) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'udm.normalized' AND (("d_ref_system_workload_deployers" IS NOT NULL) AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^KUBERNETES_AUDIT$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^create$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_target_url" IS NOT NULL) AND ("d_target_url" MATCHES '.*(?:^/apis/batch/v1/namespaces/kube-system/cronjobs(\?|$)).*')) AND NOT ((("d_target_url" IS NOT NULL) AND ("d_target_url" MATCHES '.*(?:[?&]dryRun=).*'))) AND (("d_ref_system_workload_deployers" IS NOT NULL) AND ("d_ref_system_workload_deployers" IMATCHES '.*(?:^false$).*')))))

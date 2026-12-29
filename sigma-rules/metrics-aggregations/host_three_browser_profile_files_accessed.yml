@@ -1,3 +1,5 @@
+# Description: At least three distinct browser profile files are opened or read on one host in five minutes.
+# MITRE ATT&CK: T1555.003 Credentials from Web Browsers | T1539 Steal Web Session Cookie (Partial)
 # Rule name: At least three distinct browser profile files are opened or read on one host in five minutes
 # Prerequisites: Sigma backend | Metrics aggregations | Endpoint process and file activity
 # Log source mapping: flattened UDM | value_count
@@ -20,7 +22,7 @@ detection:
   s4:
     metadata.event_type: FILE_OPEN
   s5:
-    principal.process.file.full_path|re: (?i)(chrome|msedge|firefox|brave|opera|Code)\.exe$
+    principal.process.file.full_path|re: "(?i)(^|[\\\\/])(chrome|msedge|firefox|brave|opera|Code)\\.exe$"
   s6:
     target.file.full_path|re: (?i)\\(Google\\Chrome|Microsoft\\Edge|BraveSoftware)\\User Data\\.*(Login Data|Cookies|Local State|Web Data)$
   condition: s1 and s2 and (s3 or s4) and not s5 and s6

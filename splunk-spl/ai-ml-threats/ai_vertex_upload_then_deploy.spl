@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Candidate events only. One principal uploads and deploys models in quick succession, check release approval. ```
+``` MITRE ATT&CK: Context only (no Enterprise technique assigned) ```
 | where ((d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^GCP_CLOUDAUDIT$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^(google\\.cloud\\.aiplatform\\.v1(beta1)?\\.ModelService\\.UploadModel)$")))) OR (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^GCP_CLOUDAUDIT$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^(google\\.cloud\\.aiplatform\\.v1(beta1)?\\.EndpointService\\.DeployModel)$")))))
 | table _time d_source d_body

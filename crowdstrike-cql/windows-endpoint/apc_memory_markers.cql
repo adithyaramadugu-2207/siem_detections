@@ -1,5 +1,7 @@
 // Description: PowerShell arguments reference APC queuing together with remote allocation and memory writes.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1055.004
+// Technique scope: Asynchronous Procedure Call (Partial)
 // Rule name: PowerShell arguments reference APC queuing together with remote allocation and memory writes
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Three complementary API names suggest a potential injection attempt.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Exclude approved interop tests and source scanners. Check thread dispatch and remote memory telemetry before escalation.
-// MITRE ATT&CK: T1055.004
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

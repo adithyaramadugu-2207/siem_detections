@@ -1,3 +1,5 @@
+/* Description: A web worker directly requests the system time zone using timedatectl. */
+/* MITRE ATT&CK: T1614 System Location Discovery (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'linux.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:/timedatectl$).*')) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?: show).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?: --property=Timezone).*'))) AND ((("d_parentimage" IS NOT NULL) AND ("d_parentimage" IMATCHES '.*(?:/nginx$).*')) OR (("d_parentimage" IS NOT NULL) AND ("d_parentimage" IMATCHES '.*(?:/httpd$).*')) OR (("d_parentimage" IS NOT NULL) AND ("d_parentimage" IMATCHES '.*(?:/apache2$).*')) OR (("d_parentimage" IS NOT NULL) AND ("d_parentimage" IMATCHES '.*(?:/php-fpm$).*')))))

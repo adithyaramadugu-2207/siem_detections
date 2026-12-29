@@ -1,7 +1,9 @@
+// Description: PowerShell arguments include encoding, hidden window or policy bypass markers.
+// MITRE ATT&CK: T1059.001 PowerShell (Direct)
 FROM dac-normalized-*
 | GROK d_principal_hostname """(?<hit0>.+)"""
 | GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
-| GROK d_target_process_file_full_path """(?<hit2>(?i)(powershell|pwsh)\.exe$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])(powershell|pwsh)\.exe$)"""
 | GROK d_target_process_command_line """(?<hit3>(?i)(-enc|-encodedcommand|-w\s+hidden|-ep\s+bypass))"""
 | WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL))))
 | KEEP @timestamp, d_source, d_body

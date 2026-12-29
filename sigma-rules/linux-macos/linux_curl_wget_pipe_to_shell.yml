@@ -1,3 +1,5 @@
+# Description: Flags command lines piping curl or wget output to an interpreter.
+# MITRE ATT&CK: T1059.004 Unix Shell | T1105 Ingress Tool Transfer (Partial)
 # Rule name: Command lines piping curl or wget output to an interpreter
 # Prerequisites: Sigma backend | Linux | Endpoint process creation with image and command line
 # Log source mapping: flattened UDM | selection
@@ -21,7 +23,7 @@ detection:
   s2:
     metadata.event_type: PROCESS_LAUNCH
   s3:
-    target.process.command_line|re: (?i)(curl|wget).*\|\s*(sh|bash|python|perl)
+    target.process.command_line|re: "(?i)\\b(curl|wget)\\b.*\\|\\s*((/usr)?/bin/)?(sh|bash|dash|zsh|python[23]?|perl)\\b"
   condition: s1 and s2 and s3
 falsepositives:
 - "Package or configuration management. Confirm package origin, executing UID, parent and file changes."

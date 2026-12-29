@@ -1,3 +1,5 @@
+/* Description: Command line references Defender preferences or endpoint protection service control. */
+/* MITRE ATT&CK: T1685 Disable or Modify Tools (Direct) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:(Set-MpPreference.*DisableRealtimeMonitoring|Add-MpPreference.*ExclusionPath|sc\s+(stop|delete)\s+(WinDefend|Sense|CSFalconService))).*'))))

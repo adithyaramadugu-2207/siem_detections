@@ -1,12 +1,13 @@
 // Description: Command line requests shell history removal, audit shutdown or audit rule deletion. Verify the change on the host and inspect the initiating session.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1070.003, T1685.004
+// Technique scope: Clear Command History | Disable or Modify Linux Audit System Log (Direct)
 // Rule name: Command line requests shell history removal, audit shutdown or audit rule deletion
 // Prerequisites: Google SecOps | Linux | Endpoint process creation with image and command line
 // UDM events and products: PROCESS_LAUNCH
 // Required UDM fields: metadata.event_type, principal.hostname, target.process.command_line
 // Severity: HIGH
 // Match window: 15m
-// MITRE ATT&CK: T1070.003, T1685.004
 // Enterprise visibility: Direct
 // Triage: Package or configuration management. Confirm package origin, executing UID, parent and file changes.
 
@@ -21,7 +22,7 @@ rule linux_history_or_audit_removal_commands {
   events:
     $e.metadata.event_type = "PROCESS_LAUNCH"
     $e.principal.hostname = $host
-    $e.target.process.command_line = /(history\s+-c|rm.*\.bash_history|systemctl\s+stop\s+auditd|auditctl\s+-D)/ nocase
+    $e.target.process.command_line = /\b(history\s+-c\b|rm\s+[^;|]*\.bash_history\b|systemctl\s+stop\s+auditd\b|auditctl\s+-D\b)/ nocase
 
   match:
     $host over 15m

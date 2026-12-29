@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Flags outbound port 53 connections to listed unapproved resolvers. ```
+``` MITRE ATT&CK: Context only (no Enterprise technique assigned) ```
 | where (d_source="udm.normalized" AND (isnotnull(d_ref_unapproved_resolvers) AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_CONNECTION$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^OUTBOUND$")) AND (isnotnull(d_target_port) AND tonumber(d_target_port) = 53) AND (isnotnull(d_ref_unapproved_resolvers) AND match(d_ref_unapproved_resolvers, "(?i)^true$")))))
 | table _time d_source d_body

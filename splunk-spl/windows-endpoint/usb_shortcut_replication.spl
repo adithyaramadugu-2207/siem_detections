@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: PowerShell references USB partitions and executable copying alongside shortcut creation. ```
+``` MITRE ATT&CK: T1091 Replication Through Removable Media (Partial) ```
 | where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\powershell\\.exe$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i)Get-Disk")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)BusType")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)USB")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)Get-Partition")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)DriveLetter")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)Copy-Item")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\.exe")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)CreateShortcut")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\.lnk")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)TargetPath")))))
 | table _time d_source d_body

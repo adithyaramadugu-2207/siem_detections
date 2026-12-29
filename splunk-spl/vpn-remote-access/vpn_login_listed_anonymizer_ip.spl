@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Flags successful VPN sessions from listed anonymizer IPs. ```
+``` MITRE ATT&CK: T1133 External Remote Services (Direct) ```
 | where (d_source="vpn.authentication" AND (isnotnull(d_ref_anonymizer_ips) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)GlobalProtect|NetScaler|AnyConnect|FortiGate|Ivanti")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_ref_anonymizer_ips) AND match(d_ref_anonymizer_ips, "(?i)^true$")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")))))
 | table _time d_source d_body

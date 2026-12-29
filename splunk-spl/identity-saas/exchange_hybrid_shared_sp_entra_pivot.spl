@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Candidate events only. Exchange hybrid service principal signs in and changes cloud roles or permissions. ```
+``` MITRE ATT&CK: T1098.003 Additional Cloud Roles (Partial) ```
 | where ((d_source="exchange_hybrid_udm" AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Entra|Azure AD")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")))) OR (d_source="exchange_hybrid_udm" AND ((isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Entra|Azure AD|M365")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)^(Add member to role|Add app role assignment to service principal|Add delegated permission grant|Consent to application)$")) AND (isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")))))
 | table _time d_source d_body

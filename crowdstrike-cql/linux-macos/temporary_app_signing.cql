@@ -1,5 +1,7 @@
 // Description: Code signing utility requests replacement of an application signature in temporary storage using a Developer ID.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1553.002
+// Technique scope: Code Signing (Partial)
 // Rule name: Developer ID signature replacement on a temporary application
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Unexpected signing can give a staged application a trusted identity.
 // Source: Unix process creation with host, image path and complete arguments.
 // Tuning: Exclude approved build workers and verify the resulting certificate and artifact digest.
-// MITRE ATT&CK: T1553.002
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

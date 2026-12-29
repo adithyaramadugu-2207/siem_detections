@@ -1,12 +1,13 @@
 // Description: Correlates BIG-IP management API requests with account changes, settings changes or outbound traffic.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1098
+// Technique scope: Account Manipulation (Partial)
 // Rule name: BIG-IP management API requests with account changes, settings changes or outbound traffic
-// Prerequisites: Google SecOps | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs
+// Prerequisites: Google SecOps | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs Join audit target hostname to the appliance. Use the flow source hostname for outbound activity.
 // UDM events and products: F5, USER_CREATION, SETTING_MODIFICATION, NETWORK_CONNECTION
-// Required UDM fields: metadata.vendor_name, metadata.product_name, target.hostname, target.url, metadata.event_type, network.direction, principal.ip
+// Required UDM fields: metadata.event_type, metadata.product_name, metadata.vendor_name, network.direction, principal.hostname, principal.ip, target.hostname, target.url
 // Severity: HIGH
 // Match window: 20m
-// MITRE ATT&CK: T1098
 // Enterprise visibility: Partial
 // Triage: Gateway upgrades, federated authentication and support activity. Check appliance role, login status, maintenance window and source address.
 
@@ -24,7 +25,8 @@ rule big_ip_management_api_requests_with_account_changes_settings_changes_or_out
     $api.target.hostname = $f5_host
     $api.target.url = /\/mgmt\/tm\// nocase
 
-    $post.target.hostname = $f5_host
+    (($post.metadata.event_type = "NETWORK_CONNECTION" and $post.principal.hostname = $api.target.hostname) or
+     ($post.metadata.event_type != "NETWORK_CONNECTION" and $post.target.hostname = $api.target.hostname))
     (($post.metadata.event_type = "USER_CREATION" or $post.metadata.event_type = "SETTING_MODIFICATION") or
      ($post.metadata.event_type = "NETWORK_CONNECTION" and $post.network.direction = "OUTBOUND"))
 

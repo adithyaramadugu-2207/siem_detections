@@ -1,5 +1,7 @@
 // Description: Remote WMI process creation references PowerShell.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1047
+// Technique scope: Windows Management Instrumentation (Direct)
 // Rule name: Remote WMI process creation references PowerShell
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Remote execution may cross administrative boundaries.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Check destination process logs and authorized orchestration.
-// MITRE ATT&CK: T1047
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

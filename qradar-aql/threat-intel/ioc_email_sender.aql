@@ -1,3 +1,5 @@
+/* Description: Matches email sender addresses against listed malicious senders. */
+/* MITRE ATT&CK: Context only (no Enterprise technique assigned) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'network.threat_intel' AND (("d_ref_malicious_senders" IS NOT NULL) AND ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^EMAIL_TRANSACTION$).*')) AND (("d_metadata_id" IS NOT NULL) AND ("d_metadata_id" MATCHES '.*(?:.+).*')) AND (("d_ref_malicious_senders" IS NOT NULL) AND ("d_ref_malicious_senders" IMATCHES '.*(?:^true$).*')))))

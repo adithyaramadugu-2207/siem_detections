@@ -1,5 +1,7 @@
 // Description: A web worker launches rc-update to request an OpenRC service addition to the default runlevel. Verify the resulting state and review the initiating process and user.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1547
+// Technique scope: Boot or Logon Autostart Execution (Partial)
 // Rule name: A web worker launches rc-update to request an OpenRC service addition to the default runlevel
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
 // Event streams: ProcessRollup2
@@ -7,7 +9,6 @@
 // Related YARA-L rule: web_worker_openrc_default_runlevel_add_request
 // Severity: MEDIUM
 // Rationale: An unexpected boot registration can persist after restart. Success remains unverified.
-// MITRE ATT&CK: T1547
 // Enterprise visibility: Partial
 // Kill chain: Installation
 // Data: Linux process launches with command line and parent image.

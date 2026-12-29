@@ -1,5 +1,7 @@
+# Description: Correlates Cisco FMC web or login activity with account creation or outbound traffic.
+# MITRE ATT&CK: Context only (no Enterprise technique assigned)
 # Rule name: Cisco FMC web or login activity with account creation or outbound traffic
-# Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs with HTTP access logs with authentication logs
+# Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs with HTTP access logs with authentication logs Join audit target hostname to the appliance. Use the flow source hostname for outbound activity.
 # Log source mapping: flattened UDM | temporal
 # Load all documents together. Alert only on the final correlation.
 title: Cisco FMC web or login activity with account creation or outbound traffic - input web
@@ -34,7 +36,7 @@ logsource:
   service: normalized
 detection:
   s1:
-    target.hostname|re: .+
+    device_join.hostname|re: .+
   s2:
     metadata.event_type: USER_CREATION
   s3:
@@ -58,6 +60,7 @@ correlation:
   rules:
   - cisco_fmc_auth_bypass_rce_web
   - cisco_fmc_auth_bypass_rce_post
-  group-by:
-  - target.hostname
+  group-by: [appliance]
+  aliases:
+    appliance: {"cisco_fmc_auth_bypass_rce_web": "target.hostname", "cisco_fmc_auth_bypass_rce_post": "device_join.hostname"}
   timespan: 20m

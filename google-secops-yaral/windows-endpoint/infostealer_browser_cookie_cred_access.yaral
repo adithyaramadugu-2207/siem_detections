@@ -1,12 +1,13 @@
 // Description: Flags non-browser access or command references to browser credential and session stores.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1555.003, T1539
+// Technique scope: Credentials from Web Browsers | Steal Web Session Cookie (Partial)
 // Rule name: Non-browser access or command references to browser credential and session stores
 // Prerequisites: Google SecOps | Windows | Endpoint process creation with image and command line or browser credential store file opens and reads
 // UDM events and products: FILE_READ, FILE_OPEN, PROCESS_LAUNCH
 // Required UDM fields: principal.hostname, metadata.event_type, principal.process.file.full_path, target.file.full_path, target.process.command_line
 // Severity: CRITICAL
 // Match window: 10m
-// MITRE ATT&CK: T1555.003, T1539
 // Enterprise visibility: Partial
 // Triage: Software deployment, diagnostics or endpoint management. Confirm signed image, initiating account, command arguments and process ancestry.
 
@@ -21,7 +22,7 @@ rule non_browser_access_or_command_references_to_browser_credential_and_session_
   events:
     $e.principal.hostname = $host
     ($e.metadata.event_type = "FILE_READ" or $e.metadata.event_type = "FILE_OPEN" or $e.metadata.event_type = "PROCESS_LAUNCH")
-    not $e.principal.process.file.full_path = /(chrome|msedge|firefox|brave|opera|Code)\.exe$/ nocase
+    not $e.principal.process.file.full_path = /(^|[\\\/])(chrome|msedge|firefox|brave|opera|Code)\.exe$/ nocase
     (
       $e.target.file.full_path = /\\(Google\\Chrome|Microsoft\\Edge|BraveSoftware)\\User Data\\.*(Login Data|Cookies|Local State|Web Data)$/ nocase or
       $e.target.process.command_line = /(Login Data|Local State|\\User Data\\.*Cookies)/ nocase

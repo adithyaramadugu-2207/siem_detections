@@ -1,5 +1,7 @@
 // Description: Word launches PowerShell with an encoded command option.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1059.001 PowerShell | TA0002 Execution
+// Technique scope: PowerShell (Direct)
 // Rule name: Word launches PowerShell with an encoded command option
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -8,7 +10,6 @@
 // Severity: HIGH
 // Rationale: Script execution from a document with obfuscated input is unusual.
 // Kill chain: Exploitation | Windows | Direct
-// MITRE ATT&CK: T1059.001 PowerShell | TA0002 Execution
 // Data: Windows process creation with full image, command line and parent image.
 // False positives: Signed document automation.
 // Tuning: Verify the parent signer and exclude only approved document workflows.

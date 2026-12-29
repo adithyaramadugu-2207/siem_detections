@@ -1,3 +1,5 @@
+# Description: Flags launches of tunneling tools such as Chisel, Ligolo, Plink or ngrok.
+# MITRE ATT&CK: T1572 Protocol Tunneling (Partial)
 # Rule name: Launches of tunneling tools such as Chisel, Ligolo, Plink or ngrok
 # Prerequisites: Sigma backend | VPN and remote access | Endpoint process creation with image and command line
 # Log source mapping: flattened UDM | selection
@@ -19,7 +21,7 @@ detection:
   s2:
     metadata.event_type: PROCESS_LAUNCH
   s3:
-    target.process.file.full_path|re: (?i)(chisel|ligolo|plink|ngrok|frpc)(\.exe)?$
+    target.process.file.full_path|re: "(?i)(^|[\\\\/])(chisel|ligolo|plink|ngrok|frpc)(\\.exe)?$"
   condition: s1 and s2 and s3
 falsepositives:
 - "Gateway upgrades, federated authentication and support activity. Check appliance role, login status, maintenance window and source address."

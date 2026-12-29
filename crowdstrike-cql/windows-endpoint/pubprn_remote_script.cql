@@ -1,5 +1,7 @@
 // Description: Printer publishing script references an HTTP script moniker.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1216.001
+// Technique scope: PubPrn (Direct)
 // Rule name: Printer publishing script references an HTTP script moniker
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A system script may process externally supplied code.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Review printing deployments and verify outbound activity.
-// MITRE ATT&CK: T1216.001
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

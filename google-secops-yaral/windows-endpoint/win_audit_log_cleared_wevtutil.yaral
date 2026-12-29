@@ -1,12 +1,13 @@
 // Description: Flags Windows event log clearing commands or security audit log clear events.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1685.005
+// Technique scope: Clear Windows Event Logs (Direct)
 // Rule name: Windows event log clearing commands or security audit log clear events
 // Prerequisites: Google SecOps | Windows | Endpoint process creation with image and command line or Windows audit log clearing events including Security 1102
 // UDM events and products: PROCESS_LAUNCH, SYSTEM_AUDIT_LOG_WIPE, 1102
 // Required UDM fields: metadata.event_type, principal.hostname, target.process.command_line, metadata.product_event_type
 // Severity: HIGH
 // Match window: 15m
-// MITRE ATT&CK: T1685.005
 // Enterprise visibility: Direct
 // Triage: Endpoint maintenance or incident response. Check process lineage, signature, privileged session and resulting state.
 
@@ -19,9 +20,9 @@ rule windows_event_log_clearing_commands_or_security_audit_log_clear_events {
     mitre_attack_tactic = "TA0112 Defense Impairment"
 
   events:
-    ($e.metadata.event_type = "PROCESS_LAUNCH" or $e.metadata.event_type = "SYSTEM_AUDIT_LOG_WIPE")
     $e.principal.hostname = $host
-    ($e.target.process.command_line = /(wevtutil\s+cl|Clear-EventLog|Remove-EventLog)/ nocase or $e.metadata.product_event_type = "1102")
+    (($e.metadata.event_type = "PROCESS_LAUNCH" and $e.target.process.command_line = /\b(wevtutil(\.exe)?["\x27]?\s+(cl|clear-log)|Clear-EventLog|Remove-EventLog)\b/ nocase) or
+     ($e.metadata.event_type = "SYSTEM_AUDIT_LOG_WIPE" and $e.metadata.product_event_type = "1102"))
 
   match:
     $host over 15m

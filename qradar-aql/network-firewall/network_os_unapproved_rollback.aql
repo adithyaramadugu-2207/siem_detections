@@ -1,3 +1,5 @@
+/* Description: A network device boots an older verified OS image below the approved release floor without a change approval. */
+/* MITRE ATT&CK: T1601.002 Downgrade System Image (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'network.image_inventory' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^NetworkDeviceBoot$).*')) AND (("d_activeimageverification" IS NOT NULL) AND ("d_activeimageverification" IMATCHES '.*(?:^digest_match$).*')) AND (("d_releaseorder" IS NOT NULL) AND ("d_releaseorder" IMATCHES '.*(?:^older$).*')) AND (("d_minimumrelease" IS NOT NULL) AND ("d_minimumrelease" IMATCHES '.*(?:^below_floor$).*')) AND (("d_changeapproval" IS NOT NULL) AND ("d_changeapproval" IMATCHES '.*(?:^unapproved$).*')) AND (("d_devicename" IS NOT NULL) AND ("d_devicename" MATCHES '.*(?:.+).*')) AND (("d_activeimagesha256" IS NOT NULL) AND ("d_activeimagesha256" MATCHES '.*(?:^[a-fA-F0-9]{64}$).*'))))

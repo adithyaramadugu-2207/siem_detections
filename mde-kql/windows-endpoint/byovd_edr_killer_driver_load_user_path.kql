@@ -1,7 +1,9 @@
+// Description: Flags driver file creation or kernel service commands referencing user-writable paths.
+// MITRE ATT&CK: T1543.003 Windows Service (Partial)
 // Family: byovd_edr_killer_driver_load_user_path
 union (DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)sc\.exe$") and (ProcessCommandLine matches regex @"(?i)(create|config).*type=.*kernel.*\\(Users|Temp|ProgramData)\\")))),
+| where (isnotempty(DeviceName) and ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])sc\.exe$") and (ProcessCommandLine matches regex @"(?i)(create|config).*type=.*kernel.*\\(Users|Temp|ProgramData)\\")))),
 (DeviceFileEvents
 | where ActionType in ("FileCreated")
 | where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)\\(Users|Temp|ProgramData|AppData)\\.*\.sys$")))

@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A nonapproved application receives a large successful Microsoft Graph response from the Teams chat export endpoint. ```
+``` MITRE ATT&CK: T1213.005 Messaging Applications (Partial) ```
 | where (d_source="azure.microsoftgraphactivitylogs" AND ((isnotnull(d_requesturi) AND match(d_requesturi, "^https://graph\\.microsoft\\.com/v1\\.0/users/[^/?]+/chats/getAllMessages(\\?|$)")) AND (isnotnull(d_requestmethod) AND match(d_requestmethod, "(?i)^GET$")) AND (isnotnull(d_responsestatuscode) AND tonumber(d_responsestatuscode) = 200) AND (isnotnull(d_responsesizebytes) AND tonumber(d_responsesizebytes) >= 100000) AND (isnotnull(d_exportapproval) AND match(d_exportapproval, "(?i)^unapproved$")) AND isnotnull(d_appid)))
 | table _time d_source d_body

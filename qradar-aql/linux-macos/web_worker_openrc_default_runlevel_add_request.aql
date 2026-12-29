@@ -1,3 +1,5 @@
+/* Description: A web worker launches rc-update to request an OpenRC service addition to the default runlevel. */
+/* MITRE ATT&CK: T1547 Boot or Logon Autostart Execution (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'linux.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:/rc-update$).*')) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?: add ).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?: default).*'))) AND ((("d_parentimage" IS NOT NULL) AND ("d_parentimage" IMATCHES '.*(?:/nginx$).*')) OR (("d_parentimage" IS NOT NULL) AND ("d_parentimage" IMATCHES '.*(?:/httpd$).*')) OR (("d_parentimage" IS NOT NULL) AND ("d_parentimage" IMATCHES '.*(?:/apache2$).*')) OR (("d_parentimage" IS NOT NULL) AND ("d_parentimage" IMATCHES '.*(?:/php-fpm$).*')))))

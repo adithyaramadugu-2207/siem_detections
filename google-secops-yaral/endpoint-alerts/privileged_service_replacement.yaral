@@ -1,5 +1,7 @@
 // Description: A low-privilege change to a tracked service executable precedes a matching SYSTEM launch by services.exe.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1574.010
+// Technique scope: Services File Permissions Weakness (Partial)
 // Rule name: Low-privilege change to a tracked service executable precedes a matching SYSTEM launch by services.exe
 // Prerequisites: Google SecOps | Endpoint alerts | Central file integrity events enriched with effective token privileges, software inventory and Windows process launch hashes.
 // UDM events and products: FILE_MODIFICATION, FILE_CREATION, PROCESS_LAUNCH
@@ -8,7 +10,6 @@
 // Severity: HIGH
 // Rationale: A privileged process consumed the same unapproved file version written under a weaker token.
 // Tuning: Verify effective write permissions, parent provenance and deployment history. Check authorized repairs and software updates.
-// MITRE ATT&CK: T1574.010
 // Enterprise visibility: Partial
 // Match window: 30m after $change
 
@@ -51,5 +52,5 @@ rule low_privilege_change_to_a_tracked_service_executable_precedes_a_matching_sy
     $change and $launch
 
   options:
-    suppression_window = 30m
+    suppression_window = 31m
 }

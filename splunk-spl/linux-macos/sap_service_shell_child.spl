@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
-| where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_principal_process_file_full_path) AND match(d_principal_process_file_full_path, "(?i)(sapstartsrv|disp\\+work|icman)")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(sh|bash|cmd\\.exe|powershell\\.exe|pwsh\\.exe)$"))))
+``` Description: Flags SAP service processes launching command interpreters. ```
+``` MITRE ATT&CK: T1059 Command and Scripting Interpreter (Partial) ```
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_principal_process_file_full_path) AND match(d_principal_process_file_full_path, "(?i)(sapstartsrv|disp\\+work|icman)")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(^|[\\\\/])(sh|bash|dash|zsh|ksh|fish|cmd\\.exe|powershell\\.exe|pwsh\\.exe)$"))))
 | table _time d_source d_body

@@ -1,5 +1,7 @@
 // Description: Python references a kernel worker title and shared memory.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1036.011
+// Technique scope: Overwrite Process Arguments (Partial)
 // Rule name: Python references a kernel worker title and shared memory
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A user process may overwrite its visible identity.
 // Source: Linux process creation with full image path, host and command line.
 // Tuning: Compare the original image with the live title and exclude test fixtures.
-// MITRE ATT&CK: T1036.011
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2 event_platform=Lin

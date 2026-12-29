@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Zeek observes a large SNMP bulk read from an unapproved manager to a network device. ```
+``` MITRE ATT&CK: T1602.001 SNMP (MIB Dump) (Partial) ```
 | where (d_source="zeek.snmp" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^SnmpSession$")) AND (isnotnull(d_managerapproval) AND match(d_managerapproval, "(?i)^unapproved$")) AND (isnotnull(d_targetclass) AND match(d_targetclass, "(?i)^network_device$")) AND (isnotnull(d_id_orig_h) AND match(d_id_orig_h, ".+")) AND (isnotnull(d_id_resp_h) AND match(d_id_resp_h, ".+")) AND (isnotnull(d_get_bulk_requests) AND match(d_get_bulk_requests, "^[1-9][0-9]+$")) AND (isnotnull(d_get_responses) AND match(d_get_responses, "^[1-9][0-9]{3,}$"))))
 | table _time d_source d_body

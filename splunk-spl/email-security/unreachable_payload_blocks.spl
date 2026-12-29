@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A malicious attachment adds unreachable blocks around an unchanged execution path. ```
+``` MITRE ATT&CK: T1027.016 Junk Code Insertion (Partial) ```
 | where (d_source="evidence_attachmentcomparison" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^AttachmentComparison$")) AND (isnotnull(d_evidenceid) AND match(d_evidenceid, ".+")) AND (isnotnull(d_sandboxverdict) AND match(d_sandboxverdict, "(?i)^malicious$")) AND (isnotnull(d_referencematch) AND match(d_referencematch, "(?i)^verified$")) AND (isnotnull(d_newblocks) AND match(d_newblocks, "(?i)^unreachable$")) AND (isnotnull(d_addedblockcount) AND match(d_addedblockcount, "^([2-9][0-9]|[1-9][0-9]{2,})$")) AND (isnotnull(d_reachabletrace) AND match(d_reachabletrace, "(?i)^unchanged$"))))
 | table _time d_source d_body

@@ -1,12 +1,13 @@
 // Description: Flags Certutil or BITSAdmin commands with transfer or decoding indicators.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1105, T1140
+// Technique scope: Ingress Tool Transfer | Deobfuscate/Decode Files or Information (Partial)
 // Rule name: Certutil or BITSAdmin commands with transfer or decoding indicators
 // Prerequisites: Google SecOps | Windows | Endpoint process creation with image and command line
 // UDM events and products: PROCESS_LAUNCH
 // Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line
 // Severity: HIGH
 // Match window: 15m
-// MITRE ATT&CK: T1105, T1140
 // Enterprise visibility: Partial
 // Triage: Software packaging, security agents or recovery drills. Verify signer, parent process, affected paths and recovery state.
 
@@ -21,7 +22,7 @@ rule certutil_or_bitsadmin_commands_with_transfer_or_decoding_indicators {
   events:
     $e.metadata.event_type = "PROCESS_LAUNCH"
     $e.principal.hostname = $host
-    $e.target.process.file.full_path = /(certutil|bitsadmin)\.exe$/ nocase
+    $e.target.process.file.full_path = /(^|[\\\/])(certutil|bitsadmin)\.exe$/ nocase
     $e.target.process.command_line = /(-urlcache|-decode|\/transfer|http)/ nocase
 
   match:

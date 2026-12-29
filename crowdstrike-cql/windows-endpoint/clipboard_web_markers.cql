@@ -1,5 +1,7 @@
 // Description: PowerShell references clipboard access and a web request body.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1115
+// Technique scope: Clipboard Data (Partial)
 // Rule name: PowerShell references clipboard access and a web request body
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Clipboard contents may leave the host.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Confirm data flow and exclude approved automation without logging clipboard data.
-// MITRE ATT&CK: T1115
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

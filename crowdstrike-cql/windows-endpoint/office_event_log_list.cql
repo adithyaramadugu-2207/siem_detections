@@ -1,5 +1,7 @@
 // Description: Office starts event log enumeration.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1654
+// Technique scope: Log Enumeration (Direct)
 // Rule name: Office starts event log enumeration
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Identifying log channels may precede evidence removal.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Review diagnostics and confirm the subcommand.
-// MITRE ATT&CK: T1654
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

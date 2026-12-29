@@ -1,5 +1,7 @@
+# Description: Cisco Expressway or VCS event coincides with an outbound connection.
+# MITRE ATT&CK: Context only (no Enterprise technique assigned)
 # Rule name: Cisco Expressway or VCS event coincides with an outbound connection
-# Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs
+# Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs Use the appliance target IP on requests and logins, the origin IP on local events and the pre-NAT flow source IP.
 # Log source mapping: flattened UDM | temporal
 # Load all documents together. Alert only on the final correlation.
 title: "Cisco Expressway or VCS event coincides with an outbound connection - input exp"
@@ -12,7 +14,7 @@ logsource:
   service: normalized
 detection:
   s1:
-    principal.ip|re: .+
+    device_join.ip|re: .+
   s2:
     metadata.vendor_name|cased: Cisco
   s3:
@@ -49,7 +51,10 @@ detection:
     target.port: 5060
   s7:
     target.port: 5061
-  condition: s1 and s2 and s3 and not s4 and not s5 and not s6 and not s7
+  destination:
+    target.port|gt: 0
+    target.ip|re: .+
+  condition: destination and s1 and s2 and s3 and not s4 and not s5 and not s6 and not s7
 level: informational
 ---
 title: "Cisco Expressway or VCS event coincides with an outbound connection"
@@ -62,12 +67,13 @@ author: Detection Engineering
 date: 2026-12-23
 falsepositives:
 - "Gateway upgrades, federated authentication and support activity. Check appliance role, login status, maintenance window and source address."
-level: high
+level: medium
 correlation:
   type: temporal
   rules:
   - cisco_expressway_event_with_outbound_connection_exp
   - cisco_expressway_event_with_outbound_connection_net
-  group-by:
-  - principal.ip
+  group-by: [appliance]
+  aliases:
+    appliance: {"cisco_expressway_event_with_outbound_connection_exp": "device_join.ip", "cisco_expressway_event_with_outbound_connection_net": "principal.ip"}
   timespan: 20m

@@ -1,5 +1,7 @@
 // Description: Search utility looks for password references in a numbered process environment.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1003.007
+// Technique scope: Proc Filesystem (Partial)
 // Rule name: Search utility looks for password references in a numbered process environment
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Process environment data may expose application credentials.
 // Source: Unix process creation with host, image path and complete arguments.
 // Tuning: Review authorized diagnostics and compare process owners. Keep search results private.
-// MITRE ATT&CK: T1003.007
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

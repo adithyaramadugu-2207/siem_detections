@@ -1,12 +1,13 @@
 // Description: Flags WMI subscription artifacts or WMI provider child interpreters.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1546.003
+// Technique scope: Windows Management Instrumentation Event Subscription (Partial)
 // Rule name: WMI subscription artifacts or WMI provider child interpreters
 // Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
 // Event filters: ObjectType = "Process", EventType = "Process Creation"
 // Query fields: ObjectType, EventType, TgtProcCmdLine, SrcProcName, TgtProcName
 // Related YARA-L rule: wmi_subscription_artifacts_or_wmi_provider_child_interpreters
 // Severity: HIGH
-// MITRE ATT&CK: T1546.003
 // Enterprise visibility: Partial
 
 ObjectType = "Process" AND EventType = "Process Creation" AND (TgtProcCmdLine ContainsCIS "CommandLineEventConsumer" OR (SrcProcName = "wmiprvse.exe" AND TgtProcName In ("cmd.exe", "powershell.exe", "mshta.exe", "wscript.exe")))

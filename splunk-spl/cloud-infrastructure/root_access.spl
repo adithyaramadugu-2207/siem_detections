@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: CloudTrail records successful root console access. ```
+``` MITRE ATT&CK: T1078.004 Cloud Accounts (Direct) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^AWS_CLOUDTRAIL$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^ConsoleLogin$")) AND (isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, "(?i)^arn:[^:]+:iam::[0-9]{12}:root$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$"))))
 | table _time d_source d_body

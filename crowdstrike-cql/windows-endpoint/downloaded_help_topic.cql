@@ -1,5 +1,7 @@
 // Description: HTML Help opens an embedded topic in a downloaded archive.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1218.001
+// Technique scope: Compiled HTML File (Partial)
 // Rule name: HTML Help opens an embedded topic in a downloaded archive
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Downloaded help content can trigger active behavior.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Inspect zone provenance and child processes before excluding vendor manuals.
-// MITRE ATT&CK: T1218.001
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

@@ -1,5 +1,7 @@
 // Description: Office directly starts the service control utility with a start request.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1569.002
+// Technique scope: Service Execution (Direct)
 // Rule name: Office directly starts the service control utility with a start request
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Document-driven service execution is unusual on user workstations.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Verify service image, effective start and approved administrative add-ins.
-// MITRE ATT&CK: T1569.002
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

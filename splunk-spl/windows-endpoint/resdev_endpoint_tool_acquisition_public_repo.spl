@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
-| where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(git|curl|wget|powershell|pwsh|certutil)(\\.exe)?$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)(raw\\.githubusercontent\\.com|gist\\.githubusercontent\\.com|pastebin\\.com/raw|github\\.com/.*/releases/download)"))))
+``` Description: Command line references a public repository download. ```
+``` MITRE ATT&CK: T1105 Ingress Tool Transfer (Partial) ```
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(^|[\\\\/])(git|curl|wget|powershell|pwsh|certutil)(\\.exe)?$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)(raw\\.githubusercontent\\.com|gist\\.githubusercontent\\.com|pastebin\\.com/raw|github\\.com/.*/releases/download)"))))
 | table _time d_source d_body

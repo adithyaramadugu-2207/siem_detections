@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A protected identity receives a device registration outside the provisioning actor list. ```
+``` MITRE ATT&CK: T1098.005 Device Registration (Direct) ```
 | where (d_source="udm.normalized" AND (isnotnull(d_ref_device_provisioning_actors) AND isnotnull(d_ref_entra_directory_audit) AND isnotnull(d_ref_protected_device_owners) AND ((isnotnull(d_target_asset_id) AND match(d_target_asset_id, ".+")) AND (isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_ref_entra_directory_audit) AND match(d_ref_entra_directory_audit, "(?i)^true$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^Register device$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_ref_protected_device_owners) AND match(d_ref_protected_device_owners, "(?i)^true$")) AND (isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_ref_device_provisioning_actors) AND match(d_ref_device_provisioning_actors, "(?i)^false$")))))
 | table _time d_source d_body

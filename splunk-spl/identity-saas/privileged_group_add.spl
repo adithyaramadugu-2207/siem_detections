@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Windows logs a member addition to a privileged domain group. ```
+``` MITRE ATT&CK: T1098.007 Additional Local or Domain Groups (Direct) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_metadata_id) AND match(d_metadata_id, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^WINEVTLOG$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)^(4728|4756)$")) AND (isnotnull(d_target_group_group_display_name) AND match(d_target_group_group_display_name, "(?i)^(Domain Admins|Enterprise Admins|Schema Admins)$"))))
 | table _time d_source d_body

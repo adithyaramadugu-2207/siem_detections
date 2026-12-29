@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Bash arguments contain curl, HTTPS, append redirection and a .bashrc reference. ```
+``` MITRE ATT&CK: T1546.004 Unix Shell Configuration Modification (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(^|[\\\\/])bash$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)\\s+-c\\s+")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)curl\\s+")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)https://")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)>>")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)\\.bashrc"))))
 | table _time d_source d_body

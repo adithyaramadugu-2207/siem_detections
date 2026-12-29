@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Entra flags an attacker in the middle on a successful sign-in with a fresh one-time code challenge. ```
+``` MITRE ATT&CK: T1111 Multi-Factor Authentication Interception (Partial) ```
 | where (d_source="udm.normalized" AND (isnotnull(d_ref_entra_enriched_products) AND isnotnull(d_ref_entra_successful_otp_steps) AND ((isnotnull(d_metadata_product_log_id) AND match(d_metadata_product_log_id, ".+")) AND (isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_ref_entra_enriched_products) AND match(d_ref_entra_enriched_products, "(?i)^true$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)^attackerinTheMiddle$")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_ref_entra_successful_otp_steps) AND match(d_ref_entra_successful_otp_steps, "(?i)^true$")))))
 | table _time d_source d_body

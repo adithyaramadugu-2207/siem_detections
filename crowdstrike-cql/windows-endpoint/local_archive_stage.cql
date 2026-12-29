@@ -1,5 +1,7 @@
 // Description: Recursive copy arguments reference user documents and public storage.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1074.001
+// Technique scope: Local Data Staging (Partial)
 // Rule name: Recursive copy arguments reference user documents and public storage
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Sensitive documents can be staged in shared local storage.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Verify direction, copied files and approved migration jobs.
-// MITRE ATT&CK: T1074.001
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

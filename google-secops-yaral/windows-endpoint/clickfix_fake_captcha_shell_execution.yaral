@@ -1,12 +1,13 @@
 // Description: Flags Explorer or a browser launching a script interpreter with download or execution indicators.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1204.004
+// Technique scope: Malicious Copy and Paste (Partial)
 // Rule name: Explorer or a browser launching a script interpreter with download or execution indicators
 // Prerequisites: Google SecOps | Windows | Endpoint process creation with image and command line
 // UDM events and products: PROCESS_LAUNCH
 // Required UDM fields: principal.hostname, metadata.event_type, principal.process.file.full_path, target.process.file.full_path, target.process.command_line
 // Severity: CRITICAL
 // Match window: 10m
-// MITRE ATT&CK: T1204.004
 // Enterprise visibility: Partial
 // Triage: Software deployment, diagnostics or endpoint management. Confirm signed image, initiating account, command arguments and process ancestry.
 
@@ -21,9 +22,9 @@ rule explorer_or_a_browser_launching_a_script_interpreter_with_download_or_execu
   events:
     $e.principal.hostname = $host
     $e.metadata.event_type = "PROCESS_LAUNCH"
-    $e.principal.process.file.full_path = /(explorer|msedge|chrome|firefox|brave)\.exe$/ nocase
-    $e.target.process.file.full_path = /(powershell|pwsh|cmd|mshta|wscript|cscript)\.exe$/ nocase
-    $e.target.process.command_line = /(http|https|irm|iex|-enc|-e\s|frombase64|curl|bitsadmin)/ nocase
+    $e.principal.process.file.full_path = /(^|[\\\/])(explorer|msedge|chrome|firefox|brave)\.exe$/ nocase
+    $e.target.process.file.full_path = /(^|[\\\/])(powershell|pwsh|cmd|mshta|wscript|cscript)\.exe$/ nocase
+    $e.target.process.command_line = /(https?:\/\/|\b(irm|iex|curl|bitsadmin|Invoke-Expression|Invoke-RestMethod)\b|(^|\s)-(e|enc|encodedcommand)(\s|:|$)|frombase64)/ nocase
 
   match:
     $host over 10m

@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A new unapproved translation rule admits an external session to a restricted zone. ```
+``` MITRE ATT&CK: T1599.001 Network Address Translation Traversal (Partial) ```
 | where (d_source="evidence_natchangeuse" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^NatChangeUse$")) AND (isnotnull(d_evidenceid) AND match(d_evidenceid, ".+")) AND (isnotnull(d_rulechange) AND match(d_rulechange, "(?i)^created$")) AND (isnotnull(d_sourcezone) AND match(d_sourcezone, "(?i)^internet$")) AND (isnotnull(d_destinationzone) AND match(d_destinationzone, "(?i)^restricted$")) AND (isnotnull(d_changeapproval) AND match(d_changeapproval, "(?i)^unapproved$")) AND (isnotnull(d_rulehit) AND match(d_rulehit, "(?i)^allowed$")) AND (isnotnull(d_session) AND match(d_session, "(?i)^established$"))))
 | table _time d_source d_body

@@ -1,3 +1,5 @@
+/* Description: GuardDuty identifies an EC2 instance as a possible source of an outbound TCP flood. */
+/* MITRE ATT&CK: T1498.001 Direct Network Flood (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'aws.guardduty' AND ((("d_type" IS NOT NULL) AND ("d_type" IMATCHES '.*(?:^Backdoor:EC2/DenialOfService\.Tcp$).*')) AND (("d_service_archived" IS NOT NULL) AND ("d_service_archived" IMATCHES '.*(?:^false$).*')) AND ("d_accountid" IS NOT NULL) AND ("d_resource_instancedetails_instanceid" IS NOT NULL)))

@@ -1,5 +1,7 @@
 // Description: MSBuild references a project under a temporary Windows path.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1127.001
+// Technique scope: MSBuild (Partial)
 // Rule name: MSBuild references a project under a temporary Windows path
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Build tasks can execute content from writable locations.
 // Source: Process creation with complete executable path, host and arguments.
 // Tuning: Exclude approved build agents and inspect the complete project path.
-// MITRE ATT&CK: T1127.001
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

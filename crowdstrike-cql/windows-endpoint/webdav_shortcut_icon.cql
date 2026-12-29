@@ -1,5 +1,7 @@
 // Description: PowerShell references saving a shortcut with a WebDAV icon path.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1187
+// Technique scope: Forced Authentication (Partial)
 // Rule name: PowerShell references saving a shortcut with a WebDAV icon path
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Icon resolution may trigger authentication to a remote system.
 // Source: Windows process creation with hostname, image path and full arguments.
 // Tuning: Exclude managed shortcuts and verify destination ownership and outbound authentication.
-// MITRE ATT&CK: T1187
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

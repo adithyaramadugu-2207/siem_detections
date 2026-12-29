@@ -1,3 +1,5 @@
+// Description: One authenticated web cookie session appears on multiple devices and IP addresses within five minutes.
+// MITRE ATT&CK: T1550.004 Web Session Cookie (Partial)
 FROM dac-normalized-*
 | GROK d_stream """(?<hit0>(?i)^cookie_http$)"""
 | WHERE (d_source == "siem.overlap_windows" AND (((d_stream IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_requests IS NOT NULL) AND TO_LONG(d_requests) >= 2) AND ((d_devices IS NOT NULL) AND TO_LONG(d_devices) >= 2) AND ((d_addresses IS NOT NULL) AND TO_LONG(d_addresses) >= 2)))

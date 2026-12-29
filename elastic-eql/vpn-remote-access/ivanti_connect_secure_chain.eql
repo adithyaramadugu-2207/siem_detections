@@ -1,10 +1,14 @@
+// Description: Candidate events only. Correlates Ivanti gateway events with outbound connections outside selected infrastructure ports.
+// MITRE ATT&CK: Context only (no Enterprise technique assigned)
 FROM dac-normalized-*
-| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_device_join_ip """(?<hit0>.+)"""
 | GROK d_metadata_vendor_name """(?<hit1>(?i)Ivanti|Pulse Secure)"""
 | GROK d_metadata_event_type """(?<hit2>(?i)^USER_LOGIN$)"""
 | GROK d_metadata_event_type """(?<hit3>(?i)^STATUS_UPDATE$)"""
 | GROK d_metadata_event_type """(?<hit4>(?i)^GENERIC_EVENT$)"""
-| GROK d_metadata_event_type """(?<hit5>(?i)^NETWORK_CONNECTION$)"""
-| GROK d_network_direction """(?<hit6>(?i)^OUTBOUND$)"""
-| WHERE ((d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_vendor_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND (((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit3 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit4 IS NOT NULL))))) OR (d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_network_direction IS NOT NULL) AND (hit6 IS NOT NULL)) AND NOT (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 53)) AND NOT (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 123)) AND NOT (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 514)))))
+| GROK d_principal_ip """(?<hit5>.+)"""
+| GROK d_metadata_event_type """(?<hit6>(?i)^NETWORK_CONNECTION$)"""
+| GROK d_network_direction """(?<hit7>(?i)^OUTBOUND$)"""
+| GROK d_target_ip """(?<hit8>.+)"""
+| WHERE ((d_source == "udm.normalized" AND (((d_device_join_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_vendor_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND (((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit3 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit4 IS NOT NULL))))) OR (d_source == "udm.normalized" AND ((((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) > 0) AND ((d_target_ip IS NOT NULL) AND (hit8 IS NOT NULL))) AND ((d_principal_ip IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_network_direction IS NOT NULL) AND (hit7 IS NOT NULL)) AND NOT (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 53)) AND NOT (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 123)) AND NOT (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 514)))))
 | KEEP @timestamp, d_source, d_body

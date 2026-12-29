@@ -1,3 +1,5 @@
+/* Description: An interactive ECS RunTask request starts a container whose exact image digest has a malicious verdict. */
+/* MITRE ATT&CK: T1204.003 Malicious Image (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'aws.ecs' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^EcsContainerStart$).*')) AND (("d_apiaction" IS NOT NULL) AND ("d_apiaction" IMATCHES '.*(?:^RunTask$).*')) AND (("d_initiator" IS NOT NULL) AND ("d_initiator" IMATCHES '.*(?:^interactive_user$).*')) AND (("d_containerstatus" IS NOT NULL) AND ("d_containerstatus" IMATCHES '.*(?:^RUNNING$).*')) AND (("d_imageverdict" IS NOT NULL) AND ("d_imageverdict" IMATCHES '.*(?:^malicious$).*')) AND (("d_taskarn" IS NOT NULL) AND ("d_taskarn" MATCHES '.*(?:.+).*')) AND (("d_actorid" IS NOT NULL) AND ("d_actorid" MATCHES '.*(?:.+).*')) AND (("d_imagedigest" IS NOT NULL) AND ("d_imagedigest" MATCHES '.*(?:^sha256:[a-f0-9]{64}$).*'))))

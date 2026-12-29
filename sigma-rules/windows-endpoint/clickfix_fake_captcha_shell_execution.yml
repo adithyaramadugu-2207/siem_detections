@@ -1,3 +1,5 @@
+# Description: Flags Explorer or a browser launching a script interpreter with download or execution indicators.
+# MITRE ATT&CK: T1204.004 Malicious Copy and Paste (Partial)
 # Rule name: Explorer or a browser launching a script interpreter with download or execution indicators
 # Prerequisites: Sigma backend | Windows | Endpoint process creation with image and command line
 # Log source mapping: flattened UDM | selection
@@ -19,11 +21,11 @@ detection:
   s2:
     metadata.event_type: PROCESS_LAUNCH
   s3:
-    principal.process.file.full_path|re: (?i)(explorer|msedge|chrome|firefox|brave)\.exe$
+    principal.process.file.full_path|re: "(?i)(^|[\\\\/])(explorer|msedge|chrome|firefox|brave)\\.exe$"
   s4:
-    target.process.file.full_path|re: (?i)(powershell|pwsh|cmd|mshta|wscript|cscript)\.exe$
+    target.process.file.full_path|re: "(?i)(^|[\\\\/])(powershell|pwsh|cmd|mshta|wscript|cscript)\\.exe$"
   s5:
-    target.process.command_line|re: (?i)(http|https|irm|iex|-enc|-e\s|frombase64|curl|bitsadmin)
+    target.process.command_line|re: "(?i)(https?://|\\b(irm|iex|curl|bitsadmin|Invoke-Expression|Invoke-RestMethod)\\b|(^|\\s)-(e|enc|encodedcommand)(\\s|:|$)|frombase64)"
   condition: s1 and s2 and s3 and s4 and s5
 falsepositives:
 - "Software deployment, diagnostics or endpoint management. Confirm signed image, initiating account, command arguments and process ancestry."

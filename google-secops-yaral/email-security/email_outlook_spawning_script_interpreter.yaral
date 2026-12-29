@@ -1,14 +1,15 @@
 // Description: Flags Outlook or Thunderbird launching a shell, script host or DLL loader.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1059
+// Technique scope: Command and Scripting Interpreter (Partial)
 // Rule name: Outlook or Thunderbird launching a shell, script host or DLL loader
 // Prerequisites: Google SecOps | Email security | Endpoint process creation with image and command line
 // UDM events and products: PROCESS_LAUNCH
 // Required UDM fields: metadata.event_type, principal.hostname, principal.process.file.full_path, target.process.file.full_path
 // Severity: CRITICAL
 // Match window: 15m
-// MITRE ATT&CK: T1059
 // Enterprise visibility: Partial
-// Triage: Email hygiene, mailbox synchronization and approved routing. Check message trace, delivery action and administrator identity.
+// Triage: Mail add-ins can launch scripts. Verify the add-in publisher, command line and parent path before excluding an approved workflow.
 
 rule outlook_or_thunderbird_launching_a_shell_script_host_or_dll_loader {
   meta:
@@ -21,8 +22,8 @@ rule outlook_or_thunderbird_launching_a_shell_script_host_or_dll_loader {
   events:
     $e.metadata.event_type = "PROCESS_LAUNCH"
     $e.principal.hostname = $host
-    $e.principal.process.file.full_path = /(outlook|thunderbird)\.exe$/ nocase
-    $e.target.process.file.full_path = /(powershell|cmd|wscript|cscript|mshta|rundll32)\.exe$/ nocase
+    $e.principal.process.file.full_path = /(^|[\\\/])(outlook|thunderbird)\.exe$/ nocase
+    $e.target.process.file.full_path = /(^|[\\\/])(powershell|cmd|wscript|cscript|mshta|rundll32)\.exe$/ nocase
 
   match:
     $host over 15m

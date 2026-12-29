@@ -1,5 +1,7 @@
 // Description: Office invokes an unrestricted mailbox enumeration query.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1087.003
+// Technique scope: Email Account (Direct)
 // Rule name: Office invokes an unrestricted mailbox enumeration query
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Document-driven directory collection may expose organization-wide email identities.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Verify the Exchange session and authorized reporting workbooks.
-// MITRE ATT&CK: T1087.003
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

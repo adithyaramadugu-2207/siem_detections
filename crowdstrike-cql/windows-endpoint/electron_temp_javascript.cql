@@ -1,5 +1,7 @@
 // Description: Electron arguments reference JavaScript in temporary application storage.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1218.015
+// Technique scope: Electron Applications (Partial)
 // Rule name: Electron arguments reference JavaScript in temporary application storage
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A trusted runtime may execute an unreviewed local application.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Check the actual entry point and signed development or update workflows.
-// MITRE ATT&CK: T1218.015
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

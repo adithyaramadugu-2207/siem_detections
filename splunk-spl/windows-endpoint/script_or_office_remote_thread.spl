@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Office or a script host creates a thread in a sensitive Windows process. ```
+``` MITRE ATT&CK: T1055 Process Injection (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^WINDOWS_SYSMON$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^8$")) AND (isnotnull(d_principal_process_file_full_path) AND match(d_principal_process_file_full_path, "(?i)(^|[\\\\/])(winword|excel|mshta|wscript|cscript|powershell|pwsh)\\.exe$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(^|[\\\\/])(lsass|winlogon|services|svchost|explorer)\\.exe$"))))
 | table _time d_source d_body

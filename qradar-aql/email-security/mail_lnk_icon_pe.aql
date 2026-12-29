@@ -1,3 +1,5 @@
+/* Description: An inbound shortcut icon fetch returns a portable executable during attachment analysis. */
+/* MITRE ATT&CK: T1027.012 LNK Icon Smuggling (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'antivirus.mail_sandbox' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^InboundAttachmentDetonation$).*')) AND (("d_parentformat" IS NOT NULL) AND ("d_parentformat" IMATCHES '.*(?:^LNK$).*')) AND (("d_childorigin" IS NOT NULL) AND ("d_childorigin" IMATCHES '.*(?:^IconLocation$).*')) AND (("d_childaction" IS NOT NULL) AND ("d_childaction" IMATCHES '.*(?:^download$).*')) AND (("d_childformat" IS NOT NULL) AND ("d_childformat" IMATCHES '.*(?:^PE$).*')) AND (("d_childsha256" IS NOT NULL) AND ("d_childsha256" MATCHES '.*(?:^[a-fA-F0-9]{64}$).*')) AND (("d_iconlocation" IS NOT NULL) AND ("d_iconlocation" MATCHES '.*(?:^https?://[^/]+).*'))))

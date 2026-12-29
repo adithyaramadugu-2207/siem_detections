@@ -1,5 +1,7 @@
 // Description: A per-user text file open handler redirects to PowerShell.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1546.001
+// Technique scope: Change Default File Association (Partial)
 // Rule name: Per-user text file open handler redirects to PowerShell
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Opening an ordinary text document may invoke a shell.
 // Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Check effective file association and approved editor wrappers.
-// MITRE ATT&CK: T1546.001
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

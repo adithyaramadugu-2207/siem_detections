@@ -1,12 +1,13 @@
 // Description: Flags Veeam or IIS child commands and commands targeting backup or recovery services.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1490
+// Technique scope: Inhibit System Recovery (Partial)
 // Rule name: Veeam or IIS child commands and commands targeting backup or recovery services
 // Prerequisites: SentinelOne agent with Deep Visibility event collection | Windows
 // Event filters: ObjectType = "Process", EventType = "Process Creation"
 // Query fields: ObjectType, EventType, SrcProcName, TgtProcName, TgtProcCmdLine
 // Related YARA-L rule: veeam_or_iis_child_commands_and_commands_targeting_backup_or_recovery_services
 // Severity: CRITICAL
-// MITRE ATT&CK: T1490
 // Enterprise visibility: Partial
 
 ObjectType = "Process" AND EventType = "Process Creation" AND (((SrcProcName ContainsCIS "Veeam" OR SrcProcName = "w3wp.exe") AND TgtProcName In ("cmd.exe", "powershell.exe", "pwsh.exe", "vssadmin.exe", "wbadmin.exe")) OR (TgtProcCmdLine ContainsCIS "delete shadows" OR TgtProcCmdLine ContainsCIS "delete catalog"))

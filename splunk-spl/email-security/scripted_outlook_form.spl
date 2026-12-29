@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: A committed Outlook custom form contains a decoded event handler with a process launch action outside the approved form inventory. ```
+``` MITRE ATT&CK: T1137.003 Outlook Forms (Partial) ```
 | where (d_source="email.audit" AND (isnotnull(d_ref_approved_form_hashes) AND isnotnull(d_ref_committed_form_publications) AND isnotnull(d_ref_form_handler_process_actions) AND isnotnull(d_ref_outlook_form_auditors) AND ((isnotnull(d_ref_outlook_form_auditors) AND match(d_ref_outlook_form_auditors, "(?i)^true$")) AND (isnotnull(d_ref_committed_form_publications) AND match(d_ref_committed_form_publications, "(?i)^true$")) AND (isnotnull(d_ref_form_handler_process_actions) AND match(d_ref_form_handler_process_actions, "(?i)^true$")) AND (isnotnull(d_ref_approved_form_hashes) AND match(d_ref_approved_form_hashes, "(?i)^false$")) AND (isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_target_resource_name) AND match(d_target_resource_name, ".+")) AND (isnotnull(d_target_file_sha256) AND match(d_target_file_sha256, "^[a-f0-9]{64}$")))))
 | table _time d_source d_body

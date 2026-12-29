@@ -1,5 +1,7 @@
 // Description: Python references raw packet filtering alongside subprocess control.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1205.002
+// Technique scope: Socket Filters (Partial)
 // Rule name: Python references raw packet filtering alongside subprocess control
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Linux
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A socket filter may gate command activation.
 // Source: Linux process creation with full image path, host and command line.
 // Tuning: Exclude network diagnostics and confirm filter attachment and child execution.
-// MITRE ATT&CK: T1205.002
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2 event_platform=Lin

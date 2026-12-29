@@ -1,5 +1,7 @@
 // Description: Office requests system information in CSV format.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1082
+// Technique scope: System Information Discovery (Direct)
 // Rule name: Office requests system information in CSV format
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: A document may gather machine and patch details.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Verify authorized asset reporting templates.
-// MITRE ATT&CK: T1082
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

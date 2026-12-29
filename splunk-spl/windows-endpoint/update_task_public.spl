@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Scheduled task creation references WindowsUpdate and a public profile path. ```
+``` MITRE ATT&CK: T1036.004 Masquerade Task or Service (Partial) ```
 | where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\schtasks\\.exe$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i)/create")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)/tn ")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)WindowsUpdate")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)/tr ")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\\\Users\\\\Public")))))
 | table _time d_source d_body

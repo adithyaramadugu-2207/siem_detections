@@ -1,5 +1,7 @@
 // Description: An Active Setup component receives a PowerShell startup command.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1547.014
+// Technique scope: Active Setup (Direct)
 // Rule name: Active Setup component receives a PowerShell startup command
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: The component can execute as users sign in.
 // Source: Windows process creation with host, image path and complete arguments.
 // Tuning: Validate signed packaging workflows and check the registered component ID.
-// MITRE ATT&CK: T1547.014
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

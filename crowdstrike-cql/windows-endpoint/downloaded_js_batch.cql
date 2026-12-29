@@ -1,5 +1,7 @@
 // Description: Windows Script Host requests batch mode for downloaded JavaScript.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1059.007
+// Technique scope: JavaScript (Direct)
 // Rule name: Windows Script Host requests batch mode for downloaded JavaScript
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Suppressed prompts can hide execution of downloaded content.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Verify file type and software installer provenance.
-// MITRE ATT&CK: T1059.007
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

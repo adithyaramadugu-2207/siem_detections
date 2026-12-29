@@ -1,12 +1,13 @@
 // Description: Flags remote support tools running from user or temporary directories.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1219.002
+// Technique scope: Remote Desktop Software (Partial)
 // Rule name: Remote support tools running from user or temporary directories
 // Prerequisites: Google SecOps | VPN and remote access | Endpoint process creation with image and command line
 // UDM events and products: PROCESS_LAUNCH
 // Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path
 // Severity: HIGH
 // Match window: 15m
-// MITRE ATT&CK: T1219.002
 // Enterprise visibility: Partial
 // Triage: Gateway upgrades, federated authentication and support activity. Check appliance role, login status, maintenance window and source address.
 
@@ -21,7 +22,7 @@ rule remote_support_tools_running_from_user_or_temporary_directories {
   events:
     $e.metadata.event_type = "PROCESS_LAUNCH"
     $e.principal.hostname = $host
-    $e.target.process.file.full_path = /(anydesk|teamviewer|screenconnect|rustdesk|syncro)\.exe$/ nocase
+    $e.target.process.file.full_path = /(^|[\\\/])(anydesk(msi)?|teamviewer(qs|_service)?|screenconnect([.]client)?|rustdesk|syncro)\.exe$/ nocase
     $e.target.process.file.full_path = /\\(Users|Temp|Downloads|AppData)\\/ nocase
 
   match:

@@ -1,5 +1,7 @@
 // Description: Extended attribute utility removes quarantine from a downloaded application.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1553.001
+// Technique scope: Gatekeeper Bypass (Direct)
 // Rule name: Extended attribute utility removes quarantine from a downloaded application
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Unix
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: This can bypass the normal first-run security assessment.
 // Source: Unix process creation with host, full executable path and original arguments.
 // Tuning: Verify notarization and exclude approved developer workflows.
-// MITRE ATT&CK: T1553.001
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

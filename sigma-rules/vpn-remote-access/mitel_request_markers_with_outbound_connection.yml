@@ -1,5 +1,7 @@
+# Description: Mitel request markers coincide with an outbound connection from the same IP.
+# MITRE ATT&CK: T1190 Exploit Public-Facing Application (Partial)
 # Rule name: Mitel request markers coincide with an outbound connection from the same IP
-# Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs
+# Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs Use the appliance target IP on requests and logins, the origin IP on local events and the pre-NAT flow source IP.
 # Log source mapping: flattened UDM | temporal
 # Reference membership (ref.NAME): 2e
 # Load all documents together. Alert only on the final correlation.
@@ -13,7 +15,7 @@ logsource:
   service: normalized
 detection:
   s1:
-    principal.ip|re: .+
+    target.ip|re: .+
   s2:
     metadata.vendor_name|cased: Mitel
   s3:
@@ -46,7 +48,10 @@ detection:
     target.port: 5060
   s7:
     target.port: 5061
-  condition: s1 and s2 and s3 and not s4 and not s5 and not s6 and not s7
+  destination:
+    target.port|gt: 0
+    target.ip|re: .+
+  condition: destination and s1 and s2 and s3 and not s4 and not s5 and not s6 and not s7
 level: informational
 ---
 title: "Mitel request markers coincide with an outbound connection from the same IP"
@@ -66,6 +71,7 @@ correlation:
   rules:
   - mitel_request_markers_with_outbound_connection_web
   - mitel_request_markers_with_outbound_connection_net
-  group-by:
-  - principal.ip
+  group-by: [appliance]
+  aliases:
+    appliance: {"mitel_request_markers_with_outbound_connection_web": "target.ip", "mitel_request_markers_with_outbound_connection_net": "principal.ip"}
   timespan: 20m

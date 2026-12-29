@@ -1,3 +1,5 @@
+/* Description: Candidate events only. Atlassian token creation event precedes at least ten export or search events for the same user. */
+/* MITRE ATT&CK: T1213 Data from Information Repositories (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE (("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Atlassian|Jira|Confluence).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:(api_token_created|create.*token)).*')))) OR ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Atlassian|Jira|Confluence).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" IMATCHES '.*(?:(space_exported|issue_exported|search_rest_api)).*')))))

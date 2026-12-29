@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: An unapproved principal creates an EC2 traffic mirror session. ```
+``` MITRE ATT&CK: T1020.001 Traffic Duplication (Partial) ```
 | where (d_source="udm.normalized" AND (isnotnull(d_ref_network_mirror_operators) AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_target_resource_name) AND match(d_target_resource_name, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^AWS_CLOUDTRAIL$")) AND (isnotnull(d_target_application) AND match(d_target_application, "^ec2\\.amazonaws\\.com$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^CreateTrafficMirrorSession$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_ref_network_mirror_operators) AND match(d_ref_network_mirror_operators, "(?i)^false$")))))
 | table _time d_source d_body

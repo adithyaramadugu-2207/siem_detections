@@ -1,3 +1,5 @@
+/* Description: Flags executable or script requests on selected uncommon top-level domains. */
+/* MITRE ATT&CK: T1105 Ingress Tool Transfer (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_HTTP$).*')) AND (("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" IMATCHES '.*(?:\.(top|xyz|tk|ml|ga|cf|zip|mov)$).*')) AND (("d_target_url" IS NOT NULL) AND ("d_target_url" IMATCHES '.*(?:\.(exe|dll|ps1|vbs|hta|scr|msi)(\?|$)).*'))))

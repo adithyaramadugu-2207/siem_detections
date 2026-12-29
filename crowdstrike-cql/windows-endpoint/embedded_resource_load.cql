@@ -1,5 +1,7 @@
 // Description: PowerShell references reading assembly resource bytes and loading an assembly.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1027.009
+// Technique scope: Embedded Payloads (Partial)
 // Rule name: PowerShell references reading assembly resource bytes and loading an assembly
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: An embedded executable may run without a separate file.
 // Source: Windows process creation with hostname, image path and full arguments.
 // Tuning: Exclude approved application bootstrappers and inspect resource bytes and runtime module loads.
-// MITRE ATT&CK: T1027.009
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

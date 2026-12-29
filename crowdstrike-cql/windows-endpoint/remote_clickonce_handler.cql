@@ -1,5 +1,7 @@
 // Description: A ClickOnce handler references a remote application manifest.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1127.002
+// Technique scope: ClickOnce (Partial)
 // Rule name: ClickOnce handler references a remote application manifest
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: An external deployment manifest can trigger code execution.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Review enterprise publishing endpoints and verify the signer and installation result.
-// MITRE ATT&CK: T1127.002
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

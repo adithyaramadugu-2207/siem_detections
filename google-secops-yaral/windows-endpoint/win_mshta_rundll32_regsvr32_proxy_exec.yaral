@@ -1,12 +1,13 @@
 // Description: Flags signed Windows utilities invoked with remote URLs or script execution indicators.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1218.005, T1218.010, T1218.011
+// Technique scope: Mshta | Regsvr32 | Rundll32 (Partial)
 // Rule name: Signed Windows utilities invoked with remote URLs or script execution indicators
 // Prerequisites: Google SecOps | Windows | Endpoint process creation with image and command line
 // UDM events and products: PROCESS_LAUNCH
 // Required UDM fields: metadata.event_type, principal.hostname, target.process.file.full_path, target.process.command_line
 // Severity: HIGH
 // Match window: 15m
-// MITRE ATT&CK: T1218.005, T1218.010, T1218.011
 // Enterprise visibility: Partial
 // Triage: Endpoint maintenance or incident response. Check process lineage, signature, privileged session and resulting state.
 
@@ -21,7 +22,7 @@ rule signed_windows_utilities_invoked_with_remote_urls_or_script_execution_indic
   events:
     $e.metadata.event_type = "PROCESS_LAUNCH"
     $e.principal.hostname = $host
-    $e.target.process.file.full_path = /(mshta|rundll32|regsvr32)\.exe$/ nocase
+    $e.target.process.file.full_path = /(^|[\\\/])(mshta|rundll32|regsvr32)\.exe$/ nocase
     $e.target.process.command_line = /(http|javascript:|vbscript:|scrobj\.dll|\.sct)/ nocase
 
   match:

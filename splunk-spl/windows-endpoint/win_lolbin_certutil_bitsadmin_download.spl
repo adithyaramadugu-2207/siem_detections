@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
-| where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(certutil|bitsadmin)\\.exe$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)(-urlcache|-decode|/transfer|http)"))))
+``` Description: Flags Certutil or BITSAdmin commands with transfer or decoding indicators. ```
+``` MITRE ATT&CK: T1105 Ingress Tool Transfer | T1140 Deobfuscate/Decode Files or Information (Partial) ```
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(^|[\\\\/])(certutil|bitsadmin)\\.exe$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)(-urlcache|-decode|/transfer|http)"))))
 | table _time d_source d_body

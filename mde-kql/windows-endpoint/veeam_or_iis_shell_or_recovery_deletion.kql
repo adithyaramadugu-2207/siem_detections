@@ -1,4 +1,6 @@
+// Description: Flags Veeam or IIS child commands and commands targeting backup or recovery services.
+// MITRE ATT&CK: T1490 Inhibit System Recovery (Partial)
 // Family: veeam_or_iis_shell_or_recovery_deletion
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (((iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)(w3wp|Veeam)") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(cmd|powershell|pwsh|vssadmin|wbadmin)\.exe$")) or (ProcessCommandLine matches regex @"(?i)(vssadmin.*delete\s+shadows|wbadmin\s+delete\s+catalog|sc\s+stop\s+Veeam)")))
+| where (isnotempty(DeviceName) and (((iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)(w3wp|Veeam)") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])(cmd|powershell|pwsh|vssadmin|wbadmin)\.exe$")) or (ProcessCommandLine matches regex @"(?i)(vssadmin.*delete\s+shadows|wbadmin\s+delete\s+catalog|sc\s+stop\s+Veeam)")))

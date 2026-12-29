@@ -1,12 +1,13 @@
 // Description: Flags LD_PRELOAD arguments or changes to the system preload file.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1574.006
+// Technique scope: Dynamic Linker Hijacking (Partial)
 // Rule name: LD_PRELOAD arguments or changes to the system preload file
 // Prerequisites: SentinelOne agent with Deep Visibility event collection | Linux
 // Event filters: ObjectType = "Process", EventType = "Process Creation", ObjectType = "File", EventType In ("File Creation", "File Modification")
 // Query fields: ObjectType, EventType, TgtProcCmdLine, TgtFilePath
 // Related YARA-L rule: ld_preload_arguments_or_changes_to_the_system_preload_file
 // Severity: HIGH
-// MITRE ATT&CK: T1574.006
 // Enterprise visibility: Partial
 
 (ObjectType = "Process" AND EventType = "Process Creation" AND TgtProcCmdLine ContainsCIS "LD_PRELOAD=") OR (ObjectType = "File" AND EventType In ("File Creation", "File Modification") AND TgtFilePath = "/etc/ld.so.preload")

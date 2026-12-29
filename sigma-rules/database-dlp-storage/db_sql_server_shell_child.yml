@@ -1,3 +1,5 @@
+# Description: Flags SQL Server launching a command shell, PowerShell or Windows Script Host.
+# MITRE ATT&CK: T1059 Command and Scripting Interpreter (Partial)
 # Rule name: SQL Server launching a command shell, PowerShell or Windows Script Host
 # Prerequisites: Sigma backend | Database, DLP and storage | Endpoint process creation with image and command line
 # Log source mapping: flattened UDM | selection
@@ -19,9 +21,9 @@ detection:
   s2:
     metadata.event_type: PROCESS_LAUNCH
   s3:
-    principal.process.file.full_path|re: (?i)sqlservr\.exe$
+    principal.process.file.full_path|re: "(?i)(^|[\\\\/])sqlservr\\.exe$"
   s4:
-    target.process.file.full_path|re: (?i)(cmd|powershell|wscript)\.exe$
+    target.process.file.full_path|re: "(?i)(^|[\\\\/])(cmd|powershell|wscript)\\.exe$"
   condition: s1 and s2 and s3 and s4
 falsepositives:
 - "Database migrations or privileged maintenance. Verify SQL text, principal, success status and approved session."

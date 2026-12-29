@@ -1,3 +1,5 @@
+/* Description: Candidate events only. One account and IP establish remote interactive logons to four Windows hosts. */
+/* MITRE ATT&CK: T1021.001 Remote Desktop Protocol (Direct) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'udm.normalized' AND ((("d_target_user_userid" IS NOT NULL) AND ("d_target_user_userid" MATCHES '.*(?:.+).*')) AND (("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^WINEVTLOG$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^4624$).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:\bLogonType\s*[:=]\s*10\b).*')) AND NOT ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:^-$).*'))) AND (("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*'))))

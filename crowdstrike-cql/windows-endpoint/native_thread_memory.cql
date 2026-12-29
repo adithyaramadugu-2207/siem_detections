@@ -1,5 +1,7 @@
 // Description: PowerShell references native memory allocation and writes alongside a native thread creation call.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1106
+// Technique scope: Native API (Partial)
 // Rule name: PowerShell references native memory allocation and writes alongside a native thread creation call
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Inline native thread creation with memory staging is uncommon in routine administration.
 // Source: Windows process creation with host, target image and arguments.
 // Tuning: Check approved interop diagnostics and memory profilers. Verify thread start provenance with kernel telemetry.
-// MITRE ATT&CK: T1106
 // Enterprise visibility: Partial
 
 #event_simpleName=ProcessRollup2

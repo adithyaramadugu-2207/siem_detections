@@ -1,5 +1,7 @@
 // Description: Office requests network connections with numeric endpoints and process IDs.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1049
+// Technique scope: System Network Connections Discovery (Direct)
 // Rule name: Office requests network connections with numeric endpoints and process IDs
 // Prerequisites: CrowdStrike Falcon sensor and LogScale endpoint events | Windows
 // Event streams: ProcessRollup2
@@ -9,7 +11,6 @@
 // Rationale: Socket inventory can guide follow-on activity.
 // Source: Windows process creation with host, target image and arguments. Requires the immediate Office parent image.
 // Tuning: Exclude documented network support add-ins.
-// MITRE ATT&CK: T1049
 // Enterprise visibility: Direct
 
 #event_simpleName=ProcessRollup2

@@ -1,5 +1,7 @@
+# Description: Correlates Ivanti gateway events with outbound connections outside selected infrastructure ports.
+# MITRE ATT&CK: Context only (no Enterprise technique assigned)
 # Rule name: Ivanti gateway events with outbound connections outside selected infrastructure ports
-# Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs with authentication logs
+# Prerequisites: Sigma backend | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs with authentication logs Use the appliance target IP on requests and logins, the origin IP on local events and the pre-NAT flow source IP.
 # Log source mapping: flattened UDM | temporal
 # Load all documents together. Alert only on the final correlation.
 title: Ivanti gateway events with outbound connections outside selected infrastructure ports - input ivanti
@@ -12,7 +14,7 @@ logsource:
   service: normalized
 detection:
   s1:
-    principal.ip|re: .+
+    device_join.ip|re: .+
   s2:
     metadata.vendor_name|re: (?i)Ivanti|Pulse Secure
   s3:
@@ -45,7 +47,10 @@ detection:
     target.port: 123
   s6:
     target.port: 514
-  condition: s1 and s2 and s3 and not s4 and not s5 and not s6
+  destination:
+    target.port|gt: 0
+    target.ip|re: .+
+  condition: destination and s1 and s2 and s3 and not s4 and not s5 and not s6
 level: informational
 ---
 title: "Ivanti gateway events with outbound connections outside selected infrastructure ports"
@@ -56,12 +61,13 @@ author: Detection Engineering
 date: 2026-12-23
 falsepositives:
 - "Gateway upgrades, federated authentication and support activity. Check appliance role, login status, maintenance window and source address."
-level: critical
+level: medium
 correlation:
   type: temporal
   rules:
   - ivanti_connect_secure_chain_ivanti
   - ivanti_connect_secure_chain_egress
-  group-by:
-  - principal.ip
+  group-by: [appliance]
+  aliases:
+    appliance: {"ivanti_connect_secure_chain_ivanti": "device_join.ip", "ivanti_connect_secure_chain_egress": "principal.ip"}
   timespan: 20m

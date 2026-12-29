@@ -1,3 +1,5 @@
+/* Description: A live manual Stripe Connect payout is marked paid to a newly added bank destination outside the approved inventory. */
+/* MITRE ATT&CK: T1657 Financial Theft (Partial) */
 SELECT starttime, "d_source", "d_body"
 FROM events
 WHERE ("d_source" = 'stripe.connect' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^payout\.paid$).*')) AND (("d_livemode" IS NOT NULL) AND ("d_livemode" IMATCHES '.*(?:^true$).*')) AND (("d_automatic" IS NOT NULL) AND ("d_automatic" IMATCHES '.*(?:^false$).*')) AND (("d_destinationtype" IS NOT NULL) AND ("d_destinationtype" IMATCHES '.*(?:^bank_account$).*')) AND (("d_bankevent" IS NOT NULL) AND ("d_bankevent" IMATCHES '.*(?:^account\.external_account\.created$).*')) AND (("d_beneficiaryapproval" IS NOT NULL) AND ("d_beneficiaryapproval" IMATCHES '.*(?:^unapproved$).*')) AND (("d_payoutid" IS NOT NULL) AND ("d_payoutid" MATCHES '.*(?:.+).*')) AND (("d_bankageminutes" IS NOT NULL) AND ("d_bankageminutes" MATCHES '.*(?:^([1-9]|[1-5][0-9]|60)$).*')) AND (("d_connectedaccountid" IS NOT NULL) AND ("d_connectedaccountid" MATCHES '.*(?:.+).*'))))

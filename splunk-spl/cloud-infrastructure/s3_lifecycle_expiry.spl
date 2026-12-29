@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: S3 lifecycle configuration references one-day expiration. ```
+``` MITRE ATT&CK: T1485.001 Lifecycle-Triggered Deletion (Partial) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_metadata_id) AND match(d_metadata_id, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^AWS_CLOUDTRAIL$")) AND (isnotnull(d_target_application) AND match(d_target_application, "^s3\\.amazonaws\\.com$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^(PutBucketLifecycle|PutBucketLifecycleConfiguration)$")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)\\bExpirationDays\\s*[:=]\\s*1\\b"))))
 | table _time d_source d_body

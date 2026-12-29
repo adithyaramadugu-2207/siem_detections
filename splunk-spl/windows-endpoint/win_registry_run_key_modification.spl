@@ -1,3 +1,5 @@
 index=detections sourcetype=dac:normalized
+``` Description: Flags changes to Windows Run or RunOnce persistence keys. ```
+``` MITRE ATT&CK: T1547.001 Registry Run Keys / Startup Folder (Direct) ```
 | where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^REGISTRY_MODIFICATION$")) AND (isnotnull(d_target_registry_registry_key) AND match(d_target_registry_registry_key, "(?i)\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\(Run|RunOnce)$"))))
 | table _time d_source d_body

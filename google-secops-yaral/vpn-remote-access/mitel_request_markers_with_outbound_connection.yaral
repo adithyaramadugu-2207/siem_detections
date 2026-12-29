@@ -1,13 +1,14 @@
 // Description: Mitel request markers coincide with an outbound connection from the same IP. Review traversal, upload, SQL or reconciliation markers and the destination within 20 minutes.
 // CVE: No specific CVE mapped
+// MITRE ATT&CK: T1190
+// Technique scope: Exploit Public-Facing Application (Partial)
 // Rule name: Mitel request markers coincide with an outbound connection from the same IP
-// Prerequisites: Google SecOps | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs
+// Prerequisites: Google SecOps | VPN and remote access | VPN appliance authentication and administrative audit with network connection logs Use the appliance target IP on requests and logins, the origin IP on local events and the pre-NAT flow source IP.
 // UDM events and products: Mitel, NETWORK_CONNECTION
-// Required UDM fields: metadata.vendor_name, metadata.product_name, principal.ip, target.url, metadata.event_type, network.direction, target.port, target.ip
+// Required UDM fields: metadata.event_type, metadata.product_name, metadata.vendor_name, network.direction, principal.ip, target.ip, target.port, target.url
 // Populate reference lists: %2e
 // Severity: HIGH
 // Match window: 20m
-// MITRE ATT&CK: T1190
 // Enterprise visibility: Partial
 // Triage: Gateway upgrades, federated authentication and support activity. Check appliance role, login status, maintenance window and source address.
 
@@ -22,12 +23,14 @@ rule mitel_request_markers_with_outbound_connection {
   events:
     $web.metadata.vendor_name = "Mitel"
     $web.metadata.product_name = /MiCollab|MiVoice|MiVB/ nocase
-    $web.principal.ip = $mitel_ip
+    $web.target.ip = $mitel_ip
     $web.target.url = /(\.\.|%2e%2e|upload|union.*select|reconcile)/ nocase
 
     $net.metadata.event_type = "NETWORK_CONNECTION"
     $net.principal.ip = $mitel_ip
     $net.network.direction = "OUTBOUND"
+    $net.target.port > 0
+    $net.target.ip != ""
     $net.target.port != 53
     $net.target.port != 123
     $net.target.port != 5060
