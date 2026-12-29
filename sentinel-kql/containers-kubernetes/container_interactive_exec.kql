@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/containers-kubernetes/container_interactive_exec.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1059.013 | Placement: SIEM + EDR
-// Description: Kubectl requests an interactive shell in the system namespace.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])kubectl$")
-| where (ProcessCommandLine matches regex @"(?i)\s+exec\s+")
-| where (ProcessCommandLine matches regex @"(?i)\s+-it\s+")
-| where (ProcessCommandLine matches regex @"(?i)--\s+\/bin\/sh")
-| where (ProcessCommandLine matches regex @"(?i)\s+-n\s+kube-system")
-| project TimeGenerated, DeviceName
+// Family: container_interactive_exec
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "linux.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)/kubectl$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) exec ")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) -it ")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)-- /bin/sh")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) -n kube-system")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

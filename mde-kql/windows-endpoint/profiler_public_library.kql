@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/profiler_public_library.yaral
-// Severity: HIGH | MITRE ATT&CK: T1574.012 | Placement: SIEM + EDR
-// Description: A persistent CLR profiler path references a library in a public directory.
-
+// Family: profiler_public_library
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])setx\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\s+COR_PROFILER_PATH\s+")
-| where (ProcessCommandLine matches regex @"(?i)\\Users\\Public")
-| where (ProcessCommandLine matches regex @"(?i)\.dll\b")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])setx\.exe$") and (ProcessCommandLine matches regex @"(?i)\s+COR_PROFILER_PATH\s+") and (ProcessCommandLine matches regex @"(?i)\\Users\\Public") and (ProcessCommandLine matches regex @"(?i)\.dll\b"))

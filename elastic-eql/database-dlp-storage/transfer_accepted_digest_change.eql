@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/transfer_accepted_digest_change.yaral
-// Severity: HIGH | MITRE ATT&CK: T1565.002 | Placement: SIEM Only
-// Description: A managed transfer accepts a different digest for the same immutable file revision without an approved transformation.
-
-// Elastic KQL
-event.code: "BoundaryComparison" AND AdditionalExtensions: "none" AND AdditionalExtensions: "true" AND AdditionalExtensions: "file" AND AdditionalExtensions: "accepted" AND AdditionalExtensions: "true"
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^BoundaryComparison$)"""
+| GROK d_transformpolicy """(?<hit1>(?i)^none$)"""
+| GROK d_digestchanged """(?<hit2>(?i)^true$)"""
+| GROK d_kind """(?<hit3>(?i)^file$)"""
+| GROK d_result """(?<hit4>(?i)^accepted$)"""
+| GROK d_immutable """(?<hit5>(?i)^true$)"""
+| GROK d_transferid """(?<hit6>.+)"""
+| GROK d_objectid """(?<hit7>.+)"""
+| WHERE (d_source == "file_event.boundary_pairs" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_transformpolicy IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_digestchanged IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_kind IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_result IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_immutable IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_transferid IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_objectid IS NOT NULL) AND (hit7 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/office_hyperv_inventory.yaral
-// Severity: LOW | MITRE ATT&CK: T1673 | Placement: SIEM + EDR
-// Description: Office references Hyper-V machine state enumeration.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)Get-VM\s+")
-| where (ProcessCommandLine matches regex @"(?i)Select-Object")
-| where (ProcessCommandLine matches regex @"(?i)State")
-| project TimeGenerated, DeviceName
+// Family: office_hyperv_inventory
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\powershell\.exe$")) and ((isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\winword\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\excel\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\powerpnt\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\outlook\.exe$"))) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Get-VM ")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Select-Object")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)State")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

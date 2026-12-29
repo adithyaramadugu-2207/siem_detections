@@ -1,10 +1,6 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/agent_sensitive_delivery.yaral
-// Severity: HIGH | MITRE ATT&CK: T1700 | Placement: SIEM Only
-// Description: An allowed injection verdict precedes a completed sensitive agent upload to an external destination.
-
-CommonSecurityLog
-| where DeviceAction =~ "ALLOW"
-| where DeviceAction =~ "ALLOW"
-| where RemoteComputerName !~ ""
-| where SentBytes > 0
-| project TimeGenerated, AccountName
+// Candidates only. Run events.py finish agent_sensitive_delivery
+// Family: agent_sensitive_delivery
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.ai_gateway_products"])) and isnotempty(tostring(evt["ref.ai_injection_verdicts"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["network.session_id"])) and (tostring(evt["network.session_id"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.ai_gateway_products"])) and (tostring(evt["ref.ai_gateway_products"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.ai_injection_verdicts"])) and (tostring(evt["ref.ai_injection_verdicts"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$"))))) or (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.agent_completed_upload_events"])) and isnotempty(tostring(evt["ref.agent_sensitive_external_policies"])) and isnotempty(tostring(evt["ref.transfer_dlp_products"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["network.session_id"])) and (tostring(evt["network.session_id"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.transfer_dlp_products"])) and (tostring(evt["ref.transfer_dlp_products"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.agent_completed_upload_events"])) and (tostring(evt["ref.agent_completed_upload_events"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.agent_sensitive_external_policies"])) and (tostring(evt["ref.agent_sensitive_external_policies"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["network.sent_bytes"])) and tolong(tostring(evt["network.sent_bytes"])) > 0)))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

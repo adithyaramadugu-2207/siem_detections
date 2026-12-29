@@ -1,9 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/mavinject_library.yaral
-// Severity: HIGH | MITRE ATT&CK: T1218.013, T1055.001 | Placement: SIEM + EDR
-// Description: Application virtualization injector targets a running process with a DLL.
-
+// Family: mavinject_library
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])mavinject\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\/INJECTRUNNING")
-| where (ProcessCommandLine matches regex @"(?i)\.dll\b")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])mavinject\.exe$") and (ProcessCommandLine matches regex @"(?i)/INJECTRUNNING") and (ProcessCommandLine matches regex @"(?i)\.dll\b"))

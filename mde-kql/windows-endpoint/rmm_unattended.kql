@@ -1,8 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/rmm_unattended.yaral
-// Severity: HIGH | MITRE ATT&CK: T1219.002 | Placement: SIEM + EDR
-// Description: AnyDesk installation requests automatic startup.
-
+// Family: rmm_unattended
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])anydesk\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\-\-install.*\-\-start\-with\-win")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])anydesk\.exe$") and (ProcessCommandLine matches regex @"(?i)\-\-install.*\-\-start\-with\-win"))

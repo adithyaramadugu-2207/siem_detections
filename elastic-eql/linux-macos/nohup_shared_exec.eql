@@ -1,6 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/nohup_shared_exec.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1564.011 | Placement: SIEM + EDR
-// Description: Nohup references an executable in shared memory.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])nohup$.*") and (process.command_line regex "(?i).*\s+\/dev\.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)/nohup$)"""
+| GROK d_commandline """(?<hit1>(?i) /dev/shm/)"""
+| WHERE (d_source == "linux.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

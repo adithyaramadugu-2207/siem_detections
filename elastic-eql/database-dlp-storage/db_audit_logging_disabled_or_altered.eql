@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/db_audit_logging_disabled_or_altered.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1685 | Placement: SIEM Only
-// Description: Database Audit Policy Disabled or Dropped
-
-// Elastic KQL
-observer.product: /SQL Server|Oracle|PostgreSQL|Snowflake/ AND message: /(ALTER SERVER AUDIT.*STATE\s*=\s*OFF|DROP SERVER AUDIT|NOAUDIT)/
+FROM dac-normalized-*
+| GROK d_metadata_id """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)SQL Server|Oracle|PostgreSQL|Snowflake)"""
+| GROK d_metadata_description """(?<hit2>(?i)(ALTER SERVER AUDIT.*STATE\s*=\s*OFF|DROP SERVER AUDIT|NOAUDIT))"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

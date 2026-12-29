@@ -1,12 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/profile_append.yaral
--- Severity: HIGH | MITRE ATT&CK: T1546.013 | Placement: SIEM + EDR
--- Description: PowerShell appends to a profile in a command referencing Base64 decoding.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
-  AND "CommandLine" IMATCHES '.*Add-Content.*'
-  AND "CommandLine" IMATCHES '.*\\WindowsPowerShell\\.*'
-  AND "CommandLine" IMATCHES '.*profile\.ps1\b.*'
-  AND "CommandLine" IMATCHES '.*FromBase64String.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) AND (("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:(^|[\\/])powershell\.exe$).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:Add-Content).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:\\WindowsPowerShell\\).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:profile\.ps1\b).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:FromBase64String).*'))))

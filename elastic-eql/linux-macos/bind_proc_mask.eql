@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/linux-macos/bind_proc_mask.yaral
-// Severity: HIGH | MITRE ATT&CK: T1564.013 | Placement: SIEM + EDR
-// Description: Bind mount references the null device and a procfs path.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])mount$.*") and (process.command_line regex "(?i).*--bind.*") and (process.command_line regex "(?i).*\/dev\/null.*") and (process.command_line regex "(?i).*\.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)/mount$)"""
+| GROK d_commandline """(?<hit1>(?i)--bind)"""
+| GROK d_commandline """(?<hit2>(?i)/dev/null)"""
+| GROK d_commandline """(?<hit3>(?i)/proc/)"""
+| WHERE (d_source == "linux.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

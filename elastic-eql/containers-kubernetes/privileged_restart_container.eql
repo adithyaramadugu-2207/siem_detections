@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/containers-kubernetes/privileged_restart_container.yaral
-// Severity: HIGH | MITRE ATT&CK: T1543.005 | Placement: SIEM + EDR
-// Description: Container CLI requests a privileged auto-restarting container with the host root mounted.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])docker$.*") and (process.command_line regex "(?i).*\s+run\s+.*") and (process.command_line regex "(?i).*--restart=always.*") and (process.command_line regex "(?i).*--privileged.*") and (process.command_line regex "(?i).*\s(-v\s+|--volume=)\.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])docker$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)\s+run\s+)"""
+| GROK d_target_process_command_line """(?<hit4>(?i)--restart=always)"""
+| GROK d_target_process_command_line """(?<hit5>(?i)--privileged)"""
+| GROK d_target_process_command_line """(?<hit6>(?i)\s(-v\s+|--volume=)/:/)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit6 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

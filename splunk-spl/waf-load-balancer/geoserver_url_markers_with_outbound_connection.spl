@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/geoserver_url_markers_with_outbound_connection.yaral
-// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
-// Description: GeoServer request markers coincide with an outbound connection on the same host. Review the request and network destination within 15 minutes to assess possible injection.
-
-index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
-| where match(url, "(?i)(\/geoserver\/.*(GetFeatureById|ENTITY|file:\/\/|;\/|\.\.\/))") AND direction="OUTBOUND"
-| bin _time span=15m
-| stats count as event_count values(_raw) as samples by _time, dest
-| where event_count >= 2
+index=detections sourcetype=dac:normalized
+| where ((d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)(/geoserver/.*(GetFeatureById|ENTITY|file://|;/|\\.\\./))")))) OR (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_CONNECTION$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^OUTBOUND$")) AND NOT ((isnotnull(d_target_port) AND tonumber(d_target_port) = 53)) AND NOT ((isnotnull(d_target_port) AND tonumber(d_target_port) = 123)))))
+| table _time d_source d_body

@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/public_vbs_nologo.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1059.005 | Placement: SIEM + EDR
-// Description: Console script host runs a public profile VBScript without its banner.
-
+// Family: public_vbs_nologo
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])cscript\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\/\/nologo")
-| where (ProcessCommandLine matches regex @"(?i)\\Users\\Public\\")
-| where (ProcessCommandLine matches regex @"(?i)\.vbs")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\cscript.exe") and ((ProcessCommandLine contains "//nologo") and (ProcessCommandLine contains "\\Users\\Public\\") and (ProcessCommandLine contains ".vbs")))

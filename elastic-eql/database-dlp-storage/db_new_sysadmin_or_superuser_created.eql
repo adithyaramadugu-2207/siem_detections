@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/db_new_sysadmin_or_superuser_created.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1136, T1098 | Placement: SIEM Only
-// Description: Database Sysadmin / Superuser Account Created
-
-// Elastic KQL
-observer.product: /SQL Server|Oracle|PostgreSQL|MySQL/ AND message: /(CREATE LOGIN|ALTER ROLE.*sysadmin|GRANT ALL PRIVILEGES|CREATE ROLE.*SUPERUSER)/
+FROM dac-normalized-*
+| GROK d_metadata_id """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)SQL Server|Oracle|PostgreSQL|MySQL)"""
+| GROK d_metadata_description """(?<hit2>(?i)(CREATE LOGIN|ALTER ROLE.*sysadmin|GRANT ALL PRIVILEGES|CREATE ROLE.*SUPERUSER))"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

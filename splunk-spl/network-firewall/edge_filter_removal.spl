@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/network-firewall/edge_filter_removal.yaral
-// Severity: HIGH | MITRE ATT&CK: T1686.002 | Placement: SIEM Only
-// Description: A network administrator removes an access control list or detaches a packet filter.
-
-index=* (sourcetype="pan:traffic" OR sourcetype="cisco:*" OR sourcetype="netflow")
-| where match(product, "(?i)(Cisco IOS|NX-OS)") AND match(_raw, "(?i)\bno (ip|ipv6) (access-list|access-group|traffic-filter)\s+\S+")
-| table _time, user, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)(Cisco IOS|NX-OS)")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)\\bno (ip|ipv6) (access-list|access-group|traffic-filter)\\s+\\S+"))))
+| table _time d_source d_body

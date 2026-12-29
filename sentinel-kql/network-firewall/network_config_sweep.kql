@@ -1,10 +1,6 @@
-// Source YARA-L: google-secops-yaral/network-firewall/network_config_sweep.yaral
-// Severity: HIGH | MITRE ATT&CK: T1602.002 | Placement: SIEM Only
-// Description: A network operator requests configurations on five devices in five minutes.
-
-CommonSecurityLog
-| where (DeviceProduct matches regex @"(?i)Cisco IOS|NX-OS")
-| where (AdditionalExtensions matches regex @"(?i)\bshow\s+(running-config|startup-config)\b")
-| where RemoteComputerName !~ ""
-| summarize MetricVal = dcount(RemoteComputerName) by AccountName, bin(TimeGenerated, 5m)
-| where MetricVal >= 5
+// Candidates only. Run events.py finish network_config_sweep
+// Family: network_config_sweep
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Cisco IOS|NX-OS")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)\bshow\s+(running-config|startup-config)\b")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

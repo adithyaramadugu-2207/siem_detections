@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/pdf_js_attachment.yaral
-// Severity: HIGH | MITRE ATT&CK: T1036.007 | Placement: SIEM + EDR
-// Description: Windows Script Host references a downloaded JavaScript file with a PDF double extension.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])wscript\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\\Downloads\\")
-| where (ProcessCommandLine matches regex @"(?i)\.pdf\.js")
-| project TimeGenerated, DeviceName
+// Family: pdf_js_attachment
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\wscript\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\\Downloads\\")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\.pdf\.js")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

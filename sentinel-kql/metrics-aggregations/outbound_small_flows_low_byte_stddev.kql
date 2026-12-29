@@ -1,10 +1,6 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/outbound_small_flows_low_byte_stddev.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: At least 24 small outbound flows show little variation in bytes sent. For one IP pair in two hours, each flow sends under 4096 bytes and the standard deviation is below 50 bytes. Review the timing separately.
-
-CommonSecurityLog
-| where CommunicationDirection =~ "OUTBOUND"
-| where SentBytes > 0
-| where SentBytes < 4096
-| summarize MetricVal = count() by SrcIpAddr, bin(TimeGenerated, 2h)
-| where MetricVal >= 24
+// Candidates only. Run events.py finish outbound_small_flows_low_byte_stddev
+// Family: outbound_small_flows_low_byte_stddev
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.ip"])) and (tostring(evt["target.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^OUTBOUND$")) and (isnotempty(tostring(evt["network.sent_bytes"])) and tolong(tostring(evt["network.sent_bytes"])) > 0) and (isnotempty(tostring(evt["network.sent_bytes"])) and tolong(tostring(evt["network.sent_bytes"])) < 4096)))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

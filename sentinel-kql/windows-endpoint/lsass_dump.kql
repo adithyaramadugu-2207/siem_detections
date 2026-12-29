@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/lsass_dump.yaral
-// Severity: HIGH | MITRE ATT&CK: T1003.001 | Placement: SIEM + EDR
-// Description: Rundll32 references the COM services library minidump export.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])rundll32\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)comsvcs\.dll.*MiniDump")
-| project TimeGenerated, DeviceName
+// Family: lsass_dump
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])rundll32\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)comsvcs\.dll.*MiniDump"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

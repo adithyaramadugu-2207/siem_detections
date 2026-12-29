@@ -1,8 +1,7 @@
-// Source YARA-L: google-secops-yaral/linux-macos/linux_ld_preload_hijacking.yaral
-// Severity: HIGH | MITRE ATT&CK: T1574.006 | Placement: SIEM + EDR
-// Description: LD_PRELOAD / /etc/ld.so.preload Hijacking
-
-DeviceProcessEvents
-| where (ProcessCommandLine matches regex @"(?i)LD_PRELOAD=")
-| where (FolderPath matches regex @"(?i)^\/etc\/ld\.so\.preload$")
-| project TimeGenerated, DeviceName
+// Family: linux_ld_preload_hijacking
+union (DeviceProcessEvents
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (ProcessCommandLine matches regex @"LD_PRELOAD="))),
+(DeviceFileEvents
+| where ActionType in ("FileModified")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"^/etc/ld\.so\.preload$")))

@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/containers-kubernetes/k8s_cluster_admin_rolebinding_created.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1098.006 | Placement: SIEM Only
-// Description: Kubernetes ClusterRoleBinding to cluster-admin Created
-
-AWSCloudTrail
-| where (DeviceProduct matches regex @"(?i)Kubernetes|EKS|GKE|AKS")
-| where (AdditionalExtensions matches regex @"(?i)cluster-admin")
-| where (EventID matches regex @"(?i)(create|patch).*rolebindings")
-| project TimeGenerated, id
+// Family: k8s_cluster_admin_rolebinding_created
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Kubernetes|EKS|GKE|AKS")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)cluster-admin")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)(create|patch).*rolebindings"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

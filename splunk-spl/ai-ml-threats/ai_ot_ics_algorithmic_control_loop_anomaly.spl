@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_ot_ics_algorithmic_control_loop_anomaly.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: A source sends at least 20 industrial write or setpoint events to an inventoried controller.
-
-index=*
-| where match(_raw, "(?i)(modbus|dnp3|s7comm|opc.?ua|enip).*(write.{0,25}(coil|register|value)|modify.{0,16}setpoint|setpoint.{0,16}write)")
-| bin _time span=5m
-| stats count as metric_val by _time, src_ip
-| where metric_val >= 20
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND (isnotnull(d_ref_ai_ot_controller_ips) AND ((isnotnull(d_target_ip) AND match(d_target_ip, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_ref_ai_ot_controller_ips) AND match(d_ref_ai_ot_controller_ips, "(?i)^true$")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)(modbus|dnp3|s7comm|opc.?ua|enip).*(write.{0,25}(coil|register|value)|modify.{0,16}setpoint|setpoint.{0,16}write)")))))
+| table _time d_source d_body

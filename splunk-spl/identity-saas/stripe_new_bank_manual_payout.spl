@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/identity-saas/stripe_new_bank_manual_payout.yaral
-// Severity: HIGH | MITRE ATT&CK: T1657 | Placement: SIEM Only
-// Description: A live manual Stripe Connect payout is marked paid to a newly added bank destination outside the approved inventory.
-
-index=* (sourcetype="okta:*" OR sourcetype="azure:aad:*" OR sourcetype="WinEventLog:Security")
-| where signature_id="payout.paid" AND search("true") AND search("false") AND search("bank_account") AND search("account.external_account.created") AND search("unapproved") AND match(product_log_id, "(?i).+") AND match(_raw, "(?i)^([1-9]|[1-5][0-9]|60)$") AND match(object, "(?i).+")
-| table _time, product_log_id, *
+index=detections sourcetype=dac:normalized
+| where (d_source="stripe.connect" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^payout\\.paid$")) AND (isnotnull(d_livemode) AND match(d_livemode, "(?i)^true$")) AND (isnotnull(d_automatic) AND match(d_automatic, "(?i)^false$")) AND (isnotnull(d_destinationtype) AND match(d_destinationtype, "(?i)^bank_account$")) AND (isnotnull(d_bankevent) AND match(d_bankevent, "(?i)^account\\.external_account\\.created$")) AND (isnotnull(d_beneficiaryapproval) AND match(d_beneficiaryapproval, "(?i)^unapproved$")) AND (isnotnull(d_payoutid) AND match(d_payoutid, ".+")) AND (isnotnull(d_bankageminutes) AND match(d_bankageminutes, "^([1-9]|[1-5][0-9]|60)$")) AND (isnotnull(d_connectedaccountid) AND match(d_connectedaccountid, ".+"))))
+| table _time d_source d_body

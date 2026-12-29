@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/external_backup_copy.yaral
-// Severity: HIGH | MITRE ATT&CK: T1537 | Placement: SIEM Only
-// Description: AWS Backup reports a completed vault copy from a managed account to an unapproved external account.
-
-AWSCloudTrail
-| where EventID =~ "Copy Job State Change"
-| where AdditionalExtensions =~ "state=COMPLETED"
-| where (ObjectName matches regex @"(?i)^[0-9]{12}$")
-| project TimeGenerated, name
+// Family: external_backup_copy
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.approved_backup_partners"])) and isnotempty(tostring(evt["ref.aws_backup_event_sources"])) and isnotempty(tostring(evt["ref.managed_aws_accounts"])) and isnotempty(tostring(evt["ref.verified_external_aws_accounts"])) and ((isnotempty(tostring(evt["target.resource.name"])) and (tostring(evt["target.resource.name"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.resource.name"])) and (tostring(evt["principal.resource.name"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.aws_backup_event_sources"])) and (tostring(evt["ref.aws_backup_event_sources"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^Copy Job State Change$")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"^state=COMPLETED$")) and (isnotempty(tostring(evt["ref.managed_aws_accounts"])) and (tostring(evt["ref.managed_aws_accounts"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["target.resource.name"])) and (tostring(evt["target.resource.name"]) matches regex @"^[0-9]{12}$")) and (isnotempty(tostring(evt["ref.verified_external_aws_accounts"])) and (tostring(evt["ref.verified_external_aws_accounts"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.managed_aws_accounts"])) and (tostring(evt["ref.managed_aws_accounts"]) matches regex @"(?i)^false$")) and (isnotempty(tostring(evt["ref.approved_backup_partners"])) and (tostring(evt["ref.approved_backup_partners"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

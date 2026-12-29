@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/unix_discovery_admin_utility_launch_burst.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: One Unix host launches discovery or administration utilities at least 12 times across four or more paths. Review the ten-minute sequence against system inventory and maintenance jobs.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)\/(id|whoami|uname|sudo|find|ss|netstat|ip|ps|env|cat)$")
-| summarize MetricVal = count() by DeviceName, bin(TimeGenerated, 10m)
-| where MetricVal >= 12
+// Candidates only. Run events.py finish unix_discovery_admin_utility_launch_burst
+// Family: unix_discovery_admin_utility_launch_burst
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"/(id|whoami|uname|sudo|find|ss|netstat|ip|ps|env|cat)$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

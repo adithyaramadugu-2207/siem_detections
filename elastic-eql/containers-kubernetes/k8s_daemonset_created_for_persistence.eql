@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/containers-kubernetes/k8s_daemonset_created_for_persistence.yaral
-// Severity: HIGH | MITRE ATT&CK: T1610 | Placement: SIEM Only
-// Description: Kubernetes DaemonSet Created (Cluster-Wide Persistence)
-
-// Elastic KQL
-observer.product: /Kubernetes|EKS|GKE|AKS/ AND event.code: /create.*daemonsets/
+FROM dac-normalized-*
+| GROK d_metadata_id """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)Kubernetes|EKS|GKE|AKS)"""
+| GROK d_metadata_product_event_type """(?<hit2>(?i)create.*daemonsets)"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

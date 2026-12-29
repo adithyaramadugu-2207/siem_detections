@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/linux-macos/start_temp_unit.yaral
-// Severity: HIGH | MITRE ATT&CK: T1569.003 | Placement: SIEM + EDR
-// Description: Systemctl requests immediate enablement of a temporary service unit.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])systemctl$.*") and (process.command_line regex "(?i).*\s+enable\s+.*") and (process.command_line regex "(?i).*--now.*") and (process.command_line regex "(?i).*\.*") and (process.command_line regex "(?i).*\.service.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)/systemctl$)"""
+| GROK d_commandline """(?<hit1>(?i) enable )"""
+| GROK d_commandline """(?<hit2>(?i)--now)"""
+| GROK d_commandline """(?<hit3>(?i)/tmp/)"""
+| GROK d_commandline """(?<hit4>(?i)\.service)"""
+| WHERE (d_source == "linux.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

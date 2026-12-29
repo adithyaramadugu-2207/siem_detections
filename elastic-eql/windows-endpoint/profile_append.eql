@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/profile_append.yaral
-// Severity: HIGH | MITRE ATT&CK: T1546.013 | Placement: SIEM + EDR
-// Description: PowerShell appends to a profile in a command referencing Base64 decoding.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*Add-Content.*") and (process.command_line regex "(?i).*\\WindowsPowerShell\\.*") and (process.command_line regex "(?i).*profile\.ps1\b.*") and (process.command_line regex "(?i).*FromBase64String.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])powershell\.exe$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)Add-Content)"""
+| GROK d_target_process_command_line """(?<hit4>(?i)\\WindowsPowerShell\\)"""
+| GROK d_target_process_command_line """(?<hit5>(?i)profile\.ps1\b)"""
+| GROK d_target_process_command_line """(?<hit6>(?i)FromBase64String)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit6 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

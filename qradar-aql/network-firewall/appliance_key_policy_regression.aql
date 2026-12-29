@@ -1,14 +1,3 @@
--- Source YARA-L: google-secops-yaral/network-firewall/appliance_key_policy_regression.yaral
--- Severity: HIGH | MITRE ATT&CK: T1600.001 | Placement: SIEM Only
--- Description: A network appliance activates an unapproved key strength policy below its baseline.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, product_log_id, sourceip, destinationip, username
-FROM flows
-WHERE "EventID" = 'DevicePolicyAudit'
-  AND product_log_id IMATCHES '.*.+.*'
-  AND AdditionalExtensions = 'key_strength'
-  AND AdditionalExtensions = 'compliant'
-  AND AdditionalExtensions = 'below_policy'
-  AND AdditionalExtensions = 'unapproved'
-  AND AdditionalExtensions = 'verified'
-LAST 5 MINUTES
+SELECT starttime, "d_source", "d_body"
+FROM events
+WHERE ("d_source" = 'evidence_devicepolicyaudit' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^DevicePolicyAudit$).*')) AND (("d_evidenceid" IS NOT NULL) AND ("d_evidenceid" MATCHES '.*(?:.+).*')) AND (("d_setting" IS NOT NULL) AND ("d_setting" IMATCHES '.*(?:^key_strength$).*')) AND (("d_before" IS NOT NULL) AND ("d_before" IMATCHES '.*(?:^compliant$).*')) AND (("d_after" IS NOT NULL) AND ("d_after" IMATCHES '.*(?:^below_policy$).*')) AND (("d_changeapproval" IS NOT NULL) AND ("d_changeapproval" IMATCHES '.*(?:^unapproved$).*')) AND (("d_effectivestate" IS NOT NULL) AND ("d_effectivestate" IMATCHES '.*(?:^verified$).*'))))

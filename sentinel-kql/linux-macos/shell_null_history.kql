@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/shell_null_history.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1690 | Placement: SIEM + EDR
-// Description: Environment utility starts interactive Bash with history directed to the null device.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])env$")
-| where (ProcessCommandLine matches regex @"(?i)HISTFILE=\/dev\/null")
-| where (ProcessCommandLine matches regex @"(?i)(\s|\/)bash\s")
-| where (ProcessCommandLine matches regex @"(?i)\s-i(\s|$)")
-| project TimeGenerated, DeviceName
+// Family: shell_null_history
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])env$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)HISTFILE=/dev/null")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)(\s|/)bash\s")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\s-i(\s|$)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

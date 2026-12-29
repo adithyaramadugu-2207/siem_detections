@@ -1,6 +1,12 @@
-// Source YARA-L: google-secops-yaral/network-firewall/wireless_cloned_ssid.yaral
-// Severity: HIGH | MITRE ATT&CK: T1557.004 | Placement: SIEM Only
-// Description: A managed client associates with an unauthorized open access point advertising an enterprise protected SSID.
-
-// Elastic EQL
-network where event.code == "WirelessAssociation" and AdditionalExtensions == "success" and AdditionalExtensions == "managed" and AdditionalExtensions == "unauthorized" and AdditionalExtensions == "enterprise" and AdditionalExtensions == "open" and (mac regex "(?i).*^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$.*") and AdditionalExtensions != ""
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^WirelessAssociation$)"""
+| GROK d_associationresult """(?<hit1>(?i)^success$)"""
+| GROK d_clientinventory """(?<hit2>(?i)^managed$)"""
+| GROK d_bssidapproval """(?<hit3>(?i)^unauthorized$)"""
+| GROK d_expectedsecurity """(?<hit4>(?i)^enterprise$)"""
+| GROK d_observedsecurity """(?<hit5>(?i)^open$)"""
+| GROK d_bssid """(?<hit6>^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$)"""
+| GROK d_clientmac """(?<hit7>.+)"""
+| GROK d_ssid """(?<hit8>.+)"""
+| WHERE (d_source == "network_connection.wids" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_associationresult IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_clientinventory IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_bssidapproval IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_expectedsecurity IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_observedsecurity IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_bssid IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_clientmac IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_ssid IS NOT NULL) AND (hit8 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

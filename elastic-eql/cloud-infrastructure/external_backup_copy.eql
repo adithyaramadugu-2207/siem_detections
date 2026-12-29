@@ -1,6 +1,13 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/external_backup_copy.yaral
-// Severity: HIGH | MITRE ATT&CK: T1537 | Placement: SIEM Only
-// Description: AWS Backup reports a completed vault copy from a managed account to an unapproved external account.
-
-// Elastic KQL
-event.code: "Copy Job State Change" AND message: "state=COMPLETED" AND cloud.account.id: /^[0-9]{12}$/
+FROM dac-normalized-*
+| GROK d_target_resource_name """(?<hit0>.+)"""
+| GROK d_principal_resource_name """(?<hit1>.+)"""
+| GROK d_ref_aws_backup_event_sources """(?<hit2>(?i)^true$)"""
+| GROK d_metadata_product_event_type """(?<hit3>^Copy Job State Change$)"""
+| GROK d_metadata_description """(?<hit4>^state=COMPLETED$)"""
+| GROK d_ref_managed_aws_accounts """(?<hit5>(?i)^true$)"""
+| GROK d_target_resource_name """(?<hit6>^[0-9]{12}$)"""
+| GROK d_ref_verified_external_aws_accounts """(?<hit7>(?i)^true$)"""
+| GROK d_ref_managed_aws_accounts """(?<hit8>(?i)^false$)"""
+| GROK d_ref_approved_backup_partners """(?<hit9>(?i)^false$)"""
+| WHERE (d_source == "udm.normalized" AND ((d_ref_approved_backup_partners IS NOT NULL) AND (d_ref_aws_backup_event_sources IS NOT NULL) AND (d_ref_managed_aws_accounts IS NOT NULL) AND (d_ref_verified_external_aws_accounts IS NOT NULL) AND (((d_target_resource_name IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_resource_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_aws_backup_event_sources IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_ref_managed_aws_accounts IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_target_resource_name IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_ref_verified_external_aws_accounts IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_ref_managed_aws_accounts IS NOT NULL) AND (hit8 IS NOT NULL)) AND ((d_ref_approved_backup_partners IS NOT NULL) AND (hit9 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

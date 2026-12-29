@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/network-firewall/protocol_tunnel.yaral
-// Severity: HIGH | MITRE ATT&CK: T1571 | Placement: SIEM Only
-// Description: Application inspection permits SSH on an outbound TLS port.
-
-CommonSecurityLog
-| where CommunicationDirection =~ "OUTBOUND"
-| where DeviceAction =~ "ALLOW"
-| where (Application matches regex @"(?i)^ssh$")
-| project TimeGenerated, SrcIpAddr
+// Family: protocol_tunnel
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["target.ip"])) and (tostring(evt["target.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^OUTBOUND$")) and (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 443) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["target.application"])) and (tostring(evt["target.application"]) matches regex @"(?i)^ssh$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

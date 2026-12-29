@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/secrets-pam/pam_audit_purge.yaral
-// Severity: HIGH | MITRE ATT&CK: T1070 | Placement: SIEM Only
-// Description: pam audit purge
-
-// Elastic KQL
-message: /(delete|purge|clear).*audit (log|record)/
+FROM dac-normalized-*
+| GROK d_metadata_id """(?<hit0>.+)"""
+| GROK d_metadata_log_type """(?<hit1>(?i)^CYBERARK_PAM$)"""
+| GROK d_metadata_description """(?<hit2>(?i)(delete|purge|clear).*audit (log|record))"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

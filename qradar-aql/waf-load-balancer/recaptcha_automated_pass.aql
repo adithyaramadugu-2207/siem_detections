@@ -1,14 +1,3 @@
--- Source YARA-L: google-secops-yaral/waf-load-balancer/recaptcha_automated_pass.yaral
--- Severity: MEDIUM | MITRE ATT&CK: T1696.001 | Placement: SIEM Only
--- Description: A valid login reCAPTCHA assessment reports a passed challenge and automation with a low score.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, product_log_id, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'RecaptchaAssessment'
-  AND AdditionalExtensions = 'true'
-  AND AdditionalExtensions = 'login'
-  AND AdditionalExtensions = 'PASSED'
-  AND AdditionalExtensions = 'AUTOMATION'
-  AND product_log_id IMATCHES '.*.+.*'
-  AND AdditionalExtensions IMATCHES '.*^0[.][0-3]$.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'gcp.recaptcha' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^RecaptchaAssessment$).*')) AND (("d_tokenproperties_valid" IS NOT NULL) AND ("d_tokenproperties_valid" IMATCHES '.*(?:^true$).*')) AND (("d_tokenproperties_action" IS NOT NULL) AND ("d_tokenproperties_action" IMATCHES '.*(?:^login$).*')) AND (("d_riskanalysis_challenge" IS NOT NULL) AND ("d_riskanalysis_challenge" IMATCHES '.*(?:^PASSED$).*')) AND (("d_riskanalysis_reasons" IS NOT NULL) AND ("d_riskanalysis_reasons" IMATCHES '.*(?:^AUTOMATION$).*')) AND (("d_assessmentname" IS NOT NULL) AND ("d_assessmentname" MATCHES '.*(?:.+).*')) AND (("d_riskanalysis_score" IS NOT NULL) AND ("d_riskanalysis_score" MATCHES '.*(?:^0[.][0-3]$).*'))))

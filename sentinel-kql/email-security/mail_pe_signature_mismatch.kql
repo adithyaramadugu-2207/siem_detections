@@ -1,14 +1,5 @@
-// Source YARA-L: google-secops-yaral/email-security/mail_pe_signature_mismatch.yaral
-// Severity: HIGH | MITRE ATT&CK: T1036.001 | Placement: SIEM Only
-// Description: A delivered inbound executable claims a trusted publisher but fails the Authenticode digest check.
-
-EmailEvents
-| where EventID =~ "MailAttachmentAnalysis"
-| where AdditionalExtensions =~ "inbound"
-| where AdditionalExtensions =~ "delivered"
-| where AdditionalExtensions =~ "PE"
-| where AdditionalExtensions =~ "embedded"
-| where AdditionalExtensions =~ "allowlisted"
-| where AdditionalExtensions =~ "HashMismatch"
-| where (SHA256 matches regex @"(?i)^[a-fA-F0-9]{64}$")
-| project TimeGenerated, SHA256
+// Family: mail_pe_signature_mismatch
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "email.attachment_sandbox" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^MailAttachmentAnalysis$")) and (isnotempty(tostring(evt["Direction"])) and (tostring(evt["Direction"]) matches regex @"(?i)^inbound$")) and (isnotempty(tostring(evt["Delivery"])) and (tostring(evt["Delivery"]) matches regex @"(?i)^delivered$")) and (isnotempty(tostring(evt["AttachmentFormat"])) and (tostring(evt["AttachmentFormat"]) matches regex @"(?i)^PE$")) and (isnotempty(tostring(evt["SignatureType"])) and (tostring(evt["SignatureType"]) matches regex @"(?i)^embedded$")) and (isnotempty(tostring(evt["PublisherClaim"])) and (tostring(evt["PublisherClaim"]) matches regex @"(?i)^allowlisted$")) and (isnotempty(tostring(evt["SignatureStatus"])) and (tostring(evt["SignatureStatus"]) matches regex @"(?i)^HashMismatch$")) and (isnotempty(tostring(evt["AttachmentSHA256"])) and (tostring(evt["AttachmentSHA256"]) matches regex @"^[a-fA-F0-9]{64}$")) and (isnotempty(tostring(evt["MessageId"])) and (tostring(evt["MessageId"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

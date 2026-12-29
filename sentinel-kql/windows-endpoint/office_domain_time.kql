@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/office_domain_time.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1124 | Placement: SIEM + EDR
-// Description: Office starts a domain time operation.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])net\.exe$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\s+time\s+")
-| where (ProcessCommandLine matches regex @"(?i)\/domain")
-| project TimeGenerated, DeviceName
+// Family: office_domain_time
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\net\.exe$")) and ((isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\winword\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\excel\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\powerpnt\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\outlook\.exe$"))) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) time ")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/domain")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

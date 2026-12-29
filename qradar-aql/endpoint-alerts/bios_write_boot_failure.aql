@@ -1,14 +1,3 @@
--- Source YARA-L: google-secops-yaral/endpoint-alerts/bios_write_boot_failure.yaral
--- Severity: HIGH | MITRE ATT&CK: T1495 | Placement: SIEM Only
--- Description: An unapproved BIOS write precedes a failed integrity check and halted boot on the same server.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'FirmwareBootSequence'
-  AND AdditionalExtensions = 'BIOS'
-  AND AdditionalExtensions = 'completed'
-  AND AdditionalExtensions = 'failed'
-  AND AdditionalExtensions = 'halted'
-  AND AdditionalExtensions = 'unapproved'
-  AND LOGSOURCENAME(logsourceid) IMATCHES '.*.+.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'hardware.bmc' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^FirmwareBootSequence$).*')) AND (("d_component" IS NOT NULL) AND ("d_component" IMATCHES '.*(?:^BIOS$).*')) AND (("d_writeresult" IS NOT NULL) AND ("d_writeresult" IMATCHES '.*(?:^completed$).*')) AND (("d_nextbootintegrity" IS NOT NULL) AND ("d_nextbootintegrity" IMATCHES '.*(?:^failed$).*')) AND (("d_bootoutcome" IS NOT NULL) AND ("d_bootoutcome" IMATCHES '.*(?:^halted$).*')) AND (("d_changeapproval" IS NOT NULL) AND ("d_changeapproval" IMATCHES '.*(?:^unapproved$).*')) AND (("d_devicename" IS NOT NULL) AND ("d_devicename" MATCHES '.*(?:.+).*'))))

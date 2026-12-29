@@ -1,15 +1,3 @@
--- Source YARA-L: google-secops-yaral/web-proxy/cdn_fronted_request.yaral
--- Severity: HIGH | MITRE ATT&CK: T1090.004 | Placement: SIEM Only
--- Description: A successful CDN request pairs a trusted TLS name with a malicious HTTP authority in a different registered domain.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "DestinationHost", sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'DecryptedCdnRequest'
-  AND AdditionalExtensions = 'different_registered_domains'
-  AND AdditionalExtensions = 'trusted'
-  AND AdditionalExtensions = 'malicious'
-  AND AdditionalExtensions = 'false'
-  AND AdditionalExtensions = '2xx'
-  AND "DestinationHost" IMATCHES '.*^[a-z0-9.-]+$.*'
-  AND AdditionalExtensions != ''
-LAST 5 MINUTES
+WHERE ("d_source" = 'proxy' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^DecryptedCdnRequest$).*')) AND (("d_namerelation" IS NOT NULL) AND ("d_namerelation" IMATCHES '.*(?:^different_registered_domains$).*')) AND (("d_snitrust" IS NOT NULL) AND ("d_snitrust" IMATCHES '.*(?:^trusted$).*')) AND (("d_authorityverdict" IS NOT NULL) AND ("d_authorityverdict" IMATCHES '.*(?:^malicious$).*')) AND (("d_connectionreuse" IS NOT NULL) AND ("d_connectionreuse" IMATCHES '.*(?:^false$).*')) AND (("d_statusclass" IS NOT NULL) AND ("d_statusclass" IMATCHES '.*(?:^2xx$).*')) AND (("d_authority" IS NOT NULL) AND ("d_authority" MATCHES '.*(?:^[a-z0-9.-]+$).*')) AND (("d_clientip" IS NOT NULL) AND ("d_clientip" MATCHES '.*(?:.+).*')) AND (("d_sni" IS NOT NULL) AND ("d_sni" MATCHES '.*(?:.+).*'))))

@@ -1,14 +1,5 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/automated_unchallenged_login.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1696.002 | Placement: SIEM Only
-// Description: Automated sign-in succeeds without a challenge required by site policy and with inconsistent browser signals.
-
-CommonSecurityLog
-| where EventID =~ "ChallengeReview"
-| where (product_log_id matches regex @"(?i).+")
-| where AdditionalExtensions =~ "challenge"
-| where AdditionalExtensions =~ "NOCAPTCHA"
-| where AdditionalExtensions =~ "AUTOMATION"
-| where AdditionalExtensions =~ "mismatch"
-| where AdditionalExtensions =~ "none"
-| where AdditionalExtensions =~ "success"
-| project TimeGenerated, product_log_id
+// Family: automated_unchallenged_login
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "evidence_challengereview" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^ChallengeReview$")) and (isnotempty(tostring(evt["EvidenceId"])) and (tostring(evt["EvidenceId"]) matches regex @".+")) and (isnotempty(tostring(evt["ExpectedPolicy"])) and (tostring(evt["ExpectedPolicy"]) matches regex @"(?i)^challenge$")) and (isnotempty(tostring(evt["Challenge"])) and (tostring(evt["Challenge"]) matches regex @"(?i)^NOCAPTCHA$")) and (isnotempty(tostring(evt["Reason"])) and (tostring(evt["Reason"]) matches regex @"(?i)^AUTOMATION$")) and (isnotempty(tostring(evt["BrowserConsistency"])) and (tostring(evt["BrowserConsistency"]) matches regex @"(?i)^mismatch$")) and (isnotempty(tostring(evt["Exemption"])) and (tostring(evt["Exemption"]) matches regex @"(?i)^none$")) and (isnotempty(tostring(evt["LoginResult"])) and (tostring(evt["LoginResult"]) matches regex @"(?i)^success$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

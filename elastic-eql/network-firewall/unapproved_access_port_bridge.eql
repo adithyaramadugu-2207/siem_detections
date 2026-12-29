@@ -1,6 +1,12 @@
-// Source YARA-L: google-secops-yaral/network-firewall/unapproved_access_port_bridge.yaral
-// Severity: HIGH | MITRE ATT&CK: T1200 | Placement: SIEM Only
-// Description: An unauthorized bridge appears on a single-device access port with a new link and multiple learned addresses.
-
-// Elastic EQL
-network where event.code == "AccessPortObservation" and AdditionalExtensions == "single_device" and AdditionalExtensions == "up" and AdditionalExtensions == "true" and AdditionalExtensions == "bridge" and AdditionalExtensions == "unauthorized" and (host.name regex "(?i).*.+.*") and (cloud.account.id regex "(?i).*.+.*") and (AdditionalExtensions regex "(?i).*^([2-9]|[1-9][0-9]+)$.*")
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^AccessPortObservation$)"""
+| GROK d_portpolicy """(?<hit1>(?i)^single_device$)"""
+| GROK d_linktransition """(?<hit2>(?i)^up$)"""
+| GROK d_newneighbor """(?<hit3>(?i)^true$)"""
+| GROK d_enabledcapability """(?<hit4>(?i)^bridge$)"""
+| GROK d_deviceapproval """(?<hit5>(?i)^unauthorized$)"""
+| GROK d_devicename """(?<hit6>.+)"""
+| GROK d_portid """(?<hit7>.+)"""
+| GROK d_learnedmaccount """(?<hit8>^([2-9]|[1-9][0-9]+)$)"""
+| WHERE (d_source == "network.switch_inventory" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_portpolicy IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_linktransition IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_newneighbor IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_enabledcapability IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_deviceapproval IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_devicename IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_portid IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_learnedmaccount IS NOT NULL) AND (hit8 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

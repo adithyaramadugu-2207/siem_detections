@@ -1,6 +1,14 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/remote_com_shell.yaral
-// Severity: HIGH | MITRE ATT&CK: T1021.003 | Placement: SIEM Only
-// Description: Remote COM activation precedes a shell launched by the activated MMC process.
-
-// Elastic KQL
-event.outcome: "ALLOW" AND NOT host.name: "" AND process.parent.executable: /(^|[\\\/])mmc\.exe$/ AND process.executable: /(^|[\\\/])(cmd|powershell|pwsh)\.exe$/
+FROM dac-normalized-*
+| GROK d_target_hostname """(?<hit0>.+)"""
+| GROK d_target_process_pid """(?<hit1>.+)"""
+| GROK d_ref_remote_com_auditors """(?<hit2>(?i)^true$)"""
+| GROK d_ref_completed_remote_mmc_activations """(?<hit3>(?i)^true$)"""
+| GROK d_security_result_action """(?<hit4>(?i)^ALLOW$)"""
+| GROK d_principal_hostname """(?<hit5>.+)"""
+| GROK d_ref_approved_com_clients """(?<hit6>(?i)^false$)"""
+| GROK d_principal_process_pid """(?<hit7>.+)"""
+| GROK d_metadata_event_type """(?<hit8>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_principal_process_file_full_path """(?<hit9>(?i)(^|[\\/])mmc\.exe$)"""
+| GROK d_target_process_file_full_path """(?<hit10>(?i)(^|[\\/])(cmd|powershell|pwsh)\.exe$)"""
+| WHERE ((d_source == "udm.normalized" AND ((d_ref_approved_com_clients IS NOT NULL) AND (d_ref_completed_remote_mmc_activations IS NOT NULL) AND (d_ref_remote_com_auditors IS NOT NULL) AND (((d_target_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_target_process_pid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_remote_com_auditors IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_completed_remote_mmc_activations IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_principal_hostname IS NOT NULL) AND (hit5 IS NOT NULL)) AND NOT (((d_principal_hostname IS NOT NULL) AND (d_target_hostname IS NOT NULL) AND d_principal_hostname == d_target_hostname)) AND ((d_ref_approved_com_clients IS NOT NULL) AND (hit6 IS NOT NULL))))) OR (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_principal_process_pid IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit8 IS NOT NULL)) AND ((d_principal_process_file_full_path IS NOT NULL) AND (hit9 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit10 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

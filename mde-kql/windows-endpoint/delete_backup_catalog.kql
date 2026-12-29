@@ -1,8 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/delete_backup_catalog.yaral
-// Severity: HIGH | MITRE ATT&CK: T1490 | Placement: SIEM + EDR
-// Description: Windows backup utility requests catalog deletion.
-
+// Family: delete_backup_catalog
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])wbadmin\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)delete.*catalog")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])wbadmin\.exe$") and (ProcessCommandLine matches regex @"(?i)delete.*catalog"))

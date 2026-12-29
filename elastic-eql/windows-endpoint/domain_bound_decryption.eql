@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/domain_bound_decryption.yaral
-// Severity: HIGH | MITRE ATT&CK: T1480.001 | Placement: SIEM + EDR
-// Description: PowerShell references the user domain alongside key derivation and in-memory assembly loading.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*\x24env:USERDOMAIN.*") and (process.command_line regex "(?i).*Rfc2898DeriveBytes.*") and (process.command_line regex "(?i).*CreateDecryptor.*") and (process.command_line regex "(?i).*TransformFinalBlock.*") and (process.command_line regex "(?i).*Assembly\]::Load.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\powershell\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i)\$env:USERDOMAIN)"""
+| GROK d_commandline """(?<hit2>(?i)Rfc2898DeriveBytes)"""
+| GROK d_commandline """(?<hit3>(?i)CreateDecryptor)"""
+| GROK d_commandline """(?<hit4>(?i)TransformFinalBlock)"""
+| GROK d_commandline """(?<hit5>(?i)Assembly\]::Load)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit5 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/secrets-pam/pam_breakglass_login.yaral
-// Severity: HIGH | MITRE ATT&CK: T1078 | Placement: SIEM Only
-// Description: pam breakglass login
-
-SigninLogs
-| where (AdditionalExtensions matches regex @"(?i)(logon|login).*break.?glass|break.?glass.*logged on")
-| project TimeGenerated, id
+// Family: pam_breakglass_login
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^CYBERARK_PAM$")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)(logon|login).*break.?glass|break.?glass.*logged on"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/network-firewall/unexpected_nat_exposure.yaral
-// Severity: HIGH | MITRE ATT&CK: T1599.001 | Placement: SIEM Only
-// Description: A new unapproved translation rule admits an external session to a restricted zone.
-
-// Elastic EQL
-network where event.code == "NatChangeUse" and (product_log_id regex "(?i).*.+.*") and AdditionalExtensions == "created" and AdditionalExtensions == "internet" and AdditionalExtensions == "restricted" and AdditionalExtensions == "unapproved" and AdditionalExtensions == "allowed" and AdditionalExtensions == "established"
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^NatChangeUse$)"""
+| GROK d_evidenceid """(?<hit1>.+)"""
+| GROK d_rulechange """(?<hit2>(?i)^created$)"""
+| GROK d_sourcezone """(?<hit3>(?i)^internet$)"""
+| GROK d_destinationzone """(?<hit4>(?i)^restricted$)"""
+| GROK d_changeapproval """(?<hit5>(?i)^unapproved$)"""
+| GROK d_rulehit """(?<hit6>(?i)^allowed$)"""
+| GROK d_session """(?<hit7>(?i)^established$)"""
+| WHERE (d_source == "evidence_natchangeuse" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_evidenceid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_rulechange IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_sourcezone IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_destinationzone IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_changeapproval IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_rulehit IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_session IS NOT NULL) AND (hit7 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

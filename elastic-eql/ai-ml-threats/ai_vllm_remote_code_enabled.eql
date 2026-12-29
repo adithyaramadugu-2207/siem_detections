@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_vllm_remote_code_enabled.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM + EDR
-// Description: A vLLM serving process explicitly trusts model repository code.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])(vllm|python([23](\.[0-9]+)?)?)(\.exe)?$.*") and (process.command_line regex "(?i).*\bvllm(\.exe)?[\"\x27]?\s+serve\s+(.+\s)?--trust-remote-code(\s|$).*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])(vllm|python([23](\.[0-9]+)?)?)(\.exe)?$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)\bvllm(\.exe)?["\x27]?\s+serve\s+(.+\s)?--trust-remote-code(\s|$))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

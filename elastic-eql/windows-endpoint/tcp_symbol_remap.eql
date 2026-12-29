@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/tcp_symbol_remap.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1132.002 | Placement: SIEM + EDR
-// Description: PowerShell references TCP access and six-bit symbol reconstruction alongside dynamic execution.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*TcpClient.*") and (process.command_line regex "(?i).*GetStream.*") and (process.command_line regex "(?i).*ToCharArray.*") and (process.command_line regex "(?i).*IndexOf\(.*") and (process.command_line regex "(?i).* -shl 6.*") and (process.command_line regex "(?i).* -bor .*") and (process.command_line regex "(?i).*Invoke-Expression.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\powershell\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i)TcpClient)"""
+| GROK d_commandline """(?<hit2>(?i)GetStream)"""
+| GROK d_commandline """(?<hit3>(?i)ToCharArray)"""
+| GROK d_commandline """(?<hit4>(?i)IndexOf\()"""
+| GROK d_commandline """(?<hit5>(?i) -shl 6)"""
+| GROK d_commandline """(?<hit6>(?i) -bor )"""
+| GROK d_commandline """(?<hit7>(?i)Invoke-Expression)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit7 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

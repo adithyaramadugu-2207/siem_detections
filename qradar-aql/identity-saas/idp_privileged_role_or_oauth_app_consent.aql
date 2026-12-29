@@ -1,9 +1,3 @@
--- Source YARA-L: google-secops-yaral/identity-saas/idp_privileged_role_or_oauth_app_consent.yaral
--- Severity: HIGH | MITRE ATT&CK: T1098.003 | Placement: SIEM Only
--- Description: Privileged Role Assignment or OAuth App Consent
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE product_name IMATCHES '.*Entra|Azure AD|Okta|Google Workspace.*'
-  AND UTF8(payload) IMATCHES '.*(Global Administrator|Privileged Role|Add member to role|Consent to application|OAuth2PermissionGrant).*'
-LAST 15 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Entra|Azure AD|Okta|Google Workspace).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:(Global Administrator|Privileged Role|Add member to role|Consent to application|OAuth2PermissionGrant)).*'))))

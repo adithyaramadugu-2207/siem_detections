@@ -1,9 +1,3 @@
--- Source YARA-L: google-secops-yaral/email-security/exchange_transport_install.yaral
--- Severity: HIGH | MITRE ATT&CK: T1505.002 | Placement: SIEM Only
--- Description: An unexpected administrator registers a transport agent on a protected Exchange server.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "DestinationHost", sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'Install-TransportAgent'
-  AND "Action" = 'ALLOW'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND (("d_ref_exchange_server_audit" IS NOT NULL) AND ("d_ref_protected_exchange_servers" IS NOT NULL) AND ("d_ref_transport_deployers" IS NOT NULL) AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_target_resource_name" IS NOT NULL) AND ("d_target_resource_name" MATCHES '.*(?:.+).*')) AND (("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*')) AND (("d_ref_exchange_server_audit" IS NOT NULL) AND ("d_ref_exchange_server_audit" IMATCHES '.*(?:^true$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^Install-TransportAgent$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_ref_protected_exchange_servers" IS NOT NULL) AND ("d_ref_protected_exchange_servers" IMATCHES '.*(?:^true$).*')) AND (("d_ref_transport_deployers" IS NOT NULL) AND ("d_ref_transport_deployers" IMATCHES '.*(?:^false$).*')))))

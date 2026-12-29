@@ -1,11 +1,3 @@
--- Source YARA-L: google-secops-yaral/linux-macos/temporary_hex_attribute.yaral
--- Severity: MEDIUM | MITRE ATT&CK: T1564.014 | Placement: SIEM + EDR
--- Description: A hex attribute write targets Finder metadata in temporary storage.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])xattr$.*'
-  AND "CommandLine" IMATCHES '.*\s+-wx\s+.*'
-  AND "CommandLine" IMATCHES '.*\.*'
-  AND "CommandLine" IMATCHES '.*com\.apple\.FinderInfo.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'macos.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:/xattr$).*')) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?: -wx ).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:/tmp/).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:com\.apple\.FinderInfo).*')))))

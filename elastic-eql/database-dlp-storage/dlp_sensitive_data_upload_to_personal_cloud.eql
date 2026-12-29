@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/dlp_sensitive_data_upload_to_personal_cloud.yaral
-// Severity: HIGH | MITRE ATT&CK: T1567.002 | Placement: SIEM Only
-// Description: DLP: Sensitive Data Upload to Personal Cloud / AI Tool
-
-// Elastic KQL
-observer.product: /DLP|Netskope|Zscaler|Purview/ AND message: /(SSN|Credit Card|Confidential|Source Code)/ AND event.code: /(Upload|FileUploaded)/
+FROM dac-normalized-*
+| GROK d_metadata_id """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)DLP|Netskope|Zscaler|Purview)"""
+| GROK d_metadata_description """(?<hit2>(?i)(SSN|Credit Card|Confidential|Source Code))"""
+| GROK d_metadata_product_event_type """(?<hit3>(?i)(Upload|FileUploaded))"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

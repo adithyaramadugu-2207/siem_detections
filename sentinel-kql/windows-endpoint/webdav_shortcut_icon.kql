@@ -1,13 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/webdav_shortcut_icon.yaral
-// Severity: HIGH | MITRE ATT&CK: T1187 | Placement: SIEM + EDR
-// Description: PowerShell references saving a shortcut with a WebDAV icon path.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)CreateShortcut")
-| where (ProcessCommandLine matches regex @"(?i)\.lnk")
-| where (ProcessCommandLine matches regex @"(?i)IconLocation")
-| where (ProcessCommandLine matches regex @"(?i)@SSL")
-| where (ProcessCommandLine matches regex @"(?i)DavWWWRoot")
-| where (ProcessCommandLine matches regex @"(?i)\.Save\(")
-| project TimeGenerated, DeviceName
+// Family: webdav_shortcut_icon
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\powershell\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)CreateShortcut")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\.lnk")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)IconLocation")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)@SSL")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)DavWWWRoot")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\.Save\(")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,9 +1,7 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/windows_utility_launches_three_image_paths.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: One host records at least eight launches across three or more Windows utility paths in ten minutes. Review the process tree for coordinated use of built-in utilities.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-endpoint.events.process-*
-| WHERE (process.executable RLIKE "(?i).*\\(certutil|bitsadmin|mshta|rundll32|regsvr32|wmic|cmstp|msiexec)\.exe$.*")
-| STATS metric_val = COUNT(*) BY host.name, bucket = DATE_TRUNC(10 minutes, @timestamp)
-| WHERE metric_val >= 8
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_target_process_file_full_path """(?<hit1>.+)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit3>(?i)\\(certutil|bitsadmin|mshta|rundll32|regsvr32|wmic|cmstp|msiexec)\.exe$)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,10 +1,6 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/remote_com_shell.yaral
-// Severity: HIGH | MITRE ATT&CK: T1021.003 | Placement: SIEM Only
-// Description: Remote COM activation precedes a shell launched by the activated MMC process.
-
-DeviceProcessEvents
-| where DeviceAction =~ "ALLOW"
-| where DeviceName !~ ""
-| where (InitiatingProcessFolderPath matches regex @"(?i)(^|[\\\/])mmc\.exe$")
-| where (FolderPath matches regex @"(?i)(^|[\\\/])(cmd|powershell|pwsh)\.exe$")
-| project TimeGenerated, RemoteComputerName
+// Candidates only. Run events.py finish remote_com_shell
+// Family: remote_com_shell
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.approved_com_clients"])) and isnotempty(tostring(evt["ref.completed_remote_mmc_activations"])) and isnotempty(tostring(evt["ref.remote_com_auditors"])) and ((isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["target.process.pid"])) and (tostring(evt["target.process.pid"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.remote_com_auditors"])) and (tostring(evt["ref.remote_com_auditors"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.completed_remote_mmc_activations"])) and (tostring(evt["ref.completed_remote_mmc_activations"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and not((isnotempty(tostring(evt["principal.hostname"])) and isnotempty(tostring(evt["target.hostname"])) and tostring(evt["principal.hostname"]) == tostring(evt["target.hostname"]))) and (isnotempty(tostring(evt["ref.approved_com_clients"])) and (tostring(evt["ref.approved_com_clients"]) matches regex @"(?i)^false$"))))) or (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.process.pid"])) and (tostring(evt["principal.process.pid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)(^|[\\/])mmc\.exe$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])(cmd|powershell|pwsh)\.exe$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

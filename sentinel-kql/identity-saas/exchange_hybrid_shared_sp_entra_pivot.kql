@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/identity-saas/exchange_hybrid_shared_sp_entra_pivot.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098.003 | Placement: SIEM Only
-// Description: Exchange hybrid service principal signs in and changes cloud roles or permissions. Investigate as partial evidence. Check approved hybrid provisioning and confirm the affected role, grantee and operation result.
-
-SigninLogs
-| where (DeviceProduct matches regex @"(?i)Entra|Azure AD")
-| where (DeviceProduct matches regex @"(?i)Entra|Azure AD|M365")
-| where (EventID matches regex @"(?i)^(Add member to role|Add app role assignment to service principal|Add delegated permission grant|Consent to application)$")
-| project TimeGenerated, AccountName
+// Candidates only. Run events.py finish exchange_hybrid_shared_sp_entra_pivot
+// Family: exchange_hybrid_shared_sp_entra_pivot
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "exchange_hybrid_udm" and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Entra|Azure AD")) and (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")))) or (SourceKey == "exchange_hybrid_udm" and ((isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Entra|Azure AD|M365")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)^(Add member to role|Add app role assignment to service principal|Add delegated permission grant|Consent to application)$")) and (isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

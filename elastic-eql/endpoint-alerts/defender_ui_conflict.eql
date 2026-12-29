@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/defender_ui_conflict.yaral
-// Severity: HIGH | MITRE ATT&CK: T1685.003 | Placement: SIEM Only
-// Description: An observed Defender healthy display conflicts with independent disabled protection readings before and after it.
-
-// Elastic KQL
-*
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_ref_defender_runtime_probes """(?<hit1>(?i)^true$)"""
+| GROK d_ref_defender_inactive_readings """(?<hit2>(?i)^true$)"""
+| GROK d_ref_defender_active_required_hosts """(?<hit3>(?i)^true$)"""
+| GROK d_ref_desktop_state_collectors """(?<hit4>(?i)^true$)"""
+| GROK d_ref_defender_ui_protected_readings """(?<hit5>(?i)^true$)"""
+| WHERE ((d_source == "udm.normalized" AND ((d_ref_defender_active_required_hosts IS NOT NULL) AND (d_ref_defender_inactive_readings IS NOT NULL) AND (d_ref_defender_runtime_probes IS NOT NULL) AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_ref_defender_runtime_probes IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_defender_inactive_readings IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_defender_active_required_hosts IS NOT NULL) AND (hit3 IS NOT NULL))))) OR (d_source == "udm.normalized" AND ((d_ref_defender_ui_protected_readings IS NOT NULL) AND (d_ref_desktop_state_collectors IS NOT NULL) AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_ref_desktop_state_collectors IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_ref_defender_ui_protected_readings IS NOT NULL) AND (hit5 IS NOT NULL))))) OR (d_source == "udm.normalized" AND ((d_ref_defender_inactive_readings IS NOT NULL) AND (d_ref_defender_runtime_probes IS NOT NULL) AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_ref_defender_runtime_probes IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_defender_inactive_readings IS NOT NULL) AND (hit2 IS NOT NULL))))))
+| KEEP @timestamp, d_source, d_body

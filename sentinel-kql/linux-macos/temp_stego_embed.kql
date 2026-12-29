@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/temp_stego_embed.yaral
-// Severity: HIGH | MITRE ATT&CK: T1027.003 | Placement: SIEM + EDR
-// Description: Steghide requests embedding a file in a carrier with temporary storage involved.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])steghide$")
-| where (ProcessCommandLine matches regex @"(?i)\s+embed\s+")
-| where (ProcessCommandLine matches regex @"(?i)\s+-cf\s+")
-| where (ProcessCommandLine matches regex @"(?i)\s+-ef\s+")
-| where (ProcessCommandLine matches regex @"(?i)\")
-| project TimeGenerated, DeviceName
+// Family: temp_stego_embed
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "linux.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)/steghide$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) embed ")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) -cf ")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) -ef ")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/tmp/")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

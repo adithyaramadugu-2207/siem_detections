@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/public_vbs_nologo.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1059.005 | Placement: SIEM + EDR
-// Description: Console script host runs a public profile VBScript without its banner.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])cscript\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\/\/nologo")
-| where (ProcessCommandLine matches regex @"(?i)\\Users\\Public\\")
-| where (ProcessCommandLine matches regex @"(?i)\.vbs")
-| project TimeGenerated, DeviceName
+// Family: public_vbs_nologo
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\cscript\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)//nologo")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\\Users\\Public\\")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\.vbs")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,12 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/everyone_full_programs.yaral
--- Severity: HIGH | MITRE ATT&CK: T1222.001 | Placement: SIEM + EDR
--- Description: Recursive ACL change under Program Files references Everyone and full access.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])icacls\.exe$.*'
-  AND "CommandLine" IMATCHES '.*\/grant.*'
-  AND "CommandLine" IMATCHES '.*Everyone:F.*'
-  AND "CommandLine" IMATCHES '.*\/T.*'
-  AND "CommandLine" IMATCHES '.*\\Program\s+Files.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'windows.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:\\icacls\.exe$).*')) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:/grant).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:Everyone:F).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:/T).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:\\Program Files).*')))))

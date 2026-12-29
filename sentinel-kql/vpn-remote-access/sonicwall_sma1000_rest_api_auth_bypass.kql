@@ -1,10 +1,6 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/sonicwall_sma1000_rest_api_auth_bypass.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098 | Placement: SIEM Only
-// Description: sonicwall sma1000 rest api auth bypass
-
-CommonSecurityLog
-| where DeviceVendor =~ "SonicWall"
-| where (DeviceProduct matches regex @"(?i)SMA|1000")
-| where (RequestURL matches regex @"(?i)\/api\/|\")
-| where DeviceVendor =~ "SonicWall"
-| project TimeGenerated, RemoteComputerName
+// Candidates only. Run events.py finish sonicwall_sma1000_rest_api_auth_bypass
+// Family: sonicwall_sma1000_rest_api_auth_bypass
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.vendor_name"])) and (tostring(evt["metadata.vendor_name"]) matches regex @"^SonicWall$")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)SMA|1000")) and (isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @"(?i)/api/|/rest/")))) or (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.vendor_name"])) and (tostring(evt["metadata.vendor_name"]) matches regex @"^SonicWall$")) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^SETTING_MODIFICATION$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_CREATION$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_RESOURCE_UPDATE_CONTENT$"))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

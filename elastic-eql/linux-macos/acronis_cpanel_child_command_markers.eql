@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/linux-macos/acronis_cpanel_child_command_markers.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1059 | Placement: SIEM + EDR
-// Description: Acronis or cPanel process launches an interpreter or transfer tool with command markers. Check the child arguments for account discovery, shadow file access, permission changes, transfer tools or encoding.
-
-// Elastic EQL
-process where (process.parent.executable regex "(?i).*(acronis|cpsrvd|whostmgr|cpanel).*") and (process.executable regex "(?i).*\/(sh|bash|python3?|perl|curl|wget)$.*") and (process.command_line regex "(?i).*(id|whoami|\/etc\/shadow|chmod|curl|wget|base64).*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_principal_process_file_full_path """(?<hit2>(?i)(acronis|cpsrvd|whostmgr|cpanel))"""
+| GROK d_target_process_file_full_path """(?<hit3>/(sh|bash|python3?|perl|curl|wget)$)"""
+| GROK d_target_process_command_line """(?<hit4>(?i)(id|whoami|/etc/shadow|chmod|curl|wget|base64))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_principal_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit4 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

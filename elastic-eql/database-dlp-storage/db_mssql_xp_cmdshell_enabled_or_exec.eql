@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/db_mssql_xp_cmdshell_enabled_or_exec.yaral
-// Severity: HIGH | MITRE ATT&CK: T1059.003 | Placement: SIEM Only
-// Description: MS SQL Server xp_cmdshell Enabled or Executed
-
-// Elastic KQL
-observer.product: /SQL Server|MSSQL|PostgreSQL|Oracle/ AND message: /(xp_cmdshell|sp_configure.*xp_cmdshell)/
+FROM dac-normalized-*
+| GROK d_metadata_id """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)SQL Server|MSSQL|PostgreSQL|Oracle)"""
+| GROK d_metadata_description """(?<hit2>(?i)(xp_cmdshell|sp_configure.*xp_cmdshell))"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

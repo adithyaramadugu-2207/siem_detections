@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/waf_http_smuggling_or_cl_te_anomaly.yaral
-// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
-// Description: HTTP Request Smuggling / Malformed Header Anomaly
-
-CommonSecurityLog
-| where (description matches regex @"(?i)(request_smuggling|invalid_content_length|transfer_encoding_conflict)")
-| project TimeGenerated, SrcIpAddr
+// Family: waf_http_smuggling_or_cl_te_anomaly
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["security_result.description"])) and (tostring(evt["security_result.description"]) matches regex @"(?i)(request_smuggling|invalid_content_length|transfer_encoding_conflict)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

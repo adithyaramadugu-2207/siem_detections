@@ -1,13 +1,3 @@
--- Source YARA-L: google-secops-yaral/database-dlp-storage/uniform_sensitive_uploads.yaral
--- Severity: HIGH | MITRE ATT&CK: T1030 | Placement: SIEM Only
--- Description: One actor delivers at least twelve distinct equal-sized sensitive parts of the same object to an unmanaged site.
-
-SELECT username, UNIQUECOUNT(product_log_id) AS metric_val
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Action" = 'ALLOW'
-  AND sourcebytes >= 65536
-  AND sourcebytes < 1048576
-  AND product_log_id != ''
-GROUP BY username
-HAVING metric_val >= 12
-LAST 10 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND (("d_ref_approved_multipart_hosts" IS NOT NULL) AND ("d_ref_completed_upload_events" IS NOT NULL) AND ("d_ref_sensitive_unmanaged_upload_policies" IS NOT NULL) AND ("d_ref_transfer_dlp_products" IS NOT NULL) AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_target_resource_name" IS NOT NULL) AND ("d_target_resource_name" MATCHES '.*(?:.+).*')) AND (("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*')) AND (("d_network_sent_bytes" IS NOT NULL) AND "d_network_sent_bytes" > 0) AND (("d_ref_transfer_dlp_products" IS NOT NULL) AND ("d_ref_transfer_dlp_products" IMATCHES '.*(?:^true$).*')) AND (("d_ref_completed_upload_events" IS NOT NULL) AND ("d_ref_completed_upload_events" IMATCHES '.*(?:^true$).*')) AND (("d_ref_sensitive_unmanaged_upload_policies" IS NOT NULL) AND ("d_ref_sensitive_unmanaged_upload_policies" IMATCHES '.*(?:^true$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_ref_approved_multipart_hosts" IS NOT NULL) AND ("d_ref_approved_multipart_hosts" IMATCHES '.*(?:^false$).*')) AND (("d_network_sent_bytes" IS NOT NULL) AND "d_network_sent_bytes" >= 65536) AND (("d_network_sent_bytes" IS NOT NULL) AND "d_network_sent_bytes" < 1048576) AND (("d_metadata_product_log_id" IS NOT NULL) AND ("d_metadata_product_log_id" MATCHES '.*(?:.+).*')))))

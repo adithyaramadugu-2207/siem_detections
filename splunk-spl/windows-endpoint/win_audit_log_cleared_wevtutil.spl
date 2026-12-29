@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/win_audit_log_cleared_wevtutil.yaral
-// Severity: HIGH | MITRE ATT&CK: T1685.005 | Placement: SIEM + EDR
-// Description: Windows Security/System Event Log Cleared
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process, "(?i)(wevtutil\s+cl|Clear-EventLog|Remove-EventLog)") AND signature_id="1102"
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^SYSTEM_AUDIT_LOG_WIPE$"))) AND ((isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)(wevtutil\\s+cl|Clear-EventLog|Remove-EventLog)")) OR (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^1102$")))))
+| table _time d_source d_body

@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/firewall_all_off.yaral
-// Severity: HIGH | MITRE ATT&CK: T1686.003 | Placement: SIEM + EDR
-// Description: Netsh requests disabling all Windows firewall profiles.
-
+// Family: firewall_all_off
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])netsh\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)advfirewall")
-| where (ProcessCommandLine matches regex @"(?i)allprofiles")
-| where (ProcessCommandLine matches regex @"(?i)state off")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])netsh\.exe$") and (ProcessCommandLine matches regex @"(?i)advfirewall") and (ProcessCommandLine matches regex @"(?i)allprofiles") and (ProcessCommandLine matches regex @"(?i)state off"))

@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/installutil_temp_uninstall.yaral
-// Severity: HIGH | MITRE ATT&CK: T1218.004 | Placement: SIEM + EDR
-// Description: InstallUtil requests uninstallation of a temporary assembly.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])InstallUtil\.exe$.*") and (process.command_line regex "(?i).*\s+\/u\s+.*") and (process.command_line regex "(?i).*\\Temp\\.*") and (process.command_line regex "(?i).*\.dll.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\InstallUtil\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i) /u )"""
+| GROK d_commandline """(?<hit2>(?i)\\Temp\\)"""
+| GROK d_commandline """(?<hit3>(?i)\.dll)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

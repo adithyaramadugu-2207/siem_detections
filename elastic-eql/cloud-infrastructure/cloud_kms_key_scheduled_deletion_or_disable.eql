@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/cloud_kms_key_scheduled_deletion_or_disable.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1490 | Placement: SIEM Only
-// Description: Cloud KMS Encryption Key Disabled or Scheduled for Deletion
-
-// Elastic KQL
-observer.vendor: /Amazon|Microsoft|Google/ AND event.code: /(ScheduleKeyDeletion|DisableKey|KeyDelete|DestroyCryptoKeyVersion)/
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_vendor_name """(?<hit1>(?i)Amazon|Microsoft|Google)"""
+| GROK d_metadata_product_event_type """(?<hit2>(?i)(ScheduleKeyDeletion|DisableKey|KeyDelete|DestroyCryptoKeyVersion))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_vendor_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

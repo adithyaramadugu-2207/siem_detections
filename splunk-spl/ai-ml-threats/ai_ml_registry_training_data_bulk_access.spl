@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_ml_registry_training_data_bulk_access.yaral
-// Severity: HIGH | MITRE ATT&CK: T1530 | Placement: SIEM Only
-// Description: An actor outside approved ML readers requests at least 15 distinct training or model artifacts.
-
-index=*
-| where match(object, "(?i)(^|[\/_-])(training|corpus|weights|checkpoints|feature.store|model.registry)([\/_.-]|$)") AND match(signature_id, "(?i)^(GetObject|storage\.objects\.get|DownloadModel)$") AND action="BLOCK"
-| bin _time span=10m
-| stats dc(object) as metric_val by _time, user
-| where metric_val >= 15
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND (isnotnull(d_ref_ai_approved_readers) AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_ref_ai_approved_readers) AND match(d_ref_ai_approved_readers, "(?i)^false$")) AND (isnotnull(d_target_resource_name) AND match(d_target_resource_name, "(?i)(^|[/_-])(training|corpus|weights|checkpoints|feature.store|model.registry)([/_.-]|$)")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^(GetObject|storage\\.objects\\.get|DownloadModel)$")) AND NOT ((isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^BLOCK$"))))))
+| table _time d_source d_body

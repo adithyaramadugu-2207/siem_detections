@@ -1,14 +1,5 @@
-// Source YARA-L: google-secops-yaral/network-firewall/shield_syn_queue_drops.yaral
-// Severity: HIGH | MITRE ATT&CK: T1499.001 | Placement: SIEM Only
-// Description: A Shield SYN flood coincides with TCP request queue drops on the directly addressed Linux server.
-
-CommonSecurityLog
-| where EventID =~ "ShieldAttackVector"
-| where AdditionalExtensions =~ "SYN_FLOOD"
-| where AdditionalExtensions =~ "elastic_ip"
-| where AdditionalExtensions =~ "direct_linux_host"
-| where (product_log_id matches regex @"(?i).+")
-| where DeviceVendor =~ "AWS"
-| where (ObjectName matches regex @"(?i)^arn:.+")
-| where (AdditionalExtensions matches regex @"(?i)^[1-9][0-9]*$")
-| project TimeGenerated, product_log_id
+// Family: shield_syn_queue_drops
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "aws.shield" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^ShieldAttackVector$")) and (isnotempty(tostring(evt["VectorType"])) and (tostring(evt["VectorType"]) matches regex @"(?i)^SYN_FLOOD$")) and (isnotempty(tostring(evt["ResourceKind"])) and (tostring(evt["ResourceKind"]) matches regex @"(?i)^elastic_ip$")) and (isnotempty(tostring(evt["AddressBinding"])) and (tostring(evt["AddressBinding"]) matches regex @"(?i)^direct_linux_host$")) and (isnotempty(tostring(evt["AttackId"])) and (tostring(evt["AttackId"]) matches regex @".+")) and (isnotempty(tostring(evt["ResourceArn"])) and (tostring(evt["ResourceArn"]) matches regex @"^arn:.+")) and (isnotempty(tostring(evt["TCPReqQFullDropDelta"])) and (tostring(evt["TCPReqQFullDropDelta"]) matches regex @"^[1-9][0-9]*$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,11 +1,3 @@
--- Source YARA-L: google-secops-yaral/linux-macos/macos_defaults_loginhook_write_request.yaral
--- Severity: HIGH | MITRE ATT&CK: T1037.002 | Placement: SIEM + EDR
--- Description: The macOS defaults utility requests a LoginHook write for loginwindow. Verify the preference was saved and inspect the referenced script.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])defaults$.*'
-  AND "CommandLine" IMATCHES '.*\s+write\s+.*'
-  AND "CommandLine" IMATCHES '.*com\.apple\.loginwindow.*'
-  AND "CommandLine" IMATCHES '.*\s+LoginHook\s+.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) AND (("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:(^|[\\/])defaults$).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:\s+write\s+).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:com\.apple\.loginwindow).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:\s+LoginHook\s+).*'))))

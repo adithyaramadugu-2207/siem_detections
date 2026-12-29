@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/linux-macos/temp_upx_pack.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1027.002 | Placement: SIEM + EDR
-// Description: UPX requests high compression on a temporary path.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])upx$") AND match(process, "(?i)--best") AND match(process, "(?i)\")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="linux.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)/upx$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i)--best")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)/tmp/")))))
+| table _time d_source d_body

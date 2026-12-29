@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_agent_cloud_key_creation.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098.001 | Placement: SIEM Only
-// Description: An inventoried AI agent requests creation of a persistent cloud access key.
-
-CommonSecurityLog
-| where Application =~ "iam.amazonaws.com"
-| where EventID =~ "CreateAccessKey"
-| where (EventID matches regex @"(?i)(^|\.)CreateServiceAccountKey$")
-| project TimeGenerated, AccountName
+// Family: ai_agent_cloud_key_creation
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.ai_agent_ids"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.ai_agent_ids"])) and (tostring(evt["ref.ai_agent_ids"]) matches regex @"(?i)^true$")) and (((isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^AWS_CLOUDTRAIL$")) and (isnotempty(tostring(evt["target.application"])) and (tostring(evt["target.application"]) matches regex @"^iam\.amazonaws\.com$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^CreateAccessKey$"))) or ((isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^GCP_CLOUDAUDIT$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(^|\.)CreateServiceAccountKey$")))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

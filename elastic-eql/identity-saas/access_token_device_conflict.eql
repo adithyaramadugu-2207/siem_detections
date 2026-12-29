@@ -1,9 +1,4 @@
-// Source YARA-L: google-secops-yaral/identity-saas/access_token_device_conflict.yaral
-// Severity: HIGH | MITRE ATT&CK: T1550.001 | Placement: SIEM Only
-// Description: One delegated access token authorizes protected API requests from distinct devices and IP addresses.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-okta*,logs-azure.signinlogs*,logs-windows.security*
-| WHERE event.outcome == "ALLOW" AND asset_id != "" AND source.ip != ""
-| STATS metric_val = COUNT_DISTINCT(asset_id) BY service.name, bucket = DATE_TRUNC(5 minutes, @timestamp)
-| WHERE metric_val >= 2
+FROM dac-normalized-*
+| GROK d_stream """(?<hit0>(?i)^delegated_api$)"""
+| WHERE (d_source == "siem.overlap_windows" AND (((d_stream IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_requests IS NOT NULL) AND TO_LONG(d_requests) >= 2) AND ((d_devices IS NOT NULL) AND TO_LONG(d_devices) >= 2) AND ((d_addresses IS NOT NULL) AND TO_LONG(d_addresses) >= 2)))
+| KEEP @timestamp, d_source, d_body

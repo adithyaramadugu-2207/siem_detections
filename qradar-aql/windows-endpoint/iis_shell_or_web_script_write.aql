@@ -1,10 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/iis_shell_or_web_script_write.yaral
--- Severity: HIGH | MITRE ATT&CK: T1505.003 | Placement: SIEM + EDR
--- Description: iis shell or web script write
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "ParentImage" IMATCHES '.*w3wp\.exe$.*'
-  AND "Image" IMATCHES '.*(cmd|powershell|pwsh|wscript|cscript|certutil|rundll32)\.exe$.*'
-  AND "TargetFilename" IMATCHES '.*(_layouts|inetpub|WebServerExtensions).*\.(aspx|ashx|asmx|dll|ps1)$.*'
-LAST 10 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^FILE_CREATION$).*'))) AND (("d_principal_process_file_full_path" IS NOT NULL) AND ("d_principal_process_file_full_path" IMATCHES '.*(?:w3wp\.exe$).*')) AND ((("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:(cmd|powershell|pwsh|wscript|cscript|certutil|rundll32)\.exe$).*')) OR (("d_target_file_full_path" IS NOT NULL) AND ("d_target_file_full_path" IMATCHES '.*(?:(_layouts|inetpub|WebServerExtensions).*\.(aspx|ashx|asmx|dll|ps1)$).*')))))

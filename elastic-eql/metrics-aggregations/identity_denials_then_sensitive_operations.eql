@@ -1,9 +1,8 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/identity_denials_then_sensitive_operations.yaral
-// Severity: CRITICAL | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: One identity has five or more denials followed by at least two distinct allowed sensitive operations. The window is ten minutes. Confirm agent ownership and review access to secrets, roles, policies or pod execution.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-*
-| WHERE event.outcome == "BLOCK" AND event.outcome == "ALLOW" AND (event.code RLIKE "(?i).*(AssumeRole|GetSecretValue|CreateRole|AttachPolicy|SetIamPolicy|pods\/exec).*")
-| STATS metric_val = COUNT(*) BY user.name, bucket = DATE_TRUNC(10 minutes, @timestamp)
-| WHERE metric_val >= 5
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_security_result_action """(?<hit1>(?i)^BLOCK$)"""
+| GROK d_metadata_product_event_type """(?<hit2>.+)"""
+| GROK d_security_result_action """(?<hit3>(?i)^ALLOW$)"""
+| GROK d_metadata_product_event_type """(?<hit4>(?i)(AssumeRole|GetSecretValue|CreateRole|AttachPolicy|SetIamPolicy|pods/exec))"""
+| WHERE ((d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit1 IS NOT NULL)))) OR (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit4 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

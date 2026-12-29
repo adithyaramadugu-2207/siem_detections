@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/word_encoded_ps.yaral
-// Severity: HIGH | MITRE ATT&CK: T1059.001 | Placement: SIEM + EDR
-// Description: Word launches PowerShell with an encoded command option.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)(^|[\\\/])winword\.exe$")
-| where (ProcessCommandLine matches regex @"(?i) \-enc")
-| project TimeGenerated, DeviceName
+// Family: word_encoded_ps
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "enterprise_udm" and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])powershell\.exe$")) and (isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)(^|[\\/])winword\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i) \-enc"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

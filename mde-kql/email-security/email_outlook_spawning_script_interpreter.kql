@@ -1,8 +1,4 @@
-// Source YARA-L: google-secops-yaral/email-security/email_outlook_spawning_script_interpreter.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1059 | Placement: SIEM + EDR
-// Description: Email Client (Outlook/Thunderbird) Spawning Shell or Script
-
+// Family: email_outlook_spawning_script_interpreter
 DeviceProcessEvents
-| where (InitiatingProcessFolderPath matches regex @"(?i)(outlook|thunderbird)\.exe$")
-| where (FolderPath matches regex @"(?i)(powershell|cmd|wscript|cscript|mshta|rundll32)\.exe$")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)(outlook|thunderbird)\.exe$") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(powershell|cmd|wscript|cscript|mshta|rundll32)\.exe$"))

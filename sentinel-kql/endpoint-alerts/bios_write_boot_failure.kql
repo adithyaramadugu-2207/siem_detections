@@ -1,13 +1,5 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/bios_write_boot_failure.yaral
-// Severity: HIGH | MITRE ATT&CK: T1495 | Placement: SIEM Only
-// Description: An unapproved BIOS write precedes a failed integrity check and halted boot on the same server.
-
-DeviceProcessEvents
-| where EventID =~ "FirmwareBootSequence"
-| where AdditionalExtensions =~ "BIOS"
-| where AdditionalExtensions =~ "completed"
-| where AdditionalExtensions =~ "failed"
-| where AdditionalExtensions =~ "halted"
-| where AdditionalExtensions =~ "unapproved"
-| where (DeviceName matches regex @"(?i).+")
-| project TimeGenerated, DeviceName
+// Family: bios_write_boot_failure
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "hardware.bmc" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^FirmwareBootSequence$")) and (isnotempty(tostring(evt["Component"])) and (tostring(evt["Component"]) matches regex @"(?i)^BIOS$")) and (isnotempty(tostring(evt["WriteResult"])) and (tostring(evt["WriteResult"]) matches regex @"(?i)^completed$")) and (isnotempty(tostring(evt["NextBootIntegrity"])) and (tostring(evt["NextBootIntegrity"]) matches regex @"(?i)^failed$")) and (isnotempty(tostring(evt["BootOutcome"])) and (tostring(evt["BootOutcome"]) matches regex @"(?i)^halted$")) and (isnotempty(tostring(evt["ChangeApproval"])) and (tostring(evt["ChangeApproval"]) matches regex @"(?i)^unapproved$")) and (isnotempty(tostring(evt["DeviceName"])) and (tostring(evt["DeviceName"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

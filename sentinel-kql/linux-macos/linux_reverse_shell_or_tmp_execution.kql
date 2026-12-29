@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/linux_reverse_shell_or_tmp_execution.yaral
-// Severity: HIGH | MITRE ATT&CK: T1059.004 | Placement: SIEM + EDR
-// Description: Linux/macOS Reverse Shell or /tmp Execution
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)^\/(tmp|dev\/shm|var\")
-| project TimeGenerated, DeviceName
+// Family: linux_reverse_shell_or_tmp_execution
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and ((isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)^/(tmp|dev/shm|var/tmp)/")) or (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)(bash\s+-i|/dev/tcp/|nc\s+-e|python.*pty\.spawn)")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

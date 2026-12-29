@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/email-security/email_suspicious_inbox_forwarding_or_hide_rule.yaral
-// Severity: HIGH | MITRE ATT&CK: T1114.003, T1564.008 | Placement: SIEM Only
-// Description: Detects inbox rule creation that forwards mail externally or hides/deletes messages (M365/Exchange/GWS).
-
-// Elastic KQL
-observer.product: /Office 365|M365|Exchange|Google Workspace|Gmail/ AND event.code: /(New-InboxRule|Set-InboxRule|Set-Mailbox|create_filter|forwarding)/ AND message: /(ForwardTo|RedirectTo|DeleteMessage|MoveToFolder.*RSS|MarkAsRead)/
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)Office 365|M365|Exchange|Google Workspace|Gmail)"""
+| GROK d_metadata_product_event_type """(?<hit2>(?i)(New-InboxRule|Set-InboxRule|Set-Mailbox|create_filter|forwarding))"""
+| GROK d_metadata_description """(?<hit3>(?i)(ForwardTo|RedirectTo|DeleteMessage|MoveToFolder.*RSS|MarkAsRead))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

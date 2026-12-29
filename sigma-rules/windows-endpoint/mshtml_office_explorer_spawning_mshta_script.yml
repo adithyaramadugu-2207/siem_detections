@@ -1,42 +1,12 @@
-title: Office or Explorer Spawning mshta or Script Engine with Remote/HTA Payload
-status: experimental
-level: critical
-description: Detects Office applications or explorer.exe spawning mshta.exe or script interpreters with remote/HTA arguments (CVE-2026-21513).
-logsource:
-  category: process_creation
-  product: windows
-detection:
-  selection_parent:
-    ParentImage|endswith:
-      - '\winword.exe'
-      - '\excel.exe'
-      - '\powerpnt.exe'
-      - '\outlook.exe'
-      - '\explorer.exe'
-  selection_child:
-    Image|endswith:
-      - '\mshta.exe'
-      - '\powershell.exe'
-      - '\pwsh.exe'
-      - '\cmd.exe'
-      - '\wscript.exe'
-      - '\cscript.exe'
-      - '\rundll32.exe'
-  selection_cmd:
-    CommandLine|contains:
-      - 'http'
-      - '.hta'
-      - 'javascript:'
-      - 'vbscript:'
-      - '-enc'
-  condition: selection_parent and selection_child and selection_cmd
-falsepositives:
-  - Legitimate signed enterprise login scripts launched by explorer.exe
-tags:
-  - attack.initial_access
-  - attack.t1566
-  - attack.defense_evasion
-  - attack.t1211
-  - attack.execution
-  - attack.t1204
-  - cve.2026-21513
+# Rule name: Office or Explorer launches a script host or utility with URL, HTA or encoded arguments
+# Prerequisites: Sigma backend | Flattened UDM | Windows process creation with hostname, parent and child images and child command line.
+# CVE: No specific CVE mapped
+title: "Office or Explorer launches a script host or utility with URL, HTA or encoded arguments"
+id: "2a323d84-6511-58f5-ab89-723c7c9a636d"
+status: "experimental"
+description: "Office or Explorer launches a script host or utility with URL, HTA or encoded arguments. Investigate as partial evidence. Review login scripts and signed management tools. Check the parent document and child arguments."
+tags: ["attack.t1059"]
+logsource: {"product": "udm"}
+detection: {"selection": {"metadata.event_type": "PROCESS_LAUNCH", "principal.process.file.full_path|re": "(?i)(^|[\\\\/])(winword|excel|powerpnt|outlook|explorer)\\.exe$", "target.process.file.full_path|re": "(?i)(^|[\\\\/])(mshta|powershell|pwsh|cmd|wscript|cscript|rundll32)\\.exe$", "target.process.command_line|re": "(?i)https?://|\\.hta\\b|javascript:|vbscript:|(^|\\s)-(enc|encodedcommand)(\\s|:|$)"}, "condition": "selection"}
+falsepositives: ["Review login scripts and signed management tools. Check the parent document and child arguments."]
+level: "high"

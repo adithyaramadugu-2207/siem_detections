@@ -1,6 +1,5 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/wordpress_get_page_template_lfi_traversal.yaral
-// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
-// Description: PHP traversal in a WordPress pagename request returns HTTP 200 or 302. Investigate as partial evidence. Check scanner schedules and inspect response content. Redirects and custom error pages can match.
-
-// Elastic EQL
-network where (url.full regex "(?i).*(^|[?&])pagename=[^&#]*(%252e%252e|%2e%2e|\.\.)[^&#]*\.php.*")
+FROM dac-normalized-*
+| GROK d_metadata_event_type """(?<hit0>(?i)^NETWORK_HTTP$)"""
+| GROK d_target_url """(?<hit1>(?i)(^|[?&])pagename=[^&#]*(%252e%252e|%2e%2e|\.\.)[^&#]*\.php)"""
+| WHERE (d_source == "udm" AND (((d_metadata_event_type IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_network_http_response_code IS NOT NULL) AND TO_LONG(d_network_http_response_code) == 200) OR ((d_network_http_response_code IS NOT NULL) AND TO_LONG(d_network_http_response_code) == 302)) AND ((d_target_url IS NOT NULL) AND (hit1 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

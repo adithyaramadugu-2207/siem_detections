@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/defender_ui_conflict.yaral
-// Severity: HIGH | MITRE ATT&CK: T1685.003 | Placement: SIEM Only
-// Description: An observed Defender healthy display conflicts with independent disabled protection readings before and after it.
-
-DeviceProcessEvents
-| project TimeGenerated, DeviceName
+// Candidates only. Run events.py finish defender_ui_conflict
+// Family: defender_ui_conflict
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.defender_active_required_hosts"])) and isnotempty(tostring(evt["ref.defender_inactive_readings"])) and isnotempty(tostring(evt["ref.defender_runtime_probes"])) and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.defender_runtime_probes"])) and (tostring(evt["ref.defender_runtime_probes"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.defender_inactive_readings"])) and (tostring(evt["ref.defender_inactive_readings"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.defender_active_required_hosts"])) and (tostring(evt["ref.defender_active_required_hosts"]) matches regex @"(?i)^true$"))))) or (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.defender_ui_protected_readings"])) and isnotempty(tostring(evt["ref.desktop_state_collectors"])) and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.desktop_state_collectors"])) and (tostring(evt["ref.desktop_state_collectors"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.defender_ui_protected_readings"])) and (tostring(evt["ref.defender_ui_protected_readings"]) matches regex @"(?i)^true$"))))) or (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.defender_inactive_readings"])) and isnotempty(tostring(evt["ref.defender_runtime_probes"])) and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.defender_runtime_probes"])) and (tostring(evt["ref.defender_runtime_probes"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.defender_inactive_readings"])) and (tostring(evt["ref.defender_inactive_readings"]) matches regex @"(?i)^true$"))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

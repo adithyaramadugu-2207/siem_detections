@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/identity-saas/idp_conditional_access_policy_modified.yaral
-// Severity: HIGH | MITRE ATT&CK: T1556.009 | Placement: SIEM Only
-// Description: Conditional Access or IdP Policy Modified/Disabled
-
-// Elastic KQL
-observer.product: /Entra|Azure AD|Okta/ AND message: /(Conditional Access|Policy.*deactivated|Update policy|Delete policy)/
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)Entra|Azure AD|Okta)"""
+| GROK d_metadata_description """(?<hit2>(?i)(Conditional Access|Policy.*deactivated|Update policy|Delete policy))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/storage_dlp.yaral
-// Severity: HIGH | MITRE ATT&CK: T1567.002 | Placement: SIEM Only
-// Description: A sensitive outbound file upload to personal cloud storage is allowed.
-
-// Elastic KQL
-rule_name: "sensitive_upload_personal_storage" AND event.outcome: "ALLOW"
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_target_hostname """(?<hit1>.+)"""
+| GROK d_security_result_rule_name """(?<hit2>^sensitive_upload_personal_storage$)"""
+| GROK d_security_result_action """(?<hit3>(?i)^ALLOW$)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_target_hostname IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_security_result_rule_name IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

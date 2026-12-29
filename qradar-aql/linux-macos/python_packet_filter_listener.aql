@@ -1,12 +1,3 @@
--- Source YARA-L: google-secops-yaral/linux-macos/python_packet_filter_listener.yaral
--- Severity: MEDIUM | MITRE ATT&CK: T1205.002 | Placement: SIEM + EDR
--- Description: Python references raw packet filtering alongside subprocess control.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])python3$.*'
-  AND "CommandLine" IMATCHES '.*AF_PACKET.*'
-  AND "CommandLine" IMATCHES '.*SO_ATTACH_FILTER.*'
-  AND "CommandLine" IMATCHES '.*recvfrom\(.*'
-  AND "CommandLine" IMATCHES '.*subprocess.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'linux.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:/python3$).*')) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:AF_PACKET).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:SO_ATTACH_FILTER).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:recvfrom\().*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:subprocess).*')))))

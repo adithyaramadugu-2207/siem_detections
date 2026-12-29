@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/public_gpo_report.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1615 | Placement: SIEM + EDR
-// Description: Group Policy results are exported to public HTML storage.
-
+// Family: public_gpo_report
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])gpresult\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\s+\/h\s+")
-| where (ProcessCommandLine matches regex @"(?i)\\Users\\Public\\")
-| where (ProcessCommandLine matches regex @"(?i)\.html")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\gpresult.exe") and ((ProcessCommandLine contains " /h ") and (ProcessCommandLine contains "\\Users\\Public\\") and (ProcessCommandLine contains ".html")))

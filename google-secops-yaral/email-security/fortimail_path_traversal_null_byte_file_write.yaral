@@ -1,38 +1,46 @@
-// Description: Detects Fortinet FortiMail path-traversal/null-byte HTTP requests correlated with config changes or outbound egress (CVE-2026-104286).
-// CVE: CVE-2026-104286
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-104286
-// MITRE ATT&CK: T1190, T1505
+// Description: FortiMail traversal or null byte request followed by a local change or outbound connection. Investigate as partial evidence. Verify the changed path or destination against scheduled appliance maintenance and routine mail services.
+// CVE: No specific CVE mapped
+// Rule name: FortiMail traversal or null byte request followed by a local change or outbound connection
 // Severity: HIGH
+// MITRE ATT&CK: T1190
+// Enterprise visibility: Partial
+// Prerequisites: FortiMail HTTP and appliance audit logs plus allowed outbound flows. Normalize request target.hostname and subsequent principal.hostname to the same unique appliance name.
+// Required UDM fields: metadata.event_timestamp.seconds, metadata.event_type, metadata.product_name, metadata.vendor_name, network.direction, principal.hostname, principal.ip, target.hostname, target.ip, target.port, target.url
 
 rule fortimail_path_traversal_null_byte_file_write {
   meta:
-    author = "Detection Engineering (@author)"
-    description = "Detects Fortinet FortiMail path-traversal/null-byte HTTP requests correlated with config changes or outbound egress (CVE-2026-104286)."
+    author = "Detection Engineering"
+    description = "FortiMail traversal or null byte request followed by a local change or outbound connection. Investigate as partial evidence. Verify the changed path or destination against scheduled appliance maintenance and routine mail services."
     severity = "HIGH"
-    mitre_attack_tactic = "Initial Access, Persistence"
-    mitre_attack_technique = "T1190, T1505"
-    reference = "CVE-2026-104286"
+    mitre_attack_tactic = "TA0001 Initial Access"
+    mitre_attack_technique = "T1190"
 
   events:
-    $fm.metadata.vendor_name = "Fortinet"
-    $fm.metadata.product_name = /FortiMail/ nocase
-    $fm.target.hostname = $fm_host
-    $fm.target.url = /(\.\.|%2e%2e|%00)/ nocase
-
-    $post.target.hostname = $fm_host
-    ($post.metadata.event_type = /SETTING_MODIFICATION|FILE_CREATION|USER_CREATION/ or
-     ($post.metadata.event_type = "NETWORK_CONNECTION" and $post.network.direction = "OUTBOUND" and $post.target.port != 25))
+    $request.metadata.event_type = "NETWORK_HTTP"
+    $request.metadata.vendor_name = "Fortinet"
+    $request.metadata.product_name = /FortiMail/ nocase
+    $request.target.url = /((\.|%2e){2}(\/|%2f|%5c|\\)|%00)/ nocase
+    $request.target.hostname = $device
+    ((($follow.metadata.event_type = "SETTING_MODIFICATION" or $follow.metadata.event_type = "FILE_CREATION" or $follow.metadata.event_type = "USER_CREATION")) or
+      (($follow.metadata.event_type = "NETWORK_CONNECTION" and
+      $follow.network.direction = "OUTBOUND" and
+      $follow.target.port > 0 and
+      $follow.target.ip != "") and
+      not (($follow.target.port = 25 or $follow.target.port = 465 or $follow.target.port = 587))))
+    $follow.principal.hostname = $device
+    $request.metadata.event_timestamp.seconds < $follow.metadata.event_timestamp.seconds
 
   match:
-    $fm_host over 20m
+    $device over 20m
 
   outcome:
-    $risk_score = 88
-    $src_ips = array_distinct($fm.principal.ip)
-    $urls = array_distinct($fm.target.url)
+    $risk_score = 82
+    $urls = array_distinct($request.target.url)
+    $sources = array_distinct($request.principal.ip)
+    $activity = array_distinct($follow.metadata.event_type)
 
   condition:
-    $fm and $post
+    $request and $follow
 
   options:
     suppression_window = 1h

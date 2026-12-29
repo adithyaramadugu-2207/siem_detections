@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/linux-macos/web_ip_address.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1016 | Placement: SIEM + EDR
-// Description: A web worker directly launches ip to list interface addresses.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|\/)ip$.*") and (process.parent.executable regex "(?i).*(^|\/)(nginx|httpd|apache2|php-fpm)$.*") and (process.command_line regex "(?i).* addr show.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)/ip$)"""
+| GROK d_commandline """(?<hit1>(?i) addr show)"""
+| GROK d_parentimage """(?<hit2>(?i)/nginx$)"""
+| GROK d_parentimage """(?<hit3>(?i)/httpd$)"""
+| GROK d_parentimage """(?<hit4>(?i)/apache2$)"""
+| GROK d_parentimage """(?<hit5>(?i)/php-fpm$)"""
+| WHERE (d_source == "linux.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND (((d_parentimage IS NOT NULL) AND (hit2 IS NOT NULL)) OR ((d_parentimage IS NOT NULL) AND (hit3 IS NOT NULL)) OR ((d_parentimage IS NOT NULL) AND (hit4 IS NOT NULL)) OR ((d_parentimage IS NOT NULL) AND (hit5 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/autoit_downloads_au3_launch.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1059.010 | Placement: SIEM + EDR
-// Description: AutoIt launches with an AU3 script path under Downloads. Verify the resulting state and review the initiating process and user.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])AutoIt3\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\\Downloads\\")
-| where (ProcessCommandLine matches regex @"(?i)\.au3")
-| project TimeGenerated, DeviceName
+// Family: autoit_downloads_au3_launch
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\AutoIt3\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\\Downloads\\")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\.au3")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

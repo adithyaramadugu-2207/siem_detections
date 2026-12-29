@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/registry_script_load.yaral
-// Severity: HIGH | MITRE ATT&CK: T1027.011 | Placement: SIEM + EDR
-// Description: PowerShell references a user registry read, decoding and expression evaluation.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*Get-ItemProperty.*") and (process.command_line regex "(?i).*HKCU:.*") and (process.command_line regex "(?i).*FromBase64String.*") and (process.command_line regex "(?i).*Invoke-Expression.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\powershell\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i)Get-ItemProperty)"""
+| GROK d_commandline """(?<hit2>(?i)HKCU:)"""
+| GROK d_commandline """(?<hit3>(?i)FromBase64String)"""
+| GROK d_commandline """(?<hit4>(?i)Invoke-Expression)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

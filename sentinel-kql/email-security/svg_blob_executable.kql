@@ -1,12 +1,5 @@
-// Source YARA-L: google-secops-yaral/email-security/svg_blob_executable.yaral
-// Severity: HIGH | MITRE ATT&CK: T1027.017 | Placement: SIEM Only
-// Description: An inbound SVG attachment produces a PE download from a locally constructed blob in detonation.
-
-EmailEvents
-| where EventID =~ "InboundAttachmentDetonation"
-| where AdditionalExtensions =~ "image/svg+xml"
-| where AdditionalExtensions =~ "blob"
-| where AdditionalExtensions =~ "download"
-| where AdditionalExtensions =~ "PE"
-| where (SHA256 matches regex @"(?i)^[0-9a-f]{64}$")
-| project TimeGenerated, SHA256
+// Family: svg_blob_executable
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "antivirus.mail_sandbox" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^InboundAttachmentDetonation$")) and (isnotempty(tostring(evt["ParentMime"])) and (tostring(evt["ParentMime"]) matches regex @"(?i)^image/svg\+xml$")) and (isnotempty(tostring(evt["ChildOrigin"])) and (tostring(evt["ChildOrigin"]) matches regex @"(?i)^blob$")) and (isnotempty(tostring(evt["ChildAction"])) and (tostring(evt["ChildAction"]) matches regex @"(?i)^download$")) and (isnotempty(tostring(evt["ChildFormat"])) and (tostring(evt["ChildFormat"]) matches regex @"(?i)^PE$")) and (isnotempty(tostring(evt["ChildSHA256"])) and (tostring(evt["ChildSHA256"]) matches regex @"^[a-fA-F0-9]{64}$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

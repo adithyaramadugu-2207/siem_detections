@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/ransom_wallpaper_change.yaral
-// Severity: HIGH | MITRE ATT&CK: T1491.001 | Placement: SIEM + EDR
-// Description: PowerShell references a decryption themed wallpaper change and desktop refresh.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*Set\-ItemProperty.*") and (process.command_line regex "(?i).*Control Panel\\Desktop.*") and (process.command_line regex "(?i).*WallPaper.*") and (process.command_line regex "(?i).*decrypt.*") and (process.command_line regex "(?i).*UpdatePerUserSystemParameters.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\powershell\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i)Set-ItemProperty)"""
+| GROK d_commandline """(?<hit2>(?i)Control Panel\\Desktop)"""
+| GROK d_commandline """(?<hit3>(?i)WallPaper)"""
+| GROK d_commandline """(?<hit4>(?i)decrypt)"""
+| GROK d_commandline """(?<hit5>(?i)UpdatePerUserSystemParameters)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit5 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

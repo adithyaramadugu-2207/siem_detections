@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/identity-saas/disable_conditional_access.yaral
-// Severity: HIGH | MITRE ATT&CK: T1556.009 | Placement: SIEM Only
-// Description: An Entra policy update includes a new disabled state.
-
-SigninLogs
-| where (DeviceProduct matches regex @"(?i)(Entra|Azure AD)")
-| where (EventID matches regex @"(?i)update conditional access policy")
-| where (AdditionalExtensions matches regex @"(?i)\bnewState\s*[:=]\s*disabled\b")
-| project TimeGenerated, id
+// Family: disable_conditional_access
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)(Entra|Azure AD)")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)update conditional access policy")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)\bnewState\s*[:=]\s*disabled\b"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

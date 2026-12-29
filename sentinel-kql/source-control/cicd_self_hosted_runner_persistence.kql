@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/source-control/cicd_self_hosted_runner_persistence.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098 | Placement: SIEM + EDR
-// Description: CI runner child references account changes or cloud identity commands.
-
-DeviceProcessEvents
-| where (InitiatingProcessFolderPath matches regex @"(?i)(Runner\.Listener|Runner\.Worker|gitlab-runner)")
-| where (ProcessCommandLine matches regex @"(?i)(authorized_keys|useradd|schtasks|aws\s+sts|az\s+account)")
-| project TimeGenerated, DeviceName
+// Family: cicd_self_hosted_runner_persistence
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)(Runner\.Listener|Runner\.Worker|gitlab-runner)")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)(authorized_keys|useradd|schtasks|aws\s+sts|az\s+account)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

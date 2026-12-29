@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/ide_tunnel_service.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1219.001 | Placement: SIEM + EDR
-// Description: VS Code CLI requests persistent remote tunnel service installation.
-
+// Family: ide_tunnel_service
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])code\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)tunnel")
-| where (ProcessCommandLine matches regex @"(?i)service")
-| where (ProcessCommandLine matches regex @"(?i)install")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])code\.exe$") and (ProcessCommandLine matches regex @"(?i)tunnel") and (ProcessCommandLine matches regex @"(?i)service") and (ProcessCommandLine matches regex @"(?i)install"))

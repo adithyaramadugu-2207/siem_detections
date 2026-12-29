@@ -1,12 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/active_setup_shell.yaral
-// Severity: HIGH | MITRE ATT&CK: T1547.014 | Placement: SIEM + EDR
-// Description: An Active Setup component receives a PowerShell startup command.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])reg\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\s+add\s+")
-| where (ProcessCommandLine matches regex @"(?i)\\Active\s+Setup\\Installed\s+Components")
-| where (ProcessCommandLine matches regex @"(?i)\/v\s+StubPath")
-| where (ProcessCommandLine matches regex @"(?i)\s+\/d\s+")
-| where (ProcessCommandLine matches regex @"(?i)powershell\.exe")
-| project TimeGenerated, DeviceName
+// Family: active_setup_shell
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])reg\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\s+add\s+")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\\Active\s+Setup\\Installed\s+Components")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)/v\s+StubPath")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\s+/d\s+")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)powershell\.exe"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

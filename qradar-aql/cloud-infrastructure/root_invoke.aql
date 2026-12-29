@@ -1,10 +1,3 @@
--- Source YARA-L: google-secops-yaral/cloud-infrastructure/root_invoke.yaral
--- Severity: HIGH | MITRE ATT&CK: T1648 | Placement: SIEM Only
--- Description: AWS root identity requests lambda Invoke.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE application = 'lambda.amazonaws.com'
-  AND "EventID" = 'Invoke'
-  AND username IMATCHES '.*^arn:aws:iam::[0-9]{12}:root$.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'aws.cloudtrail' AND ((("d_eventsource" IS NOT NULL) AND ("d_eventsource" IMATCHES '.*(?:^lambda\.amazonaws\.com$).*')) AND (("d_eventname" IS NOT NULL) AND ("d_eventname" IMATCHES '.*(?:^Invoke$).*')) AND (("d_useridentity_arn" IS NOT NULL) AND ("d_useridentity_arn" MATCHES '.*(?:^arn:aws:iam::[0-9]{12}:root$).*'))))

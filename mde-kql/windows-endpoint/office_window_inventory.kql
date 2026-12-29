@@ -1,9 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/office_window_inventory.yaral
-// Severity: LOW | MITRE ATT&CK: T1010 | Placement: SIEM + EDR
-// Description: Office launches a verbose task listing with window information.
-
+// Family: office_window_inventory
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])tasklist\.exe$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\s+\/v")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\tasklist.exe") and ((iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "\\winword.exe") or (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "\\excel.exe") or (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "\\powerpnt.exe") or (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "\\outlook.exe")) and (ProcessCommandLine contains " /v"))

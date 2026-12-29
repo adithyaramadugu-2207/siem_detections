@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/defender_coinminer_verdict.yaral
-// Severity: HIGH | MITRE ATT&CK: T1496.001 | Placement: SIEM Only
-// Description: defender coinminer verdict
-
-// Elastic EQL
-process where (threat_name regex "(?i).*coinminer|cryptominer.*")
+FROM dac-normalized-*
+| GROK d_metadata_id """(?<hit0>.+)"""
+| GROK d_metadata_log_type """(?<hit1>(?i)^MICROSOFT_DEFENDER_ENDPOINT$)"""
+| GROK d_security_result_threat_name """(?<hit2>(?i)coinminer|cryptominer)"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_security_result_threat_name IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

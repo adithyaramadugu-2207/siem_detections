@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/everyone_full_programs.yaral
-// Severity: HIGH | MITRE ATT&CK: T1222.001 | Placement: SIEM + EDR
-// Description: Recursive ACL change under Program Files references Everyone and full access.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])icacls\.exe$.*") and (process.command_line regex "(?i).*\/grant.*") and (process.command_line regex "(?i).*Everyone:F.*") and (process.command_line regex "(?i).*\/T.*") and (process.command_line regex "(?i).*\\Program\s+Files.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\icacls\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i)/grant)"""
+| GROK d_commandline """(?<hit2>(?i)Everyone:F)"""
+| GROK d_commandline """(?<hit3>(?i)/T)"""
+| GROK d_commandline """(?<hit4>(?i)\\Program Files)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

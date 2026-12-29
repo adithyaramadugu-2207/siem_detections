@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/identity-saas/rdp_success_fanout.yaral
-// Severity: HIGH | MITRE ATT&CK: T1021.001 | Placement: SIEM Only
-// Description: One account and IP establish remote interactive logons to four Windows hosts.
-
-index=wineventlog sourcetype="WinEventLog:Security"
-| where signature_id="4624" AND match(_raw, "(?i)\bLogonType\s*[:=]\s*10\b") AND src_ip!="-" AND dest!=""
-| bin _time span=10m
-| stats dc(dest) as metric_val by _time, target_user
-| where metric_val >= 4
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^WINEVTLOG$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^4624$")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)\\bLogonType\\s*[:=]\\s*10\\b")) AND NOT ((isnotnull(d_principal_ip) AND match(d_principal_ip, "^-$"))) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, ".+"))))
+| table _time d_source d_body

@@ -1,13 +1,3 @@
--- Source YARA-L: google-secops-yaral/endpoint-alerts/privileged_service_replacement.yaral
--- Severity: HIGH | MITRE ATT&CK: T1574.010 | Placement: SIEM Only
--- Description: A low-privilege change to a tracked service executable precedes a matching SYSTEM launch by services.exe.
-
--- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 30 MINUTES.
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE username != ''
-  AND username != 'S-1-5-18'
-  AND "SHA256" IMATCHES '.*^[a-f0-9]{64}$.*'
-  AND "ParentImage" IMATCHES '.*^[a-z]:\\windows\\(system32|syswow64)\\services\.exe$.*'
-  AND username = 'S-1-5-18'
-LAST 30 MINUTES
+WHERE (("d_source" = 'udm.normalized' AND (("d_ref_approved_service_digests" IS NOT NULL) AND ("d_ref_confirmed_low_privilege_writes" IS NOT NULL) AND ("d_ref_protected_binary_fim_products" IS NOT NULL) AND ("d_ref_tracked_service_executables" IS NOT NULL) AND ((("d_target_file_sha256" IS NOT NULL) AND ("d_target_file_sha256" MATCHES '.*(?:.+).*')) AND (("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_target_file_full_path" IS NOT NULL) AND ("d_target_file_full_path" MATCHES '.*(?:.+).*')) AND (("d_ref_protected_binary_fim_products" IS NOT NULL) AND ("d_ref_protected_binary_fim_products" IMATCHES '.*(?:^true$).*')) AND (("d_ref_confirmed_low_privilege_writes" IS NOT NULL) AND ("d_ref_confirmed_low_privilege_writes" IMATCHES '.*(?:^true$).*')) AND ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^FILE_MODIFICATION$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^FILE_CREATION$).*'))) AND (("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND NOT ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:^S-1-5-18$).*'))) AND (("d_ref_tracked_service_executables" IS NOT NULL) AND ("d_ref_tracked_service_executables" IMATCHES '.*(?:^true$).*')) AND (("d_target_file_sha256" IS NOT NULL) AND ("d_target_file_sha256" MATCHES '.*(?:^[a-f0-9]{64}$).*')) AND (("d_ref_approved_service_digests" IS NOT NULL) AND ("d_ref_approved_service_digests" IMATCHES '.*(?:^false$).*'))))) OR ("d_source" = 'udm.normalized' AND ((("d_target_process_file_sha256" IS NOT NULL) AND ("d_target_process_file_sha256" MATCHES '.*(?:.+).*')) AND (("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) AND (("d_principal_process_file_full_path" IS NOT NULL) AND ("d_principal_process_file_full_path" IMATCHES '.*(?:^[a-z]:\\windows\\(system32|syswow64)\\services\.exe$).*')) AND (("d_target_user_userid" IS NOT NULL) AND ("d_target_user_userid" MATCHES '.*(?:^S-1-5-18$).*')))))

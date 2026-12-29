@@ -1,11 +1,3 @@
--- Source YARA-L: google-secops-yaral/ai-ml-threats/ai_vector_bulk_read.yaral
--- Severity: HIGH | MITRE ATT&CK: T1213.006 | Placement: SIEM Only
--- Description: An actor outside the approved vector readers makes at least 20 direct vector read or list requests in ten minutes.
-
-SELECT username, UNIQUECOUNT(id) AS metric_val
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE application = 's3vectors.amazonaws.com'
-  AND "EventID" IMATCHES '.*^(GetVectors|ListVectors)$.*'
-GROUP BY username
-HAVING metric_val >= 20
-LAST 10 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND (("d_ref_ai_vector_readers" IS NOT NULL) AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^AWS_CLOUDTRAIL$).*')) AND (("d_target_application" IS NOT NULL) AND ("d_target_application" MATCHES '.*(?:^s3vectors\.amazonaws\.com$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^(GetVectors|ListVectors)$).*')) AND (("d_ref_ai_vector_readers" IS NOT NULL) AND ("d_ref_ai_vector_readers" IMATCHES '.*(?:^false$).*')))))

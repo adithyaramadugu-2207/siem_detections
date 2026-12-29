@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/webdav_shortcut_icon.yaral
-// Severity: HIGH | MITRE ATT&CK: T1187 | Placement: SIEM + EDR
-// Description: PowerShell references saving a shortcut with a WebDAV icon path.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*CreateShortcut.*") and (process.command_line regex "(?i).*\.lnk.*") and (process.command_line regex "(?i).*IconLocation.*") and (process.command_line regex "(?i).*@SSL.*") and (process.command_line regex "(?i).*DavWWWRoot.*") and (process.command_line regex "(?i).*\.Save\(.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\powershell\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i)CreateShortcut)"""
+| GROK d_commandline """(?<hit2>(?i)\.lnk)"""
+| GROK d_commandline """(?<hit3>(?i)IconLocation)"""
+| GROK d_commandline """(?<hit4>(?i)@SSL)"""
+| GROK d_commandline """(?<hit5>(?i)DavWWWRoot)"""
+| GROK d_commandline """(?<hit6>(?i)\.Save\()"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit6 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

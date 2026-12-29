@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/user_logon_script.yaral
-// Severity: HIGH | MITRE ATT&CK: T1037.001 | Placement: SIEM + EDR
-// Description: Registry console requests a user logon script assignment.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])reg\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\s+add\s+")
-| where (ProcessCommandLine matches regex @"(?i)\s+\/d\s+")
-| where (ProcessCommandLine matches regex @"(?i)\\Environment")
-| where (ProcessCommandLine matches regex @"(?i)\/v\s+UserInitMprLogonScript")
-| project TimeGenerated, DeviceName
+// Family: user_logon_script
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])reg\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\s+add\s+")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\s+/d\s+")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\\Environment")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)/v\s+UserInitMprLogonScript"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

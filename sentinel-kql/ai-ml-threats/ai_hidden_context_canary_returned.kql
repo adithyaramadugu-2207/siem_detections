@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_hidden_context_canary_returned.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: A gateway permits a model response containing a protected system instruction canary.
-
-CommonSecurityLog
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, DeviceProduct
+// Family: ai_hidden_context_canary_returned
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.ai_context_canary_rules"])) and isnotempty(tostring(evt["ref.ai_gateway_products"])) and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.ai_gateway_products"])) and (tostring(evt["ref.ai_gateway_products"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.ai_context_canary_rules"])) and (tostring(evt["ref.ai_context_canary_rules"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

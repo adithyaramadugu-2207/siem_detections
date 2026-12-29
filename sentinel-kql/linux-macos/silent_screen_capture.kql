@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/silent_screen_capture.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1113 | Placement: SIEM + EDR
-// Description: Silent screen capture targets temporary PNG storage.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])screencapture$")
-| where (ProcessCommandLine matches regex @"(?i)\s+-x\s+")
-| where (ProcessCommandLine matches regex @"(?i)\")
-| where (ProcessCommandLine matches regex @"(?i)\.png")
-| project TimeGenerated, DeviceName
+// Family: silent_screen_capture
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "macos.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)/screencapture$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) -x ")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/tmp/")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\.png")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

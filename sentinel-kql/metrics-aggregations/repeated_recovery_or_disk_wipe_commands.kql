@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/repeated_recovery_or_disk_wipe_commands.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1490 | Placement: SIEM Only
-// Description: One host runs at least three recovery or disk wipe commands with at least two distinct command lines in ten minutes. Verify shadow copy, backup catalog, recovery setting and free space changes.
-
-DeviceProcessEvents
-| where (ProcessCommandLine matches regex @"(?i)(vssadmin.*delete\s+shadows|wmic.*shadowcopy\s+delete|wbadmin\s+delete\s+catalog|bcdedit.*recoveryenabled\s+no|cipher\s+\/w)")
-| summarize MetricVal = count() by DeviceName, bin(TimeGenerated, 10m)
-| where MetricVal >= 3
+// Candidates only. Run events.py finish repeated_recovery_or_disk_wipe_commands
+// Family: repeated_recovery_or_disk_wipe_commands
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)(vssadmin.*delete\s+shadows|wmic.*shadowcopy\s+delete|wbadmin\s+delete\s+catalog|bcdedit.*recoveryenabled\s+no|cipher\s+/w)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

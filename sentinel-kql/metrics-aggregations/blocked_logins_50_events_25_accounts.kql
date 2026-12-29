@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/blocked_logins_50_events_25_accounts.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: One IP generates at least 50 blocked logins across 25 or more accounts in ten minutes. Investigate credential stuffing and shared authentication gateways.
-
-CommonSecurityLog
-| where DeviceAction =~ "BLOCK"
-| summarize MetricVal = count() by SrcIpAddr, bin(TimeGenerated, 10m)
-| where MetricVal >= 50
+// Candidates only. Run events.py finish blocked_logins_50_events_25_accounts
+// Family: blocked_logins_50_events_25_accounts
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^BLOCK$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

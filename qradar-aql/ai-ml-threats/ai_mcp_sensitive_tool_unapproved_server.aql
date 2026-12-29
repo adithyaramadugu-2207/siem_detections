@@ -1,9 +1,3 @@
--- Source YARA-L: google-secops-yaral/ai-ml-threats/ai_mcp_sensitive_tool_unapproved_server.yaral
--- Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
--- Description: An MCP gateway allowed a sensitive tool call to a server outside the approved inventory.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'tools/call'
-  AND "Action" = 'ALLOW'
-LAST 5 MINUTES
+WHERE ("d_source" = 'ai_ml.audit' AND (("d_ref_ai_approved_mcp_hosts" IS NOT NULL) AND ("d_ref_ai_mcp_products" IS NOT NULL) AND ("d_ref_ai_sensitive_tools" IS NOT NULL) AND ((("d_ref_ai_mcp_products" IS NOT NULL) AND ("d_ref_ai_mcp_products" IMATCHES '.*(?:^true$).*')) AND (("d_ref_ai_sensitive_tools" IS NOT NULL) AND ("d_ref_ai_sensitive_tools" IMATCHES '.*(?:^true$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" IMATCHES '.*(?:^tools/call$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*')) AND (("d_ref_ai_approved_mcp_hosts" IS NOT NULL) AND ("d_ref_ai_approved_mcp_hosts" IMATCHES '.*(?:^false$).*')))))

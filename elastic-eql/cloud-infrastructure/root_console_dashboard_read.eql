@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/root_console_dashboard_read.yaral
-// Severity: HIGH | MITRE ATT&CK: T1538 | Placement: SIEM Only
-// Description: CloudTrail records a successful CloudWatch dashboard read using root console session credentials.
-
-// Elastic KQL
-event.code: "GetDashboard" AND AdditionalExtensions: "monitoring.amazonaws.com" AND AdditionalExtensions: "Root" AND AdditionalExtensions: "true" AND AdditionalExtensions: "success" AND user.name: /^arn:aws:iam::[0-9]{12}:root$/ AND observer.product: "AWS CloudTrail"
+FROM dac-normalized-*
+| GROK d_eventname """(?<hit0>(?i)^GetDashboard$)"""
+| GROK d_eventsource """(?<hit1>(?i)^monitoring\.amazonaws\.com$)"""
+| GROK d_useridentity_type """(?<hit2>(?i)^Root$)"""
+| GROK d_sessioncredentialfromconsole """(?<hit3>(?i)^true$)"""
+| GROK d_readresult """(?<hit4>(?i)^success$)"""
+| GROK d_useridentity_arn """(?<hit5>^arn:aws:iam::[0-9]{12}:root$)"""
+| GROK d_requestparameters_dashboardname """(?<hit6>.+)"""
+| WHERE (d_source == "aws.cloudtrail" AND (((d_eventname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_eventsource IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_useridentity_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_sessioncredentialfromconsole IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_readresult IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_useridentity_arn IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_requestparameters_dashboardname IS NOT NULL) AND (hit6 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

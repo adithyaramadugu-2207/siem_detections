@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/identity-saas/restricted_space_export.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1213.001 | Placement: SIEM Only
-// Description: Confluence records a restricted space export by an actor outside the approved exporter inventory.
-
-// Elastic KQL
-event.code: "Space export" AND AdditionalExtensions: "restricted" AND AdditionalExtensions: "unapproved" AND user.name: /.+/ AND observer.product: "Confluence"
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^Space export$)"""
+| GROK d_spacesensitivity """(?<hit1>(?i)^restricted$)"""
+| GROK d_exportapproval """(?<hit2>(?i)^unapproved$)"""
+| GROK d_actorid """(?<hit3>.+)"""
+| GROK d_spacekey """(?<hit4>.+)"""
+| WHERE (d_source == "confluence.audit" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_spacesensitivity IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_exportapproval IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_actorid IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_spacekey IS NOT NULL) AND (hit4 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

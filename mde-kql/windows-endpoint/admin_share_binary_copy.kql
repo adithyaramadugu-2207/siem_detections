@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/admin_share_binary_copy.yaral
-// Severity: HIGH | MITRE ATT&CK: T1570 | Placement: SIEM + EDR
-// Description: Robocopy references recursive executable copying and a Windows administrative share.
-
+// Family: admin_share_binary_copy
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])robocopy\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\\ADMIN\$")
-| where (ProcessCommandLine matches regex @"(?i)\*\.exe")
-| where (ProcessCommandLine matches regex @"(?i)\s+\/s")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\robocopy.exe") and ((ProcessCommandLine contains "\\ADMIN$") and (ProcessCommandLine contains "*.exe") and (ProcessCommandLine contains " /s")))

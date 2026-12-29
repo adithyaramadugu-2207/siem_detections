@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/identity-saas/gpo_extension_change.yaral
-// Severity: HIGH | MITRE ATT&CK: T1484.001 | Placement: SIEM Only
-// Description: A Group Policy object has a path or extension attribute modified.
-
-SecurityEvent
-| where EventID =~ "5136"
-| where (AdditionalExtensions matches regex @"(?i)\bgroupPolicyContainer\b")
-| where (AdditionalExtensions matches regex @"(?i)\b(gPCFileSysPath|gPCMachineExtensionNames|gPCUserExtensionNames)\b")
-| project TimeGenerated, AccountName
+// Family: gpo_extension_change
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^WINEVTLOG$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^5136$")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)\bgroupPolicyContainer\b")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)\b(gPCFileSysPath|gPCMachineExtensionNames|gPCUserExtensionNames)\b"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

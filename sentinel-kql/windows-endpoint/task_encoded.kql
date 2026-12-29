@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/task_encoded.yaral
-// Severity: HIGH | MITRE ATT&CK: T1053.005 | Placement: SIEM + EDR
-// Description: Task Scheduler receives a task creation command referencing encoded PowerShell.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])schtasks\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\/create.*powershell.* \-enc")
-| project TimeGenerated, DeviceName
+// Family: task_encoded
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])schtasks\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)/create.*powershell.* \-enc"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

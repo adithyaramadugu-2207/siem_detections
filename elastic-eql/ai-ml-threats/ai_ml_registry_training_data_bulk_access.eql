@@ -1,9 +1,8 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_ml_registry_training_data_bulk_access.yaral
-// Severity: HIGH | MITRE ATT&CK: T1530 | Placement: SIEM Only
-// Description: An actor outside approved ML readers requests at least 15 distinct training or model artifacts.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-*
-| WHERE (cloud.account.id RLIKE "(?i).*(^|[\/_-])(training|corpus|weights|checkpoints|feature.store|model.registry)([\/_.-]|$).*") AND (event.code RLIKE "(?i).*^(GetObject|storage\.objects\.get|DownloadModel)$.*") AND event.outcome == "BLOCK"
-| STATS metric_val = COUNT_DISTINCT(cloud.account.id) BY user.name, bucket = DATE_TRUNC(10 minutes, @timestamp)
-| WHERE metric_val >= 15
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_ref_ai_approved_readers """(?<hit1>(?i)^false$)"""
+| GROK d_target_resource_name """(?<hit2>(?i)(^|[/_-])(training|corpus|weights|checkpoints|feature.store|model.registry)([/_.-]|$))"""
+| GROK d_metadata_product_event_type """(?<hit3>^(GetObject|storage\.objects\.get|DownloadModel)$)"""
+| GROK d_security_result_action """(?<hit4>(?i)^BLOCK$)"""
+| WHERE (d_source == "udm.normalized" AND ((d_ref_ai_approved_readers IS NOT NULL) AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_ref_ai_approved_readers IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_resource_name IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit3 IS NOT NULL)) AND NOT (((d_security_result_action IS NOT NULL) AND (hit4 IS NOT NULL))))))
+| KEEP @timestamp, d_source, d_body

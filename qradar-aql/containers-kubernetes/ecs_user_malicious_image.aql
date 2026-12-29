@@ -1,15 +1,3 @@
--- Source YARA-L: google-secops-yaral/containers-kubernetes/ecs_user_malicious_image.yaral
--- Severity: HIGH | MITRE ATT&CK: T1204.003 | Placement: SIEM Only
--- Description: An interactive ECS RunTask request starts a container whose exact image digest has a malicious verdict.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "ObjectName", sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'EcsContainerStart'
-  AND AdditionalExtensions = 'RunTask'
-  AND AdditionalExtensions = 'interactive_user'
-  AND AdditionalExtensions = 'RUNNING'
-  AND AdditionalExtensions = 'malicious'
-  AND "ObjectName" IMATCHES '.*.+.*'
-  AND username IMATCHES '.*.+.*'
-  AND AdditionalExtensions IMATCHES '.*^sha256:[a-f0-9]{64}$.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'aws.ecs' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^EcsContainerStart$).*')) AND (("d_apiaction" IS NOT NULL) AND ("d_apiaction" IMATCHES '.*(?:^RunTask$).*')) AND (("d_initiator" IS NOT NULL) AND ("d_initiator" IMATCHES '.*(?:^interactive_user$).*')) AND (("d_containerstatus" IS NOT NULL) AND ("d_containerstatus" IMATCHES '.*(?:^RUNNING$).*')) AND (("d_imageverdict" IS NOT NULL) AND ("d_imageverdict" IMATCHES '.*(?:^malicious$).*')) AND (("d_taskarn" IS NOT NULL) AND ("d_taskarn" MATCHES '.*(?:.+).*')) AND (("d_actorid" IS NOT NULL) AND ("d_actorid" MATCHES '.*(?:.+).*')) AND (("d_imagedigest" IS NOT NULL) AND ("d_imagedigest" MATCHES '.*(?:^sha256:[a-f0-9]{64}$).*'))))

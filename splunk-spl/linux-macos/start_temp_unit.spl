@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/linux-macos/start_temp_unit.yaral
-// Severity: HIGH | MITRE ATT&CK: T1569.003 | Placement: SIEM + EDR
-// Description: Systemctl requests immediate enablement of a temporary service unit.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])systemctl$") AND match(process, "(?i)\s+enable\s+") AND match(process, "(?i)--now") AND match(process, "(?i)\") AND match(process, "(?i)\.service")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="linux.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)/systemctl$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i) enable ")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)--now")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)/tmp/")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\.service")))))
+| table _time d_source d_body

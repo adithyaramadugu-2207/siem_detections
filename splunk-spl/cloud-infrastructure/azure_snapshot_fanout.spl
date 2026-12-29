@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/azure_snapshot_fanout.yaral
-// Severity: HIGH | MITRE ATT&CK: T1578.001 | Placement: SIEM Only
-// Description: Azure requests writes to five distinct snapshot resources within ten minutes.
-
-index=* (sourcetype="aws:cloudtrail" OR sourcetype="azure:aad:audit" OR sourcetype="google:gcp:pubsub:message")
-| where match(signature_id, "(?i)^Microsoft\.Compute\/snapshots\/write$") AND object!=""
-| bin _time span=10m
-| stats dc(object) as metric_val by _time, user
-| where metric_val >= 5
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^AZURE_ACTIVITY$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)^Microsoft\\.Compute/snapshots/write$")) AND (isnotnull(d_target_resource_name) AND match(d_target_resource_name, ".+"))))
+| table _time d_source d_body

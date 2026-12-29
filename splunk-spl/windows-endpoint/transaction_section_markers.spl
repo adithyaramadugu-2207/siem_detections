@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/transaction_section_markers.yaral
-// Severity: HIGH | MITRE ATT&CK: T1055.013 | Placement: SIEM + EDR
-// Description: PowerShell references transacted file access, section creation, rollback and native process creation together.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])powershell\.exe$") AND match(process, "(?i)CreateFileTransacted") AND match(process, "(?i)NtCreateSection") AND match(process, "(?i)RollbackTransaction") AND match(process, "(?i)::NtCreateProcessEx\(")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(^|[\\\\/])powershell\\.exe$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)CreateFileTransacted")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)NtCreateSection")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)RollbackTransaction")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)::NtCreateProcessEx\\("))))
+| table _time d_source d_body

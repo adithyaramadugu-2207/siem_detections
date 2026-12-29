@@ -1,9 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/msbuild_temp_project.yaral
-// Severity: HIGH | MITRE ATT&CK: T1127.001 | Placement: SIEM + EDR
-// Description: MSBuild references a project under a temporary Windows path.
-
+// Family: msbuild_temp_project
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])MSBuild\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\\Temp")
-| where (ProcessCommandLine matches regex @"(?i)\.proj")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])MSBuild\.exe$") and (ProcessCommandLine matches regex @"(?i)\\Temp") and (ProcessCommandLine matches regex @"(?i)\.proj"))

@@ -1,16 +1,3 @@
--- Source YARA-L: google-secops-yaral/dns/dns_rapid_asn_rotation.yaral
--- Severity: MEDIUM | MITRE ATT&CK: T1568.001 | Placement: SIEM Only
--- Description: Short lived DNS answers rotate across many addresses and networks in ten minutes outside known delivery providers.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "DestinationHost", sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'DnsAnswerWindow'
-  AND AdditionalExtensions = '10m'
-  AND AdditionalExtensions = 'non_cdn'
-  AND AdditionalExtensions = 'A'
-  AND "DestinationHost" IMATCHES '.*.+.*'
-  AND AdditionalExtensions IMATCHES '.*^([2-9][0-9]|[1-9][0-9]{2,})$.*'
-  AND AdditionalExtensions IMATCHES '.*^([5-9]|[1-9][0-9]+)$.*'
-  AND AdditionalExtensions IMATCHES '.*^([1-9]|[1-5][0-9]|60)$.*'
-  AND AdditionalExtensions IMATCHES '.*^([4-9]|[1-9][0-9]+)$.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'dns.resolver_summary' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^DnsAnswerWindow$).*')) AND (("d_window" IS NOT NULL) AND ("d_window" IMATCHES '.*(?:^10m$).*')) AND (("d_providerclass" IS NOT NULL) AND ("d_providerclass" IMATCHES '.*(?:^non_cdn$).*')) AND (("d_recordtype" IS NOT NULL) AND ("d_recordtype" IMATCHES '.*(?:^A$).*')) AND (("d_queryname" IS NOT NULL) AND ("d_queryname" MATCHES '.*(?:.+).*')) AND (("d_distinctips" IS NOT NULL) AND ("d_distinctips" MATCHES '.*(?:^([2-9][0-9]|[1-9][0-9]{2,})$).*')) AND (("d_distinctasns" IS NOT NULL) AND ("d_distinctasns" MATCHES '.*(?:^([5-9]|[1-9][0-9]+)$).*')) AND (("d_maxttl" IS NOT NULL) AND ("d_maxttl" MATCHES '.*(?:^([1-9]|[1-5][0-9]|60)$).*')) AND (("d_changedsets" IS NOT NULL) AND ("d_changedsets" MATCHES '.*(?:^([4-9]|[1-9][0-9]+)$).*'))))

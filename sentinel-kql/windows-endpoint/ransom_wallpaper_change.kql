@@ -1,12 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/ransom_wallpaper_change.yaral
-// Severity: HIGH | MITRE ATT&CK: T1491.001 | Placement: SIEM + EDR
-// Description: PowerShell references a decryption themed wallpaper change and desktop refresh.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)Set\-ItemProperty")
-| where (ProcessCommandLine matches regex @"(?i)Control Panel\\Desktop")
-| where (ProcessCommandLine matches regex @"(?i)WallPaper")
-| where (ProcessCommandLine matches regex @"(?i)decrypt")
-| where (ProcessCommandLine matches regex @"(?i)UpdatePerUserSystemParameters")
-| project TimeGenerated, DeviceName
+// Family: ransom_wallpaper_change
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\powershell\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Set-ItemProperty")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Control Panel\\Desktop")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)WallPaper")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)decrypt")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)UpdatePerUserSystemParameters")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

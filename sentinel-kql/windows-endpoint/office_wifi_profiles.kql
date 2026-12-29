@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/office_wifi_profiles.yaral
-// Severity: LOW | MITRE ATT&CK: T1016.002 | Placement: SIEM + EDR
-// Description: Office starts saved wireless profile enumeration.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])netsh\.exe$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)wlan\s+show\s+profiles")
-| project TimeGenerated, DeviceName
+// Family: office_wifi_profiles
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\netsh\.exe$")) and ((isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\winword\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\excel\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\powerpnt\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\outlook\.exe$"))) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)wlan show profiles"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

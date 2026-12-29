@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/containers-kubernetes/container_interactive_exec.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1059.013 | Placement: SIEM + EDR
-// Description: Kubectl requests an interactive shell in the system namespace.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])kubectl$.*") and (process.command_line regex "(?i).*\s+exec\s+.*") and (process.command_line regex "(?i).*\s+-it\s+.*") and (process.command_line regex "(?i).*--\s+\/bin\/sh.*") and (process.command_line regex "(?i).*\s+-n\s+kube-system.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)/kubectl$)"""
+| GROK d_commandline """(?<hit1>(?i) exec )"""
+| GROK d_commandline """(?<hit2>(?i) -it )"""
+| GROK d_commandline """(?<hit3>(?i)-- /bin/sh)"""
+| GROK d_commandline """(?<hit4>(?i) -n kube-system)"""
+| WHERE (d_source == "linux.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

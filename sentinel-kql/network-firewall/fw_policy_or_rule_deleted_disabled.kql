@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/network-firewall/fw_policy_or_rule_deleted_disabled.yaral
-// Severity: HIGH | MITRE ATT&CK: T1686 | Placement: SIEM Only
-// Description: Firewall Security Policy Disabled or Deleted
-
-CommonSecurityLog
-| where (AdditionalExtensions matches regex @"(?i)(policy.*delete|rule.*disable|any-any.*allow|nat.*modify)")
-| project TimeGenerated, AccountName
+// Family: fw_policy_or_rule_deleted_disabled
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^SETTING_MODIFICATION$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^SYSTEM_AUDIT_LOG_WIPE$"))) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)(policy.*delete|rule.*disable|any-any.*allow|nat.*modify)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

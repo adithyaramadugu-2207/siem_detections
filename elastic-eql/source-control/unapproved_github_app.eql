@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/source-control/unapproved_github_app.yaral
-// Severity: HIGH | MITRE ATT&CK: T1671 | Placement: SIEM Only
-// Description: An unexpected actor installs an unapproved GitHub App in a protected organization.
-
-// Elastic KQL
-event.code: "integration_installation.create"
+FROM dac-normalized-*
+| GROK d_target_resource_name """(?<hit0>.+)"""
+| GROK d_principal_user_userid """(?<hit1>.+)"""
+| GROK d_target_administrative_domain """(?<hit2>.+)"""
+| GROK d_ref_github_org_audit_sources """(?<hit3>(?i)^true$)"""
+| GROK d_metadata_product_event_type """(?<hit4>^integration_installation\.create$)"""
+| GROK d_ref_protected_github_orgs """(?<hit5>(?i)^true$)"""
+| GROK d_ref_approved_github_app_ids """(?<hit6>(?i)^false$)"""
+| GROK d_ref_github_integration_admins """(?<hit7>(?i)^false$)"""
+| WHERE (d_source == "udm.normalized" AND ((d_ref_approved_github_app_ids IS NOT NULL) AND (d_ref_github_integration_admins IS NOT NULL) AND (d_ref_github_org_audit_sources IS NOT NULL) AND (d_ref_protected_github_orgs IS NOT NULL) AND (((d_target_resource_name IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_user_userid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_administrative_domain IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_github_org_audit_sources IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_ref_protected_github_orgs IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_ref_approved_github_app_ids IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_ref_github_integration_admins IS NOT NULL) AND (hit7 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

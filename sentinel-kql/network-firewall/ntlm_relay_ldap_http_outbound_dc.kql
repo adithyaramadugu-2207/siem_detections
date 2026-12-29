@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/network-firewall/ntlm_relay_ldap_http_outbound_dc.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: Repeated domain controller connections to HTTP or SMB ports.
-
-CommonSecurityLog
-| where (DeviceName matches regex @"(?i)(^dc|dc0|adfs)")
-| summarize MetricVal = count() by SrcIpAddr, bin(TimeGenerated, 10m)
-| where MetricVal >= 3
+// Candidates only. Run events.py finish ntlm_relay_ldap_http_outbound_dc
+// Family: ntlm_relay_ldap_http_outbound_dc
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["target.ip"])) and (tostring(evt["target.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @"(?i)(^dc|dc0|adfs)")) and ((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 80) or (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 445) or (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 8080))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

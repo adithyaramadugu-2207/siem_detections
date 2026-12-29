@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/dns/dns_direct_outbound_port_53_bypass.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: Direct Outbound Port 53 Bypassing Internal DNS Servers
-
-DnsEvents
-| where CommunicationDirection =~ "OUTBOUND"
-| project TimeGenerated, SrcIpAddr
+// Family: dns_direct_outbound_port_53_bypass
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.unapproved_resolvers"])) and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^OUTBOUND$")) and (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 53) and (isnotempty(tostring(evt["ref.unapproved_resolvers"])) and (tostring(evt["ref.unapproved_resolvers"]) matches regex @"(?i)^true$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

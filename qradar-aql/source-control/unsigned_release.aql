@@ -1,9 +1,3 @@
--- Source YARA-L: google-secops-yaral/source-control/unsigned_release.yaral
--- Severity: HIGH | MITRE ATT&CK: T1195.002 | Placement: SIEM Only
--- Description: A production deployment admits an artifact whose provenance check failed.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "ObjectName", sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE rule_name = 'production_release_invalid_provenance'
-  AND "Action" = 'ALLOW'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_target_resource_name" IS NOT NULL) AND ("d_target_resource_name" MATCHES '.*(?:.+).*')) AND (("d_security_result_rule_name" IS NOT NULL) AND ("d_security_result_rule_name" MATCHES '.*(?:^production_release_invalid_provenance$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*'))))

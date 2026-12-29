@@ -1,12 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/public_image_relocation.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1070.010 | Placement: SIEM + EDR
-// Description: PowerShell references moving and launching an executable across public and temporary locations.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)Move-Item")
-| where (ProcessCommandLine matches regex @"(?i)\\Users\\Public")
-| where (ProcessCommandLine matches regex @"(?i)AppData\\Local\\Temp")
-| where (ProcessCommandLine matches regex @"(?i)\.exe")
-| where (ProcessCommandLine matches regex @"(?i)Start-Process")
-| project TimeGenerated, DeviceName
+// Family: public_image_relocation
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\powershell\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Move-Item")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\\Users\\Public")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)AppData\\Local\\Temp")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\.exe")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Start-Process")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

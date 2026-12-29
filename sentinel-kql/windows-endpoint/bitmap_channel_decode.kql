@@ -1,12 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/bitmap_channel_decode.yaral
-// Severity: HIGH | MITRE ATT&CK: T1001.002 | Placement: SIEM + EDR
-// Description: PowerShell combines downloaded data with bitmap bit extraction and dynamic execution.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)System\.Drawing\.Bitmap")
-| where (ProcessCommandLine matches regex @"(?i)GetPixel")
-| where (ProcessCommandLine matches regex @"(?i) -band 1")
-| where (ProcessCommandLine matches regex @"(?i)DownloadData")
-| where (ProcessCommandLine matches regex @"(?i)Invoke-Expression")
-| project TimeGenerated, DeviceName
+// Family: bitmap_channel_decode
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\powershell\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)System\.Drawing\.Bitmap")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)GetPixel")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) -band 1")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)DownloadData")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Invoke-Expression")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

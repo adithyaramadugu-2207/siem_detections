@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/public_named_stream.yaral
-// Severity: HIGH | MITRE ATT&CK: T1564.004 | Placement: SIEM + EDR
-// Description: PowerShell references a named file stream in shared storage.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])powershell\.exe$") AND match(process, "(?i)Set-Content") AND match(process, "(?i)\s+-Stream\s+") AND match(process, "(?i)\\Users\\Public")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\powershell\\.exe$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i)Set-Content")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i) -Stream ")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\\\Users\\\\Public")))))
+| table _time d_source d_body

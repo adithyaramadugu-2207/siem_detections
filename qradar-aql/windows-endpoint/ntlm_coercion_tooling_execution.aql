@@ -1,8 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/ntlm_coercion_tooling_execution.yaral
--- Severity: CRITICAL | MITRE ATT&CK: T1187, T1557.001 | Placement: SIEM + EDR
--- Description: Process arguments reference forced authentication or relay tooling.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "CommandLine" IMATCHES '.*(PetitPotam|SpoolSample|DFSCoerce|ShadowCoerce|ntlmrelayx|krbrelayx).*'
-LAST 10 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:(PetitPotam|SpoolSample|DFSCoerce|ShadowCoerce|ntlmrelayx|krbrelayx)).*'))))

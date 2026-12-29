@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_vertex_model_export.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1530 | Placement: SIEM Only
-// Description: A principal requests export of a Vertex AI model.
-
-index=*
-| where match(signature_id, "(?i)^(google\.cloud\.aiplatform\.v1(beta1)?\.ModelService\.ExportModel)$")
-| bin _time span=10m
-| stats dc(id) as metric_val by _time, user
-| where metric_val >= 1
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^GCP_CLOUDAUDIT$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^(google\\.cloud\\.aiplatform\\.v1(beta1)?\\.ModelService\\.ExportModel)$"))))
+| table _time d_source d_body

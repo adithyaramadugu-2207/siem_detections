@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/http_small_sends_to_15_selected_tld_hosts.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: One IP contacts at least 15 hostnames on selected top-level domains with HTTP sends averaging under 4 KiB. Review the 15-minute window for automated traffic and verify domain reputation.
-
-CommonSecurityLog
-| where (RemoteComputerName matches regex @"(?i)\.(top|xyz|tk|ml|ga|cf|zip|click|rest)$")
-| where SentBytes > 0
-| summarize MetricVal = count() by SrcIpAddr, bin(TimeGenerated, 15m)
-| where MetricVal < 4096
+// Candidates only. Run events.py finish http_small_sends_to_15_selected_tld_hosts
+// Family: http_small_sends_to_15_selected_tld_hosts
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @"(?i)\.(top|xyz|tk|ml|ga|cf|zip|click|rest)$")) and (isnotempty(tostring(evt["network.sent_bytes"])) and tolong(tostring(evt["network.sent_bytes"])) > 0)))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

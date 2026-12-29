@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/email-security/mail_vba_stomping.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1564.007 | Placement: SIEM Only
-// Description: An inbound Office attachment has an olevba VBA Stomping finding.
-
-EmailEvents
-| where DeviceProduct =~ "olevba"
-| where EventID =~ "InboundAttachment"
-| where rule_name =~ "VBA Stomping"
-| where (SHA256 matches regex @"(?i)^[0-9a-f]{64}$")
-| project TimeGenerated, SHA256
+// Family: mail_vba_stomping
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "olevba.email" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^InboundAttachment$")) and (isnotempty(tostring(evt["Keyword"])) and (tostring(evt["Keyword"]) matches regex @"(?i)^VBA Stomping$")) and (isnotempty(tostring(evt["SHA256"])) and (tostring(evt["SHA256"]) matches regex @"^[0-9a-fA-F]{64}$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

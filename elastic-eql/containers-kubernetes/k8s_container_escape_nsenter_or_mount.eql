@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/containers-kubernetes/k8s_container_escape_nsenter_or_mount.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1611 | Placement: SIEM + EDR
-// Description: Container Escape Attempt via nsenter or chroot
-
-// Elastic EQL
-process where (process.executable regex "(?i).*\/(nsenter|chroot)$.*") and (process.command_line regex "(?i).*(--mount|--pid|--target\s+1).*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)/(nsenter|chroot)$)"""
+| GROK d_target_process_command_line """(?<hit3>(--mount|--pid|--target\s+1))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,14 +1,5 @@
-// Source YARA-L: google-secops-yaral/network-firewall/intruder_closes_entry.yaral
-// Severity: HIGH | MITRE ATT&CK: T1668 | Placement: SIEM Only
-// Description: An intruder disables the original entry service while retaining a separate session.
-
-CommonSecurityLog
-| where EventID =~ "IncidentChange"
-| where (product_log_id matches regex @"(?i).+")
-| where AdditionalExtensions =~ "confirmed_intrusion"
-| where AdditionalExtensions =~ "external"
-| where AdditionalExtensions =~ "true"
-| where AdditionalExtensions =~ "disabled"
-| where AdditionalExtensions =~ "active"
-| where AdditionalExtensions =~ "unapproved"
-| project TimeGenerated, product_log_id
+// Family: intruder_closes_entry
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "evidence_incidentchange" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^IncidentChange$")) and (isnotempty(tostring(evt["EvidenceId"])) and (tostring(evt["EvidenceId"]) matches regex @".+")) and (isnotempty(tostring(evt["SessionVerdict"])) and (tostring(evt["SessionVerdict"]) matches regex @"(?i)^confirmed_intrusion$")) and (isnotempty(tostring(evt["OriginalAccess"])) and (tostring(evt["OriginalAccess"]) matches regex @"(?i)^external$")) and (isnotempty(tostring(evt["SameActor"])) and (tostring(evt["SameActor"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["EntryService"])) and (tostring(evt["EntryService"]) matches regex @"(?i)^disabled$")) and (isnotempty(tostring(evt["AlternateSession"])) and (tostring(evt["AlternateSession"]) matches regex @"(?i)^active$")) and (isnotempty(tostring(evt["ChangeApproval"])) and (tostring(evt["ChangeApproval"]) matches regex @"(?i)^unapproved$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

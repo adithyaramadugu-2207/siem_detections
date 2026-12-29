@@ -1,12 +1,3 @@
--- Source YARA-L: google-secops-yaral/email-security/outlook_outbound_non_rfc1918_ports_80_139_445.yaral
--- Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM + EDR
--- Description: Outlook initiates outbound traffic on port 80, 139 or 445 outside RFC 1918 address ranges. Verify the protocol and authentication exchange before investigating a possible credential leak.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "ParentImage" IMATCHES '.*outlook\.exe$.*'
-  AND direction = 'OUTBOUND'
-  AND NOT INCIDR('10.0.0.0/8', destinationip)
-  AND NOT INCIDR('172.16.0.0/12', destinationip)
-  AND NOT INCIDR('192.168.0.0/16', destinationip)
-LAST 10 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_CONNECTION$).*')) AND (("d_principal_process_file_full_path" IS NOT NULL) AND ("d_principal_process_file_full_path" IMATCHES '.*(?:outlook\.exe$).*')) AND (("d_network_direction" IS NOT NULL) AND ("d_network_direction" IMATCHES '.*(?:^OUTBOUND$).*')) AND ((("d_target_port" IS NOT NULL) AND "d_target_port" = 445) OR (("d_target_port" IS NOT NULL) AND "d_target_port" = 139) OR (("d_target_port" IS NOT NULL) AND "d_target_port" = 80)) AND NOT ((("d_target_ip" IS NOT NULL) AND ("d_target_ip" MATCHES '.*(?:^10\.).*'))) AND NOT ((("d_target_ip" IS NOT NULL) AND ("d_target_ip" MATCHES '.*(?:^172\.(1[6-9]|2[0-9]|3[01])\.).*'))) AND NOT ((("d_target_ip" IS NOT NULL) AND ("d_target_ip" MATCHES '.*(?:^192\.168\.).*')))))

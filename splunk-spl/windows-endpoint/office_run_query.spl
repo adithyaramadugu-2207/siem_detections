@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/office_run_query.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1012 | Placement: SIEM + EDR
-// Description: Office queries startup registry entries.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])reg\.exe$") AND match(parent_process, "(?i)\\(winword|excel|powerpnt|outlook)\.exe$") AND match(process, "(?i)\s+query\s+") AND match(process, "(?i)\\CurrentVersion\\Run")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\reg\\.exe$")) AND ((isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\winword\\.exe$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\excel\\.exe$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\powerpnt\\.exe$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\outlook\\.exe$"))) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i) query ")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\\\CurrentVersion\\\\Run")))))
+| table _time d_source d_body

@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/web-proxy/webhook_upload.yaral
-// Severity: HIGH | MITRE ATT&CK: T1567.004 | Placement: SIEM Only
-// Description: An allowed outbound Discord webhook POST sends at least one MiB and receives a success status.
-
-index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
-| where direction="OUTBOUND" AND match(dest, "(?i)^(discord|discordapp)\.com$") AND match(url, "(?i)^[^?#]*\/api\/(v[0-9]+\") AND http_method="POST" AND status>=200 AND status<300 AND action="ALLOW" AND bytes_out>=1048576
-| table _time, src_ip, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^OUTBOUND$")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, "(?i)^(discord|discordapp)\\.com$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)^[^?#]*/api/(v[0-9]+/)?webhooks/")) AND (isnotnull(d_network_http_method) AND match(d_network_http_method, "^POST$")) AND (isnotnull(d_network_http_response_code) AND tonumber(d_network_http_response_code) >= 200) AND (isnotnull(d_network_http_response_code) AND tonumber(d_network_http_response_code) < 300) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_network_sent_bytes) AND tonumber(d_network_sent_bytes) >= 1048576)))
+| table _time d_source d_body

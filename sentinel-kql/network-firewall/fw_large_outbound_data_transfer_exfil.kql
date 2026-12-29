@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/network-firewall/fw_large_outbound_data_transfer_exfil.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: Large Outbound Data Transfer (>500MB Single Session)
-
-CommonSecurityLog
-| where CommunicationDirection =~ "OUTBOUND"
-| where SentBytes > 524288000
-| project TimeGenerated, SrcIpAddr
+// Family: fw_large_outbound_data_transfer_exfil
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^OUTBOUND$")) and (isnotempty(tostring(evt["network.sent_bytes"])) and tolong(tostring(evt["network.sent_bytes"])) > 524288000)))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

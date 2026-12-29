@@ -1,7 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/rmm_tool_user_path_execution.yaral
-// Severity: HIGH | MITRE ATT&CK: T1219.002 | Placement: SIEM + EDR
-// Description: Detects RMM utilities executed from user-writable or temporary directories for stealthy persistence.
-
+// Family: rmm_tool_user_path_execution
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)\\(Users|Downloads|Temp|AppData|ProgramData)\\.*(anydesk|screenconnect|gotoassist|rustdesk|syncro|client32).*\.exe$")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)\\(Users|Downloads|Temp|AppData|ProgramData)\\.*(anydesk|screenconnect|gotoassist|rustdesk|syncro|client32).*\.exe$"))

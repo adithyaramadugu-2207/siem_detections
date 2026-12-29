@@ -1,9 +1,4 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/outbound_over_256_mib_sent_low_return_traffic.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: An outbound IP pair sends over 256 MiB and receives under 10 MiB in one hour. Validate the destination and check for expected one-way transfers.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-network_traffic.flow*
-| WHERE network.direction == "OUTBOUND" AND source.bytes > 0 AND received_bytes >= 0
-| STATS metric_val = SUM(source.bytes) BY source.ip, bucket = DATE_TRUNC(1 hours, @timestamp)
-| WHERE metric_val > 268435456
+FROM dac-normalized-*
+| GROK d_stream """(?<hit0>(?i)^bidirectional$)"""
+| WHERE (d_source == "siem.overlap_windows" AND (((d_stream IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_sent IS NOT NULL) AND TO_LONG(d_sent) > 268435456) AND ((d_received IS NOT NULL) AND TO_LONG(d_received) < 10485760)))
+| KEEP @timestamp, d_source, d_body

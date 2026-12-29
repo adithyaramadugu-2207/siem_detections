@@ -1,12 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/excluded_path_download.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1564.012 | Placement: SIEM + EDR
-// Description: PowerShell combines Defender path exclusion discovery with an executable download request.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)Get\-MpPreference")
-| where (ProcessCommandLine matches regex @"(?i)ExclusionPath")
-| where (ProcessCommandLine matches regex @"(?i)Invoke\-WebRequest")
-| where (ProcessCommandLine matches regex @"(?i)\-OutFile")
-| where (ProcessCommandLine matches regex @"(?i)\.exe")
-| project TimeGenerated, DeviceName
+// Family: excluded_path_download
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\powershell\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Get-MpPreference")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)ExclusionPath")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Invoke-WebRequest")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)-OutFile")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\.exe")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

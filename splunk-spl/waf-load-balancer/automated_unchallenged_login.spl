@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/automated_unchallenged_login.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1696.002 | Placement: SIEM Only
-// Description: Automated sign-in succeeds without a challenge required by site policy and with inconsistent browser signals.
-
-index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
-| where signature_id="ChallengeReview" AND match(product_log_id, "(?i).+") AND search("challenge") AND search("NOCAPTCHA") AND search("AUTOMATION") AND search("mismatch") AND search("none") AND search("success")
-| table _time, product_log_id, *
+index=detections sourcetype=dac:normalized
+| where (d_source="evidence_challengereview" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^ChallengeReview$")) AND (isnotnull(d_evidenceid) AND match(d_evidenceid, ".+")) AND (isnotnull(d_expectedpolicy) AND match(d_expectedpolicy, "(?i)^challenge$")) AND (isnotnull(d_challenge) AND match(d_challenge, "(?i)^NOCAPTCHA$")) AND (isnotnull(d_reason) AND match(d_reason, "(?i)^AUTOMATION$")) AND (isnotnull(d_browserconsistency) AND match(d_browserconsistency, "(?i)^mismatch$")) AND (isnotnull(d_exemption) AND match(d_exemption, "(?i)^none$")) AND (isnotnull(d_loginresult) AND match(d_loginresult, "(?i)^success$"))))
+| table _time d_source d_body

@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_vllm_demo_tools_enabled.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM + EDR
-// Description: A vLLM serving process enables the built-in demo tool server with code execution capability.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])(vllm|python([23](\.[0-9]+)?)?)(\.exe)?$")
-| where (ProcessCommandLine matches regex @"(?i)\bvllm(\.exe)?[\"\x27]?\s+serve\s+(.+\s)?--tool-server(=|\s+)demo(\s|$)")
-| project TimeGenerated, DeviceName
+// Family: ai_vllm_demo_tools_enabled
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])(vllm|python([23](\.[0-9]+)?)?)(\.exe)?$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\bvllm(\.exe)?[""\x27]?\s+serve\s+(.+\s)?--tool-server(=|\s+)demo(\s|$)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

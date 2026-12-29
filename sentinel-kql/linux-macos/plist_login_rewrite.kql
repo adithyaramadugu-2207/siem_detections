@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/plist_login_rewrite.yaral
-// Severity: HIGH | MITRE ATT&CK: T1647 | Placement: SIEM + EDR
-// Description: PlistBuddy changes program arguments in a launch agent definition.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])PlistBuddy$")
-| where (ProcessCommandLine matches regex @"(?i)\s+-c\s+")
-| where (ProcessCommandLine matches regex @"(?i)Set\s+:ProgramArguments")
-| where (ProcessCommandLine matches regex @"(?i)\.plist")
-| project TimeGenerated, DeviceName
+// Family: plist_login_rewrite
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "macos.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)/PlistBuddy$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) -c ")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Set :ProgramArguments")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)LaunchAgents/")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\.plist")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

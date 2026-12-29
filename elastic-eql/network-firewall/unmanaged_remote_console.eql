@@ -1,6 +1,12 @@
-// Source YARA-L: google-secops-yaral/network-firewall/unmanaged_remote_console.yaral
-// Severity: HIGH | MITRE ATT&CK: T1219.003 | Placement: SIEM Only
-// Description: An unapproved hardware console identified by NAC establishes an external remote control session.
-
-// Elastic EQL
-network where event.outcome == "ALLOW" and destination.domain != ""
+FROM dac-normalized-*
+| GROK d_target_asset_id """(?<hit0>.+)"""
+| GROK d_ref_nac_inventory_sources """(?<hit1>(?i)^true$)"""
+| GROK d_ref_verified_remote_kvm_attachments """(?<hit2>(?i)^true$)"""
+| GROK d_ref_approved_console_devices """(?<hit3>(?i)^false$)"""
+| GROK d_principal_asset_id """(?<hit4>.+)"""
+| GROK d_ref_console_session_sources """(?<hit5>(?i)^true$)"""
+| GROK d_ref_established_external_console_sessions """(?<hit6>(?i)^true$)"""
+| GROK d_security_result_action """(?<hit7>(?i)^ALLOW$)"""
+| GROK d_target_hostname """(?<hit8>.+)"""
+| WHERE ((d_source == "udm.normalized" AND ((d_ref_approved_console_devices IS NOT NULL) AND (d_ref_nac_inventory_sources IS NOT NULL) AND (d_ref_verified_remote_kvm_attachments IS NOT NULL) AND (((d_target_asset_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_ref_nac_inventory_sources IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_verified_remote_kvm_attachments IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_approved_console_devices IS NOT NULL) AND (hit3 IS NOT NULL))))) OR (d_source == "udm.normalized" AND ((d_ref_console_session_sources IS NOT NULL) AND (d_ref_established_external_console_sessions IS NOT NULL) AND (((d_principal_asset_id IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_ref_console_session_sources IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_ref_established_external_console_sessions IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_target_hostname IS NOT NULL) AND (hit8 IS NOT NULL))))))
+| KEEP @timestamp, d_source, d_body

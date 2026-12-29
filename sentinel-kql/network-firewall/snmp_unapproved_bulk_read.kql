@@ -1,12 +1,5 @@
-// Source YARA-L: google-secops-yaral/network-firewall/snmp_unapproved_bulk_read.yaral
-// Severity: HIGH | MITRE ATT&CK: T1602.001 | Placement: SIEM Only
-// Description: Zeek observes a large SNMP bulk read from an unapproved manager to a network device.
-
-CommonSecurityLog
-| where EventID =~ "SnmpSession"
-| where AdditionalExtensions =~ "unapproved"
-| where AdditionalExtensions =~ "network_device"
-| where (SrcIpAddr matches regex @"(?i).+")
-| where (AdditionalExtensions matches regex @"(?i)^[1-9][0-9]+$")
-| where (AdditionalExtensions matches regex @"(?i)^[1-9][0-9]{3,}$")
-| project TimeGenerated, SrcIpAddr
+// Family: snmp_unapproved_bulk_read
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "zeek.snmp" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^SnmpSession$")) and (isnotempty(tostring(evt["ManagerApproval"])) and (tostring(evt["ManagerApproval"]) matches regex @"(?i)^unapproved$")) and (isnotempty(tostring(evt["TargetClass"])) and (tostring(evt["TargetClass"]) matches regex @"(?i)^network_device$")) and (isnotempty(tostring(evt["id.orig_h"])) and (tostring(evt["id.orig_h"]) matches regex @".+")) and (isnotempty(tostring(evt["id.resp_h"])) and (tostring(evt["id.resp_h"]) matches regex @".+")) and (isnotempty(tostring(evt["get_bulk_requests"])) and (tostring(evt["get_bulk_requests"]) matches regex @"^[1-9][0-9]+$")) and (isnotempty(tostring(evt["get_responses"])) and (tostring(evt["get_responses"]) matches regex @"^[1-9][0-9]{3,}$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

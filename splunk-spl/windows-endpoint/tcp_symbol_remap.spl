@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/tcp_symbol_remap.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1132.002 | Placement: SIEM + EDR
-// Description: PowerShell references TCP access and six-bit symbol reconstruction alongside dynamic execution.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])powershell\.exe$") AND match(process, "(?i)TcpClient") AND match(process, "(?i)GetStream") AND match(process, "(?i)ToCharArray") AND match(process, "(?i)IndexOf\(") AND match(process, "(?i) -shl 6") AND match(process, "(?i) -bor ") AND match(process, "(?i)Invoke-Expression")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\powershell\\.exe$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i)TcpClient")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)GetStream")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)ToCharArray")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)IndexOf\\(")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i) -shl 6")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i) -bor ")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)Invoke-Expression")))))
+| table _time d_source d_body

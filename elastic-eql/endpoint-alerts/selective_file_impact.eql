@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/selective_file_impact.yaral
-// Severity: HIGH | MITRE ATT&CK: T1679 | Placement: SIEM Only
-// Description: A ransomware sample deliberately skips writable system files while modifying documents.
-
-// Elastic EQL
-process where event.code == "SandboxFileTrace" and (product_log_id regex "(?i).*.+.*") and AdditionalExtensions == "ransomware" and (AdditionalExtensions regex "(?i).*^([2-9][0-9]|[1-9][0-9]{2,})$.*") and (AdditionalExtensions regex "(?i).*^[1-9][0-9]+$.*") and AdditionalExtensions == "observed" and AdditionalExtensions == "true"
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^SandboxFileTrace$)"""
+| GROK d_evidenceid """(?<hit1>.+)"""
+| GROK d_sampleverdict """(?<hit2>(?i)^ransomware$)"""
+| GROK d_changeddocuments """(?<hit3>^([2-9][0-9]|[1-9][0-9]{2,})$)"""
+| GROK d_skippedsystemfiles """(?<hit4>^[1-9][0-9]+$)"""
+| GROK d_exclusionbranch """(?<hit5>(?i)^observed$)"""
+| GROK d_skippedfileswritable """(?<hit6>(?i)^true$)"""
+| WHERE (d_source == "evidence_sandboxfiletrace" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_evidenceid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_sampleverdict IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_changeddocuments IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_skippedsystemfiles IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_exclusionbranch IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_skippedfileswritable IS NOT NULL) AND (hit6 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

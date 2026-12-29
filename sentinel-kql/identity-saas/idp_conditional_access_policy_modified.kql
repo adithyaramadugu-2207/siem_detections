@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/identity-saas/idp_conditional_access_policy_modified.yaral
-// Severity: HIGH | MITRE ATT&CK: T1556.009 | Placement: SIEM Only
-// Description: Conditional Access or IdP Policy Modified/Disabled
-
-SigninLogs
-| where (DeviceProduct matches regex @"(?i)Entra|Azure AD|Okta")
-| where (AdditionalExtensions matches regex @"(?i)(Conditional Access|Policy.*deactivated|Update policy|Delete policy)")
-| project TimeGenerated, AccountName
+// Family: idp_conditional_access_policy_modified
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Entra|Azure AD|Okta")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)(Conditional Access|Policy.*deactivated|Update policy|Delete policy)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

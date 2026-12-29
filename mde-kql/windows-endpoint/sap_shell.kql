@@ -1,9 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/sap_shell.yaral
-// Severity: HIGH | MITRE ATT&CK: T1059.003 | Placement: SIEM + EDR
-// Description: SAP starts a command interpreter referencing PowerShell.
-
+// Family: sap_shell
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])cmd\.exe$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)(^|[\\\/])sapstartsrv\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\/c.*powershell")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])cmd\.exe$") and (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)(^|[\\/])sapstartsrv\.exe$") and (ProcessCommandLine matches regex @"(?i)/c.*powershell"))

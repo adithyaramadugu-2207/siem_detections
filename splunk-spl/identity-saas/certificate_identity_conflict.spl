@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/identity-saas/certificate_identity_conflict.yaral
-// Severity: HIGH | MITRE ATT&CK: T1649 | Placement: SIEM Only
-// Description: A CA issues an authentication certificate for a protected identity to a different requester.
-
-index=wineventlog sourcetype="WinEventLog:Security"
-| where signature_id="4887"
-| table _time, user, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND (isnotnull(d_ref_authentication_templates) AND isnotnull(d_ref_delegated_enrollment_agents) AND isnotnull(d_ref_issuing_ca_hosts) AND isnotnull(d_ref_protected_certificate_subjects) AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^WINEVTLOG$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^4887$")) AND (isnotnull(d_ref_issuing_ca_hosts) AND match(d_ref_issuing_ca_hosts, "(?i)^true$")) AND (isnotnull(d_ref_authentication_templates) AND match(d_ref_authentication_templates, "(?i)^true$")) AND (isnotnull(d_ref_protected_certificate_subjects) AND match(d_ref_protected_certificate_subjects, "(?i)^true$")) AND NOT ((isnotnull(d_principal_user_userid) AND isnotnull(d_target_user_userid) AND d_principal_user_userid = d_target_user_userid)) AND (isnotnull(d_ref_delegated_enrollment_agents) AND match(d_ref_delegated_enrollment_agents, "(?i)^false$")))))
+| table _time d_source d_body

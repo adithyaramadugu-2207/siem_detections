@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/waf_scanner_user_agent_burst.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1595.002 | Placement: SIEM Only
-// Description: Automated Vulnerability Scanner User-Agent Burst (Nuclei/Nikto)
-
-CommonSecurityLog
-| where (user_agent matches regex @"(?i)(nuclei|nikto|gobuster|ffuf|dirbuster|masscan)")
-| summarize MetricVal = count() by SrcIpAddr, bin(TimeGenerated, 15m)
-| where MetricVal >= 10
+// Candidates only. Run events.py finish waf_scanner_user_agent_burst
+// Family: waf_scanner_user_agent_burst
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["network.http.user_agent"])) and (tostring(evt["network.http.user_agent"]) matches regex @"(?i)(nuclei|nikto|gobuster|ffuf|dirbuster|masscan)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

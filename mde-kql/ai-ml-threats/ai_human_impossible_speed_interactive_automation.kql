@@ -1,9 +1,11 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_human_impossible_speed_interactive_automation.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1059.009 | Placement: SIEM + EDR
-// Description: At least 20 AI service CLI launches by one user on one host in a minute.
-
+// Family: ai_human_impossible_speed_interactive_automation
+let hits = materialize(
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])(aws|gcloud|az)(\.exe|\.cmd)?$")
-| where (ProcessCommandLine matches regex @"(?i)\b(bedrock|bedrock-runtime|aiplatform|cognitiveservices)\b")
-| summarize MetricVal = count() by AccountName, bin(TimeGenerated, 1m)
-| where MetricVal >= 20
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(InitiatingProcessAccountName) and isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])(aws|gcloud|az)(\.exe|\.cmd)?$") and (ProcessCommandLine matches regex @"(?i)\b(bedrock|bedrock-runtime|aiplatform|cognitiveservices)\b"))
+| project Timestamp, DeviceId, DeviceName, ReportId, InitiatingProcessAccountName);
+hits
+| join kind=inner (hits | project DeviceId, InitiatingProcessAccountName, Prior=Timestamp) on DeviceId, InitiatingProcessAccountName
+| where Prior <= Timestamp and Prior > Timestamp - 1m
+| summarize Attempts=count() by Timestamp, DeviceId, DeviceName, ReportId, InitiatingProcessAccountName
+| where Attempts >= 20

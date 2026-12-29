@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/source-control/github_branch_policy_override.yaral
-// Severity: HIGH | MITRE ATT&CK: T1195.002 | Placement: SIEM Only
-// Description: github branch policy override
-
-CommonSecurityLog
-| where (EventID matches regex @"(?i)^protected_branch\.policy_override$")
-| project TimeGenerated, id
+// Family: github_branch_policy_override
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^GITHUB$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)^protected_branch\.policy_override$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

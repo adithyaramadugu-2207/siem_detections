@@ -1,7 +1,6 @@
-// Source YARA-L: google-secops-yaral/dns/dns_nxdomain_burst_dga_indicator.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1568.002 | Placement: SIEM Only
-// Description: High-Volume NXDOMAIN Responses (DGA Beacon)
-
-DnsEvents
-| summarize MetricVal = count() by SrcIpAddr, bin(TimeGenerated, 15m)
-| where MetricVal >= 25
+// Candidates only. Run events.py finish dns_nxdomain_burst_dga_indicator
+// Family: dns_nxdomain_burst_dga_indicator
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "dns.query" and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_DNS$")) and (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["network.dns.response_code"])) and tolong(tostring(evt["network.dns.response_code"])) == 3)))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

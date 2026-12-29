@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/web_timezone.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1614 | Placement: SIEM + EDR
-// Description: A web worker directly requests the system time zone using timedatectl.
-
+// Family: web_timezone
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|\/)timedatectl$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)(^|\/)(nginx|httpd|apache2|php-fpm)$")
-| where (ProcessCommandLine matches regex @"(?i) --property=Timezone")
-| where (ProcessCommandLine matches regex @"(?i) show")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "/timedatectl") and ((ProcessCommandLine contains " show") and (ProcessCommandLine contains " --property=Timezone")) and ((iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "/nginx") or (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "/httpd") or (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "/apache2") or (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "/php-fpm")))

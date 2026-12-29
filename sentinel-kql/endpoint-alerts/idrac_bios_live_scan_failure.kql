@@ -1,12 +1,5 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/idrac_bios_live_scan_failure.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1542.001 | Placement: SIEM Only
-// Description: An out-of-band BIOS live scan reports an integrity mismatch after a clean scan without an approved update.
-
-DeviceProcessEvents
-| where EventID =~ "BiosLiveScan"
-| where AdditionalExtensions =~ "complete"
-| where AdditionalExtensions =~ "mismatch"
-| where AdditionalExtensions =~ "pass"
-| where AdditionalExtensions =~ "unapproved"
-| where (DeviceName matches regex @"(?i).+")
-| project TimeGenerated, DeviceName
+// Family: idrac_bios_live_scan_failure
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "dell.idrac" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^BiosLiveScan$")) and (isnotempty(tostring(evt["CollectionStatus"])) and (tostring(evt["CollectionStatus"]) matches regex @"(?i)^complete$")) and (isnotempty(tostring(evt["IntegrityResult"])) and (tostring(evt["IntegrityResult"]) matches regex @"(?i)^mismatch$")) and (isnotempty(tostring(evt["PreviousResult"])) and (tostring(evt["PreviousResult"]) matches regex @"(?i)^pass$")) and (isnotempty(tostring(evt["ChangeApproval"])) and (tostring(evt["ChangeApproval"]) matches regex @"(?i)^unapproved$")) and (isnotempty(tostring(evt["DeviceName"])) and (tostring(evt["DeviceName"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

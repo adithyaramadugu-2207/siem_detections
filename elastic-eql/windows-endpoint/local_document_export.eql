@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/local_document_export.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1005 | Placement: SIEM + EDR
-// Description: A file copy references local profile documents and PDF selection.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])robocopy\.exe$.*") and (process.command_line regex "(?i).*C:\\Users.*") and (process.command_line regex "(?i).*Documents.*") and (process.command_line regex "(?i).*\*\.pdf.*") and (process.command_line regex "(?i).*\\AppData\\Local\\Temp.*") and (process.command_line regex "(?i).*\s+\/s.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\robocopy\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i)C:\\Users)"""
+| GROK d_commandline """(?<hit2>(?i)Documents)"""
+| GROK d_commandline """(?<hit3>(?i)\*\.pdf)"""
+| GROK d_commandline """(?<hit4>(?i)\\AppData\\Local\\Temp)"""
+| GROK d_commandline """(?<hit5>(?i) /s)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit5 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

@@ -1,10 +1,3 @@
--- Source YARA-L: google-secops-yaral/vpn-remote-access/ivanti_connect_secure_chain.yaral
--- Severity: CRITICAL | MITRE ATT&CK: N/A | Placement: SIEM Only
--- Description: ivanti connect secure chain
-
--- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 20 MINUTES.
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE vendor_name IMATCHES '.*Ivanti|Pulse Secure.*'
-  AND direction = 'OUTBOUND'
-LAST 20 MINUTES
+WHERE (("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_vendor_name" IS NOT NULL) AND ("d_metadata_vendor_name" IMATCHES '.*(?:Ivanti|Pulse Secure).*')) AND ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_LOGIN$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^STATUS_UPDATE$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^GENERIC_EVENT$).*'))))) OR ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_CONNECTION$).*')) AND (("d_network_direction" IS NOT NULL) AND ("d_network_direction" IMATCHES '.*(?:^OUTBOUND$).*')) AND NOT ((("d_target_port" IS NOT NULL) AND "d_target_port" = 53)) AND NOT ((("d_target_port" IS NOT NULL) AND "d_target_port" = 123)) AND NOT ((("d_target_port" IS NOT NULL) AND "d_target_port" = 514)))))

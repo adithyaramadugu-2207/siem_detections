@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/clickfix_fake_captcha_shell_execution.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1204.004 | Placement: SIEM + EDR
-// Description: Detects explorer.exe (Win+R) or browsers spawning shells with remote-fetch or obfuscated arguments typical of ClickFix lures.
-
-DeviceProcessEvents
-| where (InitiatingProcessFolderPath matches regex @"(?i)(explorer|msedge|chrome|firefox|brave)\.exe$")
-| where (FolderPath matches regex @"(?i)(powershell|pwsh|cmd|mshta|wscript|cscript)\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)(http|https|irm|iex|-enc|-e\s|frombase64|curl|bitsadmin)")
-| project TimeGenerated, DeviceName
+// Family: clickfix_fake_captcha_shell_execution
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)(explorer|msedge|chrome|firefox|brave)\.exe$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(powershell|pwsh|cmd|mshta|wscript|cscript)\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)(http|https|irm|iex|-enc|-e\s|frombase64|curl|bitsadmin)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

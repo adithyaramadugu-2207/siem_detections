@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/sap_service_shell_child.yaral
-// Severity: HIGH | MITRE ATT&CK: T1059 | Placement: SIEM + EDR
-// Description: sap service shell child
-
-DeviceProcessEvents
-| where (InitiatingProcessFolderPath matches regex @"(?i)(sapstartsrv|disp\+work|icman)")
-| where (FolderPath matches regex @"(?i)(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe)$")
-| project TimeGenerated, DeviceName
+// Family: sap_service_shell_child
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)(sapstartsrv|disp\+work|icman)")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe)$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/bios_write_boot_failure.yaral
-// Severity: HIGH | MITRE ATT&CK: T1495 | Placement: SIEM Only
-// Description: An unapproved BIOS write precedes a failed integrity check and halted boot on the same server.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where signature_id="FirmwareBootSequence" AND search("BIOS") AND search("completed") AND search("failed") AND search("halted") AND search("unapproved") AND match(dest, "(?i).+")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="hardware.bmc" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^FirmwareBootSequence$")) AND (isnotnull(d_component) AND match(d_component, "(?i)^BIOS$")) AND (isnotnull(d_writeresult) AND match(d_writeresult, "(?i)^completed$")) AND (isnotnull(d_nextbootintegrity) AND match(d_nextbootintegrity, "(?i)^failed$")) AND (isnotnull(d_bootoutcome) AND match(d_bootoutcome, "(?i)^halted$")) AND (isnotnull(d_changeapproval) AND match(d_changeapproval, "(?i)^unapproved$")) AND (isnotnull(d_devicename) AND match(d_devicename, ".+"))))
+| table _time d_source d_body

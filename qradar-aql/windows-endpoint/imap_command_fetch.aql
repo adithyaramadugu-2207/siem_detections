@@ -1,13 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/imap_command_fetch.yaral
--- Severity: HIGH | MITRE ATT&CK: T1071.003 | Placement: SIEM + EDR
--- Description: PowerShell combines an IMAP message body fetch with decoding and dynamic execution.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
-  AND "CommandLine" IMATCHES '.*SslStream.*'
-  AND "CommandLine" IMATCHES '.* FETCH .*'
-  AND "CommandLine" IMATCHES '.*BODY\.PEEK\[.*'
-  AND "CommandLine" IMATCHES '.*FromBase64String.*'
-  AND "CommandLine" IMATCHES '.*Invoke-Expression.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'windows.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:\\powershell\.exe$).*')) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:SslStream).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?: FETCH ).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:BODY\.PEEK\[).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:FromBase64String).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:Invoke-Expression).*')))))

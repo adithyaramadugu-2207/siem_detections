@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/atlassian_dc_external_webroot_file_access.yaral
-// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
-// Description: Atlassian configuration file request returns HTTP 200. Investigate as partial evidence. Inspect response content for soft errors and check authorized scanner schedules.
-
-index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
-| where match(url, "(?i)^[^?#]*\/(WEB-INF\/[^?#]+|web\.xml|seraph-config\.xml|crowd\.properties|confluence\.cfg\.xml)([?#]|$)")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm" AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_network_http_response_code) AND tonumber(d_network_http_response_code) = 200) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)^[^?#]*/(WEB-INF/[^?#]+|web\\.xml|seraph-config\\.xml|crowd\\.properties|confluence\\.cfg\\.xml)([?#]|$)"))))
+| table _time d_source d_body

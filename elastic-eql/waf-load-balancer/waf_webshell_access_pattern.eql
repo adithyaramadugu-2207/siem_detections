@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/waf_webshell_access_pattern.yaral
-// Severity: HIGH | MITRE ATT&CK: T1505.003 | Placement: SIEM Only
-// Description: WAF/Load Balancer Request to Suspicious Webshell URI
-
-// Elastic EQL
-network where (url.full regex "(?i).*\.(aspx|php|jsp)\?(cmd|exec|pass|shell)=.*")
+FROM dac-normalized-*
+| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^NETWORK_HTTP$)"""
+| GROK d_target_url """(?<hit2>(?i)\.(aspx|php|jsp)\?(cmd|exec|pass|shell)=)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_url IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

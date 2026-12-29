@@ -1,11 +1,4 @@
-// Source YARA-L: google-secops-yaral/containers-kubernetes/privileged_restart_container.yaral
-// Severity: HIGH | MITRE ATT&CK: T1543.005 | Placement: SIEM + EDR
-// Description: Container CLI requests a privileged auto-restarting container with the host root mounted.
-
+// Family: privileged_restart_container
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])docker$")
-| where (ProcessCommandLine matches regex @"(?i)\s+run\s+")
-| where (ProcessCommandLine matches regex @"(?i)--restart=always")
-| where (ProcessCommandLine matches regex @"(?i)--privileged")
-| where (ProcessCommandLine matches regex @"(?i)\s(-v\s+|--volume=)\")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])docker$") and (ProcessCommandLine matches regex @"(?i)\s+run\s+") and (ProcessCommandLine matches regex @"(?i)--restart=always") and (ProcessCommandLine matches regex @"(?i)--privileged") and (ProcessCommandLine matches regex @"(?i)\s(-v\s+|--volume=)/:/"))

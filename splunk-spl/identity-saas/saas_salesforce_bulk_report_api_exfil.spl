@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/identity-saas/saas_salesforce_bulk_report_api_exfil.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1213.004 | Placement: SIEM Only
-// Description: Repeated Salesforce report export or bulk API activity.
-
-index=* (sourcetype="okta:*" OR sourcetype="azure:aad:*" OR sourcetype="WinEventLog:Security")
-| where match(product, "(?i)Salesforce") AND match(signature_id, "(?i)(ReportExport|BulkApi|ApiEvent)")
-| bin _time span=30m
-| stats count as metric_val by _time, user
-| where metric_val >= 10
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Salesforce")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)(ReportExport|BulkApi|ApiEvent)"))))
+| table _time d_source d_body

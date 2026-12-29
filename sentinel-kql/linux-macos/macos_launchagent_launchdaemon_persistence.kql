@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/macos_launchagent_launchdaemon_persistence.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1543.001, T1543.004 | Placement: SIEM + EDR
-// Description: macOS LaunchAgent or LaunchDaemon Creation
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)\/Library\/(LaunchAgents|LaunchDaemons)\/.*\.plist$")
-| project TimeGenerated, DeviceName
+// Family: macos_launchagent_launchdaemon_persistence
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^FILE_CREATION$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^FILE_MODIFICATION$"))) and (isnotempty(tostring(evt["target.file.full_path"])) and (tostring(evt["target.file.full_path"]) matches regex @"(?i)/Library/(LaunchAgents|LaunchDaemons)/.*\.plist$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

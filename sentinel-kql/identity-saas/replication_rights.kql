@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/identity-saas/replication_rights.yaral
-// Severity: HIGH | MITRE ATT&CK: T1003.006 | Placement: SIEM Only
-// Description: A domain audit records use of the replicate directory changes all right.
-
-SecurityEvent
-| where EventID =~ "4662"
-| where (AdditionalExtensions matches regex @"(?i)1131f6ad-9c07-11d1-f79f-00c04fc2dcd2")
-| project TimeGenerated, AccountName
+// Family: replication_rights
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^WINEVTLOG$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^4662$")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

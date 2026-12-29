@@ -1,9 +1,9 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_model_manipulation_guardrail_probe_burst.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: Repeated blocked requests with explicit guardrail or prompt injection verdicts from one IP at one AI product.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-*
-| WHERE (observer.product RLIKE "(?i).*Bedrock|Vertex|Azure AI|OpenAI|SageMaker.*") AND event.outcome == "BLOCK" AND (summary RLIKE "(?i).*guardrail|prompt.?injection|jailbreak|content.?filter.*") AND (description RLIKE "(?i).*guardrail|prompt.?injection|jailbreak|content.?filter.*")
-| STATS metric_val = COUNT(*) BY source.ip, bucket = DATE_TRUNC(10 minutes, @timestamp)
-| WHERE metric_val >= 25
+FROM dac-normalized-*
+| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>.+)"""
+| GROK d_metadata_product_name """(?<hit2>(?i)Bedrock|Vertex|Azure AI|OpenAI|SageMaker)"""
+| GROK d_security_result_action """(?<hit3>(?i)^BLOCK$)"""
+| GROK d_security_result_summary """(?<hit4>(?i)guardrail|prompt.?injection|jailbreak|content.?filter)"""
+| GROK d_security_result_description """(?<hit5>(?i)guardrail|prompt.?injection|jailbreak|content.?filter)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit3 IS NOT NULL)) AND (((d_security_result_summary IS NOT NULL) AND (hit4 IS NOT NULL)) OR ((d_security_result_description IS NOT NULL) AND (hit5 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

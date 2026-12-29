@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/source-control/resdev_source_control_public_staging_repo.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: Source repository created or made public.
-
-// Elastic KQL
-observer.product: /GitHub|GitLab|Bitbucket|Azure DevOps/ AND event.code: /(repo\.access|repo\.create|project_visibility_changed)/ AND message: /public/
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)GitHub|GitLab|Bitbucket|Azure DevOps)"""
+| GROK d_metadata_product_event_type """(?<hit2>(?i)(repo\.access|repo\.create|project_visibility_changed))"""
+| GROK d_metadata_description """(?<hit3>(?i)public)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

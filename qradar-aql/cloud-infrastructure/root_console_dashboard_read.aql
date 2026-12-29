@@ -1,14 +1,3 @@
--- Source YARA-L: google-secops-yaral/cloud-infrastructure/root_console_dashboard_read.yaral
--- Severity: HIGH | MITRE ATT&CK: T1538 | Placement: SIEM Only
--- Description: CloudTrail records a successful CloudWatch dashboard read using root console session credentials.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'GetDashboard'
-  AND AdditionalExtensions = 'monitoring.amazonaws.com'
-  AND AdditionalExtensions = 'Root'
-  AND AdditionalExtensions = 'true'
-  AND AdditionalExtensions = 'success'
-  AND username IMATCHES '.*^arn:aws:iam::[0-9]{12}:root$.*'
-  AND product_name = 'AWS CloudTrail'
-LAST 5 MINUTES
+WHERE ("d_source" = 'aws.cloudtrail' AND ((("d_eventname" IS NOT NULL) AND ("d_eventname" IMATCHES '.*(?:^GetDashboard$).*')) AND (("d_eventsource" IS NOT NULL) AND ("d_eventsource" IMATCHES '.*(?:^monitoring\.amazonaws\.com$).*')) AND (("d_useridentity_type" IS NOT NULL) AND ("d_useridentity_type" IMATCHES '.*(?:^Root$).*')) AND (("d_sessioncredentialfromconsole" IS NOT NULL) AND ("d_sessioncredentialfromconsole" IMATCHES '.*(?:^true$).*')) AND (("d_readresult" IS NOT NULL) AND ("d_readresult" IMATCHES '.*(?:^success$).*')) AND (("d_useridentity_arn" IS NOT NULL) AND ("d_useridentity_arn" MATCHES '.*(?:^arn:aws:iam::[0-9]{12}:root$).*')) AND (("d_requestparameters_dashboardname" IS NOT NULL) AND ("d_requestparameters_dashboardname" MATCHES '.*(?:.+).*'))))

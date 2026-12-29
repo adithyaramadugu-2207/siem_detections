@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/web-proxy/proxy_executable_download_raw_ip.yaral
-// Severity: HIGH | MITRE ATT&CK: T1105 | Placement: SIEM Only
-// Description: Detects HTTP/HTTPS downloads of executables or scripts directly from raw IPv4 URLs.
-
-CommonSecurityLog
-| where (RequestURL matches regex @"(?i)^https?:\/\/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}(:\d+)?\/.*\.(exe|dll|ps1|bat|vbs|hta|sh|elf)$")
-| project TimeGenerated, SrcIpAddr
+// Family: proxy_executable_download_raw_ip
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @"(?i)^https?://\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}(:\d+)?/.*\.(exe|dll|ps1|bat|vbs|hta|sh|elf)$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_bedrock_agent_tool_change.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: An actor outside the approved publisher list requests creation or modification of a Bedrock agent action group.
-
-CommonSecurityLog
-| where Application =~ "bedrock.amazonaws.com"
-| where (EventID matches regex @"(?i)^(CreateAgentActionGroup|UpdateAgentActionGroup)$")
-| project TimeGenerated, AccountName
+// Family: ai_bedrock_agent_tool_change
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.ai_agent_publishers"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^AWS_CLOUDTRAIL$")) and (isnotempty(tostring(evt["target.application"])) and (tostring(evt["target.application"]) matches regex @"^bedrock\.amazonaws\.com$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^(CreateAgentActionGroup|UpdateAgentActionGroup)$")) and (isnotempty(tostring(evt["ref.ai_agent_publishers"])) and (tostring(evt["ref.ai_agent_publishers"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

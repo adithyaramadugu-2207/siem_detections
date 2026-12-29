@@ -1,14 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/removable_document_stage.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1025 | Placement: SIEM + EDR
-// Description: PowerShell queries removable volumes and references copying Word documents into temporary storage.
-
+// Family: removable_document_stage
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)Get\-CimInstance")
-| where (ProcessCommandLine matches regex @"(?i)Win32_LogicalDisk")
-| where (ProcessCommandLine matches regex @"(?i)DriveType=2")
-| where (ProcessCommandLine matches regex @"(?i)DeviceID")
-| where (ProcessCommandLine matches regex @"(?i)Copy\-Item")
-| where (ProcessCommandLine matches regex @"(?i)\*\.docx")
-| where (ProcessCommandLine matches regex @"(?i)\-Destination \x24env:TEMP")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\powershell.exe") and ((ProcessCommandLine contains "Get-CimInstance") and (ProcessCommandLine contains "Win32_LogicalDisk") and (ProcessCommandLine contains "DriveType=2") and (ProcessCommandLine contains "DeviceID") and (ProcessCommandLine contains "Copy-Item") and (ProcessCommandLine contains "*.docx") and (ProcessCommandLine contains "-Destination $env:TEMP")))

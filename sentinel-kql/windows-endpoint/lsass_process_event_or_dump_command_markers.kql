@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/lsass_process_event_or_dump_command_markers.yaral
-// Severity: HIGH | MITRE ATT&CK: T1003.001 | Placement: SIEM + EDR
-// Description: LSASS process activity or command lines referencing credential dumping tools. SecOps checks process opens or launches. Endpoint queries cover command-line indicators only. Verify actual memory access.
-
-DeviceProcessEvents
-| where (InitiatingProcessFolderPath matches regex @"(?i)(MsMpEng|csrss|wininit|services|svchost|lsass)\.exe$")
-| where (FolderPath matches regex @"(?i)\\lsass\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)(comsvcs\.dll.*MiniDump|procdump.*lsass|sekurlsa)")
-| project TimeGenerated, DeviceName
+// Family: lsass_process_event_or_dump_command_markers
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_OPEN$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$"))) and not((isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)(MsMpEng|csrss|wininit|services|svchost|lsass)\.exe$"))) and ((isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)\\lsass\.exe$")) or (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)(comsvcs\.dll.*MiniDump|procdump.*lsass|sekurlsa)")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

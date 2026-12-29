@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/dns/dns_ad_srv_or_ldap_recon_burst.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1018 | Placement: SIEM Only
-// Description: Internal AD SRV / _ldap / _kerberos DNS Enumeration Burst
-
-DnsEvents
-| where (Name matches regex @"(?i)(_ldap\._tcp|_kerberos\._tcp|_gc\._tcp)")
-| summarize MetricVal = count() by SrcIpAddr, bin(TimeGenerated, 15m)
-| where MetricVal >= 25
+// Candidates only. Run events.py finish dns_ad_srv_or_ldap_recon_burst
+// Family: dns_ad_srv_or_ldap_recon_burst
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_DNS$")) and (isnotempty(tostring(evt["network.dns.questions.name"])) and (tostring(evt["network.dns.questions.name"]) matches regex @"(?i)(_ldap\._tcp|_kerberos\._tcp|_gc\._tcp)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

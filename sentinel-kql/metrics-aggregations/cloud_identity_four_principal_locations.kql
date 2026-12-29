@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/cloud_identity_four_principal_locations.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: One cloud identity generates at least 20 events across four or more principal locations in 30 minutes. The location comes from the principal record. Check VPN use and geographic attribution before investigating account sharing.
-
-CommonSecurityLog
-| where (DeviceVendor matches regex @"(?i)Amazon|Microsoft|Google")
-| summarize MetricVal = count() by AccountName, bin(TimeGenerated, 30m)
-| where MetricVal >= 20
+// Candidates only. Run events.py finish cloud_identity_four_principal_locations
+// Family: cloud_identity_four_principal_locations
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.location.name"])) and (tostring(evt["principal.location.name"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.vendor_name"])) and (tostring(evt["metadata.vendor_name"]) matches regex @"(?i)Amazon|Microsoft|Google"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/linux-macos/macos_launchagent_launchdaemon_persistence.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1543.001, T1543.004 | Placement: SIEM + EDR
-// Description: macOS LaunchAgent or LaunchDaemon Creation
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(file_path, "(?i)\/Library\/(LaunchAgents|LaunchDaemons)\/.*\.plist$")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^FILE_CREATION$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^FILE_MODIFICATION$"))) AND (isnotnull(d_target_file_full_path) AND match(d_target_file_full_path, "(?i)/Library/(LaunchAgents|LaunchDaemons)/.*\\.plist$"))))
+| table _time d_source d_body

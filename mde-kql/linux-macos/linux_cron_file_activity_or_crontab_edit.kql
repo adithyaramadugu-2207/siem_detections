@@ -1,8 +1,7 @@
-// Source YARA-L: google-secops-yaral/linux-macos/linux_cron_file_activity_or_crontab_edit.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1053.003 | Placement: SIEM + EDR
-// Description: Cron file activity or a command requesting crontab editing. Verify the resulting state and review the initiating process and user.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)^(\/etc\/cron|\/var\/spool\/cron)")
-| where (ProcessCommandLine matches regex @"(?i)crontab\s+-e")
-| project TimeGenerated, DeviceName
+// Family: linux_cron_file_activity_or_crontab_edit
+union (DeviceProcessEvents
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (ProcessCommandLine matches regex @"(?i)crontab\s+-e"))),
+(DeviceFileEvents
+| where ActionType in ("FileModified")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)^(/etc/cron|/var/spool/cron)")))

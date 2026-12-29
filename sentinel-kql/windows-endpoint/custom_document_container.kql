@@ -1,13 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/custom_document_container.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1560.003 | Placement: SIEM + EDR
-// Description: PowerShell references collecting documents and transforming bytes into a custom binary stream.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)Get-ChildItem")
-| where (ProcessCommandLine matches regex @"(?i)\*\.docx")
-| where (ProcessCommandLine matches regex @"(?i)ReadAllBytes")
-| where (ProcessCommandLine matches regex @"(?i)BinaryWriter")
-| where (ProcessCommandLine matches regex @"(?i)-bxor")
-| where (ProcessCommandLine matches regex @"(?i)Write\(")
-| project TimeGenerated, DeviceName
+// Family: custom_document_container
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\powershell\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Get-ChildItem")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\*\.docx")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)ReadAllBytes")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)BinaryWriter")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)-bxor")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Write\(")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

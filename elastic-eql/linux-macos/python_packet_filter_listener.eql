@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/linux-macos/python_packet_filter_listener.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1205.002 | Placement: SIEM + EDR
-// Description: Python references raw packet filtering alongside subprocess control.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])python3$.*") and (process.command_line regex "(?i).*AF_PACKET.*") and (process.command_line regex "(?i).*SO_ATTACH_FILTER.*") and (process.command_line regex "(?i).*recvfrom\(.*") and (process.command_line regex "(?i).*subprocess.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)/python3$)"""
+| GROK d_commandline """(?<hit1>(?i)AF_PACKET)"""
+| GROK d_commandline """(?<hit2>(?i)SO_ATTACH_FILTER)"""
+| GROK d_commandline """(?<hit3>(?i)recvfrom\()"""
+| GROK d_commandline """(?<hit4>(?i)subprocess)"""
+| WHERE (d_source == "linux.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

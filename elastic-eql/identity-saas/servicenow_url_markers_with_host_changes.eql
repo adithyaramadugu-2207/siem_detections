@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/identity-saas/servicenow_url_markers_with_host_changes.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: ServiceNow URL markers coincide with user, group or settings changes on the same host. The 15-minute correlation links the host. Check whether the HTTP client caused the change.
-
-// Elastic KQL
-url.full: /(sys\.scripts\.do|\/api\/now\/|Glide|reflection)/ AND observer.product: /ServiceNow/
+FROM dac-normalized-*
+| GROK d_target_hostname """(?<hit0>.+)"""
+| GROK d_principal_ip """(?<hit1>.+)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^NETWORK_HTTP$)"""
+| GROK d_target_url """(?<hit3>(?i)(sys\.scripts\.do|/api/now/|Glide|reflection))"""
+| GROK d_metadata_product_name """(?<hit4>(?i)ServiceNow)"""
+| GROK d_metadata_event_type """(?<hit5>(?i)^USER_RESOURCE_UPDATE_CONTENT$)"""
+| GROK d_metadata_event_type """(?<hit6>(?i)^GROUP_MODIFICATION$)"""
+| GROK d_metadata_event_type """(?<hit7>(?i)^SETTING_MODIFICATION$)"""
+| WHERE ((d_source == "udm.normalized" AND (((d_target_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_ip IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_url IS NOT NULL) AND (hit3 IS NOT NULL)))) OR (d_source == "udm.normalized" AND (((d_target_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit4 IS NOT NULL)) AND (((d_metadata_event_type IS NOT NULL) AND (hit5 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit6 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit7 IS NOT NULL))))))
+| KEEP @timestamp, d_source, d_body

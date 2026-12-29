@@ -1,9 +1,7 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/outbound_small_flows_low_byte_stddev.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: At least 24 small outbound flows show little variation in bytes sent. For one IP pair in two hours, each flow sends under 4096 bytes and the standard deviation is below 50 bytes. Review the timing separately.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-network_traffic.flow*
-| WHERE network.direction == "OUTBOUND" AND source.bytes > 0 AND source.bytes < 4096
-| STATS metric_val = COUNT(*) BY source.ip, bucket = DATE_TRUNC(2 hours, @timestamp)
-| WHERE metric_val >= 24
+FROM dac-normalized-*
+| GROK d_target_ip """(?<hit0>.+)"""
+| GROK d_principal_ip """(?<hit1>.+)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^NETWORK_CONNECTION$)"""
+| GROK d_network_direction """(?<hit3>(?i)^OUTBOUND$)"""
+| WHERE (d_source == "udm.normalized" AND (((d_target_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_ip IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_network_direction IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_network_sent_bytes IS NOT NULL) AND TO_LONG(d_network_sent_bytes) > 0) AND ((d_network_sent_bytes IS NOT NULL) AND TO_LONG(d_network_sent_bytes) < 4096)))
+| KEEP @timestamp, d_source, d_body

@@ -1,9 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/pam_stack_replace.yaral
-// Severity: HIGH | MITRE ATT&CK: T1556.003 | Placement: SIEM + EDR
-// Description: Copy utility replaces a protected PAM service configuration from temporary storage.
-
+// Family: pam_stack_replace
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])cp$")
-| where (ProcessCommandLine matches regex @"(?i)\s\")
-| where (ProcessCommandLine matches regex @"(?i)\s\/etc\/pam\.d\/(sshd|login|sudo|common-auth)\s*$")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])cp$") and (ProcessCommandLine matches regex @"(?i)\s/tmp/") and (ProcessCommandLine matches regex @"(?i)\s/etc/pam\.d/(sshd|login|sudo|common-auth)\s*$"))

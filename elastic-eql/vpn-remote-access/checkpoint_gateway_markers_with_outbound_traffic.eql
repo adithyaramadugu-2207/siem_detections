@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/checkpoint_gateway_markers_with_outbound_traffic.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: Check Point gateway or Mobile Access log markers coincide with outbound traffic. A matching description and an outbound connection share an IP within 20 minutes. Verify the destination and administrative context.
-
-// Elastic KQL
-observer.vendor: "Check Point" AND observer.product: /Gaia|Mobile Access|Security Gateway/ AND message: /(dynamic_server|dynamic_socket|Mobile Access|TSGA|TSProxy|clish)/ AND network.direction: "OUTBOUND"
+FROM dac-normalized-*
+| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_metadata_vendor_name """(?<hit1>^Check Point$)"""
+| GROK d_metadata_product_name """(?<hit2>(?i)Gaia|Mobile Access|Security Gateway)"""
+| GROK d_metadata_description """(?<hit3>(?i)(dynamic_server|dynamic_socket|Mobile Access|TSGA|TSProxy|clish))"""
+| GROK d_metadata_event_type """(?<hit4>(?i)^NETWORK_CONNECTION$)"""
+| GROK d_network_direction """(?<hit5>(?i)^OUTBOUND$)"""
+| WHERE ((d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_vendor_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit3 IS NOT NULL)))) OR (d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_network_direction IS NOT NULL) AND (hit5 IS NOT NULL)) AND NOT (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 53)) AND NOT (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 123)) AND NOT (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 514)))))
+| KEEP @timestamp, d_source, d_body

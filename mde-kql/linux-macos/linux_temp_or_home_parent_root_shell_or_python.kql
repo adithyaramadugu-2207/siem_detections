@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/linux_temp_or_home_parent_root_shell_or_python.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1059 | Placement: SIEM + EDR
-// Description: A process under a temporary or home directory launches a Linux shell or Python as root. Verify parent privileges and how the child obtained root access.
-
+// Family: linux_temp_or_home_parent_root_shell_or_python
 DeviceProcessEvents
-| where (InitiatingProcessFolderPath matches regex @"(?i)^\/(tmp|dev\/shm|var\")
-| where (InitiatingProcessFolderPath matches regex @"(?i)(sudo|su|pkexec)$")
-| where AccountName =~ "root"
-| where (FolderPath matches regex @"(?i)\/(sh|bash|dash|zsh|python3?)$")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"^/(tmp|dev/shm|var/tmp|home)/") and not((iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(sudo|su|pkexec)$")) and (AccountName matches regex @"^root$") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"/(sh|bash|dash|zsh|python3?)$"))

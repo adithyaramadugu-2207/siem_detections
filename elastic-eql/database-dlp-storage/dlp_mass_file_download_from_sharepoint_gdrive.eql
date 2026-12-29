@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/dlp_mass_file_download_from_sharepoint_gdrive.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1213 | Placement: SIEM Only
-// Description: DLP: Mass File Download From SharePoint / Google Drive
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-*
-| WHERE (observer.product RLIKE "(?i).*DLP|Office 365|SharePoint|Google Drive|Netskope.*") AND (event.code RLIKE "(?i).*(FileDownloaded|download).*")
-| STATS metric_val = COUNT(*) BY user.name, bucket = DATE_TRUNC(15 minutes, @timestamp)
-| WHERE metric_val >= 50
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)DLP|Office 365|SharePoint|Google Drive|Netskope)"""
+| GROK d_metadata_product_event_type """(?<hit2>(?i)(FileDownloaded|download))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

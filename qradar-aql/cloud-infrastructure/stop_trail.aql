@@ -1,9 +1,3 @@
--- Source YARA-L: google-secops-yaral/cloud-infrastructure/stop_trail.yaral
--- Severity: HIGH | MITRE ATT&CK: T1685.002 | Placement: SIEM Only
--- Description: A caller requests that CloudTrail logging stop.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE application = 'cloudtrail.amazonaws.com'
-  AND "EventID" = 'StopLogging'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_metadata_id" IS NOT NULL) AND ("d_metadata_id" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^AWS_CLOUDTRAIL$).*')) AND (("d_target_application" IS NOT NULL) AND ("d_target_application" MATCHES '.*(?:^cloudtrail\.amazonaws\.com$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^StopLogging$).*'))))

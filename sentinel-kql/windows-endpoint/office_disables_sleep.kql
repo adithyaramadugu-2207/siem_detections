@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/office_disables_sleep.yaral
-// Severity: HIGH | MITRE ATT&CK: T1653 | Placement: SIEM + EDR
-// Description: Office requests disabling the AC standby timeout.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powercfg\.exe$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)standby-timeout-ac\s+0")
-| project TimeGenerated, DeviceName
+// Family: office_disables_sleep
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\powercfg\.exe$")) and ((isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\winword\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\excel\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\powerpnt\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\outlook\.exe$"))) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)standby-timeout-ac 0"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

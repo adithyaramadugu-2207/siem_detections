@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/root_createreplacerootvolumetask.yaral
-// Severity: HIGH | MITRE ATT&CK: T1578.004 | Placement: SIEM Only
-// Description: AWS root identity requests ec2 CreateReplaceRootVolumeTask.
-
-AWSCloudTrail
-| where Application =~ "ec2.amazonaws.com"
-| where EventID =~ "CreateReplaceRootVolumeTask"
-| where (AccountName matches regex @"(?i)^arn:aws:iam::[0-9]{12}:root$")
-| project TimeGenerated, AccountName
+// Family: root_createreplacerootvolumetask
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "aws.cloudtrail" and ((isnotempty(tostring(evt["eventSource"])) and (tostring(evt["eventSource"]) matches regex @"(?i)^ec2\.amazonaws\.com$")) and (isnotempty(tostring(evt["eventName"])) and (tostring(evt["eventName"]) matches regex @"(?i)^CreateReplaceRootVolumeTask$")) and (isnotempty(tostring(evt["userIdentity.arn"])) and (tostring(evt["userIdentity.arn"]) matches regex @"^arn:aws:iam::[0-9]{12}:root$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/source-control/github_source_ip_disclosure_disabled.yaral
-// Severity: HIGH | MITRE ATT&CK: T1685.002 | Placement: SIEM Only
-// Description: github source ip disclosure disabled
-
-index=*
-| where match(signature_id, "(?i)^org\.disable_source_ip_disclosure$")
-| table _time, id, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_metadata_id) AND match(d_metadata_id, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^GITHUB$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)^org\\.disable_source_ip_disclosure$"))))
+| table _time d_source d_body

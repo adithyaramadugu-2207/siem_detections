@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/email-security/svg_blob_executable.yaral
-// Severity: HIGH | MITRE ATT&CK: T1027.017 | Placement: SIEM Only
-// Description: An inbound SVG attachment produces a PE download from a locally constructed blob in detonation.
-
-index=* (sourcetype="fortimail:*" OR sourcetype="o365:reporting:messagetrace" OR sourcetype="proofpoint:*")
-| where signature_id="InboundAttachmentDetonation" AND search("image/svg+xml") AND search("blob") AND search("download") AND search("PE") AND match(file_hash, "(?i)^[0-9a-f]{64}$")
-| table _time, file_hash, *
+index=detections sourcetype=dac:normalized
+| where (d_source="antivirus.mail_sandbox" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^InboundAttachmentDetonation$")) AND (isnotnull(d_parentmime) AND match(d_parentmime, "(?i)^image/svg\\+xml$")) AND (isnotnull(d_childorigin) AND match(d_childorigin, "(?i)^blob$")) AND (isnotnull(d_childaction) AND match(d_childaction, "(?i)^download$")) AND (isnotnull(d_childformat) AND match(d_childformat, "(?i)^PE$")) AND (isnotnull(d_childsha256) AND match(d_childsha256, "^[a-fA-F0-9]{64}$"))))
+| table _time d_source d_body

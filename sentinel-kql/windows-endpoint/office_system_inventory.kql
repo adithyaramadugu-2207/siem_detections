@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/office_system_inventory.yaral
-// Severity: LOW | MITRE ATT&CK: T1082 | Placement: SIEM + EDR
-// Description: Office requests system information in CSV format.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])systeminfo\.exe$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\s+\/fo\s+csv")
-| project TimeGenerated, DeviceName
+// Family: office_system_inventory
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\systeminfo\.exe$")) and ((isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\winword\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\excel\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\powerpnt\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\outlook\.exe$"))) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) /fo csv"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

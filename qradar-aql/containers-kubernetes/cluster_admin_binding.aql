@@ -1,11 +1,3 @@
--- Source YARA-L: google-secops-yaral/containers-kubernetes/cluster_admin_binding.yaral
--- Severity: HIGH | MITRE ATT&CK: T1098.006 | Placement: SIEM Only
--- Description: Kubernetes cluster-admin binding created.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "URL" IMATCHES '.*\/clusterrolebindings(\?|$).*'
-  AND UTF8(payload) = 'ResponseComplete'
-  AND group_display_name = 'cluster-admin'
-  AND "EventID" = 'create'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_metadata_id" IS NOT NULL) AND ("d_metadata_id" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^KUBERNETES_AUDIT$).*')) AND (("d_target_url" IS NOT NULL) AND ("d_target_url" IMATCHES '.*(?:/clusterrolebindings(\?|$)).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" MATCHES '.*(?:^ResponseComplete$).*')) AND (("d_target_group_group_display_name" IS NOT NULL) AND ("d_target_group_group_display_name" MATCHES '.*(?:^cluster-admin$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^create$).*'))))

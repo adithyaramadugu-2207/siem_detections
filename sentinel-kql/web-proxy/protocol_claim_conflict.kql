@@ -1,13 +1,5 @@
-// Source YARA-L: google-secops-yaral/web-proxy/protocol_claim_conflict.yaral
-// Severity: HIGH | MITRE ATT&CK: T1001.003 | Placement: SIEM Only
-// Description: A stream with a TLS preamble carries independently decoded control traffic without a valid handshake.
-
-CommonSecurityLog
-| where EventID =~ "ProtocolTrace"
-| where (product_log_id matches regex @"(?i).+")
-| where AdditionalExtensions =~ "confirmed_c2"
-| where AdditionalExtensions =~ "TLS"
-| where AdditionalExtensions =~ "invalid"
-| where AdditionalExtensions =~ "custom_binary"
-| where AdditionalExtensions =~ "true"
-| project TimeGenerated, product_log_id
+// Family: protocol_claim_conflict
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "evidence_protocoltrace" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^ProtocolTrace$")) and (isnotempty(tostring(evt["EvidenceId"])) and (tostring(evt["EvidenceId"]) matches regex @".+")) and (isnotempty(tostring(evt["PeerVerdict"])) and (tostring(evt["PeerVerdict"]) matches regex @"(?i)^confirmed_c2$")) and (isnotempty(tostring(evt["ClaimedProtocol"])) and (tostring(evt["ClaimedProtocol"]) matches regex @"(?i)^TLS$")) and (isnotempty(tostring(evt["Handshake"])) and (tostring(evt["Handshake"]) matches regex @"(?i)^invalid$")) and (isnotempty(tostring(evt["DecodedProtocol"])) and (tostring(evt["DecodedProtocol"]) matches regex @"(?i)^custom_binary$")) and (isnotempty(tostring(evt["Bidirectional"])) and (tostring(evt["Bidirectional"]) matches regex @"(?i)^true$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

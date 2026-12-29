@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/external_repo_upload.yaral
-// Severity: HIGH | MITRE ATT&CK: T1567.001 | Placement: SIEM Only
-// Description: DLP confirms a completed sensitive file upload to an unmanaged code repository.
-
-CommonSecurityLog
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, RemoteComputerName
+// Family: external_repo_upload
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.external_repo_sensitive_upload_rules"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.external_repo_sensitive_upload_rules"])) and (tostring(evt["ref.external_repo_sensitive_upload_rules"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

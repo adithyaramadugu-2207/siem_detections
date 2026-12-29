@@ -1,6 +1,5 @@
-// Source YARA-L: google-secops-yaral/network-firewall/ios_tftp_boot.yaral
-// Severity: HIGH | MITRE ATT&CK: T1542.005 | Placement: SIEM Only
-// Description: Cisco IOS records a request to configure a TFTP boot image.
-
-// Elastic EQL
-network where observer.vendor == "Cisco" and event.code == "CFGLOG_LOGGEDCMD" and (message regex "(?i).*logged command: boot system tftp .*")
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^CFGLOG_LOGGEDCMD$)"""
+| GROK d_message """(?<hit1>(?i)logged command: boot system tftp )"""
+| WHERE (d_source == "cisco.ios" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_message IS NOT NULL) AND (hit1 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

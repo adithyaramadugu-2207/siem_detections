@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/identity-saas/saas_slack_teams_mass_export_or_webhook.yaral
-// Severity: HIGH | MITRE ATT&CK: T1213.005 | Placement: SIEM Only
-// Description: Messaging export or sharing configuration activity.
-
-index=* (sourcetype="okta:*" OR sourcetype="azure:aad:*" OR sourcetype="WinEventLog:Security")
-| where match(product, "(?i)Slack|Microsoft Teams|Teams") AND match(signature_id, "(?i)(export|webhook_created|TeamSettingChanged|ConnectorAdded|public_file_shared)")
-| table _time, user, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Slack|Microsoft Teams|Teams")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)(export|webhook_created|TeamSettingChanged|ConnectorAdded|public_file_shared)"))))
+| table _time d_source d_body

@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/mac_download_pdf_trailing_space.yaral
-// Severity: HIGH | MITRE ATT&CK: T1036.006 | Placement: SIEM + EDR
-// Description: A process image under a macOS user Downloads directory ends with a PDF extension and one space.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)^\/Users\/.*\/Downloads\/.*\.pdf $")
-| project TimeGenerated, DeviceName
+// Family: mac_download_pdf_trailing_space
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "macos.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)^/Users/")) and (isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)/Downloads/")) and (isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\.pdf $"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,9 +1,3 @@
--- Source YARA-L: google-secops-yaral/email-security/email_mailbox_delegation_granted.yaral
--- Severity: HIGH | MITRE ATT&CK: T1098.002 | Placement: SIEM Only
--- Description: Mailbox FullAccess / SendAs Delegation Granted
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE product_name IMATCHES '.*Office 365|M365|Exchange.*'
-  AND "EventID" IMATCHES '.*(Add-MailboxPermission|Add-RecipientPermission).*'
-LAST 15 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_metadata_id" IS NOT NULL) AND ("d_metadata_id" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Office 365|M365|Exchange).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" IMATCHES '.*(?:(Add-MailboxPermission|Add-RecipientPermission)).*'))))

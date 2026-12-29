@@ -1,11 +1,3 @@
--- Source YARA-L: google-secops-yaral/linux-macos/shared_memory_guest.yaral
--- Severity: HIGH | MITRE ATT&CK: T1564.006 | Placement: SIEM + EDR
--- Description: A headless virtual machine command references a drive and shared memory.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])qemu\-system\-x86_64$.*'
-  AND "CommandLine" IMATCHES '.*-nographic.*'
-  AND "CommandLine" IMATCHES '.*-drive.*'
-  AND "CommandLine" IMATCHES '.*\/dev\.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'linux.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:/qemu-system-x86_64$).*')) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:-nographic).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:-drive).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:/dev/shm/).*')))))

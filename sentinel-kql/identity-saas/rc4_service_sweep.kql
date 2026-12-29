@@ -1,10 +1,6 @@
-// Source YARA-L: google-secops-yaral/identity-saas/rc4_service_sweep.yaral
-// Severity: HIGH | MITRE ATT&CK: T1558.003 | Placement: SIEM Only
-// Description: One client requests RC4 tickets for ten distinct service accounts.
-
-SecurityEvent
-| where EventID =~ "4769"
-| where (AdditionalExtensions matches regex @"(?i)TicketEncryptionType.{0,12}0x17\b")
-| where TargetUserName !~ ""
-| summarize MetricVal = dcount(TargetUserName) by SrcIpAddr, bin(TimeGenerated, 5m)
-| where MetricVal >= 10
+// Candidates only. Run events.py finish rc4_service_sweep
+// Family: rc4_service_sweep
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^WINEVTLOG$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^4769$")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)TicketEncryptionType.{0,12}0x17\b")) and (isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

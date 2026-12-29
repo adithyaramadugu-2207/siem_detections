@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/thread_context_change.yaral
-// Severity: HIGH | MITRE ATT&CK: T1055.003 | Placement: SIEM + EDR
-// Description: PowerShell references a thread context change with suspension, remote memory writing and resumption.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)SuspendThread")
-| where (ProcessCommandLine matches regex @"(?i)::SetThreadContext\(")
-| where (ProcessCommandLine matches regex @"(?i)ResumeThread")
-| where (ProcessCommandLine matches regex @"(?i)WriteProcessMemory")
-| project TimeGenerated, DeviceName
+// Family: thread_context_change
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])powershell\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)SuspendThread")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)::SetThreadContext\(")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)ResumeThread")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)WriteProcessMemory"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

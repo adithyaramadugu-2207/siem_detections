@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/identity-saas/mfa_or_device_event_with_other_ip_login.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1556.006 | Placement: SIEM Only
-// Description: MFA or device activity coincides with a successful login from another IP for the same account. The 30-minute window accepts either event order. Check device registration and session history.
-
-// Elastic KQL
-observer.product: /Entra|Okta|Azure AD/ AND message: /(MFA|device.?code|Register device|authenticator)/ AND observer.product: /Entra|Okta|Office 365|M365/ AND event.outcome: "ALLOW"
+FROM dac-normalized-*
+| GROK d_target_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)Entra|Okta|Azure AD)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^USER_RESOURCE_UPDATE_CONTENT$)"""
+| GROK d_metadata_event_type """(?<hit3>(?i)^USER_LOGIN$)"""
+| GROK d_metadata_description """(?<hit4>(?i)(MFA|device.?code|Register device|authenticator))"""
+| GROK d_principal_user_userid """(?<hit5>.+)"""
+| GROK d_metadata_product_name """(?<hit6>(?i)Entra|Okta|Office 365|M365)"""
+| GROK d_security_result_action """(?<hit7>(?i)^ALLOW$)"""
+| WHERE ((d_source == "udm.normalized" AND (((d_target_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND (((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit3 IS NOT NULL))) AND ((d_metadata_description IS NOT NULL) AND (hit4 IS NOT NULL)))) OR (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit7 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

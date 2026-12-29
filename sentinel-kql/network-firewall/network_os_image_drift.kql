@@ -1,15 +1,5 @@
-// Source YARA-L: google-secops-yaral/network-firewall/network_os_image_drift.yaral
-// Severity: HIGH | MITRE ATT&CK: T1601.001 | Placement: SIEM Only
-// Description: A verified network boot report shows an unexpected OS image measurement for the same release while the loader matches.
-
-CommonSecurityLog
-| where EventID =~ "BootIntegrityMeasurement"
-| where AdditionalExtensions =~ "verified"
-| where AdditionalExtensions =~ "exact_release"
-| where AdditionalExtensions =~ "mismatch"
-| where AdditionalExtensions =~ "unapproved"
-| where AdditionalExtensions =~ "OS"
-| where AdditionalExtensions =~ "match"
-| where (DeviceName matches regex @"(?i).+")
-| where (AdditionalExtensions matches regex @"(?i)^([a-fA-F0-9]{64}|[a-fA-F0-9]{128})$")
-| project TimeGenerated, DeviceName
+// Family: network_os_image_drift
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "cisco.boot_integrity" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^BootIntegrityMeasurement$")) and (isnotempty(tostring(evt["ReportVerification"])) and (tostring(evt["ReportVerification"]) matches regex @"(?i)^verified$")) and (isnotempty(tostring(evt["BaselineScope"])) and (tostring(evt["BaselineScope"]) matches regex @"(?i)^exact_release$")) and (isnotempty(tostring(evt["MeasurementStatus"])) and (tostring(evt["MeasurementStatus"]) matches regex @"(?i)^mismatch$")) and (isnotempty(tostring(evt["ChangeApproval"])) and (tostring(evt["ChangeApproval"]) matches regex @"(?i)^unapproved$")) and (isnotempty(tostring(evt["BootStage"])) and (tostring(evt["BootStage"]) matches regex @"(?i)^OS$")) and (isnotempty(tostring(evt["LoaderStatus"])) and (tostring(evt["LoaderStatus"]) matches regex @"(?i)^match$")) and (isnotempty(tostring(evt["DeviceName"])) and (tostring(evt["DeviceName"]) matches regex @".+")) and (isnotempty(tostring(evt["MeasuredDigest"])) and (tostring(evt["MeasuredDigest"]) matches regex @"^([a-fA-F0-9]{64}|[a-fA-F0-9]{128})$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/office_task_cleanup.yaral
-// Severity: HIGH | MITRE ATT&CK: T1070.009 | Placement: SIEM + EDR
-// Description: Office requests forced removal of a named scheduled task.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])schtasks\.exe$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\/Delete")
-| where (ProcessCommandLine matches regex @"(?i)\/TN\s+")
-| where (ProcessCommandLine matches regex @"(?i)\/F")
-| project TimeGenerated, DeviceName
+// Family: office_task_cleanup
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\schtasks\.exe$")) and ((isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\winword\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\excel\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\powerpnt\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\outlook\.exe$"))) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/Delete")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/TN ")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/F")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

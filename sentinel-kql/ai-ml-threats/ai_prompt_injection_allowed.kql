@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_prompt_injection_allowed.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: An AI gateway allowed a request carrying a positive prompt injection verdict.
-
-CommonSecurityLog
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, id
+// Family: ai_prompt_injection_allowed
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.ai_gateway_products"])) and isnotempty(tostring(evt["ref.ai_injection_verdicts"])) and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.ai_gateway_products"])) and (tostring(evt["ref.ai_gateway_products"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.ai_injection_verdicts"])) and (tostring(evt["ref.ai_injection_verdicts"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

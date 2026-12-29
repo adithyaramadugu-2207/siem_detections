@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/jamplus_downloaded_build.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1127.003 | Placement: SIEM + EDR
-// Description: Jam receives a downloaded build definition through a file argument.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])jam\.exe$.*") and (process.command_line regex "(?i).*\s+-f\s+.*") and (process.command_line regex "(?i).*\\Downloads.*") and (process.command_line regex "(?i).*\.jam.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\jam\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i) -f )"""
+| GROK d_commandline """(?<hit2>(?i)\\Downloads)"""
+| GROK d_commandline """(?<hit3>(?i)\.jam)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

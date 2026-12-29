@@ -1,15 +1,3 @@
--- Source YARA-L: google-secops-yaral/dns/derived_control_destination.yaral
--- Severity: HIGH | MITRE ATT&CK: T1568.003 | Placement: SIEM Only
--- Description: A sandbox traces a DNS answer into a computed connection destination outside the answer set.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, product_log_id, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'ResolverTrace'
-  AND product_log_id IMATCHES '.*.+.*'
-  AND AdditionalExtensions = 'instrumented_sandbox'
-  AND AdditionalExtensions = 'true'
-  AND AdditionalExtensions = 'computed'
-  AND AdditionalExtensions = 'false'
-  AND AdditionalExtensions = 'confirmed_c2'
-  AND AdditionalExtensions = 'established'
-LAST 5 MINUTES
+WHERE ("d_source" = 'evidence_resolvertrace' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^ResolverTrace$).*')) AND (("d_evidenceid" IS NOT NULL) AND ("d_evidenceid" MATCHES '.*(?:.+).*')) AND (("d_tracesource" IS NOT NULL) AND ("d_tracesource" IMATCHES '.*(?:^instrumented_sandbox$).*')) AND (("d_answerused" IS NOT NULL) AND ("d_answerused" IMATCHES '.*(?:^true$).*')) AND (("d_destinationorigin" IS NOT NULL) AND ("d_destinationorigin" IMATCHES '.*(?:^computed$).*')) AND (("d_destinationinanswers" IS NOT NULL) AND ("d_destinationinanswers" IMATCHES '.*(?:^false$).*')) AND (("d_peerverdict" IS NOT NULL) AND ("d_peerverdict" IMATCHES '.*(?:^confirmed_c2$).*')) AND (("d_connection" IS NOT NULL) AND ("d_connection" IMATCHES '.*(?:^established$).*'))))

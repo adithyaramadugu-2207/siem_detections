@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/byovd_edr_killer_driver_load_user_path.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1543.003 | Placement: SIEM + EDR
-// Description: Detects kernel driver (.sys) loads or service creations from user-writable paths typical of BYOVD EDR-killer kits.
-
-// Elastic EQL
-process where (file.path regex "(?i).*\\(Users|Temp|ProgramData|AppData)\\.*\.sys$.*") and (process.executable regex "(?i).*sc\.exe$.*") and (process.command_line regex "(?i).*(create|config).*type=.*kernel.*\\(Users|Temp|ProgramData)\\.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^FILE_CREATION$)"""
+| GROK d_target_file_full_path """(?<hit2>(?i)\\(Users|Temp|ProgramData|AppData)\\.*\.sys$)"""
+| GROK d_metadata_event_type """(?<hit3>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit4>(?i)sc\.exe$)"""
+| GROK d_target_process_command_line """(?<hit5>(?i)(create|config).*type=.*kernel.*\\(Users|Temp|ProgramData)\\)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL))) OR (((d_metadata_event_type IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit5 IS NOT NULL))))))
+| KEEP @timestamp, d_source, d_body

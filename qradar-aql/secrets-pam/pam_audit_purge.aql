@@ -1,8 +1,3 @@
--- Source YARA-L: google-secops-yaral/secrets-pam/pam_audit_purge.yaral
--- Severity: HIGH | MITRE ATT&CK: T1070 | Placement: SIEM Only
--- Description: pam audit purge
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE UTF8(payload) IMATCHES '.*(delete|purge|clear).*audit (log|record).*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_metadata_id" IS NOT NULL) AND ("d_metadata_id" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^CYBERARK_PAM$).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:(delete|purge|clear).*audit (log|record)).*'))))

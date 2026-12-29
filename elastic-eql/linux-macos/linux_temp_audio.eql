@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/linux-macos/linux_temp_audio.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1123 | Placement: SIEM + EDR
-// Description: Audio recording specifies a duration and temporary WAV file.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])arecord$.*") and (process.command_line regex "(?i).*\s+-d\s+.*") and (process.command_line regex "(?i).*\.*") and (process.command_line regex "(?i).*\.wav.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)/arecord$)"""
+| GROK d_commandline """(?<hit1>(?i) -d )"""
+| GROK d_commandline """(?<hit2>(?i)/tmp/)"""
+| GROK d_commandline """(?<hit3>(?i)\.wav)"""
+| WHERE (d_source == "linux.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

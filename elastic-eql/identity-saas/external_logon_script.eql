@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/identity-saas/external_logon_script.yaral
-// Severity: HIGH | MITRE ATT&CK: T1037.003 | Placement: SIEM Only
-// Description: Directory audit records a user logon script assigned to an unapproved network share.
-
-// Elastic KQL
-event.code: "5136" AND message: "scriptPath:ValueAdded:UNC"
+FROM dac-normalized-*
+| GROK d_target_user_userid """(?<hit0>.+)"""
+| GROK d_principal_user_userid """(?<hit1>.+)"""
+| GROK d_target_hostname """(?<hit2>.+)"""
+| GROK d_metadata_log_type """(?<hit3>(?i)^WINEVTLOG$)"""
+| GROK d_metadata_product_event_type """(?<hit4>^5136$)"""
+| GROK d_ref_domain_controllers """(?<hit5>(?i)^true$)"""
+| GROK d_metadata_description """(?<hit6>^scriptPath:ValueAdded:UNC$)"""
+| GROK d_ref_approved_logon_script_hosts """(?<hit7>(?i)^false$)"""
+| WHERE (d_source == "udm.normalized" AND ((d_ref_approved_logon_script_hosts IS NOT NULL) AND (d_ref_domain_controllers IS NOT NULL) AND (((d_target_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_user_userid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_hostname IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_ref_domain_controllers IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_ref_approved_logon_script_hosts IS NOT NULL) AND (hit7 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

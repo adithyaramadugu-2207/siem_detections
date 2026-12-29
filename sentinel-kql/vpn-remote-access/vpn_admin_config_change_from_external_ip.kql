@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_admin_config_change_from_external_ip.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098 | Placement: SIEM Only
-// Description: VPN Gateway Admin Config Change From External IP
-
-CommonSecurityLog
-| where (DeviceProduct matches regex @"(?i)GlobalProtect|NetScaler|ASA|FortiOS|Ivanti|SMA")
-| where SrcIpAddr !~ ""
-| where ipv4_is_in_range(SrcIpAddr, "10.0.0.0/8")
-| project TimeGenerated, SrcIpAddr
+// Family: vpn_admin_config_change_from_external_ip
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)GlobalProtect|NetScaler|ASA|FortiOS|Ivanti|SMA")) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^SETTING_MODIFICATION$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_CREATION$"))) and (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and not(((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @"^10\.")) or (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @"^172\.(1[6-9]|2[0-9]|3[01])\.")) or (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @"^192\.168\."))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/successful_login_after_multi_ip_blocks.yaral
-// Severity: CRITICAL | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: Successful login follows at least 20 blocked logins from two or more IPs for one account. Check for shared gateways and account recovery within the one-hour window.
-
-CommonSecurityLog
-| where DeviceAction =~ "BLOCK"
-| where DeviceAction =~ "ALLOW"
-| summarize MetricVal = count() by TargetUserName, bin(TimeGenerated, 1h)
-| where MetricVal >= 20
+// Candidates only. Run events.py finish successful_login_after_multi_ip_blocks
+// Family: successful_login_after_multi_ip_blocks
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^BLOCK$")))) or (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

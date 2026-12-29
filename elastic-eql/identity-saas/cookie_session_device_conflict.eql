@@ -1,9 +1,4 @@
-// Source YARA-L: google-secops-yaral/identity-saas/cookie_session_device_conflict.yaral
-// Severity: HIGH | MITRE ATT&CK: T1550.004 | Placement: SIEM Only
-// Description: One authenticated web cookie session appears on multiple devices and IP addresses within five minutes.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-network_traffic.http*
-| WHERE event.outcome == "ALLOW" AND asset_id != "" AND source.ip != ""
-| STATS metric_val = COUNT_DISTINCT(id) BY observer.product, bucket = DATE_TRUNC(5 minutes, @timestamp)
-| WHERE metric_val >= 2
+FROM dac-normalized-*
+| GROK d_stream """(?<hit0>(?i)^cookie_http$)"""
+| WHERE (d_source == "siem.overlap_windows" AND (((d_stream IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_requests IS NOT NULL) AND TO_LONG(d_requests) >= 2) AND ((d_devices IS NOT NULL) AND TO_LONG(d_devices) >= 2) AND ((d_addresses IS NOT NULL) AND TO_LONG(d_addresses) >= 2)))
+| KEEP @timestamp, d_source, d_body

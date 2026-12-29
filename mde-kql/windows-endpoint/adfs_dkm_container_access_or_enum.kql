@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/adfs_dkm_container_access_or_enum.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM + EDR
-// Description: Detects Event 4662 access or CLI/PowerShell enumeration of the AD FS DKM container (CVE-2026-56155).
-
+// Family: adfs_dkm_container_access_or_enum
+// Endpoint evidence only. 4662 requires SIEM confirmation.
 DeviceProcessEvents
-| where (AccountName matches regex @"(?i)(adfs|gmsa)")
-| where product_event_type =~ "4662"
-| where (description matches regex @"(?i)(CN=ADFS|Program Data|EncryptedPfx)")
-| where (ProcessCommandLine matches regex @"(?i)(CN=ADFS|EncryptedPfx|ADFSDump|Get-AdfsCertificate)")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and not((InitiatingProcessAccountName matches regex @"(?i)(adfs|gmsa)")) and (ProcessCommandLine matches regex @"(?i)(CN=ADFS|EncryptedPfx|ADFSDump|Get-AdfsCertificate)"))

@@ -1,12 +1,3 @@
--- Source YARA-L: google-secops-yaral/metrics-aggregations/outbound_small_flows_low_byte_stddev.yaral
--- Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
--- Description: At least 24 small outbound flows show little variation in bytes sent. For one IP pair in two hours, each flow sends under 4096 bytes and the standard deviation is below 50 bytes. Review the timing separately.
-
-SELECT sourceip, COUNT(*) AS metric_val
-FROM flows
-WHERE direction = 'OUTBOUND'
-  AND sourcebytes > 0
-  AND sourcebytes < 4096
-GROUP BY sourceip
-HAVING metric_val >= 24
-LAST 2 HOURS
+SELECT starttime, "d_source", "d_body"
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND ((("d_target_ip" IS NOT NULL) AND ("d_target_ip" MATCHES '.*(?:.+).*')) AND (("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_CONNECTION$).*')) AND (("d_network_direction" IS NOT NULL) AND ("d_network_direction" IMATCHES '.*(?:^OUTBOUND$).*')) AND (("d_network_sent_bytes" IS NOT NULL) AND "d_network_sent_bytes" > 0) AND (("d_network_sent_bytes" IS NOT NULL) AND "d_network_sent_bytes" < 4096)))

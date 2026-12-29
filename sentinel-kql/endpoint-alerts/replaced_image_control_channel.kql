@@ -1,12 +1,6 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/replaced_image_control_channel.yaral
-// Severity: HIGH | MITRE ATT&CK: T1055.012 | Placement: SIEM Only
-// Description: Sysmon reports image replacement before a network sensor identifies a control channel from the same process.
-
-DeviceProcessEvents
-| where EventID =~ "25"
-| where AdditionalExtensions =~ "Image is replaced"
-| where DeviceAction =~ "ALLOW"
-| where CommunicationDirection =~ "OUTBOUND"
-| where SentBytes > 0
-| where DstIpAddr !~ ""
-| project TimeGenerated, DeviceName
+// Candidates only. Run events.py finish replaced_image_control_channel
+// Family: replaced_image_control_channel
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.process.product_specific_process_id"])) and (tostring(evt["target.process.product_specific_process_id"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^WINDOWS_SYSMON$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^25$")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"^Image is replaced$")))) or (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.c2_sensor_products"])) and isnotempty(tostring(evt["ref.confirmed_c2_rules"])) and ((isnotempty(tostring(evt["principal.process.product_specific_process_id"])) and (tostring(evt["principal.process.product_specific_process_id"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.c2_sensor_products"])) and (tostring(evt["ref.c2_sensor_products"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.confirmed_c2_rules"])) and (tostring(evt["ref.confirmed_c2_rules"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^OUTBOUND$")) and (isnotempty(tostring(evt["network.sent_bytes"])) and tolong(tostring(evt["network.sent_bytes"])) > 0) and (isnotempty(tostring(evt["target.ip"])) and (tostring(evt["target.ip"]) matches regex @".+"))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

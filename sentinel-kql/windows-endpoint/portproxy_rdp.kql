@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/portproxy_rdp.yaral
-// Severity: HIGH | MITRE ATT&CK: T1090.001 | Placement: SIEM + EDR
-// Description: A Windows port forwarding rule targets remote desktop traffic.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])netsh\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)portproxy\s+add")
-| where (ProcessCommandLine matches regex @"(?i)connectport=3389")
-| where (ProcessCommandLine matches regex @"(?i)connectaddress=")
-| project TimeGenerated, DeviceName
+// Family: portproxy_rdp
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\netsh\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)portproxy add")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)connectport=3389")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)connectaddress=")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

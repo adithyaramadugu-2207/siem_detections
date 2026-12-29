@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/bluetooth_sensitive_transfer.yaral
-// Severity: HIGH | MITRE ATT&CK: T1011.001 | Placement: SIEM Only
-// Description: DLP records a completed sensitive file transfer to an unmanaged Bluetooth receiver.
-
-// Elastic KQL
-event.outcome: "ALLOW" AND size > 0
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_target_asset_id """(?<hit1>.+)"""
+| GROK d_ref_transfer_dlp_products """(?<hit2>(?i)^true$)"""
+| GROK d_ref_completed_bluetooth_sends """(?<hit3>(?i)^true$)"""
+| GROK d_security_result_action """(?<hit4>(?i)^ALLOW$)"""
+| GROK d_ref_sensitive_unmanaged_bluetooth_policies """(?<hit5>(?i)^true$)"""
+| WHERE (d_source == "udm.normalized" AND ((d_ref_completed_bluetooth_sends IS NOT NULL) AND (d_ref_sensitive_unmanaged_bluetooth_policies IS NOT NULL) AND (d_ref_transfer_dlp_products IS NOT NULL) AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_target_asset_id IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_transfer_dlp_products IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_completed_bluetooth_sends IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_ref_sensitive_unmanaged_bluetooth_policies IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_target_file_size IS NOT NULL) AND TO_LONG(d_target_file_size) > 0))))
+| KEEP @timestamp, d_source, d_body

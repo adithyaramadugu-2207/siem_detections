@@ -1,9 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/web_ip_address.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1016 | Placement: SIEM + EDR
-// Description: A web worker directly launches ip to list interface addresses.
-
+// Family: web_ip_address
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|\/)ip$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)(^|\/)(nginx|httpd|apache2|php-fpm)$")
-| where (ProcessCommandLine matches regex @"(?i) addr show")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "/ip") and (ProcessCommandLine contains " addr show") and ((iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "/nginx") or (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "/httpd") or (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "/apache2") or (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "/php-fpm")))

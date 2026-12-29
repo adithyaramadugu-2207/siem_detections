@@ -1,12 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/outlook_remote_homepage.yaral
-// Severity: HIGH | MITRE ATT&CK: T1137.004 | Placement: SIEM + EDR
-// Description: Registry utility assigns an HTTP home page to the Outlook Inbox.
-
+// Family: outlook_remote_homepage
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])reg\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\s+add\s+")
-| where (ProcessCommandLine matches regex @"(?i)\\Microsoft\\Office")
-| where (ProcessCommandLine matches regex @"(?i)\\Outlook\\WebView\\Inbox")
-| where (ProcessCommandLine matches regex @"(?i)\/v\s+URL\s")
-| where (ProcessCommandLine matches regex @"(?i)\/d\s+\"?http:\/\/[^\/\s\"]+")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])reg\.exe$") and (ProcessCommandLine matches regex @"(?i)\s+add\s+") and (ProcessCommandLine matches regex @"(?i)\\Microsoft\\Office") and (ProcessCommandLine matches regex @"(?i)\\Outlook\\WebView\\Inbox") and (ProcessCommandLine matches regex @"(?i)/v\s+URL\s") and (ProcessCommandLine matches regex @"(?i)/d\s+""?http://[^/\s""]+"))

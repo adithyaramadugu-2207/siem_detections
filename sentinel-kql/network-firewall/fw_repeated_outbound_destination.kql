@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/network-firewall/fw_repeated_outbound_destination.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: fw repeated outbound destination
-
-CommonSecurityLog
-| where CommunicationDirection =~ "OUTBOUND"
-| summarize MetricVal = count() by SrcIpAddr, bin(TimeGenerated, 15m)
-| where MetricVal >= 40
+// Candidates only. Run events.py finish fw_repeated_outbound_destination
+// Family: fw_repeated_outbound_destination
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.ip"])) and (tostring(evt["target.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^OUTBOUND$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

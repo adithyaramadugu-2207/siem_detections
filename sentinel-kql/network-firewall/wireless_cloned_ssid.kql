@@ -1,14 +1,5 @@
-// Source YARA-L: google-secops-yaral/network-firewall/wireless_cloned_ssid.yaral
-// Severity: HIGH | MITRE ATT&CK: T1557.004 | Placement: SIEM Only
-// Description: A managed client associates with an unauthorized open access point advertising an enterprise protected SSID.
-
-CommonSecurityLog
-| where EventID =~ "WirelessAssociation"
-| where AdditionalExtensions =~ "success"
-| where AdditionalExtensions =~ "managed"
-| where AdditionalExtensions =~ "unauthorized"
-| where AdditionalExtensions =~ "enterprise"
-| where AdditionalExtensions =~ "open"
-| where (mac matches regex @"(?i)^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$")
-| where AdditionalExtensions !~ ""
-| project TimeGenerated, mac
+// Family: wireless_cloned_ssid
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "network_connection.wids" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^WirelessAssociation$")) and (isnotempty(tostring(evt["AssociationResult"])) and (tostring(evt["AssociationResult"]) matches regex @"(?i)^success$")) and (isnotempty(tostring(evt["ClientInventory"])) and (tostring(evt["ClientInventory"]) matches regex @"(?i)^managed$")) and (isnotempty(tostring(evt["BssidApproval"])) and (tostring(evt["BssidApproval"]) matches regex @"(?i)^unauthorized$")) and (isnotempty(tostring(evt["ExpectedSecurity"])) and (tostring(evt["ExpectedSecurity"]) matches regex @"(?i)^enterprise$")) and (isnotempty(tostring(evt["ObservedSecurity"])) and (tostring(evt["ObservedSecurity"]) matches regex @"(?i)^open$")) and (isnotempty(tostring(evt["BSSID"])) and (tostring(evt["BSSID"]) matches regex @"^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$")) and (isnotempty(tostring(evt["ClientMac"])) and (tostring(evt["ClientMac"]) matches regex @".+")) and (isnotempty(tostring(evt["SSID"])) and (tostring(evt["SSID"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

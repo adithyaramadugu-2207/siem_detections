@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/linux-macos/apache_tmp_module.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1505 | Placement: SIEM + EDR
-// Description: Apache startup arguments reference a temporary shared object in a module directive.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|\/)httpd$.*") and (process.command_line regex "(?i).*LoadModule .*") and (process.command_line regex "(?i).* -C.*") and (process.command_line regex "(?i).* \.*") and (process.command_line regex "(?i).*\.so.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)/httpd$)"""
+| GROK d_commandline """(?<hit1>(?i) -C)"""
+| GROK d_commandline """(?<hit2>(?i)LoadModule )"""
+| GROK d_commandline """(?<hit3>(?i) /tmp/)"""
+| GROK d_commandline """(?<hit4>(?i)\.so)"""
+| WHERE (d_source == "linux.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

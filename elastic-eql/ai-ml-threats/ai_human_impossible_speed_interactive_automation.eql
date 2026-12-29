@@ -1,9 +1,8 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_human_impossible_speed_interactive_automation.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1059.009 | Placement: SIEM + EDR
-// Description: At least 20 AI service CLI launches by one user on one host in a minute.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-endpoint.events.process-*
-| WHERE (process.executable RLIKE "(?i).*(^|[\\\/])(aws|gcloud|az)(\.exe|\.cmd)?$.*") AND (process.command_line RLIKE "(?i).*\b(bedrock|bedrock-runtime|aiplatform|cognitiveservices)\b.*")
-| STATS metric_val = COUNT(*) BY user.name, bucket = DATE_TRUNC(1 minutes, @timestamp)
-| WHERE metric_val >= 20
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_principal_hostname """(?<hit1>.+)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit3>(?i)(^|[\\/])(aws|gcloud|az)(\.exe|\.cmd)?$)"""
+| GROK d_target_process_command_line """(?<hit4>(?i)\b(bedrock|bedrock-runtime|aiplatform|cognitiveservices)\b)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_hostname IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit4 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

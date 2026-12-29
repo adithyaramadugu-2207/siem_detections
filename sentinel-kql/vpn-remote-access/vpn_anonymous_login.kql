@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_anonymous_login.yaral
-// Severity: HIGH | MITRE ATT&CK: T1133 | Placement: SIEM Only
-// Description: VPN appliance accepts a session flagged by its authentication risk engine.
-
-CommonSecurityLog
-| where (DeviceProduct matches regex @"(?i)(GlobalProtect|FortiGate|NetScaler)")
-| where rule_name =~ "anonymizer_source"
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, AccountName
+// Family: vpn_anonymous_login
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)(GlobalProtect|FortiGate|NetScaler)")) and (isnotempty(tostring(evt["security_result.rule_name"])) and (tostring(evt["security_result.rule_name"]) matches regex @"^anonymizer_source$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

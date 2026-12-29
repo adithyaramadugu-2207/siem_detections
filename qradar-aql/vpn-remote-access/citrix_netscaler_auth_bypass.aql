@@ -1,11 +1,3 @@
--- Source YARA-L: google-secops-yaral/vpn-remote-access/citrix_netscaler_auth_bypass.yaral
--- Severity: HIGH | MITRE ATT&CK: T1133 | Placement: SIEM Only
--- Description: citrix netscaler auth bypass
-
--- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 15 MINUTES.
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE vendor_name = 'Citrix'
-  AND product_name IMATCHES '.*NetScaler|ADC|Gateway.*'
-  AND "Action" = 'ALLOW'
-LAST 15 MINUTES
+WHERE (("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_vendor_name" IS NOT NULL) AND ("d_metadata_vendor_name" MATCHES '.*(?:^Citrix$).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:NetScaler|ADC|Gateway).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_LOGIN$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')))) OR ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Entra|Okta|Azure AD).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_LOGIN$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')))))

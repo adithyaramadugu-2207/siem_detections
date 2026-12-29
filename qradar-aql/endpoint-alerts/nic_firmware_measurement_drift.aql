@@ -1,16 +1,3 @@
--- Source YARA-L: google-secops-yaral/endpoint-alerts/nic_firmware_measurement_drift.yaral
--- Severity: HIGH | MITRE ATT&CK: T1542.002 | Placement: SIEM Only
--- Description: An authenticated NIC firmware measurement differs from the approved reference for its exact hardware and release.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'ComponentMeasurement'
-  AND AdditionalExtensions = 'NIC'
-  AND AdditionalExtensions = 'verified'
-  AND AdditionalExtensions = 'firmware'
-  AND AdditionalExtensions = 'exact_release'
-  AND AdditionalExtensions = 'mismatch'
-  AND AdditionalExtensions = 'unapproved'
-  AND LOGSOURCENAME(logsourceid) IMATCHES '.*.+.*'
-  AND "ObjectName" IMATCHES '.*.+.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'hardware.spdm' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^ComponentMeasurement$).*')) AND (("d_componenttype" IS NOT NULL) AND ("d_componenttype" IMATCHES '.*(?:^NIC$).*')) AND (("d_evidenceverification" IS NOT NULL) AND ("d_evidenceverification" IMATCHES '.*(?:^verified$).*')) AND (("d_measurementtype" IS NOT NULL) AND ("d_measurementtype" IMATCHES '.*(?:^firmware$).*')) AND (("d_referencescope" IS NOT NULL) AND ("d_referencescope" IMATCHES '.*(?:^exact_release$).*')) AND (("d_digestcomparison" IS NOT NULL) AND ("d_digestcomparison" IMATCHES '.*(?:^mismatch$).*')) AND (("d_changeapproval" IS NOT NULL) AND ("d_changeapproval" IMATCHES '.*(?:^unapproved$).*')) AND (("d_devicename" IS NOT NULL) AND ("d_devicename" MATCHES '.*(?:.+).*')) AND (("d_componentid" IS NOT NULL) AND ("d_componentid" MATCHES '.*(?:.+).*'))))

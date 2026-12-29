@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/sensitive_paste_delivery.yaral
-// Severity: HIGH | MITRE ATT&CK: T1567.003 | Placement: SIEM Only
-// Description: DLP records delivery of sensitive content to an external text sharing site.
-
-CommonSecurityLog
-| where DeviceAction =~ "ALLOW"
-| where SentBytes > 0
-| project TimeGenerated, RemoteComputerName
+// Family: sensitive_paste_delivery
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.completed_upload_events"])) and isnotempty(tostring(evt["ref.external_paste_hosts"])) and isnotempty(tostring(evt["ref.sensitive_transfer_policies"])) and isnotempty(tostring(evt["ref.transfer_dlp_products"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.transfer_dlp_products"])) and (tostring(evt["ref.transfer_dlp_products"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.completed_upload_events"])) and (tostring(evt["ref.completed_upload_events"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.sensitive_transfer_policies"])) and (tostring(evt["ref.sensitive_transfer_policies"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["ref.external_paste_hosts"])) and (tostring(evt["ref.external_paste_hosts"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["network.sent_bytes"])) and tolong(tostring(evt["network.sent_bytes"])) > 0))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

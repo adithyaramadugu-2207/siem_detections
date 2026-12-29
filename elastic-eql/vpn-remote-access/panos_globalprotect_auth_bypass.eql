@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/panos_globalprotect_auth_bypass.yaral
-// Severity: HIGH | MITRE ATT&CK: T1133 | Placement: SIEM Only
-// Description: panos globalprotect auth bypass
-
-// Elastic KQL
-observer.vendor: "Palo Alto Networks" AND observer.product: /GlobalProtect|PAN-OS/ AND event.outcome: "ALLOW"
+FROM dac-normalized-*
+| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_principal_user_userid """(?<hit1>.+)"""
+| GROK d_metadata_vendor_name """(?<hit2>^Palo Alto Networks$)"""
+| GROK d_metadata_product_name """(?<hit3>(?i)GlobalProtect|PAN-OS)"""
+| GROK d_metadata_event_type """(?<hit4>(?i)^USER_LOGIN$)"""
+| GROK d_security_result_action """(?<hit5>(?i)^ALLOW$)"""
+| GROK d_metadata_product_name """(?<hit6>(?i)Entra|Okta|Azure AD)"""
+| WHERE ((d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_user_userid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_vendor_name IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit5 IS NOT NULL)))) OR (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit5 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

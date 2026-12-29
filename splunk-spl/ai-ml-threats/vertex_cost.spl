@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/vertex_cost.yaral
-// Severity: HIGH | MITRE ATT&CK: T1496.004 | Placement: SIEM Only
-// Description: One caller issues 500 Vertex generative inference requests.
-
-index=*
-| where match(signature_id, "(?i)^google\.cloud\.aiplatform\.v1(beta1)?\.PredictionService\.(StreamGenerateContent|GenerateContent)$")
-| bin _time span=5m
-| stats dc(id) as metric_val by _time, user
-| where metric_val >= 500
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^GCP_CLOUDAUDIT$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)^google\\.cloud\\.aiplatform\\.v1(beta1)?\\.PredictionService\\.(StreamGenerateContent|GenerateContent)$"))))
+| table _time d_source d_body

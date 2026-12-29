@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/oauth_consent_events_three_users_one_app.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: At least three users generate consent or OAuth grant events for one application in an hour. Verify grant status, application ownership and scopes.
-
-index=*
-| where match(product, "(?i)Entra|Azure AD|Office 365|Google Workspace") AND match(_raw, "(?i)(Consent to application|OAuth2PermissionGrant|oauth.*grant)")
-| table _time, app, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_target_application) AND match(d_target_application, ".+")) AND (isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Entra|Azure AD|Office 365|Google Workspace")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)(Consent to application|OAuth2PermissionGrant|oauth.*grant)"))))
+| table _time d_source d_body

@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/trust_inventory_output.yaral
-// Severity: LOW | MITRE ATT&CK: T1482 | Placement: SIEM + EDR
-// Description: NLTest requests a comprehensive domain trust listing.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])nltest\.exe$.*") and (process.command_line regex "(?i).*\/domain_trusts.*") and (process.command_line regex "(?i).*\/all_trusts.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\nltest\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i)/domain_trusts)"""
+| GROK d_commandline """(?<hit2>(?i)/all_trusts)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/odbc_temp_library.yaral
-// Severity: HIGH | MITRE ATT&CK: T1218.008 | Placement: SIEM + EDR
-// Description: ODBC configuration utility requests registration of a DLL from a temporary path.
-
+// Family: odbc_temp_library
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])odbcconf\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)REGSVR")
-| where (ProcessCommandLine matches regex @"(?i)\\Temp\\")
-| where (ProcessCommandLine matches regex @"(?i)\.dll\b")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])odbcconf\.exe$") and (ProcessCommandLine matches regex @"(?i)REGSVR") and (ProcessCommandLine matches regex @"(?i)\\Temp\\") and (ProcessCommandLine matches regex @"(?i)\.dll\b"))

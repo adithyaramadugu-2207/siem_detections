@@ -1,8 +1,3 @@
--- Source YARA-L: google-secops-yaral/virtualization/vcenter_vm_unregistered.yaral
--- Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
--- Description: vcenter vm unregistered
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" IMATCHES '.*VmUnregisteredEvent.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_metadata_id" IS NOT NULL) AND ("d_metadata_id" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^VMWARE_VCENTER$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" IMATCHES '.*(?:VmUnregisteredEvent).*'))))

@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/bind_proc_mask.yaral
-// Severity: HIGH | MITRE ATT&CK: T1564.013 | Placement: SIEM + EDR
-// Description: Bind mount references the null device and a procfs path.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])mount$")
-| where (ProcessCommandLine matches regex @"(?i)--bind")
-| where (ProcessCommandLine matches regex @"(?i)\/dev\/null")
-| where (ProcessCommandLine matches regex @"(?i)\")
-| project TimeGenerated, DeviceName
+// Family: bind_proc_mask
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "linux.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)/mount$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)--bind")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/dev/null")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/proc/")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,6 +1,14 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/usb_shortcut_replication.yaral
-// Severity: HIGH | MITRE ATT&CK: T1091 | Placement: SIEM + EDR
-// Description: PowerShell references USB partitions and executable copying alongside shortcut creation.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*Get-Disk.*") and (process.command_line regex "(?i).*BusType.*") and (process.command_line regex "(?i).*USB.*") and (process.command_line regex "(?i).*Get-Partition.*") and (process.command_line regex "(?i).*DriveLetter.*") and (process.command_line regex "(?i).*Copy-Item.*") and (process.command_line regex "(?i).*\.exe.*") and (process.command_line regex "(?i).*CreateShortcut.*") and (process.command_line regex "(?i).*\.lnk.*") and (process.command_line regex "(?i).*TargetPath.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\powershell\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i)Get-Disk)"""
+| GROK d_commandline """(?<hit2>(?i)BusType)"""
+| GROK d_commandline """(?<hit3>(?i)USB)"""
+| GROK d_commandline """(?<hit4>(?i)Get-Partition)"""
+| GROK d_commandline """(?<hit5>(?i)DriveLetter)"""
+| GROK d_commandline """(?<hit6>(?i)Copy-Item)"""
+| GROK d_commandline """(?<hit7>(?i)\.exe)"""
+| GROK d_commandline """(?<hit8>(?i)CreateShortcut)"""
+| GROK d_commandline """(?<hit9>(?i)\.lnk)"""
+| GROK d_commandline """(?<hit10>(?i)TargetPath)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit8 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit9 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit10 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

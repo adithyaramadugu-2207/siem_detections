@@ -1,11 +1,3 @@
--- Source YARA-L: google-secops-yaral/containers-kubernetes/docker_build_temp.yaral
--- Severity: MEDIUM | MITRE ATT&CK: T1612 | Placement: SIEM + EDR
--- Description: Docker build arguments reference a tagged image and shared memory.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])docker$.*'
-  AND "CommandLine" IMATCHES '.*\s+build\s+.*'
-  AND "CommandLine" IMATCHES '.*\s+-t\s+.*'
-  AND "CommandLine" IMATCHES '.*\/dev\.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'linux.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:/docker$).*')) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?: build ).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?: -t ).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:/dev/shm/).*')))))

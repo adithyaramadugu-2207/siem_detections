@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/lsass_process_event_or_dump_command_markers.yaral
-// Severity: HIGH | MITRE ATT&CK: T1003.001 | Placement: SIEM + EDR
-// Description: LSASS process activity or command lines referencing credential dumping tools. SecOps checks process opens or launches. Endpoint queries cover command-line indicators only. Verify actual memory access.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(parent_process, "(?i)(MsMpEng|csrss|wininit|services|svchost|lsass)\.exe$") AND match(process_path, "(?i)\\lsass\.exe$") AND match(process, "(?i)(comsvcs\.dll.*MiniDump|procdump.*lsass|sekurlsa)")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_OPEN$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$"))) AND NOT ((isnotnull(d_principal_process_file_full_path) AND match(d_principal_process_file_full_path, "(?i)(MsMpEng|csrss|wininit|services|svchost|lsass)\\.exe$"))) AND ((isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)\\\\lsass\\.exe$")) OR (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)(comsvcs\\.dll.*MiniDump|procdump.*lsass|sekurlsa)")))))
+| table _time d_source d_body

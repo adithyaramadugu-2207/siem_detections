@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/office_dde_call.yaral
-// Severity: HIGH | MITRE ATT&CK: T1559.002 | Placement: SIEM + EDR
-// Description: Office launches PowerShell referencing Excel DDE channel initiation and command execution.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])powershell\.exe$") AND match(parent_process, "(?i)\\(winword|excel|powerpnt|outlook)\.exe$") AND match(process, "(?i)Excel\.Application") AND match(process, "(?i)DDEInitiate") AND match(process, "(?i)DDEExecute")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\powershell\\.exe$")) AND ((isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\winword\\.exe$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\excel\\.exe$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\powerpnt\\.exe$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\outlook\\.exe$"))) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i)Excel\\.Application")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)DDEInitiate")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)DDEExecute")))))
+| table _time d_source d_body

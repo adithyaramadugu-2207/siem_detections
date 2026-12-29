@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/word_template_replace.yaral
-// Severity: HIGH | MITRE ATT&CK: T1137.001 | Placement: SIEM + EDR
-// Description: PowerShell references Downloads and requests a forced overwrite of the default Word template.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*Copy-Item.*") and (process.command_line regex "(?i).*\\Downloads.*") and (process.command_line regex "(?i).*-Destination\s+[^;]*\\Microsoft\\Templates\\Normal\.dotm\b.*") and (process.command_line regex "(?i).*\\Microsoft\\Templates\\Normal\.dotm.*") and (process.command_line regex "(?i).*-Force.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])powershell\.exe$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)Copy-Item)"""
+| GROK d_target_process_command_line """(?<hit4>(?i)\\Downloads)"""
+| GROK d_target_process_command_line """(?<hit5>(?i)-Destination\s+[^;]*\\Microsoft\\Templates\\Normal\.dotm\b)"""
+| GROK d_target_process_command_line """(?<hit6>(?i)\\Microsoft\\Templates\\Normal\.dotm)"""
+| GROK d_target_process_command_line """(?<hit7>(?i)-Force)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit7 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

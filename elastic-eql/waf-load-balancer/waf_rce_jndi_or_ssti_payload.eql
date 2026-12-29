@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/waf_rce_jndi_or_ssti_payload.yaral
-// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
-// Description: WAF JNDI/Log4Shell or Server-Side Template Injection Payload
-
-// Elastic EQL
-network where (observer.product regex "(?i).*WAF|Cloudflare|Imperva|BIG-IP|FortiWeb.*") and (url.full regex "(?i).*(\$\{jndi:|\{\{.*7\*7|%24%7Bjndi).*")
+FROM dac-normalized-*
+| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)WAF|Cloudflare|Imperva|BIG-IP|FortiWeb)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^NETWORK_HTTP$)"""
+| GROK d_target_url """(?<hit3>(?i)(\$\{jndi:|\{\{.*7\*7|%24%7Bjndi))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_url IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

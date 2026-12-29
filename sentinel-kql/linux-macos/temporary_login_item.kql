@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/temporary_login_item.yaral
-// Severity: HIGH | MITRE ATT&CK: T1547.015 | Placement: SIEM + EDR
-// Description: AppleScript requests a hidden login item referencing temporary storage.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])osascript$")
-| where (ProcessCommandLine matches regex @"(?i)make\s+login\s+item")
-| where (ProcessCommandLine matches regex @"(?i)\")
-| where (ProcessCommandLine matches regex @"(?i)hidden:true")
-| project TimeGenerated, DeviceName
+// Family: temporary_login_item
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])osascript$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)make\s+login\s+item")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)/tmp/")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)hidden:true"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

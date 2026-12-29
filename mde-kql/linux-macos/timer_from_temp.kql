@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/timer_from_temp.yaral
-// Severity: HIGH | MITRE ATT&CK: T1053.006 | Placement: SIEM + EDR
-// Description: Systemd enables a timer unit from a temporary location.
-
+// Family: timer_from_temp
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])systemctl$")
-| where (ProcessCommandLine matches regex @"(?i)\s+enable\s+")
-| where (ProcessCommandLine matches regex @"(?i)\")
-| where (ProcessCommandLine matches regex @"(?i)\.timer\b")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])systemctl$") and (ProcessCommandLine matches regex @"(?i)\s+enable\s+") and (ProcessCommandLine matches regex @"(?i)/tmp/") and (ProcessCommandLine matches regex @"(?i)\.timer\b"))

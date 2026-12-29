@@ -1,8 +1,3 @@
--- Source YARA-L: google-secops-yaral/metrics-aggregations/host_interpreter_utility_launches_multiple_parents.yaral
--- Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
--- Description: One host launches at least five distinct interpreter or utility paths from three or more parent paths. Review the parent and child paths in the 15-minute window for administrative scripts.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*\\(powershell|pwsh|cmd|wscript|cscript|mshta|rundll32|regsvr32|certutil|bitsadmin|wmic)\.exe$.*'
-LAST 15 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" MATCHES '.*(?:.+).*')) AND (("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_principal_process_file_full_path" IS NOT NULL) AND ("d_principal_process_file_full_path" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) AND (("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:\\(powershell|pwsh|cmd|wscript|cscript|mshta|rundll32|regsvr32|certutil|bitsadmin|wmic)\.exe$).*'))))

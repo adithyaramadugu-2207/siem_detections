@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/service_root_program.yaral
-// Severity: HIGH | MITRE ATT&CK: T1574.009 | Placement: SIEM + EDR
-// Description: Windows Service Control Manager launches Program.exe at the volume root.
-
-DeviceProcessEvents
-| where (InitiatingProcessFolderPath matches regex @"(?i)(^|[\\\/])services\.exe$")
-| where (FolderPath matches regex @"(?i)^C:\\Program\.exe$")
-| project TimeGenerated, DeviceName
+// Family: service_root_program
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)(^|[\\/])services\.exe$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)^C:\\Program\.exe$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

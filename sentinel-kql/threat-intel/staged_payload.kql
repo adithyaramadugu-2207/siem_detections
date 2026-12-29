@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/threat-intel/staged_payload.yaral
-// Severity: HIGH | MITRE ATT&CK: T1608.001 | Placement: SIEM Only
-// Description: External monitoring confirms a malicious payload staged on a brand lure.
-
-CommonSecurityLog
-| where rule_name =~ "brand_lure_malware_hosted"
-| where (RemoteComputerName matches regex @"(?i).+")
-| project TimeGenerated, RemoteComputerName
+// Family: staged_payload
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["security_result.rule_name"])) and (tostring(evt["security_result.rule_name"]) matches regex @"^brand_lure_malware_hosted$")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @"(?i).+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

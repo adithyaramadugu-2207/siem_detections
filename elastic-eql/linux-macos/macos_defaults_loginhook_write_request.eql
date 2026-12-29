@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/linux-macos/macos_defaults_loginhook_write_request.yaral
-// Severity: HIGH | MITRE ATT&CK: T1037.002 | Placement: SIEM + EDR
-// Description: The macOS defaults utility requests a LoginHook write for loginwindow. Verify the preference was saved and inspect the referenced script.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])defaults$.*") and (process.command_line regex "(?i).*\s+write\s+.*") and (process.command_line regex "(?i).*com\.apple\.loginwindow.*") and (process.command_line regex "(?i).*\s+LoginHook\s+.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])defaults$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)\s+write\s+)"""
+| GROK d_target_process_command_line """(?<hit4>(?i)com\.apple\.loginwindow)"""
+| GROK d_target_process_command_line """(?<hit5>(?i)\s+LoginHook\s+)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit5 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

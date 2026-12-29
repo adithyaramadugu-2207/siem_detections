@@ -1,11 +1,3 @@
--- Source YARA-L: google-secops-yaral/endpoint-alerts/vdso_write_integrity.yaral
--- Severity: HIGH | MITRE ATT&CK: T1055.014 | Placement: SIEM Only
--- Description: A successful ptrace write into a Linux VDSO precedes an unexpected executable mapping digest in the same process.
-
--- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 5 MINUTES.
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "ObjectName" = '[vdso]'
-  AND "ObjectName" = '[vdso]'
-  AND "SHA256" IMATCHES '.*^[a-f0-9]{64}$.*'
-LAST 5 MINUTES
+WHERE (("d_source" = 'udm.normalized' AND (("d_ref_linux_trace_sensors" IS NOT NULL) AND ("d_ref_successful_ptrace_poke_operations" IS NOT NULL) AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_target_process_product_specific_process_id" IS NOT NULL) AND ("d_target_process_product_specific_process_id" MATCHES '.*(?:.+).*')) AND (("d_ref_linux_trace_sensors" IS NOT NULL) AND ("d_ref_linux_trace_sensors" IMATCHES '.*(?:^true$).*')) AND (("d_ref_successful_ptrace_poke_operations" IS NOT NULL) AND ("d_ref_successful_ptrace_poke_operations" IMATCHES '.*(?:^true$).*')) AND (("d_target_resource_name" IS NOT NULL) AND ("d_target_resource_name" MATCHES '.*(?:^\[vdso\]$).*'))))) OR ("d_source" = 'udm.normalized' AND (("d_ref_memory_integrity_collectors" IS NOT NULL) AND ("d_ref_trusted_vdso_hashes" IS NOT NULL) AND ("d_ref_vdso_executable_snapshots" IS NOT NULL) AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_target_process_product_specific_process_id" IS NOT NULL) AND ("d_target_process_product_specific_process_id" MATCHES '.*(?:.+).*')) AND (("d_ref_memory_integrity_collectors" IS NOT NULL) AND ("d_ref_memory_integrity_collectors" IMATCHES '.*(?:^true$).*')) AND (("d_ref_vdso_executable_snapshots" IS NOT NULL) AND ("d_ref_vdso_executable_snapshots" IMATCHES '.*(?:^true$).*')) AND (("d_target_resource_name" IS NOT NULL) AND ("d_target_resource_name" MATCHES '.*(?:^\[vdso\]$).*')) AND (("d_target_file_sha256" IS NOT NULL) AND ("d_target_file_sha256" MATCHES '.*(?:^[a-f0-9]{64}$).*')) AND (("d_ref_trusted_vdso_hashes" IS NOT NULL) AND ("d_ref_trusted_vdso_hashes" IMATCHES '.*(?:^false$).*'))))))

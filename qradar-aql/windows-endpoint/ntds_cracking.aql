@@ -1,11 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/ntds_cracking.yaral
--- Severity: HIGH | MITRE ATT&CK: T1110.002 | Placement: SIEM + EDR
--- Description: Hashcat requests an NTLM dictionary attack with an NTDS-named input.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])hashcat\.exe$.*'
-  AND "CommandLine" IMATCHES '.*\s+-m\s+1000\s+.*'
-  AND "CommandLine" IMATCHES '.*\s+-a\s+0\s+.*'
-  AND "CommandLine" IMATCHES '.*\.ntds.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) AND (("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:(^|[\\/])hashcat\.exe$).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:\s+-m\s+1000\s+).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:\s+-a\s+0\s+).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:\.ntds).*'))))

@@ -1,41 +1,45 @@
-// Description: Detects HPE Juniper Session Smart Conductor/Router command-injection or admin anomalies with outbound egress (CVE-2026-103406).
-// CVE: CVE-2026-103406
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-103406
-// MITRE ATT&CK: T1190, T1059
-// Severity: CRITICAL
+// Description: Juniper Session Smart injection indicators followed by outbound traffic. Investigate as partial evidence. Check authorized diagnostics and destination ownership. Confirm command execution in appliance audit logs.
+// CVE: No specific CVE mapped
+// Rule name: Juniper Session Smart injection indicators followed by outbound traffic
+// Severity: HIGH
+// MITRE ATT&CK: T1190
+// Enterprise visibility: Partial
+// Prerequisites: Juniper Session Smart management HTTP or audit logs with appliance target.ip and injection verdict or URL. Join allowed outbound flows on the pre-NAT appliance principal.ip.
+// Required UDM fields: metadata.description, metadata.event_timestamp.seconds, metadata.event_type, metadata.product_name, metadata.vendor_name, network.direction, principal.ip, target.ip, target.port, target.url
 
 rule juniper_session_smart_cmd_injection_egress {
   meta:
-    author = "Detection Engineering (@author)"
-    description = "Detects HPE Juniper Session Smart Conductor/Router command-injection or admin anomalies with outbound egress (CVE-2026-103406)."
-    severity = "CRITICAL"
-    mitre_attack_tactic = "Initial Access, Execution"
-    mitre_attack_technique = "T1190, T1059"
-    reference = "CVE-2026-103406"
+    author = "Detection Engineering"
+    description = "Juniper Session Smart injection indicators followed by outbound traffic. Investigate as partial evidence. Check authorized diagnostics and destination ownership. Confirm command execution in appliance audit logs."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0001 Initial Access"
+    mitre_attack_technique = "T1190"
 
   events:
-    $ssr.metadata.vendor_name = /Juniper|HPE|128 Technology/ nocase
-    $ssr.metadata.product_name = /Session Smart|Conductor|SSR|128T/ nocase
-    $ssr.metadata.event_type = /NETWORK_HTTP|USER_LOGIN|GENERIC_EVENT/
-    $ssr.principal.ip = $ssr_ip
-
-    $net.metadata.event_type = "NETWORK_CONNECTION"
-    $net.principal.ip = $ssr_ip
-    $net.network.direction = "OUTBOUND"
-    $net.target.port != 53
-    $net.target.port != 123
-    $net.target.port != 443
+    (($audit.metadata.vendor_name = /Juniper|HPE|128 Technology/ nocase and
+      $audit.metadata.product_name = /Session Smart|Conductor|\bSSR\b|128T/ nocase) and
+      (($audit.metadata.description = /command[ -]injection|\/bin\/(ba)?sh\b/ nocase) or
+      ($audit.metadata.event_type = "NETWORK_HTTP" and
+      $audit.target.url = /(\||%7c|;|%3b|\$\(|%24%28)(%20|\+|\s)*(curl|wget|(\/|%2f)bin(\/|%2f)(ba)?sh)\b/ nocase)))
+    $audit.target.ip = $device
+    (($flow.metadata.event_type = "NETWORK_CONNECTION" and
+      $flow.network.direction = "OUTBOUND" and
+      $flow.target.port > 0 and
+      $flow.target.ip != "") and
+      not (($flow.target.port = 53 or $flow.target.port = 123 or $flow.target.port = 443)))
+    $flow.principal.ip = $device
+    $audit.metadata.event_timestamp.seconds < $flow.metadata.event_timestamp.seconds
 
   match:
-    $ssr_ip over 20m
+    $device over 20m
 
   outcome:
-    $risk_score = 94
-    $dest_ips = array_distinct($net.target.ip)
-    $dest_ports = array_distinct($net.target.port)
+    $risk_score = 82
+    $dest_ips = array_distinct($flow.target.ip)
+    $dest_ports = array_distinct($flow.target.port)
 
   condition:
-    $ssr and $net
+    $audit and $flow
 
   options:
     suppression_window = 1h

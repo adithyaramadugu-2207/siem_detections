@@ -1,16 +1,3 @@
--- Source YARA-L: google-secops-yaral/waf-load-balancer/edge_browser_header_mismatch.yaral
--- Severity: MEDIUM | MITRE ATT&CK: T1036.012 | Placement: SIEM Only
--- Description: Cloudflare reports automated login traffic with a header order inconsistent with the claimed browser.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'EdgeRequest'
-  AND AdditionalExtensions = 'login'
-  AND AdditionalExtensions = 'POST'
-  AND AdditionalExtensions = '1'
-  AND AdditionalExtensions = 'browser_header_order_mismatch'
-  AND AdditionalExtensions = 'false'
-  AND product_log_id != ''
-  AND product_log_id IMATCHES '.*.+.*'
-  AND sourceip IMATCHES '.*.+.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'cloudflare.http_requests' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^EdgeRequest$).*')) AND (("d_routeclass" IS NOT NULL) AND ("d_routeclass" IMATCHES '.*(?:^login$).*')) AND (("d_clientrequestmethod" IS NOT NULL) AND ("d_clientrequestmethod" IMATCHES '.*(?:^POST$).*')) AND (("d_botscore" IS NOT NULL) AND ("d_botscore" IMATCHES '.*(?:^1$).*')) AND (("d_detectionreason" IS NOT NULL) AND ("d_detectionreason" IMATCHES '.*(?:^browser_header_order_mismatch$).*')) AND (("d_approvedautomation" IS NOT NULL) AND ("d_approvedautomation" IMATCHES '.*(?:^false$).*')) AND (("d_rayid" IS NOT NULL) AND ("d_rayid" MATCHES '.*(?:.+).*')) AND (("d_client_ip" IS NOT NULL) AND ("d_client_ip" MATCHES '.*(?:.+).*'))))

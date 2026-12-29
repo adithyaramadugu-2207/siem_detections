@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/virtualization/esxi_forced_vm_stop.yaral
-// Severity: HIGH | MITRE ATT&CK: T1059.012 | Placement: SIEM Only
-// Description: An ESXi shell audit references forced termination of a virtual machine process.
-
-// Elastic EQL
-process where observer.vendor == "VMware" and event.code == "shell.log" and (message regex "(?i).*esxcli\s+vm\s+process\s+kill.*") and (message regex "(?i).*--type=force.*") and (message regex "(?i).*--world-id.*")
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^shell\.log$)"""
+| GROK d_message """(?<hit1>(?i)esxcli vm process kill)"""
+| GROK d_message """(?<hit2>(?i)--type=force)"""
+| GROK d_message """(?<hit3>(?i)--world-id)"""
+| WHERE (d_source == "vmware.esxi_shell" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_message IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_message IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_message IS NOT NULL) AND (hit3 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

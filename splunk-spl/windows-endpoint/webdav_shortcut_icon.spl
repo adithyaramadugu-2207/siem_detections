@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/webdav_shortcut_icon.yaral
-// Severity: HIGH | MITRE ATT&CK: T1187 | Placement: SIEM + EDR
-// Description: PowerShell references saving a shortcut with a WebDAV icon path.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])powershell\.exe$") AND match(process, "(?i)CreateShortcut") AND match(process, "(?i)\.lnk") AND match(process, "(?i)IconLocation") AND match(process, "(?i)@SSL") AND match(process, "(?i)DavWWWRoot") AND match(process, "(?i)\.Save\(")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\powershell\\.exe$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i)CreateShortcut")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\.lnk")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)IconLocation")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)@SSL")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)DavWWWRoot")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\.Save\\(")))))
+| table _time d_source d_body

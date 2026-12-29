@@ -1,15 +1,3 @@
--- Source YARA-L: google-secops-yaral/network-firewall/appliance_hardware_policy_loss.yaral
--- Severity: HIGH | MITRE ATT&CK: T1600.002 | Placement: SIEM Only
--- Description: An unapproved configuration change disables healthy cryptographic hardware.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, product_log_id, sourceip, destinationip, username
-FROM flows
-WHERE "EventID" = 'DevicePolicyAudit'
-  AND product_log_id IMATCHES '.*.+.*'
-  AND AdditionalExtensions = 'crypto_hardware'
-  AND AdditionalExtensions = 'enabled'
-  AND AdditionalExtensions = 'disabled'
-  AND AdditionalExtensions = 'unapproved'
-  AND AdditionalExtensions = 'healthy'
-  AND AdditionalExtensions = 'verified'
-LAST 5 MINUTES
+SELECT starttime, "d_source", "d_body"
+FROM events
+WHERE ("d_source" = 'evidence_devicepolicyaudit' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^DevicePolicyAudit$).*')) AND (("d_evidenceid" IS NOT NULL) AND ("d_evidenceid" MATCHES '.*(?:.+).*')) AND (("d_setting" IS NOT NULL) AND ("d_setting" IMATCHES '.*(?:^crypto_hardware$).*')) AND (("d_before" IS NOT NULL) AND ("d_before" IMATCHES '.*(?:^enabled$).*')) AND (("d_after" IS NOT NULL) AND ("d_after" IMATCHES '.*(?:^disabled$).*')) AND (("d_changeapproval" IS NOT NULL) AND ("d_changeapproval" IMATCHES '.*(?:^unapproved$).*')) AND (("d_hardwarehealth" IS NOT NULL) AND ("d_hardwarehealth" IMATCHES '.*(?:^healthy$).*')) AND (("d_effectivestate" IS NOT NULL) AND ("d_effectivestate" IMATCHES '.*(?:^verified$).*'))))

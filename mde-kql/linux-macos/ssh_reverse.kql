@@ -1,8 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/ssh_reverse.yaral
-// Severity: HIGH | MITRE ATT&CK: T1572 | Placement: SIEM + EDR
-// Description: SSH requests reverse forwarding with failure enforcement.
-
+// Family: ssh_reverse
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])ssh$")
-| where (ProcessCommandLine matches regex @"(?i)ExitOnForwardFailure=yes.* \-R")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])ssh$") and (ProcessCommandLine matches regex @"(?i)ExitOnForwardFailure=yes.* \-R"))

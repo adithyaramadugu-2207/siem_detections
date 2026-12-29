@@ -1,17 +1,5 @@
-// Source YARA-L: google-secops-yaral/source-control/ci_user_malicious_wheel.yaral
-// Severity: HIGH | MITRE ATT&CK: T1204.005 | Placement: SIEM Only
-// Description: A manually dispatched workflow installs a user-selected Python wheel with a known malicious digest.
-
-CommonSecurityLog
-| where EventID =~ "WorkflowPackageInstall"
-| where AdditionalExtensions =~ "workflow_dispatch"
-| where AdditionalExtensions =~ "interactive_user"
-| where AdditionalExtensions =~ "exact"
-| where AdditionalExtensions =~ "wheel"
-| where AdditionalExtensions =~ "true"
-| where AdditionalExtensions =~ "installed"
-| where AdditionalExtensions =~ "malicious"
-| where (product_log_id matches regex @"(?i).+")
-| where (AccountName matches regex @"(?i).+")
-| where (AdditionalExtensions matches regex @"(?i)^[a-f0-9]{64}$")
-| project TimeGenerated, product_log_id
+// Family: ci_user_malicious_wheel
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "github.actions" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^WorkflowPackageInstall$")) and (isnotempty(tostring(evt["Trigger"])) and (tostring(evt["Trigger"]) matches regex @"(?i)^workflow_dispatch$")) and (isnotempty(tostring(evt["Initiator"])) and (tostring(evt["Initiator"]) matches regex @"(?i)^interactive_user$")) and (isnotempty(tostring(evt["InputMatch"])) and (tostring(evt["InputMatch"]) matches regex @"(?i)^exact$")) and (isnotempty(tostring(evt["PackageType"])) and (tostring(evt["PackageType"]) matches regex @"(?i)^wheel$")) and (isnotempty(tostring(evt["Requested"])) and (tostring(evt["Requested"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["InstallResult"])) and (tostring(evt["InstallResult"]) matches regex @"(?i)^installed$")) and (isnotempty(tostring(evt["ArtifactVerdict"])) and (tostring(evt["ArtifactVerdict"]) matches regex @"(?i)^malicious$")) and (isnotempty(tostring(evt["RunId"])) and (tostring(evt["RunId"]) matches regex @".+")) and (isnotempty(tostring(evt["ActorId"])) and (tostring(evt["ActorId"]) matches regex @".+")) and (isnotempty(tostring(evt["WheelSHA256"])) and (tostring(evt["WheelSHA256"]) matches regex @"^[a-f0-9]{64}$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_mcp_remote_server_registration.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM + EDR
-// Description: Claude Code CLI attempts to register a remote MCP server over HTTP or HTTPS.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])claude(\.exe)?$")
-| where (ProcessCommandLine matches regex @"(?i)\bmcp\s+add\s+.*https?:\")
-| project TimeGenerated, DeviceName
+// Family: ai_mcp_remote_server_registration
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])claude(\.exe)?$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\bmcp\s+add\s+.*https?://"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

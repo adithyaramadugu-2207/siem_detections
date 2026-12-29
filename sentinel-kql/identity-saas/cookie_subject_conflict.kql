@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/identity-saas/cookie_subject_conflict.yaral
-// Severity: HIGH | MITRE ATT&CK: T1606.001 | Placement: SIEM Only
-// Description: An application accepts a signed cookie for a privileged identity different from the recorded issuance subject.
-
-SigninLogs
-| where TargetUserName !~ ""
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, Application
+// Candidates only. Run events.py finish cookie_subject_conflict
+// Family: cookie_subject_conflict
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.cookie_issuers"])) and isnotempty(tostring(evt["ref.successful_cookie_issuance"])) and ((isnotempty(tostring(evt["target.application"])) and (tostring(evt["target.application"]) matches regex @".+")) and (isnotempty(tostring(evt["network.session_id"])) and (tostring(evt["network.session_id"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.cookie_issuers"])) and (tostring(evt["ref.cookie_issuers"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.successful_cookie_issuance"])) and (tostring(evt["ref.successful_cookie_issuance"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+"))))) or (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.accepted_signed_cookie_events"])) and isnotempty(tostring(evt["ref.cookie_validators"])) and isnotempty(tostring(evt["ref.privileged_cookie_subjects"])) and ((isnotempty(tostring(evt["target.application"])) and (tostring(evt["target.application"]) matches regex @".+")) and (isnotempty(tostring(evt["network.session_id"])) and (tostring(evt["network.session_id"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.cookie_validators"])) and (tostring(evt["ref.cookie_validators"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.accepted_signed_cookie_events"])) and (tostring(evt["ref.accepted_signed_cookie_events"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["ref.privileged_cookie_subjects"])) and (tostring(evt["ref.privileged_cookie_subjects"]) matches regex @"(?i)^true$"))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

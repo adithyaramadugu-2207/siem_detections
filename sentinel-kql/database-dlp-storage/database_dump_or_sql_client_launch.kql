@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/database_dump_or_sql_client_launch.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1213.006 | Placement: SIEM + EDR
-// Description: Launch of mysqldump, pg_dump, bcp or sqlcmd. Review arguments and output files to determine whether a database export occurred.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(mysqldump|pg_dump|bcp|sqlcmd)(\.exe)?$")
-| project TimeGenerated, DeviceName
+// Family: database_dump_or_sql_client_launch
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(mysqldump|pg_dump|bcp|sqlcmd)(\.exe)?$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

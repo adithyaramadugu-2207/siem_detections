@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/vault_script_parent.yaral
-// Severity: HIGH | MITRE ATT&CK: T1555.004 | Placement: SIEM + EDR
-// Description: Office or a script host launches the Windows vault utility to enumerate credentials.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])vaultcmd\.exe$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)(^|[\\\/])(wscript|cscript|mshta|winword|excel)\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\/listcreds:")
-| project TimeGenerated, DeviceName
+// Family: vault_script_parent
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])vaultcmd\.exe$")) and (isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)(^|[\\/])(wscript|cscript|mshta|winword|excel)\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)/listcreds:"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

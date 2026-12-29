@@ -1,8 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/win_mshta_rundll32_regsvr32_proxy_exec.yaral
-// Severity: HIGH | MITRE ATT&CK: T1218.005, T1218.010, T1218.011 | Placement: SIEM + EDR
-// Description: Signed Binary Proxy Execution (mshta/rundll32/regsvr32)
-
+// Family: win_mshta_rundll32_regsvr32_proxy_exec
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(mshta|rundll32|regsvr32)\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)(http|javascript:|vbscript:|scrobj\.dll|\.sct)")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(mshta|rundll32|regsvr32)\.exe$") and (ProcessCommandLine matches regex @"(?i)(http|javascript:|vbscript:|scrobj\.dll|\.sct)"))

@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_vector_bulk_read.yaral
-// Severity: HIGH | MITRE ATT&CK: T1213.006 | Placement: SIEM Only
-// Description: An actor outside the approved vector readers makes at least 20 direct vector read or list requests in ten minutes.
-
-CommonSecurityLog
-| where Application =~ "s3vectors.amazonaws.com"
-| where (EventID matches regex @"(?i)^(GetVectors|ListVectors)$")
-| summarize MetricVal = dcount(id) by AccountName, bin(TimeGenerated, 10m)
-| where MetricVal >= 20
+// Candidates only. Run events.py finish ai_vector_bulk_read
+// Family: ai_vector_bulk_read
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.ai_vector_readers"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^AWS_CLOUDTRAIL$")) and (isnotempty(tostring(evt["target.application"])) and (tostring(evt["target.application"]) matches regex @"^s3vectors\.amazonaws\.com$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^(GetVectors|ListVectors)$")) and (isnotempty(tostring(evt["ref.ai_vector_readers"])) and (tostring(evt["ref.ai_vector_readers"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

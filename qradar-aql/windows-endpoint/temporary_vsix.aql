@@ -1,12 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/temporary_vsix.yaral
--- Severity: MEDIUM | MITRE ATT&CK: T1176.002 | Placement: SIEM + EDR
--- Description: VS Code requests a forced extension install from a temporary VSIX package.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])code\.exe$.*'
-  AND "CommandLine" IMATCHES '.*--install-extension.*'
-  AND "CommandLine" IMATCHES '.*\\Temp\\.*'
-  AND "CommandLine" IMATCHES '.*\.vsix\b.*'
-  AND "CommandLine" IMATCHES '.*--force.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) AND (("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:(^|[\\/])code\.exe$).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:--install-extension).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:\\Temp\\).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:\.vsix\b).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:--force).*'))))

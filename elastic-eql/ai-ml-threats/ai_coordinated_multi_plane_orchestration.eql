@@ -1,6 +1,12 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_coordinated_multi_plane_orchestration.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098.003 | Placement: SIEM + EDR
-// Description: An identity group change, a cloud IAM change and a shell running IAM commands share an actor.
-
-// Elastic KQL
-observer.product: /Entra|Okta|Ping/ AND event.code: /(^|\.)(AttachRolePolicy|PutRolePolicy|SetIamPolicy)$/ AND process.executable: /(^|[\\\/])(powershell|pwsh|cmd|bash|sh)(\.exe)?$/ AND process.command_line: /(aws\s+iam|az\s+ad|gcloud\s+iam|Connect-MgGraph)/
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)Entra|Okta|Ping)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^GROUP_MODIFICATION$)"""
+| GROK d_metadata_log_type """(?<hit3>(?i)^AWS_CLOUDTRAIL$)"""
+| GROK d_metadata_log_type """(?<hit4>(?i)^GCP_CLOUDAUDIT$)"""
+| GROK d_metadata_product_event_type """(?<hit5>(?i)(^|\.)(AttachRolePolicy|PutRolePolicy|SetIamPolicy)$)"""
+| GROK d_metadata_event_type """(?<hit6>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit7>(?i)(^|[\\/])(powershell|pwsh|cmd|bash|sh)(\.exe)?$)"""
+| GROK d_target_process_command_line """(?<hit8>(?i)(aws\s+iam|az\s+ad|gcloud\s+iam|Connect-MgGraph))"""
+| WHERE ((d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)))) OR (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_metadata_log_type IS NOT NULL) AND (hit3 IS NOT NULL)) OR ((d_metadata_log_type IS NOT NULL) AND (hit4 IS NOT NULL))) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit5 IS NOT NULL)))) OR (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit8 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

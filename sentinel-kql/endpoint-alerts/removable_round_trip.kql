@@ -1,14 +1,5 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/removable_round_trip.yaral
-// Severity: HIGH | MITRE ATT&CK: T1092 | Placement: SIEM Only
-// Description: A removable device carries a verified malicious task between hosts and returns a matching result.
-
-DeviceProcessEvents
-| where EventID =~ "MediaRoundTrip"
-| where (product_log_id matches regex @"(?i).+")
-| where AdditionalExtensions =~ "verified"
-| where AdditionalExtensions =~ "malicious"
-| where AdditionalExtensions =~ "true"
-| where AdditionalExtensions =~ "true"
-| where (AdditionalExtensions matches regex @"(?i)^([2-9]|[1-9][0-9]+)$")
-| where AdditionalExtensions =~ "true"
-| project TimeGenerated, product_log_id
+// Family: removable_round_trip
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "evidence_mediaroundtrip" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^MediaRoundTrip$")) and (isnotempty(tostring(evt["EvidenceId"])) and (tostring(evt["EvidenceId"]) matches regex @".+")) and (isnotempty(tostring(evt["DeviceIdentity"])) and (tostring(evt["DeviceIdentity"]) matches regex @"(?i)^verified$")) and (isnotempty(tostring(evt["TaskVerdict"])) and (tostring(evt["TaskVerdict"]) matches regex @"(?i)^malicious$")) and (isnotempty(tostring(evt["TaskConsumed"])) and (tostring(evt["TaskConsumed"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ResultReturned"])) and (tostring(evt["ResultReturned"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["DistinctHosts"])) and (tostring(evt["DistinctHosts"]) matches regex @"^([2-9]|[1-9][0-9]+)$")) and (isnotempty(tostring(evt["CorrelationIdMatch"])) and (tostring(evt["CorrelationIdMatch"]) matches regex @"(?i)^true$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

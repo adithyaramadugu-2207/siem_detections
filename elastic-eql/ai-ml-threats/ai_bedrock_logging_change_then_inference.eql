@@ -1,9 +1,8 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_bedrock_logging_change_then_inference.yaral
-// Severity: HIGH | MITRE ATT&CK: T1685.002 | Placement: SIEM Only
-// Description: A principal changes or removes Bedrock logging configuration then requests inference.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-*
-| WHERE service.name == "bedrock.amazonaws.com" AND (event.code RLIKE "(?i).*^(PutModelInvocationLoggingConfiguration|DeleteModelInvocationLoggingConfiguration)$.*") AND service.name == "bedrock.amazonaws.com" AND (event.code RLIKE "(?i).*^(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream)$.*")
-| STATS metric_val = COUNT_DISTINCT(id) BY user.name, bucket = DATE_TRUNC(15 minutes, @timestamp)
-| WHERE metric_val >= 1
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_log_type """(?<hit1>(?i)^AWS_CLOUDTRAIL$)"""
+| GROK d_target_application """(?<hit2>^bedrock\.amazonaws\.com$)"""
+| GROK d_metadata_product_event_type """(?<hit3>^(PutModelInvocationLoggingConfiguration|DeleteModelInvocationLoggingConfiguration)$)"""
+| GROK d_metadata_product_event_type """(?<hit4>^(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream)$)"""
+| WHERE ((d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_application IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit3 IS NOT NULL)))) OR (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_application IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit4 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

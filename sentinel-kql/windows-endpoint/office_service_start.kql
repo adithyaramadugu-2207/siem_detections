@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/office_service_start.yaral
-// Severity: HIGH | MITRE ATT&CK: T1569.002 | Placement: SIEM + EDR
-// Description: Office directly starts the service control utility with a start request.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])sc\.exe$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\s+start\s+")
-| project TimeGenerated, DeviceName
+// Family: office_service_start
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\sc\.exe$")) and ((isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\winword\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\excel\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\powerpnt\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\outlook\.exe$"))) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) start "))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

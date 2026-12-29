@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/identity_denials_then_sensitive_operations.yaral
-// Severity: CRITICAL | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: One identity has five or more denials followed by at least two distinct allowed sensitive operations. The window is ten minutes. Confirm agent ownership and review access to secrets, roles, policies or pod execution.
-
-index=*
-| where action="BLOCK" AND action="ALLOW" AND match(signature_id, "(?i)(AssumeRole|GetSecretValue|CreateRole|AttachPolicy|SetIamPolicy|pods\/exec)")
-| bin _time span=10m
-| stats count as metric_val by _time, user
-| where metric_val >= 5
+index=detections sourcetype=dac:normalized
+| where ((d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^BLOCK$")))) OR (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, ".+")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)(AssumeRole|GetSecretValue|CreateRole|AttachPolicy|SetIamPolicy|pods/exec)")))))
+| table _time d_source d_body

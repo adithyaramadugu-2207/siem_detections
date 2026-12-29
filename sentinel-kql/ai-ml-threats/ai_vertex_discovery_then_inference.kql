@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_vertex_discovery_then_inference.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1496.004 | Placement: SIEM Only
-// Description: Vertex discovery followed by 50 inference requests by the same principal and IP.
-
-CommonSecurityLog
-| where (EventID matches regex @"(?i)^(google\.cloud\.aiplatform\.v1(beta1)?\.(ModelService\.ListModels|EndpointService\.ListEndpoints|PublisherModelService\.ListPublisherModels))$")
-| where (EventID matches regex @"(?i)^(google\.cloud\.aiplatform\.v1(beta1)?\.PredictionService\.(GenerateContent|StreamGenerateContent|Predict))$")
-| summarize MetricVal = dcount(id) by AccountName, bin(TimeGenerated, 10m)
-| where MetricVal >= 50
+// Candidates only. Run events.py finish ai_vertex_discovery_then_inference
+// Family: ai_vertex_discovery_then_inference
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^GCP_CLOUDAUDIT$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^(google\.cloud\.aiplatform\.v1(beta1)?\.(ModelService\.ListModels|EndpointService\.ListEndpoints|PublisherModelService\.ListPublisherModels))$")))) or (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^GCP_CLOUDAUDIT$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^(google\.cloud\.aiplatform\.v1(beta1)?\.PredictionService\.(GenerateContent|StreamGenerateContent|Predict))$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

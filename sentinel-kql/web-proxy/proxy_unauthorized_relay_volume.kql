@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/web-proxy/proxy_unauthorized_relay_volume.yaral
-// Severity: HIGH | MITRE ATT&CK: T1496.002 | Placement: SIEM Only
-// Description: A client sustains high bidirectional traffic to a confirmed residential proxy relay without authorization.
-
-CommonSecurityLog
-| where EventID =~ "RelayTrafficWindow"
-| where (AdditionalExtensions matches regex @"(?i)^([5-9]|10)$")
-| where AdditionalExtensions =~ "residential_relay"
-| where AdditionalExtensions =~ "unapproved"
-| where AdditionalExtensions =~ "high"
-| project TimeGenerated, DeviceName
+// Family: proxy_unauthorized_relay_volume
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "proxy.proxy_windows" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^RelayTrafficWindow$")) and (isnotempty(tostring(evt["Role"])) and (tostring(evt["Role"]) matches regex @"(?i)^residential_relay$")) and (isnotempty(tostring(evt["Approval"])) and (tostring(evt["Approval"]) matches regex @"(?i)^unapproved$")) and (isnotempty(tostring(evt["BidirectionalVolume"])) and (tostring(evt["BidirectionalVolume"]) matches regex @"(?i)^high$")) and (isnotempty(tostring(evt["ActiveMinutes"])) and (tostring(evt["ActiveMinutes"]) matches regex @"^([5-9]|10)$")) and (isnotempty(tostring(evt["Client"])) and (tostring(evt["Client"]) matches regex @".+")) and (isnotempty(tostring(evt["Service"])) and (tostring(evt["Service"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

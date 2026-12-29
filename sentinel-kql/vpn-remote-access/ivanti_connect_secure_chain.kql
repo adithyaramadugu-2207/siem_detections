@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/ivanti_connect_secure_chain.yaral
-// Severity: CRITICAL | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: ivanti connect secure chain
-
-CommonSecurityLog
-| where (DeviceVendor matches regex @"(?i)Ivanti|Pulse Secure")
-| where CommunicationDirection =~ "OUTBOUND"
-| project TimeGenerated, SrcIpAddr
+// Candidates only. Run events.py finish ivanti_connect_secure_chain
+// Family: ivanti_connect_secure_chain
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.vendor_name"])) and (tostring(evt["metadata.vendor_name"]) matches regex @"(?i)Ivanti|Pulse Secure")) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^STATUS_UPDATE$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^GENERIC_EVENT$"))))) or (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^OUTBOUND$")) and not((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 53)) and not((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 123)) and not((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 514)))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

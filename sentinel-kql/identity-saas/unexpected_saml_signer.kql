@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/identity-saas/unexpected_saml_signer.yaral
-// Severity: HIGH | MITRE ATT&CK: T1606.002 | Placement: SIEM Only
-// Description: A protected service accepts a privileged SAML login signed by a key outside the verified issuer inventory.
-
-SigninLogs
-| where DeviceAction =~ "ALLOW"
-| where (ObjectName matches regex @"(?i)^[a-f0-9]{64}$")
-| project TimeGenerated, Application
+// Family: unexpected_saml_signer
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "identity.authentication" and (isnotempty(tostring(evt["ref.authorized_saml_signers"])) and isnotempty(tostring(evt["ref.privileged_saml_users"])) and isnotempty(tostring(evt["ref.protected_saml_apps"])) and isnotempty(tostring(evt["ref.saml_service_providers"])) and isnotempty(tostring(evt["ref.successful_signed_saml_logins"])) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["ref.saml_service_providers"])) and (tostring(evt["ref.saml_service_providers"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.successful_signed_saml_logins"])) and (tostring(evt["ref.successful_signed_saml_logins"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.protected_saml_apps"])) and (tostring(evt["ref.protected_saml_apps"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.privileged_saml_users"])) and (tostring(evt["ref.privileged_saml_users"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.authorized_saml_signers"])) and (tostring(evt["ref.authorized_saml_signers"]) matches regex @"(?i)^false$")) and (isnotempty(tostring(evt["target.resource.name"])) and (tostring(evt["target.resource.name"]) matches regex @"^[a-f0-9]{64}$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

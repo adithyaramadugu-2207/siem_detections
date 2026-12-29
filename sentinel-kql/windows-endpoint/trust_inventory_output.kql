@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/trust_inventory_output.yaral
-// Severity: LOW | MITRE ATT&CK: T1482 | Placement: SIEM + EDR
-// Description: NLTest requests a comprehensive domain trust listing.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])nltest\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\/domain_trusts")
-| where (ProcessCommandLine matches regex @"(?i)\/all_trusts")
-| project TimeGenerated, DeviceName
+// Family: trust_inventory_output
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\nltest\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/domain_trusts")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/all_trusts")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/email-security/delivered_archive_lure.yaral
-// Severity: HIGH | MITRE ATT&CK: T1566.001 | Placement: SIEM Only
-// Description: Mail gateway permits an executable disguised with a document extension.
-
-EmailEvents
-| where DeviceAction =~ "ALLOW"
-| where (FolderPath matches regex @"(?i)\.(pdf|docx|xlsx|jpg)\.(exe|scr|js|hta|lnk)$")
-| project TimeGenerated, id
+// Family: delivered_archive_lure
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^EMAIL_TRANSACTION$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["target.file.full_path"])) and (tostring(evt["target.file.full_path"]) matches regex @"(?i)\.(pdf|docx|xlsx|jpg)\.(exe|scr|js|hta|lnk)$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

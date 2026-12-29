@@ -1,15 +1,5 @@
-// Source YARA-L: google-secops-yaral/source-control/actions_fork_privileged_build.yaral
-// Severity: HIGH | MITRE ATT&CK: T1677 | Placement: SIEM Only
-// Description: A privileged GitHub Actions job executes a build script changed in an untrusted fork before approval.
-
-CommonSecurityLog
-| where EventID =~ "ActionsJobExecution"
-| where AdditionalExtensions =~ "pull_request_target"
-| where AdditionalExtensions =~ "untrusted_fork"
-| where AdditionalExtensions =~ "pr_head"
-| where AdditionalExtensions =~ "modified_in_pr"
-| where AdditionalExtensions =~ "observed"
-| where AdditionalExtensions =~ "write"
-| where AdditionalExtensions =~ "unapproved"
-| where (product_log_id matches regex @"(?i)^[1-9][0-9]*$")
-| project TimeGenerated, product_log_id
+// Family: actions_fork_privileged_build
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "github.actions" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^ActionsJobExecution$")) and (isnotempty(tostring(evt["Trigger"])) and (tostring(evt["Trigger"]) matches regex @"(?i)^pull_request_target$")) and (isnotempty(tostring(evt["SourceTrust"])) and (tostring(evt["SourceTrust"]) matches regex @"(?i)^untrusted_fork$")) and (isnotempty(tostring(evt["CheckoutRevision"])) and (tostring(evt["CheckoutRevision"]) matches regex @"(?i)^pr_head$")) and (isnotempty(tostring(evt["BuildScript"])) and (tostring(evt["BuildScript"]) matches regex @"(?i)^modified_in_pr$")) and (isnotempty(tostring(evt["ScriptExecution"])) and (tostring(evt["ScriptExecution"]) matches regex @"(?i)^observed$")) and (isnotempty(tostring(evt["ContentsPermission"])) and (tostring(evt["ContentsPermission"]) matches regex @"(?i)^write$")) and (isnotempty(tostring(evt["ReviewState"])) and (tostring(evt["ReviewState"]) matches regex @"(?i)^unapproved$")) and (isnotempty(tostring(evt["RunId"])) and (tostring(evt["RunId"]) matches regex @"^[1-9][0-9]*$")) and (isnotempty(tostring(evt["Repository"])) and (tostring(evt["Repository"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

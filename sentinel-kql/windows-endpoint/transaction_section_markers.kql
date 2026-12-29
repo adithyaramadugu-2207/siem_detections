@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/transaction_section_markers.yaral
-// Severity: HIGH | MITRE ATT&CK: T1055.013 | Placement: SIEM + EDR
-// Description: PowerShell references transacted file access, section creation, rollback and native process creation together.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)CreateFileTransacted")
-| where (ProcessCommandLine matches regex @"(?i)NtCreateSection")
-| where (ProcessCommandLine matches regex @"(?i)RollbackTransaction")
-| where (ProcessCommandLine matches regex @"(?i)::NtCreateProcessEx\(")
-| project TimeGenerated, DeviceName
+// Family: transaction_section_markers
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])powershell\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)CreateFileTransacted")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)NtCreateSection")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)RollbackTransaction")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)::NtCreateProcessEx\("))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

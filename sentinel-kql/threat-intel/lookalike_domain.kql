@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/threat-intel/lookalike_domain.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1583.001 | Placement: SIEM Only
-// Description: Brand monitoring reports a newly registered impersonation domain.
-
-CommonSecurityLog
-| where rule_name =~ "brand_new_lookalike_registration"
-| where (RemoteComputerName matches regex @"(?i).+")
-| project TimeGenerated, RemoteComputerName
+// Family: lookalike_domain
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["security_result.rule_name"])) and (tostring(evt["security_result.rule_name"]) matches regex @"^brand_new_lookalike_registration$")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @"(?i).+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

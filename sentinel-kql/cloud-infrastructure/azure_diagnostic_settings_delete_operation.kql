@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/azure_diagnostic_settings_delete_operation.yaral
-// Severity: HIGH | MITRE ATT&CK: T1685.002 | Placement: SIEM Only
-// Description: Azure Activity records a diagnostic settings deletion operation. Check the operation result and confirm whether log delivery stopped.
-
-AWSCloudTrail
-| where (EventID matches regex @"(?i)^Microsoft\.Insights\/diagnosticSettings\/delete$")
-| project TimeGenerated, id
+// Family: azure_diagnostic_settings_delete_operation
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^AZURE_ACTIVITY$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)^Microsoft\.Insights/diagnosticSettings/delete$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/secrets-pam/pam_audit_purge.yaral
-// Severity: HIGH | MITRE ATT&CK: T1070 | Placement: SIEM Only
-// Description: pam audit purge
-
-SigninLogs
-| where (AdditionalExtensions matches regex @"(?i)(delete|purge|clear).*audit (log|record)")
-| project TimeGenerated, id
+// Family: pam_audit_purge
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^CYBERARK_PAM$")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)(delete|purge|clear).*audit (log|record)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

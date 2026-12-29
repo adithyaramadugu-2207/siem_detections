@@ -1,12 +1,3 @@
--- Source YARA-L: google-secops-yaral/identity-saas/mfa_or_device_event_with_other_ip_login.yaral
--- Severity: CRITICAL | MITRE ATT&CK: T1556.006 | Placement: SIEM Only
--- Description: MFA or device activity coincides with a successful login from another IP for the same account. The 30-minute window accepts either event order. Check device registration and session history.
-
--- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 30 MINUTES.
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE product_name IMATCHES '.*Entra|Okta|Azure AD.*'
-  AND UTF8(payload) IMATCHES '.*(MFA|device.?code|Register device|authenticator).*'
-  AND product_name IMATCHES '.*Entra|Okta|Office 365|M365.*'
-  AND "Action" = 'ALLOW'
-LAST 30 MINUTES
+WHERE (("d_source" = 'udm.normalized' AND ((("d_target_user_userid" IS NOT NULL) AND ("d_target_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Entra|Okta|Azure AD).*')) AND ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_RESOURCE_UPDATE_CONTENT$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_LOGIN$).*'))) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:(MFA|device.?code|Register device|authenticator)).*')))) OR ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Entra|Okta|Office 365|M365).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_LOGIN$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')))))

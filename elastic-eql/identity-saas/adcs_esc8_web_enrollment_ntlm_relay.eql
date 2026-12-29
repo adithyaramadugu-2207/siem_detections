@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/identity-saas/adcs_esc8_web_enrollment_ntlm_relay.yaral
-// Severity: HIGH | MITRE ATT&CK: T1649 | Placement: SIEM Only
-// Description: AD CS web enrollment and certificate issuance on the same CA.
-
-// Elastic KQL
-url.full: /\/certsrv\/(certfnsh\.asp|certnew\.cer)/ AND event.code: "4887"
+FROM dac-normalized-*
+| GROK d_target_hostname """(?<hit0>.+)"""
+| GROK d_principal_ip """(?<hit1>.+)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^NETWORK_HTTP$)"""
+| GROK d_target_url """(?<hit3>(?i)/certsrv/(certfnsh\.asp|certnew\.cer))"""
+| GROK d_principal_hostname """(?<hit4>.+)"""
+| GROK d_metadata_product_event_type """(?<hit5>^4887$)"""
+| WHERE ((d_source == "udm.normalized" AND (((d_target_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_ip IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_url IS NOT NULL) AND (hit3 IS NOT NULL)))) OR (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit5 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/threat-intel/ioc_inbound_allowed.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: ioc inbound allowed
-
-index=* (sourcetype="pan:traffic" OR sourcetype="cisco:*" OR sourcetype="netflow")
-| where action="ALLOW" AND direction="INBOUND"
-| table _time, id, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND (isnotnull(d_ref_malicious_ips) AND ((isnotnull(d_metadata_id) AND match(d_metadata_id, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_CONNECTION$")) AND (isnotnull(d_ref_malicious_ips) AND match(d_ref_malicious_ips, "(?i)^true$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^INBOUND$")))))
+| table _time d_source d_body

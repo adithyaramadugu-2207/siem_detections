@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/stop_trail.yaral
-// Severity: HIGH | MITRE ATT&CK: T1685.002 | Placement: SIEM Only
-// Description: A caller requests that CloudTrail logging stop.
-
-// Elastic KQL
-service.name: "cloudtrail.amazonaws.com" AND event.code: "StopLogging"
+FROM dac-normalized-*
+| GROK d_metadata_id """(?<hit0>.+)"""
+| GROK d_metadata_log_type """(?<hit1>(?i)^AWS_CLOUDTRAIL$)"""
+| GROK d_target_application """(?<hit2>^cloudtrail\.amazonaws\.com$)"""
+| GROK d_metadata_product_event_type """(?<hit3>^StopLogging$)"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_application IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

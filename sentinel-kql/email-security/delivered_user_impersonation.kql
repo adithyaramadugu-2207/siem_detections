@@ -1,14 +1,5 @@
-// Source YARA-L: google-secops-yaral/email-security/delivered_user_impersonation.yaral
-// Severity: HIGH | MITRE ATT&CK: T1684.001 | Placement: SIEM Only
-// Description: Defender reports an inbound phishing message delivered to the inbox with a user impersonation verdict.
-
-EmailEvents
-| where EventID =~ "EmailEvents"
-| where AdditionalExtensions =~ "Inbound"
-| where AdditionalExtensions =~ "Phish"
-| where AdditionalExtensions =~ "Impersonation user"
-| where AdditionalExtensions =~ "Delivered"
-| where AdditionalExtensions =~ "Inbox/folder"
-| where (product_log_id matches regex @"(?i).+")
-| where DeviceVendor =~ "Microsoft"
-| project TimeGenerated, product_log_id
+// Family: delivered_user_impersonation
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "m365.emailevents" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^EmailEvents$")) and (isnotempty(tostring(evt["EmailDirection"])) and (tostring(evt["EmailDirection"]) matches regex @"(?i)^Inbound$")) and (isnotempty(tostring(evt["ThreatTypes"])) and (tostring(evt["ThreatTypes"]) matches regex @"(?i)^Phish$")) and (isnotempty(tostring(evt["DetectionMethod"])) and (tostring(evt["DetectionMethod"]) matches regex @"(?i)^Impersonation user$")) and (isnotempty(tostring(evt["DeliveryAction"])) and (tostring(evt["DeliveryAction"]) matches regex @"(?i)^Delivered$")) and (isnotempty(tostring(evt["DeliveryLocation"])) and (tostring(evt["DeliveryLocation"]) matches regex @"(?i)^Inbox/folder$")) and (isnotempty(tostring(evt["NetworkMessageId"])) and (tostring(evt["NetworkMessageId"]) matches regex @".+")) and (isnotempty(tostring(evt["RecipientEmailAddress"])) and (tostring(evt["RecipientEmailAddress"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

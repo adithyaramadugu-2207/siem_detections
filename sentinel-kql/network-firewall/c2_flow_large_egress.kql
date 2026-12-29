@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/network-firewall/c2_flow_large_egress.yaral
-// Severity: HIGH | MITRE ATT&CK: T1041 | Placement: SIEM Only
-// Description: An allowed outbound flow sends at least 10 MiB on a channel independently flagged as C2.
-
-CommonSecurityLog
-| where CommunicationDirection =~ "OUTBOUND"
-| where DeviceAction =~ "ALLOW"
-| where SentBytes >= 10485760
-| project TimeGenerated, session_id
+// Candidates only. Run events.py finish c2_flow_large_egress
+// Family: c2_flow_large_egress
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.c2_sensor_products"])) and isnotempty(tostring(evt["ref.confirmed_c2_rules"])) and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["network.session_id"])) and (tostring(evt["network.session_id"]) matches regex @".+")) and (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) > 0) and (isnotempty(tostring(evt["target.ip"])) and (tostring(evt["target.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.confirmed_c2_rules"])) and (tostring(evt["ref.confirmed_c2_rules"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.c2_sensor_products"])) and (tostring(evt["ref.c2_sensor_products"]) matches regex @"(?i)^true$"))))) or (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.egress_flow_products"])) and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["network.session_id"])) and (tostring(evt["network.session_id"]) matches regex @".+")) and (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) > 0) and (isnotempty(tostring(evt["target.ip"])) and (tostring(evt["target.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["ref.egress_flow_products"])) and (tostring(evt["ref.egress_flow_products"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^OUTBOUND$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["network.sent_bytes"])) and tolong(tostring(evt["network.sent_bytes"])) >= 10485760)))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

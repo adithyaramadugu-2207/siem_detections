@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/dns/resdev_dns_ephemeral_tunnel_staging_domains.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: DNS query for a public tunnel service.
-
-DnsEvents
-| where (Name matches regex @"(?i)(^|\.)(trycloudflare\.com|ngrok-free\.app|ngrok\.io|serveo\.net|loca\.lt)\.?$")
-| project TimeGenerated, SrcIpAddr
+// Family: resdev_dns_ephemeral_tunnel_staging_domains
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_DNS$")) and (isnotempty(tostring(evt["network.dns.questions.name"])) and (tostring(evt["network.dns.questions.name"]) matches regex @"(?i)(^|\.)(trycloudflare\.com|ngrok-free\.app|ngrok\.io|serveo\.net|loca\.lt)\.?$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

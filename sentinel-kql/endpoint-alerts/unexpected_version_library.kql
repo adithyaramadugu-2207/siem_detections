@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/unexpected_version_library.yaral
-// Severity: HIGH | MITRE ATT&CK: T1574.001 | Placement: SIEM Only
-// Description: An inventoried loader uses an unapproved version.dll from a public or temporary directory.
-
-DeviceProcessEvents
-| where EventID =~ "7"
-| where (FolderPath matches regex @"(?i)\\(Users\\Public|Windows\\Temp|AppData\\Local\\Temp)\\([^\\]+\\)*version\.dll$")
-| where (SHA256 matches regex @"(?i)^[a-f0-9]{64}$")
-| project TimeGenerated, DeviceName
+// Family: unexpected_version_library
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.approved_version_dll_hashes"])) and isnotempty(tostring(evt["ref.sysmon_enriched_products"])) and isnotempty(tostring(evt["ref.system_version_dll_loaders"])) and ((isnotempty(tostring(evt["target.file.sha256"])) and (tostring(evt["target.file.sha256"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.sysmon_enriched_products"])) and (tostring(evt["ref.sysmon_enriched_products"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^7$")) and (isnotempty(tostring(evt["ref.system_version_dll_loaders"])) and (tostring(evt["ref.system_version_dll_loaders"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["target.file.full_path"])) and (tostring(evt["target.file.full_path"]) matches regex @"(?i)\\(Users\\Public|Windows\\Temp|AppData\\Local\\Temp)\\([^\\]+\\)*version\.dll$")) and (isnotempty(tostring(evt["target.file.sha256"])) and (tostring(evt["target.file.sha256"]) matches regex @"^[a-f0-9]{64}$")) and (isnotempty(tostring(evt["ref.approved_version_dll_hashes"])) and (tostring(evt["ref.approved_version_dll_hashes"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

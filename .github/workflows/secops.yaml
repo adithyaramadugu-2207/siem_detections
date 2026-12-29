@@ -30,12 +30,14 @@ jobs:
         with:
           terraform_version: 1.13.5
           terraform_wrapper: false
-      - name: Verify catalog and offline rule structure
+      - name: Verify nine platforms and replay correlations
         run: |
-          python3 check_rules.py
-          python3 attack/build.py --check
-          python3 secops/catalog.py
-          python3 secops/test_release.py
+          python3 -m venv "$RUNNER_TEMP/rule-checks"
+          "$RUNNER_TEMP/rule-checks/bin/python" -m pip install -r translations/requirements.txt
+          "$RUNNER_TEMP/rule-checks/bin/python" translations/verify.py
+      - name: Analyze Sentinel and Defender KQL against table schemas
+        shell: pwsh
+        run: ./translations/test_kql.ps1
       - name: Validate and mock all families
         working-directory: secops
         run: |

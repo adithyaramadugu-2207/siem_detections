@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/source-control/unsigned_release.yaral
-// Severity: HIGH | MITRE ATT&CK: T1195.002 | Placement: SIEM Only
-// Description: A production deployment admits an artifact whose provenance check failed.
-
-// Elastic KQL
-rule_name: "production_release_invalid_provenance" AND event.outcome: "ALLOW"
+FROM dac-normalized-*
+| GROK d_target_resource_name """(?<hit0>.+)"""
+| GROK d_security_result_rule_name """(?<hit1>^production_release_invalid_provenance$)"""
+| GROK d_security_result_action """(?<hit2>(?i)^ALLOW$)"""
+| WHERE (d_source == "udm.normalized" AND (((d_target_resource_name IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_security_result_rule_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

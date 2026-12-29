@@ -1,10 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/script_or_office_remote_thread.yaral
--- Severity: HIGH | MITRE ATT&CK: T1055 | Placement: SIEM + EDR
--- Description: Office or a script host creates a thread in a sensitive Windows process.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = '8'
-  AND "ParentImage" IMATCHES '.*(^|[\\\/])(winword|excel|mshta|wscript|cscript|powershell|pwsh)\.exe$.*'
-  AND "Image" IMATCHES '.*(^|[\\\/])(lsass|winlogon|services|svchost|explorer)\.exe$.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^WINDOWS_SYSMON$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^8$).*')) AND (("d_principal_process_file_full_path" IS NOT NULL) AND ("d_principal_process_file_full_path" IMATCHES '.*(?:(^|[\\/])(winword|excel|mshta|wscript|cscript|powershell|pwsh)\.exe$).*')) AND (("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:(^|[\\/])(lsass|winlogon|services|svchost|explorer)\.exe$).*'))))

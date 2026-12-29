@@ -1,8 +1,4 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_mcp_remote_server_registration.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM + EDR
-// Description: Claude Code CLI attempts to register a remote MCP server over HTTP or HTTPS.
-
+// Family: ai_mcp_remote_server_registration
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])claude(\.exe)?$")
-| where (ProcessCommandLine matches regex @"(?i)\bmcp\s+add\s+.*https?:\")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])claude(\.exe)?$") and (ProcessCommandLine matches regex @"(?i)\bmcp\s+add\s+.*https?://"))

@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_cli_bedrock_logging_or_guardrail_delete.yaral
-// Severity: HIGH | MITRE ATT&CK: T1685, T1685.002 | Placement: SIEM + EDR
-// Description: AWS CLI command requests deletion of Bedrock invocation logging or a guardrail.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])aws(\.exe)?$")
-| where (ProcessCommandLine matches regex @"(?i)\bbedrock\s+delete-(model-invocation-logging-configuration|guardrail)\b")
-| project TimeGenerated, DeviceName
+// Family: ai_cli_bedrock_logging_or_guardrail_delete
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])aws(\.exe)?$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\bbedrock\s+delete-(model-invocation-logging-configuration|guardrail)\b"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

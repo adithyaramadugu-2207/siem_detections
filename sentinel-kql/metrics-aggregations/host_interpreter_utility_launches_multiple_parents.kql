@@ -1,7 +1,6 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/host_interpreter_utility_launches_multiple_parents.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: One host launches at least five distinct interpreter or utility paths from three or more parent paths. Review the parent and child paths in the 15-minute window for administrative scripts.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)\\(powershell|pwsh|cmd|wscript|cscript|mshta|rundll32|regsvr32|certutil|bitsadmin|wmic)\.exe$")
-| project TimeGenerated, DeviceName
+// Candidates only. Run events.py finish host_interpreter_utility_launches_multiple_parents
+// Family: host_interpreter_utility_launches_multiple_parents
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)\\(powershell|pwsh|cmd|wscript|cscript|mshta|rundll32|regsvr32|certutil|bitsadmin|wmic)\.exe$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,29 +1,12 @@
-title: Windows Explorer Outbound SMB Connection to External IP
-status: experimental
-level: critical
-description: Detects explorer.exe initiating outbound SMB connections (445/139) to non-RFC1918 IPs (CVE-2026-32202).
-logsource:
-  category: network_connection
-  product: windows
-detection:
-  selection:
-    Initiated: 'true'
-    Image|endswith: '\explorer.exe'
-    DestinationPort:
-      - 445
-      - 139
-  filter_private:
-    DestinationIp|cidr:
-      - '10.0.0.0/8'
-      - '172.16.0.0/12'
-      - '192.168.0.0/16'
-      - '127.0.0.0/8'
-  condition: selection and not filter_private
-falsepositives:
-  - Legitimate cloud file-share mounts (e.g., Azure Files over SMB 445)
-tags:
-  - attack.credential_access
-  - attack.t1187
-  - attack.defense_evasion
-  - attack.t1211
-  - cve.2026-32202
+# Rule name: Windows Explorer initiates SMB outside private and local IPv4 ranges
+# Prerequisites: Sigma backend | Flattened UDM | Windows outbound IPv4 socket events with initiating process, hostname, destination IP and port.
+# CVE: No specific CVE mapped
+title: "Windows Explorer initiates SMB outside private and local IPv4 ranges"
+id: "d7027663-bf9d-5fb3-9848-43bc73e74f57"
+status: "experimental"
+description: "Windows Explorer initiates SMB outside private and local IPv4 ranges. Investigate as partial evidence. Check approved hosted SMB shares and look for NTLM authentication. A connection alone cannot establish credential disclosure."
+tags: ["attack.t1187"]
+logsource: {"product": "udm"}
+detection: {"selection": {"metadata.event_type": "NETWORK_CONNECTION", "network.direction": "OUTBOUND", "principal.process.file.full_path|re": "(?i)(^|[\\\\/])(explorer)\\.exe$", "target.port": [445, 139], "target.ip|re": "^[0-9]{1,3}(\\.[0-9]{1,3}){3}$"}, "local_ip": {"target.ip|re": "^(10\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.|192\\.168\\.|127\\.|169\\.254\\.)"}, "condition": "selection and not local_ip"}
+falsepositives: ["Check approved hosted SMB shares and look for NTLM authentication. A connection alone cannot establish credential disclosure."]
+level: "high"

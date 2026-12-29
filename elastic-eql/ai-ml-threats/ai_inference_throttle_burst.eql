@@ -1,9 +1,9 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_inference_throttle_burst.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1496.004 | Placement: SIEM Only
-// Description: One user receives at least 30 HTTP 429 responses to inference requests on one listed AI host in five minutes.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-network_traffic.http*
-| WHERE http.request.method == "POST" AND (url.full RLIKE "(?i).*^[^?#]*\/(v1\/(chat\/completions|responses|messages|completions)|[^\/?#]+:(streamGenerateContent|generateContent))\/?(\?|$).*")
-| STATS metric_val = COUNT_DISTINCT(id) BY user.name, bucket = DATE_TRUNC(5 minutes, @timestamp)
-| WHERE metric_val >= 30
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_target_hostname """(?<hit1>.+)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^NETWORK_HTTP$)"""
+| GROK d_ref_ai_llm_hosts """(?<hit3>(?i)^true$)"""
+| GROK d_network_http_method """(?<hit4>^POST$)"""
+| GROK d_target_url """(?<hit5>(?i)^[^?#]*/(v1/(chat/completions|responses|messages|completions)|[^/?#]+:(streamGenerateContent|generateContent))/?(\?|$))"""
+| WHERE (d_source == "udm.normalized" AND ((d_ref_ai_llm_hosts IS NOT NULL) AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_target_hostname IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_ai_llm_hosts IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_network_http_method IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_network_http_response_code IS NOT NULL) AND TO_LONG(d_network_http_response_code) == 429) AND ((d_target_url IS NOT NULL) AND (hit5 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

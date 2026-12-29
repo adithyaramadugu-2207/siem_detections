@@ -1,12 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/renamed_certutil_copy.yaral
--- Severity: HIGH | MITRE ATT&CK: T1036.003 | Placement: SIEM + EDR
--- Description: PowerShell references copying the certificate utility to a public service host filename.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
-  AND "CommandLine" IMATCHES '.*Copy-Item.*'
-  AND "CommandLine" IMATCHES '.*certutil\.exe.*'
-  AND "CommandLine" IMATCHES '.*-Destination.*'
-  AND "CommandLine" IMATCHES '.*\\Users\\Public\\svchost\.exe.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'windows.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:\\powershell\.exe$).*')) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:Copy-Item).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:certutil\.exe).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:-Destination).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:\\Users\\Public\\svchost\.exe).*')))))

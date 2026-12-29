@@ -1,11 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/remote_clickonce_handler.yaral
-// Severity: HIGH | MITRE ATT&CK: T1127.002 | Placement: SIEM + EDR
-// Description: A ClickOnce handler references a remote application manifest.
-
+// Family: remote_clickonce_handler
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])rundll32\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)dfshim")
-| where (ProcessCommandLine matches regex @"(?i)ShOpenVerbApplication")
-| where (ProcessCommandLine matches regex @"(?i)https:\")
-| where (ProcessCommandLine matches regex @"(?i)\.application")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\rundll32.exe") and ((ProcessCommandLine contains "dfshim") and (ProcessCommandLine contains "ShOpenVerbApplication") and (ProcessCommandLine contains "https://") and (ProcessCommandLine contains ".application")))

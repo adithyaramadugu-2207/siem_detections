@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/safeboot_config.yaral
-// Severity: HIGH | MITRE ATT&CK: T1688 | Placement: SIEM + EDR
-// Description: Boot configuration requests minimal Safe Mode.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])bcdedit\.exe$.*") and (process.command_line regex "(?i).*\/set.*") and (process.command_line regex "(?i).*safeboot.*") and (process.command_line regex "(?i).*minimal.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])bcdedit\.exe$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)/set)"""
+| GROK d_target_process_command_line """(?<hit4>(?i)safeboot)"""
+| GROK d_target_process_command_line """(?<hit5>(?i)minimal)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit5 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

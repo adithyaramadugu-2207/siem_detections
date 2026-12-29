@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/source-control/cicd_github_actions_oidc_cloud_abuse.yaral
-// Severity: HIGH | MITRE ATT&CK: T1078.004 | Placement: SIEM Only
-// Description: GitHub Actions web identity session followed by sensitive AWS operations.
-
-// Elastic KQL
-event.code: "AssumeRoleWithWebIdentity" AND message: /token\.actions\.githubusercontent\.com/ AND event.code: /(CreateAccessKey|GetSecretValue|PutBucketPolicy|AttachRolePolicy)/
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_product_event_type """(?<hit1>^AssumeRoleWithWebIdentity$)"""
+| GROK d_metadata_description """(?<hit2>(?i)token\.actions\.githubusercontent\.com)"""
+| GROK d_metadata_product_event_type """(?<hit3>(?i)(CreateAccessKey|GetSecretValue|PutBucketPolicy|AttachRolePolicy))"""
+| WHERE ((d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit2 IS NOT NULL)))) OR (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit3 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

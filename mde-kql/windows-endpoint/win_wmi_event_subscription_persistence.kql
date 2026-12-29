@@ -1,9 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/win_wmi_event_subscription_persistence.yaral
-// Severity: HIGH | MITRE ATT&CK: T1546.003 | Placement: SIEM + EDR
-// Description: WMI Event Subscription Persistence
-
+// Family: win_wmi_event_subscription_persistence
 DeviceProcessEvents
-| where (ProcessCommandLine matches regex @"(?i)(CommandLineEventConsumer|__EventFilter|__FilterToConsumerBinding)")
-| where (InitiatingProcessFolderPath matches regex @"(?i)wmiprvse\.exe$")
-| where (FolderPath matches regex @"(?i)(cmd|powershell|mshta|wscript)\.exe$")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and ((ProcessCommandLine matches regex @"(?i)(CommandLineEventConsumer|__EventFilter|__FilterToConsumerBinding)") or ((iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)wmiprvse\.exe$") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(cmd|powershell|mshta|wscript)\.exe$"))))

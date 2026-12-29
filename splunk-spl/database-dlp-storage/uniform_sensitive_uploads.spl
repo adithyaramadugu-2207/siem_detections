@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/uniform_sensitive_uploads.yaral
-// Severity: HIGH | MITRE ATT&CK: T1030 | Placement: SIEM Only
-// Description: One actor delivers at least twelve distinct equal-sized sensitive parts of the same object to an unmanaged site.
-
-index=*
-| where action="ALLOW" AND bytes_out>=65536 AND bytes_out<1048576 AND product_log_id!=""
-| bin _time span=10m
-| stats dc(product_log_id) as metric_val by _time, user
-| where metric_val >= 12
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND (isnotnull(d_ref_approved_multipart_hosts) AND isnotnull(d_ref_completed_upload_events) AND isnotnull(d_ref_sensitive_unmanaged_upload_policies) AND isnotnull(d_ref_transfer_dlp_products) AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_target_resource_name) AND match(d_target_resource_name, ".+")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_network_sent_bytes) AND tonumber(d_network_sent_bytes) > 0) AND (isnotnull(d_ref_transfer_dlp_products) AND match(d_ref_transfer_dlp_products, "(?i)^true$")) AND (isnotnull(d_ref_completed_upload_events) AND match(d_ref_completed_upload_events, "(?i)^true$")) AND (isnotnull(d_ref_sensitive_unmanaged_upload_policies) AND match(d_ref_sensitive_unmanaged_upload_policies, "(?i)^true$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_ref_approved_multipart_hosts) AND match(d_ref_approved_multipart_hosts, "(?i)^false$")) AND (isnotnull(d_network_sent_bytes) AND tonumber(d_network_sent_bytes) >= 65536) AND (isnotnull(d_network_sent_bytes) AND tonumber(d_network_sent_bytes) < 1048576) AND (isnotnull(d_metadata_product_log_id) AND match(d_metadata_product_log_id, ".+")))))
+| table _time d_source d_body

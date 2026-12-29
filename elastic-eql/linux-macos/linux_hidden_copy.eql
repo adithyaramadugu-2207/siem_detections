@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/linux-macos/linux_hidden_copy.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1564.001 | Placement: SIEM + EDR
-// Description: Copy arguments reference shared memory and a hidden temporary path.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])cp$.*") and (process.command_line regex "(?i).*\/dev\.*") and (process.command_line regex "(?i).*\/tmp\/\..*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)/cp$)"""
+| GROK d_commandline """(?<hit1>(?i)/dev/shm/)"""
+| GROK d_commandline """(?<hit2>(?i)/tmp/\.)"""
+| WHERE (d_source == "linux.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

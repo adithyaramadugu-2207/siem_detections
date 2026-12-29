@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/public_gpo_report.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1615 | Placement: SIEM + EDR
-// Description: Group Policy results are exported to public HTML storage.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])gpresult\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\s+\/h\s+")
-| where (ProcessCommandLine matches regex @"(?i)\\Users\\Public\\")
-| where (ProcessCommandLine matches regex @"(?i)\.html")
-| project TimeGenerated, DeviceName
+// Family: public_gpo_report
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\gpresult\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) /h ")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\\Users\\Public\\")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\.html")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

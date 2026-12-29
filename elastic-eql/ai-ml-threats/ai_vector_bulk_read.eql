@@ -1,9 +1,8 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_vector_bulk_read.yaral
-// Severity: HIGH | MITRE ATT&CK: T1213.006 | Placement: SIEM Only
-// Description: An actor outside the approved vector readers makes at least 20 direct vector read or list requests in ten minutes.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-*
-| WHERE service.name == "s3vectors.amazonaws.com" AND (event.code RLIKE "(?i).*^(GetVectors|ListVectors)$.*")
-| STATS metric_val = COUNT_DISTINCT(id) BY user.name, bucket = DATE_TRUNC(10 minutes, @timestamp)
-| WHERE metric_val >= 20
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_log_type """(?<hit1>(?i)^AWS_CLOUDTRAIL$)"""
+| GROK d_target_application """(?<hit2>^s3vectors\.amazonaws\.com$)"""
+| GROK d_metadata_product_event_type """(?<hit3>^(GetVectors|ListVectors)$)"""
+| GROK d_ref_ai_vector_readers """(?<hit4>(?i)^false$)"""
+| WHERE (d_source == "udm.normalized" AND ((d_ref_ai_vector_readers IS NOT NULL) AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_application IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_ref_ai_vector_readers IS NOT NULL) AND (hit4 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

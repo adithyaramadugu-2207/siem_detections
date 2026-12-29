@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/identity-saas/gpo_extension_change.yaral
-// Severity: HIGH | MITRE ATT&CK: T1484.001 | Placement: SIEM Only
-// Description: A Group Policy object has a path or extension attribute modified.
-
-// Elastic KQL
-event.code: "5136" AND message: /\bgroupPolicyContainer\b/ AND message: /\b(gPCFileSysPath|gPCMachineExtensionNames|gPCUserExtensionNames)\b/
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_log_type """(?<hit1>(?i)^WINEVTLOG$)"""
+| GROK d_metadata_product_event_type """(?<hit2>^5136$)"""
+| GROK d_metadata_description """(?<hit3>(?i)\bgroupPolicyContainer\b)"""
+| GROK d_metadata_description """(?<hit4>(?i)\b(gPCFileSysPath|gPCMachineExtensionNames|gPCUserExtensionNames)\b)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit4 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,10 +1,3 @@
--- Source YARA-L: google-secops-yaral/web-proxy/proxy_access_to_pastebin_or_anonymous_file_share.yaral
--- Severity: MEDIUM | MITRE ATT&CK: T1567 | Placement: SIEM Only
--- Description: Access to Paste Sites or Anonymous File-Sharing Domains
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "DestinationHost" IMATCHES '.*(pastebin\.com|hastebin\.com|anonfiles|transfer\.sh|mega\.nz).*'
-  AND "HTTPMethod" IMATCHES '.*^(POST|PUT)$.*'
-  AND sourcebytes > 1048576
-LAST 15 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_HTTP$).*')) AND (("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" IMATCHES '.*(?:(pastebin\.com|hastebin\.com|anonfiles|transfer\.sh|mega\.nz)).*')) AND (("d_network_http_method" IS NOT NULL) AND ("d_network_http_method" MATCHES '.*(?:^(POST|PUT)$).*')) AND (("d_network_sent_bytes" IS NOT NULL) AND "d_network_sent_bytes" > 1048576)))

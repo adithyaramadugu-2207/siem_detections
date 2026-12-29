@@ -1,10 +1,6 @@
-// Source YARA-L: google-secops-yaral/network-firewall/blocked_ip_sweep.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1595.001 | Placement: SIEM Only
-// Description: Inbound RDP traffic is blocked across 20 addresses on one port.
-
-CommonSecurityLog
-| where CommunicationDirection =~ "INBOUND"
-| where DeviceAction =~ "BLOCK"
-| where DstIpAddr !~ ""
-| summarize MetricVal = dcount(DstIpAddr) by SrcIpAddr, bin(TimeGenerated, 5m)
-| where MetricVal >= 20
+// Candidates only. Run events.py finish blocked_ip_sweep
+// Family: blocked_ip_sweep
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) > 0) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^INBOUND$")) and (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 3389) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^BLOCK$")) and (isnotempty(tostring(evt["target.ip"])) and (tostring(evt["target.ip"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

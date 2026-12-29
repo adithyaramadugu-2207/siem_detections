@@ -1,11 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/office_dde_call.yaral
-// Severity: HIGH | MITRE ATT&CK: T1559.002 | Placement: SIEM + EDR
-// Description: Office launches PowerShell referencing Excel DDE channel initiation and command execution.
-
+// Family: office_dde_call
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)Excel\.Application")
-| where (ProcessCommandLine matches regex @"(?i)DDEInitiate")
-| where (ProcessCommandLine matches regex @"(?i)DDEExecute")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\powershell.exe") and ((iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "\\winword.exe") or (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "\\excel.exe") or (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "\\powerpnt.exe") or (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "\\outlook.exe")) and ((ProcessCommandLine contains "Excel.Application") and (ProcessCommandLine contains "DDEInitiate") and (ProcessCommandLine contains "DDEExecute")))

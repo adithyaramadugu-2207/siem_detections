@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/containers-kubernetes/ecs_user_malicious_image.yaral
-// Severity: HIGH | MITRE ATT&CK: T1204.003 | Placement: SIEM Only
-// Description: An interactive ECS RunTask request starts a container whose exact image digest has a malicious verdict.
-
-// Elastic KQL
-event.code: "EcsContainerStart" AND AdditionalExtensions: "RunTask" AND AdditionalExtensions: "interactive_user" AND AdditionalExtensions: "RUNNING" AND AdditionalExtensions: "malicious" AND cloud.account.id: /.+/ AND user.name: /.+/ AND AdditionalExtensions: /^sha256:[a-f0-9]{64}$/
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^EcsContainerStart$)"""
+| GROK d_apiaction """(?<hit1>(?i)^RunTask$)"""
+| GROK d_initiator """(?<hit2>(?i)^interactive_user$)"""
+| GROK d_containerstatus """(?<hit3>(?i)^RUNNING$)"""
+| GROK d_imageverdict """(?<hit4>(?i)^malicious$)"""
+| GROK d_taskarn """(?<hit5>.+)"""
+| GROK d_actorid """(?<hit6>.+)"""
+| GROK d_imagedigest """(?<hit7>^sha256:[a-f0-9]{64}$)"""
+| WHERE (d_source == "aws.ecs" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_apiaction IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_initiator IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_containerstatus IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_imageverdict IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_taskarn IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_actorid IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_imagedigest IS NOT NULL) AND (hit7 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,7 +1,6 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/waf_api_rate_limit_or_403_spike.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1595 | Placement: SIEM Only
-// Description: High-Volume HTTP 401/403/429 Spike Against API Gateway
-
-CommonSecurityLog
-| summarize MetricVal = count() by SrcIpAddr, bin(TimeGenerated, 15m)
-| where MetricVal >= 50
+// Candidates only. Run events.py finish waf_api_rate_limit_or_403_spike
+// Family: waf_api_rate_limit_or_403_spike
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and ((isnotempty(tostring(evt["network.http.response_code"])) and tolong(tostring(evt["network.http.response_code"])) == 401) or (isnotempty(tostring(evt["network.http.response_code"])) and tolong(tostring(evt["network.http.response_code"])) == 403) or (isnotempty(tostring(evt["network.http.response_code"])) and tolong(tostring(evt["network.http.response_code"])) == 429))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/temporary_csharp_compile.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1027.004 | Placement: SIEM + EDR
-// Description: C sharp compilation references temporary storage and executable output.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])csc\.exe$") AND match(process, "(?i)\/out:") AND match(process, "(?i)\\Temp\\") AND match(process, "(?i)\.exe") AND match(process, "(?i)\.cs")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\csc\\.exe$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i)/out:")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\\\Temp\\\\")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\.exe")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\.cs")))))
+| table _time d_source d_body

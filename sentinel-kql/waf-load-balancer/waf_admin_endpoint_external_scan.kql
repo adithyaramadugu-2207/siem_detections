@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/waf_admin_endpoint_external_scan.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1595.003 | Placement: SIEM Only
-// Description: External Scan Targeting WAF/App Admin Endpoints (/mgmt/tm, /wp-admin)
-
-CommonSecurityLog
-| where (DeviceProduct matches regex @"(?i)WAF|Cloudflare|BIG-IP|FortiWeb")
-| where (RequestURL matches regex @"(?i)(\/mgmt\/tm\/|\/wp-login\.php|\/phpmyadmin|\/actuator)")
-| summarize MetricVal = count() by SrcIpAddr, bin(TimeGenerated, 15m)
-| where MetricVal >= 15
+// Candidates only. Run events.py finish waf_admin_endpoint_external_scan
+// Family: waf_admin_endpoint_external_scan
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)WAF|Cloudflare|BIG-IP|FortiWeb")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @"(?i)(/mgmt/tm/|/wp-login\.php|/phpmyadmin|/actuator)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

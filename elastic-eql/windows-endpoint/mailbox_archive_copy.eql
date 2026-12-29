@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/mailbox_archive_copy.yaral
-// Severity: HIGH | MITRE ATT&CK: T1114.001 | Placement: SIEM + EDR
-// Description: Robocopy references Outlook archives and public storage.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])robocopy\.exe$.*") and (process.command_line regex "(?i).*\\Outlook.*") and (process.command_line regex "(?i).*\\Users\\Public\\.*") and (process.command_line regex "(?i).*\*\.pst.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\robocopy\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i)\\Outlook)"""
+| GROK d_commandline """(?<hit2>(?i)\\Users\\Public\\)"""
+| GROK d_commandline """(?<hit3>(?i)\*\.pst)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

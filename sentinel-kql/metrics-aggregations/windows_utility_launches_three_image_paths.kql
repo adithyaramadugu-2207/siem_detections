@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/windows_utility_launches_three_image_paths.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: One host records at least eight launches across three or more Windows utility paths in ten minutes. Review the process tree for coordinated use of built-in utilities.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)\\(certutil|bitsadmin|mshta|rundll32|regsvr32|wmic|cmstp|msiexec)\.exe$")
-| summarize MetricVal = count() by DeviceName, bin(TimeGenerated, 10m)
-| where MetricVal >= 8
+// Candidates only. Run events.py finish windows_utility_launches_three_image_paths
+// Family: windows_utility_launches_three_image_paths
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)\\(certutil|bitsadmin|mshta|rundll32|regsvr32|wmic|cmstp|msiexec)\.exe$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

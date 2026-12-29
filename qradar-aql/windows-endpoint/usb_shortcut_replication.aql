@@ -1,18 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/usb_shortcut_replication.yaral
--- Severity: HIGH | MITRE ATT&CK: T1091 | Placement: SIEM + EDR
--- Description: PowerShell references USB partitions and executable copying alongside shortcut creation.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
-  AND "CommandLine" IMATCHES '.*Get-Disk.*'
-  AND "CommandLine" IMATCHES '.*BusType.*'
-  AND "CommandLine" IMATCHES '.*USB.*'
-  AND "CommandLine" IMATCHES '.*Get-Partition.*'
-  AND "CommandLine" IMATCHES '.*DriveLetter.*'
-  AND "CommandLine" IMATCHES '.*Copy-Item.*'
-  AND "CommandLine" IMATCHES '.*\.exe.*'
-  AND "CommandLine" IMATCHES '.*CreateShortcut.*'
-  AND "CommandLine" IMATCHES '.*\.lnk.*'
-  AND "CommandLine" IMATCHES '.*TargetPath.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'windows.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:\\powershell\.exe$).*')) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:Get-Disk).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:BusType).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:USB).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:Get-Partition).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:DriveLetter).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:Copy-Item).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:\.exe).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:CreateShortcut).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:\.lnk).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:TargetPath).*')))))

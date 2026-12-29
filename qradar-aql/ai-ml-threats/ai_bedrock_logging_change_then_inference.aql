@@ -1,14 +1,3 @@
--- Source YARA-L: google-secops-yaral/ai-ml-threats/ai_bedrock_logging_change_then_inference.yaral
--- Severity: HIGH | MITRE ATT&CK: T1685.002 | Placement: SIEM Only
--- Description: A principal changes or removes Bedrock logging configuration then requests inference.
-
--- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 15 MINUTES.
-SELECT username, UNIQUECOUNT(id) AS metric_val
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE application = 'bedrock.amazonaws.com'
-  AND "EventID" IMATCHES '.*^(PutModelInvocationLoggingConfiguration|DeleteModelInvocationLoggingConfiguration)$.*'
-  AND application = 'bedrock.amazonaws.com'
-  AND "EventID" IMATCHES '.*^(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream)$.*'
-GROUP BY username
-HAVING metric_val >= 1
-LAST 15 MINUTES
+WHERE (("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^AWS_CLOUDTRAIL$).*')) AND (("d_target_application" IS NOT NULL) AND ("d_target_application" MATCHES '.*(?:^bedrock\.amazonaws\.com$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^(PutModelInvocationLoggingConfiguration|DeleteModelInvocationLoggingConfiguration)$).*')))) OR ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^AWS_CLOUDTRAIL$).*')) AND (("d_target_application" IS NOT NULL) AND ("d_target_application" MATCHES '.*(?:^bedrock\.amazonaws\.com$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream)$).*')))))

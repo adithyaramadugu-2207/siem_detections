@@ -1,6 +1,12 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/office_environment_checks.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1497.001 | Placement: SIEM + EDR
-// Description: Office starts PowerShell with hardware identity and virtualization checks.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*Win32_ComputerSystem.*") and (process.command_line regex "(?i).*Model.*") and (process.command_line regex "(?i).*Manufacturer.*") and (process.command_line regex "(?i).*Virtual.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\powershell\.exe$)"""
+| GROK d_parentimage """(?<hit1>(?i)\\winword\.exe$)"""
+| GROK d_parentimage """(?<hit2>(?i)\\excel\.exe$)"""
+| GROK d_parentimage """(?<hit3>(?i)\\powerpnt\.exe$)"""
+| GROK d_parentimage """(?<hit4>(?i)\\outlook\.exe$)"""
+| GROK d_commandline """(?<hit5>(?i)Win32_ComputerSystem)"""
+| GROK d_commandline """(?<hit6>(?i)Model)"""
+| GROK d_commandline """(?<hit7>(?i)Manufacturer)"""
+| GROK d_commandline """(?<hit8>(?i)Virtual)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_parentimage IS NOT NULL) AND (hit1 IS NOT NULL)) OR ((d_parentimage IS NOT NULL) AND (hit2 IS NOT NULL)) OR ((d_parentimage IS NOT NULL) AND (hit3 IS NOT NULL)) OR ((d_parentimage IS NOT NULL) AND (hit4 IS NOT NULL))) AND (((d_commandline IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit8 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

@@ -1,12 +1,5 @@
-// Source YARA-L: google-secops-yaral/identity-saas/teams_bulk_chat_read.yaral
-// Severity: HIGH | MITRE ATT&CK: T1213.005 | Placement: SIEM Only
-// Description: A nonapproved application receives a large successful Microsoft Graph response from the Teams chat export endpoint.
-
-CommonSecurityLog
-| where EventID =~ "MicrosoftGraphActivityLogs"
-| where DeviceVendor =~ "Microsoft"
-| where RequestMethod =~ "GET"
-| where (AdditionalExtensions matches regex @"(?i)^[1-9][0-9]{5,}$")
-| where AdditionalExtensions =~ "unapproved"
-| where (RequestURL matches regex @"(?i)^https:\/\/graph\.microsoft\.com\/v1\.0\/users\/[^\/?]+\/chats\/getAllMessages(\?|$)")
-| project TimeGenerated, application
+// Family: teams_bulk_chat_read
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "azure.microsoftgraphactivitylogs" and ((isnotempty(tostring(evt["RequestUri"])) and (tostring(evt["RequestUri"]) matches regex @"^https://graph\.microsoft\.com/v1\.0/users/[^/?]+/chats/getAllMessages(\?|$)")) and (isnotempty(tostring(evt["RequestMethod"])) and (tostring(evt["RequestMethod"]) matches regex @"(?i)^GET$")) and (isnotempty(tostring(evt["ResponseStatusCode"])) and tolong(tostring(evt["ResponseStatusCode"])) == 200) and (isnotempty(tostring(evt["ResponseSizeBytes"])) and tolong(tostring(evt["ResponseSizeBytes"])) >= 100000) and (isnotempty(tostring(evt["ExportApproval"])) and (tostring(evt["ExportApproval"]) matches regex @"(?i)^unapproved$")) and isnotempty(tostring(evt["AppId"]))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

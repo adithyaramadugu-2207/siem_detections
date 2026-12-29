@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/package_manager_node_child_command_markers.yaral
-// Severity: HIGH | MITRE ATT&CK: T1195.001 | Placement: SIEM + EDR
-// Description: Package manager or Node launches a shell or transfer tool with network or credential markers. Review the arguments and package lifecycle scripts for exposure of environment data.
-
-DeviceProcessEvents
-| where (InitiatingProcessFolderPath matches regex @"(?i)(npm|yarn|pnpm|pip|pip3|node)(\.exe)?$")
-| where (FolderPath matches regex @"(?i)(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe|curl|wget)$")
-| where (ProcessCommandLine matches regex @"(?i)(http|https|env|token|secret|aws|ssh|base64)")
-| project TimeGenerated, DeviceName
+// Family: package_manager_node_child_command_markers
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)(npm|yarn|pnpm|pip|pip3|node)(\.exe)?$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe|curl|wget)$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)(http|https|env|token|secret|aws|ssh|base64)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

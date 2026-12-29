@@ -1,9 +1,8 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_vertex_discovery_then_inference.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1496.004 | Placement: SIEM Only
-// Description: Vertex discovery followed by 50 inference requests by the same principal and IP.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-*
-| WHERE (event.code RLIKE "(?i).*^(google\.cloud\.aiplatform\.v1(beta1)?\.(ModelService\.ListModels|EndpointService\.ListEndpoints|PublisherModelService\.ListPublisherModels))$.*") AND (event.code RLIKE "(?i).*^(google\.cloud\.aiplatform\.v1(beta1)?\.PredictionService\.(GenerateContent|StreamGenerateContent|Predict))$.*")
-| STATS metric_val = COUNT_DISTINCT(id) BY user.name, bucket = DATE_TRUNC(10 minutes, @timestamp)
-| WHERE metric_val >= 50
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_principal_ip """(?<hit1>.+)"""
+| GROK d_metadata_log_type """(?<hit2>(?i)^GCP_CLOUDAUDIT$)"""
+| GROK d_metadata_product_event_type """(?<hit3>^(google\.cloud\.aiplatform\.v1(beta1)?\.(ModelService\.ListModels|EndpointService\.ListEndpoints|PublisherModelService\.ListPublisherModels))$)"""
+| GROK d_metadata_product_event_type """(?<hit4>^(google\.cloud\.aiplatform\.v1(beta1)?\.PredictionService\.(GenerateContent|StreamGenerateContent|Predict))$)"""
+| WHERE ((d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_ip IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit3 IS NOT NULL)))) OR (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_ip IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit4 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/defender_backdoor_verdict.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: defender backdoor verdict
-
-DeviceProcessEvents
-| where (threat_name matches regex @"(?i)backdoor")
-| project TimeGenerated, id
+// Family: defender_backdoor_verdict
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^MICROSOFT_DEFENDER_ENDPOINT$")) and (isnotempty(tostring(evt["security_result.threat_name"])) and (tostring(evt["security_result.threat_name"]) matches regex @"(?i)backdoor"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

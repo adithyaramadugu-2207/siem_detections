@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/email-security/email_quarantine_release_by_compromised_user.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: Suspicious Quarantine Message Release or URL Click
-
-// Elastic KQL
-observer.product: /Proofpoint|Mimecast|Defender for Office/ AND event.code: /(ReleaseMessage|QuarantineRelease)/
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)Proofpoint|Mimecast|Defender for Office)"""
+| GROK d_metadata_product_event_type """(?<hit2>(?i)(ReleaseMessage|QuarantineRelease))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

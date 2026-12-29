@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/office_identity_details.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1033 | Placement: SIEM + EDR
-// Description: Office requests detailed current identity and group information.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])whoami\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*\s+\/all.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\whoami\.exe$)"""
+| GROK d_parentimage """(?<hit1>(?i)\\winword\.exe$)"""
+| GROK d_parentimage """(?<hit2>(?i)\\excel\.exe$)"""
+| GROK d_parentimage """(?<hit3>(?i)\\powerpnt\.exe$)"""
+| GROK d_parentimage """(?<hit4>(?i)\\outlook\.exe$)"""
+| GROK d_commandline """(?<hit5>(?i) /all)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_parentimage IS NOT NULL) AND (hit1 IS NOT NULL)) OR ((d_parentimage IS NOT NULL) AND (hit2 IS NOT NULL)) OR ((d_parentimage IS NOT NULL) AND (hit3 IS NOT NULL)) OR ((d_parentimage IS NOT NULL) AND (hit4 IS NOT NULL))) AND ((d_commandline IS NOT NULL) AND (hit5 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,12 +1,5 @@
-// Source YARA-L: google-secops-yaral/web-proxy/proxy_added_malicious_script.yaral
-// Severity: HIGH | MITRE ATT&CK: T1659 | Placement: SIEM Only
-// Description: A delivered HTML response contains a known malicious script absent at the upstream boundary.
-
-CommonSecurityLog
-| where EventID =~ "BoundaryComparison"
-| where AdditionalExtensions =~ "none"
-| where AdditionalExtensions =~ "true"
-| where AdditionalExtensions =~ "html"
-| where AdditionalExtensions =~ "delivered"
-| where AdditionalExtensions =~ "true"
-| project TimeGenerated, product_log_id
+// Family: proxy_added_malicious_script
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "proxy.boundary_pairs" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^BoundaryComparison$")) and (isnotempty(tostring(evt["TransformPolicy"])) and (tostring(evt["TransformPolicy"]) matches regex @"(?i)^none$")) and (isnotempty(tostring(evt["DigestChanged"])) and (tostring(evt["DigestChanged"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["Kind"])) and (tostring(evt["Kind"]) matches regex @"(?i)^html$")) and (isnotempty(tostring(evt["Result"])) and (tostring(evt["Result"]) matches regex @"(?i)^delivered$")) and (isnotempty(tostring(evt["NewMaliciousScript"])) and (tostring(evt["NewMaliciousScript"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["TransferId"])) and (tostring(evt["TransferId"]) matches regex @".+")) and (isnotempty(tostring(evt["ObjectId"])) and (tostring(evt["ObjectId"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

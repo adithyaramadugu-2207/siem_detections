@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/waf_rce_jndi_or_ssti_payload.yaral
-// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
-// Description: WAF JNDI/Log4Shell or Server-Side Template Injection Payload
-
-CommonSecurityLog
-| where (DeviceProduct matches regex @"(?i)WAF|Cloudflare|Imperva|BIG-IP|FortiWeb")
-| where (RequestURL matches regex @"(?i)(\$\{jndi:|\{\{.*7\*7|%24%7Bjndi)")
-| project TimeGenerated, SrcIpAddr
+// Family: waf_rce_jndi_or_ssti_payload
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)WAF|Cloudflare|Imperva|BIG-IP|FortiWeb")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @"(?i)(\$\{jndi:|\{\{.*7\*7|%24%7Bjndi)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

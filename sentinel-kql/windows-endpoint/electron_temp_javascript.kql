@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/electron_temp_javascript.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1218.015 | Placement: SIEM + EDR
-// Description: Electron arguments reference JavaScript in temporary application storage.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])electron\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\\AppData\\Local\\Temp")
-| where (ProcessCommandLine matches regex @"(?i)\.js")
-| project TimeGenerated, DeviceName
+// Family: electron_temp_javascript
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\electron\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\\AppData\\Local\\Temp")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\.js")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

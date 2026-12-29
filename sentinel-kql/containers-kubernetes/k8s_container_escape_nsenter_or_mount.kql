@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/containers-kubernetes/k8s_container_escape_nsenter_or_mount.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1611 | Placement: SIEM + EDR
-// Description: Container Escape Attempt via nsenter or chroot
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)\/(nsenter|chroot)$")
-| where (ProcessCommandLine matches regex @"(?i)(--mount|--pid|--target\s+1)")
-| project TimeGenerated, DeviceName
+// Family: k8s_container_escape_nsenter_or_mount
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)/(nsenter|chroot)$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(--mount|--pid|--target\s+1)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

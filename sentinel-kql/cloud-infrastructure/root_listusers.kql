@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/root_listusers.yaral
-// Severity: HIGH | MITRE ATT&CK: T1087.004 | Placement: SIEM Only
-// Description: AWS root identity requests IAM ListUsers.
-
-AWSCloudTrail
-| where Application =~ "iam.amazonaws.com"
-| where EventID =~ "ListUsers"
-| where (AccountName matches regex @"(?i)^arn:aws:iam::[0-9]{12}:root$")
-| project TimeGenerated, AccountName
+// Family: root_listusers
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "aws.cloudtrail" and ((isnotempty(tostring(evt["eventSource"])) and (tostring(evt["eventSource"]) matches regex @"(?i)^iam\.amazonaws\.com$")) and (isnotempty(tostring(evt["eventName"])) and (tostring(evt["eventName"]) matches regex @"(?i)^ListUsers$")) and (isnotempty(tostring(evt["userIdentity.arn"])) and (tostring(evt["userIdentity.arn"]) matches regex @"^arn:aws:iam::[0-9]{12}:root$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

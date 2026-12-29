@@ -1,6 +1,5 @@
-// Source YARA-L: google-secops-yaral/threat-intel/ioc_hostile_user_agent.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: ioc hostile user agent
-
-CommonSecurityLog
-| project TimeGenerated, id
+// Family: ioc_hostile_user_agent
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.malicious_agents"])) and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["ref.malicious_agents"])) and (tostring(evt["ref.malicious_agents"]) matches regex @"(?i)^true$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

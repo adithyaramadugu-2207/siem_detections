@@ -1,12 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/office_mutex_guard.yaral
--- Severity: MEDIUM | MITRE ATT&CK: T1480.002 | Placement: SIEM + EDR
--- Description: Office launches PowerShell referencing an existing mutex and an exit path.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
-  AND "ParentImage" IMATCHES '.*\\(winword|excel|powerpnt|outlook)\.exe$.*'
-  AND "CommandLine" IMATCHES '.*Threading\.Mutex.*'
-  AND "CommandLine" IMATCHES '.*OpenExisting.*'
-  AND "CommandLine" IMATCHES '.*exit.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'windows.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:\\powershell\.exe$).*')) AND ((("d_parentimage" IS NOT NULL) AND ("d_parentimage" IMATCHES '.*(?:\\winword\.exe$).*')) OR (("d_parentimage" IS NOT NULL) AND ("d_parentimage" IMATCHES '.*(?:\\excel\.exe$).*')) OR (("d_parentimage" IS NOT NULL) AND ("d_parentimage" IMATCHES '.*(?:\\powerpnt\.exe$).*')) OR (("d_parentimage" IS NOT NULL) AND ("d_parentimage" IMATCHES '.*(?:\\outlook\.exe$).*'))) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:Threading\.Mutex).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:OpenExisting).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:exit).*')))))

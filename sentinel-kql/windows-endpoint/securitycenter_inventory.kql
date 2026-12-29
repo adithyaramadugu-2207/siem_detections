@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/securitycenter_inventory.yaral
-// Severity: LOW | MITRE ATT&CK: T1518.001 | Placement: SIEM + EDR
-// Description: WMIC requests security product display names from Security Center.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])wmic\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\/namespace:")
-| where (ProcessCommandLine matches regex @"(?i)SecurityCenter2")
-| where (ProcessCommandLine matches regex @"(?i)AntiVirusProduct")
-| where (ProcessCommandLine matches regex @"(?i)displayName")
-| project TimeGenerated, DeviceName
+// Family: securitycenter_inventory
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\wmic\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/namespace:")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)SecurityCenter2")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)AntiVirusProduct")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)displayName")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

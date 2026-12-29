@@ -1,11 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/office_delay_retrieval.yaral
-// Severity: HIGH | MITRE ATT&CK: T1678 | Placement: SIEM + EDR
-// Description: Office starts PowerShell referencing both delay and remote retrieval.
-
+// Family: office_delay_retrieval
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)Start-Sleep")
-| where (ProcessCommandLine matches regex @"(?i)DownloadString")
-| where (ProcessCommandLine matches regex @"(?i)https:\")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\powershell.exe") and ((iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "\\winword.exe") or (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "\\excel.exe") or (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "\\powerpnt.exe") or (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "\\outlook.exe")) and ((ProcessCommandLine contains "Start-Sleep") and (ProcessCommandLine contains "DownloadString") and (ProcessCommandLine contains "https://")))

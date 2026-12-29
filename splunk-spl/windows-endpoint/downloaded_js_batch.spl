@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/downloaded_js_batch.yaral
-// Severity: HIGH | MITRE ATT&CK: T1059.007 | Placement: SIEM + EDR
-// Description: Windows Script Host requests batch mode for downloaded JavaScript.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])wscript\.exe$") AND match(process, "(?i)\/\/b") AND match(process, "(?i)\\Downloads\\") AND match(process, "(?i)\.js")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\wscript\\.exe$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i)//b")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\\\Downloads\\\\")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\.js")))))
+| table _time d_source d_body

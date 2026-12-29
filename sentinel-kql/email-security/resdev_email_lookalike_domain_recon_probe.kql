@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/email-security/resdev_email_lookalike_domain_recon_probe.yaral
-// Severity: LOW | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: Mail from a Punycode or department-themed sender domain.
-
-EmailEvents
-| where (DeviceProduct matches regex @"(?i)Proofpoint|Mimecast|Barracuda|Office 365|Exchange|Gmail")
-| where (email_addresses matches regex @"(?i)@(xn--|.*-(support|it|hr|payroll|security)\.)")
-| project TimeGenerated, email_addresses
+// Family: resdev_email_lookalike_domain_recon_probe
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.user.email_addresses"])) and (tostring(evt["target.user.email_addresses"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Proofpoint|Mimecast|Barracuda|Office 365|Exchange|Gmail")) and (isnotempty(tostring(evt["principal.user.email_addresses"])) and (tostring(evt["principal.user.email_addresses"]) matches regex @"(?i)@(xn--|.*-(support|it|hr|payroll|security)\.)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

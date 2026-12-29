@@ -1,9 +1,3 @@
--- Source YARA-L: google-secops-yaral/identity-saas/unapproved_pim_activation.yaral
--- Severity: HIGH | MITRE ATT&CK: T1548.005 | Placement: SIEM Only
--- Description: Entra records completed activation of a protected directory role by an unexpected beneficiary.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "ObjectName", sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'Add member to role completed (PIM activation)'
-  AND "Action" = 'ALLOW'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND (("d_ref_approved_pim_beneficiaries" IS NOT NULL) AND ("d_ref_entra_directory_audit" IS NOT NULL) AND ("d_ref_protected_pim_roles" IS NOT NULL) AND ((("d_target_user_userid" IS NOT NULL) AND ("d_target_user_userid" MATCHES '.*(?:.+).*')) AND (("d_target_resource_name" IS NOT NULL) AND ("d_target_resource_name" MATCHES '.*(?:.+).*')) AND (("d_ref_entra_directory_audit" IS NOT NULL) AND ("d_ref_entra_directory_audit" IMATCHES '.*(?:^true$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^Add member to role completed \(PIM activation\)$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_ref_protected_pim_roles" IS NOT NULL) AND ("d_ref_protected_pim_roles" IMATCHES '.*(?:^true$).*')) AND (("d_ref_approved_pim_beneficiaries" IS NOT NULL) AND ("d_ref_approved_pim_beneficiaries" IMATCHES '.*(?:^false$).*')))))

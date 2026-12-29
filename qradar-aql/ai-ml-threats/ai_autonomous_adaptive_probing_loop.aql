@@ -1,16 +1,3 @@
--- Source YARA-L: google-secops-yaral/ai-ml-threats/ai_autonomous_adaptive_probing_loop.yaral
--- Severity: HIGH | MITRE ATT&CK: T1526 | Placement: SIEM Only
--- Description: Five blocked Bedrock discovery calls and three allowed inference calls by the same identity and IP within two minutes.
-
--- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 2 MINUTES.
-SELECT username, COUNT(*) AS metric_val
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE application = 'bedrock.amazonaws.com'
-  AND "EventID" IMATCHES '.*^(ListFoundationModels|ListInferenceProfiles|GetFoundationModelAvailability)$.*'
-  AND "Action" = 'BLOCK'
-  AND application = 'bedrock.amazonaws.com'
-  AND "EventID" IMATCHES '.*^(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream)$.*'
-  AND "Action" = 'ALLOW'
-GROUP BY username
-HAVING metric_val >= 5
-LAST 2 MINUTES
+WHERE (("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^AWS_CLOUDTRAIL$).*')) AND (("d_target_application" IS NOT NULL) AND ("d_target_application" MATCHES '.*(?:^bedrock\.amazonaws\.com$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^(ListFoundationModels|ListInferenceProfiles|GetFoundationModelAvailability)$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^BLOCK$).*')))) OR ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^AWS_CLOUDTRAIL$).*')) AND (("d_target_application" IS NOT NULL) AND ("d_target_application" MATCHES '.*(?:^bedrock\.amazonaws\.com$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream)$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')))))

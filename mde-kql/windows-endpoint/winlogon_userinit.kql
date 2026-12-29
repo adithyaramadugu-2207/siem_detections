@@ -1,12 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/winlogon_userinit.yaral
-// Severity: HIGH | MITRE ATT&CK: T1547.004 | Placement: SIEM + EDR
-// Description: Registry console points Winlogon Userinit at a public user path.
-
+// Family: winlogon_userinit
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])reg\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\s+add\s+")
-| where (ProcessCommandLine matches regex @"(?i)\s+\/d\s+")
-| where (ProcessCommandLine matches regex @"(?i)\\Windows\s+NT\\CurrentVersion\\Winlogon")
-| where (ProcessCommandLine matches regex @"(?i)\/v\s+Userinit")
-| where (ProcessCommandLine matches regex @"(?i)\\Users\\Public")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])reg\.exe$") and (ProcessCommandLine matches regex @"(?i)\s+add\s+") and (ProcessCommandLine matches regex @"(?i)\s+/d\s+") and (ProcessCommandLine matches regex @"(?i)\\Windows\s+NT\\CurrentVersion\\Winlogon") and (ProcessCommandLine matches regex @"(?i)/v\s+Userinit") and (ProcessCommandLine matches regex @"(?i)\\Users\\Public"))

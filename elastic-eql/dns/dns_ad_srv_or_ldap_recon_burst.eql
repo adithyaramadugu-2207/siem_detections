@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/dns/dns_ad_srv_or_ldap_recon_burst.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1018 | Placement: SIEM Only
-// Description: Internal AD SRV / _ldap / _kerberos DNS Enumeration Burst
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-network_traffic.dns*
-| WHERE (dns.question.name RLIKE "(?i).*(_ldap\._tcp|_kerberos\._tcp|_gc\._tcp).*")
-| STATS metric_val = COUNT(*) BY source.ip, bucket = DATE_TRUNC(15 minutes, @timestamp)
-| WHERE metric_val >= 25
+FROM dac-normalized-*
+| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^NETWORK_DNS$)"""
+| GROK d_network_dns_questions_name """(?<hit2>(?i)(_ldap\._tcp|_kerberos\._tcp|_gc\._tcp))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_network_dns_questions_name IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

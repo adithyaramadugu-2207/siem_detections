@@ -1,15 +1,3 @@
--- Source YARA-L: google-secops-yaral/network-firewall/wireless_cloned_ssid.yaral
--- Severity: HIGH | MITRE ATT&CK: T1557.004 | Placement: SIEM Only
--- Description: A managed client associates with an unauthorized open access point advertising an enterprise protected SSID.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, mac, sourceip, destinationip, username
-FROM flows
-WHERE "EventID" = 'WirelessAssociation'
-  AND AdditionalExtensions = 'success'
-  AND AdditionalExtensions = 'managed'
-  AND AdditionalExtensions = 'unauthorized'
-  AND AdditionalExtensions = 'enterprise'
-  AND AdditionalExtensions = 'open'
-  AND mac IMATCHES '.*^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$.*'
-  AND AdditionalExtensions != ''
-LAST 5 MINUTES
+SELECT starttime, "d_source", "d_body"
+FROM events
+WHERE ("d_source" = 'network_connection.wids' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^WirelessAssociation$).*')) AND (("d_associationresult" IS NOT NULL) AND ("d_associationresult" IMATCHES '.*(?:^success$).*')) AND (("d_clientinventory" IS NOT NULL) AND ("d_clientinventory" IMATCHES '.*(?:^managed$).*')) AND (("d_bssidapproval" IS NOT NULL) AND ("d_bssidapproval" IMATCHES '.*(?:^unauthorized$).*')) AND (("d_expectedsecurity" IS NOT NULL) AND ("d_expectedsecurity" IMATCHES '.*(?:^enterprise$).*')) AND (("d_observedsecurity" IS NOT NULL) AND ("d_observedsecurity" IMATCHES '.*(?:^open$).*')) AND (("d_bssid" IS NOT NULL) AND ("d_bssid" MATCHES '.*(?:^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$).*')) AND (("d_clientmac" IS NOT NULL) AND ("d_clientmac" MATCHES '.*(?:.+).*')) AND (("d_ssid" IS NOT NULL) AND ("d_ssid" MATCHES '.*(?:.+).*'))))

@@ -1,11 +1,6 @@
-// Source YARA-L: google-secops-yaral/identity-saas/asrep_no_preauth.yaral
-// Severity: HIGH | MITRE ATT&CK: T1558.004 | Placement: SIEM Only
-// Description: One source requests successful Kerberos tickets without preauthentication for three accounts.
-
-SecurityEvent
-| where EventID =~ "4768"
-| where DeviceAction =~ "ALLOW"
-| where (AdditionalExtensions matches regex @"(?i)\bPreAuthType\s*[:=]\s*(0x)?0+\b")
-| where TargetUserName !~ ""
-| summarize MetricVal = dcount(TargetUserName) by SrcIpAddr, bin(TimeGenerated, 10m)
-| where MetricVal >= 3
+// Candidates only. Run events.py finish asrep_no_preauth
+// Family: asrep_no_preauth
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^WINEVTLOG$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^4768$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)\bPreAuthType\s*[:=]\s*(0x)?0+\b")) and (isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

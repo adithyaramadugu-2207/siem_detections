@@ -1,8 +1,4 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_cli_bedrock_logging_or_guardrail_delete.yaral
-// Severity: HIGH | MITRE ATT&CK: T1685, T1685.002 | Placement: SIEM + EDR
-// Description: AWS CLI command requests deletion of Bedrock invocation logging or a guardrail.
-
+// Family: ai_cli_bedrock_logging_or_guardrail_delete
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])aws(\.exe)?$")
-| where (ProcessCommandLine matches regex @"(?i)\bbedrock\s+delete-(model-invocation-logging-configuration|guardrail)\b")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])aws(\.exe)?$") and (ProcessCommandLine matches regex @"(?i)\bbedrock\s+delete-(model-invocation-logging-configuration|guardrail)\b"))

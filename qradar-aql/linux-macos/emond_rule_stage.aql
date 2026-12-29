@@ -1,11 +1,3 @@
--- Source YARA-L: google-secops-yaral/linux-macos/emond_rule_stage.yaral
--- Severity: HIGH | MITRE ATT&CK: T1546.014 | Placement: SIEM + EDR
--- Description: A temporary property list is copied to the macOS event monitor rules directory.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])cp$.*'
-  AND "CommandLine" IMATCHES '.*\s\.*'
-  AND "CommandLine" IMATCHES '.*\s(\/private)?\/etc\/emond\.d\/rules(\/|\s|$).*'
-  AND "CommandLine" IMATCHES '.*\.plist.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) AND (("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:(^|[\\/])cp$).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:\s/tmp/).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:\s(/private)?/etc/emond\.d/rules(/|\s|$)).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:\.plist).*'))))

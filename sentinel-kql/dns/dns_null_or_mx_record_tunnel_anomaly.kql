@@ -1,7 +1,6 @@
-// Source YARA-L: google-secops-yaral/dns/dns_null_or_mx_record_tunnel_anomaly.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1071.004 | Placement: SIEM Only
-// Description: Anomalous DNS NULL or MX Record Query Burst
-
-DnsEvents
-| summarize MetricVal = count() by SrcIpAddr, bin(TimeGenerated, 15m)
-| where MetricVal >= 25
+// Candidates only. Run events.py finish dns_null_or_mx_record_tunnel_anomaly
+// Family: dns_null_or_mx_record_tunnel_anomaly
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_DNS$")) and ((isnotempty(tostring(evt["network.dns.questions.type"])) and tolong(tostring(evt["network.dns.questions.type"])) == 10) or (isnotempty(tostring(evt["network.dns.questions.type"])) and tolong(tostring(evt["network.dns.questions.type"])) == 15))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

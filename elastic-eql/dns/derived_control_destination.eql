@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/dns/derived_control_destination.yaral
-// Severity: HIGH | MITRE ATT&CK: T1568.003 | Placement: SIEM Only
-// Description: A sandbox traces a DNS answer into a computed connection destination outside the answer set.
-
-// Elastic EQL
-dns where event.code == "ResolverTrace" and (product_log_id regex "(?i).*.+.*") and AdditionalExtensions == "instrumented_sandbox" and AdditionalExtensions == "true" and AdditionalExtensions == "computed" and AdditionalExtensions == "false" and AdditionalExtensions == "confirmed_c2" and AdditionalExtensions == "established"
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^ResolverTrace$)"""
+| GROK d_evidenceid """(?<hit1>.+)"""
+| GROK d_tracesource """(?<hit2>(?i)^instrumented_sandbox$)"""
+| GROK d_answerused """(?<hit3>(?i)^true$)"""
+| GROK d_destinationorigin """(?<hit4>(?i)^computed$)"""
+| GROK d_destinationinanswers """(?<hit5>(?i)^false$)"""
+| GROK d_peerverdict """(?<hit6>(?i)^confirmed_c2$)"""
+| GROK d_connection """(?<hit7>(?i)^established$)"""
+| WHERE (d_source == "evidence_resolvertrace" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_evidenceid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_tracesource IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_answerused IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_destinationorigin IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_destinationinanswers IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_peerverdict IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_connection IS NOT NULL) AND (hit7 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

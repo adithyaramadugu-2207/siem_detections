@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/runtime_ledger_drift.yaral
-// Severity: HIGH | MITRE ATT&CK: T1565.003 | Placement: SIEM Only
-// Description: A ledger value changes inside a validated transaction before commit without an authorized mutation.
-
-// Elastic KQL
-event.code: "RuntimeInvariant" AND product_log_id: /.+/ AND AdditionalExtensions: "ledger" AND AdditionalExtensions: "passed" AND AdditionalExtensions: "false" AND AdditionalExtensions: "none" AND AdditionalExtensions: "accepted" AND AdditionalExtensions: "true"
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^RuntimeInvariant$)"""
+| GROK d_evidenceid """(?<hit1>.+)"""
+| GROK d_objectclass """(?<hit2>(?i)^ledger$)"""
+| GROK d_inputvalidation """(?<hit3>(?i)^passed$)"""
+| GROK d_runtimevaluematch """(?<hit4>(?i)^false$)"""
+| GROK d_authorizedmutation """(?<hit5>(?i)^none$)"""
+| GROK d_commitresult """(?<hit6>(?i)^accepted$)"""
+| GROK d_revisionmatch """(?<hit7>(?i)^true$)"""
+| WHERE (d_source == "evidence_runtimeinvariant" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_evidenceid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_objectclass IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_inputvalidation IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_runtimevaluematch IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_authorizedmutation IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_commitresult IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_revisionmatch IS NOT NULL) AND (hit7 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

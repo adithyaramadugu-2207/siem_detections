@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/email-security/email_oauth_mail_read_app_authorized.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: Third-Party OAuth App Granted Mail.Read / Mail.Send
-
-// Elastic KQL
-observer.product: /Entra|Office 365|Google Workspace/ AND message: /(Mail\.Read|Mail\.Send|https:\/\/mail\.google\.com)/
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)Entra|Office 365|Google Workspace)"""
+| GROK d_metadata_description """(?<hit2>(?i)(Mail\.Read|Mail\.Send|https://mail\.google\.com))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,10 +1,3 @@
--- Source YARA-L: google-secops-yaral/linux-macos/proc_memory_write.yaral
--- Severity: HIGH | MITRE ATT&CK: T1055.009 | Placement: SIEM + EDR
--- Description: Disk copying utility targets a numbered process memory file with input from temporary storage.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])dd$.*'
-  AND "CommandLine" IMATCHES '.*\sof=\/proc\/[1-9][0-9]*\/mem(\s|$).*'
-  AND "CommandLine" IMATCHES '.*\sif=\/tmp\/\S+.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) AND (("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:(^|[\\/])dd$).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:\sof=/proc/[1-9][0-9]*/mem(\s|$)).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:\sif=/tmp/\S+).*'))))

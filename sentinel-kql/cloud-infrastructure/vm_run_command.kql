@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/vm_run_command.yaral
-// Severity: HIGH | MITRE ATT&CK: T1651 | Placement: SIEM Only
-// Description: Azure requests execution through VM Run Command.
-
-AWSCloudTrail
-| where (EventID matches regex @"(?i)^Microsoft\.Compute\/virtualMachines\/runCommand\/action$")
-| project TimeGenerated, id
+// Family: vm_run_command
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^AZURE_ACTIVITY$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)^Microsoft\.Compute/virtualMachines/runCommand/action$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

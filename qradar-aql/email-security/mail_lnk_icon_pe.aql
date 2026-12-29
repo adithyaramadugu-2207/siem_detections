@@ -1,14 +1,3 @@
--- Source YARA-L: google-secops-yaral/email-security/mail_lnk_icon_pe.yaral
--- Severity: HIGH | MITRE ATT&CK: T1027.012 | Placement: SIEM Only
--- Description: An inbound shortcut icon fetch returns a portable executable during attachment analysis.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "SHA256", sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'InboundAttachmentDetonation'
-  AND AdditionalExtensions = 'LNK'
-  AND AdditionalExtensions = 'IconLocation'
-  AND AdditionalExtensions = 'download'
-  AND AdditionalExtensions = 'PE'
-  AND "SHA256" IMATCHES '.*^[a-fA-F0-9]{64}$.*'
-  AND "URL" IMATCHES '.*^https?:\/\/[^\/]+.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'antivirus.mail_sandbox' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^InboundAttachmentDetonation$).*')) AND (("d_parentformat" IS NOT NULL) AND ("d_parentformat" IMATCHES '.*(?:^LNK$).*')) AND (("d_childorigin" IS NOT NULL) AND ("d_childorigin" IMATCHES '.*(?:^IconLocation$).*')) AND (("d_childaction" IS NOT NULL) AND ("d_childaction" IMATCHES '.*(?:^download$).*')) AND (("d_childformat" IS NOT NULL) AND ("d_childformat" IMATCHES '.*(?:^PE$).*')) AND (("d_childsha256" IS NOT NULL) AND ("d_childsha256" MATCHES '.*(?:^[a-fA-F0-9]{64}$).*')) AND (("d_iconlocation" IS NOT NULL) AND ("d_iconlocation" MATCHES '.*(?:^https?://[^/]+).*'))))

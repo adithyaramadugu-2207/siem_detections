@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/delete_backup_catalog.yaral
-// Severity: HIGH | MITRE ATT&CK: T1490 | Placement: SIEM + EDR
-// Description: Windows backup utility requests catalog deletion.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])wbadmin\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)delete.*catalog")
-| project TimeGenerated, DeviceName
+// Family: delete_backup_catalog
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])wbadmin\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)delete.*catalog"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

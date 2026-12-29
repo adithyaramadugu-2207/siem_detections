@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/powercli_guest_encoded.yaral
-// Severity: HIGH | MITRE ATT&CK: T1675 | Placement: SIEM + EDR
-// Description: PowerCLI guest execution arguments reference an encoded command.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])powershell\.exe$") AND match(process, "(?i)Invoke-VMScript") AND match(process, "(?i)-ScriptText") AND match(process, "(?i)-VM\s+") AND match(process, "(?i)EncodedCommand")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\powershell\\.exe$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i)Invoke-VMScript")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)-ScriptText")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)-VM ")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)EncodedCommand")))))
+| table _time d_source d_body

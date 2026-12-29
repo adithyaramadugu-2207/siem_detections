@@ -1,13 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/custom_document_container.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1560.003 | Placement: SIEM + EDR
-// Description: PowerShell references collecting documents and transforming bytes into a custom binary stream.
-
+// Family: custom_document_container
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)Get-ChildItem")
-| where (ProcessCommandLine matches regex @"(?i)\*\.docx")
-| where (ProcessCommandLine matches regex @"(?i)ReadAllBytes")
-| where (ProcessCommandLine matches regex @"(?i)BinaryWriter")
-| where (ProcessCommandLine matches regex @"(?i)-bxor")
-| where (ProcessCommandLine matches regex @"(?i)Write\(")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\powershell.exe") and ((ProcessCommandLine contains "Get-ChildItem") and (ProcessCommandLine contains "*.docx") and (ProcessCommandLine contains "ReadAllBytes") and (ProcessCommandLine contains "BinaryWriter") and (ProcessCommandLine contains "-bxor") and (ProcessCommandLine contains "Write(")))

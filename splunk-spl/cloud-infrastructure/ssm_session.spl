@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/ssm_session.yaral
-// Severity: HIGH | MITRE ATT&CK: T1021.008 | Placement: SIEM Only
-// Description: An unapproved principal opens a Systems Manager session to a protected instance.
-
-index=* (sourcetype="aws:cloudtrail" OR sourcetype="azure:aad:audit" OR sourcetype="google:gcp:pubsub:message")
-| where app="ssm.amazonaws.com" AND signature_id="StartSession" AND action="ALLOW"
-| table _time, user, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND (isnotnull(d_ref_authorized_ssm_operators) AND isnotnull(d_ref_protected_ssm_instances) AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^AWS_CLOUDTRAIL$")) AND (isnotnull(d_target_application) AND match(d_target_application, "^ssm\\.amazonaws\\.com$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^StartSession$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_ref_protected_ssm_instances) AND match(d_ref_protected_ssm_instances, "(?i)^true$")) AND (isnotnull(d_ref_authorized_ssm_operators) AND match(d_ref_authorized_ssm_operators, "(?i)^false$")))))
+| table _time d_source d_body

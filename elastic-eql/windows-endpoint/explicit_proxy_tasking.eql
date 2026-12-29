@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/explicit_proxy_tasking.yaral
-// Severity: HIGH | MITRE ATT&CK: T1090.002 | Placement: SIEM + EDR
-// Description: PowerShell references an explicit HTTP proxy alongside download and upload calls and evaluation.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*Net\.WebProxy.*") and (process.command_line regex "(?i).*http:\.*") and (process.command_line regex "(?i).*\.Proxy.*") and (process.command_line regex "(?i).*DownloadString.*") and (process.command_line regex "(?i).*Invoke-Expression.*") and (process.command_line regex "(?i).*UploadString.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\powershell\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i)Net\.WebProxy)"""
+| GROK d_commandline """(?<hit2>(?i)http://)"""
+| GROK d_commandline """(?<hit3>(?i)\.Proxy)"""
+| GROK d_commandline """(?<hit4>(?i)DownloadString)"""
+| GROK d_commandline """(?<hit5>(?i)Invoke-Expression)"""
+| GROK d_commandline """(?<hit6>(?i)UploadString)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit6 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/cloud_drive_download_or_sync_50_paths.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: One user generates at least 75 download or sync events across 50 or more file paths in 30 minutes. Check cloud drive synchronization and the sensitivity of affected files.
-
-CommonSecurityLog
-| where (DeviceProduct matches regex @"(?i)Office 365|M365|SharePoint|OneDrive|Google Workspace|Google Drive")
-| where (EventID matches regex @"(?i)(FileDownloaded|FileSyncDownloadedFull|download)")
-| summarize MetricVal = count() by AccountName, bin(TimeGenerated, 30m)
-| where MetricVal >= 75
+// Candidates only. Run events.py finish cloud_drive_download_or_sync_50_paths
+// Family: cloud_drive_download_or_sync_50_paths
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.file.full_path"])) and (tostring(evt["target.file.full_path"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Office 365|M365|SharePoint|OneDrive|Google Workspace|Google Drive")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)(FileDownloaded|FileSyncDownloadedFull|download)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

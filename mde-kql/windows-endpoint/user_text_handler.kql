@@ -1,12 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/user_text_handler.yaral
-// Severity: HIGH | MITRE ATT&CK: T1546.001 | Placement: SIEM + EDR
-// Description: A per-user text file open handler redirects to PowerShell.
-
+// Family: user_text_handler
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])reg\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\s+add\s+")
-| where (ProcessCommandLine matches regex @"(?i)HKCU\\Software\\Classes\\txtfile\\shell\\open\\command")
-| where (ProcessCommandLine matches regex @"(?i)\s+\/ve\s+")
-| where (ProcessCommandLine matches regex @"(?i)\s+\/d\s+")
-| where (ProcessCommandLine matches regex @"(?i)powershell\.exe")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])reg\.exe$") and (ProcessCommandLine matches regex @"(?i)\s+add\s+") and (ProcessCommandLine matches regex @"(?i)HKCU\\Software\\Classes\\txtfile\\shell\\open\\command") and (ProcessCommandLine matches regex @"(?i)\s+/ve\s+") and (ProcessCommandLine matches regex @"(?i)\s+/d\s+") and (ProcessCommandLine matches regex @"(?i)powershell\.exe"))

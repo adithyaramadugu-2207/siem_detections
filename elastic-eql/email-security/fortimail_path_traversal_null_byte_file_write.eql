@@ -1,6 +1,13 @@
-// Source YARA-L: google-secops-yaral/email-security/fortimail_path_traversal_null_byte_file_write.yaral
-// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
-// Description: FortiMail traversal or null byte request followed by a local change or outbound connection. Investigate as partial evidence. Verify the changed path or destination against scheduled appliance maintenance and routine mail services.
-
-// Elastic KQL
-observer.vendor: "Fortinet" AND observer.product: /FortiMail/ AND url.full: /((\.|%2e){2}(\/|%2f|%5c|\\)|%00)/ AND network.direction: "OUTBOUND" AND destination.port > 0 AND NOT destination.ip: ""
+FROM dac-normalized-*
+| GROK d_metadata_event_type """(?<hit0>(?i)^NETWORK_HTTP$)"""
+| GROK d_metadata_vendor_name """(?<hit1>(?i)^Fortinet$)"""
+| GROK d_metadata_product_name """(?<hit2>(?i)FortiMail)"""
+| GROK d_target_url """(?<hit3>(?i)((\.|%2e){2}(/|%2f|%5c|\\)|%00))"""
+| GROK d_metadata_event_type """(?<hit4>(?i)^SETTING_MODIFICATION$)"""
+| GROK d_metadata_event_type """(?<hit5>(?i)^FILE_CREATION$)"""
+| GROK d_metadata_event_type """(?<hit6>(?i)^USER_CREATION$)"""
+| GROK d_metadata_event_type """(?<hit7>(?i)^NETWORK_CONNECTION$)"""
+| GROK d_network_direction """(?<hit8>(?i)^OUTBOUND$)"""
+| GROK d_target_ip """(?<hit9>.+)"""
+| WHERE ((d_source == "udm" AND (((d_metadata_event_type IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_vendor_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_url IS NOT NULL) AND (hit3 IS NOT NULL)))) OR (d_source == "udm" AND ((((d_metadata_event_type IS NOT NULL) AND (hit4 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit5 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit6 IS NOT NULL))) OR ((((d_metadata_event_type IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_network_direction IS NOT NULL) AND (hit8 IS NOT NULL)) AND ((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) > 0) AND ((d_target_ip IS NOT NULL) AND (hit9 IS NOT NULL))) AND NOT ((((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 25) OR ((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 465) OR ((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 587)))))))
+| KEEP @timestamp, d_source, d_body

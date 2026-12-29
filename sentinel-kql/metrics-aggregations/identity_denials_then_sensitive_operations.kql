@@ -1,10 +1,6 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/identity_denials_then_sensitive_operations.yaral
-// Severity: CRITICAL | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: One identity has five or more denials followed by at least two distinct allowed sensitive operations. The window is ten minutes. Confirm agent ownership and review access to secrets, roles, policies or pod execution.
-
-CommonSecurityLog
-| where DeviceAction =~ "BLOCK"
-| where DeviceAction =~ "ALLOW"
-| where (EventID matches regex @"(?i)(AssumeRole|GetSecretValue|CreateRole|AttachPolicy|SetIamPolicy|pods\/exec)")
-| summarize MetricVal = count() by AccountName, bin(TimeGenerated, 10m)
-| where MetricVal >= 5
+// Candidates only. Run events.py finish identity_denials_then_sensitive_operations
+// Family: identity_denials_then_sensitive_operations
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^BLOCK$")))) or (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @".+")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)(AssumeRole|GetSecretValue|CreateRole|AttachPolicy|SetIamPolicy|pods/exec)")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

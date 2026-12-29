@@ -1,9 +1,9 @@
-// Source YARA-L: google-secops-yaral/identity-saas/domain_account_burst.yaral
-// Severity: HIGH | MITRE ATT&CK: T1136.002 | Placement: SIEM Only
-// Description: A single actor creates at least three domain users outside the provisioning workflow.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-windows.security*
-| WHERE event.code == "4720" AND user.target.name != ""
-| STATS metric_val = COUNT_DISTINCT(user.target.name) BY user.name, bucket = DATE_TRUNC(5 minutes, @timestamp)
-| WHERE metric_val >= 3
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_log_type """(?<hit1>(?i)^WINEVTLOG$)"""
+| GROK d_metadata_product_event_type """(?<hit2>^4720$)"""
+| GROK d_ref_domain_controllers """(?<hit3>(?i)^true$)"""
+| GROK d_ref_domain_provisioners """(?<hit4>(?i)^false$)"""
+| GROK d_target_user_userid """(?<hit5>.+)"""
+| WHERE (d_source == "udm.normalized" AND ((d_ref_domain_controllers IS NOT NULL) AND (d_ref_domain_provisioners IS NOT NULL) AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_domain_controllers IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_ref_domain_provisioners IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_user_userid IS NOT NULL) AND (hit5 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

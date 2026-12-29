@@ -1,10 +1,6 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/mitel_request_markers_with_outbound_connection.yaral
-// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
-// Description: Mitel request markers coincide with an outbound connection from the same IP. Review traversal, upload, SQL or reconciliation markers and the destination within 20 minutes.
-
-CommonSecurityLog
-| where DeviceVendor =~ "Mitel"
-| where (DeviceProduct matches regex @"(?i)MiCollab|MiVoice|MiVB")
-| where (RequestURL matches regex @"(?i)(\.\.|%2e%2e|upload|union.*select|reconcile)")
-| where CommunicationDirection =~ "OUTBOUND"
-| project TimeGenerated, SrcIpAddr
+// Candidates only. Run events.py finish mitel_request_markers_with_outbound_connection
+// Family: mitel_request_markers_with_outbound_connection
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.vendor_name"])) and (tostring(evt["metadata.vendor_name"]) matches regex @"^Mitel$")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)MiCollab|MiVoice|MiVB")) and (isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @"(?i)(\.\.|%2e%2e|upload|union.*select|reconcile)")))) or (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^OUTBOUND$")) and not((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 53)) and not((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 123)) and not((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 5060)) and not((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 5061)))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

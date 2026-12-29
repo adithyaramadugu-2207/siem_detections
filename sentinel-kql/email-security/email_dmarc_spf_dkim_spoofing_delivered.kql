@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/email-security/email_dmarc_spf_dkim_spoofing_delivered.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1684.002 | Placement: SIEM Only
-// Description: DMARC/SPF Failed External Email Delivered to Inbox
-
-EmailEvents
-| where (DeviceProduct matches regex @"(?i)Proofpoint|Mimecast|Barracuda|Exchange|Gmail")
-| where DeviceAction =~ "ALLOW"
-| where (AdditionalExtensions matches regex @"(?i)(dmarc=fail|spf=fail|dkim=fail)")
-| project TimeGenerated, id
+// Family: email_dmarc_spf_dkim_spoofing_delivered
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Proofpoint|Mimecast|Barracuda|Exchange|Gmail")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)(dmarc=fail|spf=fail|dkim=fail)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,11 +1,3 @@
--- Source YARA-L: google-secops-yaral/identity-saas/idp_ad_kerberoasting_rc4_tgs_burst.yaral
--- Severity: MEDIUM | MITRE ATT&CK: T1558.003 | Placement: SIEM Only
--- Description: Active Directory Kerberoasting RC4 (0x17) TGS Burst
-
-SELECT sourceip, COUNT(*) AS metric_val
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = '4769'
-  AND UTF8(payload) IMATCHES '.*0x17.*'
-GROUP BY sourceip
-HAVING metric_val >= 15
-LAST 15 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^4769$).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:0x17).*'))))

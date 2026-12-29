@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/source-control/github_push_protection_disabled.yaral
-// Severity: HIGH | MITRE ATT&CK: T1685 | Placement: SIEM Only
-// Description: github push protection disabled
-
-CommonSecurityLog
-| where (EventID matches regex @"(?i)^repository_secret_scanning_push_protection\.disable$")
-| project TimeGenerated, id
+// Family: github_push_protection_disabled
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^GITHUB$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)^repository_secret_scanning_push_protection\.disable$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

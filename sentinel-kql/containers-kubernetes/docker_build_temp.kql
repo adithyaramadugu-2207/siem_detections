@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/containers-kubernetes/docker_build_temp.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1612 | Placement: SIEM + EDR
-// Description: Docker build arguments reference a tagged image and shared memory.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])docker$")
-| where (ProcessCommandLine matches regex @"(?i)\s+build\s+")
-| where (ProcessCommandLine matches regex @"(?i)\s+-t\s+")
-| where (ProcessCommandLine matches regex @"(?i)\/dev\")
-| project TimeGenerated, DeviceName
+// Family: docker_build_temp
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "linux.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)/docker$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) build ")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) -t ")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/dev/shm/")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

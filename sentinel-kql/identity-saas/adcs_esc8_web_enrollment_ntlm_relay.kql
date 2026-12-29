@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/identity-saas/adcs_esc8_web_enrollment_ntlm_relay.yaral
-// Severity: HIGH | MITRE ATT&CK: T1649 | Placement: SIEM Only
-// Description: AD CS web enrollment and certificate issuance on the same CA.
-
-CommonSecurityLog
-| where (RequestURL matches regex @"(?i)\/certsrv\/(certfnsh\.asp|certnew\.cer)")
-| where EventID =~ "4887"
-| project TimeGenerated, SrcIpAddr
+// Candidates only. Run events.py finish adcs_esc8_web_enrollment_ntlm_relay
+// Family: adcs_esc8_web_enrollment_ntlm_relay
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @"(?i)/certsrv/(certfnsh\.asp|certnew\.cer)")))) or (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^4887$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

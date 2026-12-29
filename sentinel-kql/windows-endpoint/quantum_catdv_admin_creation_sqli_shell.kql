@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/quantum_catdv_admin_creation_sqli_shell.yaral
-// Severity: HIGH | MITRE ATT&CK: T1059 | Placement: SIEM + EDR
-// Description: CatDV service launches a shell or transfer utility. Investigate as partial evidence. Verify sanctioned media processing scripts and scheduled CatDV worker tasks.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe|curl|wget)$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)(^|[\\\/])(catdv|catdv\.exe)$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)(^|[\\\/])(java|java\.exe)$")
-| where (command_line matches regex @"(?i)catdv")
-| project TimeGenerated, DeviceName
+// Family: quantum_catdv_admin_creation_sqli_shell
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm" and (((isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)(^|[\\/])(catdv|catdv\.exe)$")) or ((isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)(^|[\\/])(java|java\.exe)$")) and (isnotempty(tostring(evt["principal.process.command_line"])) and (tostring(evt["principal.process.command_line"]) matches regex @"(?i)catdv")))) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe|curl|wget)$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

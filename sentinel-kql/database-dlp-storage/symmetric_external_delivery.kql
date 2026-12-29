@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/symmetric_external_delivery.yaral
-// Severity: HIGH | MITRE ATT&CK: T1048.001 | Placement: SIEM Only
-// Description: A transfer sensor confirms sensitive data delivery to an unmanaged receiver using a shared-secret protocol.
-
-CommonSecurityLog
-| where DeviceAction =~ "ALLOW"
-| where CommunicationDirection =~ "OUTBOUND"
-| where SentBytes > 0
-| project TimeGenerated, AccountName
+// Family: symmetric_external_delivery
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.approved_shared_key_destinations"])) and isnotempty(tostring(evt["ref.completed_symmetric_only_transfers"])) and isnotempty(tostring(evt["ref.sensitive_unmanaged_upload_policies"])) and isnotempty(tostring(evt["ref.transfer_dlp_products"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.transfer_dlp_products"])) and (tostring(evt["ref.transfer_dlp_products"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.completed_symmetric_only_transfers"])) and (tostring(evt["ref.completed_symmetric_only_transfers"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["ref.sensitive_unmanaged_upload_policies"])) and (tostring(evt["ref.sensitive_unmanaged_upload_policies"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^OUTBOUND$")) and (isnotempty(tostring(evt["network.sent_bytes"])) and tolong(tostring(evt["network.sent_bytes"])) > 0) and (isnotempty(tostring(evt["ref.approved_shared_key_destinations"])) and (tostring(evt["ref.approved_shared_key_destinations"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

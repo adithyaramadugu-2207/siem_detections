@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/sql_encoded_ps.yaral
-// Severity: HIGH | MITRE ATT&CK: T1059.001 | Placement: SIEM + EDR
-// Description: SQL Server starts PowerShell with an encoded command option.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.parent.executable regex "(?i).*(^|[\\\/])sqlservr\.exe$.*") and (process.command_line regex "(?i).* \-enc.*")
+FROM dac-normalized-*
+| GROK d_metadata_event_type """(?<hit0>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit1>(?i)(^|[\\/])powershell\.exe$)"""
+| GROK d_principal_process_file_full_path """(?<hit2>(?i)(^|[\\/])sqlservr\.exe$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i) \-enc)"""
+| WHERE (d_source == "enterprise_udm" AND (((d_metadata_event_type IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_principal_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

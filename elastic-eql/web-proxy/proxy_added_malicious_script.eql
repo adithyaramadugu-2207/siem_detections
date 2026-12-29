@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/web-proxy/proxy_added_malicious_script.yaral
-// Severity: HIGH | MITRE ATT&CK: T1659 | Placement: SIEM Only
-// Description: A delivered HTML response contains a known malicious script absent at the upstream boundary.
-
-// Elastic EQL
-network where event.code == "BoundaryComparison" and AdditionalExtensions == "none" and AdditionalExtensions == "true" and AdditionalExtensions == "html" and AdditionalExtensions == "delivered" and AdditionalExtensions == "true"
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^BoundaryComparison$)"""
+| GROK d_transformpolicy """(?<hit1>(?i)^none$)"""
+| GROK d_digestchanged """(?<hit2>(?i)^true$)"""
+| GROK d_kind """(?<hit3>(?i)^html$)"""
+| GROK d_result """(?<hit4>(?i)^delivered$)"""
+| GROK d_newmaliciousscript """(?<hit5>(?i)^true$)"""
+| GROK d_transferid """(?<hit6>.+)"""
+| GROK d_objectid """(?<hit7>.+)"""
+| WHERE (d_source == "proxy.boundary_pairs" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_transformpolicy IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_digestchanged IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_kind IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_result IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_newmaliciousscript IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_transferid IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_objectid IS NOT NULL) AND (hit7 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

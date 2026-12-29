@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/win_sam_system_ntds_hive_dump.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1003.002, T1003.003 | Placement: SIEM + EDR
-// Description: SAM / SYSTEM / NTDS.dit Credential Hive Extraction
-
-DeviceProcessEvents
-| where (ProcessCommandLine matches regex @"(?i)(reg\s+save\s+hklm\\(sam|system|security)|ntdsutil.*ifm|esentutl.*ntds\.dit)")
-| project TimeGenerated, DeviceName
+// Family: win_sam_system_ntds_hive_dump
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)(reg\s+save\s+hklm\\(sam|system|security)|ntdsutil.*ifm|esentutl.*ntds\.dit)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

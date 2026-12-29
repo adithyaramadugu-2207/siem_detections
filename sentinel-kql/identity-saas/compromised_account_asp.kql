@@ -1,7 +1,6 @@
-// Source YARA-L: google-secops-yaral/identity-saas/compromised_account_asp.yaral
-// Severity: HIGH | MITRE ATT&CK: T1697 | Placement: SIEM Only
-// Description: A newly created Google Workspace application password shows use after a confirmed account compromise.
-
-SigninLogs
-| where ObjectName !~ ""
-| project TimeGenerated, TargetUserName
+// Candidates only. Run events.py finish compromised_account_asp
+// Family: compromised_account_asp
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.confirmed_account_compromises"])) and isnotempty(tostring(evt["ref.identity_incident_sources"])) and ((isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.identity_incident_sources"])) and (tostring(evt["ref.identity_incident_sources"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.confirmed_account_compromises"])) and (tostring(evt["ref.confirmed_account_compromises"]) matches regex @"(?i)^true$"))))) or (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.new_used_asp_events"])) and isnotempty(tostring(evt["ref.workspace_asp_collectors"])) and ((isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.workspace_asp_collectors"])) and (tostring(evt["ref.workspace_asp_collectors"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.new_used_asp_events"])) and (tostring(evt["ref.new_used_asp_events"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["target.resource.name"])) and (tostring(evt["target.resource.name"]) matches regex @".+"))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

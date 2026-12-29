@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/network-firewall/intruder_closes_entry.yaral
-// Severity: HIGH | MITRE ATT&CK: T1668 | Placement: SIEM Only
-// Description: An intruder disables the original entry service while retaining a separate session.
-
-// Elastic EQL
-network where event.code == "IncidentChange" and (product_log_id regex "(?i).*.+.*") and AdditionalExtensions == "confirmed_intrusion" and AdditionalExtensions == "external" and AdditionalExtensions == "true" and AdditionalExtensions == "disabled" and AdditionalExtensions == "active" and AdditionalExtensions == "unapproved"
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^IncidentChange$)"""
+| GROK d_evidenceid """(?<hit1>.+)"""
+| GROK d_sessionverdict """(?<hit2>(?i)^confirmed_intrusion$)"""
+| GROK d_originalaccess """(?<hit3>(?i)^external$)"""
+| GROK d_sameactor """(?<hit4>(?i)^true$)"""
+| GROK d_entryservice """(?<hit5>(?i)^disabled$)"""
+| GROK d_alternatesession """(?<hit6>(?i)^active$)"""
+| GROK d_changeapproval """(?<hit7>(?i)^unapproved$)"""
+| WHERE (d_source == "evidence_incidentchange" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_evidenceid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_sessionverdict IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_originalaccess IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_sameactor IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_entryservice IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_alternatesession IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_changeapproval IS NOT NULL) AND (hit7 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

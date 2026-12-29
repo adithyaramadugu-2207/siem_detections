@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_openai_limit_change_then_key.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098.001 | Placement: SIEM Only
-// Description: An OpenAI actor changes or removes a rate limit then creates an API key.
-
-CommonSecurityLog
-| where (summary matches regex @"(?i)^(rate_limit\.(updated|deleted))$")
-| where (summary matches regex @"(?i)^(api_key\.created)$")
-| summarize MetricVal = dcount(id) by AccountName, bin(TimeGenerated, 15m)
-| where MetricVal >= 1
+// Candidates only. Run events.py finish ai_openai_limit_change_then_key
+// Family: ai_openai_limit_change_then_key
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^OPENAI_AUDITLOG$")) and (isnotempty(tostring(evt["security_result.summary"])) and (tostring(evt["security_result.summary"]) matches regex @"^(rate_limit\.(updated|deleted))$")))) or (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^OPENAI_AUDITLOG$")) and (isnotempty(tostring(evt["security_result.summary"])) and (tostring(evt["security_result.summary"]) matches regex @"^(api_key\.created)$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

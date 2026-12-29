@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/identity-saas/ad_ntlm_coercion_efsrpc_spoolss.yaral
-// Severity: HIGH | MITRE ATT&CK: T1187 | Placement: SIEM Only
-// Description: Access to RPC pipes associated with forced authentication.
-
-// Elastic KQL
-event.code: "5145" AND file.path: /(^|\\)(efsrpc|lsarpc|spoolss|netdfs)$/
+FROM dac-normalized-*
+| GROK d_target_hostname """(?<hit0>.+)"""
+| GROK d_principal_ip """(?<hit1>.+)"""
+| GROK d_metadata_product_event_type """(?<hit2>^5145$)"""
+| GROK d_target_file_full_path """(?<hit3>(?i)(^|\\)(efsrpc|lsarpc|spoolss|netdfs)$)"""
+| WHERE (d_source == "udm.normalized" AND (((d_target_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_ip IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_file_full_path IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/sharepoint_deserialization_toolpane_shell_or_webshell.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1505.003 | Placement: SIEM + EDR
-// Description: IIS worker writes or modifies a script or library in a SharePoint path.
-
-DeviceProcessEvents
-| where (InitiatingProcessFolderPath matches regex @"(?i)w3wp\.exe$")
-| where (FolderPath matches regex @"(?i)(_layouts|Web ?Server ?Extensions|SharePoint).*\.(aspx|ashx|asmx|dll|ps1|asax)$")
-| project TimeGenerated, DeviceName
+// Family: sharepoint_deserialization_toolpane_shell_or_webshell
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^FILE_MODIFICATION$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^FILE_CREATION$"))) and (isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)w3wp\.exe$")) and (isnotempty(tostring(evt["target.file.full_path"])) and (tostring(evt["target.file.full_path"]) matches regex @"(?i)(_layouts|Web ?Server ?Extensions|SharePoint).*\.(aspx|ashx|asmx|dll|ps1|asax)$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

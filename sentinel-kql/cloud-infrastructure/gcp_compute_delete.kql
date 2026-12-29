@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/gcp_compute_delete.yaral
-// Severity: HIGH | MITRE ATT&CK: T1578.003 | Placement: SIEM Only
-// Description: One actor requests deletion of five distinct Compute Engine instances.
-
-AWSCloudTrail
-| where (EventID matches regex @"(?i)^(v1|beta)\.compute\.instances\.delete$")
-| where ObjectName !~ ""
-| summarize MetricVal = dcount(ObjectName) by AccountName, bin(TimeGenerated, 5m)
-| where MetricVal >= 5
+// Candidates only. Run events.py finish gcp_compute_delete
+// Family: gcp_compute_delete
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^GCP_CLOUDAUDIT$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^(v1|beta)\.compute\.instances\.delete$")) and (isnotempty(tostring(evt["target.resource.name"])) and (tostring(evt["target.resource.name"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

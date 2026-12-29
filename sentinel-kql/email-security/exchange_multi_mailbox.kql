@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/email-security/exchange_multi_mailbox.yaral
-// Severity: HIGH | MITRE ATT&CK: T1114.002 | Placement: SIEM Only
-// Description: One Exchange actor accesses five distinct mailboxes in fifteen minutes.
-
-EmailEvents
-| where EventID =~ "MailItemsAccessed"
-| where TargetUserName !~ ""
-| summarize MetricVal = dcount(TargetUserName) by AccountName, bin(TimeGenerated, 15m)
-| where MetricVal >= 5
+// Candidates only. Run events.py finish exchange_multi_mailbox
+// Family: exchange_multi_mailbox
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^OFFICE_365$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^MailItemsAccessed$")) and (isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

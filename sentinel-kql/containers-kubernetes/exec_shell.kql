@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/containers-kubernetes/exec_shell.yaral
-// Severity: HIGH | MITRE ATT&CK: T1609 | Placement: SIEM Only
-// Description: Kubernetes API receives an interactive shell exec request.
-
-CommonSecurityLog
-| where (RequestURL matches regex @"(?i)\/pods\/[^\/?]+\/exec\?.*command=(%2f|\/)?(bin(%2f|\/))?(ba|a|z)?sh(&|$)")
-| project TimeGenerated, id
+// Family: exec_shell
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^KUBERNETES_AUDIT$")) and (isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @"(?i)/pods/[^/?]+/exec\?.*command=(%2f|/)?(bin(%2f|/))?(ba|a|z)?sh(&|$)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

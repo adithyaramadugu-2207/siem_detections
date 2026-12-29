@@ -1,14 +1,5 @@
-// Source YARA-L: google-secops-yaral/web-proxy/cdn_fronted_request.yaral
-// Severity: HIGH | MITRE ATT&CK: T1090.004 | Placement: SIEM Only
-// Description: A successful CDN request pairs a trusted TLS name with a malicious HTTP authority in a different registered domain.
-
-CommonSecurityLog
-| where EventID =~ "DecryptedCdnRequest"
-| where AdditionalExtensions =~ "different_registered_domains"
-| where AdditionalExtensions =~ "trusted"
-| where AdditionalExtensions =~ "malicious"
-| where AdditionalExtensions =~ "false"
-| where AdditionalExtensions =~ "2xx"
-| where (RemoteComputerName matches regex @"(?i)^[a-z0-9.-]+$")
-| where AdditionalExtensions !~ ""
-| project TimeGenerated, RemoteComputerName
+// Family: cdn_fronted_request
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "proxy" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^DecryptedCdnRequest$")) and (isnotempty(tostring(evt["NameRelation"])) and (tostring(evt["NameRelation"]) matches regex @"(?i)^different_registered_domains$")) and (isnotempty(tostring(evt["SniTrust"])) and (tostring(evt["SniTrust"]) matches regex @"(?i)^trusted$")) and (isnotempty(tostring(evt["AuthorityVerdict"])) and (tostring(evt["AuthorityVerdict"]) matches regex @"(?i)^malicious$")) and (isnotempty(tostring(evt["ConnectionReuse"])) and (tostring(evt["ConnectionReuse"]) matches regex @"(?i)^false$")) and (isnotempty(tostring(evt["StatusClass"])) and (tostring(evt["StatusClass"]) matches regex @"(?i)^2xx$")) and (isnotempty(tostring(evt["Authority"])) and (tostring(evt["Authority"]) matches regex @"^[a-z0-9.-]+$")) and (isnotempty(tostring(evt["ClientIp"])) and (tostring(evt["ClientIp"]) matches regex @".+")) and (isnotempty(tostring(evt["SNI"])) and (tostring(evt["SNI"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

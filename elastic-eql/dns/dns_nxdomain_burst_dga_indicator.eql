@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/dns/dns_nxdomain_burst_dga_indicator.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1568.002 | Placement: SIEM Only
-// Description: High-Volume NXDOMAIN Responses (DGA Beacon)
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-network_traffic.dns*
-| STATS metric_val = COUNT(*) BY source.ip, bucket = DATE_TRUNC(15 minutes, @timestamp)
-| WHERE metric_val >= 25
+FROM dac-normalized-*
+| GROK d_metadata_event_type """(?<hit0>(?i)^NETWORK_DNS$)"""
+| GROK d_principal_ip """(?<hit1>.+)"""
+| WHERE (d_source == "dns.query" AND (((d_metadata_event_type IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_ip IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_network_dns_response_code IS NOT NULL) AND TO_LONG(d_network_dns_response_code) == 3)))
+| KEEP @timestamp, d_source, d_body

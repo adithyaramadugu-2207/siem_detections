@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/network-firewall/network_os_unapproved_rollback.yaral
-// Severity: HIGH | MITRE ATT&CK: T1601.002 | Placement: SIEM Only
-// Description: A network device boots an older verified OS image below the approved release floor without a change approval.
-
-// Elastic EQL
-network where event.code == "NetworkDeviceBoot" and AdditionalExtensions == "digest_match" and AdditionalExtensions == "older" and AdditionalExtensions == "below_floor" and AdditionalExtensions == "unapproved" and (host.name regex "(?i).*.+.*") and (file.hash.sha256 regex "(?i).*^[a-fA-F0-9]{64}$.*")
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^NetworkDeviceBoot$)"""
+| GROK d_activeimageverification """(?<hit1>(?i)^digest_match$)"""
+| GROK d_releaseorder """(?<hit2>(?i)^older$)"""
+| GROK d_minimumrelease """(?<hit3>(?i)^below_floor$)"""
+| GROK d_changeapproval """(?<hit4>(?i)^unapproved$)"""
+| GROK d_devicename """(?<hit5>.+)"""
+| GROK d_activeimagesha256 """(?<hit6>^[a-fA-F0-9]{64}$)"""
+| WHERE (d_source == "network.image_inventory" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_activeimageverification IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_releaseorder IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_minimumrelease IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_changeapproval IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_devicename IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_activeimagesha256 IS NOT NULL) AND (hit6 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

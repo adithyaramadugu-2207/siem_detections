@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/process_image_file_changes_across_25_paths.yaral
-// Severity: CRITICAL | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: One process image on a host changes at least 25 file paths in 30 or more operations in five minutes. Modifications, moves and deletions count together. Multiple instances of the same executable can contribute.
-
-DeviceProcessEvents
-| where (InitiatingProcessFolderPath matches regex @"(?i)(MsMpEng|tiworker|trustedinstaller|svchost|msiexec)\.exe$")
-| summarize MetricVal = count() by DeviceName, bin(TimeGenerated, 5m)
-| where MetricVal >= 30
+// Candidates only. Run events.py finish process_image_file_changes_across_25_paths
+// Family: process_image_file_changes_across_25_paths
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.file.full_path"])) and (tostring(evt["target.file.full_path"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @".+")) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^FILE_MODIFICATION$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^FILE_MOVE$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^FILE_DELETION$"))) and not((isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)(MsMpEng|tiworker|trustedinstaller|svchost|msiexec)\.exe$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

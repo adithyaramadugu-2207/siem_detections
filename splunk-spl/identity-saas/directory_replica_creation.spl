@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/identity-saas/directory_replica_creation.yaral
-// Severity: HIGH | MITRE ATT&CK: T1207 | Placement: SIEM Only
-// Description: An unexpected principal creates a directory replication settings object on a domain controller.
-
-index=wineventlog sourcetype="WinEventLog:Security"
-| where signature_id="5137" AND match(_raw, "(?i)(^|\s)ObjectClass=nTDSDSA(\s|$)") AND match(object, "(?i)^CN=NTDS Settings,CN=.+,CN=Servers,CN=.+,CN=Sites,CN=Configuration,")
-| table _time, object, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND (isnotnull(d_ref_domain_controllers) AND isnotnull(d_ref_replica_provisioners) AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_target_resource_name) AND match(d_target_resource_name, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^WINEVTLOG$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^5137$")) AND (isnotnull(d_ref_domain_controllers) AND match(d_ref_domain_controllers, "(?i)^true$")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)(^|\\s)ObjectClass=nTDSDSA(\\s|$)")) AND (isnotnull(d_target_resource_name) AND match(d_target_resource_name, "(?i)^CN=NTDS Settings,CN=.+,CN=Servers,CN=.+,CN=Sites,CN=Configuration,")) AND (isnotnull(d_ref_replica_provisioners) AND match(d_ref_replica_provisioners, "(?i)^false$")))))
+| table _time d_source d_body

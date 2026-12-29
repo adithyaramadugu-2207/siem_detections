@@ -1,11 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/remote_wmi_shell.yaral
--- Severity: HIGH | MITRE ATT&CK: T1047 | Placement: SIEM + EDR
--- Description: Remote WMI process creation references PowerShell.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])wmic\.exe$.*'
-  AND "CommandLine" IMATCHES '.*\/node:.*'
-  AND "CommandLine" IMATCHES '.*process\s+call\s+create.*'
-  AND "CommandLine" IMATCHES '.*powershell.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'windows.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:\\wmic\.exe$).*')) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:/node:).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:process call create).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:powershell).*')))))

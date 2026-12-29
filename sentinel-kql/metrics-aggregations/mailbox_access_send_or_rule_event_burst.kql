@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/mailbox_access_send_or_rule_event_burst.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: One mailbox user generates at least 30 access, send or inbox rule events in 15 minutes. Review the mix of operations and expected client synchronization.
-
-CommonSecurityLog
-| where (DeviceProduct matches regex @"(?i)Office 365|M365|Exchange|OWA|Google Workspace")
-| where (EventID matches regex @"(?i)(MailItemsAccessed|Send|New-InboxRule|Set-InboxRule)")
-| summarize MetricVal = count() by AccountName, bin(TimeGenerated, 15m)
-| where MetricVal >= 30
+// Candidates only. Run events.py finish mailbox_access_send_or_rule_event_burst
+// Family: mailbox_access_send_or_rule_event_burst
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Office 365|M365|Exchange|OWA|Google Workspace")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)(MailItemsAccessed|Send|New-InboxRule|Set-InboxRule)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/identity-saas/exchange_hybrid_shared_sp_entra_pivot.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098.003 | Placement: SIEM Only
-// Description: Exchange hybrid service principal signs in and changes cloud roles or permissions. Investigate as partial evidence. Check approved hybrid provisioning and confirm the affected role, grantee and operation result.
-
-// Elastic KQL
-observer.product: /Entra|Azure AD/ AND observer.product: /Entra|Azure AD|M365/ AND event.code: /^(Add member to role|Add app role assignment to service principal|Add delegated permission grant|Consent to application)$/
+FROM dac-normalized-*
+| GROK d_metadata_event_type """(?<hit0>(?i)^USER_LOGIN$)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)Entra|Azure AD)"""
+| GROK d_principal_ip """(?<hit2>.+)"""
+| GROK d_principal_user_userid """(?<hit3>.+)"""
+| GROK d_metadata_product_name """(?<hit4>(?i)Entra|Azure AD|M365)"""
+| GROK d_metadata_product_event_type """(?<hit5>(?i)^(Add member to role|Add app role assignment to service principal|Add delegated permission grant|Consent to application)$)"""
+| WHERE ((d_source == "exchange_hybrid_udm" AND (((d_metadata_event_type IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_principal_ip IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_principal_user_userid IS NOT NULL) AND (hit3 IS NOT NULL)))) OR (d_source == "exchange_hybrid_udm" AND (((d_metadata_product_name IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_principal_user_userid IS NOT NULL) AND (hit3 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/regasm_public_assembly.yaral
-// Severity: HIGH | MITRE ATT&CK: T1218.009 | Placement: SIEM + EDR
-// Description: RegAsm registers a public directory assembly with a codebase.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])RegAsm\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\\Users\\Public\\")
-| where (ProcessCommandLine matches regex @"(?i)\.dll")
-| where (ProcessCommandLine matches regex @"(?i)\/codebase")
-| project TimeGenerated, DeviceName
+// Family: regasm_public_assembly
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\RegAsm\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\\Users\\Public\\")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\.dll")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/codebase")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

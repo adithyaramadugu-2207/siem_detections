@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/temp_upx_pack.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1027.002 | Placement: SIEM + EDR
-// Description: UPX requests high compression on a temporary path.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])upx$")
-| where (ProcessCommandLine matches regex @"(?i)--best")
-| where (ProcessCommandLine matches regex @"(?i)\")
-| project TimeGenerated, DeviceName
+// Family: temp_upx_pack
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "linux.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)/upx$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)--best")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/tmp/")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

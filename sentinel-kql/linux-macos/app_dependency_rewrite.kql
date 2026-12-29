@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/app_dependency_rewrite.yaral
-// Severity: HIGH | MITRE ATT&CK: T1554 | Placement: SIEM + EDR
-// Description: An installed macOS application is referenced in a dependency rewrite from an rpath library to temporary storage.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])install_name_tool$")
-| where (ProcessCommandLine matches regex @"(?i)\.dylib\s+\")
-| where (ProcessCommandLine matches regex @"(?i)\")
-| where (ProcessCommandLine matches regex @"(?i)\.app\/Contents\")
-| project TimeGenerated, DeviceName
+// Family: app_dependency_rewrite
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])install_name_tool$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\s+-change\s+@rpath/")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\.dylib\s+/tmp/")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)/Applications/")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\.app/Contents/MacOS/"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

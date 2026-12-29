@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/cloud_assume_role_cross_account_sts.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1078.004 | Placement: SIEM Only
-// Description: Cross-Account Role Assumption or Impersonation (AssumeRole)
-
-AWSCloudTrail
-| where (DeviceVendor matches regex @"(?i)Amazon|Microsoft|Google")
-| where (EventID matches regex @"(?i)(AssumeRole|GenerateAccessToken|Impersonate)")
-| where (AdditionalExtensions matches regex @"(?i)cross.account|external.?principal")
-| project TimeGenerated, SrcIpAddr
+// Family: cloud_assume_role_cross_account_sts
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.vendor_name"])) and (tostring(evt["metadata.vendor_name"]) matches regex @"(?i)Amazon|Microsoft|Google")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)(AssumeRole|GenerateAccessToken|Impersonate)")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)cross.account|external.?principal"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

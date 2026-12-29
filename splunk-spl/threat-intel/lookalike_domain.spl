@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/threat-intel/lookalike_domain.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1583.001 | Placement: SIEM Only
-// Description: Brand monitoring reports a newly registered impersonation domain.
-
-index=*
-| where rule_name="brand_new_lookalike_registration" AND match(dest, "(?i).+")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_security_result_rule_name) AND match(d_security_result_rule_name, "^brand_new_lookalike_registration$")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, "(?i).+"))))
+| table _time d_source d_body

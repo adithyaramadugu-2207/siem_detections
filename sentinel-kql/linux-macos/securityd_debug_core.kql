@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/securityd_debug_core.yaral
-// Severity: HIGH | MITRE ATT&CK: T1555.002 | Placement: SIEM + EDR
-// Description: LLDB targets securityd by name with an explicit core capture request.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])lldb$")
-| where (ProcessCommandLine matches regex @"(?i)\s+-n\s+securityd\s+")
-| where (ProcessCommandLine matches regex @"(?i)process\s+save-core")
-| project TimeGenerated, DeviceName
+// Family: securityd_debug_core
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])lldb$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\s+-n\s+securityd\s+")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)process\s+save-core"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

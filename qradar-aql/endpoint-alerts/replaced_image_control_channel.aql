@@ -1,14 +1,3 @@
--- Source YARA-L: google-secops-yaral/endpoint-alerts/replaced_image_control_channel.yaral
--- Severity: HIGH | MITRE ATT&CK: T1055.012 | Placement: SIEM Only
--- Description: Sysmon reports image replacement before a network sensor identifies a control channel from the same process.
-
--- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 10 MINUTES.
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = '25'
-  AND UTF8(payload) = 'Image is replaced'
-  AND "Action" = 'ALLOW'
-  AND direction = 'OUTBOUND'
-  AND sourcebytes > 0
-  AND destinationip != ''
-LAST 10 MINUTES
+WHERE (("d_source" = 'udm.normalized' AND ((("d_target_process_product_specific_process_id" IS NOT NULL) AND ("d_target_process_product_specific_process_id" MATCHES '.*(?:.+).*')) AND (("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^WINDOWS_SYSMON$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^25$).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" MATCHES '.*(?:^Image is replaced$).*')))) OR ("d_source" = 'udm.normalized' AND (("d_ref_c2_sensor_products" IS NOT NULL) AND ("d_ref_confirmed_c2_rules" IS NOT NULL) AND ((("d_principal_process_product_specific_process_id" IS NOT NULL) AND ("d_principal_process_product_specific_process_id" MATCHES '.*(?:.+).*')) AND (("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_ref_c2_sensor_products" IS NOT NULL) AND ("d_ref_c2_sensor_products" IMATCHES '.*(?:^true$).*')) AND (("d_ref_confirmed_c2_rules" IS NOT NULL) AND ("d_ref_confirmed_c2_rules" IMATCHES '.*(?:^true$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_network_direction" IS NOT NULL) AND ("d_network_direction" IMATCHES '.*(?:^OUTBOUND$).*')) AND (("d_network_sent_bytes" IS NOT NULL) AND "d_network_sent_bytes" > 0) AND (("d_target_ip" IS NOT NULL) AND ("d_target_ip" MATCHES '.*(?:.+).*'))))))

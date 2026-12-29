@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/identity-saas/compromised_account_asp.yaral
-// Severity: HIGH | MITRE ATT&CK: T1697 | Placement: SIEM Only
-// Description: A newly created Google Workspace application password shows use after a confirmed account compromise.
-
-index=* (sourcetype="okta:*" OR sourcetype="azure:aad:*" OR sourcetype="WinEventLog:Security")
-| where object!=""
-| table _time, target_user, *
+index=detections sourcetype=dac:normalized
+| where ((d_source="udm.normalized" AND (isnotnull(d_ref_confirmed_account_compromises) AND isnotnull(d_ref_identity_incident_sources) AND ((isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_ref_identity_incident_sources) AND match(d_ref_identity_incident_sources, "(?i)^true$")) AND (isnotnull(d_ref_confirmed_account_compromises) AND match(d_ref_confirmed_account_compromises, "(?i)^true$"))))) OR (d_source="udm.normalized" AND (isnotnull(d_ref_new_used_asp_events) AND isnotnull(d_ref_workspace_asp_collectors) AND ((isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_ref_workspace_asp_collectors) AND match(d_ref_workspace_asp_collectors, "(?i)^true$")) AND (isnotnull(d_ref_new_used_asp_events) AND match(d_ref_new_used_asp_events, "(?i)^true$")) AND (isnotnull(d_target_resource_name) AND match(d_target_resource_name, ".+"))))))
+| table _time d_source d_body

@@ -1,11 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/office_remote_template.yaral
-// Severity: HIGH | MITRE ATT&CK: T1221 | Placement: SIEM + EDR
-// Description: Office starts PowerShell referencing a remote Word document template.
-
+// Family: office_remote_template
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)Word\.Application")
-| where (ProcessCommandLine matches regex @"(?i)AttachedTemplate")
-| where (ProcessCommandLine matches regex @"(?i)https:\")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\powershell.exe") and ((iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "\\winword.exe") or (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "\\excel.exe") or (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "\\powerpnt.exe") or (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "\\outlook.exe")) and ((ProcessCommandLine contains "Word.Application") and (ProcessCommandLine contains "AttachedTemplate") and (ProcessCommandLine contains "https://")))

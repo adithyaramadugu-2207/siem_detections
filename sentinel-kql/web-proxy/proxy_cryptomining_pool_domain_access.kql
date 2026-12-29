@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/web-proxy/proxy_cryptomining_pool_domain_access.yaral
-// Severity: HIGH | MITRE ATT&CK: T1496.001 | Placement: SIEM Only
-// Description: Outbound HTTP/WebSocket Access to Cryptomining Pools
-
-CommonSecurityLog
-| where (RemoteComputerName matches regex @"(?i)(minexmr|nanopool|f2pool|supportxmr|coinhive)")
-| project TimeGenerated, SrcIpAddr
+// Family: proxy_cryptomining_pool_domain_access
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @"(?i)(minexmr|nanopool|f2pool|supportxmr|coinhive)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

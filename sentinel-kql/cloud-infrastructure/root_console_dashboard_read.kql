@@ -1,13 +1,5 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/root_console_dashboard_read.yaral
-// Severity: HIGH | MITRE ATT&CK: T1538 | Placement: SIEM Only
-// Description: CloudTrail records a successful CloudWatch dashboard read using root console session credentials.
-
-AWSCloudTrail
-| where EventID =~ "GetDashboard"
-| where AdditionalExtensions =~ "monitoring.amazonaws.com"
-| where AdditionalExtensions =~ "Root"
-| where AdditionalExtensions =~ "true"
-| where AdditionalExtensions =~ "success"
-| where (AccountName matches regex @"(?i)^arn:aws:iam::[0-9]{12}:root$")
-| where DeviceProduct =~ "AWS CloudTrail"
-| project TimeGenerated, AccountName
+// Family: root_console_dashboard_read
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "aws.cloudtrail" and ((isnotempty(tostring(evt["eventName"])) and (tostring(evt["eventName"]) matches regex @"(?i)^GetDashboard$")) and (isnotempty(tostring(evt["eventSource"])) and (tostring(evt["eventSource"]) matches regex @"(?i)^monitoring\.amazonaws\.com$")) and (isnotempty(tostring(evt["userIdentity.type"])) and (tostring(evt["userIdentity.type"]) matches regex @"(?i)^Root$")) and (isnotempty(tostring(evt["sessionCredentialFromConsole"])) and (tostring(evt["sessionCredentialFromConsole"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ReadResult"])) and (tostring(evt["ReadResult"]) matches regex @"(?i)^success$")) and (isnotempty(tostring(evt["userIdentity.arn"])) and (tostring(evt["userIdentity.arn"]) matches regex @"^arn:aws:iam::[0-9]{12}:root$")) and (isnotempty(tostring(evt["requestParameters.dashboardName"])) and (tostring(evt["requestParameters.dashboardName"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

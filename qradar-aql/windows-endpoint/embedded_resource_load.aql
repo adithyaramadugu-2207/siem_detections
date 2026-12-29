@@ -1,11 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/embedded_resource_load.yaral
--- Severity: HIGH | MITRE ATT&CK: T1027.009 | Placement: SIEM + EDR
--- Description: PowerShell references reading assembly resource bytes and loading an assembly.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
-  AND "CommandLine" IMATCHES '.*GetManifestResourceStream.*'
-  AND "CommandLine" IMATCHES '.*ReadBytes.*'
-  AND "CommandLine" IMATCHES '.*Assembly\]::Load.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'windows.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:\\powershell\.exe$).*')) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:GetManifestResourceStream).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:ReadBytes).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:Assembly\]::Load).*')))))

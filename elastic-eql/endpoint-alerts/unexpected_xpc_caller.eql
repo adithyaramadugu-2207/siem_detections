@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/unexpected_xpc_caller.yaral
-// Severity: HIGH | MITRE ATT&CK: T1559.003 | Placement: SIEM Only
-// Description: A sandbox observes a malicious caller completing an unexpected operation through a privileged XPC service.
-
-// Elastic EQL
-process where event.code == "SandboxXpcTrace" and (product_log_id regex "(?i).*.+.*") and AdditionalExtensions == "malicious" and AdditionalExtensions == "XPC" and AdditionalExtensions == "root" and AdditionalExtensions == "unexpected" and AdditionalExtensions == "success"
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^SandboxXpcTrace$)"""
+| GROK d_evidenceid """(?<hit1>.+)"""
+| GROK d_callerverdict """(?<hit2>(?i)^malicious$)"""
+| GROK d_transport """(?<hit3>(?i)^XPC$)"""
+| GROK d_serviceprivilege """(?<hit4>(?i)^root$)"""
+| GROK d_authorization """(?<hit5>(?i)^unexpected$)"""
+| GROK d_operationresult """(?<hit6>(?i)^success$)"""
+| WHERE (d_source == "evidence_sandboxxpctrace" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_evidenceid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_callerverdict IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_transport IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_serviceprivilege IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_authorization IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_operationresult IS NOT NULL) AND (hit6 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/python_process_title_mask.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1036.011 | Placement: SIEM + EDR
-// Description: Python references a kernel worker title and shared memory.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])python3$")
-| where (ProcessCommandLine matches regex @"(?i)setproctitle\(")
-| where (ProcessCommandLine matches regex @"(?i)kworker")
-| where (ProcessCommandLine matches regex @"(?i)\/dev\")
-| project TimeGenerated, DeviceName
+// Family: python_process_title_mask
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "linux.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)/python3$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)setproctitle\(")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)kworker")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/dev/shm/")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

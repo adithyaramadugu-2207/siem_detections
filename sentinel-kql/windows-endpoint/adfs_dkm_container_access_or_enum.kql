@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/adfs_dkm_container_access_or_enum.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM + EDR
-// Description: Detects Event 4662 access or CLI/PowerShell enumeration of the AD FS DKM container (CVE-2026-56155).
-
-DeviceProcessEvents
-| where (AccountName matches regex @"(?i)(adfs|gmsa)")
-| where EventID =~ "4662"
-| where (AdditionalExtensions matches regex @"(?i)(CN=ADFS|Program Data|EncryptedPfx)")
-| where (ProcessCommandLine matches regex @"(?i)(CN=ADFS|EncryptedPfx|ADFSDump|Get-AdfsCertificate)")
-| project TimeGenerated, DeviceName
+// Family: adfs_dkm_container_access_or_enum
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and not((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @"(?i)(adfs|gmsa)"))) and (((isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^4662$")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)(CN=ADFS|Program Data|EncryptedPfx)"))) or ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)(CN=ADFS|EncryptedPfx|ADFSDump|Get-AdfsCertificate)"))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

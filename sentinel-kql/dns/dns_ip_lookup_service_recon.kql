@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/dns/dns_ip_lookup_service_recon.yaral
-// Severity: LOW | MITRE ATT&CK: T1016.001 | Placement: SIEM Only
-// Description: External IP Discovery via DNS/HTTP Check Services
-
-DnsEvents
-| where (Name matches regex @"(?i)(icanhazip\.com|ifconfig\.me|api\.ipify\.org|checkip\.amazonaws\.com|myip\.opendns\.com)")
-| project TimeGenerated, SrcIpAddr
+// Family: dns_ip_lookup_service_recon
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_DNS$")) and (isnotempty(tostring(evt["network.dns.questions.name"])) and (tostring(evt["network.dns.questions.name"]) matches regex @"(?i)(icanhazip\.com|ifconfig\.me|api\.ipify\.org|checkip\.amazonaws\.com|myip\.opendns\.com)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

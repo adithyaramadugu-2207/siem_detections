@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/temporary_csharp_compile.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1027.004 | Placement: SIEM + EDR
-// Description: C sharp compilation references temporary storage and executable output.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])csc\.exe$.*") and (process.command_line regex "(?i).*\/out:.*") and (process.command_line regex "(?i).*\\Temp\\.*") and (process.command_line regex "(?i).*\.exe.*") and (process.command_line regex "(?i).*\.cs.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\csc\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i)/out:)"""
+| GROK d_commandline """(?<hit2>(?i)\\Temp\\)"""
+| GROK d_commandline """(?<hit3>(?i)\.exe)"""
+| GROK d_commandline """(?<hit4>(?i)\.cs)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

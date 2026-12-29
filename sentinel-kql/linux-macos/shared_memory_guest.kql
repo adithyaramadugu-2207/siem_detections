@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/shared_memory_guest.yaral
-// Severity: HIGH | MITRE ATT&CK: T1564.006 | Placement: SIEM + EDR
-// Description: A headless virtual machine command references a drive and shared memory.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])qemu\-system\-x86_64$")
-| where (ProcessCommandLine matches regex @"(?i)-nographic")
-| where (ProcessCommandLine matches regex @"(?i)-drive")
-| where (ProcessCommandLine matches regex @"(?i)\/dev\")
-| project TimeGenerated, DeviceName
+// Family: shared_memory_guest
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "linux.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)/qemu-system-x86_64$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)-nographic")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)-drive")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/dev/shm/")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

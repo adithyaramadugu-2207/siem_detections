@@ -1,13 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/reg_lsa_security_packages_write_request.yaral
-// Severity: HIGH | MITRE ATT&CK: T1547.005 | Placement: SIEM + EDR
-// Description: Reg.exe requests a write to the LSA Security Packages value. Confirm the registry change and inspect any referenced security providers.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])reg\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\s+add\s+")
-| where (ProcessCommandLine matches regex @"(?i)\s+\/d\s+")
-| where (ProcessCommandLine matches regex @"(?i)\\Control\\Lsa")
-| where (ProcessCommandLine matches regex @"(?i)\/v\s+")
-| where (ProcessCommandLine matches regex @"(?i)Security\s+Packages")
-| where (ProcessCommandLine matches regex @"(?i)REG_MULTI_SZ")
-| project TimeGenerated, DeviceName
+// Family: reg_lsa_security_packages_write_request
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])reg\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\s+add\s+")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\s+/d\s+")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\\Control\\Lsa")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)/v\s+")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)Security\s+Packages")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)REG_MULTI_SZ"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

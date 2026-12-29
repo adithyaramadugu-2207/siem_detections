@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/unexpected_version_library.yaral
-// Severity: HIGH | MITRE ATT&CK: T1574.001 | Placement: SIEM Only
-// Description: An inventoried loader uses an unapproved version.dll from a public or temporary directory.
-
-// Elastic EQL
-process where event.code == "7" and (file.path regex "(?i).*\\(Users\\Public|Windows\\Temp|AppData\\Local\\Temp)\\([^\\]+\\)*version\.dll$.*") and (file.hash.sha256 regex "(?i).*^[a-f0-9]{64}$.*")
+FROM dac-normalized-*
+| GROK d_target_file_sha256 """(?<hit0>.+)"""
+| GROK d_principal_hostname """(?<hit1>.+)"""
+| GROK d_ref_sysmon_enriched_products """(?<hit2>(?i)^true$)"""
+| GROK d_metadata_product_event_type """(?<hit3>^7$)"""
+| GROK d_ref_system_version_dll_loaders """(?<hit4>(?i)^true$)"""
+| GROK d_target_file_full_path """(?<hit5>(?i)\\(Users\\Public|Windows\\Temp|AppData\\Local\\Temp)\\([^\\]+\\)*version\.dll$)"""
+| GROK d_target_file_sha256 """(?<hit6>^[a-f0-9]{64}$)"""
+| GROK d_ref_approved_version_dll_hashes """(?<hit7>(?i)^false$)"""
+| WHERE (d_source == "udm.normalized" AND ((d_ref_approved_version_dll_hashes IS NOT NULL) AND (d_ref_sysmon_enriched_products IS NOT NULL) AND (d_ref_system_version_dll_loaders IS NOT NULL) AND (((d_target_file_sha256 IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_hostname IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_sysmon_enriched_products IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_ref_system_version_dll_loaders IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_file_full_path IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_target_file_sha256 IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_ref_approved_version_dll_hashes IS NOT NULL) AND (hit7 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

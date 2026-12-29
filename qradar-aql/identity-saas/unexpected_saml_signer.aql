@@ -1,9 +1,3 @@
--- Source YARA-L: google-secops-yaral/identity-saas/unexpected_saml_signer.yaral
--- Severity: HIGH | MITRE ATT&CK: T1606.002 | Placement: SIEM Only
--- Description: A protected service accepts a privileged SAML login signed by a key outside the verified issuer inventory.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, application, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Action" = 'ALLOW'
-  AND "ObjectName" IMATCHES '.*^[a-f0-9]{64}$.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'identity.authentication' AND (("d_ref_authorized_saml_signers" IS NOT NULL) AND ("d_ref_privileged_saml_users" IS NOT NULL) AND ("d_ref_protected_saml_apps" IS NOT NULL) AND ("d_ref_saml_service_providers" IS NOT NULL) AND ("d_ref_successful_signed_saml_logins" IS NOT NULL) AND ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_LOGIN$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_ref_saml_service_providers" IS NOT NULL) AND ("d_ref_saml_service_providers" IMATCHES '.*(?:^true$).*')) AND (("d_ref_successful_signed_saml_logins" IS NOT NULL) AND ("d_ref_successful_signed_saml_logins" IMATCHES '.*(?:^true$).*')) AND (("d_ref_protected_saml_apps" IS NOT NULL) AND ("d_ref_protected_saml_apps" IMATCHES '.*(?:^true$).*')) AND (("d_ref_privileged_saml_users" IS NOT NULL) AND ("d_ref_privileged_saml_users" IMATCHES '.*(?:^true$).*')) AND (("d_ref_authorized_saml_signers" IS NOT NULL) AND ("d_ref_authorized_saml_signers" IMATCHES '.*(?:^false$).*')) AND (("d_target_resource_name" IS NOT NULL) AND ("d_target_resource_name" MATCHES '.*(?:^[a-f0-9]{64}$).*')))))

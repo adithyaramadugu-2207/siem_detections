@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/virtualization/vcenter_alarm_removed.yaral
-// Severity: HIGH | MITRE ATT&CK: T1685 | Placement: SIEM Only
-// Description: vcenter alarm removed
-
-// Elastic KQL
-event.code: /AlarmRemovedEvent/
+FROM dac-normalized-*
+| GROK d_metadata_id """(?<hit0>.+)"""
+| GROK d_metadata_log_type """(?<hit1>(?i)^VMWARE_VCENTER$)"""
+| GROK d_metadata_product_event_type """(?<hit2>(?i)AlarmRemovedEvent)"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

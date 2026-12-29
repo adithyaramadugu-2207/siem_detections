@@ -1,15 +1,3 @@
--- Source YARA-L: google-secops-yaral/waf-load-balancer/automated_unchallenged_login.yaral
--- Severity: MEDIUM | MITRE ATT&CK: T1696.002 | Placement: SIEM Only
--- Description: Automated sign-in succeeds without a challenge required by site policy and with inconsistent browser signals.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, product_log_id, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'ChallengeReview'
-  AND product_log_id IMATCHES '.*.+.*'
-  AND AdditionalExtensions = 'challenge'
-  AND AdditionalExtensions = 'NOCAPTCHA'
-  AND AdditionalExtensions = 'AUTOMATION'
-  AND AdditionalExtensions = 'mismatch'
-  AND AdditionalExtensions = 'none'
-  AND AdditionalExtensions = 'success'
-LAST 5 MINUTES
+WHERE ("d_source" = 'evidence_challengereview' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^ChallengeReview$).*')) AND (("d_evidenceid" IS NOT NULL) AND ("d_evidenceid" MATCHES '.*(?:.+).*')) AND (("d_expectedpolicy" IS NOT NULL) AND ("d_expectedpolicy" IMATCHES '.*(?:^challenge$).*')) AND (("d_challenge" IS NOT NULL) AND ("d_challenge" IMATCHES '.*(?:^NOCAPTCHA$).*')) AND (("d_reason" IS NOT NULL) AND ("d_reason" IMATCHES '.*(?:^AUTOMATION$).*')) AND (("d_browserconsistency" IS NOT NULL) AND ("d_browserconsistency" IMATCHES '.*(?:^mismatch$).*')) AND (("d_exemption" IS NOT NULL) AND ("d_exemption" IMATCHES '.*(?:^none$).*')) AND (("d_loginresult" IS NOT NULL) AND ("d_loginresult" IMATCHES '.*(?:^success$).*'))))

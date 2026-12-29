@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/timer_from_temp.yaral
-// Severity: HIGH | MITRE ATT&CK: T1053.006 | Placement: SIEM + EDR
-// Description: Systemd enables a timer unit from a temporary location.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])systemctl$")
-| where (ProcessCommandLine matches regex @"(?i)\s+enable\s+")
-| where (ProcessCommandLine matches regex @"(?i)\")
-| where (ProcessCommandLine matches regex @"(?i)\.timer\b")
-| project TimeGenerated, DeviceName
+// Family: timer_from_temp
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])systemctl$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\s+enable\s+")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)/tmp/")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\.timer\b"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,10 +1,6 @@
-// Source YARA-L: google-secops-yaral/identity-saas/idp_spray.yaral
-// Severity: HIGH | MITRE ATT&CK: T1110.003 | Placement: SIEM Only
-// Description: One IP generates rejected logins for 15 different users.
-
-SigninLogs
-| where (DeviceProduct matches regex @"(?i)(Entra|Azure AD|Okta)")
-| where DeviceAction =~ "BLOCK"
-| where TargetUserName !~ ""
-| summarize MetricVal = dcount(TargetUserName) by SrcIpAddr, bin(TimeGenerated, 10m)
-| where MetricVal >= 15
+// Candidates only. Run events.py finish idp_spray
+// Family: idp_spray
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)(Entra|Azure AD|Okta)")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^BLOCK$")) and (isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/cloud_iam_user_or_access_key_created.yaral
-// Severity: HIGH | MITRE ATT&CK: T1136.003, T1098.001 | Placement: SIEM Only
-// Description: New Cloud IAM User or Programmatic Access Key Created
-
-// Elastic KQL
-observer.vendor: /Amazon|Microsoft|Google/ AND event.code: /(CreateUser|CreateAccessKey|AddServicePrincipalCredentials|CreateServiceAccountKey)/
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_vendor_name """(?<hit1>(?i)Amazon|Microsoft|Google)"""
+| GROK d_metadata_product_event_type """(?<hit2>(?i)(CreateUser|CreateAccessKey|AddServicePrincipalCredentials|CreateServiceAccountKey))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_vendor_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

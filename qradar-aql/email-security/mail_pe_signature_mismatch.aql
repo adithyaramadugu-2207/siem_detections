@@ -1,15 +1,3 @@
--- Source YARA-L: google-secops-yaral/email-security/mail_pe_signature_mismatch.yaral
--- Severity: HIGH | MITRE ATT&CK: T1036.001 | Placement: SIEM Only
--- Description: A delivered inbound executable claims a trusted publisher but fails the Authenticode digest check.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "SHA256", sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'MailAttachmentAnalysis'
-  AND AdditionalExtensions = 'inbound'
-  AND AdditionalExtensions = 'delivered'
-  AND AdditionalExtensions = 'PE'
-  AND AdditionalExtensions = 'embedded'
-  AND AdditionalExtensions = 'allowlisted'
-  AND AdditionalExtensions = 'HashMismatch'
-  AND "SHA256" IMATCHES '.*^[a-fA-F0-9]{64}$.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'email.attachment_sandbox' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^MailAttachmentAnalysis$).*')) AND (("d_direction" IS NOT NULL) AND ("d_direction" IMATCHES '.*(?:^inbound$).*')) AND (("d_delivery" IS NOT NULL) AND ("d_delivery" IMATCHES '.*(?:^delivered$).*')) AND (("d_attachmentformat" IS NOT NULL) AND ("d_attachmentformat" IMATCHES '.*(?:^PE$).*')) AND (("d_signaturetype" IS NOT NULL) AND ("d_signaturetype" IMATCHES '.*(?:^embedded$).*')) AND (("d_publisherclaim" IS NOT NULL) AND ("d_publisherclaim" IMATCHES '.*(?:^allowlisted$).*')) AND (("d_signaturestatus" IS NOT NULL) AND ("d_signaturestatus" IMATCHES '.*(?:^HashMismatch$).*')) AND (("d_attachmentsha256" IS NOT NULL) AND ("d_attachmentsha256" MATCHES '.*(?:^[a-fA-F0-9]{64}$).*')) AND (("d_messageid" IS NOT NULL) AND ("d_messageid" MATCHES '.*(?:.+).*'))))

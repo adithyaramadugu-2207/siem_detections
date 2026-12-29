@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/web_worker_openrc_default_runlevel_add_request.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1547 | Placement: SIEM + EDR
-// Description: A web worker launches rc-update to request an OpenRC service addition to the default runlevel. Verify the resulting state and review the initiating process and user.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|\/)rc-update$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)(^|\/)(nginx|httpd|apache2|php-fpm)$")
-| where (ProcessCommandLine matches regex @"(?i) default")
-| where (ProcessCommandLine matches regex @"(?i) add ")
-| project TimeGenerated, DeviceName
+// Family: web_worker_openrc_default_runlevel_add_request
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "linux.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)/rc-update$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) add ")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) default"))) and ((isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)/nginx$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)/httpd$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)/apache2$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)/php-fpm$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

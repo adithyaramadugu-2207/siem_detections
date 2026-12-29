@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/email-security/email_quarantine_release_by_compromised_user.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: Suspicious Quarantine Message Release or URL Click
-
-EmailEvents
-| where (DeviceProduct matches regex @"(?i)Proofpoint|Mimecast|Defender for Office")
-| where (EventID matches regex @"(?i)(ReleaseMessage|QuarantineRelease)")
-| project TimeGenerated, AccountName
+// Family: email_quarantine_release_by_compromised_user
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Proofpoint|Mimecast|Defender for Office")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)(ReleaseMessage|QuarantineRelease)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

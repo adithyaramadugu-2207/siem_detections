@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/mail_sender_twenty_distinct_recipients.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: One mail sender reaches at least 20 distinct recipient addresses in ten minutes. Review recipient domains and message content for phishing. Bulk distribution can be legitimate.
-
-CommonSecurityLog
-| where (DeviceProduct matches regex @"(?i)Office 365|M365|Exchange|Google Workspace")
-| where EventID =~ "Send"
-| project TimeGenerated, AccountName
+// Candidates only. Run events.py finish mail_sender_twenty_distinct_recipients
+// Family: mail_sender_twenty_distinct_recipients
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.user.email_addresses"])) and (tostring(evt["target.user.email_addresses"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Office 365|M365|Exchange|Google Workspace")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^Send$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,9 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/package_manager_node_child_command_markers.yaral
-// Severity: HIGH | MITRE ATT&CK: T1195.001 | Placement: SIEM + EDR
-// Description: Package manager or Node launches a shell or transfer tool with network or credential markers. Review the arguments and package lifecycle scripts for exposure of environment data.
-
+// Family: package_manager_node_child_command_markers
 DeviceProcessEvents
-| where (InitiatingProcessFolderPath matches regex @"(?i)(npm|yarn|pnpm|pip|pip3|node)(\.exe)?$")
-| where (FolderPath matches regex @"(?i)(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe|curl|wget)$")
-| where (ProcessCommandLine matches regex @"(?i)(http|https|env|token|secret|aws|ssh|base64)")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)(npm|yarn|pnpm|pip|pip3|node)(\.exe)?$") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe|curl|wget)$") and (ProcessCommandLine matches regex @"(?i)(http|https|env|token|secret|aws|ssh|base64)"))

@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/recaptcha_automated_pass.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1696.001 | Placement: SIEM Only
-// Description: A valid login reCAPTCHA assessment reports a passed challenge and automation with a low score.
-
-// Elastic EQL
-network where event.code == "RecaptchaAssessment" and AdditionalExtensions == "true" and AdditionalExtensions == "login" and AdditionalExtensions == "PASSED" and AdditionalExtensions == "AUTOMATION" and (product_log_id regex "(?i).*.+.*") and (AdditionalExtensions regex "(?i).*^0[.][0-3]$.*")
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^RecaptchaAssessment$)"""
+| GROK d_tokenproperties_valid """(?<hit1>(?i)^true$)"""
+| GROK d_tokenproperties_action """(?<hit2>(?i)^login$)"""
+| GROK d_riskanalysis_challenge """(?<hit3>(?i)^PASSED$)"""
+| GROK d_riskanalysis_reasons """(?<hit4>(?i)^AUTOMATION$)"""
+| GROK d_assessmentname """(?<hit5>.+)"""
+| GROK d_riskanalysis_score """(?<hit6>^0[.][0-3]$)"""
+| WHERE (d_source == "gcp.recaptcha" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_tokenproperties_valid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_tokenproperties_action IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_riskanalysis_challenge IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_riskanalysis_reasons IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_assessmentname IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_riskanalysis_score IS NOT NULL) AND (hit6 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

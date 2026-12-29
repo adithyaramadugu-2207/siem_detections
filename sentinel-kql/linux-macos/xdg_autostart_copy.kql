@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/xdg_autostart_copy.yaral
-// Severity: HIGH | MITRE ATT&CK: T1547.013 | Placement: SIEM + EDR
-// Description: Linux copy references temporary storage and an XDG autostart entry.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])cp$")
-| where (ProcessCommandLine matches regex @"(?i)\")
-| where (ProcessCommandLine matches regex @"(?i)\.desktop")
-| where (ProcessCommandLine matches regex @"(?i)\/\.config\/autostart")
-| project TimeGenerated, DeviceName
+// Family: xdg_autostart_copy
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])cp$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)/tmp/")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\.desktop")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)/\.config/autostart"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

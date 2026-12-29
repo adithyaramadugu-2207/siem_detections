@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/web-proxy/padded_control_frames.yaral
-// Severity: HIGH | MITRE ATT&CK: T1001.001 | Placement: SIEM Only
-// Description: Repeated control frames contain mostly nonsemantic padding.
-
-// Elastic EQL
-network where event.code == "ProtocolTrace" and (product_log_id regex "(?i).*.+.*") and AdditionalExtensions == "confirmed_c2" and AdditionalExtensions == "validated" and AdditionalExtensions == "nonsemantic" and (AdditionalExtensions regex "(?i).*^([6-9][0-9]|100)$.*") and (AdditionalExtensions regex "(?i).*^([5-9]|[1-9][0-9]+)$.*")
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^ProtocolTrace$)"""
+| GROK d_evidenceid """(?<hit1>.+)"""
+| GROK d_peerverdict """(?<hit2>(?i)^confirmed_c2$)"""
+| GROK d_decoder """(?<hit3>(?i)^validated$)"""
+| GROK d_padding """(?<hit4>(?i)^nonsemantic$)"""
+| GROK d_paddingpercent """(?<hit5>^([6-9][0-9]|100)$)"""
+| GROK d_distinctframes """(?<hit6>^([5-9]|[1-9][0-9]+)$)"""
+| WHERE (d_source == "evidence_protocoltrace" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_evidenceid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_peerverdict IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_decoder IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_padding IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_paddingpercent IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_distinctframes IS NOT NULL) AND (hit6 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

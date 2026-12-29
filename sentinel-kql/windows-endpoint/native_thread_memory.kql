@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/native_thread_memory.yaral
-// Severity: HIGH | MITRE ATT&CK: T1106 | Placement: SIEM + EDR
-// Description: PowerShell references native memory allocation and writes alongside a native thread creation call.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)NtAllocateVirtualMemory")
-| where (ProcessCommandLine matches regex @"(?i)NtWriteVirtualMemory")
-| where (ProcessCommandLine matches regex @"(?i)::NtCreateThreadEx\(")
-| project TimeGenerated, DeviceName
+// Family: native_thread_memory
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])powershell\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)NtAllocateVirtualMemory")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)NtWriteVirtualMemory")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)::NtCreateThreadEx\("))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

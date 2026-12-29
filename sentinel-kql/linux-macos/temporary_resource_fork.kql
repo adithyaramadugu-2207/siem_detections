@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/temporary_resource_fork.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1564.009 | Placement: SIEM + EDR
-// Description: A copy references temporary storage and a macOS resource fork.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])cp$")
-| where (ProcessCommandLine matches regex @"(?i)\")
-| where (ProcessCommandLine matches regex @"(?i)\/\.\.namedfork\/rsrc")
-| project TimeGenerated, DeviceName
+// Family: temporary_resource_fork
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "macos.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)/cp$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/tmp/")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/\.\.namedfork/rsrc")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

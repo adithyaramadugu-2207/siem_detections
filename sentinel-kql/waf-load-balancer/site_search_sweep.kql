@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/site_search_sweep.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1594 | Placement: SIEM Only
-// Description: One client requests at least 40 distinct sensitive internal-topic search paths in five minutes with successful GET responses.
-
-CommonSecurityLog
-| where RequestMethod =~ "GET"
-| where (RequestURL matches regex @"(?i)^\/search\/(staff|leadership|intranet|vpn|directory|org-chart)\/[a-z0-9_-]+$")
-| summarize MetricVal = dcount(RequestURL) by SrcIpAddr, bin(TimeGenerated, 5m)
-| where MetricVal >= 40
+// Candidates only. Run events.py finish site_search_sweep
+// Family: site_search_sweep
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "webserver" and ((isnotempty(tostring(evt["cs-method"])) and (tostring(evt["cs-method"]) matches regex @"(?i)^GET$")) and (isnotempty(tostring(evt["sc-status"])) and tolong(tostring(evt["sc-status"])) == 200) and (isnotempty(tostring(evt["cs-uri-stem"])) and (tostring(evt["cs-uri-stem"]) matches regex @"^/search/(staff|leadership|intranet|vpn|directory|org-chart)/[a-z0-9_-]+$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/email-security/unreachable_payload_blocks.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1027.016 | Placement: SIEM Only
-// Description: A malicious attachment adds unreachable blocks around an unchanged execution path.
-
-// Elastic KQL
-event.code: "AttachmentComparison" AND product_log_id: /.+/ AND AdditionalExtensions: "malicious" AND AdditionalExtensions: "verified" AND AdditionalExtensions: "unreachable" AND AdditionalExtensions: /^([2-9][0-9]|[1-9][0-9]{2,})$/ AND AdditionalExtensions: "unchanged"
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^AttachmentComparison$)"""
+| GROK d_evidenceid """(?<hit1>.+)"""
+| GROK d_sandboxverdict """(?<hit2>(?i)^malicious$)"""
+| GROK d_referencematch """(?<hit3>(?i)^verified$)"""
+| GROK d_newblocks """(?<hit4>(?i)^unreachable$)"""
+| GROK d_addedblockcount """(?<hit5>^([2-9][0-9]|[1-9][0-9]{2,})$)"""
+| GROK d_reachabletrace """(?<hit6>(?i)^unchanged$)"""
+| WHERE (d_source == "evidence_attachmentcomparison" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_evidenceid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_sandboxverdict IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_referencematch IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_newblocks IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_addedblockcount IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_reachabletrace IS NOT NULL) AND (hit6 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

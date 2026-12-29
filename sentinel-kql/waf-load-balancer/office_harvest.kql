@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/office_harvest.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1591.001 | Placement: SIEM Only
-// Description: One client requests at least 25 distinct office address records in five minutes with successful GET responses.
-
-CommonSecurityLog
-| where RequestMethod =~ "GET"
-| where (RequestURL matches regex @"(?i)^\/offices\/[a-z0-9_-]+\/address$")
-| summarize MetricVal = dcount(RequestURL) by SrcIpAddr, bin(TimeGenerated, 5m)
-| where MetricVal >= 25
+// Candidates only. Run events.py finish office_harvest
+// Family: office_harvest
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "webserver" and ((isnotempty(tostring(evt["cs-method"])) and (tostring(evt["cs-method"]) matches regex @"(?i)^GET$")) and (isnotempty(tostring(evt["sc-status"])) and tolong(tostring(evt["sc-status"])) == 200) and (isnotempty(tostring(evt["cs-uri-stem"])) and (tostring(evt["cs-uri-stem"]) matches regex @"^/offices/[a-z0-9_-]+/address$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

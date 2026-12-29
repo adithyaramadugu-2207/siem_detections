@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/network-firewall/device_aaa_fallback.yaral
-// Severity: HIGH | MITRE ATT&CK: T1556.004 | Placement: SIEM Only
-// Description: An unexpected operator applies a default device login policy with an unauthenticated fallback.
-
-CommonSecurityLog
-| where DeviceAction =~ "ALLOW"
-| where (AdditionalExtensions matches regex @"(?i)^aaa authentication login default group (radius|tacacs\+) none$")
-| project TimeGenerated, RemoteComputerName
+// Family: device_aaa_fallback
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.aaa_change_operators"])) and isnotempty(tostring(evt["ref.applied_aaa_changes"])) and isnotempty(tostring(evt["ref.device_config_sources"])) and isnotempty(tostring(evt["ref.production_appliances"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.device_config_sources"])) and (tostring(evt["ref.device_config_sources"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.applied_aaa_changes"])) and (tostring(evt["ref.applied_aaa_changes"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)^aaa authentication login default group (radius|tacacs\+) none$")) and (isnotempty(tostring(evt["ref.production_appliances"])) and (tostring(evt["ref.production_appliances"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.aaa_change_operators"])) and (tostring(evt["ref.aaa_change_operators"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

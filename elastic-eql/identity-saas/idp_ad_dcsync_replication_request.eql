@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/identity-saas/idp_ad_dcsync_replication_request.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1003.006 | Placement: SIEM Only
-// Description: Active Directory DCSync Directory Replication Abuse
-
-// Elastic KQL
-event.code: "4662" AND message: /(1131f6aa-9c07-11d1-f79f-00c04fc2dcd2|1131f6ad-9c07-11d1-f79f-00c04fc2dcd2)/
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_product_event_type """(?<hit1>^4662$)"""
+| GROK d_metadata_description """(?<hit2>(?i)(1131f6aa-9c07-11d1-f79f-00c04fc2dcd2|1131f6ad-9c07-11d1-f79f-00c04fc2dcd2))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

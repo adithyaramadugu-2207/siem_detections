@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/bind_proc_mask.yaral
-// Severity: HIGH | MITRE ATT&CK: T1564.013 | Placement: SIEM + EDR
-// Description: Bind mount references the null device and a procfs path.
-
+// Family: bind_proc_mask
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])mount$")
-| where (ProcessCommandLine matches regex @"(?i)--bind")
-| where (ProcessCommandLine matches regex @"(?i)\/dev\/null")
-| where (ProcessCommandLine matches regex @"(?i)\")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "/mount") and ((ProcessCommandLine contains "--bind") and (ProcessCommandLine contains "/dev/null") and (ProcessCommandLine contains "/proc/")))

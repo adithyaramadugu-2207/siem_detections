@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/source-control/cicd_self_hosted_runner_persistence.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098 | Placement: SIEM + EDR
-// Description: CI runner child references account changes or cloud identity commands.
-
-// Elastic EQL
-process where (process.parent.executable regex "(?i).*(Runner\.Listener|Runner\.Worker|gitlab-runner).*") and (process.command_line regex "(?i).*(authorized_keys|useradd|schtasks|aws\s+sts|az\s+account).*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_principal_process_file_full_path """(?<hit2>(?i)(Runner\.Listener|Runner\.Worker|gitlab-runner))"""
+| GROK d_target_process_command_line """(?<hit3>(?i)(authorized_keys|useradd|schtasks|aws\s+sts|az\s+account))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_principal_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/cloud_ec2_vm_compute_instance_mass_launch.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1578.002 | Placement: SIEM Only
-// Description: Unusual Burst of Cloud Compute / GPU Instances Launched (Cryptojacking)
-
-AWSCloudTrail
-| where (DeviceVendor matches regex @"(?i)Amazon|Microsoft|Google")
-| where (EventID matches regex @"(?i)(RunInstances|CreateOrUpdateVirtualMachine|compute\.instances\.insert)")
-| summarize MetricVal = count() by AccountName, bin(TimeGenerated, 15m)
-| where MetricVal >= 10
+// Candidates only. Run events.py finish cloud_ec2_vm_compute_instance_mass_launch
+// Family: cloud_ec2_vm_compute_instance_mass_launch
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.vendor_name"])) and (tostring(evt["metadata.vendor_name"]) matches regex @"(?i)Amazon|Microsoft|Google")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)(RunInstances|CreateOrUpdateVirtualMachine|compute\.instances\.insert)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

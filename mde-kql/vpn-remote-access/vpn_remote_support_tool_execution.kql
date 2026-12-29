@@ -1,8 +1,4 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_remote_support_tool_execution.yaral
-// Severity: HIGH | MITRE ATT&CK: T1219.002 | Placement: SIEM + EDR
-// Description: vpn remote support tool execution
-
+// Family: vpn_remote_support_tool_execution
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(anydesk|teamviewer|screenconnect|rustdesk|syncro)\.exe$")
-| where (FolderPath matches regex @"(?i)\\(Users|Temp|Downloads|AppData)\\")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(anydesk|teamviewer|screenconnect|rustdesk|syncro)\.exe$") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)\\(Users|Temp|Downloads|AppData)\\"))

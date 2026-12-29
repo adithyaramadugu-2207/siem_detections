@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/identity-saas/decoy_domain_logon.yaral
-// Severity: HIGH | MITRE ATT&CK: T1078.002 | Placement: SIEM Only
-// Description: A domain decoy account successfully authenticates to a Windows host.
-
-SecurityEvent
-| where EventID =~ "4624"
-| project TimeGenerated, TargetUserName
+// Family: decoy_domain_logon
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.domain_decoy_accounts"])) and ((isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^WINEVTLOG$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^4624$")) and (isnotempty(tostring(evt["ref.domain_decoy_accounts"])) and (tostring(evt["ref.domain_decoy_accounts"]) matches regex @"(?i)^true$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

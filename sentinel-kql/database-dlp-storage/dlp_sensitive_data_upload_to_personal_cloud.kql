@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/dlp_sensitive_data_upload_to_personal_cloud.yaral
-// Severity: HIGH | MITRE ATT&CK: T1567.002 | Placement: SIEM Only
-// Description: DLP: Sensitive Data Upload to Personal Cloud / AI Tool
-
-CommonSecurityLog
-| where (DeviceProduct matches regex @"(?i)DLP|Netskope|Zscaler|Purview")
-| where (AdditionalExtensions matches regex @"(?i)(SSN|Credit Card|Confidential|Source Code)")
-| where (EventID matches regex @"(?i)(Upload|FileUploaded)")
-| project TimeGenerated, id
+// Family: dlp_sensitive_data_upload_to_personal_cloud
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)DLP|Netskope|Zscaler|Purview")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)(SSN|Credit Card|Confidential|Source Code)")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)(Upload|FileUploaded)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

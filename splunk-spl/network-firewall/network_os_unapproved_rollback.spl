@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/network-firewall/network_os_unapproved_rollback.yaral
-// Severity: HIGH | MITRE ATT&CK: T1601.002 | Placement: SIEM Only
-// Description: A network device boots an older verified OS image below the approved release floor without a change approval.
-
-index=* (sourcetype="pan:traffic" OR sourcetype="cisco:*" OR sourcetype="netflow")
-| where signature_id="NetworkDeviceBoot" AND search("digest_match") AND search("older") AND search("below_floor") AND search("unapproved") AND match(dest, "(?i).+") AND match(file_hash, "(?i)^[a-fA-F0-9]{64}$")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="network.image_inventory" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^NetworkDeviceBoot$")) AND (isnotnull(d_activeimageverification) AND match(d_activeimageverification, "(?i)^digest_match$")) AND (isnotnull(d_releaseorder) AND match(d_releaseorder, "(?i)^older$")) AND (isnotnull(d_minimumrelease) AND match(d_minimumrelease, "(?i)^below_floor$")) AND (isnotnull(d_changeapproval) AND match(d_changeapproval, "(?i)^unapproved$")) AND (isnotnull(d_devicename) AND match(d_devicename, ".+")) AND (isnotnull(d_activeimagesha256) AND match(d_activeimagesha256, "^[a-fA-F0-9]{64}$"))))
+| table _time d_source d_body

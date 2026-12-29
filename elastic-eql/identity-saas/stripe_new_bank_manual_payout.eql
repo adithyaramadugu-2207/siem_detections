@@ -1,6 +1,12 @@
-// Source YARA-L: google-secops-yaral/identity-saas/stripe_new_bank_manual_payout.yaral
-// Severity: HIGH | MITRE ATT&CK: T1657 | Placement: SIEM Only
-// Description: A live manual Stripe Connect payout is marked paid to a newly added bank destination outside the approved inventory.
-
-// Elastic KQL
-event.code: "payout.paid" AND AdditionalExtensions: "true" AND AdditionalExtensions: "false" AND AdditionalExtensions: "bank_account" AND AdditionalExtensions: "account.external_account.created" AND AdditionalExtensions: "unapproved" AND product_log_id: /.+/ AND AdditionalExtensions: /^([1-9]|[1-5][0-9]|60)$/ AND cloud.account.id: /.+/
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^payout\.paid$)"""
+| GROK d_livemode """(?<hit1>(?i)^true$)"""
+| GROK d_automatic """(?<hit2>(?i)^false$)"""
+| GROK d_destinationtype """(?<hit3>(?i)^bank_account$)"""
+| GROK d_bankevent """(?<hit4>(?i)^account\.external_account\.created$)"""
+| GROK d_beneficiaryapproval """(?<hit5>(?i)^unapproved$)"""
+| GROK d_payoutid """(?<hit6>.+)"""
+| GROK d_bankageminutes """(?<hit7>^([1-9]|[1-5][0-9]|60)$)"""
+| GROK d_connectedaccountid """(?<hit8>.+)"""
+| WHERE (d_source == "stripe.connect" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_livemode IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_automatic IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_destinationtype IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_bankevent IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_beneficiaryapproval IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_payoutid IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_bankageminutes IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_connectedaccountid IS NOT NULL) AND (hit8 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

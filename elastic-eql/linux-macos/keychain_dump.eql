@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/linux-macos/keychain_dump.yaral
-// Severity: HIGH | MITRE ATT&CK: T1555.001 | Placement: SIEM + EDR
-// Description: The macOS security utility requests a decrypted keychain dump.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])security$.*") and (process.command_line regex "(?i).*dump-keychain.*") and (process.command_line regex "(?i).* -d.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])security$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)dump-keychain)"""
+| GROK d_target_process_command_line """(?<hit4>(?i) -d)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit4 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

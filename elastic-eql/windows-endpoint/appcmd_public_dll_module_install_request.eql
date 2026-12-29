@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/appcmd_public_dll_module_install_request.yaral
-// Severity: HIGH | MITRE ATT&CK: T1505.004 | Placement: SIEM + EDR
-// Description: AppCmd requests IIS module installation with a DLL path under Users Public. Confirm the module was registered and loaded.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])appcmd\.exe$.*") and (process.command_line regex "(?i).*\s+install\s+module\s+.*") and (process.command_line regex "(?i).*\/image:.*") and (process.command_line regex "(?i).*\\Users\\Public\\.*") and (process.command_line regex "(?i).*\.dll\b.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])appcmd\.exe$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)\s+install\s+module\s+)"""
+| GROK d_target_process_command_line """(?<hit4>(?i)/image:)"""
+| GROK d_target_process_command_line """(?<hit5>(?i)\\Users\\Public\\)"""
+| GROK d_target_process_command_line """(?<hit6>(?i)\.dll\b)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit6 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

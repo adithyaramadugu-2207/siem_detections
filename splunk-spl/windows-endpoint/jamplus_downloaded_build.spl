@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/jamplus_downloaded_build.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1127.003 | Placement: SIEM + EDR
-// Description: Jam receives a downloaded build definition through a file argument.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])jam\.exe$") AND match(process, "(?i)\s+-f\s+") AND match(process, "(?i)\\Downloads") AND match(process, "(?i)\.jam")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\jam\\.exe$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i) -f ")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\\\Downloads")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\.jam")))))
+| table _time d_source d_body

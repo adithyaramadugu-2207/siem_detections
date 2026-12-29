@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/email-security/email_dmarc_spf_dkim_spoofing_delivered.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1684.002 | Placement: SIEM Only
-// Description: DMARC/SPF Failed External Email Delivered to Inbox
-
-// Elastic KQL
-observer.product: /Proofpoint|Mimecast|Barracuda|Exchange|Gmail/ AND event.outcome: "ALLOW" AND message: /(dmarc=fail|spf=fail|dkim=fail)/
+FROM dac-normalized-*
+| GROK d_metadata_id """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)Proofpoint|Mimecast|Barracuda|Exchange|Gmail)"""
+| GROK d_security_result_action """(?<hit2>(?i)^ALLOW$)"""
+| GROK d_metadata_description """(?<hit3>(?i)(dmarc=fail|spf=fail|dkim=fail))"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

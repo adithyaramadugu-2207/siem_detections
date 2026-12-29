@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/linux-macos/temporary_double_fork.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1036.009 | Placement: SIEM + EDR
-// Description: Python references daemonization and subprocess activity in shared memory.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])python3$.*") and (process.command_line regex "(?i).*os\.fork\(.*") and (process.command_line regex "(?i).*os\.setsid\(.*") and (process.command_line regex "(?i).*os\._exit\(.*") and (process.command_line regex "(?i).*\/dev\.*") and (process.command_line regex "(?i).*subprocess.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)/python3$)"""
+| GROK d_commandline """(?<hit1>(?i)os\.fork\()"""
+| GROK d_commandline """(?<hit2>(?i)os\.setsid\()"""
+| GROK d_commandline """(?<hit3>(?i)os\._exit\()"""
+| GROK d_commandline """(?<hit4>(?i)/dev/shm/)"""
+| GROK d_commandline """(?<hit5>(?i)subprocess)"""
+| WHERE (d_source == "linux.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit5 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/email-security/delivered_user_impersonation.yaral
-// Severity: HIGH | MITRE ATT&CK: T1684.001 | Placement: SIEM Only
-// Description: Defender reports an inbound phishing message delivered to the inbox with a user impersonation verdict.
-
-// Elastic KQL
-event.code: "EmailEvents" AND AdditionalExtensions: "Inbound" AND AdditionalExtensions: "Phish" AND AdditionalExtensions: "Impersonation user" AND AdditionalExtensions: "Delivered" AND AdditionalExtensions: "Inbox/folder" AND product_log_id: /.+/ AND observer.vendor: "Microsoft"
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^EmailEvents$)"""
+| GROK d_emaildirection """(?<hit1>(?i)^Inbound$)"""
+| GROK d_threattypes """(?<hit2>(?i)^Phish$)"""
+| GROK d_detectionmethod """(?<hit3>(?i)^Impersonation user$)"""
+| GROK d_deliveryaction """(?<hit4>(?i)^Delivered$)"""
+| GROK d_deliverylocation """(?<hit5>(?i)^Inbox/folder$)"""
+| GROK d_networkmessageid """(?<hit6>.+)"""
+| GROK d_recipientemailaddress """(?<hit7>.+)"""
+| WHERE (d_source == "m365.emailevents" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_emaildirection IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_threattypes IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_detectionmethod IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_deliveryaction IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_deliverylocation IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_networkmessageid IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_recipientemailaddress IS NOT NULL) AND (hit7 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

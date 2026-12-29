@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/email-security/email_mailbox_auditing_disabled.yaral
-// Severity: HIGH | MITRE ATT&CK: T1685.002 | Placement: SIEM Only
-// Description: email mailbox auditing disabled
-
-// Elastic KQL
-observer.product: /Exchange|Office 365|M365/ AND event.code: /Set-Mailbox|Set-OrganizationConfig/ AND message: /AuditEnabled.{0,20}false|AuditDisabled.{0,20}true/
+FROM dac-normalized-*
+| GROK d_metadata_id """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)Exchange|Office 365|M365)"""
+| GROK d_metadata_product_event_type """(?<hit2>(?i)Set-Mailbox|Set-OrganizationConfig)"""
+| GROK d_metadata_description """(?<hit3>(?i)AuditEnabled.{0,20}false|AuditDisabled.{0,20}true)"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

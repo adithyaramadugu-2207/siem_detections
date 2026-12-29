@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/mshtml_office_explorer_spawning_mshta_script.yaral
-// Severity: HIGH | MITRE ATT&CK: T1059 | Placement: SIEM + EDR
-// Description: Office or Explorer launches a script host or utility with URL, HTA or encoded arguments. Investigate as partial evidence. Review login scripts and signed management tools. Check the parent document and child arguments.
-
-DeviceProcessEvents
-| where (InitiatingProcessFolderPath matches regex @"(?i)(^|[\\\/])(winword|excel|powerpnt|outlook|explorer)\.exe$")
-| where (FolderPath matches regex @"(?i)(^|[\\\/])(mshta|powershell|pwsh|cmd|wscript|cscript|rundll32)\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)https?:\/\/|\.hta\b|javascript:|vbscript:|(^|\s)-(enc|encodedcommand)(\s|:|$)")
-| project TimeGenerated, DeviceName
+// Family: mshtml_office_explorer_spawning_mshta_script
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm" and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)(^|[\\/])(winword|excel|powerpnt|outlook|explorer)\.exe$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])(mshta|powershell|pwsh|cmd|wscript|cscript|rundll32)\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)https?://|\.hta\b|javascript:|vbscript:|(^|\s)-(enc|encodedcommand)(\s|:|$)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

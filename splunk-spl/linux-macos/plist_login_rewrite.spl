@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/linux-macos/plist_login_rewrite.yaral
-// Severity: HIGH | MITRE ATT&CK: T1647 | Placement: SIEM + EDR
-// Description: PlistBuddy changes program arguments in a launch agent definition.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])PlistBuddy$") AND match(process, "(?i)\s+-c\s+") AND match(process, "(?i)Set\s+:ProgramArguments") AND match(process, "(?i)\.plist")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="macos.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)/PlistBuddy$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i) -c ")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)Set :ProgramArguments")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)LaunchAgents/")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\.plist")))))
+| table _time d_source d_body

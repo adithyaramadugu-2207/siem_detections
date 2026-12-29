@@ -1,10 +1,3 @@
--- Source YARA-L: google-secops-yaral/database-dlp-storage/sensitive_plaintext_ftp.yaral
--- Severity: HIGH | MITRE ATT&CK: T1048.003 | Placement: SIEM Only
--- Description: DLP confirms a sensitive file transfer to an unmanaged external host using cleartext FTP.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
-FROM flows
-WHERE "Action" = 'ALLOW'
-  AND direction = 'OUTBOUND'
-  AND sourcebytes > 0
-LAST 5 MINUTES
+SELECT starttime, "d_source", "d_body"
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND (("d_ref_approved_ftp_partners" IS NOT NULL) AND ("d_ref_completed_cleartext_ftp_uploads" IS NOT NULL) AND ("d_ref_external_sensitive_ftp_policies" IS NOT NULL) AND ("d_ref_transfer_dlp_products" IS NOT NULL) AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*')) AND (("d_ref_transfer_dlp_products" IS NOT NULL) AND ("d_ref_transfer_dlp_products" IMATCHES '.*(?:^true$).*')) AND (("d_ref_completed_cleartext_ftp_uploads" IS NOT NULL) AND ("d_ref_completed_cleartext_ftp_uploads" IMATCHES '.*(?:^true$).*')) AND (("d_ref_external_sensitive_ftp_policies" IS NOT NULL) AND ("d_ref_external_sensitive_ftp_policies" IMATCHES '.*(?:^true$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_network_direction" IS NOT NULL) AND ("d_network_direction" IMATCHES '.*(?:^OUTBOUND$).*')) AND (("d_network_sent_bytes" IS NOT NULL) AND "d_network_sent_bytes" > 0) AND (("d_ref_approved_ftp_partners" IS NOT NULL) AND ("d_ref_approved_ftp_partners" IMATCHES '.*(?:^false$).*')))))

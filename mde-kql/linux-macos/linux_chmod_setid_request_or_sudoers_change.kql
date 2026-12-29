@@ -1,9 +1,7 @@
-// Source YARA-L: google-secops-yaral/linux-macos/linux_chmod_setid_request_or_sudoers_change.yaral
-// Severity: HIGH | MITRE ATT&CK: T1548.001, T1548.003 | Placement: SIEM + EDR
-// Description: Chmod arguments request set-ID permissions or a sudoers file changes. Verify the resulting state and review the initiating process and user.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)\/chmod$")
-| where (ProcessCommandLine matches regex @"(?i)(\+s|u\+s|\s4[0-7]{3}\s)")
-| where (FolderPath matches regex @"(?i)^\/etc\/sudoers")
-| project TimeGenerated, DeviceName
+// Family: linux_chmod_setid_request_or_sudoers_change
+union (DeviceProcessEvents
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)/chmod$") and (ProcessCommandLine matches regex @"(\+s|u\+s|\s4[0-7]{3}\s)")))),
+(DeviceFileEvents
+| where ActionType in ("FileModified")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)^/etc/sudoers")))

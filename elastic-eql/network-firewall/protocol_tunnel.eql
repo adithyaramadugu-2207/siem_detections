@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/network-firewall/protocol_tunnel.yaral
-// Severity: HIGH | MITRE ATT&CK: T1571 | Placement: SIEM Only
-// Description: Application inspection permits SSH on an outbound TLS port.
-
-// Elastic EQL
-network where network.direction == "OUTBOUND" and event.outcome == "ALLOW" and (service.name regex "(?i).*^ssh$.*")
+FROM dac-normalized-*
+| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_target_ip """(?<hit1>.+)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^NETWORK_CONNECTION$)"""
+| GROK d_network_direction """(?<hit3>(?i)^OUTBOUND$)"""
+| GROK d_security_result_action """(?<hit4>(?i)^ALLOW$)"""
+| GROK d_target_application """(?<hit5>(?i)^ssh$)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_target_ip IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_network_direction IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 443) AND ((d_security_result_action IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_application IS NOT NULL) AND (hit5 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

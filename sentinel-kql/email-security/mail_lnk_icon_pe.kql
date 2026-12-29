@@ -1,13 +1,5 @@
-// Source YARA-L: google-secops-yaral/email-security/mail_lnk_icon_pe.yaral
-// Severity: HIGH | MITRE ATT&CK: T1027.012 | Placement: SIEM Only
-// Description: An inbound shortcut icon fetch returns a portable executable during attachment analysis.
-
-CommonSecurityLog
-| where EventID =~ "InboundAttachmentDetonation"
-| where AdditionalExtensions =~ "LNK"
-| where AdditionalExtensions =~ "IconLocation"
-| where AdditionalExtensions =~ "download"
-| where AdditionalExtensions =~ "PE"
-| where (SHA256 matches regex @"(?i)^[a-fA-F0-9]{64}$")
-| where (RequestURL matches regex @"(?i)^https?:\/\/[^\/]+")
-| project TimeGenerated, SHA256
+// Family: mail_lnk_icon_pe
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "antivirus.mail_sandbox" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^InboundAttachmentDetonation$")) and (isnotempty(tostring(evt["ParentFormat"])) and (tostring(evt["ParentFormat"]) matches regex @"(?i)^LNK$")) and (isnotempty(tostring(evt["ChildOrigin"])) and (tostring(evt["ChildOrigin"]) matches regex @"(?i)^IconLocation$")) and (isnotempty(tostring(evt["ChildAction"])) and (tostring(evt["ChildAction"]) matches regex @"(?i)^download$")) and (isnotempty(tostring(evt["ChildFormat"])) and (tostring(evt["ChildFormat"]) matches regex @"(?i)^PE$")) and (isnotempty(tostring(evt["ChildSHA256"])) and (tostring(evt["ChildSHA256"]) matches regex @"^[a-fA-F0-9]{64}$")) and (isnotempty(tostring(evt["IconLocation"])) and (tostring(evt["IconLocation"]) matches regex @"^https?://[^/]+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

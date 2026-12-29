@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_inference_throttle_burst.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1496.004 | Placement: SIEM Only
-// Description: One user receives at least 30 HTTP 429 responses to inference requests on one listed AI host in five minutes.
-
-index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
-| where http_method="POST" AND match(url, "(?i)^[^?#]*\/(v1\/(chat\/completions|responses|messages|completions)|[^\/?#]+:(streamGenerateContent|generateContent))\/?(\?|$)")
-| bin _time span=5m
-| stats dc(id) as metric_val by _time, user
-| where metric_val >= 30
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND (isnotnull(d_ref_ai_llm_hosts) AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_ref_ai_llm_hosts) AND match(d_ref_ai_llm_hosts, "(?i)^true$")) AND (isnotnull(d_network_http_method) AND match(d_network_http_method, "^POST$")) AND (isnotnull(d_network_http_response_code) AND tonumber(d_network_http_response_code) = 429) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)^[^?#]*/(v1/(chat/completions|responses|messages|completions)|[^/?#]+:(streamGenerateContent|generateContent))/?(\\?|$)")))))
+| table _time d_source d_body

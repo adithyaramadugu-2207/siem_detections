@@ -1,7 +1,13 @@
-// Description: Detects explorer.exe initiating outbound SMB (445/139) connections to external IPs for NTLMv2 coercion (CVE-2026-32202).
-// CVE: CVE-2026-32202
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-32202
-// MITRE ATT&CK: T1187, T1211
-// Severity: CRITICAL
+// Description: Windows Explorer initiates SMB outside private and local IPv4 ranges. Investigate as partial evidence. Check approved hosted SMB shares and look for NTLM authentication. A connection alone cannot establish credential disclosure.
+// CVE: No specific CVE mapped
+// Rule name: Windows Explorer initiates SMB outside private and local IPv4 ranges
+// Severity: HIGH
+// MITRE ATT&CK: T1187
+// Enterprise visibility: Partial
+// Prerequisites: Windows outbound IPv4 socket events with initiating process, hostname, destination IP and port.
+// Related YARA-L rule: windows_shell_explorer_external_smb_coercion
 
-ObjectType = "Network" AND EventType = "IP Connect" AND SrcProcName = "explorer.exe" AND DstPort In (445, 139) AND NOT (DstIP StartsWith "10." OR DstIP StartsWith "192.168." OR DstIP StartsWith "127.")
+ObjectType = "Network" AND EventType = "IP Connect"
+AND SrcProcName In ("explorer.exe") AND DstPort In (445, 139)
+AND DstIP ContainsCIS "." AND NOT (DstIP ContainsCIS ":")
+AND NOT (DstIP StartsWith "10." OR DstIP StartsWith "127." OR DstIP StartsWith "169.254." OR DstIP StartsWith "192.168." OR DstIP StartsWith "172.16." OR DstIP StartsWith "172.17." OR DstIP StartsWith "172.18." OR DstIP StartsWith "172.19." OR DstIP StartsWith "172.20." OR DstIP StartsWith "172.21." OR DstIP StartsWith "172.22." OR DstIP StartsWith "172.23." OR DstIP StartsWith "172.24." OR DstIP StartsWith "172.25." OR DstIP StartsWith "172.26." OR DstIP StartsWith "172.27." OR DstIP StartsWith "172.28." OR DstIP StartsWith "172.29." OR DstIP StartsWith "172.30." OR DstIP StartsWith "172.31.")

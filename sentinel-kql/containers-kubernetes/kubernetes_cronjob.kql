@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/containers-kubernetes/kubernetes_cronjob.yaral
-// Severity: HIGH | MITRE ATT&CK: T1053.007 | Placement: SIEM Only
-// Description: A non-deployer creates a scheduled workload in a Kubernetes system namespace.
-
-CommonSecurityLog
-| where EventID =~ "create"
-| where DeviceAction =~ "ALLOW"
-| where (RequestURL matches regex @"(?i)^\/apis\/batch\/v1\/namespaces\/kube-system\/cronjobs(\?|$)")
-| where (RequestURL matches regex @"(?i)[?&]dryRun=")
-| project TimeGenerated, AccountName
+// Family: kubernetes_cronjob
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.system_workload_deployers"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^KUBERNETES_AUDIT$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^create$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @"^/apis/batch/v1/namespaces/kube-system/cronjobs(\?|$)")) and not((isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @"[?&]dryRun="))) and (isnotempty(tostring(evt["ref.system_workload_deployers"])) and (tostring(evt["ref.system_workload_deployers"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

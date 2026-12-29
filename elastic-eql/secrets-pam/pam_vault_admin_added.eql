@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/secrets-pam/pam_vault_admin_added.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098 | Placement: SIEM Only
-// Description: pam vault admin added
-
-// Elastic KQL
-message: /(add.*member.*vault admins|vault admins.*member added)/
+FROM dac-normalized-*
+| GROK d_metadata_id """(?<hit0>.+)"""
+| GROK d_metadata_log_type """(?<hit1>(?i)^CYBERARK_PAM$)"""
+| GROK d_metadata_description """(?<hit2>(?i)(add.*member.*vault admins|vault admins.*member added))"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

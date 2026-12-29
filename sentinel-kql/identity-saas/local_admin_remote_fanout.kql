@@ -1,10 +1,6 @@
-// Source YARA-L: google-secops-yaral/identity-saas/local_admin_remote_fanout.yaral
-// Severity: HIGH | MITRE ATT&CK: T1078.003 | Placement: SIEM Only
-// Description: One client successfully uses local administrator identities on three member computers in five minutes.
-
-SecurityEvent
-| where EventID =~ "4624"
-| where (AdditionalExtensions matches regex @"(?i)^LogonType=(3|10) AccountScope=Local IsAdmin=true$")
-| where TargetUserName !~ ""
-| summarize MetricVal = dcount(RemoteComputerName) by SrcIpAddr, bin(TimeGenerated, 5m)
-| where MetricVal >= 3
+// Candidates only. Run events.py finish local_admin_remote_fanout
+// Family: local_admin_remote_fanout
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.admin_management_ips"])) and isnotempty(tostring(evt["ref.windows_member_hosts"])) and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^WINEVTLOG$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^4624$")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"^LogonType=(3|10) AccountScope=Local IsAdmin=true$")) and (isnotempty(tostring(evt["ref.windows_member_hosts"])) and (tostring(evt["ref.windows_member_hosts"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.admin_management_ips"])) and (tostring(evt["ref.admin_management_ips"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

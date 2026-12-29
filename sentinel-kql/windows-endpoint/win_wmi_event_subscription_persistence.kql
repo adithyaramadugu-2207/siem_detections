@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/win_wmi_event_subscription_persistence.yaral
-// Severity: HIGH | MITRE ATT&CK: T1546.003 | Placement: SIEM + EDR
-// Description: WMI Event Subscription Persistence
-
-DeviceProcessEvents
-| where (ProcessCommandLine matches regex @"(?i)(CommandLineEventConsumer|__EventFilter|__FilterToConsumerBinding)")
-| where (InitiatingProcessFolderPath matches regex @"(?i)wmiprvse\.exe$")
-| where (FolderPath matches regex @"(?i)(cmd|powershell|mshta|wscript)\.exe$")
-| project TimeGenerated, DeviceName
+// Family: win_wmi_event_subscription_persistence
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and ((isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)(CommandLineEventConsumer|__EventFilter|__FilterToConsumerBinding)")) or ((isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)wmiprvse\.exe$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(cmd|powershell|mshta|wscript)\.exe$"))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

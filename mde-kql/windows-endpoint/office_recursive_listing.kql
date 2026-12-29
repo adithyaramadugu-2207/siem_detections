@@ -1,12 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/office_recursive_listing.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1083 | Placement: SIEM + EDR
-// Description: Office references a recursive bare directory listing under the public profile.
-
+// Family: office_recursive_listing
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])cmd\.exe$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)dir\s+")
-| where (ProcessCommandLine matches regex @"(?i)\/s")
-| where (ProcessCommandLine matches regex @"(?i)\/b")
-| where (ProcessCommandLine matches regex @"(?i)\\Users\\Public")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\cmd.exe") and ((iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "\\winword.exe") or (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "\\excel.exe") or (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "\\powerpnt.exe") or (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "\\outlook.exe")) and ((ProcessCommandLine contains "dir ") and (ProcessCommandLine contains "/s") and (ProcessCommandLine contains "/b") and (ProcessCommandLine contains "\\Users\\Public")))

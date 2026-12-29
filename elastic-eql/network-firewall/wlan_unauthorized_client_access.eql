@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/network-firewall/wlan_unauthorized_client_access.yaral
-// Severity: HIGH | MITRE ATT&CK: T1669 | Placement: SIEM Only
-// Description: An unauthorized device authenticates to a corporate wireless network and receives a production address.
-
-// Elastic EQL
-network where event.code == "WirelessLease" and AdditionalExtensions == "corporate" and AdditionalExtensions == "success" and AdditionalExtensions == "unauthorized" and AdditionalExtensions == "production" and (mac regex "(?i).*.+.*") and (source.ip regex "(?i).*.+.*")
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^WirelessLease$)"""
+| GROK d_networkscope """(?<hit1>(?i)^corporate$)"""
+| GROK d_authentication """(?<hit2>(?i)^success$)"""
+| GROK d_deviceapproval """(?<hit3>(?i)^unauthorized$)"""
+| GROK d_leasescope """(?<hit4>(?i)^production$)"""
+| GROK d_clientmac """(?<hit5>.+)"""
+| GROK d_leaseip """(?<hit6>.+)"""
+| WHERE (d_source == "network.wlan" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_networkscope IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_authentication IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_deviceapproval IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_leasescope IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_clientmac IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_leaseip IS NOT NULL) AND (hit6 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

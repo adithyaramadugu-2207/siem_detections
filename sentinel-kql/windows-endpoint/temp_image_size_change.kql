@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/temp_image_size_change.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1027.001 | Placement: SIEM + EDR
-// Description: The filesystem utility requests a size change for an executable in user temporary storage.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])fsutil\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)file\s+seteof")
-| where (ProcessCommandLine matches regex @"(?i)\\AppData\\Local\\Temp")
-| where (ProcessCommandLine matches regex @"(?i)\.exe\s+")
-| project TimeGenerated, DeviceName
+// Family: temp_image_size_change
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\fsutil\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)file seteof")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\\AppData\\Local\\Temp")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\.exe ")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

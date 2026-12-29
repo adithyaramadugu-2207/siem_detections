@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/identity-saas/idp_ad_domain_admin_group_addition.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098.007 | Placement: SIEM Only
-// Description: Active Directory Domain/Enterprise Admins Group Addition
-
-SigninLogs
-| where (EventID matches regex @"(?i)(4728|4732|4756)")
-| where (group_display_name matches regex @"(?i)(Domain Admins|Enterprise Admins|Schema Admins|Administrators)")
-| project TimeGenerated, id
+// Family: idp_ad_domain_admin_group_addition
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(4728|4732|4756)")) and (isnotempty(tostring(evt["target.group.group_display_name"])) and (tostring(evt["target.group.group_display_name"]) matches regex @"(?i)(Domain Admins|Enterprise Admins|Schema Admins|Administrators)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

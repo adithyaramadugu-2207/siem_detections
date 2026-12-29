@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/safeboot_config.yaral
-// Severity: HIGH | MITRE ATT&CK: T1688 | Placement: SIEM + EDR
-// Description: Boot configuration requests minimal Safe Mode.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])bcdedit\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\/set")
-| where (ProcessCommandLine matches regex @"(?i)safeboot")
-| where (ProcessCommandLine matches regex @"(?i)minimal")
-| project TimeGenerated, DeviceName
+// Family: safeboot_config
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])bcdedit\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)/set")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)safeboot")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)minimal"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

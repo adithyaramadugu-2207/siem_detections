@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/udev_rule_copy.yaral
-// Severity: HIGH | MITRE ATT&CK: T1546.017 | Placement: SIEM + EDR
-// Description: Linux copy references a temporary file and a udev rule directory.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])cp$")
-| where (ProcessCommandLine matches regex @"(?i)\")
-| where (ProcessCommandLine matches regex @"(?i)\.rules")
-| where (ProcessCommandLine matches regex @"(?i)\/etc\/udev\/rules\.d")
-| project TimeGenerated, DeviceName
+// Family: udev_rule_copy
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])cp$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)/tmp/")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\.rules")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)/etc/udev/rules\.d"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

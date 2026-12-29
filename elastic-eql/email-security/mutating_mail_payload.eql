@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/email-security/mutating_mail_payload.yaral
-// Severity: HIGH | MITRE ATT&CK: T1027.014 | Placement: SIEM Only
-// Description: Delivered variants change executable code while preserving a malicious execution trace.
-
-// Elastic KQL
-event.code: "AttachmentCluster" AND product_log_id: /.+/ AND AdditionalExtensions: "malicious" AND AdditionalExtensions: "equivalent" AND AdditionalExtensions: "executable_code" AND AdditionalExtensions: /^([3-9]|[1-9][0-9]+)$/ AND AdditionalExtensions: /^([2-9]|[1-9][0-9]+)$/
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^AttachmentCluster$)"""
+| GROK d_evidenceid """(?<hit1>.+)"""
+| GROK d_familyverdict """(?<hit2>(?i)^malicious$)"""
+| GROK d_executiontrace """(?<hit3>(?i)^equivalent$)"""
+| GROK d_changedregion """(?<hit4>(?i)^executable_code$)"""
+| GROK d_distinctbuilds """(?<hit5>^([3-9]|[1-9][0-9]+)$)"""
+| GROK d_distinctrecipients """(?<hit6>^([2-9]|[1-9][0-9]+)$)"""
+| WHERE (d_source == "evidence_attachmentcluster" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_evidenceid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_familyverdict IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_executiontrace IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_changedregion IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_distinctbuilds IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_distinctrecipients IS NOT NULL) AND (hit6 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/network-firewall/fw_inbound_rdp_smb_exposed_internet.yaral
-// Severity: HIGH | MITRE ATT&CK: T1021 | Placement: SIEM Only
-// Description: Inbound Internet Connection Allowed to RDP/SMB/WinRM
-
-CommonSecurityLog
-| where CommunicationDirection =~ "INBOUND"
-| where DeviceAction =~ "ALLOW"
-| where SrcIpAddr !~ ""
-| where ipv4_is_in_range(SrcIpAddr, "10.0.0.0/8")
-| project TimeGenerated, DstIpAddr
+// Family: fw_inbound_rdp_smb_exposed_internet
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "firewall.network_connection" and (((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^INBOUND$")) and ((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 445) or (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 3389) or (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 5985) or (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 5986)) and (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["target.ip"])) and (tostring(evt["target.ip"]) matches regex @".+"))) and not(((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @"^10\.")) or (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @"^172\.(1[6-9]|2[0-9]|3[01])\.")) or (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @"^192\.168\."))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

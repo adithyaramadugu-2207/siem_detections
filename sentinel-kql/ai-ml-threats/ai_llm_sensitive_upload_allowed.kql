@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_llm_sensitive_upload_allowed.yaral
-// Severity: HIGH | MITRE ATT&CK: T1567 | Placement: SIEM Only
-// Description: A DLP policy matched sensitive content in an allowed upload to an LLM host.
-
-CommonSecurityLog
-| where (RequestMethod matches regex @"(?i)^(POST|PUT|PATCH)$")
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, RemoteComputerName
+// Family: ai_llm_sensitive_upload_allowed
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "ai_ml.audit" and (isnotempty(tostring(evt["ref.ai_llm_hosts"])) and isnotempty(tostring(evt["ref.ai_sensitive_dlp_rules"])) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and ((isnotempty(tostring(evt["network.http.method"])) and (tostring(evt["network.http.method"]) matches regex @"(?i)^POST$")) or (isnotempty(tostring(evt["network.http.method"])) and (tostring(evt["network.http.method"]) matches regex @"(?i)^PUT$")) or (isnotempty(tostring(evt["network.http.method"])) and (tostring(evt["network.http.method"]) matches regex @"(?i)^PATCH$"))) and (isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.ai_llm_hosts"])) and (tostring(evt["ref.ai_llm_hosts"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.ai_sensitive_dlp_rules"])) and (tostring(evt["ref.ai_sensitive_dlp_rules"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

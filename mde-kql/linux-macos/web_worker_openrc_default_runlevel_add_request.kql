@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/web_worker_openrc_default_runlevel_add_request.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1547 | Placement: SIEM + EDR
-// Description: A web worker launches rc-update to request an OpenRC service addition to the default runlevel. Verify the resulting state and review the initiating process and user.
-
+// Family: web_worker_openrc_default_runlevel_add_request
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|\/)rc-update$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)(^|\/)(nginx|httpd|apache2|php-fpm)$")
-| where (ProcessCommandLine matches regex @"(?i) default")
-| where (ProcessCommandLine matches regex @"(?i) add ")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "/rc-update") and ((ProcessCommandLine contains " add ") and (ProcessCommandLine contains " default")) and ((iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "/nginx") or (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "/httpd") or (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "/apache2") or (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) endswith "/php-fpm")))

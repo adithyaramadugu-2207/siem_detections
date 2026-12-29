@@ -1,11 +1,3 @@
--- Source YARA-L: google-secops-yaral/linux-macos/hidden_local_account.yaral
--- Severity: HIGH | MITRE ATT&CK: T1564.002 | Placement: SIEM + EDR
--- Description: Directory Service marks a local account as hidden.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])dscl$.*'
-  AND "CommandLine" IMATCHES '.*\s+-create\s+.*'
-  AND "CommandLine" IMATCHES '.*\.*'
-  AND "CommandLine" IMATCHES '.*IsHidden\s+1.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'macos.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:/dscl$).*')) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?: -create ).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:/Users/).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:IsHidden 1).*')))))

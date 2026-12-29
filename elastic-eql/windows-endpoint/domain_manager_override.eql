@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/domain_manager_override.yaral
-// Severity: HIGH | MITRE ATT&CK: T1574.014 | Placement: SIEM + EDR
-// Description: Environment utility persists a machine-wide .NET domain manager assembly override.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])setx\.exe$.*") and (process.command_line regex "(?i).*APPDOMAIN_MANAGER_ASM.*") and (process.command_line regex "(?i).*\s+\/M.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])setx\.exe$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)APPDOMAIN_MANAGER_ASM)"""
+| GROK d_target_process_command_line """(?<hit4>(?i)\s+/M)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit4 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

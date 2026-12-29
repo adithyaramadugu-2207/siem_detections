@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/office_domain_accounts.yaral
-// Severity: HIGH | MITRE ATT&CK: T1087.002 | Placement: SIEM + EDR
-// Description: Office invokes a domain account operation using Net.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])net\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*\s+user\s+.*") and (process.command_line regex "(?i).*\/domain.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\net\.exe$)"""
+| GROK d_parentimage """(?<hit1>(?i)\\winword\.exe$)"""
+| GROK d_parentimage """(?<hit2>(?i)\\excel\.exe$)"""
+| GROK d_parentimage """(?<hit3>(?i)\\powerpnt\.exe$)"""
+| GROK d_parentimage """(?<hit4>(?i)\\outlook\.exe$)"""
+| GROK d_commandline """(?<hit5>(?i) user )"""
+| GROK d_commandline """(?<hit6>(?i)/domain)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_parentimage IS NOT NULL) AND (hit1 IS NOT NULL)) OR ((d_parentimage IS NOT NULL) AND (hit2 IS NOT NULL)) OR ((d_parentimage IS NOT NULL) AND (hit3 IS NOT NULL)) OR ((d_parentimage IS NOT NULL) AND (hit4 IS NOT NULL))) AND (((d_commandline IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit6 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

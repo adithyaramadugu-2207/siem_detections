@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/automated_unchallenged_login.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1696.002 | Placement: SIEM Only
-// Description: Automated sign-in succeeds without a challenge required by site policy and with inconsistent browser signals.
-
-// Elastic EQL
-network where event.code == "ChallengeReview" and (product_log_id regex "(?i).*.+.*") and AdditionalExtensions == "challenge" and AdditionalExtensions == "NOCAPTCHA" and AdditionalExtensions == "AUTOMATION" and AdditionalExtensions == "mismatch" and AdditionalExtensions == "none" and AdditionalExtensions == "success"
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^ChallengeReview$)"""
+| GROK d_evidenceid """(?<hit1>.+)"""
+| GROK d_expectedpolicy """(?<hit2>(?i)^challenge$)"""
+| GROK d_challenge """(?<hit3>(?i)^NOCAPTCHA$)"""
+| GROK d_reason """(?<hit4>(?i)^AUTOMATION$)"""
+| GROK d_browserconsistency """(?<hit5>(?i)^mismatch$)"""
+| GROK d_exemption """(?<hit6>(?i)^none$)"""
+| GROK d_loginresult """(?<hit7>(?i)^success$)"""
+| WHERE (d_source == "evidence_challengereview" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_evidenceid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_expectedpolicy IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_challenge IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_reason IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_browserconsistency IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_exemption IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_loginresult IS NOT NULL) AND (hit7 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

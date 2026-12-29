@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/downloaded_console.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1218.014 | Placement: SIEM + EDR
-// Description: Management console receives a downloaded snap-in document.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])mmc\.exe$.*") and (process.command_line regex "(?i).*\\Downloads\\.*") and (process.command_line regex "(?i).*\.msc.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\mmc\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i)\\Downloads\\)"""
+| GROK d_commandline """(?<hit2>(?i)\.msc)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

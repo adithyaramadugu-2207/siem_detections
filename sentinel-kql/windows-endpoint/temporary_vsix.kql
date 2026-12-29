@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/temporary_vsix.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1176.002 | Placement: SIEM + EDR
-// Description: VS Code requests a forced extension install from a temporary VSIX package.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])code\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)--install-extension")
-| where (ProcessCommandLine matches regex @"(?i)\\Temp\\")
-| where (ProcessCommandLine matches regex @"(?i)\.vsix\b")
-| where (ProcessCommandLine matches regex @"(?i)--force")
-| project TimeGenerated, DeviceName
+// Family: temporary_vsix
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])code\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)--install-extension")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\\Temp\\")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\.vsix\b")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)--force"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

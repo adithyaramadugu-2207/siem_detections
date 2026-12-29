@@ -1,9 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/control_public_applet.yaral
-// Severity: HIGH | MITRE ATT&CK: T1218.002 | Placement: SIEM + EDR
-// Description: Control Panel opens an applet from a public profile.
-
+// Family: control_public_applet
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])control\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\\Users\\Public\\")
-| where (ProcessCommandLine matches regex @"(?i)\.cpl")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\control.exe") and ((ProcessCommandLine contains "\\Users\\Public\\") and (ProcessCommandLine contains ".cpl")))

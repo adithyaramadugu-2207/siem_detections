@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_appliance_crash_followed_by_egress.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: VPN Appliance Daemon Crash Followed by Outbound Egress
-
-// Elastic KQL
-observer.product: /GlobalProtect|NetScaler|ASA|FTD|FortiOS|Ivanti/ AND message: /(crash|traceback|segmentation|core dump|reload)/ AND network.direction: "OUTBOUND"
+FROM dac-normalized-*
+| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)GlobalProtect|NetScaler|ASA|FTD|FortiOS|Ivanti)"""
+| GROK d_metadata_description """(?<hit2>(?i)(crash|traceback|segmentation|core dump|reload))"""
+| GROK d_metadata_event_type """(?<hit3>(?i)^NETWORK_CONNECTION$)"""
+| GROK d_network_direction """(?<hit4>(?i)^OUTBOUND$)"""
+| WHERE ((d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit2 IS NOT NULL)))) OR (d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_network_direction IS NOT NULL) AND (hit4 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

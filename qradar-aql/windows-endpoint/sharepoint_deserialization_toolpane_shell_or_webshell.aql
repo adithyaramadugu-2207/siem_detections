@@ -1,9 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/sharepoint_deserialization_toolpane_shell_or_webshell.yaral
--- Severity: CRITICAL | MITRE ATT&CK: T1505.003 | Placement: SIEM + EDR
--- Description: IIS worker writes or modifies a script or library in a SharePoint path.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "ParentImage" IMATCHES '.*w3wp\.exe$.*'
-  AND "TargetFilename" IMATCHES '.*(_layouts|Web ?Server ?Extensions|SharePoint).*\.(aspx|ashx|asmx|dll|ps1|asax)$.*'
-LAST 10 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^FILE_MODIFICATION$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^FILE_CREATION$).*'))) AND (("d_principal_process_file_full_path" IS NOT NULL) AND ("d_principal_process_file_full_path" IMATCHES '.*(?:w3wp\.exe$).*')) AND (("d_target_file_full_path" IS NOT NULL) AND ("d_target_file_full_path" IMATCHES '.*(?:(_layouts|Web ?Server ?Extensions|SharePoint).*\.(aspx|ashx|asmx|dll|ps1|asax)$).*')))))

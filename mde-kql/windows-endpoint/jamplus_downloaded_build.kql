@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/jamplus_downloaded_build.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1127.003 | Placement: SIEM + EDR
-// Description: Jam receives a downloaded build definition through a file argument.
-
+// Family: jamplus_downloaded_build
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])jam\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\s+-f\s+")
-| where (ProcessCommandLine matches regex @"(?i)\\Downloads")
-| where (ProcessCommandLine matches regex @"(?i)\.jam")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\jam.exe") and ((ProcessCommandLine contains " -f ") and (ProcessCommandLine contains "\\Downloads") and (ProcessCommandLine contains ".jam")))

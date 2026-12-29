@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/fortinet_cw_acd_rce.yaral
-// Severity: CRITICAL | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: fortinet cw acd rce
-
-index=* (sourcetype="pan:traffic" OR sourcetype="cisco:*" OR sourcetype="netflow")
-| where vendor="Fortinet" AND match(_raw, "(?i)cw_acd.*(crash|segmentation|signal|restart|terminated)") AND direction="OUTBOUND"
-| bin _time span=30m
-| stats count as event_count values(_raw) as samples by _time, src_ip
-| where event_count >= 2
+index=detections sourcetype=dac:normalized
+| where ((d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_vendor_name) AND match(d_metadata_vendor_name, "^Fortinet$")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)cw_acd.*(crash|segmentation|signal|restart|terminated)")))) OR (d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_CONNECTION$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^OUTBOUND$")) AND NOT ((isnotnull(d_target_port) AND tonumber(d_target_port) = 53)) AND NOT ((isnotnull(d_target_port) AND tonumber(d_target_port) = 123)))))
+| table _time d_source d_body

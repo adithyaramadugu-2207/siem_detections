@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/user_settings_redirect.yaral
-// Severity: HIGH | MITRE ATT&CK: T1548.002 | Placement: SIEM + EDR
-// Description: A per-user Settings handler points to PowerShell.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])reg\.exe$") AND match(process, "(?i)\s+add\s+") AND match(process, "(?i)HKCU\\Software\\Classes\\ms-settings\\shell\\open\\command") AND match(process, "(?i)\s+\/ve\s+") AND match(process, "(?i)\s+\/d\s+") AND match(process, "(?i)powershell\.exe")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(^|[\\\\/])reg\\.exe$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)\\s+add\\s+")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)HKCU\\\\Software\\\\Classes\\\\ms-settings\\\\shell\\\\open\\\\command")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)\\s+/ve\\s+")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)\\s+/d\\s+")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)powershell\\.exe"))))
+| table _time d_source d_body

@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/identity-saas/idp_mfa_method_removed_or_disabled.yaral
-// Severity: HIGH | MITRE ATT&CK: T1556.006 | Placement: SIEM Only
-// Description: MFA Method Removed or Disabled for User Account
-
-// Elastic KQL
-observer.product: /Entra|Azure AD|Okta|Duo/ AND message: /(Disable.*MFA|Delete.*authentication method|Remove.*factor|MFA disabled)/
+FROM dac-normalized-*
+| GROK d_target_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)Entra|Azure AD|Okta|Duo)"""
+| GROK d_metadata_description """(?<hit2>(?i)(Disable.*MFA|Delete.*authentication method|Remove.*factor|MFA disabled))"""
+| WHERE (d_source == "udm.normalized" AND (((d_target_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

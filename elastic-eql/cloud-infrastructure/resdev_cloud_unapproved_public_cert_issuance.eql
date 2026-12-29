@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/resdev_cloud_unapproved_public_cert_issuance.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: Cloud certificate request or import.
-
-// Elastic KQL
-observer.vendor: /Amazon|Microsoft|Google/ AND event.code: /(RequestCertificate|ImportCertificate|CertificateCreate|CreateCertificate)/
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_vendor_name """(?<hit1>(?i)Amazon|Microsoft|Google)"""
+| GROK d_metadata_product_event_type """(?<hit2>(?i)(RequestCertificate|ImportCertificate|CertificateCreate|CreateCertificate))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_vendor_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

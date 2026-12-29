@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/chromium_interpreter_loader_or_curl_child.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1203 | Placement: SIEM + EDR
-// Description: Chromium browser launches a command interpreter, script host, DLL loader or curl. Check browser extensions and protocol handlers before attributing exploitation.
-
-DeviceProcessEvents
-| where (InitiatingProcessFolderPath matches regex @"(?i)(chrome|msedge|brave)(\.exe)?$")
-| where (FolderPath matches regex @"(?i)(cmd\.exe|powershell\.exe|pwsh\.exe|mshta\.exe|rundll32\.exe|wscript\.exe|\/bin\/sh|\/bin\/bash|curl)$")
-| project TimeGenerated, DeviceName
+// Family: chromium_interpreter_loader_or_curl_child
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)(chrome|msedge|brave)(\.exe)?$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(cmd\.exe|powershell\.exe|pwsh\.exe|mshta\.exe|rundll32\.exe|wscript\.exe|/bin/sh|/bin/bash|curl)$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

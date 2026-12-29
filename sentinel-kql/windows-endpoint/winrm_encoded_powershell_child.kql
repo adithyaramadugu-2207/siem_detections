@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/winrm_encoded_powershell_child.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1021.006 | Placement: SIEM + EDR
-// Description: The WinRM provider host launches PowerShell with an encoded command.
-
-DeviceProcessEvents
-| where (InitiatingProcessFolderPath matches regex @"(?i)(^|[\\\/])wsmprovhost\.exe$")
-| where (FolderPath matches regex @"(?i)(^|[\\\/])(powershell|pwsh)\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\s-(enc|encodedcommand)\s+[a-z0-9+\/]{20,}")
-| project TimeGenerated, DeviceName
+// Family: winrm_encoded_powershell_child
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)(^|[\\/])wsmprovhost\.exe$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])(powershell|pwsh)\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\s-(enc|encodedcommand)\s+[a-z0-9+/]{20,}"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

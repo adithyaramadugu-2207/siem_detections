@@ -1,9 +1,10 @@
-// Source YARA-L: google-secops-yaral/identity-saas/rdp_success_fanout.yaral
-// Severity: HIGH | MITRE ATT&CK: T1021.001 | Placement: SIEM Only
-// Description: One account and IP establish remote interactive logons to four Windows hosts.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-windows.security*
-| WHERE event.code == "4624" AND (message RLIKE "(?i).*\bLogonType\s*[:=]\s*10\b.*") AND source.ip != "-" AND destination.domain != ""
-| STATS metric_val = COUNT_DISTINCT(destination.domain) BY user.target.name, bucket = DATE_TRUNC(10 minutes, @timestamp)
-| WHERE metric_val >= 4
+FROM dac-normalized-*
+| GROK d_target_user_userid """(?<hit0>.+)"""
+| GROK d_principal_ip """(?<hit1>.+)"""
+| GROK d_metadata_log_type """(?<hit2>(?i)^WINEVTLOG$)"""
+| GROK d_metadata_product_event_type """(?<hit3>^4624$)"""
+| GROK d_metadata_description """(?<hit4>(?i)\bLogonType\s*[:=]\s*10\b)"""
+| GROK d_principal_ip """(?<hit5>^-$)"""
+| GROK d_target_hostname """(?<hit6>.+)"""
+| WHERE (d_source == "udm.normalized" AND (((d_target_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_ip IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit4 IS NOT NULL)) AND NOT (((d_principal_ip IS NOT NULL) AND (hit5 IS NOT NULL))) AND ((d_target_hostname IS NOT NULL) AND (hit6 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

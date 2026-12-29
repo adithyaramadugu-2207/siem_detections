@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/hidden_local_account.yaral
-// Severity: HIGH | MITRE ATT&CK: T1564.002 | Placement: SIEM + EDR
-// Description: Directory Service marks a local account as hidden.
-
+// Family: hidden_local_account
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])dscl$")
-| where (ProcessCommandLine matches regex @"(?i)\s+-create\s+")
-| where (ProcessCommandLine matches regex @"(?i)\")
-| where (ProcessCommandLine matches regex @"(?i)IsHidden\s+1")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "/dscl") and ((ProcessCommandLine contains " -create ") and (ProcessCommandLine contains "/Users/") and (ProcessCommandLine contains "IsHidden 1")))

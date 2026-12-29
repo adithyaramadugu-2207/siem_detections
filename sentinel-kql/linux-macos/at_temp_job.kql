@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/at_temp_job.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1053.002 | Placement: SIEM + EDR
-// Description: A one-time scheduler reads a temporary job file for immediate or relative execution.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])at$")
-| where (ProcessCommandLine matches regex @"(?i)\s-f\s+\")
-| where (ProcessCommandLine matches regex @"(?i)\s+now")
-| project TimeGenerated, DeviceName
+// Family: at_temp_job
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])at$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\s-f\s+/tmp/")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\s+now"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

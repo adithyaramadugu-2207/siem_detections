@@ -1,7 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/adcs_certipy_certify_enumeration.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1649 | Placement: SIEM + EDR
-// Description: Certificate services enumeration or tooling in process arguments.
-
+// Family: adcs_certipy_certify_enumeration
 DeviceProcessEvents
-| where (ProcessCommandLine matches regex @"(?i)(Certify\.exe|certipy|ForgeCert|certutil.*-template|certutil.*-ca)")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (ProcessCommandLine matches regex @"(?i)(Certify\.exe|certipy|ForgeCert|certutil.*-template|certutil.*-ca)"))

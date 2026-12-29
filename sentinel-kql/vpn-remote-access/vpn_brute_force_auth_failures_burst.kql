@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_brute_force_auth_failures_burst.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1110 | Placement: SIEM Only
-// Description: VPN Gateway Password Spray / Brute-Force Burst
-
-CommonSecurityLog
-| where (DeviceProduct matches regex @"(?i)GlobalProtect|NetScaler|AnyConnect|FortiGate|Ivanti")
-| where DeviceAction =~ "BLOCK"
-| summarize MetricVal = count() by SrcIpAddr, bin(TimeGenerated, 15m)
-| where MetricVal >= 10
+// Candidates only. Run events.py finish vpn_brute_force_auth_failures_burst
+// Family: vpn_brute_force_auth_failures_burst
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "vpn.authentication" and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)GlobalProtect|NetScaler|AnyConnect|FortiGate|Ivanti")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^BLOCK$")) and (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

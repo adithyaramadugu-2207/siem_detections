@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/public_path_prepend.yaral
-// Severity: HIGH | MITRE ATT&CK: T1574.007 | Placement: SIEM + EDR
-// Description: Environment utility places a public user subdirectory first in the machine search path.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])setx\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\sPATH\s+\"?C:\\Users\\Public\\[^;\"]+;")
-| where (ProcessCommandLine matches regex @"(?i)C:\\Users\\Public")
-| where (ProcessCommandLine matches regex @"(?i)\s+\/M")
-| project TimeGenerated, DeviceName
+// Family: public_path_prepend
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])setx\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\sPATH\s+""?C:\\Users\\Public\\[^;""]+;")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)C:\\Users\\Public")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\s+/M"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_ot_ics_algorithmic_control_loop_anomaly.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: A source sends at least 20 industrial write or setpoint events to an inventoried controller.
-
-CommonSecurityLog
-| where (AdditionalExtensions matches regex @"(?i)(modbus|dnp3|s7comm|opc.?ua|enip).*(write.{0,25}(coil|register|value)|modify.{0,16}setpoint|setpoint.{0,16}write)")
-| summarize MetricVal = count() by SrcIpAddr, bin(TimeGenerated, 5m)
-| where MetricVal >= 20
+// Candidates only. Run events.py finish ai_ot_ics_algorithmic_control_loop_anomaly
+// Family: ai_ot_ics_algorithmic_control_loop_anomaly
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.ai_ot_controller_ips"])) and ((isnotempty(tostring(evt["target.ip"])) and (tostring(evt["target.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.ai_ot_controller_ips"])) and (tostring(evt["ref.ai_ot_controller_ips"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)(modbus|dnp3|s7comm|opc.?ua|enip).*(write.{0,25}(coil|register|value)|modify.{0,16}setpoint|setpoint.{0,16}write)")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/linux-macos/linux_temp_or_home_parent_root_shell_or_python.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1059 | Placement: SIEM + EDR
-// Description: A process under a temporary or home directory launches a Linux shell or Python as root. Verify parent privileges and how the child obtained root access.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(parent_process, "(?i)^\/(tmp|dev\/shm|var\") AND match(parent_process, "(?i)(sudo|su|pkexec)$") AND target_user="root" AND match(process_path, "(?i)\/(sh|bash|dash|zsh|python3?)$")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_principal_process_file_full_path) AND match(d_principal_process_file_full_path, "^/(tmp|dev/shm|var/tmp|home)/")) AND NOT ((isnotnull(d_principal_process_file_full_path) AND match(d_principal_process_file_full_path, "(sudo|su|pkexec)$"))) AND (isnotnull(d_target_user_userid) AND match(d_target_user_userid, "^root$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "/(sh|bash|dash|zsh|python3?)$"))))
+| table _time d_source d_body

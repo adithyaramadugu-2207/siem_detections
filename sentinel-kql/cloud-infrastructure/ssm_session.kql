@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/ssm_session.yaral
-// Severity: HIGH | MITRE ATT&CK: T1021.008 | Placement: SIEM Only
-// Description: An unapproved principal opens a Systems Manager session to a protected instance.
-
-AWSCloudTrail
-| where Application =~ "ssm.amazonaws.com"
-| where EventID =~ "StartSession"
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, AccountName
+// Family: ssm_session
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.authorized_ssm_operators"])) and isnotempty(tostring(evt["ref.protected_ssm_instances"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^AWS_CLOUDTRAIL$")) and (isnotempty(tostring(evt["target.application"])) and (tostring(evt["target.application"]) matches regex @"^ssm\.amazonaws\.com$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^StartSession$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["ref.protected_ssm_instances"])) and (tostring(evt["ref.protected_ssm_instances"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.authorized_ssm_operators"])) and (tostring(evt["ref.authorized_ssm_operators"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

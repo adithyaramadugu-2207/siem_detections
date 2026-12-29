@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/privileged_applescript_temp.yaral
-// Severity: HIGH | MITRE ATT&CK: T1548.004 | Placement: SIEM + EDR
-// Description: AppleScript requests administrator privileges for a shell action referencing a temporary path.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])osascript$")
-| where (ProcessCommandLine matches regex @"(?i)do\s+shell\s+script")
-| where (ProcessCommandLine matches regex @"(?i)with\s+administrator\s+privileges")
-| where (ProcessCommandLine matches regex @"(?i)\")
-| project TimeGenerated, DeviceName
+// Family: privileged_applescript_temp
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])osascript$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)do\s+shell\s+script")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)with\s+administrator\s+privileges")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)/tmp/"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

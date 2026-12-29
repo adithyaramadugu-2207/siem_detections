@@ -1,10 +1,3 @@
--- Source YARA-L: google-secops-yaral/identity-saas/directory_replica_creation.yaral
--- Severity: HIGH | MITRE ATT&CK: T1207 | Placement: SIEM Only
--- Description: An unexpected principal creates a directory replication settings object on a domain controller.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "ObjectName", sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = '5137'
-  AND UTF8(payload) IMATCHES '.*(^|\s)ObjectClass=nTDSDSA(\s|$).*'
-  AND "ObjectName" IMATCHES '.*^CN=NTDS Settings,CN=.+,CN=Servers,CN=.+,CN=Sites,CN=Configuration,.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND (("d_ref_domain_controllers" IS NOT NULL) AND ("d_ref_replica_provisioners" IS NOT NULL) AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_target_resource_name" IS NOT NULL) AND ("d_target_resource_name" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^WINEVTLOG$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^5137$).*')) AND (("d_ref_domain_controllers" IS NOT NULL) AND ("d_ref_domain_controllers" IMATCHES '.*(?:^true$).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:(^|\s)ObjectClass=nTDSDSA(\s|$)).*')) AND (("d_target_resource_name" IS NOT NULL) AND ("d_target_resource_name" IMATCHES '.*(?:^CN=NTDS Settings,CN=.+,CN=Servers,CN=.+,CN=Sites,CN=Configuration,).*')) AND (("d_ref_replica_provisioners" IS NOT NULL) AND ("d_ref_replica_provisioners" IMATCHES '.*(?:^false$).*')))))

@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/db_new_sysadmin_or_superuser_created.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1136, T1098 | Placement: SIEM Only
-// Description: Database Sysadmin / Superuser Account Created
-
-CommonSecurityLog
-| where (DeviceProduct matches regex @"(?i)SQL Server|Oracle|PostgreSQL|MySQL")
-| where (AdditionalExtensions matches regex @"(?i)(CREATE LOGIN|ALTER ROLE.*sysadmin|GRANT ALL PRIVILEGES|CREATE ROLE.*SUPERUSER)")
-| project TimeGenerated, id
+// Family: db_new_sysadmin_or_superuser_created
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)SQL Server|Oracle|PostgreSQL|MySQL")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)(CREATE LOGIN|ALTER ROLE.*sysadmin|GRANT ALL PRIVILEGES|CREATE ROLE.*SUPERUSER)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

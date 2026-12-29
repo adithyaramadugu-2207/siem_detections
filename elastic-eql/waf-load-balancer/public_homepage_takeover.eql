@@ -1,6 +1,12 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/public_homepage_takeover.yaral
-// Severity: HIGH | MITRE ATT&CK: T1491.002 | Placement: SIEM Only
-// Description: Independent public probes observe the same unauthorized homepage replacement with a takeover message.
-
-// Elastic EQL
-network where event.code == "PublicPageComparison" and AdditionalExtensions == "homepage" and AdditionalExtensions == "200" and AdditionalExtensions == "false" and AdditionalExtensions == "unapproved" and AdditionalExtensions == "independent_match" and (destination.domain regex "(?i).*.+.*") and (AdditionalExtensions regex "(?i).*^[a-f0-9]{64}$.*") and (AdditionalExtensions regex "(?i).*^(hacked|defaced|owned) by .+.*")
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^PublicPageComparison$)"""
+| GROK d_pagerole """(?<hit1>(?i)^homepage$)"""
+| GROK d_responsestatus """(?<hit2>(?i)^200$)"""
+| GROK d_baselinematch """(?<hit3>(?i)^false$)"""
+| GROK d_changeapproval """(?<hit4>(?i)^unapproved$)"""
+| GROK d_probeagreement """(?<hit5>(?i)^independent_match$)"""
+| GROK d_hostname """(?<hit6>.+)"""
+| GROK d_headline """(?<hit7>^(hacked|defaced|owned) by .+)"""
+| GROK d_visibletexthash """(?<hit8>^[a-f0-9]{64}$)"""
+| WHERE (d_source == "webserver.public_integrity" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_pagerole IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_responsestatus IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_baselinematch IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_changeapproval IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_probeagreement IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_hostname IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_headline IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_visibletexthash IS NOT NULL) AND (hit8 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

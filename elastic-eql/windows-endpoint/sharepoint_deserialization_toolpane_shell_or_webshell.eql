@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/sharepoint_deserialization_toolpane_shell_or_webshell.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1505.003 | Placement: SIEM + EDR
-// Description: IIS worker writes or modifies a script or library in a SharePoint path.
-
-// Elastic EQL
-process where (process.parent.executable regex "(?i).*w3wp\.exe$.*") and (file.path regex "(?i).*(_layouts|Web ?Server ?Extensions|SharePoint).*\.(aspx|ashx|asmx|dll|ps1|asax)$.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^FILE_MODIFICATION$)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^FILE_CREATION$)"""
+| GROK d_principal_process_file_full_path """(?<hit3>(?i)w3wp\.exe$)"""
+| GROK d_target_file_full_path """(?<hit4>(?i)(_layouts|Web ?Server ?Extensions|SharePoint).*\.(aspx|ashx|asmx|dll|ps1|asax)$)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL))) AND ((d_principal_process_file_full_path IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_file_full_path IS NOT NULL) AND (hit4 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

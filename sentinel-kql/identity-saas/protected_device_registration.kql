@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/identity-saas/protected_device_registration.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098.005 | Placement: SIEM Only
-// Description: A protected identity receives a device registration outside the provisioning actor list.
-
-SigninLogs
-| where EventID =~ "Register device"
-| where DeviceAction =~ "ALLOW"
-| where AccountName !~ ""
-| project TimeGenerated, TargetUserName
+// Family: protected_device_registration
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.device_provisioning_actors"])) and isnotempty(tostring(evt["ref.entra_directory_audit"])) and isnotempty(tostring(evt["ref.protected_device_owners"])) and ((isnotempty(tostring(evt["target.asset_id"])) and (tostring(evt["target.asset_id"]) matches regex @".+")) and (isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.entra_directory_audit"])) and (tostring(evt["ref.entra_directory_audit"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^Register device$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["ref.protected_device_owners"])) and (tostring(evt["ref.protected_device_owners"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.device_provisioning_actors"])) and (tostring(evt["ref.device_provisioning_actors"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

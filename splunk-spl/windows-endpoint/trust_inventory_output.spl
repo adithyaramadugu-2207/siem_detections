@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/trust_inventory_output.yaral
-// Severity: LOW | MITRE ATT&CK: T1482 | Placement: SIEM + EDR
-// Description: NLTest requests a comprehensive domain trust listing.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])nltest\.exe$") AND match(process, "(?i)\/domain_trusts") AND match(process, "(?i)\/all_trusts")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\nltest\\.exe$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i)/domain_trusts")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)/all_trusts")))))
+| table _time d_source d_body

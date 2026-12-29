@@ -1,15 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/archive_to_removable.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1052.001 | Placement: SIEM + EDR
-// Description: PowerShell combines USB disk and partition discovery with an archive copy request.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)Get\-Disk")
-| where (ProcessCommandLine matches regex @"(?i)BusType")
-| where (ProcessCommandLine matches regex @"(?i)USB")
-| where (ProcessCommandLine matches regex @"(?i)Get\-Partition")
-| where (ProcessCommandLine matches regex @"(?i)DriveLetter")
-| where (ProcessCommandLine matches regex @"(?i)Copy\-Item")
-| where (ProcessCommandLine matches regex @"(?i)\*\.zip")
-| where (ProcessCommandLine matches regex @"(?i)\-Destination")
-| project TimeGenerated, DeviceName
+// Family: archive_to_removable
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\powershell\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Get-Disk")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)BusType")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)USB")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Get-Partition")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)DriveLetter")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Copy-Item")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\*\.zip")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)-Destination")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/odbc_temp_library.yaral
-// Severity: HIGH | MITRE ATT&CK: T1218.008 | Placement: SIEM + EDR
-// Description: ODBC configuration utility requests registration of a DLL from a temporary path.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])odbcconf\.exe$.*") and (process.command_line regex "(?i).*REGSVR.*") and (process.command_line regex "(?i).*\\Temp\\.*") and (process.command_line regex "(?i).*\.dll\b.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])odbcconf\.exe$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)REGSVR)"""
+| GROK d_target_process_command_line """(?<hit4>(?i)\\Temp\\)"""
+| GROK d_target_process_command_line """(?<hit5>(?i)\.dll\b)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit5 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

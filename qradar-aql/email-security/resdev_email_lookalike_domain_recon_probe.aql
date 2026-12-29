@@ -1,9 +1,3 @@
--- Source YARA-L: google-secops-yaral/email-security/resdev_email_lookalike_domain_recon_probe.yaral
--- Severity: LOW | MITRE ATT&CK: N/A | Placement: SIEM Only
--- Description: Mail from a Punycode or department-themed sender domain.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, email_addresses, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE product_name IMATCHES '.*Proofpoint|Mimecast|Barracuda|Office 365|Exchange|Gmail.*'
-  AND email_addresses IMATCHES '.*@(xn--|.*-(support|it|hr|payroll|security)\.).*'
-LAST 30 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_target_user_email_addresses" IS NOT NULL) AND ("d_target_user_email_addresses" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Proofpoint|Mimecast|Barracuda|Office 365|Exchange|Gmail).*')) AND (("d_principal_user_email_addresses" IS NOT NULL) AND ("d_principal_user_email_addresses" IMATCHES '.*(?:@(xn--|.*-(support|it|hr|payroll|security)\.)).*'))))

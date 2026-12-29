@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_login_without_correlated_idp_mfa.yaral
-// Severity: HIGH | MITRE ATT&CK: T1133 | Placement: SIEM Only
-// Description: VPN Session Login Lacking Correlated IdP MFA/SSO
-
-// Elastic KQL
-observer.product: /GlobalProtect|NetScaler|AnyConnect|FortiGate|Ivanti|SMA/ AND event.outcome: "ALLOW"
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)GlobalProtect|NetScaler|AnyConnect|FortiGate|Ivanti|SMA)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^USER_LOGIN$)"""
+| GROK d_security_result_action """(?<hit3>(?i)^ALLOW$)"""
+| GROK d_metadata_product_name """(?<hit4>(?i)Entra|Okta|Azure AD)"""
+| WHERE ((d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit3 IS NOT NULL)))) OR (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit3 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

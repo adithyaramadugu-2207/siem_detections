@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/ivanti_sentry_cmd_injection_outbound_egress.yaral
-// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
-// Description: Ivanti Sentry injection markers followed by outbound traffic. Investigate as partial evidence. Check approved API jobs and verify the destination against gateway integrations.
-
-// Elastic KQL
-observer.vendor: /Ivanti|MobileIron/ AND observer.product: /Sentry/ AND url.full: /\/(mics|api)\/[^?]*\?[^#]*(;|%3b|\||%7c|\$\(|%24%28|\x60|%60)/ AND network.direction: "OUTBOUND" AND destination.port > 0 AND NOT destination.ip: ""
+FROM dac-normalized-*
+| GROK d_metadata_event_type """(?<hit0>(?i)^NETWORK_HTTP$)"""
+| GROK d_metadata_vendor_name """(?<hit1>(?i)Ivanti|MobileIron)"""
+| GROK d_metadata_product_name """(?<hit2>(?i)Sentry)"""
+| GROK d_target_url """(?<hit3>(?i)/(mics|api)/[^?]*\?[^#]*(;|%3b|\||%7c|\$\(|%24%28|\x60|%60))"""
+| GROK d_metadata_event_type """(?<hit4>(?i)^NETWORK_CONNECTION$)"""
+| GROK d_network_direction """(?<hit5>(?i)^OUTBOUND$)"""
+| GROK d_target_ip """(?<hit6>.+)"""
+| WHERE ((d_source == "udm" AND (((d_metadata_event_type IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_vendor_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_url IS NOT NULL) AND (hit3 IS NOT NULL)))) OR (d_source == "udm" AND ((((d_metadata_event_type IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_network_direction IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) > 0) AND ((d_target_ip IS NOT NULL) AND (hit6 IS NOT NULL))) AND NOT ((((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 53) OR ((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 123) OR ((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 443))))))
+| KEEP @timestamp, d_source, d_body

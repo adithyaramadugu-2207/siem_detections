@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/email-security/exchange_transport_install.yaral
-// Severity: HIGH | MITRE ATT&CK: T1505.002 | Placement: SIEM Only
-// Description: An unexpected administrator registers a transport agent on a protected Exchange server.
-
-EmailEvents
-| where EventID =~ "Install-TransportAgent"
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, RemoteComputerName
+// Family: exchange_transport_install
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.exchange_server_audit"])) and isnotempty(tostring(evt["ref.protected_exchange_servers"])) and isnotempty(tostring(evt["ref.transport_deployers"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["target.resource.name"])) and (tostring(evt["target.resource.name"]) matches regex @".+")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.exchange_server_audit"])) and (tostring(evt["ref.exchange_server_audit"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^Install-TransportAgent$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["ref.protected_exchange_servers"])) and (tostring(evt["ref.protected_exchange_servers"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.transport_deployers"])) and (tostring(evt["ref.transport_deployers"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

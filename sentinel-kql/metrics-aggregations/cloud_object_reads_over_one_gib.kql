@@ -1,10 +1,6 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/cloud_object_reads_over_one_gib.yaral
-// Severity: HIGH | MITRE ATT&CK: T1530 | Placement: SIEM Only
-// Description: At least 20 object read events report over 1 GiB sent by one cloud identity and source IP in one hour. Confirm the byte direction in the storage parser and investigate the recipient.
-
-CommonSecurityLog
-| where (DeviceVendor matches regex @"(?i)Amazon|Microsoft|Google")
-| where (EventID matches regex @"(?i)(GetObject|GetBlob|storage\.objects\.get)")
-| where SentBytes > 0
-| summarize MetricVal = sum(SentBytes) by AccountName, bin(TimeGenerated, 1h)
-| where MetricVal > 1073741824
+// Candidates only. Run events.py finish cloud_object_reads_over_one_gib
+// Family: cloud_object_reads_over_one_gib
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.vendor_name"])) and (tostring(evt["metadata.vendor_name"]) matches regex @"(?i)Amazon|Microsoft|Google")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)(GetObject|GetBlob|storage\.objects\.get)")) and (isnotempty(tostring(evt["network.sent_bytes"])) and tolong(tostring(evt["network.sent_bytes"])) > 0)))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

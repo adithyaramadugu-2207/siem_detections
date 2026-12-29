@@ -1,10 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/test_signing_enabled.yaral
--- Severity: HIGH | MITRE ATT&CK: T1553.006 | Placement: SIEM + EDR
--- Description: Boot configuration utility requests Windows test signing.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])bcdedit\.exe$.*'
-  AND "CommandLine" IMATCHES '.*\s[-\/]set\s.*'
-  AND "CommandLine" IMATCHES '.*\stestSigning\s+on(\s|$).*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) AND (("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:(^|[\\/])bcdedit\.exe$).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:\s[-/]set\s).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:\stestSigning\s+on(\s|$)).*'))))

@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/cisco_expressway_event_with_outbound_connection.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: Cisco Expressway or VCS event coincides with an outbound connection. Login, generic or process activity shares a source IP with outbound traffic within 20 minutes. Check routine service activity.
-
-DeviceProcessEvents
-| where DeviceVendor =~ "Cisco"
-| where (DeviceProduct matches regex @"(?i)Expressway|VCS")
-| where CommunicationDirection =~ "OUTBOUND"
-| project TimeGenerated, SrcIpAddr
+// Candidates only. Run events.py finish cisco_expressway_event_with_outbound_connection
+// Family: cisco_expressway_event_with_outbound_connection
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.vendor_name"])) and (tostring(evt["metadata.vendor_name"]) matches regex @"^Cisco$")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Expressway|VCS")) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^GENERIC_EVENT$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$"))))) or (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^OUTBOUND$")) and not((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 53)) and not((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 123)) and not((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 5060)) and not((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 5061)))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

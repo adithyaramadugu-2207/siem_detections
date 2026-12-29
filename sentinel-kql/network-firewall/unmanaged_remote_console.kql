@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/network-firewall/unmanaged_remote_console.yaral
-// Severity: HIGH | MITRE ATT&CK: T1219.003 | Placement: SIEM Only
-// Description: An unapproved hardware console identified by NAC establishes an external remote control session.
-
-CommonSecurityLog
-| where DeviceAction =~ "ALLOW"
-| where RemoteComputerName !~ ""
-| project TimeGenerated, asset_id
+// Candidates only. Run events.py finish unmanaged_remote_console
+// Family: unmanaged_remote_console
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.approved_console_devices"])) and isnotempty(tostring(evt["ref.nac_inventory_sources"])) and isnotempty(tostring(evt["ref.verified_remote_kvm_attachments"])) and ((isnotempty(tostring(evt["target.asset_id"])) and (tostring(evt["target.asset_id"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.nac_inventory_sources"])) and (tostring(evt["ref.nac_inventory_sources"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.verified_remote_kvm_attachments"])) and (tostring(evt["ref.verified_remote_kvm_attachments"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.approved_console_devices"])) and (tostring(evt["ref.approved_console_devices"]) matches regex @"(?i)^false$"))))) or (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.console_session_sources"])) and isnotempty(tostring(evt["ref.established_external_console_sessions"])) and ((isnotempty(tostring(evt["principal.asset_id"])) and (tostring(evt["principal.asset_id"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.console_session_sources"])) and (tostring(evt["ref.console_session_sources"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.established_external_console_sessions"])) and (tostring(evt["ref.established_external_console_sessions"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+"))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

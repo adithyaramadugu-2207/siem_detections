@@ -1,9 +1,3 @@
--- Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_remote_support_tool_execution.yaral
--- Severity: HIGH | MITRE ATT&CK: T1219.002 | Placement: SIEM + EDR
--- Description: vpn remote support tool execution
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(anydesk|teamviewer|screenconnect|rustdesk|syncro)\.exe$.*'
-  AND "Image" IMATCHES '.*\\(Users|Temp|Downloads|AppData)\\.*'
-LAST 15 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) AND (("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:(anydesk|teamviewer|screenconnect|rustdesk|syncro)\.exe$).*')) AND (("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:\\(Users|Temp|Downloads|AppData)\\).*'))))

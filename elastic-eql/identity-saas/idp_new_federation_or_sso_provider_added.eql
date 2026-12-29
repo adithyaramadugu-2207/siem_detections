@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/identity-saas/idp_new_federation_or_sso_provider_added.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1484.002 | Placement: SIEM Only
-// Description: Rogue Identity Federation / SAML IdP Added
-
-// Elastic KQL
-observer.product: /Entra|Azure AD|Okta/ AND message: /(Add.*federated domain|Set-MsolDomainAuthentication|Create.*Identity Provider)/
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)Entra|Azure AD|Okta)"""
+| GROK d_metadata_description """(?<hit2>(?i)(Add.*federated domain|Set-MsolDomainAuthentication|Create.*Identity Provider))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

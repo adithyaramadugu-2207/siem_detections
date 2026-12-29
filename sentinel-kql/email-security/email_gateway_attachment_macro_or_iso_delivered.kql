@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/email-security/email_gateway_attachment_macro_or_iso_delivered.yaral
-// Severity: HIGH | MITRE ATT&CK: T1566.001 | Placement: SIEM Only
-// Description: Email Gateway Delivered Risky Attachment (.iso/.lnk/.html/.hta)
-
-EmailEvents
-| where (DeviceProduct matches regex @"(?i)Proofpoint|Mimecast|Barracuda|Defender for Office|Exchange")
-| where DeviceAction =~ "ALLOW"
-| where (FolderPath matches regex @"(?i)\.(iso|img|lnk|hta|html|js|vbs|one)$")
-| project TimeGenerated, id
+// Family: email_gateway_attachment_macro_or_iso_delivered
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Proofpoint|Mimecast|Barracuda|Defender for Office|Exchange")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["target.file.full_path"])) and (tostring(evt["target.file.full_path"]) matches regex @"(?i)\.(iso|img|lnk|hta|html|js|vbs|one)$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

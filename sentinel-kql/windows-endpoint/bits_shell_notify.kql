@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/bits_shell_notify.yaral
-// Severity: HIGH | MITRE ATT&CK: T1197 | Placement: SIEM + EDR
-// Description: BITS job notification configured to launch PowerShell.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])bitsadmin\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\/setnotifycmdline")
-| where (ProcessCommandLine matches regex @"(?i)\bpowershell\.exe\b")
-| project TimeGenerated, DeviceName
+// Family: bits_shell_notify
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])bitsadmin\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)/setnotifycmdline")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\bpowershell\.exe\b"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

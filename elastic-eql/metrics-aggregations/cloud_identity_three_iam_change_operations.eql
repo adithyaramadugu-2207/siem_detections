@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/cloud_identity_three_iam_change_operations.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: One cloud identity invokes at least three distinct IAM change operations in ten minutes. Check whether user, key, policy or role changes succeeded and were approved.
-
-// Elastic KQL
-observer.vendor: /Amazon|Microsoft|Google/ AND event.code: /(CreateUser|CreateAccessKey|AttachUserPolicy|AttachRolePolicy|PutRolePolicy|AddRoleAssignment|SetIamPolicy|UpdateRole)/
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_product_event_type """(?<hit1>.+)"""
+| GROK d_metadata_vendor_name """(?<hit2>(?i)Amazon|Microsoft|Google)"""
+| GROK d_metadata_product_event_type """(?<hit3>(?i)(CreateUser|CreateAccessKey|AttachUserPolicy|AttachRolePolicy|PutRolePolicy|AddRoleAssignment|SetIamPolicy|UpdateRole))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_vendor_name IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

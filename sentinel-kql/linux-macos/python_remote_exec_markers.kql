@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/python_remote_exec_markers.yaral
-// Severity: HIGH | MITRE ATT&CK: T1059.006 | Placement: SIEM + EDR
-// Description: Inline Python combines network retrieval with dynamic execution markers.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])python3$")
-| where (ProcessCommandLine matches regex @"(?i)\s+-c\s+")
-| where (ProcessCommandLine matches regex @"(?i)exec\(")
-| where (ProcessCommandLine matches regex @"(?i)urlopen\(")
-| where (ProcessCommandLine matches regex @"(?i)read\(")
-| project TimeGenerated, DeviceName
+// Family: python_remote_exec_markers
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "linux.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)/python3$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) -c ")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)exec\(")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)urlopen\(")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)read\(")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

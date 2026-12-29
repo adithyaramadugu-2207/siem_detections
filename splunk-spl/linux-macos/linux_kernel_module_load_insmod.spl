@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/linux-macos/linux_kernel_module_load_insmod.yaral
-// Severity: HIGH | MITRE ATT&CK: T1547.006 | Placement: SIEM + EDR
-// Description: Linux Kernel Module Load via insmod or modprobe
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)\/(insmod|modprobe)$") AND match(process, "(?i)\/(tmp|var\/tmp|dev\/shm|home)\/.*\.ko")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)/(insmod|modprobe)$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "/(tmp|var/tmp|dev/shm|home)/.*\\.ko"))))
+| table _time d_source d_body

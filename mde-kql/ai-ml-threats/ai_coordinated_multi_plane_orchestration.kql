@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_coordinated_multi_plane_orchestration.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098.003 | Placement: SIEM + EDR
-// Description: An identity group change, a cloud IAM change and a shell running IAM commands share an actor.
-
+// Family: ai_coordinated_multi_plane_orchestration
+// Endpoint evidence only. identity and cloud roles require SIEM.
 DeviceProcessEvents
-| where (product_name matches regex @"(?i)Entra|Okta|Ping")
-| where (product_event_type matches regex @"(?i)(^|\.)(AttachRolePolicy|PutRolePolicy|SetIamPolicy)$")
-| where (FolderPath matches regex @"(?i)(^|[\\\/])(powershell|pwsh|cmd|bash|sh)(\.exe)?$")
-| where (ProcessCommandLine matches regex @"(?i)(aws\s+iam|az\s+ad|gcloud\s+iam|Connect-MgGraph)")
-| project TimeGenerated, AccountName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(InitiatingProcessAccountName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])(powershell|pwsh|cmd|bash|sh)(\.exe)?$") and (ProcessCommandLine matches regex @"(?i)(aws\s+iam|az\s+ad|gcloud\s+iam|Connect-MgGraph)"))

@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_shadow_ai_large_upload.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: An allowed HTTP submission to an unsanctioned AI host sends at least 5 MiB.
-
-CommonSecurityLog
-| where (RequestMethod matches regex @"(?i)^(POST|PUT|PATCH)$")
-| where DeviceAction =~ "ALLOW"
-| where SentBytes >= 5242880
-| project TimeGenerated, RemoteComputerName
+// Family: ai_shadow_ai_large_upload
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "ai_ml.audit" and (isnotempty(tostring(evt["ref.ai_unsanctioned_hosts"])) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and ((isnotempty(tostring(evt["network.http.method"])) and (tostring(evt["network.http.method"]) matches regex @"(?i)^POST$")) or (isnotempty(tostring(evt["network.http.method"])) and (tostring(evt["network.http.method"]) matches regex @"(?i)^PUT$")) or (isnotempty(tostring(evt["network.http.method"])) and (tostring(evt["network.http.method"]) matches regex @"(?i)^PATCH$"))) and (isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["ref.ai_unsanctioned_hosts"])) and (tostring(evt["ref.ai_unsanctioned_hosts"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["network.sent_bytes"])) and tolong(tostring(evt["network.sent_bytes"])) >= 5242880))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

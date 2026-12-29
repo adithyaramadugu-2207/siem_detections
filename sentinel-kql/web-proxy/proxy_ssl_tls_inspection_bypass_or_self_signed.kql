@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/web-proxy/proxy_ssl_tls_inspection_bypass_or_self_signed.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: Outbound HTTPS to Self-Signed or Unverified Certificate
-
-CommonSecurityLog
-| where (description matches regex @"(?i)(self-signed|untrusted_cert|ssl_error)")
-| project TimeGenerated, SrcIpAddr
+// Family: proxy_ssl_tls_inspection_bypass_or_self_signed
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["security_result.description"])) and (tostring(evt["security_result.description"]) matches regex @"(?i)(self-signed|untrusted_cert|ssl_error)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

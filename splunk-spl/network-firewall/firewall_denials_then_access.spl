@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/network-firewall/firewall_denials_then_access.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1205.001 | Placement: SIEM Only
-// Description: A previously blocked TCP port is allowed after three other distinct blocked ports in one minute.
-
-index=* (sourcetype="pan:traffic" OR sourcetype="cisco:*" OR sourcetype="netflow")
-| where signature_id="FirewallPortSequence" AND search("ALLOW") AND search("BLOCK") AND search("3") AND search("60s")
-| table _time, src_ip, *
+index=detections sourcetype=dac:normalized
+| where (d_source="firewall.ordered_tcp" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^FirewallPortSequence$")) AND (isnotnull(d_finalaction) AND match(d_finalaction, "(?i)^ALLOW$")) AND (isnotnull(d_prioraction) AND match(d_prioraction, "(?i)^BLOCK$")) AND (isnotnull(d_distinctintermediateports) AND match(d_distinctintermediateports, "(?i)^3$")) AND (isnotnull(d_window) AND match(d_window, "(?i)^60s$")) AND (isnotnull(d_sourceip) AND match(d_sourceip, ".+")) AND (isnotnull(d_destinationip) AND match(d_destinationip, ".+")) AND isnotnull(d_destinationport)))
+| table _time d_source d_body

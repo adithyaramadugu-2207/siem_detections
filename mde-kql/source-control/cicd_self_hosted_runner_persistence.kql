@@ -1,8 +1,4 @@
-// Source YARA-L: google-secops-yaral/source-control/cicd_self_hosted_runner_persistence.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098 | Placement: SIEM + EDR
-// Description: CI runner child references account changes or cloud identity commands.
-
+// Family: cicd_self_hosted_runner_persistence
 DeviceProcessEvents
-| where (InitiatingProcessFolderPath matches regex @"(?i)(Runner\.Listener|Runner\.Worker|gitlab-runner)")
-| where (ProcessCommandLine matches regex @"(?i)(authorized_keys|useradd|schtasks|aws\s+sts|az\s+account)")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)(Runner\.Listener|Runner\.Worker|gitlab-runner)") and (ProcessCommandLine matches regex @"(?i)(authorized_keys|useradd|schtasks|aws\s+sts|az\s+account)"))

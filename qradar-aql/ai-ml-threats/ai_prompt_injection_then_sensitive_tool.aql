@@ -1,11 +1,3 @@
--- Source YARA-L: google-secops-yaral/ai-ml-threats/ai_prompt_injection_then_sensitive_tool.yaral
--- Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
--- Description: An allowed injection verdict precedes an allowed sensitive MCP tool call for the same actor and agent session.
-
--- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 5 MINUTES.
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Action" = 'ALLOW'
-  AND "EventID" = 'tools/call'
-  AND "Action" = 'ALLOW'
-LAST 5 MINUTES
+WHERE (("d_source" = 'ai_ml.audit' AND (("d_ref_ai_gateway_products" IS NOT NULL) AND ("d_ref_ai_injection_verdicts" IS NOT NULL) AND ((("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_ref_ai_gateway_products" IS NOT NULL) AND ("d_ref_ai_gateway_products" IMATCHES '.*(?:^true$).*')) AND (("d_ref_ai_injection_verdicts" IS NOT NULL) AND ("d_ref_ai_injection_verdicts" IMATCHES '.*(?:^true$).*')) AND (("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_network_session_id" IS NOT NULL) AND ("d_network_session_id" MATCHES '.*(?:.+).*'))))) OR ("d_source" = 'ai_ml.audit' AND (("d_ref_ai_mcp_products" IS NOT NULL) AND ("d_ref_ai_sensitive_tools" IS NOT NULL) AND ((("d_ref_ai_mcp_products" IS NOT NULL) AND ("d_ref_ai_mcp_products" IMATCHES '.*(?:^true$).*')) AND (("d_ref_ai_sensitive_tools" IS NOT NULL) AND ("d_ref_ai_sensitive_tools" IMATCHES '.*(?:^true$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" IMATCHES '.*(?:^tools/call$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_network_session_id" IS NOT NULL) AND ("d_network_session_id" MATCHES '.*(?:.+).*'))))))

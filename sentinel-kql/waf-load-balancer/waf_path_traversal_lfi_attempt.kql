@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/waf_path_traversal_lfi_attempt.yaral
-// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
-// Description: WAF Path Traversal / Local File Inclusion Attempt
-
-CommonSecurityLog
-| where (DeviceProduct matches regex @"(?i)WAF|Cloudflare|Imperva|BIG-IP|FortiWeb")
-| where (RequestURL matches regex @"(?i)(\.\.|%2e%2e|\/etc\/passwd|web\.config|win\.ini)")
-| project TimeGenerated, SrcIpAddr
+// Family: waf_path_traversal_lfi_attempt
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)WAF|Cloudflare|Imperva|BIG-IP|FortiWeb")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @"(?i)(\.\.|%2e%2e|/etc/passwd|web\.config|win\.ini)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

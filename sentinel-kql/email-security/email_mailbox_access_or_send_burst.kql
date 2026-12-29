@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/email-security/email_mailbox_access_or_send_burst.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1114.002 | Placement: SIEM Only
-// Description: Anomalous Mailbox Read/Send Burst (BEC / XSS Abuse)
-
-EmailEvents
-| where (DeviceProduct matches regex @"(?i)Exchange|OWA|Office 365|M365")
-| where (EventID matches regex @"(?i)(MailItemsAccessed|Send)")
-| summarize MetricVal = count() by AccountName, bin(TimeGenerated, 15m)
-| where MetricVal >= 100
+// Candidates only. Run events.py finish email_mailbox_access_or_send_burst
+// Family: email_mailbox_access_or_send_burst
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Exchange|OWA|Office 365|M365")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)(MailItemsAccessed|Send)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

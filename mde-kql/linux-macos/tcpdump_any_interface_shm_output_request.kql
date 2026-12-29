@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/tcpdump_any_interface_shm_output_request.yaral
-// Severity: HIGH | MITRE ATT&CK: T1040 | Placement: SIEM + EDR
-// Description: tcpdump requests capture on all interfaces with an output path under /dev/shm. Check for an actual capture file and authorized diagnostics.
-
+// Family: tcpdump_any_interface_shm_output_request
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])tcpdump$")
-| where (ProcessCommandLine matches regex @"(?i)\s+-i\s+any\s+")
-| where (ProcessCommandLine matches regex @"(?i)\s+-w\s+")
-| where (ProcessCommandLine matches regex @"(?i)\/dev\")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "/tcpdump") and ((ProcessCommandLine contains " -i any ") and (ProcessCommandLine contains " -w ") and (ProcessCommandLine contains "/dev/shm/")))

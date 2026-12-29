@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/ssh_cross_user_channel.yaral
-// Severity: HIGH | MITRE ATT&CK: T1563.001 | Placement: SIEM Only
-// Description: A different login identity opens a new channel through an active SSH master owned by a protected account.
-
-// Elastic KQL
-*
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_principal_hostname """(?<hit1>.+)"""
+| GROK d_target_user_userid """(?<hit2>.+)"""
+| GROK d_network_session_id """(?<hit3>.+)"""
+| GROK d_ref_ssh_channel_auditors """(?<hit4>(?i)^true$)"""
+| GROK d_ref_accepted_ssh_mux_sessions """(?<hit5>(?i)^true$)"""
+| GROK d_ref_protected_ssh_master_owners """(?<hit6>(?i)^true$)"""
+| WHERE (d_source == "udm.normalized" AND ((d_ref_accepted_ssh_mux_sessions IS NOT NULL) AND (d_ref_protected_ssh_master_owners IS NOT NULL) AND (d_ref_ssh_channel_auditors IS NOT NULL) AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_hostname IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_user_userid IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_network_session_id IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_ref_ssh_channel_auditors IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_ref_accepted_ssh_mux_sessions IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_ref_protected_ssh_master_owners IS NOT NULL) AND (hit6 IS NOT NULL)) AND NOT (((d_principal_user_userid IS NOT NULL) AND (d_target_user_userid IS NOT NULL) AND d_principal_user_userid == d_target_user_userid)))))
+| KEEP @timestamp, d_source, d_body

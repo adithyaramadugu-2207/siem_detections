@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/web-proxy/proxy_one_way_tasking.yaral
-// Severity: HIGH | MITRE ATT&CK: T1102.003 | Placement: SIEM Only
-// Description: A client repeatedly retrieves a confirmed tasking resource on a public service without observed writes to that service.
-
-CommonSecurityLog
-| where EventID =~ "ServiceReadWindow"
-| where (AdditionalExtensions matches regex @"(?i)^([5-9]|10)$")
-| where AdditionalExtensions =~ "confirmed_tasking"
-| where AdditionalExtensions =~ "0"
-| where AdditionalExtensions =~ "true"
-| project TimeGenerated, DeviceName
+// Family: proxy_one_way_tasking
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "proxy.proxy_windows" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^ServiceReadWindow$")) and (isnotempty(tostring(evt["Role"])) and (tostring(evt["Role"]) matches regex @"(?i)^confirmed_tasking$")) and (isnotempty(tostring(evt["OtherRequests"])) and (tostring(evt["OtherRequests"]) matches regex @"(?i)^0$")) and (isnotempty(tostring(evt["RepeatedReads"])) and (tostring(evt["RepeatedReads"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ActiveMinutes"])) and (tostring(evt["ActiveMinutes"]) matches regex @"^([5-9]|10)$")) and (isnotempty(tostring(evt["Client"])) and (tostring(evt["Client"]) matches regex @".+")) and (isnotempty(tostring(evt["Service"])) and (tostring(evt["Service"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

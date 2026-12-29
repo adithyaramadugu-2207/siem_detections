@@ -1,12 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/reg_appinit_dll_path_write_request.yaral
-// Severity: HIGH | MITRE ATT&CK: T1546.010 | Placement: SIEM + EDR
-// Description: Reg.exe requests an AppInit DLL path change. Verify the resulting state and review the initiating process and user.
-
+// Family: reg_appinit_dll_path_write_request
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])reg\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\s+add\s+")
-| where (ProcessCommandLine matches regex @"(?i)\\Windows\s+NT\\CurrentVersion\\Windows")
-| where (ProcessCommandLine matches regex @"(?i)\/v\s+AppInit_DLLs")
-| where (ProcessCommandLine matches regex @"(?i)\s+\/d\s+")
-| where (ProcessCommandLine matches regex @"(?i)\.dll\b")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])reg\.exe$") and (ProcessCommandLine matches regex @"(?i)\s+add\s+") and (ProcessCommandLine matches regex @"(?i)\\Windows\s+NT\\CurrentVersion\\Windows") and (ProcessCommandLine matches regex @"(?i)/v\s+AppInit_DLLs") and (ProcessCommandLine matches regex @"(?i)\s+/d\s+") and (ProcessCommandLine matches regex @"(?i)\.dll\b"))

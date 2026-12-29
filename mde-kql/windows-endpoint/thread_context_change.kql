@@ -1,11 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/thread_context_change.yaral
-// Severity: HIGH | MITRE ATT&CK: T1055.003 | Placement: SIEM + EDR
-// Description: PowerShell references a thread context change with suspension, remote memory writing and resumption.
-
+// Family: thread_context_change
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)SuspendThread")
-| where (ProcessCommandLine matches regex @"(?i)::SetThreadContext\(")
-| where (ProcessCommandLine matches regex @"(?i)ResumeThread")
-| where (ProcessCommandLine matches regex @"(?i)WriteProcessMemory")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])powershell\.exe$") and (ProcessCommandLine matches regex @"(?i)SuspendThread") and (ProcessCommandLine matches regex @"(?i)::SetThreadContext\(") and (ProcessCommandLine matches regex @"(?i)ResumeThread") and (ProcessCommandLine matches regex @"(?i)WriteProcessMemory"))

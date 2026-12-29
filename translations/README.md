@@ -1,0 +1,60 @@
+# Deploy the five query translations
+
+The [family index](index.csv) lists all 830 families, input sources, paths, correlation requirements and Defender limitations. The [property map](fields.csv) links flattened source keys to projected properties. The canonical input is the standalone Sigma file in the same category. A source change requires regeneration and review. Existing filenames stay stable. Elastic files under `elastic-eql` use **ES|QL**, including files with the historical `.eql` suffix. Paste them into the ES|QL editor.
+
+## Before enabling alerts
+
+Use an isolated tenant, a bounded batch and one source mapping at a time. The four SIEM targets use a **normalized feed**. Existing vendor indexes or default tables need an ingestion mapping. Defender uses native Advanced Hunting tables. All queries are for hunting until tested with tenant data. Never treat a matched role as a completed sequence.
+
+1. Find the family in index.csv. Read the original YARA-L prerequisites and the Sigma logsource and field names. Map the exact case-sensitive fields to native telemetry. The input source key joins product, category and service with dots, omitting missing components. For example, `udm.normalized` and `windows.process_creation` are different sources. Do not mix tenants or synthesize missing logs.
+2. Supply one JSON object per line with `d_source` and `d_body`. The latter is a flattened object with a stable, source-unique `metadata.id` and integer epoch seconds in `metadata.event_timestamp.seconds`. Preserve strings, numbers and booleans. Omit missing values. Expand arrays upstream while preserving event identity and related fields together. For each `ref.NAME` field, supply a boolean from the corresponding approved list lookup. Omit unavailable results. Unknown lookup results do not satisfy exclusion predicates. For precomputed services such as `ordered_tcp`, `boundary_pairs`, `proxy_channels`, `proxy_windows` and `overlap_windows`, run the existing [specialized reducers](../attack/platform-audit.md) or equivalent preprocessing before normalization.
+3. Run `python translations/events.py normalize < source.jsonl > feed.jsonl`. The adapter retains the body as JSON text, projects the indexed properties and checks input source names. It does not guess parser mappings. Avoid logging sensitive payloads. Restrict access, retention and export destinations. Use the original event time for the platform timestamp.
+4. Configure the destination below, run the query over a complete lookback, then export **all** results as JSON lines with `d_source` and `d_body` in ascending event time. Field names must match exactly. Check for pagination, truncated properties and result limits. Do not run absent-event rules across ingestion gaps.
+5. For `single` rows the filter evaluates the Sigma selection. For every other mode, the file selects **candidates only**. Run `python translations/events.py finish FAMILY < results.jsonl` or implement the same logic in the backend. It re-evaluates each role, deduplicates the event ID per role and outputs matching JSON lines. A single export from the canonical Collector feeds both rules of a shared pair. Schedule each collector once. Configure downstream suppression and routing from the original rule and [tuning registry](../attack/tuning.csv).
+
+| Destination | Ingestion or deployment contract |
+|---|---|
+| Splunk SPL | Set index to `detections` and sourcetype to `dac:normalized`. Extract JSON fields once, including the full string `d_body`. The query scopes the search and returns the candidate envelope. |
+| Microsoft Sentinel KQL | Create a custom `DetectionEvents_CL` table. Map event time to `TimeGenerated` (datetime), `d_source` to `SourceKey` (string), and `d_body` to `EventJson` (string). Query-time parsing retains dotted field names. |
+| Elastic ES|QL | Map `dac-normalized-*` with `@timestamp`, `d_source` and all referenced projected columns as keyword strings except the timestamp, which is a date. Keep `d_body` retrievable as a string. Predeclare missing columns before searching. The queries use GROK named captures for regex semantics. Check extraction warnings, string limits and the ES|QL result cap. |
+| QRadar AQL | Define DSM custom event properties named `d_source`, `d_body` and the required projected properties. Use the QRadar types in fields.csv. Set the search period explicitly in the console. Schedule any required reducer before firing a CRE offense. |
+| Defender XDR | Run KQL in Advanced Hunting on the appropriate OS and onboarded devices. Use Timestamp, DeviceId and ReportId for event identity. Verify ActionType support on each sensor. File and registry operations, network connections and process launches use separate tables. DeviceEvents API calls depend on sensor support. |
+
+The eight Defender families marked in the final index column are endpoint evidence only. They cannot independently establish cross-plane identity changes, file reads, Sysmon thread events, audit events or process access. Retain their SIEM counterparts. For host burst searches, allow full lookback and narrow the device population before the rolling self-join. The standalone query files do not create scheduled rules or enable automated actions.
+
+## Window behavior and shared filters
+
+There are 646 single selectors, 128 standard correlations and 56 [compound plans](../attack/window-plans.json). The standard reducer uses rolling (start, end] windows, exact distinct counts, sums, alias-aware grouping, and distinct records for temporal roles. Ordered roles require increasing seconds. A low-count window needs `--watermark END_EPOCH` and at least one observed event. Negative VPN plans also need completed ingestion and a watermark to flush pending absences. Empty feeds require a separate heartbeat. Keep one full lookback of preceding events across batches. The reference implementation keeps batch state in memory. Replay tests should include missing fields, exact boundaries, repeated IDs, out-of-order arrivals and different tenants. The reducer can emit multiple qualifying windows. Use the original suppression interval and group keys when deduplicating notifications.
+
+| Shared collector | Additional result | Difference |
+|---|---|---|
+| `blocked_logins_15_events_ten_accounts` | `blocked_logins_50_events_25_accounts` | Two thresholds for total failures and distinct users |
+| `cloud_ec2_vm_compute_instance_mass_launch` | `cloud_vm_creation_or_update_burst` | Ten matching events over 15 versus 30 minutes |
+
+The four SIEM directories each retain 830 entry points and 828 distinct executable filters. Both members of each pair remain individually selectable. No family is dropped to remove duplication.
+
+## Replay example
+
+This Python snippet creates ten synthetic blocked sign-ins spanning a fixed clock boundary. It does not send telemetry anywhere.
+
+```python
+import json
+
+with open("source.jsonl", "w", encoding="utf8") as output:
+    for i in range(10):
+        event = {"metadata.id": str(i), "metadata.event_timestamp.seconds": 895 + i,
+                 "metadata.event_type": "USER_LOGIN", "security_result.action": "BLOCK",
+                 "target.user.userid": "test-user", "principal.ip": "192.0.2.5"}
+        print(json.dumps({"d_source": "udm.normalized", "d_body": event}), file=output)
+```
+
+Run from the repository root in Bash. The finish command accepts normalized rows directly for an offline replay. Expect one result with metric 10. Change the last account for a negative control.
+
+```bash
+python translations/events.py normalize < source.jsonl > feed.jsonl
+python translations/events.py finish idp_brute_force_single_account_lockout < feed.jsonl
+```
+
+## Maintenance and verification
+
+Use Python 3.11+ in a virtual environment. Install the pinned dependencies from [requirements.txt](requirements.txt). `python translations/build.py --write` rebuilds the five trees and indexes from Sigma. Inspect the diff and rerun `python translations/verify.py`. Run `pwsh -File translations/test_kql.ps1` for additional Kusto compiler checks using the pinned Microsoft package. Both run in CI without cloud credentials. The Kusto check uses table fixtures, not tenant data. Other target checks cover generated text, source consistency and offline fixtures. Test in each vendor console before deployment. Google SecOps Terraform does not deploy these translations.

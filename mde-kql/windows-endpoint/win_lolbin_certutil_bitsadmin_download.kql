@@ -1,8 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/win_lolbin_certutil_bitsadmin_download.yaral
-// Severity: HIGH | MITRE ATT&CK: T1105, T1140 | Placement: SIEM + EDR
-// Description: LOLBin Remote Download via Certutil or Bitsadmin
-
+// Family: win_lolbin_certutil_bitsadmin_download
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(certutil|bitsadmin)\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)(-urlcache|-decode|\/transfer|http)")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(certutil|bitsadmin)\.exe$") and (ProcessCommandLine matches regex @"(?i)(-urlcache|-decode|/transfer|http)"))

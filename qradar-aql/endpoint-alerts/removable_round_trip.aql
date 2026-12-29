@@ -1,15 +1,3 @@
--- Source YARA-L: google-secops-yaral/endpoint-alerts/removable_round_trip.yaral
--- Severity: HIGH | MITRE ATT&CK: T1092 | Placement: SIEM Only
--- Description: A removable device carries a verified malicious task between hosts and returns a matching result.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, product_log_id, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'MediaRoundTrip'
-  AND product_log_id IMATCHES '.*.+.*'
-  AND AdditionalExtensions = 'verified'
-  AND AdditionalExtensions = 'malicious'
-  AND AdditionalExtensions = 'true'
-  AND AdditionalExtensions = 'true'
-  AND AdditionalExtensions IMATCHES '.*^([2-9]|[1-9][0-9]+)$.*'
-  AND AdditionalExtensions = 'true'
-LAST 5 MINUTES
+WHERE ("d_source" = 'evidence_mediaroundtrip' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^MediaRoundTrip$).*')) AND (("d_evidenceid" IS NOT NULL) AND ("d_evidenceid" MATCHES '.*(?:.+).*')) AND (("d_deviceidentity" IS NOT NULL) AND ("d_deviceidentity" IMATCHES '.*(?:^verified$).*')) AND (("d_taskverdict" IS NOT NULL) AND ("d_taskverdict" IMATCHES '.*(?:^malicious$).*')) AND (("d_taskconsumed" IS NOT NULL) AND ("d_taskconsumed" IMATCHES '.*(?:^true$).*')) AND (("d_resultreturned" IS NOT NULL) AND ("d_resultreturned" IMATCHES '.*(?:^true$).*')) AND (("d_distincthosts" IS NOT NULL) AND ("d_distincthosts" MATCHES '.*(?:^([2-9]|[1-9][0-9]+)$).*')) AND (("d_correlationidmatch" IS NOT NULL) AND ("d_correlationidmatch" IMATCHES '.*(?:^true$).*'))))

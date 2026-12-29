@@ -1,15 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/removable_document_stage.yaral
--- Severity: MEDIUM | MITRE ATT&CK: T1025 | Placement: SIEM + EDR
--- Description: PowerShell queries removable volumes and references copying Word documents into temporary storage.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
-  AND "CommandLine" IMATCHES '.*Get\-CimInstance.*'
-  AND "CommandLine" IMATCHES '.*Win32_LogicalDisk.*'
-  AND "CommandLine" IMATCHES '.*DriveType=2.*'
-  AND "CommandLine" IMATCHES '.*DeviceID.*'
-  AND "CommandLine" IMATCHES '.*Copy\-Item.*'
-  AND "CommandLine" IMATCHES '.*\*\.docx.*'
-  AND "CommandLine" IMATCHES '.*\-Destination \x24env:TEMP.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'windows.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:\\powershell\.exe$).*')) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:Get-CimInstance).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:Win32_LogicalDisk).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:DriveType=2).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:DeviceID).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:Copy-Item).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:\*\.docx).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:-Destination \$env:TEMP).*')))))

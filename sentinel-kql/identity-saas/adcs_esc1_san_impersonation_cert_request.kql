@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/identity-saas/adcs_esc1_san_impersonation_cert_request.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1649 | Placement: SIEM Only
-// Description: AD CS request or issuance with subject alternative names.
-
-SigninLogs
-| where (EventID matches regex @"(?i)^(4886|4887)$")
-| where (AdditionalExtensions matches regex @"(?i)(SAN:|Subject Alternative Name|szOID_SUBJECT_ALT_NAME2|upn=)")
-| project TimeGenerated, AccountName
+// Family: adcs_esc1_san_impersonation_cert_request
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^(4886|4887)$")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)(SAN:|Subject Alternative Name|szOID_SUBJECT_ALT_NAME2|upn=)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

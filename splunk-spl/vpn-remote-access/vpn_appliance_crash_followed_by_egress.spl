@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_appliance_crash_followed_by_egress.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: VPN Appliance Daemon Crash Followed by Outbound Egress
-
-index=* (sourcetype="pan:traffic" OR sourcetype="cisco:*" OR sourcetype="netflow")
-| where match(product, "(?i)GlobalProtect|NetScaler|ASA|FTD|FortiOS|Ivanti") AND match(_raw, "(?i)(crash|traceback|segmentation|core dump|reload)") AND direction="OUTBOUND"
-| bin _time span=15m
-| stats count as event_count values(_raw) as samples by _time, src_ip
-| where event_count >= 2
+index=detections sourcetype=dac:normalized
+| where ((d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)GlobalProtect|NetScaler|ASA|FTD|FortiOS|Ivanti")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)(crash|traceback|segmentation|core dump|reload)")))) OR (d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_CONNECTION$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^OUTBOUND$")))))
+| table _time d_source d_body

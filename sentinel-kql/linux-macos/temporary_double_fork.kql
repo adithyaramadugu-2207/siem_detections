@@ -1,12 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/temporary_double_fork.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1036.009 | Placement: SIEM + EDR
-// Description: Python references daemonization and subprocess activity in shared memory.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])python3$")
-| where (ProcessCommandLine matches regex @"(?i)os\.fork\(")
-| where (ProcessCommandLine matches regex @"(?i)os\.setsid\(")
-| where (ProcessCommandLine matches regex @"(?i)os\._exit\(")
-| where (ProcessCommandLine matches regex @"(?i)\/dev\")
-| where (ProcessCommandLine matches regex @"(?i)subprocess")
-| project TimeGenerated, DeviceName
+// Family: temporary_double_fork
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "linux.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)/python3$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)os\.fork\(")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)os\.setsid\(")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)os\._exit\(")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/dev/shm/")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)subprocess")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

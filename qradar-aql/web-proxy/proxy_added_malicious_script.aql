@@ -1,13 +1,3 @@
--- Source YARA-L: google-secops-yaral/web-proxy/proxy_added_malicious_script.yaral
--- Severity: HIGH | MITRE ATT&CK: T1659 | Placement: SIEM Only
--- Description: A delivered HTML response contains a known malicious script absent at the upstream boundary.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, product_log_id, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'BoundaryComparison'
-  AND AdditionalExtensions = 'none'
-  AND AdditionalExtensions = 'true'
-  AND AdditionalExtensions = 'html'
-  AND AdditionalExtensions = 'delivered'
-  AND AdditionalExtensions = 'true'
-LAST 5 MINUTES
+WHERE ("d_source" = 'proxy.boundary_pairs' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^BoundaryComparison$).*')) AND (("d_transformpolicy" IS NOT NULL) AND ("d_transformpolicy" IMATCHES '.*(?:^none$).*')) AND (("d_digestchanged" IS NOT NULL) AND ("d_digestchanged" IMATCHES '.*(?:^true$).*')) AND (("d_kind" IS NOT NULL) AND ("d_kind" IMATCHES '.*(?:^html$).*')) AND (("d_result" IS NOT NULL) AND ("d_result" IMATCHES '.*(?:^delivered$).*')) AND (("d_newmaliciousscript" IS NOT NULL) AND ("d_newmaliciousscript" IMATCHES '.*(?:^true$).*')) AND (("d_transferid" IS NOT NULL) AND ("d_transferid" MATCHES '.*(?:.+).*')) AND (("d_objectid" IS NOT NULL) AND ("d_objectid" MATCHES '.*(?:.+).*'))))

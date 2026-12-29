@@ -1,14 +1,3 @@
--- Source YARA-L: google-secops-yaral/email-security/mutating_mail_payload.yaral
--- Severity: HIGH | MITRE ATT&CK: T1027.014 | Placement: SIEM Only
--- Description: Delivered variants change executable code while preserving a malicious execution trace.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, product_log_id, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'AttachmentCluster'
-  AND product_log_id IMATCHES '.*.+.*'
-  AND AdditionalExtensions = 'malicious'
-  AND AdditionalExtensions = 'equivalent'
-  AND AdditionalExtensions = 'executable_code'
-  AND AdditionalExtensions IMATCHES '.*^([3-9]|[1-9][0-9]+)$.*'
-  AND AdditionalExtensions IMATCHES '.*^([2-9]|[1-9][0-9]+)$.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'evidence_attachmentcluster' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^AttachmentCluster$).*')) AND (("d_evidenceid" IS NOT NULL) AND ("d_evidenceid" MATCHES '.*(?:.+).*')) AND (("d_familyverdict" IS NOT NULL) AND ("d_familyverdict" IMATCHES '.*(?:^malicious$).*')) AND (("d_executiontrace" IS NOT NULL) AND ("d_executiontrace" IMATCHES '.*(?:^equivalent$).*')) AND (("d_changedregion" IS NOT NULL) AND ("d_changedregion" IMATCHES '.*(?:^executable_code$).*')) AND (("d_distinctbuilds" IS NOT NULL) AND ("d_distinctbuilds" MATCHES '.*(?:^([3-9]|[1-9][0-9]+)$).*')) AND (("d_distinctrecipients" IS NOT NULL) AND ("d_distinctrecipients" MATCHES '.*(?:^([2-9]|[1-9][0-9]+)$).*'))))

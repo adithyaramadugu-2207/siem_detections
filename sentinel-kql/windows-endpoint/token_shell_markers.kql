@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/token_shell_markers.yaral
-// Severity: HIGH | MITRE ATT&CK: T1134.002 | Placement: SIEM + EDR
-// Description: PowerShell references token duplication and token-based process creation alongside a command shell.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)DuplicateTokenEx")
-| where (ProcessCommandLine matches regex @"(?i)CreateProcessWithTokenW")
-| where (ProcessCommandLine matches regex @"(?i)cmd\.exe")
-| project TimeGenerated, DeviceName
+// Family: token_shell_markers
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])powershell\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)DuplicateTokenEx")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)CreateProcessWithTokenW")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)cmd\.exe"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

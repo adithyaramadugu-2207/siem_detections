@@ -1,6 +1,12 @@
-// Source YARA-L: google-secops-yaral/email-security/mail_pe_signature_mismatch.yaral
-// Severity: HIGH | MITRE ATT&CK: T1036.001 | Placement: SIEM Only
-// Description: A delivered inbound executable claims a trusted publisher but fails the Authenticode digest check.
-
-// Elastic KQL
-event.code: "MailAttachmentAnalysis" AND AdditionalExtensions: "inbound" AND AdditionalExtensions: "delivered" AND AdditionalExtensions: "PE" AND AdditionalExtensions: "embedded" AND AdditionalExtensions: "allowlisted" AND AdditionalExtensions: "HashMismatch" AND file.hash.sha256: /^[a-fA-F0-9]{64}$/
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^MailAttachmentAnalysis$)"""
+| GROK d_direction """(?<hit1>(?i)^inbound$)"""
+| GROK d_delivery """(?<hit2>(?i)^delivered$)"""
+| GROK d_attachmentformat """(?<hit3>(?i)^PE$)"""
+| GROK d_signaturetype """(?<hit4>(?i)^embedded$)"""
+| GROK d_publisherclaim """(?<hit5>(?i)^allowlisted$)"""
+| GROK d_signaturestatus """(?<hit6>(?i)^HashMismatch$)"""
+| GROK d_attachmentsha256 """(?<hit7>^[a-fA-F0-9]{64}$)"""
+| GROK d_messageid """(?<hit8>.+)"""
+| WHERE (d_source == "email.attachment_sandbox" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_direction IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_delivery IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_attachmentformat IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_signaturetype IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_publisherclaim IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_signaturestatus IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_attachmentsha256 IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_messageid IS NOT NULL) AND (hit8 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

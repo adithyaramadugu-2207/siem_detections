@@ -1,7 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/win_registry_run_key_modification.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1547.001 | Placement: SIEM + EDR
-// Description: Registry Run / RunOnce Persistence Modification
-
-DeviceProcessEvents
-| where (registry_key matches regex @"(?i)\\Software\\Microsoft\\Windows\\CurrentVersion\\(Run|RunOnce)$")
-| project TimeGenerated, DeviceName
+// Family: win_registry_run_key_modification
+DeviceRegistryEvents
+| where ActionType in ("RegistryValueSet", "RegistryKeyCreated")
+| where (isnotempty(DeviceName) and (RegistryKey matches regex @"(?i)\\Software\\Microsoft\\Windows\\CurrentVersion\\(Run|RunOnce)$"))

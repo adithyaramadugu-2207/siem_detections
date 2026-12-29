@@ -1,17 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/usb_shortcut_replication.yaral
-// Severity: HIGH | MITRE ATT&CK: T1091 | Placement: SIEM + EDR
-// Description: PowerShell references USB partitions and executable copying alongside shortcut creation.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)Get-Disk")
-| where (ProcessCommandLine matches regex @"(?i)BusType")
-| where (ProcessCommandLine matches regex @"(?i)USB")
-| where (ProcessCommandLine matches regex @"(?i)Get-Partition")
-| where (ProcessCommandLine matches regex @"(?i)DriveLetter")
-| where (ProcessCommandLine matches regex @"(?i)Copy-Item")
-| where (ProcessCommandLine matches regex @"(?i)\.exe")
-| where (ProcessCommandLine matches regex @"(?i)CreateShortcut")
-| where (ProcessCommandLine matches regex @"(?i)\.lnk")
-| where (ProcessCommandLine matches regex @"(?i)TargetPath")
-| project TimeGenerated, DeviceName
+// Family: usb_shortcut_replication
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\powershell\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Get-Disk")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)BusType")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)USB")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Get-Partition")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)DriveLetter")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Copy-Item")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\.exe")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)CreateShortcut")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\.lnk")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)TargetPath")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

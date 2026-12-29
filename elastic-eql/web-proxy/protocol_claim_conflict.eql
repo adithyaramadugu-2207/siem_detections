@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/web-proxy/protocol_claim_conflict.yaral
-// Severity: HIGH | MITRE ATT&CK: T1001.003 | Placement: SIEM Only
-// Description: A stream with a TLS preamble carries independently decoded control traffic without a valid handshake.
-
-// Elastic EQL
-network where event.code == "ProtocolTrace" and (product_log_id regex "(?i).*.+.*") and AdditionalExtensions == "confirmed_c2" and AdditionalExtensions == "TLS" and AdditionalExtensions == "invalid" and AdditionalExtensions == "custom_binary" and AdditionalExtensions == "true"
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^ProtocolTrace$)"""
+| GROK d_evidenceid """(?<hit1>.+)"""
+| GROK d_peerverdict """(?<hit2>(?i)^confirmed_c2$)"""
+| GROK d_claimedprotocol """(?<hit3>(?i)^TLS$)"""
+| GROK d_handshake """(?<hit4>(?i)^invalid$)"""
+| GROK d_decodedprotocol """(?<hit5>(?i)^custom_binary$)"""
+| GROK d_bidirectional """(?<hit6>(?i)^true$)"""
+| WHERE (d_source == "evidence_protocoltrace" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_evidenceid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_peerverdict IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_claimedprotocol IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_handshake IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_decodedprotocol IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_bidirectional IS NOT NULL) AND (hit6 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

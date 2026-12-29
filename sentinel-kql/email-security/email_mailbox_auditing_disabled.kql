@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/email-security/email_mailbox_auditing_disabled.yaral
-// Severity: HIGH | MITRE ATT&CK: T1685.002 | Placement: SIEM Only
-// Description: email mailbox auditing disabled
-
-EmailEvents
-| where (DeviceProduct matches regex @"(?i)Exchange|Office 365|M365")
-| where (EventID matches regex @"(?i)Set-Mailbox|Set-OrganizationConfig")
-| where (AdditionalExtensions matches regex @"(?i)AuditEnabled.{0,20}false|AuditDisabled.{0,20}true")
-| project TimeGenerated, id
+// Family: email_mailbox_auditing_disabled
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Exchange|Office 365|M365")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)Set-Mailbox|Set-OrganizationConfig")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)AuditEnabled.{0,20}false|AuditDisabled.{0,20}true"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

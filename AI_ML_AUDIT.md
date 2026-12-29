@@ -2,7 +2,7 @@
 
 [Repository index](README.md#complete-rule-index) · [Framework review](#framework-review) · [Deployment](#deployment) · [Replay checks](#replay-before-enabling)
 
-The [AI/ML directory](google-secops-yaral/ai-ml-threats/) contains 55 SecOps rules, including 47 SIEM-only detections and eight with endpoint hunts. Names of existing SecOps rules remain stable for deployments. Automation speed, authentication events and industrial activity cannot identify an AI operator. Treat generic rules as supporting evidence. A recorded API request can fail. Inspect the response, affected resource and authorization before declaring impact.
+The [AI/ML directory](google-secops-yaral/ai-ml-threats/) contains 56 SecOps rules, including 48 SIEM-only detections and eight with endpoint hunts. Names of existing SecOps rules remain stable for deployments. Automation speed, authentication events and industrial activity cannot identify an AI operator. Treat generic rules as supporting evidence. A recorded API request can fail. Inspect the response, affected resource and authorization before declaring impact.
 
 The [kill chain pack](kill-chain/README.md) adds three SIEM-only signals for OpenAI service account proliferation and high inference volume on Bedrock and Vertex AI. Review overlap with the discovery correlations before enabling them.
 

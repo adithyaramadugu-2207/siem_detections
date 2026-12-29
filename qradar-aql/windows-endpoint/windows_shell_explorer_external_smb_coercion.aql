@@ -1,11 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/windows_shell_explorer_external_smb_coercion.yaral
--- Severity: HIGH | MITRE ATT&CK: T1187 | Placement: SIEM + EDR
--- Description: Windows Explorer initiates SMB outside private and local IPv4 ranges. Investigate as partial evidence. Check approved hosted SMB shares and look for NTLM authentication. A connection alone cannot establish credential disclosure.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE direction = 'OUTBOUND'
-  AND "ParentImage" IMATCHES '.*(^|[\\\/])(explorer)\.exe$.*'
-  AND destinationip IMATCHES '.*^[0-9]{1,3}(\.[0-9]{1,3}){3}$.*'
-  AND destinationip IMATCHES '.*^(10\.|172\.(1[6-9]|2[0-9]|3[01])\.|192\.168\.|127\.|169\.254\.).*'
-LAST 10 MINUTES
+WHERE ("d_source" = 'udm' AND (((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_CONNECTION$).*')) AND (("d_network_direction" IS NOT NULL) AND ("d_network_direction" IMATCHES '.*(?:^OUTBOUND$).*')) AND (("d_principal_process_file_full_path" IS NOT NULL) AND ("d_principal_process_file_full_path" IMATCHES '.*(?:(^|[\\/])(explorer)\.exe$).*')) AND ((("d_target_port" IS NOT NULL) AND "d_target_port" = 445) OR (("d_target_port" IS NOT NULL) AND "d_target_port" = 139)) AND (("d_target_ip" IS NOT NULL) AND ("d_target_ip" MATCHES '.*(?:^[0-9]{1,3}(\.[0-9]{1,3}){3}$).*'))) AND NOT ((("d_target_ip" IS NOT NULL) AND ("d_target_ip" MATCHES '.*(?:^(10\.|172\.(1[6-9]|2[0-9]|3[01])\.|192\.168\.|127\.|169\.254\.)).*')))))

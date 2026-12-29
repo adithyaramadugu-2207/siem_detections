@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/fortinet_cw_acd_rce.yaral
-// Severity: CRITICAL | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: fortinet cw acd rce
-
-CommonSecurityLog
-| where DeviceVendor =~ "Fortinet"
-| where (AdditionalExtensions matches regex @"(?i)cw_acd.*(crash|segmentation|signal|restart|terminated)")
-| where CommunicationDirection =~ "OUTBOUND"
-| project TimeGenerated, SrcIpAddr
+// Candidates only. Run events.py finish fortinet_cw_acd_rce
+// Family: fortinet_cw_acd_rce
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.vendor_name"])) and (tostring(evt["metadata.vendor_name"]) matches regex @"^Fortinet$")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)cw_acd.*(crash|segmentation|signal|restart|terminated)")))) or (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^OUTBOUND$")) and not((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 53)) and not((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 123)))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

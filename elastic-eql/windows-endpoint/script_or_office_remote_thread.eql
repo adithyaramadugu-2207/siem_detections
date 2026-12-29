@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/script_or_office_remote_thread.yaral
-// Severity: HIGH | MITRE ATT&CK: T1055 | Placement: SIEM + EDR
-// Description: Office or a script host creates a thread in a sensitive Windows process.
-
-// Elastic EQL
-process where event.code == "8" and (process.parent.executable regex "(?i).*(^|[\\\/])(winword|excel|mshta|wscript|cscript|powershell|pwsh)\.exe$.*") and (process.executable regex "(?i).*(^|[\\\/])(lsass|winlogon|services|svchost|explorer)\.exe$.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_log_type """(?<hit1>(?i)^WINDOWS_SYSMON$)"""
+| GROK d_metadata_product_event_type """(?<hit2>^8$)"""
+| GROK d_principal_process_file_full_path """(?<hit3>(?i)(^|[\\/])(winword|excel|mshta|wscript|cscript|powershell|pwsh)\.exe$)"""
+| GROK d_target_process_file_full_path """(?<hit4>(?i)(^|[\\/])(lsass|winlogon|services|svchost|explorer)\.exe$)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_principal_process_file_full_path IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit4 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/apc_memory_markers.yaral
-// Severity: HIGH | MITRE ATT&CK: T1055.004 | Placement: SIEM + EDR
-// Description: PowerShell arguments reference APC queuing together with remote allocation and memory writes.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*QueueUserAPC.*") and (process.command_line regex "(?i).*VirtualAllocEx.*") and (process.command_line regex "(?i).*WriteProcessMemory.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])powershell\.exe$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)QueueUserAPC)"""
+| GROK d_target_process_command_line """(?<hit4>(?i)VirtualAllocEx)"""
+| GROK d_target_process_command_line """(?<hit5>(?i)WriteProcessMemory)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit5 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

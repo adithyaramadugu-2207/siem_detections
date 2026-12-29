@@ -1,9 +1,11 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_autonomous_adaptive_probing_loop.yaral
-// Severity: HIGH | MITRE ATT&CK: T1526 | Placement: SIEM Only
-// Description: Five blocked Bedrock discovery calls and three allowed inference calls by the same identity and IP within two minutes.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-*
-| WHERE service.name == "bedrock.amazonaws.com" AND (event.code RLIKE "(?i).*^(ListFoundationModels|ListInferenceProfiles|GetFoundationModelAvailability)$.*") AND event.outcome == "BLOCK" AND service.name == "bedrock.amazonaws.com" AND (event.code RLIKE "(?i).*^(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream)$.*") AND event.outcome == "ALLOW"
-| STATS metric_val = COUNT(*) BY user.name, bucket = DATE_TRUNC(2 minutes, @timestamp)
-| WHERE metric_val >= 5
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_principal_ip """(?<hit1>.+)"""
+| GROK d_metadata_log_type """(?<hit2>(?i)^AWS_CLOUDTRAIL$)"""
+| GROK d_target_application """(?<hit3>^bedrock\.amazonaws\.com$)"""
+| GROK d_metadata_product_event_type """(?<hit4>^(ListFoundationModels|ListInferenceProfiles|GetFoundationModelAvailability)$)"""
+| GROK d_security_result_action """(?<hit5>(?i)^BLOCK$)"""
+| GROK d_metadata_product_event_type """(?<hit6>^(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream)$)"""
+| GROK d_security_result_action """(?<hit7>(?i)^ALLOW$)"""
+| WHERE ((d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_ip IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_application IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit5 IS NOT NULL)))) OR (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_ip IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_application IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit7 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

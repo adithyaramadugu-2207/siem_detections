@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/web-proxy/proxy_c2_fallback.yaral
-// Severity: HIGH | MITRE ATT&CK: T1008 | Placement: SIEM Only
-// Description: A client reaches a second tasking domain after a blocked tasking request for the same campaign.
-
-index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
-| where signature_id="ProxyCampaignHit" AND search("high") AND search("tasking") AND action="BLOCK" AND dest!="" AND signature_id="ProxyCampaignHit" AND search("high") AND search("tasking") AND action="ALLOW" AND dest!="" AND status>=200 AND status<300
-| bin _time span=5m
-| stats count as event_count values(_raw) as samples by _time, dest
-| where event_count >= 2
+index=detections sourcetype=dac:normalized
+| where (d_source="proxy.proxy_channels" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^ProxyChannelPair$")) AND (isnotnull(d_firstrole) AND match(d_firstrole, "(?i)^tasking$")) AND (isnotnull(d_firstaction) AND match(d_firstaction, "(?i)^BLOCK$")) AND (isnotnull(d_nextrole) AND match(d_nextrole, "(?i)^tasking$")) AND (isnotnull(d_nextaction) AND match(d_nextaction, "(?i)^ALLOW$")) AND (isnotnull(d_confidence) AND match(d_confidence, "(?i)^high$")) AND (isnotnull(d_nextresult) AND match(d_nextresult, "(?i)^2xx$")) AND (isnotnull(d_distinctdomains) AND match(d_distinctdomains, "(?i)^true$"))))
+| table _time d_source d_body

@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/web_ip_address.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1016 | Placement: SIEM + EDR
-// Description: A web worker directly launches ip to list interface addresses.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|\/)ip$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)(^|\/)(nginx|httpd|apache2|php-fpm)$")
-| where (ProcessCommandLine matches regex @"(?i) addr show")
-| project TimeGenerated, DeviceName
+// Family: web_ip_address
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "linux.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)/ip$")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) addr show")) and ((isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)/nginx$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)/httpd$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)/apache2$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)/php-fpm$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

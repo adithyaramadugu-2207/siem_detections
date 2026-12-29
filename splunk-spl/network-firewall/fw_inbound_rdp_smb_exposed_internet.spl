@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/network-firewall/fw_inbound_rdp_smb_exposed_internet.yaral
-// Severity: HIGH | MITRE ATT&CK: T1021 | Placement: SIEM Only
-// Description: Inbound Internet Connection Allowed to RDP/SMB/WinRM
-
-index=* (sourcetype="pan:traffic" OR sourcetype="cisco:*" OR sourcetype="netflow")
-| where direction="INBOUND" AND action="ALLOW" AND src_ip!="" AND cidrmatch("10.0.0.0/8", src_ip)
-| table _time, dest_ip, *
+index=detections sourcetype=dac:normalized
+| where (d_source="firewall.network_connection" AND (((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_CONNECTION$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^INBOUND$")) AND ((isnotnull(d_target_port) AND tonumber(d_target_port) = 445) OR (isnotnull(d_target_port) AND tonumber(d_target_port) = 3389) OR (isnotnull(d_target_port) AND tonumber(d_target_port) = 5985) OR (isnotnull(d_target_port) AND tonumber(d_target_port) = 5986)) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_target_ip) AND match(d_target_ip, ".+"))) AND NOT (((isnotnull(d_principal_ip) AND match(d_principal_ip, "^10\\.")) OR (isnotnull(d_principal_ip) AND match(d_principal_ip, "^172\\.(1[6-9]|2[0-9]|3[01])\\.")) OR (isnotnull(d_principal_ip) AND match(d_principal_ip, "^192\\.168\\."))))))
+| table _time d_source d_body

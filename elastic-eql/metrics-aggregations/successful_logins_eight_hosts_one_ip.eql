@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/successful_logins_eight_hosts_one_ip.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: One IP logs in successfully to at least eight hosts in 15 minutes. Check whether the destinations are internal and whether the source is an authorized management system.
-
-// Elastic KQL
-event.outcome: "ALLOW"
+FROM dac-normalized-*
+| GROK d_target_hostname """(?<hit0>.+)"""
+| GROK d_principal_ip """(?<hit1>.+)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^USER_LOGIN$)"""
+| GROK d_security_result_action """(?<hit3>(?i)^ALLOW$)"""
+| WHERE (d_source == "udm.normalized" AND (((d_target_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_ip IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

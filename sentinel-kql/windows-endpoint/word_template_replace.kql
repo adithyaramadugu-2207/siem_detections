@@ -1,12 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/word_template_replace.yaral
-// Severity: HIGH | MITRE ATT&CK: T1137.001 | Placement: SIEM + EDR
-// Description: PowerShell references Downloads and requests a forced overwrite of the default Word template.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)Copy-Item")
-| where (ProcessCommandLine matches regex @"(?i)\\Downloads")
-| where (ProcessCommandLine matches regex @"(?i)-Destination\s+[^;]*\\Microsoft\\Templates\\Normal\.dotm\b")
-| where (ProcessCommandLine matches regex @"(?i)\\Microsoft\\Templates\\Normal\.dotm")
-| where (ProcessCommandLine matches regex @"(?i)-Force")
-| project TimeGenerated, DeviceName
+// Family: word_template_replace
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])powershell\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)Copy-Item")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\\Downloads")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)-Destination\s+[^;]*\\Microsoft\\Templates\\Normal\.dotm\b")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\\Microsoft\\Templates\\Normal\.dotm")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)-Force"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

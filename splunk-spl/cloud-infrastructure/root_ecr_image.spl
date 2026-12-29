@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/root_ecr_image.yaral
-// Severity: HIGH | MITRE ATT&CK: T1525 | Placement: SIEM Only
-// Description: A commercial AWS root identity requests ECR image publication.
-
-index=* (sourcetype="aws:cloudtrail" OR sourcetype="azure:aad:audit" OR sourcetype="google:gcp:pubsub:message")
-| where app="ecr.amazonaws.com" AND signature_id="PutImage" AND match(user, "(?i)^arn:aws:iam::[0-9]{12}:root$")
-| table _time, user, *
+index=detections sourcetype=dac:normalized
+| where (d_source="aws.cloudtrail" AND ((isnotnull(d_eventsource) AND match(d_eventsource, "(?i)^ecr\\.amazonaws\\.com$")) AND (isnotnull(d_eventname) AND match(d_eventname, "(?i)^PutImage$")) AND (isnotnull(d_useridentity_arn) AND match(d_useridentity_arn, "^arn:aws:iam::[0-9]{12}:root$"))))
+| table _time d_source d_body

@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/keychain_dump.yaral
-// Severity: HIGH | MITRE ATT&CK: T1555.001 | Placement: SIEM + EDR
-// Description: The macOS security utility requests a decrypted keychain dump.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])security$")
-| where (ProcessCommandLine matches regex @"(?i)dump-keychain")
-| where (ProcessCommandLine matches regex @"(?i) -d")
-| project TimeGenerated, DeviceName
+// Family: keychain_dump
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])security$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)dump-keychain")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i) -d"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

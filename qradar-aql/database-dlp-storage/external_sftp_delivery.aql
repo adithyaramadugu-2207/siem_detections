@@ -1,10 +1,3 @@
--- Source YARA-L: google-secops-yaral/database-dlp-storage/external_sftp_delivery.yaral
--- Severity: HIGH | MITRE ATT&CK: T1048.002 | Placement: SIEM Only
--- Description: An unmanaged destination receives a sensitive SFTP upload through a verified public-key exchange.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "DestinationHost", sourceip, destinationip, username
-FROM flows
-WHERE "Action" = 'ALLOW'
-  AND direction = 'OUTBOUND'
-  AND sourcebytes >= 1048576
-LAST 5 MINUTES
+SELECT starttime, "d_source", "d_body"
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND (("d_ref_approved_sftp_partners" IS NOT NULL) AND ("d_ref_completed_sftp_public_key_exchange" IS NOT NULL) AND ("d_ref_sensitive_unmanaged_upload_policies" IS NOT NULL) AND ("d_ref_transfer_dlp_products" IS NOT NULL) AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*')) AND (("d_ref_transfer_dlp_products" IS NOT NULL) AND ("d_ref_transfer_dlp_products" IMATCHES '.*(?:^true$).*')) AND (("d_ref_completed_sftp_public_key_exchange" IS NOT NULL) AND ("d_ref_completed_sftp_public_key_exchange" IMATCHES '.*(?:^true$).*')) AND (("d_ref_sensitive_unmanaged_upload_policies" IS NOT NULL) AND ("d_ref_sensitive_unmanaged_upload_policies" IMATCHES '.*(?:^true$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_network_direction" IS NOT NULL) AND ("d_network_direction" IMATCHES '.*(?:^OUTBOUND$).*')) AND (("d_network_sent_bytes" IS NOT NULL) AND "d_network_sent_bytes" >= 1048576) AND (("d_ref_approved_sftp_partners" IS NOT NULL) AND ("d_ref_approved_sftp_partners" IMATCHES '.*(?:^false$).*')))))

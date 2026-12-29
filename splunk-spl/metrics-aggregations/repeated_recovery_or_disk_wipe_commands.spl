@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/repeated_recovery_or_disk_wipe_commands.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1490 | Placement: SIEM Only
-// Description: One host runs at least three recovery or disk wipe commands with at least two distinct command lines in ten minutes. Verify shadow copy, backup catalog, recovery setting and free space changes.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process, "(?i)(vssadmin.*delete\s+shadows|wmic.*shadowcopy\s+delete|wbadmin\s+delete\s+catalog|bcdedit.*recoveryenabled\s+no|cipher\s+\/w)")
-| bin _time span=10m
-| stats count as metric_val by _time, dest
-| where metric_val >= 3
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, ".+")) AND (isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)(vssadmin.*delete\\s+shadows|wmic.*shadowcopy\\s+delete|wbadmin\\s+delete\\s+catalog|bcdedit.*recoveryenabled\\s+no|cipher\\s+/w)"))))
+| table _time d_source d_body

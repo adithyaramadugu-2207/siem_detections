@@ -1,8 +1,3 @@
--- Source YARA-L: google-secops-yaral/identity-saas/compromised_account_asp.yaral
--- Severity: HIGH | MITRE ATT&CK: T1697 | Placement: SIEM Only
--- Description: A newly created Google Workspace application password shows use after a confirmed account compromise.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "ObjectName" != ''
-LAST 24 HOURS
+WHERE (("d_source" = 'udm.normalized' AND (("d_ref_confirmed_account_compromises" IS NOT NULL) AND ("d_ref_identity_incident_sources" IS NOT NULL) AND ((("d_target_user_userid" IS NOT NULL) AND ("d_target_user_userid" MATCHES '.*(?:.+).*')) AND (("d_ref_identity_incident_sources" IS NOT NULL) AND ("d_ref_identity_incident_sources" IMATCHES '.*(?:^true$).*')) AND (("d_ref_confirmed_account_compromises" IS NOT NULL) AND ("d_ref_confirmed_account_compromises" IMATCHES '.*(?:^true$).*'))))) OR ("d_source" = 'udm.normalized' AND (("d_ref_new_used_asp_events" IS NOT NULL) AND ("d_ref_workspace_asp_collectors" IS NOT NULL) AND ((("d_target_user_userid" IS NOT NULL) AND ("d_target_user_userid" MATCHES '.*(?:.+).*')) AND (("d_ref_workspace_asp_collectors" IS NOT NULL) AND ("d_ref_workspace_asp_collectors" IMATCHES '.*(?:^true$).*')) AND (("d_ref_new_used_asp_events" IS NOT NULL) AND ("d_ref_new_used_asp_events" IMATCHES '.*(?:^true$).*')) AND (("d_target_resource_name" IS NOT NULL) AND ("d_target_resource_name" MATCHES '.*(?:.+).*'))))))

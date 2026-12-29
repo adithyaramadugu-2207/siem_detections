@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/linux-macos/temporary_app_signing.yaral
-// Severity: HIGH | MITRE ATT&CK: T1553.002 | Placement: SIEM + EDR
-// Description: Code signing utility requests replacement of an application signature in temporary storage using a Developer ID.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])codesign$.*") and (process.command_line regex "(?i).*--force.*") and (process.command_line regex "(?i).*--sign.*") and (process.command_line regex "(?i).*Developer\s+ID\s+Application:.*") and (process.command_line regex "(?i).*\/tmp\/[^\"]*\.app(\s|\"|$).*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])codesign$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)--force)"""
+| GROK d_target_process_command_line """(?<hit4>(?i)--sign)"""
+| GROK d_target_process_command_line """(?<hit5>(?i)Developer\s+ID\s+Application:)"""
+| GROK d_target_process_command_line """(?<hit6>(?i)/tmp/[^"]*\.app(\s|"|$))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit6 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

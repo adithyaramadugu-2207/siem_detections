@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/office_mail_inventory.yaral
-// Severity: LOW | MITRE ATT&CK: T1087.003 | Placement: SIEM + EDR
-// Description: Office invokes an unrestricted mailbox enumeration query.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*Get-Mailbox.*") and (process.command_line regex "(?i).*ResultSize\s+Unlimited.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\powershell\.exe$)"""
+| GROK d_parentimage """(?<hit1>(?i)\\winword\.exe$)"""
+| GROK d_parentimage """(?<hit2>(?i)\\excel\.exe$)"""
+| GROK d_parentimage """(?<hit3>(?i)\\powerpnt\.exe$)"""
+| GROK d_parentimage """(?<hit4>(?i)\\outlook\.exe$)"""
+| GROK d_commandline """(?<hit5>(?i)Get-Mailbox)"""
+| GROK d_commandline """(?<hit6>(?i)ResultSize Unlimited)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_parentimage IS NOT NULL) AND (hit1 IS NOT NULL)) OR ((d_parentimage IS NOT NULL) AND (hit2 IS NOT NULL)) OR ((d_parentimage IS NOT NULL) AND (hit3 IS NOT NULL)) OR ((d_parentimage IS NOT NULL) AND (hit4 IS NOT NULL))) AND (((d_commandline IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit6 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

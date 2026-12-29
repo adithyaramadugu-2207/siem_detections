@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/linux-macos/web_timezone.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1614 | Placement: SIEM + EDR
-// Description: A web worker directly requests the system time zone using timedatectl.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|\/)timedatectl$.*") and (process.parent.executable regex "(?i).*(^|\/)(nginx|httpd|apache2|php-fpm)$.*") and (process.command_line regex "(?i).* --property=Timezone.*") and (process.command_line regex "(?i).* show.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)/timedatectl$)"""
+| GROK d_commandline """(?<hit1>(?i) show)"""
+| GROK d_commandline """(?<hit2>(?i) --property=Timezone)"""
+| GROK d_parentimage """(?<hit3>(?i)/nginx$)"""
+| GROK d_parentimage """(?<hit4>(?i)/httpd$)"""
+| GROK d_parentimage """(?<hit5>(?i)/apache2$)"""
+| GROK d_parentimage """(?<hit6>(?i)/php-fpm$)"""
+| WHERE (d_source == "linux.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL))) AND (((d_parentimage IS NOT NULL) AND (hit3 IS NOT NULL)) OR ((d_parentimage IS NOT NULL) AND (hit4 IS NOT NULL)) OR ((d_parentimage IS NOT NULL) AND (hit5 IS NOT NULL)) OR ((d_parentimage IS NOT NULL) AND (hit6 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

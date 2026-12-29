@@ -1,10 +1,6 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_iot_fleet_command_burst_synthetic_egress.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1071.005 | Placement: SIEM Only
-// Description: A listed IoT device issues 30 command events and contacts three or more outbound destinations.
-
-CommonSecurityLog
-| where (AdditionalExtensions matches regex @"(?i)(mqtt|coap).*(command|execute|ota update)")
-| where CommunicationDirection =~ "OUTBOUND"
-| where DstIpAddr !~ ""
-| summarize MetricVal = dcount(id) by SrcIpAddr, bin(TimeGenerated, 5m)
-| where MetricVal >= 30
+// Candidates only. Run events.py finish ai_iot_fleet_command_burst_synthetic_egress
+// Family: ai_iot_fleet_command_burst_synthetic_egress
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.ai_iot_device_ips"])) and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.ai_iot_device_ips"])) and (tostring(evt["ref.ai_iot_device_ips"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)(mqtt|coap).*(command|execute|ota update)"))))) or (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^OUTBOUND$")) and (isnotempty(tostring(evt["target.ip"])) and (tostring(evt["target.ip"]) matches regex @".+")) and not((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 123)) and not((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 53)))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

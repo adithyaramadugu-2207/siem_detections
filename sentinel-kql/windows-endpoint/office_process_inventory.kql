@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/office_process_inventory.yaral
-// Severity: LOW | MITRE ATT&CK: T1057 | Placement: SIEM + EDR
-// Description: Office requests process names and identifiers through WMIC.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])wmic\.exe$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)process\s+get")
-| where (ProcessCommandLine matches regex @"(?i)processid")
-| where (ProcessCommandLine matches regex @"(?i)name")
-| project TimeGenerated, DeviceName
+// Family: office_process_inventory
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\wmic\.exe$")) and ((isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\winword\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\excel\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\powerpnt\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\outlook\.exe$"))) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)process get")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)processid")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)name")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

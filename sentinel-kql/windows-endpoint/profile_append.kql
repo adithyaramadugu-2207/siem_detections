@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/profile_append.yaral
-// Severity: HIGH | MITRE ATT&CK: T1546.013 | Placement: SIEM + EDR
-// Description: PowerShell appends to a profile in a command referencing Base64 decoding.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)Add-Content")
-| where (ProcessCommandLine matches regex @"(?i)\\WindowsPowerShell\\")
-| where (ProcessCommandLine matches regex @"(?i)profile\.ps1\b")
-| where (ProcessCommandLine matches regex @"(?i)FromBase64String")
-| project TimeGenerated, DeviceName
+// Family: profile_append
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])powershell\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)Add-Content")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\\WindowsPowerShell\\")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)profile\.ps1\b")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)FromBase64String"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,13 +1,3 @@
--- Source YARA-L: google-secops-yaral/network-firewall/snmp_unapproved_bulk_read.yaral
--- Severity: HIGH | MITRE ATT&CK: T1602.001 | Placement: SIEM Only
--- Description: Zeek observes a large SNMP bulk read from an unapproved manager to a network device.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
-FROM flows
-WHERE "EventID" = 'SnmpSession'
-  AND AdditionalExtensions = 'unapproved'
-  AND AdditionalExtensions = 'network_device'
-  AND sourceip IMATCHES '.*.+.*'
-  AND AdditionalExtensions IMATCHES '.*^[1-9][0-9]+$.*'
-  AND AdditionalExtensions IMATCHES '.*^[1-9][0-9]{3,}$.*'
-LAST 5 MINUTES
+SELECT starttime, "d_source", "d_body"
+FROM events
+WHERE ("d_source" = 'zeek.snmp' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^SnmpSession$).*')) AND (("d_managerapproval" IS NOT NULL) AND ("d_managerapproval" IMATCHES '.*(?:^unapproved$).*')) AND (("d_targetclass" IS NOT NULL) AND ("d_targetclass" IMATCHES '.*(?:^network_device$).*')) AND (("d_id_orig_h" IS NOT NULL) AND ("d_id_orig_h" MATCHES '.*(?:.+).*')) AND (("d_id_resp_h" IS NOT NULL) AND ("d_id_resp_h" MATCHES '.*(?:.+).*')) AND (("d_get_bulk_requests" IS NOT NULL) AND ("d_get_bulk_requests" MATCHES '.*(?:^[1-9][0-9]+$).*')) AND (("d_get_responses" IS NOT NULL) AND ("d_get_responses" MATCHES '.*(?:^[1-9][0-9]{3,}$).*'))))

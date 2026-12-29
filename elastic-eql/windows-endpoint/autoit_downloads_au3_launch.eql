@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/autoit_downloads_au3_launch.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1059.010 | Placement: SIEM + EDR
-// Description: AutoIt launches with an AU3 script path under Downloads. Verify the resulting state and review the initiating process and user.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])AutoIt3\.exe$.*") and (process.command_line regex "(?i).*\\Downloads\\.*") and (process.command_line regex "(?i).*\.au3.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\AutoIt3\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i)\\Downloads\\)"""
+| GROK d_commandline """(?<hit2>(?i)\.au3)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

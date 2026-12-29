@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/window_extra_markers.yaral
-// Severity: HIGH | MITRE ATT&CK: T1055.011 | Placement: SIEM + EDR
-// Description: PowerShell references taskbar window pointer access together with a remote memory write.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)GetWindowLongPtr")
-| where (ProcessCommandLine matches regex @"(?i)::SetWindowLongPtr")
-| where (ProcessCommandLine matches regex @"(?i)Shell_TrayWnd")
-| where (ProcessCommandLine matches regex @"(?i)WriteProcessMemory")
-| project TimeGenerated, DeviceName
+// Family: window_extra_markers
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])powershell\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)GetWindowLongPtr")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)::SetWindowLongPtr")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)Shell_TrayWnd")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)WriteProcessMemory"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

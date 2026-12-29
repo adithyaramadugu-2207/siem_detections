@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/identity-saas/directory_replica_creation.yaral
-// Severity: HIGH | MITRE ATT&CK: T1207 | Placement: SIEM Only
-// Description: An unexpected principal creates a directory replication settings object on a domain controller.
-
-SecurityEvent
-| where EventID =~ "5137"
-| where (AdditionalExtensions matches regex @"(?i)(^|\s)ObjectClass=nTDSDSA(\s|$)")
-| where (ObjectName matches regex @"(?i)^CN=NTDS Settings,CN=.+,CN=Servers,CN=.+,CN=Sites,CN=Configuration,")
-| project TimeGenerated, ObjectName
+// Family: directory_replica_creation
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.domain_controllers"])) and isnotempty(tostring(evt["ref.replica_provisioners"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["target.resource.name"])) and (tostring(evt["target.resource.name"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^WINEVTLOG$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^5137$")) and (isnotempty(tostring(evt["ref.domain_controllers"])) and (tostring(evt["ref.domain_controllers"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)(^|\s)ObjectClass=nTDSDSA(\s|$)")) and (isnotempty(tostring(evt["target.resource.name"])) and (tostring(evt["target.resource.name"]) matches regex @"(?i)^CN=NTDS Settings,CN=.+,CN=Servers,CN=.+,CN=Sites,CN=Configuration,")) and (isnotempty(tostring(evt["ref.replica_provisioners"])) and (tostring(evt["ref.replica_provisioners"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

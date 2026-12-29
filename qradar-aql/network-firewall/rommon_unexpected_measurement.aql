@@ -1,15 +1,3 @@
--- Source YARA-L: google-secops-yaral/network-firewall/rommon_unexpected_measurement.yaral
--- Severity: HIGH | MITRE ATT&CK: T1542.004 | Placement: SIEM Only
--- Description: A verified network boot report shows an unexpected ROMMON measurement outside an approved change.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
-FROM flows
-WHERE "EventID" = 'BootIntegrityMeasurement'
-  AND AdditionalExtensions = 'verified'
-  AND AdditionalExtensions = 'exact_release'
-  AND AdditionalExtensions = 'mismatch'
-  AND AdditionalExtensions = 'unapproved'
-  AND AdditionalExtensions = 'ROMMON'
-  AND LOGSOURCENAME(logsourceid) IMATCHES '.*.+.*'
-  AND AdditionalExtensions IMATCHES '.*^([a-fA-F0-9]{64}|[a-fA-F0-9]{128})$.*'
-LAST 5 MINUTES
+SELECT starttime, "d_source", "d_body"
+FROM events
+WHERE ("d_source" = 'cisco.boot_integrity' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^BootIntegrityMeasurement$).*')) AND (("d_reportverification" IS NOT NULL) AND ("d_reportverification" IMATCHES '.*(?:^verified$).*')) AND (("d_baselinescope" IS NOT NULL) AND ("d_baselinescope" IMATCHES '.*(?:^exact_release$).*')) AND (("d_measurementstatus" IS NOT NULL) AND ("d_measurementstatus" IMATCHES '.*(?:^mismatch$).*')) AND (("d_changeapproval" IS NOT NULL) AND ("d_changeapproval" IMATCHES '.*(?:^unapproved$).*')) AND (("d_bootstage" IS NOT NULL) AND ("d_bootstage" IMATCHES '.*(?:^ROMMON$).*')) AND (("d_devicename" IS NOT NULL) AND ("d_devicename" MATCHES '.*(?:.+).*')) AND (("d_measureddigest" IS NOT NULL) AND ("d_measureddigest" MATCHES '.*(?:^([a-fA-F0-9]{64}|[a-fA-F0-9]{128})$).*'))))

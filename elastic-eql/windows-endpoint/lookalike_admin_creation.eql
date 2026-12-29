@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/lookalike_admin_creation.yaral
-// Severity: HIGH | MITRE ATT&CK: T1036.010 | Placement: SIEM + EDR
-// Description: PowerShell references creating an administrator lookalike and changing local administrator membership.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*New\-LocalUser.*") and (process.command_line regex "(?i).*\-Name Administrat0r.*") and (process.command_line regex "(?i).*Add\-LocalGroupMember.*") and (process.command_line regex "(?i).*Administrators.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\powershell\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i)New-LocalUser)"""
+| GROK d_commandline """(?<hit2>(?i)-Name Administrat0r)"""
+| GROK d_commandline """(?<hit3>(?i)Add-LocalGroupMember)"""
+| GROK d_commandline """(?<hit4>(?i)Administrators)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

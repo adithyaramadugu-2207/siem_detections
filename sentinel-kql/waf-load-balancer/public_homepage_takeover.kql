@@ -1,15 +1,5 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/public_homepage_takeover.yaral
-// Severity: HIGH | MITRE ATT&CK: T1491.002 | Placement: SIEM Only
-// Description: Independent public probes observe the same unauthorized homepage replacement with a takeover message.
-
-CommonSecurityLog
-| where EventID =~ "PublicPageComparison"
-| where AdditionalExtensions =~ "homepage"
-| where AdditionalExtensions =~ "200"
-| where AdditionalExtensions =~ "false"
-| where AdditionalExtensions =~ "unapproved"
-| where AdditionalExtensions =~ "independent_match"
-| where (RemoteComputerName matches regex @"(?i).+")
-| where (AdditionalExtensions matches regex @"(?i)^[a-f0-9]{64}$")
-| where (AdditionalExtensions matches regex @"(?i)^(hacked|defaced|owned) by .+")
-| project TimeGenerated, RemoteComputerName
+// Family: public_homepage_takeover
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "webserver.public_integrity" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^PublicPageComparison$")) and (isnotempty(tostring(evt["PageRole"])) and (tostring(evt["PageRole"]) matches regex @"(?i)^homepage$")) and (isnotempty(tostring(evt["ResponseStatus"])) and (tostring(evt["ResponseStatus"]) matches regex @"(?i)^200$")) and (isnotempty(tostring(evt["BaselineMatch"])) and (tostring(evt["BaselineMatch"]) matches regex @"(?i)^false$")) and (isnotempty(tostring(evt["ChangeApproval"])) and (tostring(evt["ChangeApproval"]) matches regex @"(?i)^unapproved$")) and (isnotempty(tostring(evt["ProbeAgreement"])) and (tostring(evt["ProbeAgreement"]) matches regex @"(?i)^independent_match$")) and (isnotempty(tostring(evt["Hostname"])) and (tostring(evt["Hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["Headline"])) and (tostring(evt["Headline"]) matches regex @"^(hacked|defaced|owned) by .+")) and (isnotempty(tostring(evt["VisibleTextHash"])) and (tostring(evt["VisibleTextHash"]) matches regex @"^[a-f0-9]{64}$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

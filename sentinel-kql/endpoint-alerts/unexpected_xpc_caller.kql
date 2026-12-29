@@ -1,13 +1,5 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/unexpected_xpc_caller.yaral
-// Severity: HIGH | MITRE ATT&CK: T1559.003 | Placement: SIEM Only
-// Description: A sandbox observes a malicious caller completing an unexpected operation through a privileged XPC service.
-
-DeviceProcessEvents
-| where EventID =~ "SandboxXpcTrace"
-| where (product_log_id matches regex @"(?i).+")
-| where AdditionalExtensions =~ "malicious"
-| where AdditionalExtensions =~ "XPC"
-| where AdditionalExtensions =~ "root"
-| where AdditionalExtensions =~ "unexpected"
-| where AdditionalExtensions =~ "success"
-| project TimeGenerated, product_log_id
+// Family: unexpected_xpc_caller
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "evidence_sandboxxpctrace" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^SandboxXpcTrace$")) and (isnotempty(tostring(evt["EvidenceId"])) and (tostring(evt["EvidenceId"]) matches regex @".+")) and (isnotempty(tostring(evt["CallerVerdict"])) and (tostring(evt["CallerVerdict"]) matches regex @"(?i)^malicious$")) and (isnotempty(tostring(evt["Transport"])) and (tostring(evt["Transport"]) matches regex @"(?i)^XPC$")) and (isnotempty(tostring(evt["ServicePrivilege"])) and (tostring(evt["ServicePrivilege"]) matches regex @"(?i)^root$")) and (isnotempty(tostring(evt["Authorization"])) and (tostring(evt["Authorization"]) matches regex @"(?i)^unexpected$")) and (isnotempty(tostring(evt["OperationResult"])) and (tostring(evt["OperationResult"]) matches regex @"(?i)^success$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

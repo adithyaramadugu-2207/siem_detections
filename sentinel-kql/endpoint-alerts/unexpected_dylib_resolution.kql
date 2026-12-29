@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/unexpected_dylib_resolution.yaral
-// Severity: HIGH | MITRE ATT&CK: T1574.004 | Placement: SIEM Only
-// Description: A tracked macOS application loads an unapproved libcrypto dylib from shared or temporary storage.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)^\/(Users\/Shared|tmp|private\/tmp)\/([^\/]+\/)*libcrypto(\.[0-9]+)*\.dylib$")
-| where (SHA256 matches regex @"(?i)^[a-f0-9]{64}$")
-| project TimeGenerated, DeviceName
+// Family: unexpected_dylib_resolution
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.approved_libcrypto_hashes"])) and isnotempty(tostring(evt["ref.confirmed_dylib_loads"])) and isnotempty(tostring(evt["ref.mac_image_sensors"])) and isnotempty(tostring(evt["ref.tracked_libcrypto_consumers"])) and ((isnotempty(tostring(evt["target.file.sha256"])) and (tostring(evt["target.file.sha256"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.mac_image_sensors"])) and (tostring(evt["ref.mac_image_sensors"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.confirmed_dylib_loads"])) and (tostring(evt["ref.confirmed_dylib_loads"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.tracked_libcrypto_consumers"])) and (tostring(evt["ref.tracked_libcrypto_consumers"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["target.file.full_path"])) and (tostring(evt["target.file.full_path"]) matches regex @"(?i)^/(Users/Shared|tmp|private/tmp)/([^/]+/)*libcrypto(\.[0-9]+)*\.dylib$")) and (isnotempty(tostring(evt["target.file.sha256"])) and (tostring(evt["target.file.sha256"]) matches regex @"^[a-f0-9]{64}$")) and (isnotempty(tostring(evt["ref.approved_libcrypto_hashes"])) and (tostring(evt["ref.approved_libcrypto_hashes"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

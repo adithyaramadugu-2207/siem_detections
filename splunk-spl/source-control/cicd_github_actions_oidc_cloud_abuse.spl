@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/source-control/cicd_github_actions_oidc_cloud_abuse.yaral
-// Severity: HIGH | MITRE ATT&CK: T1078.004 | Placement: SIEM Only
-// Description: GitHub Actions web identity session followed by sensitive AWS operations.
-
-index=*
-| where signature_id="AssumeRoleWithWebIdentity" AND match(_raw, "(?i)token\.actions\.githubusercontent\.com") AND match(signature_id, "(?i)(CreateAccessKey|GetSecretValue|PutBucketPolicy|AttachRolePolicy)")
-| bin _time span=15m
-| stats count as event_count values(_raw) as samples by _time, user
-| where event_count >= 2
+index=detections sourcetype=dac:normalized
+| where ((d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^AssumeRoleWithWebIdentity$")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)token\\.actions\\.githubusercontent\\.com")))) OR (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)(CreateAccessKey|GetSecretValue|PutBucketPolicy|AttachRolePolicy)")))))
+| table _time d_source d_body

@@ -1,11 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/clipboard_web_markers.yaral
--- Severity: HIGH | MITRE ATT&CK: T1115 | Placement: SIEM + EDR
--- Description: PowerShell references clipboard access and a web request body.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
-  AND "CommandLine" IMATCHES '.*Get-Clipboard.*'
-  AND "CommandLine" IMATCHES '.*Invoke-RestMethod.*'
-  AND "CommandLine" IMATCHES '.*-Body.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'windows.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:\\powershell\.exe$).*')) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:Get-Clipboard).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:Invoke-RestMethod).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:-Body).*')))))

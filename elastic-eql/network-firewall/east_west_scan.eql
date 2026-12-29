@@ -1,9 +1,8 @@
-// Source YARA-L: google-secops-yaral/network-firewall/east_west_scan.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1046 | Placement: SIEM Only
-// Description: A source reaches 25 distinct destinations on management port 5985.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-network_traffic.flow*
-| WHERE (observer.product RLIKE "(?i).*(Firewall|FortiGate|PAN-OS).*") AND (message RLIKE "(?i).*east[- ]west.*") AND destination.ip != ""
-| STATS metric_val = COUNT_DISTINCT(destination.ip) BY source.ip, bucket = DATE_TRUNC(5 minutes, @timestamp)
-| WHERE metric_val >= 25
+FROM dac-normalized-*
+| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^NETWORK_CONNECTION$)"""
+| GROK d_metadata_product_name """(?<hit2>(?i)(Firewall|FortiGate|PAN-OS))"""
+| GROK d_metadata_description """(?<hit3>(?i)east[- ]west)"""
+| GROK d_target_ip """(?<hit4>.+)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 5985) AND ((d_metadata_product_name IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_ip IS NOT NULL) AND (hit4 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

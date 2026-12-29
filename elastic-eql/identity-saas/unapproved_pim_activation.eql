@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/identity-saas/unapproved_pim_activation.yaral
-// Severity: HIGH | MITRE ATT&CK: T1548.005 | Placement: SIEM Only
-// Description: Entra records completed activation of a protected directory role by an unexpected beneficiary.
-
-// Elastic KQL
-event.code: "Add member to role completed (PIM activation)" AND event.outcome: "ALLOW"
+FROM dac-normalized-*
+| GROK d_target_user_userid """(?<hit0>.+)"""
+| GROK d_target_resource_name """(?<hit1>.+)"""
+| GROK d_ref_entra_directory_audit """(?<hit2>(?i)^true$)"""
+| GROK d_metadata_product_event_type """(?<hit3>^Add member to role completed \(PIM activation\)$)"""
+| GROK d_security_result_action """(?<hit4>(?i)^ALLOW$)"""
+| GROK d_ref_protected_pim_roles """(?<hit5>(?i)^true$)"""
+| GROK d_ref_approved_pim_beneficiaries """(?<hit6>(?i)^false$)"""
+| WHERE (d_source == "udm.normalized" AND ((d_ref_approved_pim_beneficiaries IS NOT NULL) AND (d_ref_entra_directory_audit IS NOT NULL) AND (d_ref_protected_pim_roles IS NOT NULL) AND (((d_target_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_target_resource_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_entra_directory_audit IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_ref_protected_pim_roles IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_ref_approved_pim_beneficiaries IS NOT NULL) AND (hit6 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

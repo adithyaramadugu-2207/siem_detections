@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/python_process_title_mask.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1036.011 | Placement: SIEM + EDR
-// Description: Python references a kernel worker title and shared memory.
-
+// Family: python_process_title_mask
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])python3$")
-| where (ProcessCommandLine matches regex @"(?i)setproctitle\(")
-| where (ProcessCommandLine matches regex @"(?i)kworker")
-| where (ProcessCommandLine matches regex @"(?i)\/dev\")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "/python3") and ((ProcessCommandLine contains "setproctitle(") and (ProcessCommandLine contains "kworker") and (ProcessCommandLine contains "/dev/shm/")))

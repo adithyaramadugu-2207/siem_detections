@@ -1,14 +1,3 @@
--- Source YARA-L: google-secops-yaral/endpoint-alerts/unexpected_xpc_caller.yaral
--- Severity: HIGH | MITRE ATT&CK: T1559.003 | Placement: SIEM Only
--- Description: A sandbox observes a malicious caller completing an unexpected operation through a privileged XPC service.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, product_log_id, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'SandboxXpcTrace'
-  AND product_log_id IMATCHES '.*.+.*'
-  AND AdditionalExtensions = 'malicious'
-  AND AdditionalExtensions = 'XPC'
-  AND AdditionalExtensions = 'root'
-  AND AdditionalExtensions = 'unexpected'
-  AND AdditionalExtensions = 'success'
-LAST 5 MINUTES
+WHERE ("d_source" = 'evidence_sandboxxpctrace' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^SandboxXpcTrace$).*')) AND (("d_evidenceid" IS NOT NULL) AND ("d_evidenceid" MATCHES '.*(?:.+).*')) AND (("d_callerverdict" IS NOT NULL) AND ("d_callerverdict" IMATCHES '.*(?:^malicious$).*')) AND (("d_transport" IS NOT NULL) AND ("d_transport" IMATCHES '.*(?:^XPC$).*')) AND (("d_serviceprivilege" IS NOT NULL) AND ("d_serviceprivilege" IMATCHES '.*(?:^root$).*')) AND (("d_authorization" IS NOT NULL) AND ("d_authorization" IMATCHES '.*(?:^unexpected$).*')) AND (("d_operationresult" IS NOT NULL) AND ("d_operationresult" IMATCHES '.*(?:^success$).*'))))

@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/forfiles_script_shell.yaral
-// Severity: HIGH | MITRE ATT&CK: T1202 | Placement: SIEM + EDR
-// Description: Forfiles references encoded PowerShell in a command action.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])forfiles\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\s+\/c\s+")
-| where (ProcessCommandLine matches regex @"(?i)powershell")
-| where (ProcessCommandLine matches regex @"(?i)-enc")
-| project TimeGenerated, DeviceName
+// Family: forfiles_script_shell
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\forfiles\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) /c ")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)powershell")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)-enc")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

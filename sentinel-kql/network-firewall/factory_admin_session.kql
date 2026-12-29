@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/network-firewall/factory_admin_session.yaral
-// Severity: HIGH | MITRE ATT&CK: T1078.001 | Placement: SIEM Only
-// Description: A verified factory administrator signs in remotely to a production appliance.
-
-CommonSecurityLog
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, RemoteComputerName
+// Family: factory_admin_session
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.appliance_aaa_products"])) and isnotempty(tostring(evt["ref.appliance_admin_bastions"])) and isnotempty(tostring(evt["ref.factory_admin_remote_logins"])) and isnotempty(tostring(evt["ref.production_appliances"])) and ((isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) and (isnotempty(tostring(evt["ref.appliance_aaa_products"])) and (tostring(evt["ref.appliance_aaa_products"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.factory_admin_remote_logins"])) and (tostring(evt["ref.factory_admin_remote_logins"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["ref.production_appliances"])) and (tostring(evt["ref.production_appliances"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.appliance_admin_bastions"])) and (tostring(evt["ref.appliance_admin_bastions"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

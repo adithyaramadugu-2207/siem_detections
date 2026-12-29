@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/telemetry_critical_log_source_silence.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: Critical vendor feed has fewer than five events in an hour.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-*
-| WHERE (observer.vendor RLIKE "(?i).*(CrowdStrike|SentinelOne|Palo Alto Networks|Amazon).*")
-| STATS metric_val = COUNT(*) BY observer.vendor, bucket = DATE_TRUNC(1 hours, @timestamp)
-| WHERE metric_val < 5
+FROM dac-normalized-*
+| GROK d_metadata_vendor_name """(?<hit0>.+)"""
+| GROK d_metadata_vendor_name """(?<hit1>(?i)(CrowdStrike|SentinelOne|Palo Alto Networks|Amazon))"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_vendor_name IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_vendor_name IS NOT NULL) AND (hit1 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

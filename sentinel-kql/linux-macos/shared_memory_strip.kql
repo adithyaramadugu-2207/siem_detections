@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/shared_memory_strip.yaral
-// Severity: HIGH | MITRE ATT&CK: T1027.008 | Placement: SIEM + EDR
-// Description: Symbol removal targets an artifact under shared memory.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])strip$")
-| where (ProcessCommandLine matches regex @"(?i)--strip-all")
-| where (ProcessCommandLine matches regex @"(?i)\/dev\")
-| project TimeGenerated, DeviceName
+// Family: shared_memory_strip
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "linux.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)/strip$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)--strip-all")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/dev/shm/")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/keyboard_polling_markers.yaral
-// Severity: HIGH | MITRE ATT&CK: T1056.001 | Placement: SIEM + EDR
-// Description: PowerShell references keyboard polling, foreground window inspection and file appends.
-
+// Family: keyboard_polling_markers
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)GetAsyncKeyState")
-| where (ProcessCommandLine matches regex @"(?i)GetForegroundWindow")
-| where (ProcessCommandLine matches regex @"(?i)AppendAllText")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\powershell.exe") and ((ProcessCommandLine contains "GetAsyncKeyState") and (ProcessCommandLine contains "GetForegroundWindow") and (ProcessCommandLine contains "AppendAllText")))

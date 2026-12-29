@@ -1,10 +1,3 @@
--- Source YARA-L: google-secops-yaral/email-security/email_mailbox_auditing_disabled.yaral
--- Severity: HIGH | MITRE ATT&CK: T1685.002 | Placement: SIEM Only
--- Description: email mailbox auditing disabled
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE product_name IMATCHES '.*Exchange|Office 365|M365.*'
-  AND "EventID" IMATCHES '.*Set-Mailbox|Set-OrganizationConfig.*'
-  AND UTF8(payload) IMATCHES '.*AuditEnabled.{0,20}false|AuditDisabled.{0,20}true.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_metadata_id" IS NOT NULL) AND ("d_metadata_id" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Exchange|Office 365|M365).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" IMATCHES '.*(?:Set-Mailbox|Set-OrganizationConfig).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:AuditEnabled.{0,20}false|AuditDisabled.{0,20}true).*'))))

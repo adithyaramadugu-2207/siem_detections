@@ -1,9 +1,7 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/byovd_edr_killer_driver_load_user_path.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1543.003 | Placement: SIEM + EDR
-// Description: Detects kernel driver (.sys) loads or service creations from user-writable paths typical of BYOVD EDR-killer kits.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)\\(Users|Temp|ProgramData|AppData)\\.*\.sys$")
-| where (FolderPath matches regex @"(?i)sc\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)(create|config).*type=.*kernel.*\\(Users|Temp|ProgramData)\\")
-| project TimeGenerated, DeviceName
+// Family: byovd_edr_killer_driver_load_user_path
+union (DeviceProcessEvents
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)sc\.exe$") and (ProcessCommandLine matches regex @"(?i)(create|config).*type=.*kernel.*\\(Users|Temp|ProgramData)\\")))),
+(DeviceFileEvents
+| where ActionType in ("FileCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)\\(Users|Temp|ProgramData|AppData)\\.*\.sys$")))

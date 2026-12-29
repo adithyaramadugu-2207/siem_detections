@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_mcp_sensitive_tool_unapproved_server.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: An MCP gateway allowed a sensitive tool call to a server outside the approved inventory.
-
-CommonSecurityLog
-| where EventID =~ "tools/call"
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, AccountName
+// Family: ai_mcp_sensitive_tool_unapproved_server
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "ai_ml.audit" and (isnotempty(tostring(evt["ref.ai_approved_mcp_hosts"])) and isnotempty(tostring(evt["ref.ai_mcp_products"])) and isnotempty(tostring(evt["ref.ai_sensitive_tools"])) and ((isnotempty(tostring(evt["ref.ai_mcp_products"])) and (tostring(evt["ref.ai_mcp_products"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.ai_sensitive_tools"])) and (tostring(evt["ref.ai_sensitive_tools"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)^tools/call$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.ai_approved_mcp_hosts"])) and (tostring(evt["ref.ai_approved_mcp_hosts"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

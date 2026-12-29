@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/public_service_host_name.yaral
-// Severity: HIGH | MITRE ATT&CK: T1036.005 | Placement: SIEM + EDR
-// Description: A copy command references a system service host name under the public profile.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])cmd\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\s+copy\s+")
-| where (ProcessCommandLine matches regex @"(?i)\\Users\\Public\\svchost\.exe")
-| project TimeGenerated, DeviceName
+// Family: public_service_host_name
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\cmd\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) copy ")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\\Users\\Public\\svchost\.exe")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

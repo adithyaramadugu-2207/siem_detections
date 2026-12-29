@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/azure_snapshot_fanout.yaral
-// Severity: HIGH | MITRE ATT&CK: T1578.001 | Placement: SIEM Only
-// Description: Azure requests writes to five distinct snapshot resources within ten minutes.
-
-AWSCloudTrail
-| where (EventID matches regex @"(?i)^Microsoft\.Compute\/snapshots\/write$")
-| where ObjectName !~ ""
-| summarize MetricVal = dcount(ObjectName) by AccountName, bin(TimeGenerated, 10m)
-| where MetricVal >= 5
+// Candidates only. Run events.py finish azure_snapshot_fanout
+// Family: azure_snapshot_fanout
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^AZURE_ACTIVITY$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)^Microsoft\.Compute/snapshots/write$")) and (isnotempty(tostring(evt["target.resource.name"])) and (tostring(evt["target.resource.name"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

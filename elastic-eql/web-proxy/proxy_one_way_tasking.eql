@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/web-proxy/proxy_one_way_tasking.yaral
-// Severity: HIGH | MITRE ATT&CK: T1102.003 | Placement: SIEM Only
-// Description: A client repeatedly retrieves a confirmed tasking resource on a public service without observed writes to that service.
-
-// Elastic EQL
-network where event.code == "ServiceReadWindow" and (AdditionalExtensions regex "(?i).*^([5-9]|10)$.*") and AdditionalExtensions == "confirmed_tasking" and AdditionalExtensions == "0" and AdditionalExtensions == "true"
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^ServiceReadWindow$)"""
+| GROK d_role """(?<hit1>(?i)^confirmed_tasking$)"""
+| GROK d_otherrequests """(?<hit2>(?i)^0$)"""
+| GROK d_repeatedreads """(?<hit3>(?i)^true$)"""
+| GROK d_activeminutes """(?<hit4>^([5-9]|10)$)"""
+| GROK d_client """(?<hit5>.+)"""
+| GROK d_service """(?<hit6>.+)"""
+| WHERE (d_source == "proxy.proxy_windows" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_role IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_otherrequests IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_repeatedreads IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_activeminutes IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_client IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_service IS NOT NULL) AND (hit6 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

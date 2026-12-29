@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_local_admin_account_created_on_gateway.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1136.001 | Placement: SIEM Only
-// Description: Local Admin Account Created on VPN/Edge Appliance
-
-index=* (sourcetype="pan:traffic" OR sourcetype="cisco:*" OR sourcetype="netflow")
-| where match(product, "(?i)GlobalProtect|NetScaler|ASA|FortiOS|Ivanti|FMC")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)GlobalProtect|NetScaler|ASA|FortiOS|Ivanti|FMC")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_CREATION$"))))
+| table _time d_source d_body

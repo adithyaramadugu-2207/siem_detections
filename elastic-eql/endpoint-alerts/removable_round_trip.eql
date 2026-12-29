@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/removable_round_trip.yaral
-// Severity: HIGH | MITRE ATT&CK: T1092 | Placement: SIEM Only
-// Description: A removable device carries a verified malicious task between hosts and returns a matching result.
-
-// Elastic EQL
-process where event.code == "MediaRoundTrip" and (product_log_id regex "(?i).*.+.*") and AdditionalExtensions == "verified" and AdditionalExtensions == "malicious" and AdditionalExtensions == "true" and AdditionalExtensions == "true" and (AdditionalExtensions regex "(?i).*^([2-9]|[1-9][0-9]+)$.*") and AdditionalExtensions == "true"
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^MediaRoundTrip$)"""
+| GROK d_evidenceid """(?<hit1>.+)"""
+| GROK d_deviceidentity """(?<hit2>(?i)^verified$)"""
+| GROK d_taskverdict """(?<hit3>(?i)^malicious$)"""
+| GROK d_taskconsumed """(?<hit4>(?i)^true$)"""
+| GROK d_resultreturned """(?<hit5>(?i)^true$)"""
+| GROK d_distincthosts """(?<hit6>^([2-9]|[1-9][0-9]+)$)"""
+| GROK d_correlationidmatch """(?<hit7>(?i)^true$)"""
+| WHERE (d_source == "evidence_mediaroundtrip" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_evidenceid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_deviceidentity IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_taskverdict IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_taskconsumed IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_resultreturned IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_distincthosts IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_correlationidmatch IS NOT NULL) AND (hit7 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

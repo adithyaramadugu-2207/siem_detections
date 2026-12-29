@@ -1,9 +1,9 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_iot_fleet_command_burst_synthetic_egress.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1071.005 | Placement: SIEM Only
-// Description: A listed IoT device issues 30 command events and contacts three or more outbound destinations.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-network_traffic.flow*
-| WHERE (message RLIKE "(?i).*(mqtt|coap).*(command|execute|ota update).*") AND network.direction == "OUTBOUND" AND destination.ip != ""
-| STATS metric_val = COUNT_DISTINCT(id) BY source.ip, bucket = DATE_TRUNC(5 minutes, @timestamp)
-| WHERE metric_val >= 30
+FROM dac-normalized-*
+| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_ref_ai_iot_device_ips """(?<hit1>(?i)^true$)"""
+| GROK d_metadata_description """(?<hit2>(?i)(mqtt|coap).*(command|execute|ota update))"""
+| GROK d_metadata_event_type """(?<hit3>(?i)^NETWORK_CONNECTION$)"""
+| GROK d_network_direction """(?<hit4>(?i)^OUTBOUND$)"""
+| GROK d_target_ip """(?<hit5>.+)"""
+| WHERE ((d_source == "udm.normalized" AND ((d_ref_ai_iot_device_ips IS NOT NULL) AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_ref_ai_iot_device_ips IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit2 IS NOT NULL))))) OR (d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_network_direction IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_ip IS NOT NULL) AND (hit5 IS NOT NULL)) AND NOT (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 123)) AND NOT (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 53)))))
+| KEEP @timestamp, d_source, d_body

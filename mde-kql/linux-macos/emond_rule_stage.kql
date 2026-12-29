@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/emond_rule_stage.yaral
-// Severity: HIGH | MITRE ATT&CK: T1546.014 | Placement: SIEM + EDR
-// Description: A temporary property list is copied to the macOS event monitor rules directory.
-
+// Family: emond_rule_stage
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])cp$")
-| where (ProcessCommandLine matches regex @"(?i)\s\")
-| where (ProcessCommandLine matches regex @"(?i)\s(\/private)?\/etc\/emond\.d\/rules(\/|\s|$)")
-| where (ProcessCommandLine matches regex @"(?i)\.plist")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])cp$") and (ProcessCommandLine matches regex @"(?i)\s/tmp/") and (ProcessCommandLine matches regex @"(?i)\s(/private)?/etc/emond\.d/rules(/|\s|$)") and (ProcessCommandLine matches regex @"(?i)\.plist"))

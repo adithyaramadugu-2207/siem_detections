@@ -1,28 +1,12 @@
-title: BerriAI LiteLLM Proxy Pre-Auth SQL Injection Attempt
-status: experimental
-level: critical
-description: Detects SQL injection patterns in requests or headers targeting LiteLLM Proxy endpoints (CVE-2026-42208).
-logsource:
-  category: webserver
-detection:
-  selection_path:
-    cs-uri-stem|contains:
-      - '/key/'
-      - '/user/'
-      - '/team/'
-      - '/config/'
-  selection_sqli:
-    cs-uri-query|contains:
-      - 'UNION SELECT'
-      - 'pg_sleep'
-      - 'sleep('
-      - "' OR "
-  condition: selection_path and selection_sqli
-falsepositives:
-  - Authorized web application vulnerability scanners
-tags:
-  - attack.initial_access
-  - attack.t1190
-  - attack.credential_access
-  - attack.t1552
-  - cve.2026-42208
+# Rule name: SQL injection markers in LiteLLM management requests
+# Prerequisites: Sigma backend | Flattened UDM | Public LiteLLM Proxy HTTP logs with metadata.product_name set to LiteLLM or LiteLLM Proxy, URL, client IP, hostname and optional WAF description.
+# CVE: No specific CVE mapped
+title: "SQL injection markers in LiteLLM management requests"
+id: "08da61c1-febb-5f31-b657-04a0e639be2f"
+status: "experimental"
+description: "SQL injection markers in LiteLLM management requests. Investigate as partial evidence. Check authorized scans and inspect the response before inferring key exposure."
+tags: ["attack.t1190"]
+logsource: {"product": "udm"}
+detection: {"scope": {"metadata.event_type": "NETWORK_HTTP", "metadata.product_name|re": "(?i)^LiteLLM( Proxy)?$", "target.url|re": "(?i)^[^?#]*/(key|user|team|config)(/|[?#]|$)"}, "query": {"target.url|re": "(?i)union(\\s|%20|\\+)+(all(\\s|%20|\\+)+)?select\\b|(pg_)?sleep(\\(|%28)|waitfor(\\s|%20|\\+)+delay|(%27|\\x27)(\\s|%20|\\+)+or(\\s|%20|\\+)+"}, "verdict": {"metadata.description|re": "(?i)union(\\s|%20|\\+)+(all(\\s|%20|\\+)+)?select\\b|(pg_)?sleep(\\(|%28)|waitfor(\\s|%20|\\+)+delay|(%27|\\x27)(\\s|%20|\\+)+or(\\s|%20|\\+)+"}, "condition": "scope and (query or verdict)"}
+falsepositives: ["Check authorized scans and inspect the response before inferring key exposure."]
+level: "high"

@@ -1,10 +1,6 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/f5_bigip_privileged_api_abuse.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098 | Placement: SIEM Only
-// Description: f5 bigip privileged api abuse
-
-CommonSecurityLog
-| where DeviceVendor =~ "F5"
-| where (DeviceProduct matches regex @"(?i)BIG-IP|TMOS")
-| where (RequestURL matches regex @"(?i)\/mgmt\")
-| where CommunicationDirection =~ "OUTBOUND"
-| project TimeGenerated, RemoteComputerName
+// Candidates only. Run events.py finish f5_bigip_privileged_api_abuse
+// Family: f5_bigip_privileged_api_abuse
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.vendor_name"])) and (tostring(evt["metadata.vendor_name"]) matches regex @"^F5$")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)BIG-IP|TMOS")) and (isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @"(?i)/mgmt/tm/")))) or (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_CREATION$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^SETTING_MODIFICATION$"))) or ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^OUTBOUND$")))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

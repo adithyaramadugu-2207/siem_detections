@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/iis_shell_or_web_script_write.yaral
-// Severity: HIGH | MITRE ATT&CK: T1505.003 | Placement: SIEM + EDR
-// Description: iis shell or web script write
-
-DeviceProcessEvents
-| where (InitiatingProcessFolderPath matches regex @"(?i)w3wp\.exe$")
-| where (FolderPath matches regex @"(?i)(cmd|powershell|pwsh|wscript|cscript|certutil|rundll32)\.exe$")
-| where (FolderPath matches regex @"(?i)(_layouts|inetpub|WebServerExtensions).*\.(aspx|ashx|asmx|dll|ps1)$")
-| project TimeGenerated, DeviceName
+// Family: iis_shell_or_web_script_write
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^FILE_CREATION$"))) and (isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)w3wp\.exe$")) and ((isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(cmd|powershell|pwsh|wscript|cscript|certutil|rundll32)\.exe$")) or (isnotempty(tostring(evt["target.file.full_path"])) and (tostring(evt["target.file.full_path"]) matches regex @"(?i)(_layouts|inetpub|WebServerExtensions).*\.(aspx|ashx|asmx|dll|ps1)$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

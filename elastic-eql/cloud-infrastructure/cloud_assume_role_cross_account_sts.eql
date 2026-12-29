@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/cloud_assume_role_cross_account_sts.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1078.004 | Placement: SIEM Only
-// Description: Cross-Account Role Assumption or Impersonation (AssumeRole)
-
-// Elastic KQL
-observer.vendor: /Amazon|Microsoft|Google/ AND event.code: /(AssumeRole|GenerateAccessToken|Impersonate)/ AND message: /cross.account|external.?principal/
+FROM dac-normalized-*
+| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_metadata_vendor_name """(?<hit1>(?i)Amazon|Microsoft|Google)"""
+| GROK d_metadata_product_event_type """(?<hit2>(?i)(AssumeRole|GenerateAccessToken|Impersonate))"""
+| GROK d_metadata_description """(?<hit3>(?i)cross.account|external.?principal)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_vendor_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

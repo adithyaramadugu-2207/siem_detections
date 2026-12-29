@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/infostealer_browser_cookie_cred_access.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1555.003, T1539 | Placement: SIEM + EDR
-// Description: Detects non-browser processes accessing Chromium/Edge credential or cookie databases (Lumma, RedLine, StealC, Vidar 2.0, Acreed).
-
-DeviceProcessEvents
-| where (InitiatingProcessFolderPath matches regex @"(?i)(chrome|msedge|firefox|brave|opera|Code)\.exe$")
-| where (FolderPath matches regex @"(?i)\\(Google\\Chrome|Microsoft\\Edge|BraveSoftware)\\User Data\\.*(Login Data|Cookies|Local State|Web Data)$")
-| where (ProcessCommandLine matches regex @"(?i)(Login Data|Local State|\\User Data\\.*Cookies)")
-| project TimeGenerated, DeviceName
+// Family: infostealer_browser_cookie_cred_access
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^FILE_READ$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^FILE_OPEN$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$"))) and not((isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)(chrome|msedge|firefox|brave|opera|Code)\.exe$"))) and ((isnotempty(tostring(evt["target.file.full_path"])) and (tostring(evt["target.file.full_path"]) matches regex @"(?i)\\(Google\\Chrome|Microsoft\\Edge|BraveSoftware)\\User Data\\.*(Login Data|Cookies|Local State|Web Data)$")) or (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)(Login Data|Local State|\\User Data\\.*Cookies)")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,9 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/securityd_debug_core.yaral
-// Severity: HIGH | MITRE ATT&CK: T1555.002 | Placement: SIEM + EDR
-// Description: LLDB targets securityd by name with an explicit core capture request.
-
+// Family: securityd_debug_core
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])lldb$")
-| where (ProcessCommandLine matches regex @"(?i)\s+-n\s+securityd\s+")
-| where (ProcessCommandLine matches regex @"(?i)process\s+save-core")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])lldb$") and (ProcessCommandLine matches regex @"(?i)\s+-n\s+securityd\s+") and (ProcessCommandLine matches regex @"(?i)process\s+save-core"))

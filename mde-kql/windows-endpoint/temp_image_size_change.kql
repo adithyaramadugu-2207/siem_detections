@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/temp_image_size_change.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1027.001 | Placement: SIEM + EDR
-// Description: The filesystem utility requests a size change for an executable in user temporary storage.
-
+// Family: temp_image_size_change
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])fsutil\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)file\s+seteof")
-| where (ProcessCommandLine matches regex @"(?i)\\AppData\\Local\\Temp")
-| where (ProcessCommandLine matches regex @"(?i)\.exe\s+")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\fsutil.exe") and ((ProcessCommandLine contains "file seteof") and (ProcessCommandLine contains "\\AppData\\Local\\Temp") and (ProcessCommandLine contains ".exe ")))

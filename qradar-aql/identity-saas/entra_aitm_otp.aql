@@ -1,9 +1,3 @@
--- Source YARA-L: google-secops-yaral/identity-saas/entra_aitm_otp.yaral
--- Severity: HIGH | MITRE ATT&CK: T1111 | Placement: SIEM Only
--- Description: Entra flags an attacker in the middle on a successful sign-in with a fresh one-time code challenge.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'attackerinTheMiddle'
-  AND "Action" = 'ALLOW'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND (("d_ref_entra_enriched_products" IS NOT NULL) AND ("d_ref_entra_successful_otp_steps" IS NOT NULL) AND ((("d_metadata_product_log_id" IS NOT NULL) AND ("d_metadata_product_log_id" MATCHES '.*(?:.+).*')) AND (("d_target_user_userid" IS NOT NULL) AND ("d_target_user_userid" MATCHES '.*(?:.+).*')) AND (("d_ref_entra_enriched_products" IS NOT NULL) AND ("d_ref_entra_enriched_products" IMATCHES '.*(?:^true$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" IMATCHES '.*(?:^attackerinTheMiddle$).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_LOGIN$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_ref_entra_successful_otp_steps" IS NOT NULL) AND ("d_ref_entra_successful_otp_steps" IMATCHES '.*(?:^true$).*')))))

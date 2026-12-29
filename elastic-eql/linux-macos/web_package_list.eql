@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/linux-macos/web_package_list.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1518 | Placement: SIEM + EDR
-// Description: A web worker directly launches dpkg with a package listing argument.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|\/)dpkg$.*") and (process.parent.executable regex "(?i).*(^|\/)(nginx|httpd|apache2|php-fpm)$.*") and (process.command_line regex "(?i).* --list.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)/dpkg$)"""
+| GROK d_commandline """(?<hit1>(?i) --list)"""
+| GROK d_parentimage """(?<hit2>(?i)/nginx$)"""
+| GROK d_parentimage """(?<hit3>(?i)/httpd$)"""
+| GROK d_parentimage """(?<hit4>(?i)/apache2$)"""
+| GROK d_parentimage """(?<hit5>(?i)/php-fpm$)"""
+| WHERE (d_source == "linux.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND (((d_parentimage IS NOT NULL) AND (hit2 IS NOT NULL)) OR ((d_parentimage IS NOT NULL) AND (hit3 IS NOT NULL)) OR ((d_parentimage IS NOT NULL) AND (hit4 IS NOT NULL)) OR ((d_parentimage IS NOT NULL) AND (hit5 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

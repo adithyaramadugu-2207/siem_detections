@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/network-firewall/fw_outbound_tor_or_anonymizer_port.yaral
-// Severity: HIGH | MITRE ATT&CK: T1090 | Placement: SIEM Only
-// Description: Outbound Connection to Known Tor / SOCKS Ports (9001/9050/1080)
-
-CommonSecurityLog
-| where CommunicationDirection =~ "OUTBOUND"
-| project TimeGenerated, SrcIpAddr
+// Family: fw_outbound_tor_or_anonymizer_port
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^OUTBOUND$")) and ((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 1080) or (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 9001) or (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 9030) or (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 9050) or (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 9150))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

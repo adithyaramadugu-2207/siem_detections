@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/existing_token_impersonation.yaral
-// Severity: HIGH | MITRE ATT&CK: T1134.001 | Placement: SIEM + EDR
-// Description: PowerShell references opening and duplicating a process token alongside impersonation.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])powershell\.exe$") AND match(process, "(?i)OpenProcessToken") AND match(process, "(?i)DuplicateTokenEx") AND match(process, "(?i)::ImpersonateLoggedOnUser\(")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(^|[\\\\/])powershell\\.exe$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)OpenProcessToken")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)DuplicateTokenEx")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)::ImpersonateLoggedOnUser\\("))))
+| table _time d_source d_body

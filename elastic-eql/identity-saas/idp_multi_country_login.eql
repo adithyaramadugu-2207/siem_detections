@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/identity-saas/idp_multi_country_login.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1078 | Placement: SIEM Only
-// Description: idp multi country login
-
-// Elastic KQL
-event.outcome: "ALLOW"
+FROM dac-normalized-*
+| GROK d_metadata_event_type """(?<hit0>(?i)^USER_LOGIN$)"""
+| GROK d_security_result_action """(?<hit1>(?i)^ALLOW$)"""
+| GROK d_principal_user_userid """(?<hit2>.+)"""
+| GROK d_principal_location_country_or_region """(?<hit3>.+)"""
+| WHERE (d_source == "identity.authentication" AND (((d_metadata_event_type IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_principal_user_userid IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_principal_location_country_or_region IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

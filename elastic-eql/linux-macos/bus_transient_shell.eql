@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/linux-macos/bus_transient_shell.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1559 | Placement: SIEM + EDR
-// Description: A D-Bus transient unit request references a shell.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|\/)busctl$.*") and (process.command_line regex "(?i).* call .*") and (process.command_line regex "(?i).*org\.freedesktop\.systemd1\.Manager.*") and (process.command_line regex "(?i).*StartTransientUnit.*") and (process.command_line regex "(?i).*\/bin\/sh.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)/busctl$)"""
+| GROK d_commandline """(?<hit1>(?i) call )"""
+| GROK d_commandline """(?<hit2>(?i)org\.freedesktop\.systemd1\.Manager)"""
+| GROK d_commandline """(?<hit3>(?i)StartTransientUnit)"""
+| GROK d_commandline """(?<hit4>(?i)/bin/sh)"""
+| WHERE (d_source == "linux.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

@@ -1,23 +1,21 @@
-title: HPE Juniper Session Smart Conductor Command Injection Anomaly
-status: experimental
-level: critical
-description: Detects suspicious API/CLI command-injection patterns on HPE Juniper Session Smart Conductor/Router (CVE-2026-103406).
-logsource:
-  product: juniper
-  service: session-smart
-detection:
-  selection:
-    Message|contains:
-      - 'command injection'
-      - 'unauthorized'
-      - '/bin/sh'
-      - 'curl '
-  condition: selection
-falsepositives:
-  - Authorized Juniper management automation scripts
-tags:
-  - attack.initial_access
-  - attack.t1190
-  - attack.execution
-  - attack.t1059
-  - cve.2026-103406
+# Rule name: Juniper Session Smart injection indicators followed by outbound traffic
+# Prerequisites: Sigma backend | Flattened UDM | Juniper Session Smart management HTTP or audit logs with appliance target.ip and injection verdict or URL. Join allowed outbound flows on the pre-NAT appliance principal.ip.
+# CVE: No specific CVE mapped
+title: "Juniper Session Smart injection indicators followed by outbound traffic audit"
+name: "juniper_session_smart_cmd_injection_egress_audit"
+logsource: {"product": "udm"}
+detection: {"scope": {"metadata.vendor_name|re": "(?i)Juniper|HPE|128 Technology", "metadata.product_name|re": "(?i)Session Smart|Conductor|\\bSSR\\b|128T"}, "verdict": {"metadata.description|re": "(?i)command[ -]injection|/bin/(ba)?sh\\b"}, "request": {"metadata.event_type": "NETWORK_HTTP", "target.url|re": "(?i)(\\||%7c|;|%3b|\\$\\(|%24%28)(%20|\\+|\\s)*(curl|wget|(/|%2f)bin(/|%2f)(ba)?sh)\\b"}, "condition": "scope and (verdict or request)"}
+---
+title: "Juniper Session Smart injection indicators followed by outbound traffic flow"
+name: "juniper_session_smart_cmd_injection_egress_flow"
+logsource: {"product": "udm"}
+detection: {"outbound": {"metadata.event_type": "NETWORK_CONNECTION", "network.direction": "OUTBOUND", "target.port|gt": 0, "target.ip|re": ".+"}, "routine": {"target.port": [53, 123, 443]}, "condition": "outbound and not routine"}
+---
+title: "Juniper Session Smart injection indicators followed by outbound traffic"
+id: "cde330fe-cd21-503f-be74-60d2f37b6eda"
+status: "experimental"
+description: "Juniper Session Smart injection indicators followed by outbound traffic. Investigate as partial evidence. Check authorized diagnostics and destination ownership. Confirm command execution in appliance audit logs."
+tags: ["attack.t1190"]
+correlation: {"type": "temporal_ordered", "rules": ["juniper_session_smart_cmd_injection_egress_audit", "juniper_session_smart_cmd_injection_egress_flow"], "group-by": ["device"], "timespan": "20m", "aliases": {"device": {"juniper_session_smart_cmd_injection_egress_audit": "target.ip", "juniper_session_smart_cmd_injection_egress_flow": "principal.ip"}}}
+falsepositives: ["Check authorized diagnostics and destination ownership. Confirm command execution in appliance audit logs."]
+level: "high"

@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/network-firewall/appliance_hardware_policy_loss.yaral
-// Severity: HIGH | MITRE ATT&CK: T1600.002 | Placement: SIEM Only
-// Description: An unapproved configuration change disables healthy cryptographic hardware.
-
-// Elastic EQL
-network where event.code == "DevicePolicyAudit" and (product_log_id regex "(?i).*.+.*") and AdditionalExtensions == "crypto_hardware" and AdditionalExtensions == "enabled" and AdditionalExtensions == "disabled" and AdditionalExtensions == "unapproved" and AdditionalExtensions == "healthy" and AdditionalExtensions == "verified"
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^DevicePolicyAudit$)"""
+| GROK d_evidenceid """(?<hit1>.+)"""
+| GROK d_setting """(?<hit2>(?i)^crypto_hardware$)"""
+| GROK d_before """(?<hit3>(?i)^enabled$)"""
+| GROK d_after """(?<hit4>(?i)^disabled$)"""
+| GROK d_changeapproval """(?<hit5>(?i)^unapproved$)"""
+| GROK d_hardwarehealth """(?<hit6>(?i)^healthy$)"""
+| GROK d_effectivestate """(?<hit7>(?i)^verified$)"""
+| WHERE (d_source == "evidence_devicepolicyaudit" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_evidenceid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_setting IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_before IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_after IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_changeapproval IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_hardwarehealth IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_effectivestate IS NOT NULL) AND (hit7 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

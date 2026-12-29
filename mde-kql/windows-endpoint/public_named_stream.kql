@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/public_named_stream.yaral
-// Severity: HIGH | MITRE ATT&CK: T1564.004 | Placement: SIEM + EDR
-// Description: PowerShell references a named file stream in shared storage.
-
+// Family: public_named_stream
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)Set-Content")
-| where (ProcessCommandLine matches regex @"(?i)\s+-Stream\s+")
-| where (ProcessCommandLine matches regex @"(?i)\\Users\\Public")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\powershell.exe") and ((ProcessCommandLine contains "Set-Content") and (ProcessCommandLine contains " -Stream ") and (ProcessCommandLine contains "\\Users\\Public")))

@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_response_grounding_failures.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: One application permits five response events that failed grounding checks in ten minutes.
-
-CommonSecurityLog
-| where DeviceAction =~ "ALLOW"
-| summarize MetricVal = dcount(id) by DeviceProduct, bin(TimeGenerated, 10m)
-| where MetricVal >= 5
+// Candidates only. Run events.py finish ai_response_grounding_failures
+// Family: ai_response_grounding_failures
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.ai_gateway_products"])) and isnotempty(tostring(evt["ref.ai_grounding_failure_rules"])) and ((isnotempty(tostring(evt["target.application"])) and (tostring(evt["target.application"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.ai_gateway_products"])) and (tostring(evt["ref.ai_gateway_products"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.ai_grounding_failure_rules"])) and (tostring(evt["ref.ai_grounding_failure_rules"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

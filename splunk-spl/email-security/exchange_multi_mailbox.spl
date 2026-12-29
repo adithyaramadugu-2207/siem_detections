@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/email-security/exchange_multi_mailbox.yaral
-// Severity: HIGH | MITRE ATT&CK: T1114.002 | Placement: SIEM Only
-// Description: One Exchange actor accesses five distinct mailboxes in fifteen minutes.
-
-index=* (sourcetype="fortimail:*" OR sourcetype="o365:reporting:messagetrace" OR sourcetype="proofpoint:*")
-| where signature_id="MailItemsAccessed" AND target_user!=""
-| bin _time span=15m
-| stats dc(target_user) as metric_val by _time, user
-| where metric_val >= 5
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^OFFICE_365$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^MailItemsAccessed$")) AND (isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+"))))
+| table _time d_source d_body

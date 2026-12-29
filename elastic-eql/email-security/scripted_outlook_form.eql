@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/email-security/scripted_outlook_form.yaral
-// Severity: HIGH | MITRE ATT&CK: T1137.003 | Placement: SIEM Only
-// Description: A committed Outlook custom form contains a decoded event handler with a process launch action outside the approved form inventory.
-
-// Elastic KQL
-file.hash.sha256: /^[a-f0-9]{64}$/
+FROM dac-normalized-*
+| GROK d_ref_outlook_form_auditors """(?<hit0>(?i)^true$)"""
+| GROK d_ref_committed_form_publications """(?<hit1>(?i)^true$)"""
+| GROK d_ref_form_handler_process_actions """(?<hit2>(?i)^true$)"""
+| GROK d_ref_approved_form_hashes """(?<hit3>(?i)^false$)"""
+| GROK d_target_user_userid """(?<hit4>.+)"""
+| GROK d_target_resource_name """(?<hit5>.+)"""
+| GROK d_target_file_sha256 """(?<hit6>^[a-f0-9]{64}$)"""
+| WHERE (d_source == "email.audit" AND ((d_ref_approved_form_hashes IS NOT NULL) AND (d_ref_committed_form_publications IS NOT NULL) AND (d_ref_form_handler_process_actions IS NOT NULL) AND (d_ref_outlook_form_auditors IS NOT NULL) AND (((d_ref_outlook_form_auditors IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_ref_committed_form_publications IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_form_handler_process_actions IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_approved_form_hashes IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_user_userid IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_resource_name IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_target_file_sha256 IS NOT NULL) AND (hit6 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

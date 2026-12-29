@@ -1,12 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/print_monitor_driver.yaral
-// Severity: HIGH | MITRE ATT&CK: T1547.010 | Placement: SIEM + EDR
-// Description: Registry console assigns a DLL to a print port monitor.
-
+// Family: print_monitor_driver
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])reg\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\s+add\s+")
-| where (ProcessCommandLine matches regex @"(?i)\\Control\\Print\\Monitors")
-| where (ProcessCommandLine matches regex @"(?i)\/v\s+Driver")
-| where (ProcessCommandLine matches regex @"(?i)\s+\/d\s+")
-| where (ProcessCommandLine matches regex @"(?i)\.dll\b")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])reg\.exe$") and (ProcessCommandLine matches regex @"(?i)\s+add\s+") and (ProcessCommandLine matches regex @"(?i)\\Control\\Print\\Monitors") and (ProcessCommandLine matches regex @"(?i)/v\s+Driver") and (ProcessCommandLine matches regex @"(?i)\s+/d\s+") and (ProcessCommandLine matches regex @"(?i)\.dll\b"))

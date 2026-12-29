@@ -1,14 +1,5 @@
-// Source YARA-L: google-secops-yaral/dns/derived_control_destination.yaral
-// Severity: HIGH | MITRE ATT&CK: T1568.003 | Placement: SIEM Only
-// Description: A sandbox traces a DNS answer into a computed connection destination outside the answer set.
-
-DnsEvents
-| where EventID =~ "ResolverTrace"
-| where (product_log_id matches regex @"(?i).+")
-| where AdditionalExtensions =~ "instrumented_sandbox"
-| where AdditionalExtensions =~ "true"
-| where AdditionalExtensions =~ "computed"
-| where AdditionalExtensions =~ "false"
-| where AdditionalExtensions =~ "confirmed_c2"
-| where AdditionalExtensions =~ "established"
-| project TimeGenerated, product_log_id
+// Family: derived_control_destination
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "evidence_resolvertrace" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^ResolverTrace$")) and (isnotempty(tostring(evt["EvidenceId"])) and (tostring(evt["EvidenceId"]) matches regex @".+")) and (isnotempty(tostring(evt["TraceSource"])) and (tostring(evt["TraceSource"]) matches regex @"(?i)^instrumented_sandbox$")) and (isnotempty(tostring(evt["AnswerUsed"])) and (tostring(evt["AnswerUsed"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["DestinationOrigin"])) and (tostring(evt["DestinationOrigin"]) matches regex @"(?i)^computed$")) and (isnotempty(tostring(evt["DestinationInAnswers"])) and (tostring(evt["DestinationInAnswers"]) matches regex @"(?i)^false$")) and (isnotempty(tostring(evt["PeerVerdict"])) and (tostring(evt["PeerVerdict"]) matches regex @"(?i)^confirmed_c2$")) and (isnotempty(tostring(evt["Connection"])) and (tostring(evt["Connection"]) matches regex @"(?i)^established$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

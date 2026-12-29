@@ -1,10 +1,6 @@
-// Source YARA-L: google-secops-yaral/identity-saas/mfa_or_device_event_with_other_ip_login.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1556.006 | Placement: SIEM Only
-// Description: MFA or device activity coincides with a successful login from another IP for the same account. The 30-minute window accepts either event order. Check device registration and session history.
-
-SigninLogs
-| where (DeviceProduct matches regex @"(?i)Entra|Okta|Azure AD")
-| where (AdditionalExtensions matches regex @"(?i)(MFA|device.?code|Register device|authenticator)")
-| where (DeviceProduct matches regex @"(?i)Entra|Okta|Office 365|M365")
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, TargetUserName
+// Candidates only. Run events.py finish mfa_or_device_event_with_other_ip_login
+// Family: mfa_or_device_event_with_other_ip_login
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Entra|Okta|Azure AD")) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_RESOURCE_UPDATE_CONTENT$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$"))) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)(MFA|device.?code|Register device|authenticator)")))) or (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Entra|Okta|Office 365|M365")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

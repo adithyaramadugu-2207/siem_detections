@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/linux-macos/raw_disk_to_temp.yaral
-// Severity: HIGH | MITRE ATT&CK: T1006 | Placement: SIEM + EDR
-// Description: Disk copying utility reads a whole disk device into temporary storage.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])dd$") AND match(process, "(?i)\sif=\/dev\/(sd[a-z]|nvme[0-9]+n[0-9]+)(\s|$)") AND match(process, "(?i)\s+of=\")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(^|[\\\\/])dd$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)\\sif=/dev/(sd[a-z]|nvme[0-9]+n[0-9]+)(\\s|$)")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)\\s+of=/tmp/"))))
+| table _time d_source d_body

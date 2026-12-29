@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/internal_connections_15_targets_three_remote_ports.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1046 | Placement: SIEM Only
-// Description: One internal IP contacts at least 15 internal targets across three or more remote access ports in ten minutes. Connections on the selected ports may reflect scanning or administration. Review the source role.
-
-CommonSecurityLog
-| project TimeGenerated, SrcIpAddr
+// Candidates only. Run events.py finish internal_connections_15_targets_three_remote_ports
+// Family: internal_connections_15_targets_three_remote_ports
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.internal_source_networks"])) and isnotempty(tostring(evt["ref.internal_target_networks"])) and ((isnotempty(tostring(evt["target.ip"])) and (tostring(evt["target.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["ref.internal_source_networks"])) and (tostring(evt["ref.internal_source_networks"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.internal_target_networks"])) and (tostring(evt["ref.internal_target_networks"]) matches regex @"(?i)^true$")) and ((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 22) or (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 135) or (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 139) or (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 445) or (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 3389) or (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 5985) or (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 5986)))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

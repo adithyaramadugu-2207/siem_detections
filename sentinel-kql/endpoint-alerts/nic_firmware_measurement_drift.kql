@@ -1,15 +1,5 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/nic_firmware_measurement_drift.yaral
-// Severity: HIGH | MITRE ATT&CK: T1542.002 | Placement: SIEM Only
-// Description: An authenticated NIC firmware measurement differs from the approved reference for its exact hardware and release.
-
-DeviceProcessEvents
-| where EventID =~ "ComponentMeasurement"
-| where AdditionalExtensions =~ "NIC"
-| where AdditionalExtensions =~ "verified"
-| where AdditionalExtensions =~ "firmware"
-| where AdditionalExtensions =~ "exact_release"
-| where AdditionalExtensions =~ "mismatch"
-| where AdditionalExtensions =~ "unapproved"
-| where (DeviceName matches regex @"(?i).+")
-| where (ObjectName matches regex @"(?i).+")
-| project TimeGenerated, DeviceName
+// Family: nic_firmware_measurement_drift
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "hardware.spdm" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^ComponentMeasurement$")) and (isnotempty(tostring(evt["ComponentType"])) and (tostring(evt["ComponentType"]) matches regex @"(?i)^NIC$")) and (isnotempty(tostring(evt["EvidenceVerification"])) and (tostring(evt["EvidenceVerification"]) matches regex @"(?i)^verified$")) and (isnotempty(tostring(evt["MeasurementType"])) and (tostring(evt["MeasurementType"]) matches regex @"(?i)^firmware$")) and (isnotempty(tostring(evt["ReferenceScope"])) and (tostring(evt["ReferenceScope"]) matches regex @"(?i)^exact_release$")) and (isnotempty(tostring(evt["DigestComparison"])) and (tostring(evt["DigestComparison"]) matches regex @"(?i)^mismatch$")) and (isnotempty(tostring(evt["ChangeApproval"])) and (tostring(evt["ChangeApproval"]) matches regex @"(?i)^unapproved$")) and (isnotempty(tostring(evt["DeviceName"])) and (tostring(evt["DeviceName"]) matches regex @".+")) and (isnotempty(tostring(evt["ComponentId"])) and (tostring(evt["ComponentId"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

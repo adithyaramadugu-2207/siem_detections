@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/linux-macos/linux_cron_file_activity_or_crontab_edit.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1053.003 | Placement: SIEM + EDR
-// Description: Cron file activity or a command requesting crontab editing. Verify the resulting state and review the initiating process and user.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(file_path, "(?i)^(\/etc\/cron|\/var\/spool\/cron)") AND match(process, "(?i)crontab\s+-e")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^FILE_MODIFICATION$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$"))) AND ((isnotnull(d_target_file_full_path) AND match(d_target_file_full_path, "(?i)^(/etc/cron|/var/spool/cron)")) OR (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)crontab\\s+-e")))))
+| table _time d_source d_body

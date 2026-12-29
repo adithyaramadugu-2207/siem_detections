@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/virtualization/vcenter_license_expired.yaral
-// Severity: LOW | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: vcenter license expired
-
-CommonSecurityLog
-| where (EventID matches regex @"(?i)LicenseExpiredEvent")
-| project TimeGenerated, id
+// Family: vcenter_license_expired
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^VMWARE_VCENTER$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)LicenseExpiredEvent"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

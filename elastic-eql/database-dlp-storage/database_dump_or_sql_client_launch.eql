@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/database_dump_or_sql_client_launch.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1213.006 | Placement: SIEM + EDR
-// Description: Launch of mysqldump, pg_dump, bcp or sqlcmd. Review arguments and output files to determine whether a database export occurred.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(mysqldump|pg_dump|bcp|sqlcmd)(\.exe)?$.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(mysqldump|pg_dump|bcp|sqlcmd)(\.exe)?$)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

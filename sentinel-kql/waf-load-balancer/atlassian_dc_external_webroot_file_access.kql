@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/atlassian_dc_external_webroot_file_access.yaral
-// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
-// Description: Atlassian configuration file request returns HTTP 200. Investigate as partial evidence. Inspect response content for soft errors and check authorized scanner schedules.
-
-CommonSecurityLog
-| where (RequestURL matches regex @"(?i)^[^?#]*\/(WEB-INF\/[^?#]+|web\.xml|seraph-config\.xml|crowd\.properties|confluence\.cfg\.xml)([?#]|$)")
-| project TimeGenerated, RemoteComputerName
+// Family: atlassian_dc_external_webroot_file_access
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm" and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["network.http.response_code"])) and tolong(tostring(evt["network.http.response_code"])) == 200) and (isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @"(?i)^[^?#]*/(WEB-INF/[^?#]+|web\.xml|seraph-config\.xml|crowd\.properties|confluence\.cfg\.xml)([?#]|$)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

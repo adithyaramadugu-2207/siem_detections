@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/mshtml_office_explorer_spawning_mshta_script.yaral
-// Severity: HIGH | MITRE ATT&CK: T1059 | Placement: SIEM + EDR
-// Description: Office or Explorer launches a script host or utility with URL, HTA or encoded arguments. Investigate as partial evidence. Review login scripts and signed management tools. Check the parent document and child arguments.
-
-// Elastic EQL
-process where (process.parent.executable regex "(?i).*(^|[\\\/])(winword|excel|powerpnt|outlook|explorer)\.exe$.*") and (process.executable regex "(?i).*(^|[\\\/])(mshta|powershell|pwsh|cmd|wscript|cscript|rundll32)\.exe$.*") and (process.command_line regex "(?i).*https?:\/\/|\.hta\b|javascript:|vbscript:|(^|\s)-(enc|encodedcommand)(\s|:|$).*")
+FROM dac-normalized-*
+| GROK d_metadata_event_type """(?<hit0>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_principal_process_file_full_path """(?<hit1>(?i)(^|[\\/])(winword|excel|powerpnt|outlook|explorer)\.exe$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])(mshta|powershell|pwsh|cmd|wscript|cscript|rundll32)\.exe$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)https?://|\.hta\b|javascript:|vbscript:|(^|\s)-(enc|encodedcommand)(\s|:|$))"""
+| WHERE (d_source == "udm" AND (((d_metadata_event_type IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_process_file_full_path IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

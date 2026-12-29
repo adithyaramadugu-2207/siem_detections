@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/f5_bigip_privileged_api_abuse.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098 | Placement: SIEM Only
-// Description: f5 bigip privileged api abuse
-
-index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
-| where vendor="F5" AND match(product, "(?i)BIG-IP|TMOS") AND match(url, "(?i)\/mgmt\") AND direction="OUTBOUND"
-| bin _time span=20m
-| stats count as event_count values(_raw) as samples by _time, dest
-| where event_count >= 2
+index=detections sourcetype=dac:normalized
+| where ((d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_metadata_vendor_name) AND match(d_metadata_vendor_name, "^F5$")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)BIG-IP|TMOS")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)/mgmt/tm/")))) OR (d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_CREATION$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^SETTING_MODIFICATION$"))) OR ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_CONNECTION$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^OUTBOUND$")))))))
+| table _time d_source d_body

@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/linux_log_file_shred.yaral
-// Severity: HIGH | MITRE ATT&CK: T1070.004 | Placement: SIEM + EDR
-// Description: Shred requests removal of files under the system log directory.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])shred$")
-| where (ProcessCommandLine matches regex @"(?i)\s+-u\s+")
-| where (ProcessCommandLine matches regex @"(?i)\/var\")
-| project TimeGenerated, DeviceName
+// Family: linux_log_file_shred
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "linux.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)/shred$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) -u ")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/var/log/")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

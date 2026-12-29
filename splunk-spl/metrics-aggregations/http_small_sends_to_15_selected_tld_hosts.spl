@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/http_small_sends_to_15_selected_tld_hosts.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: One IP contacts at least 15 hostnames on selected top-level domains with HTTP sends averaging under 4 KiB. Review the 15-minute window for automated traffic and verify domain reputation.
-
-index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
-| where match(dest, "(?i)\.(top|xyz|tk|ml|ga|cf|zip|click|rest)$") AND bytes_out>0
-| bin _time span=15m
-| stats count as metric_val by _time, src_ip
-| where metric_val < 4096
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, "(?i)\\.(top|xyz|tk|ml|ga|cf|zip|click|rest)$")) AND (isnotnull(d_network_sent_bytes) AND tonumber(d_network_sent_bytes) > 0)))
+| table _time d_source d_body

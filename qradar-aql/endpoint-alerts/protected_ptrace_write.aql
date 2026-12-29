@@ -1,8 +1,3 @@
--- Source YARA-L: google-secops-yaral/endpoint-alerts/protected_ptrace_write.yaral
--- Severity: HIGH | MITRE ATT&CK: T1055.008 | Placement: SIEM Only
--- Description: A temporary Linux executable successfully writes into a protected process with ptrace.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "ParentImage" IMATCHES '.*^\/(tmp|var\/tmp|dev\/shm)\/.+.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND (("d_ref_linux_trace_sensors" IS NOT NULL) AND ("d_ref_protected_linux_service_images" IS NOT NULL) AND ("d_ref_successful_ptrace_poke_operations" IS NOT NULL) AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_target_process_product_specific_process_id" IS NOT NULL) AND ("d_target_process_product_specific_process_id" MATCHES '.*(?:.+).*')) AND (("d_ref_linux_trace_sensors" IS NOT NULL) AND ("d_ref_linux_trace_sensors" IMATCHES '.*(?:^true$).*')) AND (("d_ref_successful_ptrace_poke_operations" IS NOT NULL) AND ("d_ref_successful_ptrace_poke_operations" IMATCHES '.*(?:^true$).*')) AND (("d_principal_process_file_full_path" IS NOT NULL) AND ("d_principal_process_file_full_path" MATCHES '.*(?:^/(tmp|var/tmp|dev/shm)/.+).*')) AND (("d_ref_protected_linux_service_images" IS NOT NULL) AND ("d_ref_protected_linux_service_images" IMATCHES '.*(?:^true$).*')))))

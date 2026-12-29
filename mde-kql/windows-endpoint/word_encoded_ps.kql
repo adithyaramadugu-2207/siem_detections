@@ -1,9 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/word_encoded_ps.yaral
-// Severity: HIGH | MITRE ATT&CK: T1059.001 | Placement: SIEM + EDR
-// Description: Word launches PowerShell with an encoded command option.
-
+// Family: word_encoded_ps
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)(^|[\\\/])winword\.exe$")
-| where (ProcessCommandLine matches regex @"(?i) \-enc")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])powershell\.exe$") and (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)(^|[\\/])winword\.exe$") and (ProcessCommandLine matches regex @"(?i) \-enc"))

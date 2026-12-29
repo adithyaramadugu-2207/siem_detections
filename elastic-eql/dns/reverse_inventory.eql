@@ -1,9 +1,4 @@
-// Source YARA-L: google-secops-yaral/dns/reverse_inventory.yaral
-// Severity: LOW | MITRE ATT&CK: T1590.005 | Placement: SIEM Only
-// Description: One requester probes at least 128 distinct IPv4 reverse names on one authoritative server in five minutes.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-network_traffic.dns*
-| WHERE (dns.question.name RLIKE "(?i).*^([0-9]{1,3}\.){4}in-addr\.arpa\.?$.*")
-| STATS metric_val = COUNT_DISTINCT(dns.question.name) BY source.ip, bucket = DATE_TRUNC(5 minutes, @timestamp)
-| WHERE metric_val >= 128
+FROM dac-normalized-*
+| GROK d_queryname """(?<hit0>(?i)^([0-9]{1,3}\.){4}in-addr\.arpa\.?$)"""
+| WHERE (d_source == "dns" AND (((d_querytype IS NOT NULL) AND TO_LONG(d_querytype) == 12) AND ((d_queryname IS NOT NULL) AND (hit0 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

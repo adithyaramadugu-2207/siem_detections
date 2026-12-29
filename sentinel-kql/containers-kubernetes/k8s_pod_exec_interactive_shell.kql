@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/containers-kubernetes/k8s_pod_exec_interactive_shell.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1609 | Placement: SIEM Only
-// Description: Interactive Shell Executed Inside Running Container (kubectl exec)
-
-AWSCloudTrail
-| where (DeviceProduct matches regex @"(?i)Kubernetes|EKS|GKE|AKS")
-| where EventID =~ "pods/exec"
-| where (AdditionalExtensions matches regex @"(?i)(\/bin\/sh|\/bin\/bash)")
-| project TimeGenerated, id
+// Family: k8s_pod_exec_interactive_shell
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Kubernetes|EKS|GKE|AKS")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^pods/exec$")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(/bin/sh|/bin/bash)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

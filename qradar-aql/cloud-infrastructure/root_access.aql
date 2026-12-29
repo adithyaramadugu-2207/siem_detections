@@ -1,10 +1,3 @@
--- Source YARA-L: google-secops-yaral/cloud-infrastructure/root_access.yaral
--- Severity: HIGH | MITRE ATT&CK: T1078.004 | Placement: SIEM Only
--- Description: CloudTrail records successful root console access.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'ConsoleLogin'
-  AND username IMATCHES '.*^arn:[^:]+:iam::[0-9]{12}:root$.*'
-  AND "Action" = 'ALLOW'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^AWS_CLOUDTRAIL$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^ConsoleLogin$).*')) AND (("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" IMATCHES '.*(?:^arn:[^:]+:iam::[0-9]{12}:root$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*'))))

@@ -1,9 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/proc_memory_write.yaral
-// Severity: HIGH | MITRE ATT&CK: T1055.009 | Placement: SIEM + EDR
-// Description: Disk copying utility targets a numbered process memory file with input from temporary storage.
-
+// Family: proc_memory_write
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])dd$")
-| where (ProcessCommandLine matches regex @"(?i)\sof=\/proc\/[1-9][0-9]*\/mem(\s|$)")
-| where (ProcessCommandLine matches regex @"(?i)\sif=\/tmp\/\S+")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])dd$") and (ProcessCommandLine matches regex @"(?i)\sof=/proc/[1-9][0-9]*/mem(\s|$)") and (ProcessCommandLine matches regex @"(?i)\sif=/tmp/\S+"))

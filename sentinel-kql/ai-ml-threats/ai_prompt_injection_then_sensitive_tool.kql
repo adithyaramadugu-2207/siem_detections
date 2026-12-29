@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_prompt_injection_then_sensitive_tool.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: An allowed injection verdict precedes an allowed sensitive MCP tool call for the same actor and agent session.
-
-CommonSecurityLog
-| where DeviceAction =~ "ALLOW"
-| where EventID =~ "tools/call"
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, AccountName
+// Candidates only. Run events.py finish ai_prompt_injection_then_sensitive_tool
+// Family: ai_prompt_injection_then_sensitive_tool
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "ai_ml.audit" and (isnotempty(tostring(evt["ref.ai_gateway_products"])) and isnotempty(tostring(evt["ref.ai_injection_verdicts"])) and ((isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["ref.ai_gateway_products"])) and (tostring(evt["ref.ai_gateway_products"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.ai_injection_verdicts"])) and (tostring(evt["ref.ai_injection_verdicts"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["network.session_id"])) and (tostring(evt["network.session_id"]) matches regex @".+"))))) or (SourceKey == "ai_ml.audit" and (isnotempty(tostring(evt["ref.ai_mcp_products"])) and isnotempty(tostring(evt["ref.ai_sensitive_tools"])) and ((isnotempty(tostring(evt["ref.ai_mcp_products"])) and (tostring(evt["ref.ai_mcp_products"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.ai_sensitive_tools"])) and (tostring(evt["ref.ai_sensitive_tools"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)^tools/call$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["network.session_id"])) and (tostring(evt["network.session_id"]) matches regex @".+"))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

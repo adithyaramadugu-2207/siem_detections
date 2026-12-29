@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_vertex_discovery_then_inference.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1496.004 | Placement: SIEM Only
-// Description: Vertex discovery followed by 50 inference requests by the same principal and IP.
-
-index=*
-| where match(signature_id, "(?i)^(google\.cloud\.aiplatform\.v1(beta1)?\.(ModelService\.ListModels|EndpointService\.ListEndpoints|PublisherModelService\.ListPublisherModels))$") AND match(signature_id, "(?i)^(google\.cloud\.aiplatform\.v1(beta1)?\.PredictionService\.(GenerateContent|StreamGenerateContent|Predict))$")
-| bin _time span=10m
-| stats dc(id) as metric_val by _time, user
-| where metric_val >= 50
+index=detections sourcetype=dac:normalized
+| where ((d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^GCP_CLOUDAUDIT$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^(google\\.cloud\\.aiplatform\\.v1(beta1)?\\.(ModelService\\.ListModels|EndpointService\\.ListEndpoints|PublisherModelService\\.ListPublisherModels))$")))) OR (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^GCP_CLOUDAUDIT$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^(google\\.cloud\\.aiplatform\\.v1(beta1)?\\.PredictionService\\.(GenerateContent|StreamGenerateContent|Predict))$")))))
+| table _time d_source d_body

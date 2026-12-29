@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/web-proxy/drive_by_verdict.yaral
-// Severity: HIGH | MITRE ATT&CK: T1189 | Placement: SIEM Only
-// Description: A proxy permits a response classified as a browser exploit landing page.
-
-CommonSecurityLog
-| where rule_name =~ "browser_exploit_landing"
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, SrcIpAddr
+// Family: drive_by_verdict
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["security_result.rule_name"])) and (tostring(evt["security_result.rule_name"]) matches regex @"^browser_exploit_landing$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["network.http.response_code"])) and tolong(tostring(evt["network.http.response_code"])) == 200)))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

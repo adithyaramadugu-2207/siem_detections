@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/identity-saas/restricted_space_export.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1213.001 | Placement: SIEM Only
-// Description: Confluence records a restricted space export by an actor outside the approved exporter inventory.
-
-index=* (sourcetype="okta:*" OR sourcetype="azure:aad:*" OR sourcetype="WinEventLog:Security")
-| where signature_id="Space export" AND search("restricted") AND search("unapproved") AND match(user, "(?i).+") AND product="Confluence"
-| table _time, user, *
+index=detections sourcetype=dac:normalized
+| where (d_source="confluence.audit" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^Space export$")) AND (isnotnull(d_spacesensitivity) AND match(d_spacesensitivity, "(?i)^restricted$")) AND (isnotnull(d_exportapproval) AND match(d_exportapproval, "(?i)^unapproved$")) AND (isnotnull(d_actorid) AND match(d_actorid, ".+")) AND (isnotnull(d_spacekey) AND match(d_spacekey, ".+"))))
+| table _time d_source d_body

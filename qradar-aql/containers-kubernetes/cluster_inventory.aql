@@ -1,12 +1,3 @@
--- Source YARA-L: google-secops-yaral/containers-kubernetes/cluster_inventory.yaral
--- Severity: LOW | MITRE ATT&CK: T1613 | Placement: SIEM Only
--- Description: One unexpected principal lists pods, nodes and namespaces across a cluster in five minutes.
-
-SELECT username, UNIQUECOUNT("URL") AS metric_val
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'list'
-  AND "Action" = 'ALLOW'
-  AND "URL" IMATCHES '.*^\/api\/v1\/(nodes|pods|namespaces)$.*'
-GROUP BY username
-HAVING metric_val = 3
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND (("d_ref_cluster_inventory_readers" IS NOT NULL) AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_target_resource_name" IS NOT NULL) AND ("d_target_resource_name" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^KUBERNETES_AUDIT$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^list$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_target_url" IS NOT NULL) AND ("d_target_url" MATCHES '.*(?:^/api/v1/(nodes|pods|namespaces)$).*')) AND (("d_ref_cluster_inventory_readers" IS NOT NULL) AND ("d_ref_cluster_inventory_readers" IMATCHES '.*(?:^false$).*')))))

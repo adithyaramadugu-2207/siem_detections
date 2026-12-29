@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/ssh_reverse.yaral
-// Severity: HIGH | MITRE ATT&CK: T1572 | Placement: SIEM + EDR
-// Description: SSH requests reverse forwarding with failure enforcement.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])ssh$")
-| where (ProcessCommandLine matches regex @"(?i)ExitOnForwardFailure=yes.* \-R")
-| project TimeGenerated, DeviceName
+// Family: ssh_reverse
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])ssh$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)ExitOnForwardFailure=yes.* \-R"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

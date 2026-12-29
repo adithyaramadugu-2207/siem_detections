@@ -1,7 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/linux_reverse_shell_or_tmp_execution.yaral
-// Severity: HIGH | MITRE ATT&CK: T1059.004 | Placement: SIEM + EDR
-// Description: Linux/macOS Reverse Shell or /tmp Execution
-
+// Family: linux_reverse_shell_or_tmp_execution
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)^\/(tmp|dev\/shm|var\")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)^/(tmp|dev/shm|var/tmp)/") or (ProcessCommandLine matches regex @"(?i)(bash\s+-i|/dev/tcp/|nc\s+-e|python.*pty\.spawn)")))

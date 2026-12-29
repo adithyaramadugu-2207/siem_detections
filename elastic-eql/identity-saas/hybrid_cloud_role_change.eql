@@ -1,6 +1,14 @@
-// Source YARA-L: google-secops-yaral/identity-saas/hybrid_cloud_role_change.yaral
-// Severity: HIGH | MITRE ATT&CK: T1021.007 | Placement: SIEM Only
-// Description: A synchronized account enters a cloud administration portal and grants a privileged role in the same session.
-
-// Elastic KQL
-event.outcome: "ALLOW" AND event.code: "Add member to role" AND event.outcome: "ALLOW"
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_network_session_id """(?<hit1>.+)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^USER_LOGIN$)"""
+| GROK d_ref_entra_portal_signins """(?<hit3>(?i)^true$)"""
+| GROK d_ref_cloud_admin_portals """(?<hit4>(?i)^true$)"""
+| GROK d_security_result_action """(?<hit5>(?i)^ALLOW$)"""
+| GROK d_ref_synchronized_directory_users """(?<hit6>(?i)^true$)"""
+| GROK d_ref_entra_directory_audit """(?<hit7>(?i)^true$)"""
+| GROK d_metadata_product_event_type """(?<hit8>^Add member to role$)"""
+| GROK d_ref_protected_directory_roles """(?<hit9>(?i)^true$)"""
+| GROK d_ref_approved_cloud_role_managers """(?<hit10>(?i)^false$)"""
+| WHERE ((d_source == "udm.normalized" AND ((d_ref_cloud_admin_portals IS NOT NULL) AND (d_ref_entra_portal_signins IS NOT NULL) AND (d_ref_synchronized_directory_users IS NOT NULL) AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_network_session_id IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_entra_portal_signins IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_ref_cloud_admin_portals IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_ref_synchronized_directory_users IS NOT NULL) AND (hit6 IS NOT NULL))))) OR (d_source == "udm.normalized" AND ((d_ref_approved_cloud_role_managers IS NOT NULL) AND (d_ref_entra_directory_audit IS NOT NULL) AND (d_ref_protected_directory_roles IS NOT NULL) AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_network_session_id IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_entra_directory_audit IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit8 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_ref_protected_directory_roles IS NOT NULL) AND (hit9 IS NOT NULL)) AND ((d_ref_approved_cloud_role_managers IS NOT NULL) AND (hit10 IS NOT NULL))))))
+| KEEP @timestamp, d_source, d_body

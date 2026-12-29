@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/raw_disk_to_temp.yaral
-// Severity: HIGH | MITRE ATT&CK: T1006 | Placement: SIEM + EDR
-// Description: Disk copying utility reads a whole disk device into temporary storage.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])dd$")
-| where (ProcessCommandLine matches regex @"(?i)\sif=\/dev\/(sd[a-z]|nvme[0-9]+n[0-9]+)(\s|$)")
-| where (ProcessCommandLine matches regex @"(?i)\s+of=\")
-| project TimeGenerated, DeviceName
+// Family: raw_disk_to_temp
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])dd$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\sif=/dev/(sd[a-z]|nvme[0-9]+n[0-9]+)(\s|$)")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\s+of=/tmp/"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

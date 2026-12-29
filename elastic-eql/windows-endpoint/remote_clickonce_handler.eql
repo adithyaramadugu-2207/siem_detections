@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/remote_clickonce_handler.yaral
-// Severity: HIGH | MITRE ATT&CK: T1127.002 | Placement: SIEM + EDR
-// Description: A ClickOnce handler references a remote application manifest.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])rundll32\.exe$.*") and (process.command_line regex "(?i).*dfshim.*") and (process.command_line regex "(?i).*ShOpenVerbApplication.*") and (process.command_line regex "(?i).*https:\.*") and (process.command_line regex "(?i).*\.application.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\rundll32\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i)dfshim)"""
+| GROK d_commandline """(?<hit2>(?i)ShOpenVerbApplication)"""
+| GROK d_commandline """(?<hit3>(?i)https://)"""
+| GROK d_commandline """(?<hit4>(?i)\.application)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

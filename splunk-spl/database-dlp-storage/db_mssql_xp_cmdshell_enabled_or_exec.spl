@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/db_mssql_xp_cmdshell_enabled_or_exec.yaral
-// Severity: HIGH | MITRE ATT&CK: T1059.003 | Placement: SIEM Only
-// Description: MS SQL Server xp_cmdshell Enabled or Executed
-
-index=*
-| where match(product, "(?i)SQL Server|MSSQL|PostgreSQL|Oracle") AND match(_raw, "(?i)(xp_cmdshell|sp_configure.*xp_cmdshell)")
-| table _time, id, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_metadata_id) AND match(d_metadata_id, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)SQL Server|MSSQL|PostgreSQL|Oracle")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)(xp_cmdshell|sp_configure.*xp_cmdshell)"))))
+| table _time d_source d_body

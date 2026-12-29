@@ -1,35 +1,35 @@
-// Description: Detects SQL injection patterns or anomalous admin/key endpoint access targeting BerriAI LiteLLM Proxy (CVE-2026-42208).
-// CVE: CVE-2026-42208
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-42208
-// MITRE ATT&CK: T1190, T1552
-// Severity: CRITICAL
+// Description: SQL injection markers in LiteLLM management requests. Investigate as partial evidence. Check authorized scans and inspect the response before inferring key exposure.
+// CVE: No specific CVE mapped
+// Rule name: SQL injection markers in LiteLLM management requests
+// Severity: HIGH
+// MITRE ATT&CK: T1190
+// Enterprise visibility: Partial
+// Prerequisites: Public LiteLLM Proxy HTTP logs with metadata.product_name set to LiteLLM or LiteLLM Proxy, URL, client IP, hostname and optional WAF description.
+// Required UDM fields: metadata.description, metadata.event_type, metadata.product_name, principal.ip, target.hostname, target.url
 
 rule litellm_proxy_preauth_sqli_key_access {
   meta:
-    author = "Detection Engineering (@author)"
-    description = "Detects SQL injection patterns or anomalous admin/key endpoint access targeting BerriAI LiteLLM Proxy (CVE-2026-42208)."
-    severity = "CRITICAL"
-    mitre_attack_tactic = "Initial Access, Credential Access"
-    mitre_attack_technique = "T1190, T1552"
-    reference = "CVE-2026-42208"
+    author = "Detection Engineering"
+    description = "SQL injection markers in LiteLLM management requests. Investigate as partial evidence. Check authorized scans and inspect the response before inferring key exposure."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0001 Initial Access"
+    mitre_attack_technique = "T1190"
 
   events:
-    $http.metadata.event_type = "NETWORK_HTTP"
-    $http.target.hostname = $llm_host
-    $http.principal.ip = $src_ip
-    (
-      $http.target.url = /(\/key\/|\/user\/|\/team\/|\/config\/|litellm)/ nocase and
-      ($http.metadata.description = /(union.*select|sleep\(|pg_sleep|'\s+or\s+|waitfor\s+delay)/ nocase or
-       $http.target.url = /(union.*select|sleep\(|pg_sleep)/ nocase)
-    )
+    (($http.metadata.event_type = "NETWORK_HTTP" and
+      $http.metadata.product_name = /^LiteLLM( Proxy)?$/ nocase and
+      $http.target.url = /^[^?#]*\/(key|user|team|config)(\/|[?#]|$)/ nocase) and
+      (($http.target.url = /union(\s|%20|\+)+(all(\s|%20|\+)+)?select\b|(pg_)?sleep(\(|%28)|waitfor(\s|%20|\+)+delay|(%27|\x27)(\s|%20|\+)+or(\s|%20|\+)+/ nocase) or
+      ($http.metadata.description = /union(\s|%20|\+)+(all(\s|%20|\+)+)?select\b|(pg_)?sleep(\(|%28)|waitfor(\s|%20|\+)+delay|(%27|\x27)(\s|%20|\+)+or(\s|%20|\+)+/ nocase)))
+    $http.target.hostname = $host
+    $http.principal.ip = $source
 
   match:
-    $llm_host, $src_ip over 10m
+    $host, $source over 10m
 
   outcome:
-    $risk_score = 94
+    $risk_score = 77
     $urls = array_distinct($http.target.url)
-    $hit_count = count($http.metadata.id)
 
   condition:
     $http

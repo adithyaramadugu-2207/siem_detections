@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/allowed_injection.yaral
-// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
-// Description: WAF permits an injection pattern on an externally served application.
-
-CommonSecurityLog
-| where DeviceAction =~ "ALLOW"
-| where (RequestURL matches regex @"(?i)(union(\s|%20|\+)+select|%2e%2e%2f.*etc%2fpasswd)")
-| project TimeGenerated, SrcIpAddr
+// Family: allowed_injection
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["network.http.response_code"])) and tolong(tostring(evt["network.http.response_code"])) == 200) and (isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @"(?i)(union(\s|%20|\+)+select|%2e%2e%2f.*etc%2fpasswd)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

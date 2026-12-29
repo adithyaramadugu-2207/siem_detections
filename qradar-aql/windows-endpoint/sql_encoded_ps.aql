@@ -1,10 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/sql_encoded_ps.yaral
--- Severity: HIGH | MITRE ATT&CK: T1059.001 | Placement: SIEM + EDR
--- Description: SQL Server starts PowerShell with an encoded command option.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
-  AND "ParentImage" IMATCHES '.*(^|[\\\/])sqlservr\.exe$.*'
-  AND "CommandLine" IMATCHES '.* \-enc.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'enterprise_udm' AND ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) AND (("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:(^|[\\/])powershell\.exe$).*')) AND (("d_principal_process_file_full_path" IS NOT NULL) AND ("d_principal_process_file_full_path" IMATCHES '.*(?:(^|[\\/])sqlservr\.exe$).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?: \-enc).*'))))

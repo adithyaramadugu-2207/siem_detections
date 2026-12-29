@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/imap_command_fetch.yaral
-// Severity: HIGH | MITRE ATT&CK: T1071.003 | Placement: SIEM + EDR
-// Description: PowerShell combines an IMAP message body fetch with decoding and dynamic execution.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*SslStream.*") and (process.command_line regex "(?i).* FETCH .*") and (process.command_line regex "(?i).*BODY\.PEEK\[.*") and (process.command_line regex "(?i).*FromBase64String.*") and (process.command_line regex "(?i).*Invoke-Expression.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\powershell\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i)SslStream)"""
+| GROK d_commandline """(?<hit2>(?i) FETCH )"""
+| GROK d_commandline """(?<hit3>(?i)BODY\.PEEK\[)"""
+| GROK d_commandline """(?<hit4>(?i)FromBase64String)"""
+| GROK d_commandline """(?<hit5>(?i)Invoke-Expression)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit5 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

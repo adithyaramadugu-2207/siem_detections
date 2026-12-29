@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/defender_wiper_verdict.yaral
-// Severity: HIGH | MITRE ATT&CK: T1561.001 | Placement: SIEM Only
-// Description: defender wiper verdict
-
-// Elastic EQL
-process where (threat_name regex "(?i).*disk.?wiper|destructive.?malware.*")
+FROM dac-normalized-*
+| GROK d_metadata_id """(?<hit0>.+)"""
+| GROK d_metadata_log_type """(?<hit1>(?i)^MICROSOFT_DEFENDER_ENDPOINT$)"""
+| GROK d_security_result_threat_name """(?<hit2>(?i)disk.?wiper|destructive.?malware)"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_security_result_threat_name IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

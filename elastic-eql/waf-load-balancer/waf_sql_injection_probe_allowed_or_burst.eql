@@ -1,9 +1,7 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/waf_sql_injection_probe_allowed_or_burst.yaral
-// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
-// Description: WAF SQL Injection Probe Burst or Unblocked Payload
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-network_traffic.http*
-| WHERE (observer.product RLIKE "(?i).*WAF|Cloudflare|Imperva|BIG-IP|FortiWeb|AWS WAF.*") AND (url.full RLIKE "(?i).*(union.*select|information_schema|sleep\(\d+\)|benchmark\().*")
-| STATS metric_val = COUNT(*) BY source.ip, bucket = DATE_TRUNC(15 minutes, @timestamp)
-| WHERE metric_val >= 5
+FROM dac-normalized-*
+| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)WAF|Cloudflare|Imperva|BIG-IP|FortiWeb|AWS WAF)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^NETWORK_HTTP$)"""
+| GROK d_target_url """(?<hit3>(?i)(union.*select|information_schema|sleep\(\d+\)|benchmark\())"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_url IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,14 +1,3 @@
--- Source YARA-L: google-secops-yaral/endpoint-alerts/argument_buffer_rewrite.yaral
--- Severity: HIGH | MITRE ATT&CK: T1564.010 | Placement: SIEM Only
--- Description: A sandbox observes a command line buffer changed before a child resumes.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, product_log_id, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'SandboxProcessTrace'
-  AND product_log_id IMATCHES '.*.+.*'
-  AND AdditionalExtensions = 'malicious'
-  AND AdditionalExtensions = 'PEB.CommandLine'
-  AND AdditionalExtensions = 'observed'
-  AND AdditionalExtensions = 'false'
-  AND AdditionalExtensions = 'true'
-LAST 5 MINUTES
+WHERE ("d_source" = 'evidence_sandboxprocesstrace' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^SandboxProcessTrace$).*')) AND (("d_evidenceid" IS NOT NULL) AND ("d_evidenceid" MATCHES '.*(?:.+).*')) AND (("d_sampleverdict" IS NOT NULL) AND ("d_sampleverdict" IMATCHES '.*(?:^malicious$).*')) AND (("d_targetfield" IS NOT NULL) AND ("d_targetfield" IMATCHES '.*(?:^PEB\.CommandLine$).*')) AND (("d_remotewrite" IS NOT NULL) AND ("d_remotewrite" IMATCHES '.*(?:^observed$).*')) AND (("d_initialargsmatch" IS NOT NULL) AND ("d_initialargsmatch" IMATCHES '.*(?:^false$).*')) AND (("d_threadresumed" IS NOT NULL) AND ("d_threadresumed" IMATCHES '.*(?:^true$).*'))))

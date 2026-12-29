@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/network-firewall/fw_inbound_rdp_smb_exposed_internet.yaral
-// Severity: HIGH | MITRE ATT&CK: T1021 | Placement: SIEM Only
-// Description: Inbound Internet Connection Allowed to RDP/SMB/WinRM
-
-// Elastic EQL
-network where network.direction == "INBOUND" and event.outcome == "ALLOW" and source.ip != "" and cidrmatch(source.ip, "10.0.0.0/8")
+FROM dac-normalized-*
+| GROK d_metadata_event_type """(?<hit0>(?i)^NETWORK_CONNECTION$)"""
+| GROK d_security_result_action """(?<hit1>(?i)^ALLOW$)"""
+| GROK d_network_direction """(?<hit2>(?i)^INBOUND$)"""
+| GROK d_principal_ip """(?<hit3>.+)"""
+| GROK d_target_ip """(?<hit4>.+)"""
+| GROK d_principal_ip """(?<hit5>^10\.)"""
+| GROK d_principal_ip """(?<hit6>^172\.(1[6-9]|2[0-9]|3[01])\.)"""
+| GROK d_principal_ip """(?<hit7>^192\.168\.)"""
+| WHERE (d_source == "firewall.network_connection" AND ((((d_metadata_event_type IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_network_direction IS NOT NULL) AND (hit2 IS NOT NULL)) AND (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 445) OR ((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 3389) OR ((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 5985) OR ((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 5986)) AND ((d_principal_ip IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_ip IS NOT NULL) AND (hit4 IS NOT NULL))) AND NOT ((((d_principal_ip IS NOT NULL) AND (hit5 IS NOT NULL)) OR ((d_principal_ip IS NOT NULL) AND (hit6 IS NOT NULL)) OR ((d_principal_ip IS NOT NULL) AND (hit7 IS NOT NULL))))))
+| KEEP @timestamp, d_source, d_body

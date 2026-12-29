@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/identity-saas/external_logon_script.yaral
-// Severity: HIGH | MITRE ATT&CK: T1037.003 | Placement: SIEM Only
-// Description: Directory audit records a user logon script assigned to an unapproved network share.
-
-SecurityEvent
-| where EventID =~ "5136"
-| where AdditionalExtensions =~ "scriptPath:ValueAdded:UNC"
-| project TimeGenerated, RemoteComputerName
+// Family: external_logon_script
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.approved_logon_script_hosts"])) and isnotempty(tostring(evt["ref.domain_controllers"])) and ((isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^WINEVTLOG$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^5136$")) and (isnotempty(tostring(evt["ref.domain_controllers"])) and (tostring(evt["ref.domain_controllers"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"^scriptPath:ValueAdded:UNC$")) and (isnotempty(tostring(evt["ref.approved_logon_script_hosts"])) and (tostring(evt["ref.approved_logon_script_hosts"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/clipboard_web_markers.yaral
-// Severity: HIGH | MITRE ATT&CK: T1115 | Placement: SIEM + EDR
-// Description: PowerShell references clipboard access and a web request body.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*Get-Clipboard.*") and (process.command_line regex "(?i).*Invoke-RestMethod.*") and (process.command_line regex "(?i).*-Body.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\powershell\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i)Get-Clipboard)"""
+| GROK d_commandline """(?<hit2>(?i)Invoke-RestMethod)"""
+| GROK d_commandline """(?<hit3>(?i)-Body)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

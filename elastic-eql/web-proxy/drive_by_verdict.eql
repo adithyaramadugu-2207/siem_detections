@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/web-proxy/drive_by_verdict.yaral
-// Severity: HIGH | MITRE ATT&CK: T1189 | Placement: SIEM Only
-// Description: A proxy permits a response classified as a browser exploit landing page.
-
-// Elastic EQL
-network where rule_name == "browser_exploit_landing" and event.outcome == "ALLOW"
+FROM dac-normalized-*
+| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_target_hostname """(?<hit1>.+)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^NETWORK_HTTP$)"""
+| GROK d_security_result_rule_name """(?<hit3>^browser_exploit_landing$)"""
+| GROK d_security_result_action """(?<hit4>(?i)^ALLOW$)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_target_hostname IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_security_result_rule_name IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_network_http_response_code IS NOT NULL) AND TO_LONG(d_network_http_response_code) == 200)))
+| KEEP @timestamp, d_source, d_body

@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/linux_curl_wget_pipe_to_shell.yaral
-// Severity: HIGH | MITRE ATT&CK: T1059.004, T1105 | Placement: SIEM + EDR
-// Description: Remote Script Downloaded and Piped to Shell (curl/wget | sh)
-
-DeviceProcessEvents
-| where (ProcessCommandLine matches regex @"(?i)(curl|wget).*\|\s*(sh|bash|python|perl)")
-| project TimeGenerated, DeviceName
+// Family: linux_curl_wget_pipe_to_shell
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)(curl|wget).*\|\s*(sh|bash|python|perl)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

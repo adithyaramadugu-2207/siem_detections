@@ -1,8 +1,4 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_vllm_demo_tools_enabled.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM + EDR
-// Description: A vLLM serving process enables the built-in demo tool server with code execution capability.
-
+// Family: ai_vllm_demo_tools_enabled
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])(vllm|python([23](\.[0-9]+)?)?)(\.exe)?$")
-| where (ProcessCommandLine matches regex @"(?i)\bvllm(\.exe)?[\"\x27]?\s+serve\s+(.+\s)?--tool-server(=|\s+)demo(\s|$)")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])(vllm|python([23](\.[0-9]+)?)?)(\.exe)?$") and (ProcessCommandLine matches regex @"(?i)\bvllm(\.exe)?[""\x27]?\s+serve\s+(.+\s)?--tool-server(=|\s+)demo(\s|$)"))

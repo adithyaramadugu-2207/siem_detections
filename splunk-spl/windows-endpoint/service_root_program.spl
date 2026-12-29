@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/service_root_program.yaral
-// Severity: HIGH | MITRE ATT&CK: T1574.009 | Placement: SIEM + EDR
-// Description: Windows Service Control Manager launches Program.exe at the volume root.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(parent_process, "(?i)(^|[\\\/])services\.exe$") AND match(process_path, "(?i)^C:\\Program\.exe$")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_principal_process_file_full_path) AND match(d_principal_process_file_full_path, "(?i)(^|[\\\\/])services\\.exe$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)^C:\\\\Program\\.exe$"))))
+| table _time d_source d_body

@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_anonymous_login.yaral
-// Severity: HIGH | MITRE ATT&CK: T1133 | Placement: SIEM Only
-// Description: VPN appliance accepts a session flagged by its authentication risk engine.
-
-// Elastic EQL
-network where (observer.product regex "(?i).*(GlobalProtect|FortiGate|NetScaler).*") and rule_name == "anonymizer_source" and event.outcome == "ALLOW"
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_principal_ip """(?<hit1>.+)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^USER_LOGIN$)"""
+| GROK d_metadata_product_name """(?<hit3>(?i)(GlobalProtect|FortiGate|NetScaler))"""
+| GROK d_security_result_rule_name """(?<hit4>^anonymizer_source$)"""
+| GROK d_security_result_action """(?<hit5>(?i)^ALLOW$)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_ip IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_security_result_rule_name IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit5 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

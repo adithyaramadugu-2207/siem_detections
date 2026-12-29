@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/electron_temp_javascript.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1218.015 | Placement: SIEM + EDR
-// Description: Electron arguments reference JavaScript in temporary application storage.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])electron\.exe$") AND match(process, "(?i)\\AppData\\Local\\Temp") AND match(process, "(?i)\.js")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\electron\\.exe$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i)\\\\AppData\\\\Local\\\\Temp")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\.js")))))
+| table _time d_source d_body

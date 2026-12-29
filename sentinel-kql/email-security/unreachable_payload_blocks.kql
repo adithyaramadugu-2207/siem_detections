@@ -1,13 +1,5 @@
-// Source YARA-L: google-secops-yaral/email-security/unreachable_payload_blocks.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1027.016 | Placement: SIEM Only
-// Description: A malicious attachment adds unreachable blocks around an unchanged execution path.
-
-EmailEvents
-| where EventID =~ "AttachmentComparison"
-| where (product_log_id matches regex @"(?i).+")
-| where AdditionalExtensions =~ "malicious"
-| where AdditionalExtensions =~ "verified"
-| where AdditionalExtensions =~ "unreachable"
-| where (AdditionalExtensions matches regex @"(?i)^([2-9][0-9]|[1-9][0-9]{2,})$")
-| where AdditionalExtensions =~ "unchanged"
-| project TimeGenerated, product_log_id
+// Family: unreachable_payload_blocks
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "evidence_attachmentcomparison" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^AttachmentComparison$")) and (isnotempty(tostring(evt["EvidenceId"])) and (tostring(evt["EvidenceId"]) matches regex @".+")) and (isnotempty(tostring(evt["SandboxVerdict"])) and (tostring(evt["SandboxVerdict"]) matches regex @"(?i)^malicious$")) and (isnotempty(tostring(evt["ReferenceMatch"])) and (tostring(evt["ReferenceMatch"]) matches regex @"(?i)^verified$")) and (isnotempty(tostring(evt["NewBlocks"])) and (tostring(evt["NewBlocks"]) matches regex @"(?i)^unreachable$")) and (isnotempty(tostring(evt["AddedBlockCount"])) and (tostring(evt["AddedBlockCount"]) matches regex @"^([2-9][0-9]|[1-9][0-9]{2,})$")) and (isnotempty(tostring(evt["ReachableTrace"])) and (tostring(evt["ReachableTrace"]) matches regex @"(?i)^unchanged$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

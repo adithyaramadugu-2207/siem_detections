@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/web-proxy/bot_polling.yaral
-// Severity: HIGH | MITRE ATT&CK: T1071.001 | Placement: SIEM Only
-// Description: A client repeatedly polls a messaging bot API.
-
-CommonSecurityLog
-| where (RemoteComputerName matches regex @"(?i)^api\.telegram\.org$")
-| where (RequestURL matches regex @"(?i)\/getUpdates(\?|$)")
-| summarize MetricVal = dcount(id) by SrcIpAddr, bin(TimeGenerated, 10m)
-| where MetricVal >= 12
+// Candidates only. Run events.py finish bot_polling
+// Family: bot_polling
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @"(?i)^api\.telegram\.org$")) and (isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @"(?i)/getUpdates(\?|$)")) and (isnotempty(tostring(evt["network.http.response_code"])) and tolong(tostring(evt["network.http.response_code"])) == 200)))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

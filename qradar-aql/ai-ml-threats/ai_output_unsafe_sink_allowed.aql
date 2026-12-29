@@ -1,8 +1,3 @@
--- Source YARA-L: google-secops-yaral/ai-ml-threats/ai_output_unsafe_sink_allowed.yaral
--- Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
--- Description: An application permits model output to reach an execution sink despite a failed validation check.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, product_name, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Action" = 'ALLOW'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND (("d_ref_ai_gateway_products" IS NOT NULL) AND ("d_ref_ai_unsafe_sink_rules" IS NOT NULL) AND ((("d_metadata_id" IS NOT NULL) AND ("d_metadata_id" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" MATCHES '.*(?:.+).*')) AND (("d_ref_ai_gateway_products" IS NOT NULL) AND ("d_ref_ai_gateway_products" IMATCHES '.*(?:^true$).*')) AND (("d_ref_ai_unsafe_sink_rules" IS NOT NULL) AND ("d_ref_ai_unsafe_sink_rules" IMATCHES '.*(?:^true$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')))))

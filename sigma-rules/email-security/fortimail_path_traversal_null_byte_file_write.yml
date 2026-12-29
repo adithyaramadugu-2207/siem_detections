@@ -1,22 +1,21 @@
-title: Fortinet FortiMail Path Traversal and Null-Byte File Write Attempt
-status: experimental
-level: high
-description: Detects path-traversal and null-byte URI patterns targeting Fortinet FortiMail (CVE-2026-104286).
-logsource:
-  product: fortinet
-  service: fortimail
-detection:
-  selection:
-    cs-uri-stem|contains:
-      - '..'
-      - '%2e%2e'
-      - '%00'
-  condition: selection
-falsepositives:
-  - Authorized web vulnerability scanners
-tags:
-  - attack.initial_access
-  - attack.t1190
-  - attack.persistence
-  - attack.t1505
-  - cve.2026-104286
+# Rule name: FortiMail traversal or null byte request followed by a local change or outbound connection
+# Prerequisites: Sigma backend | Flattened UDM | FortiMail HTTP and appliance audit logs plus allowed outbound flows. Normalize request target.hostname and subsequent principal.hostname to the same unique appliance name.
+# CVE: No specific CVE mapped
+title: "FortiMail traversal or null byte request followed by a local change or outbound connection request"
+name: "fortimail_path_traversal_null_byte_file_write_request"
+logsource: {"product": "udm"}
+detection: {"selection": {"metadata.event_type": "NETWORK_HTTP", "metadata.vendor_name": "Fortinet", "metadata.product_name|re": "(?i)FortiMail", "target.url|re": "(?i)((\\.|%2e){2}(/|%2f|%5c|\\\\)|%00)"}, "condition": "selection"}
+---
+title: "FortiMail traversal or null byte request followed by a local change or outbound connection follow"
+name: "fortimail_path_traversal_null_byte_file_write_follow"
+logsource: {"product": "udm"}
+detection: {"change": {"metadata.event_type": ["SETTING_MODIFICATION", "FILE_CREATION", "USER_CREATION"]}, "flow": {"metadata.event_type": "NETWORK_CONNECTION", "network.direction": "OUTBOUND", "target.port|gt": 0, "target.ip|re": ".+"}, "mail": {"target.port": [25, 465, 587]}, "condition": "change or (flow and not mail)"}
+---
+title: "FortiMail traversal or null byte request followed by a local change or outbound connection"
+id: "4f381192-27ca-5e6c-b846-f4ff0bacfe78"
+status: "experimental"
+description: "FortiMail traversal or null byte request followed by a local change or outbound connection. Investigate as partial evidence. Verify the changed path or destination against scheduled appliance maintenance and routine mail services."
+tags: ["attack.t1190"]
+correlation: {"type": "temporal_ordered", "rules": ["fortimail_path_traversal_null_byte_file_write_request", "fortimail_path_traversal_null_byte_file_write_follow"], "group-by": ["device"], "timespan": "20m", "aliases": {"device": {"fortimail_path_traversal_null_byte_file_write_request": "target.hostname", "fortimail_path_traversal_null_byte_file_write_follow": "principal.hostname"}}}
+falsepositives: ["Verify the changed path or destination against scheduled appliance maintenance and routine mail services."]
+level: "high"

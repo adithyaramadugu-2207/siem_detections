@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/email-security/admin_mail_purge.yaral
-// Severity: HIGH | MITRE ATT&CK: T1070.008 | Placement: SIEM Only
-// Description: Exchange records a successful administrator hard deletion in a mailbox.
-
-EmailEvents
-| where DeviceProduct =~ "Exchange"
-| where EventID =~ "HardDelete"
-| where AdditionalExtensions =~ "Admin"
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, AccountName
+// Family: admin_mail_purge
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "m365.audit" and ((isnotempty(tostring(evt["Workload"])) and (tostring(evt["Workload"]) matches regex @"(?i)^Exchange$")) and (isnotempty(tostring(evt["Operation"])) and (tostring(evt["Operation"]) matches regex @"(?i)^HardDelete$")) and (isnotempty(tostring(evt["LogonType"])) and tolong(tostring(evt["LogonType"])) == 1) and (isnotempty(tostring(evt["ResultStatus"])) and (tostring(evt["ResultStatus"]) matches regex @"(?i)^Succeeded$")) and isnotempty(tostring(evt["UserId"])) and isnotempty(tostring(evt["MailboxOwnerUPN"]))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

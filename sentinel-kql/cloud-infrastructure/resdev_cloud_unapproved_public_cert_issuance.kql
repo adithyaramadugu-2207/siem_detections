@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/resdev_cloud_unapproved_public_cert_issuance.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: Cloud certificate request or import.
-
-AWSCloudTrail
-| where (DeviceVendor matches regex @"(?i)Amazon|Microsoft|Google")
-| where (EventID matches regex @"(?i)(RequestCertificate|ImportCertificate|CertificateCreate|CreateCertificate)")
-| project TimeGenerated, AccountName
+// Family: resdev_cloud_unapproved_public_cert_issuance
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.vendor_name"])) and (tostring(evt["metadata.vendor_name"]) matches regex @"(?i)Amazon|Microsoft|Google")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)(RequestCertificate|ImportCertificate|CertificateCreate|CreateCertificate)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

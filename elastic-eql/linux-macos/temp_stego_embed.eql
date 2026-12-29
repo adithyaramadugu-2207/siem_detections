@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/linux-macos/temp_stego_embed.yaral
-// Severity: HIGH | MITRE ATT&CK: T1027.003 | Placement: SIEM + EDR
-// Description: Steghide requests embedding a file in a carrier with temporary storage involved.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])steghide$.*") and (process.command_line regex "(?i).*\s+embed\s+.*") and (process.command_line regex "(?i).*\s+-cf\s+.*") and (process.command_line regex "(?i).*\s+-ef\s+.*") and (process.command_line regex "(?i).*\.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)/steghide$)"""
+| GROK d_commandline """(?<hit1>(?i) embed )"""
+| GROK d_commandline """(?<hit2>(?i) -cf )"""
+| GROK d_commandline """(?<hit3>(?i) -ef )"""
+| GROK d_commandline """(?<hit4>(?i)/tmp/)"""
+| WHERE (d_source == "linux.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

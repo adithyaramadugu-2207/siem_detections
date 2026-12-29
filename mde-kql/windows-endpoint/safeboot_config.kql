@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/safeboot_config.yaral
-// Severity: HIGH | MITRE ATT&CK: T1688 | Placement: SIEM + EDR
-// Description: Boot configuration requests minimal Safe Mode.
-
+// Family: safeboot_config
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])bcdedit\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\/set")
-| where (ProcessCommandLine matches regex @"(?i)safeboot")
-| where (ProcessCommandLine matches regex @"(?i)minimal")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])bcdedit\.exe$") and (ProcessCommandLine matches regex @"(?i)/set") and (ProcessCommandLine matches regex @"(?i)safeboot") and (ProcessCommandLine matches regex @"(?i)minimal"))

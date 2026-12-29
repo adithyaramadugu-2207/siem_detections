@@ -1,9 +1,3 @@
--- Source YARA-L: google-secops-yaral/web-proxy/drive_by_verdict.yaral
--- Severity: HIGH | MITRE ATT&CK: T1189 | Placement: SIEM Only
--- Description: A proxy permits a response classified as a browser exploit landing page.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE rule_name = 'browser_exploit_landing'
-  AND "Action" = 'ALLOW'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_HTTP$).*')) AND (("d_security_result_rule_name" IS NOT NULL) AND ("d_security_result_rule_name" MATCHES '.*(?:^browser_exploit_landing$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_network_http_response_code" IS NOT NULL) AND "d_network_http_response_code" = 200)))

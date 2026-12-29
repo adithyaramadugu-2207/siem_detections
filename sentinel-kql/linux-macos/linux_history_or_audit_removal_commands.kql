@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/linux_history_or_audit_removal_commands.yaral
-// Severity: HIGH | MITRE ATT&CK: T1070.003, T1685.004 | Placement: SIEM + EDR
-// Description: Command line requests shell history removal, audit shutdown or audit rule deletion. Verify the change on the host and inspect the initiating session.
-
-DeviceProcessEvents
-| where (ProcessCommandLine matches regex @"(?i)(history\s+-c|rm.*\.bash_history|systemctl\s+stop\s+auditd|auditctl\s+-D)")
-| project TimeGenerated, DeviceName
+// Family: linux_history_or_audit_removal_commands
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)(history\s+-c|rm.*\.bash_history|systemctl\s+stop\s+auditd|auditctl\s+-D)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

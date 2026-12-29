@@ -1,14 +1,5 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/shield_costly_route_flood.yaral
-// Severity: HIGH | MITRE ATT&CK: T1499.003 | Placement: SIEM Only
-// Description: A Shield request flood coincides with a surge on a costly route and application worker saturation.
-
-CommonSecurityLog
-| where EventID =~ "ShieldAttackVector"
-| where AdditionalExtensions =~ "REQUEST_FLOOD"
-| where AdditionalExtensions =~ "high"
-| where AdditionalExtensions =~ "surge"
-| where AdditionalExtensions =~ "saturated"
-| where (product_log_id matches regex @"(?i).+")
-| where DeviceVendor =~ "AWS"
-| where (ObjectName matches regex @"(?i)^arn:.+")
-| project TimeGenerated, product_log_id
+// Family: shield_costly_route_flood
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "aws.shield" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^ShieldAttackVector$")) and (isnotempty(tostring(evt["VectorType"])) and (tostring(evt["VectorType"]) matches regex @"(?i)^REQUEST_FLOOD$")) and (isnotempty(tostring(evt["RouteCost"])) and (tostring(evt["RouteCost"]) matches regex @"(?i)^high$")) and (isnotempty(tostring(evt["RouteRate"])) and (tostring(evt["RouteRate"]) matches regex @"(?i)^surge$")) and (isnotempty(tostring(evt["WorkerPool"])) and (tostring(evt["WorkerPool"]) matches regex @"(?i)^saturated$")) and (isnotempty(tostring(evt["AttackId"])) and (tostring(evt["AttackId"]) matches regex @".+")) and (isnotempty(tostring(evt["ResourceArn"])) and (tostring(evt["ResourceArn"]) matches regex @"^arn:.+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

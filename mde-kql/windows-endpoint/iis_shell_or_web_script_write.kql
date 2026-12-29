@@ -1,9 +1,7 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/iis_shell_or_web_script_write.yaral
-// Severity: HIGH | MITRE ATT&CK: T1505.003 | Placement: SIEM + EDR
-// Description: iis shell or web script write
-
-DeviceProcessEvents
-| where (InitiatingProcessFolderPath matches regex @"(?i)w3wp\.exe$")
-| where (FolderPath matches regex @"(?i)(cmd|powershell|pwsh|wscript|cscript|certutil|rundll32)\.exe$")
-| where (FolderPath matches regex @"(?i)(_layouts|inetpub|WebServerExtensions).*\.(aspx|ashx|asmx|dll|ps1)$")
-| project TimeGenerated, DeviceName
+// Family: iis_shell_or_web_script_write
+union (DeviceProcessEvents
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)w3wp\.exe$") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(cmd|powershell|pwsh|wscript|cscript|certutil|rundll32)\.exe$"))),
+(DeviceFileEvents
+| where ActionType in ("FileCreated")
+| where (isnotempty(DeviceName) and (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)w3wp\.exe$") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(_layouts|inetpub|WebServerExtensions).*\.(aspx|ashx|asmx|dll|ps1)$")))

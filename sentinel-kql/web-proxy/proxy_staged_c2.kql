@@ -1,20 +1,5 @@
-// Source YARA-L: google-secops-yaral/web-proxy/proxy_staged_c2.yaral
-// Severity: HIGH | MITRE ATT&CK: T1104 | Placement: SIEM Only
-// Description: A client reaches a tasking domain after a successful bootstrap request for the same campaign.
-
-CommonSecurityLog
-| where EventID =~ "ProxyCampaignHit"
-| where AdditionalExtensions =~ "high"
-| where AdditionalExtensions =~ "bootstrap"
-| where DeviceAction =~ "ALLOW"
-| where RemoteComputerName !~ ""
-| where HttpStatusCode >= 200
-| where HttpStatusCode < 300
-| where EventID =~ "ProxyCampaignHit"
-| where AdditionalExtensions =~ "high"
-| where AdditionalExtensions =~ "tasking"
-| where DeviceAction =~ "ALLOW"
-| where RemoteComputerName !~ ""
-| where HttpStatusCode >= 200
-| where HttpStatusCode < 300
-| project TimeGenerated, DeviceName
+// Family: proxy_staged_c2
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "proxy.proxy_channels" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^ProxyChannelPair$")) and (isnotempty(tostring(evt["FirstRole"])) and (tostring(evt["FirstRole"]) matches regex @"(?i)^bootstrap$")) and (isnotempty(tostring(evt["FirstAction"])) and (tostring(evt["FirstAction"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["NextRole"])) and (tostring(evt["NextRole"]) matches regex @"(?i)^tasking$")) and (isnotempty(tostring(evt["NextAction"])) and (tostring(evt["NextAction"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["Confidence"])) and (tostring(evt["Confidence"]) matches regex @"(?i)^high$")) and (isnotempty(tostring(evt["NextResult"])) and (tostring(evt["NextResult"]) matches regex @"(?i)^2xx$")) and (isnotempty(tostring(evt["DistinctDomains"])) and (tostring(evt["DistinctDomains"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["FirstResult"])) and (tostring(evt["FirstResult"]) matches regex @"(?i)^2xx$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

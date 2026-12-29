@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/linux-macos/linux_temp_video.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1125 | Placement: SIEM + EDR
-// Description: FFmpeg references a video device and temporary storage.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])ffmpeg$.*") and (process.command_line regex "(?i).*\s+-f\s+v4l2\s+.*") and (process.command_line regex "(?i).*\/dev\/video.*") and (process.command_line regex "(?i).*\.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)/ffmpeg$)"""
+| GROK d_commandline """(?<hit1>(?i) -f v4l2 )"""
+| GROK d_commandline """(?<hit2>(?i)/dev/video)"""
+| GROK d_commandline """(?<hit3>(?i)/tmp/)"""
+| WHERE (d_source == "linux.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

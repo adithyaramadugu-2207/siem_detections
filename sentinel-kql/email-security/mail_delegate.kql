@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/email-security/mail_delegate.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098.002 | Placement: SIEM Only
-// Description: Exchange adds recipient permissions for another principal.
-
-EmailEvents
-| where EventID =~ "Add-RecipientPermission"
-| project TimeGenerated, id
+// Family: mail_delegate
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^OFFICE_365$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^Add-RecipientPermission$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

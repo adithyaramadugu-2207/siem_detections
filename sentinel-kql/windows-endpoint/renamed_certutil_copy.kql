@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/renamed_certutil_copy.yaral
-// Severity: HIGH | MITRE ATT&CK: T1036.003 | Placement: SIEM + EDR
-// Description: PowerShell references copying the certificate utility to a public service host filename.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)Copy-Item")
-| where (ProcessCommandLine matches regex @"(?i)certutil\.exe")
-| where (ProcessCommandLine matches regex @"(?i)-Destination")
-| where (ProcessCommandLine matches regex @"(?i)\\Users\\Public\\svchost\.exe")
-| project TimeGenerated, DeviceName
+// Family: renamed_certutil_copy
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\powershell\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Copy-Item")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)certutil\.exe")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)-Destination")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\\Users\\Public\\svchost\.exe")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/iis_shell_or_web_script_write.yaral
-// Severity: HIGH | MITRE ATT&CK: T1505.003 | Placement: SIEM + EDR
-// Description: iis shell or web script write
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(parent_process, "(?i)w3wp\.exe$") AND match(process_path, "(?i)(cmd|powershell|pwsh|wscript|cscript|certutil|rundll32)\.exe$") AND match(file_path, "(?i)(_layouts|inetpub|WebServerExtensions).*\.(aspx|ashx|asmx|dll|ps1)$")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^FILE_CREATION$"))) AND (isnotnull(d_principal_process_file_full_path) AND match(d_principal_process_file_full_path, "(?i)w3wp\\.exe$")) AND ((isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(cmd|powershell|pwsh|wscript|cscript|certutil|rundll32)\\.exe$")) OR (isnotnull(d_target_file_full_path) AND match(d_target_file_full_path, "(?i)(_layouts|inetpub|WebServerExtensions).*\\.(aspx|ashx|asmx|dll|ps1)$")))))
+| table _time d_source d_body

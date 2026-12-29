@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/organization_move.yaral
-// Severity: HIGH | MITRE ATT&CK: T1666 | Placement: SIEM Only
-// Description: An unexpected AWS principal moves an account between organizational units.
-
-AWSCloudTrail
-| where Application =~ "organizations.amazonaws.com"
-| where EventID =~ "MoveAccount"
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, AccountName
+// Family: organization_move
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.organization_movers"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^AWS_CLOUDTRAIL$")) and (isnotempty(tostring(evt["target.application"])) and (tostring(evt["target.application"]) matches regex @"^organizations\.amazonaws\.com$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^MoveAccount$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["ref.organization_movers"])) and (tostring(evt["ref.organization_movers"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

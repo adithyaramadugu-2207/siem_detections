@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/identity-saas/unapproved_pim_activation.yaral
-// Severity: HIGH | MITRE ATT&CK: T1548.005 | Placement: SIEM Only
-// Description: Entra records completed activation of a protected directory role by an unexpected beneficiary.
-
-SigninLogs
-| where EventID =~ "Add member to role completed (PIM activation)"
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, ObjectName
+// Family: unapproved_pim_activation
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.approved_pim_beneficiaries"])) and isnotempty(tostring(evt["ref.entra_directory_audit"])) and isnotempty(tostring(evt["ref.protected_pim_roles"])) and ((isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["target.resource.name"])) and (tostring(evt["target.resource.name"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.entra_directory_audit"])) and (tostring(evt["ref.entra_directory_audit"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^Add member to role completed \(PIM activation\)$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["ref.protected_pim_roles"])) and (tostring(evt["ref.protected_pim_roles"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.approved_pim_beneficiaries"])) and (tostring(evt["ref.approved_pim_beneficiaries"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/privacy_database_update.yaral
-// Severity: HIGH | MITRE ATT&CK: T1548.006 | Placement: SIEM + EDR
-// Description: SQLite utility attempts to update an authorization decision in a macOS privacy database.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])sqlite3$")
-| where (ProcessCommandLine matches regex @"(?i)com\.apple\.TCC\/TCC\.db")
-| where (ProcessCommandLine matches regex @"(?i)update\s+access")
-| where (ProcessCommandLine matches regex @"(?i)auth_value")
-| where (ProcessCommandLine matches regex @"(?i)kTCCService")
-| project TimeGenerated, DeviceName
+// Family: privacy_database_update
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])sqlite3$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)com\.apple\.TCC/TCC\.db")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)update\s+access")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)auth_value")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)kTCCService"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

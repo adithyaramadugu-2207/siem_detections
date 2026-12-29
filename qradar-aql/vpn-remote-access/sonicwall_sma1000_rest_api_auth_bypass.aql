@@ -1,12 +1,3 @@
--- Source YARA-L: google-secops-yaral/vpn-remote-access/sonicwall_sma1000_rest_api_auth_bypass.yaral
--- Severity: HIGH | MITRE ATT&CK: T1098 | Placement: SIEM Only
--- Description: sonicwall sma1000 rest api auth bypass
-
--- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 20 MINUTES.
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "DestinationHost", sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE vendor_name = 'SonicWall'
-  AND product_name IMATCHES '.*SMA|1000.*'
-  AND "URL" IMATCHES '.*\/api\/|\.*'
-  AND vendor_name = 'SonicWall'
-LAST 20 MINUTES
+WHERE (("d_source" = 'udm.normalized' AND ((("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_vendor_name" IS NOT NULL) AND ("d_metadata_vendor_name" MATCHES '.*(?:^SonicWall$).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:SMA|1000).*')) AND (("d_target_url" IS NOT NULL) AND ("d_target_url" IMATCHES '.*(?:/api/|/rest/).*')))) OR ("d_source" = 'udm.normalized' AND ((("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_vendor_name" IS NOT NULL) AND ("d_metadata_vendor_name" MATCHES '.*(?:^SonicWall$).*')) AND ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^SETTING_MODIFICATION$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_CREATION$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_RESOURCE_UPDATE_CONTENT$).*'))))))

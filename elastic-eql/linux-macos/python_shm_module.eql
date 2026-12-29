@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/linux-macos/python_shm_module.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1129 | Placement: SIEM + EDR
-// Description: Inline Python references a ctypes library load and a shared object under shared memory.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])python3(\.[0-9]+)?$.*") and (process.command_line regex "(?i).*\s+-c\s+.*") and (process.command_line regex "(?i).*ctypes\.CDLL\(.*") and (process.command_line regex "(?i).*\/dev\.*") and (process.command_line regex "(?i).*\.so.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])python3(\.[0-9]+)?$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)\s+-c\s+)"""
+| GROK d_target_process_command_line """(?<hit4>(?i)ctypes\.CDLL\()"""
+| GROK d_target_process_command_line """(?<hit5>(?i)/dev/shm/)"""
+| GROK d_target_process_command_line """(?<hit6>(?i)\.so)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit6 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,9 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/downloaded_console.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1218.014 | Placement: SIEM + EDR
-// Description: Management console receives a downloaded snap-in document.
-
+// Family: downloaded_console
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])mmc\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\\Downloads\\")
-| where (ProcessCommandLine matches regex @"(?i)\.msc")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\mmc.exe") and ((ProcessCommandLine contains "\\Downloads\\") and (ProcessCommandLine contains ".msc")))

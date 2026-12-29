@@ -1,13 +1,3 @@
--- Source YARA-L: google-secops-yaral/endpoint-alerts/ios_high_severity_event_with_outbound_traffic.yaral
--- Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
--- Description: High or critical iOS or iPadOS security event coincides with outbound DNS or connection activity. Both events share a source IP within 30 minutes. Check device attribution and destination reputation.
-
--- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 30 MINUTES.
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE product_name IMATCHES '.*(Intune|Jamf|Workspace ONE|MobileIron|Lookout|Zimperium).*'
-  AND platform IMATCHES '.*IOS|IPADOS.*'
-  AND severity = 'HIGH'
-  AND severity = 'CRITICAL'
-  AND direction = 'OUTBOUND'
-LAST 30 MINUTES
+WHERE (("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:(Intune|Jamf|Workspace ONE|MobileIron|Lookout|Zimperium)).*')) AND (("d_principal_platform" IS NOT NULL) AND ("d_principal_platform" IMATCHES '.*(?:IOS|IPADOS).*')) AND ((("d_security_result_severity" IS NOT NULL) AND ("d_security_result_severity" IMATCHES '.*(?:^HIGH$).*')) OR (("d_security_result_severity" IS NOT NULL) AND ("d_security_result_severity" IMATCHES '.*(?:^CRITICAL$).*'))))) OR ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_CONNECTION$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_DNS$).*'))) AND (("d_network_direction" IS NOT NULL) AND ("d_network_direction" IMATCHES '.*(?:^OUTBOUND$).*')))))

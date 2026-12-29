@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/containers-kubernetes/container_interactive_exec.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1059.013 | Placement: SIEM + EDR
-// Description: Kubectl requests an interactive shell in the system namespace.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])kubectl$") AND match(process, "(?i)\s+exec\s+") AND match(process, "(?i)\s+-it\s+") AND match(process, "(?i)--\s+\/bin\/sh") AND match(process, "(?i)\s+-n\s+kube-system")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="linux.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)/kubectl$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i) exec ")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i) -it ")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)-- /bin/sh")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i) -n kube-system")))))
+| table _time d_source d_body

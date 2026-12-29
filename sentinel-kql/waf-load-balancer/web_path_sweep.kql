@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/web_path_sweep.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1595.003 | Placement: SIEM Only
-// Description: One client hits 25 distinct missing administrative paths.
-
-CommonSecurityLog
-| where (RequestURL matches regex @"(?i)\/(admin|api|backup|config|debug|internal|manage|private|test|wp-)[^?]*$")
-| where RequestURL !~ ""
-| summarize MetricVal = dcount(RequestURL) by SrcIpAddr, bin(TimeGenerated, 5m)
-| where MetricVal >= 25
+// Candidates only. Run events.py finish web_path_sweep
+// Family: web_path_sweep
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["network.http.response_code"])) and tolong(tostring(evt["network.http.response_code"])) == 404) and (isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @"(?i)/(admin|api|backup|config|debug|internal|manage|private|test|wp-)[^?]*$")) and (isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/s3_lifecycle_expiry.yaral
-// Severity: HIGH | MITRE ATT&CK: T1485.001 | Placement: SIEM Only
-// Description: S3 lifecycle configuration references one-day expiration.
-
-AWSCloudTrail
-| where Application =~ "s3.amazonaws.com"
-| where (EventID matches regex @"(?i)^(PutBucketLifecycle|PutBucketLifecycleConfiguration)$")
-| where (AdditionalExtensions matches regex @"(?i)\bExpirationDays\s*[:=]\s*1\b")
-| project TimeGenerated, id
+// Family: s3_lifecycle_expiry
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^AWS_CLOUDTRAIL$")) and (isnotempty(tostring(evt["target.application"])) and (tostring(evt["target.application"]) matches regex @"^s3\.amazonaws\.com$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^(PutBucketLifecycle|PutBucketLifecycleConfiguration)$")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)\bExpirationDays\s*[:=]\s*1\b"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,16 +1,3 @@
--- Source YARA-L: google-secops-yaral/source-control/actions_fork_privileged_build.yaral
--- Severity: HIGH | MITRE ATT&CK: T1677 | Placement: SIEM Only
--- Description: A privileged GitHub Actions job executes a build script changed in an untrusted fork before approval.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, product_log_id, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'ActionsJobExecution'
-  AND AdditionalExtensions = 'pull_request_target'
-  AND AdditionalExtensions = 'untrusted_fork'
-  AND AdditionalExtensions = 'pr_head'
-  AND AdditionalExtensions = 'modified_in_pr'
-  AND AdditionalExtensions = 'observed'
-  AND AdditionalExtensions = 'write'
-  AND AdditionalExtensions = 'unapproved'
-  AND product_log_id IMATCHES '.*^[1-9][0-9]*$.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'github.actions' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^ActionsJobExecution$).*')) AND (("d_trigger" IS NOT NULL) AND ("d_trigger" IMATCHES '.*(?:^pull_request_target$).*')) AND (("d_sourcetrust" IS NOT NULL) AND ("d_sourcetrust" IMATCHES '.*(?:^untrusted_fork$).*')) AND (("d_checkoutrevision" IS NOT NULL) AND ("d_checkoutrevision" IMATCHES '.*(?:^pr_head$).*')) AND (("d_buildscript" IS NOT NULL) AND ("d_buildscript" IMATCHES '.*(?:^modified_in_pr$).*')) AND (("d_scriptexecution" IS NOT NULL) AND ("d_scriptexecution" IMATCHES '.*(?:^observed$).*')) AND (("d_contentspermission" IS NOT NULL) AND ("d_contentspermission" IMATCHES '.*(?:^write$).*')) AND (("d_reviewstate" IS NOT NULL) AND ("d_reviewstate" IMATCHES '.*(?:^unapproved$).*')) AND (("d_runid" IS NOT NULL) AND ("d_runid" MATCHES '.*(?:^[1-9][0-9]*$).*')) AND (("d_repository" IS NOT NULL) AND ("d_repository" MATCHES '.*(?:.+).*'))))

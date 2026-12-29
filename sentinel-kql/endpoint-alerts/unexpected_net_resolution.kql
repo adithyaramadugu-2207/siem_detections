@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/unexpected_net_resolution.yaral
-// Severity: HIGH | MITRE ATT&CK: T1574.008 | Placement: SIEM Only
-// Description: A tracked Windows parent starts a bare net.exe command resolved to an unapproved public or temporary executable.
-
-DeviceProcessEvents
-| where (ProcessCommandLine matches regex @"(?i)^\s*(net\.exe|\"net\.exe\")(\s|$)")
-| where (FolderPath matches regex @"(?i)^[a-z]:\\(Users\\Public|Windows\\Temp|Users\\[^\\]+\\AppData\\Local\\Temp)\\([^\\]+\\)*net\.exe$")
-| where (sha256 matches regex @"(?i)^[a-f0-9]{64}$")
-| project TimeGenerated, DeviceName
+// Family: unexpected_net_resolution
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.approved_system_net_hashes"])) and isnotempty(tostring(evt["ref.tracked_system_net_callers"])) and ((isnotempty(tostring(evt["target.process.file.sha256"])) and (tostring(evt["target.process.file.sha256"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["ref.tracked_system_net_callers"])) and (tostring(evt["ref.tracked_system_net_callers"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)^\s*(net\.exe|""net\.exe"")(\s|$)")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)^[a-z]:\\(Users\\Public|Windows\\Temp|Users\\[^\\]+\\AppData\\Local\\Temp)\\([^\\]+\\)*net\.exe$")) and (isnotempty(tostring(evt["target.process.file.sha256"])) and (tostring(evt["target.process.file.sha256"]) matches regex @"^[a-f0-9]{64}$")) and (isnotempty(tostring(evt["ref.approved_system_net_hashes"])) and (tostring(evt["ref.approved_system_net_hashes"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

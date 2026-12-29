@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_bedrock_invocation_logging_delete.yaral
-// Severity: HIGH | MITRE ATT&CK: T1685.002 | Placement: SIEM Only
-// Description: An AWS principal requests deletion of Bedrock invocation logging.
-
-CommonSecurityLog
-| where Application =~ "bedrock.amazonaws.com"
-| where (EventID matches regex @"(?i)^(DeleteModelInvocationLoggingConfiguration)$")
-| summarize MetricVal = dcount(id) by AccountName, bin(TimeGenerated, 10m)
-| where MetricVal >= 1
+// Family: ai_bedrock_invocation_logging_delete
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^AWS_CLOUDTRAIL$")) and (isnotempty(tostring(evt["target.application"])) and (tostring(evt["target.application"]) matches regex @"^bedrock\.amazonaws\.com$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^(DeleteModelInvocationLoggingConfiguration)$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

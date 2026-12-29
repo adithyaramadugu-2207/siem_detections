@@ -2,7 +2,7 @@
 
 [Deploy your first disabled rule in development](FIRST_DEPLOYMENT.md) with Cloud Shell, GitHub environments and Terraform.
 
-The [rule manifest](secops_rules.yaml) tracks 825 production YARA-L files by family, path, actual rule identifier and list dependencies. The [list manifest](secops_reference_lists.yaml) covers 212 STRING and two CIDR lists used by 109 families. Each selected family creates one rule and one deployment. Lists are shared within a tenant. The separate login example and the Sigma and endpoint translations stay outside this release.
+The [rule manifest](secops_rules.yaml) tracks 830 production YARA-L files by family, path, actual rule identifier and list dependencies. The [list manifest](secops_reference_lists.yaml) covers 212 STRING and two CIDR lists used by 109 families. Each selected family creates one rule and one deployment. Lists are shared within a tenant. The separate login example and the Sigma and endpoint translations stay outside this release.
 
 ## Change and test
 
@@ -24,7 +24,7 @@ terraform validate
 terraform test
 ```
 
-The full mock plan uses synthetic lists and rotates all three deployment modes. It exercises 1,864 resources without tenant access. It cannot compile YARA-L, check product entitlements, validate parser output or measure detection quality. Run the Rules Editor tests with representative data before enabling alerts. The [workflow](../.github/workflows/secops.yaml) uses read-only validation on pull requests and pushes to main. Cloud authentication runs only on manual main-branch releases.
+The full mock plan uses synthetic lists and rotates all three deployment modes. It exercises 1,874 resources without tenant access. It cannot compile YARA-L, check product entitlements, validate parser output or measure detection quality. Run the Rules Editor tests with representative data before enabling alerts. The [workflow](../.github/workflows/secops.yaml) uses read-only validation on pull requests and pushes to main. Cloud authentication runs only on manual main-branch releases.
 
 ## Establish trust once
 

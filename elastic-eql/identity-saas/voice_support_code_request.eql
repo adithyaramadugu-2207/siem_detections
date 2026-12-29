@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/identity-saas/voice_support_code_request.yaral
-// Severity: HIGH | MITRE ATT&CK: T1598.004 | Placement: SIEM Only
-// Description: An employee reports an inbound caller claiming IT support requested a verification code and the real support team denies the call.
-
-// Elastic KQL
-event.code: "VerifiedCallReport" AND AdditionalExtensions: "inbound" AND AdditionalExtensions: "answered" AND AdditionalExtensions: "IT_support" AND AdditionalExtensions: "verification_code" AND AdditionalExtensions: "denied" AND AdditionalExtensions: "false" AND product_log_id: /.+/
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^VerifiedCallReport$)"""
+| GROK d_direction """(?<hit1>(?i)^inbound$)"""
+| GROK d_callstatus """(?<hit2>(?i)^answered$)"""
+| GROK d_callerclaim """(?<hit3>(?i)^IT_support$)"""
+| GROK d_requesteddata """(?<hit4>(?i)^verification_code$)"""
+| GROK d_supportconfirmation """(?<hit5>(?i)^denied$)"""
+| GROK d_exercise """(?<hit6>(?i)^false$)"""
+| GROK d_callid """(?<hit7>.+)"""
+| WHERE (d_source == "telephony.incident_review" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_direction IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_callstatus IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_callerclaim IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_requesteddata IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_supportconfirmation IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_exercise IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_callid IS NOT NULL) AND (hit7 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

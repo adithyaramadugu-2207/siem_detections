@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/external_repo_upload.yaral
-// Severity: HIGH | MITRE ATT&CK: T1567.001 | Placement: SIEM Only
-// Description: DLP confirms a completed sensitive file upload to an unmanaged code repository.
-
-index=*
-| where action="ALLOW"
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND (isnotnull(d_ref_external_repo_sensitive_upload_rules) AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_ref_external_repo_sensitive_upload_rules) AND match(d_ref_external_repo_sensitive_upload_rules, "(?i)^true$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")))))
+| table _time d_source d_body

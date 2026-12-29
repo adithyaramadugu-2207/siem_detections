@@ -1,31 +1,32 @@
-// Description: Detects Office apps or explorer.exe spawning mshta.exe or script interpreters indicative of MSHTML bypass (CVE-2026-21513).
-// CVE: CVE-2026-21513
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-21513
-// MITRE ATT&CK: T1566, T1211, T1204
-// Severity: CRITICAL
+// Description: Office or Explorer launches a script host or utility with URL, HTA or encoded arguments. Investigate as partial evidence. Review login scripts and signed management tools. Check the parent document and child arguments.
+// CVE: No specific CVE mapped
+// Rule name: Office or Explorer launches a script host or utility with URL, HTA or encoded arguments
+// Severity: HIGH
+// MITRE ATT&CK: T1059
+// Enterprise visibility: Partial
+// Prerequisites: Windows process creation with hostname, parent and child images and child command line.
+// Required UDM fields: metadata.event_type, principal.hostname, principal.process.file.full_path, target.process.command_line, target.process.file.full_path
 
 rule mshtml_office_explorer_spawning_mshta_script {
   meta:
-    author = "Detection Engineering (@author)"
-    description = "Detects Office apps or explorer.exe spawning mshta.exe or script interpreters indicative of MSHTML bypass (CVE-2026-21513)."
-    severity = "CRITICAL"
-    mitre_attack_tactic = "Initial Access, Defense Evasion, Execution"
-    mitre_attack_technique = "T1566, T1211, T1204"
-    reference = "CVE-2026-21513"
+    author = "Detection Engineering"
+    description = "Office or Explorer launches a script host or utility with URL, HTA or encoded arguments. Investigate as partial evidence. Review login scripts and signed management tools. Check the parent document and child arguments."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0002 Execution"
+    mitre_attack_technique = "T1059"
 
   events:
-    $e.principal.hostname = $host
     $e.metadata.event_type = "PROCESS_LAUNCH"
-    $e.principal.process.file.full_path = /(winword|excel|powerpnt|outlook|explorer)\.exe$/ nocase
-    $e.target.process.file.full_path = /(mshta|powershell|pwsh|cmd|wscript|cscript|rundll32)\.exe$/ nocase
-    $e.target.process.command_line = /(http|https|\.hta|javascript:|vbscript:|-enc)/ nocase
+    $e.principal.process.file.full_path = /(^|[\\\/])(winword|excel|powerpnt|outlook|explorer)\.exe$/ nocase
+    $e.target.process.file.full_path = /(^|[\\\/])(mshta|powershell|pwsh|cmd|wscript|cscript|rundll32)\.exe$/ nocase
+    $e.target.process.command_line = /https?:\/\/|\.hta\b|javascript:|vbscript:|(^|\s)-(enc|encodedcommand)(\s|:|$)/ nocase
+    $e.principal.hostname = $host
 
   match:
     $host over 10m
 
   outcome:
-    $risk_score = 94
-    $parents = array_distinct($e.principal.process.file.full_path)
+    $risk_score = 76
     $cmds = array_distinct($e.target.process.command_line)
 
   condition:

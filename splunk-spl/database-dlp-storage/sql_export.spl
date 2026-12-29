@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/sql_export.yaral
-// Severity: HIGH | MITRE ATT&CK: T1213.006 | Placement: SIEM Only
-// Description: A database statement exports rows to an external storage location.
-
-index=*
-| where match(product, "(?i)(Snowflake|PostgreSQL|Redshift)") AND match(_raw, "(?i)(copy\s+into|unload\s*\().{0,500}(s3:\/\/|azure:\/\/|gcs:\/\/)")
-| table _time, user, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)(Snowflake|PostgreSQL|Redshift)")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)(copy\\s+into|unload\\s*\\().{0,500}(s3://|azure://|gcs://)"))))
+| table _time d_source d_body

@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/remote_driver_report.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1652 | Placement: SIEM + EDR
-// Description: Driverquery requests a remote verbose machine-readable driver list.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])driverquery\.exe$") AND match(process, "(?i)\s+\/s\s+") AND match(process, "(?i)\s+\/v\s+") AND match(process, "(?i)\s+\/fo\s+csv")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\driverquery\\.exe$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i) /s ")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i) /v ")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i) /fo csv")))))
+| table _time d_source d_body

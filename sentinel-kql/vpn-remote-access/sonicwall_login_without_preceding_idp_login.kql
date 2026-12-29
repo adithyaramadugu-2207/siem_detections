@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/sonicwall_login_without_preceding_idp_login.yaral
-// Severity: HIGH | MITRE ATT&CK: T1133 | Placement: SIEM Only
-// Description: SonicWall login lacks a matching successful identity provider login in the preceding 15 minutes. Check user identity mapping, local accounts and identity provider log completeness.
-
-CommonSecurityLog
-| where DeviceVendor =~ "SonicWall"
-| where (DeviceProduct matches regex @"(?i)SonicOS|SSLVPN|Firewall")
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, AccountName
+// Candidates only. Run events.py finish sonicwall_login_without_preceding_idp_login
+// Family: sonicwall_login_without_preceding_idp_login
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.vendor_name"])) and (tostring(evt["metadata.vendor_name"]) matches regex @"^SonicWall$")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)SonicOS|SSLVPN|Firewall")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")))) or (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Entra|Okta|Azure AD")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

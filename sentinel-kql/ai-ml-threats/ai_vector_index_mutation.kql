@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_vector_index_mutation.yaral
-// Severity: HIGH | MITRE ATT&CK: T1565.001 | Placement: SIEM Only
-// Description: An unapproved writer requests insertion or deletion of vectors in Amazon S3 Vectors.
-
-CommonSecurityLog
-| where Application =~ "s3vectors.amazonaws.com"
-| where (EventID matches regex @"(?i)^(PutVectors|DeleteVectors)$")
-| project TimeGenerated, AccountName
+// Family: ai_vector_index_mutation
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.ai_vector_writers"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^AWS_CLOUDTRAIL$")) and (isnotempty(tostring(evt["target.application"])) and (tostring(evt["target.application"]) matches regex @"^s3vectors\.amazonaws\.com$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^(PutVectors|DeleteVectors)$")) and (isnotempty(tostring(evt["ref.ai_vector_writers"])) and (tostring(evt["ref.ai_vector_writers"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

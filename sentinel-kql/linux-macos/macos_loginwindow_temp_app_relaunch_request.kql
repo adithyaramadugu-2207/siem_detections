@@ -1,13 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/macos_loginwindow_temp_app_relaunch_request.yaral
-// Severity: HIGH | MITRE ATT&CK: T1547.007 | Placement: SIEM + EDR
-// Description: The macOS defaults utility requests a loginwindow relaunch entry referencing a temporary application. Verify the resulting state and review the initiating process and user.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])defaults$")
-| where (ProcessCommandLine matches regex @"(?i)-currentHost")
-| where (ProcessCommandLine matches regex @"(?i)\s+write\s+")
-| where (ProcessCommandLine matches regex @"(?i)com\.apple\.loginwindow")
-| where (ProcessCommandLine matches regex @"(?i)TALAppsToRelaunchAtLogin")
-| where (ProcessCommandLine matches regex @"(?i)\")
-| where (ProcessCommandLine matches regex @"(?i)\.app")
-| project TimeGenerated, DeviceName
+// Family: macos_loginwindow_temp_app_relaunch_request
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])defaults$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)-currentHost")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\s+write\s+")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)com\.apple\.loginwindow")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)TALAppsToRelaunchAtLogin")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)/tmp/")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\.app"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

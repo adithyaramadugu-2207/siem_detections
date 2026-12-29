@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/identity-saas/privileged_group_add.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098.007 | Placement: SIEM Only
-// Description: Windows logs a member addition to a privileged domain group.
-
-// Elastic KQL
-event.code: /^(4728|4756)$/ AND group_display_name: /^(Domain Admins|Enterprise Admins|Schema Admins)$/
+FROM dac-normalized-*
+| GROK d_metadata_id """(?<hit0>.+)"""
+| GROK d_metadata_log_type """(?<hit1>(?i)^WINEVTLOG$)"""
+| GROK d_metadata_product_event_type """(?<hit2>(?i)^(4728|4756)$)"""
+| GROK d_target_group_group_display_name """(?<hit3>(?i)^(Domain Admins|Enterprise Admins|Schema Admins)$)"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_group_group_display_name IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

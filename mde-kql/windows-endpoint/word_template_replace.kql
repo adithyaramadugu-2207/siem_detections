@@ -1,12 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/word_template_replace.yaral
-// Severity: HIGH | MITRE ATT&CK: T1137.001 | Placement: SIEM + EDR
-// Description: PowerShell references Downloads and requests a forced overwrite of the default Word template.
-
+// Family: word_template_replace
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)Copy-Item")
-| where (ProcessCommandLine matches regex @"(?i)\\Downloads")
-| where (ProcessCommandLine matches regex @"(?i)-Destination\s+[^;]*\\Microsoft\\Templates\\Normal\.dotm\b")
-| where (ProcessCommandLine matches regex @"(?i)\\Microsoft\\Templates\\Normal\.dotm")
-| where (ProcessCommandLine matches regex @"(?i)-Force")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])powershell\.exe$") and (ProcessCommandLine matches regex @"(?i)Copy-Item") and (ProcessCommandLine matches regex @"(?i)\\Downloads") and (ProcessCommandLine matches regex @"(?i)-Destination\s+[^;]*\\Microsoft\\Templates\\Normal\.dotm\b") and (ProcessCommandLine matches regex @"(?i)\\Microsoft\\Templates\\Normal\.dotm") and (ProcessCommandLine matches regex @"(?i)-Force"))

@@ -1,6 +1,5 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/ssh_cross_user_channel.yaral
-// Severity: HIGH | MITRE ATT&CK: T1563.001 | Placement: SIEM Only
-// Description: A different login identity opens a new channel through an active SSH master owned by a protected account.
-
-DeviceProcessEvents
-| project TimeGenerated, DeviceName
+// Family: ssh_cross_user_channel
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.accepted_ssh_mux_sessions"])) and isnotempty(tostring(evt["ref.protected_ssh_master_owners"])) and isnotempty(tostring(evt["ref.ssh_channel_auditors"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["network.session_id"])) and (tostring(evt["network.session_id"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.ssh_channel_auditors"])) and (tostring(evt["ref.ssh_channel_auditors"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.accepted_ssh_mux_sessions"])) and (tostring(evt["ref.accepted_ssh_mux_sessions"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.protected_ssh_master_owners"])) and (tostring(evt["ref.protected_ssh_master_owners"]) matches regex @"(?i)^true$")) and not((isnotempty(tostring(evt["principal.user.userid"])) and isnotempty(tostring(evt["target.user.userid"])) and tostring(evt["principal.user.userid"]) == tostring(evt["target.user.userid"]))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

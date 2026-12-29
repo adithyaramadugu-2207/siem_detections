@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/identity-saas/teams_bulk_chat_read.yaral
-// Severity: HIGH | MITRE ATT&CK: T1213.005 | Placement: SIEM Only
-// Description: A nonapproved application receives a large successful Microsoft Graph response from the Teams chat export endpoint.
-
-// Elastic EQL
-network where event.code == "MicrosoftGraphActivityLogs" and observer.vendor == "Microsoft" and http.request.method == "GET" and (AdditionalExtensions regex "(?i).*^[1-9][0-9]{5,}$.*") and AdditionalExtensions == "unapproved" and (url.full regex "(?i).*^https:\/\/graph\.microsoft\.com\/v1\.0\/users\/[^\/?]+\/chats\/getAllMessages(\?|$).*")
+FROM dac-normalized-*
+| GROK d_requesturi """(?<hit0>^https://graph\.microsoft\.com/v1\.0/users/[^/?]+/chats/getAllMessages(\?|$))"""
+| GROK d_requestmethod """(?<hit1>(?i)^GET$)"""
+| GROK d_exportapproval """(?<hit2>(?i)^unapproved$)"""
+| WHERE (d_source == "azure.microsoftgraphactivitylogs" AND (((d_requesturi IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_requestmethod IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_responsestatuscode IS NOT NULL) AND TO_LONG(d_responsestatuscode) == 200) AND ((d_responsesizebytes IS NOT NULL) AND TO_LONG(d_responsesizebytes) >= 100000) AND ((d_exportapproval IS NOT NULL) AND (hit2 IS NOT NULL)) AND (d_appid IS NOT NULL)))
+| KEEP @timestamp, d_source, d_body

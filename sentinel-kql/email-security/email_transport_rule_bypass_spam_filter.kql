@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/email-security/email_transport_rule_bypass_spam_filter.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1685 | Placement: SIEM Only
-// Description: Exchange Transport Rule Created to Bypass Spam/AV Filtering
-
-EmailEvents
-| where (DeviceProduct matches regex @"(?i)Office 365|M365|Exchange")
-| where (EventID matches regex @"(?i)(New-TransportRule|Set-TransportRule)")
-| where (AdditionalExtensions matches regex @"(?i)(SetSCL.*-1|BypassSpam)")
-| project TimeGenerated, id
+// Family: email_transport_rule_bypass_spam_filter
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Office 365|M365|Exchange")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)(New-TransportRule|Set-TransportRule)")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)(SetSCL.*-1|BypassSpam)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

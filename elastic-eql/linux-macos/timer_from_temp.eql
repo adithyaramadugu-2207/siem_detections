@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/linux-macos/timer_from_temp.yaral
-// Severity: HIGH | MITRE ATT&CK: T1053.006 | Placement: SIEM + EDR
-// Description: Systemd enables a timer unit from a temporary location.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])systemctl$.*") and (process.command_line regex "(?i).*\s+enable\s+.*") and (process.command_line regex "(?i).*\.*") and (process.command_line regex "(?i).*\.timer\b.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])systemctl$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)\s+enable\s+)"""
+| GROK d_target_process_command_line """(?<hit4>(?i)/tmp/)"""
+| GROK d_target_process_command_line """(?<hit5>(?i)\.timer\b)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit5 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/email-security/exchange_transport_install.yaral
-// Severity: HIGH | MITRE ATT&CK: T1505.002 | Placement: SIEM Only
-// Description: An unexpected administrator registers a transport agent on a protected Exchange server.
-
-// Elastic KQL
-event.code: "Install-TransportAgent" AND event.outcome: "ALLOW"
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_target_resource_name """(?<hit1>.+)"""
+| GROK d_target_hostname """(?<hit2>.+)"""
+| GROK d_ref_exchange_server_audit """(?<hit3>(?i)^true$)"""
+| GROK d_metadata_product_event_type """(?<hit4>^Install-TransportAgent$)"""
+| GROK d_security_result_action """(?<hit5>(?i)^ALLOW$)"""
+| GROK d_ref_protected_exchange_servers """(?<hit6>(?i)^true$)"""
+| GROK d_ref_transport_deployers """(?<hit7>(?i)^false$)"""
+| WHERE (d_source == "udm.normalized" AND ((d_ref_exchange_server_audit IS NOT NULL) AND (d_ref_protected_exchange_servers IS NOT NULL) AND (d_ref_transport_deployers IS NOT NULL) AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_target_resource_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_hostname IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_exchange_server_audit IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_ref_protected_exchange_servers IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_ref_transport_deployers IS NOT NULL) AND (hit7 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

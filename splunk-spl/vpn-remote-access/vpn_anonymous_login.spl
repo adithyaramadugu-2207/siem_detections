@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_anonymous_login.yaral
-// Severity: HIGH | MITRE ATT&CK: T1133 | Placement: SIEM Only
-// Description: VPN appliance accepts a session flagged by its authentication risk engine.
-
-index=* (sourcetype="pan:traffic" OR sourcetype="cisco:*" OR sourcetype="netflow")
-| where match(product, "(?i)(GlobalProtect|FortiGate|NetScaler)") AND rule_name="anonymizer_source" AND action="ALLOW"
-| table _time, user, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)(GlobalProtect|FortiGate|NetScaler)")) AND (isnotnull(d_security_result_rule_name) AND match(d_security_result_rule_name, "^anonymizer_source$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$"))))
+| table _time d_source d_body

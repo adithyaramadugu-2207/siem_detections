@@ -1,10 +1,3 @@
--- Source YARA-L: google-secops-yaral/metrics-aggregations/process_image_file_changes_across_25_paths.yaral
--- Severity: CRITICAL | MITRE ATT&CK: N/A | Placement: SIEM Only
--- Description: One process image on a host changes at least 25 file paths in 30 or more operations in five minutes. Modifications, moves and deletions count together. Multiple instances of the same executable can contribute.
-
-SELECT LOGSOURCENAME(logsourceid), COUNT(*) AS metric_val
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "ParentImage" IMATCHES '.*(MsMpEng|tiworker|trustedinstaller|svchost|msiexec)\.exe$.*'
-GROUP BY LOGSOURCENAME(logsourceid)
-HAVING metric_val >= 30
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_target_file_full_path" IS NOT NULL) AND ("d_target_file_full_path" MATCHES '.*(?:.+).*')) AND (("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_principal_process_file_full_path" IS NOT NULL) AND ("d_principal_process_file_full_path" MATCHES '.*(?:.+).*')) AND ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^FILE_MODIFICATION$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^FILE_MOVE$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^FILE_DELETION$).*'))) AND NOT ((("d_principal_process_file_full_path" IS NOT NULL) AND ("d_principal_process_file_full_path" IMATCHES '.*(?:(MsMpEng|tiworker|trustedinstaller|svchost|msiexec)\.exe$).*')))))

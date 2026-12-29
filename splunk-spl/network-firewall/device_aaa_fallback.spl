@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/network-firewall/device_aaa_fallback.yaral
-// Severity: HIGH | MITRE ATT&CK: T1556.004 | Placement: SIEM Only
-// Description: An unexpected operator applies a default device login policy with an unauthenticated fallback.
-
-index=* (sourcetype="pan:traffic" OR sourcetype="cisco:*" OR sourcetype="netflow")
-| where action="ALLOW" AND match(_raw, "(?i)^aaa authentication login default group (radius|tacacs\+) none$")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND (isnotnull(d_ref_aaa_change_operators) AND isnotnull(d_ref_applied_aaa_changes) AND isnotnull(d_ref_device_config_sources) AND isnotnull(d_ref_production_appliances) AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_ref_device_config_sources) AND match(d_ref_device_config_sources, "(?i)^true$")) AND (isnotnull(d_ref_applied_aaa_changes) AND match(d_ref_applied_aaa_changes, "(?i)^true$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)^aaa authentication login default group (radius|tacacs\\+) none$")) AND (isnotnull(d_ref_production_appliances) AND match(d_ref_production_appliances, "(?i)^true$")) AND (isnotnull(d_ref_aaa_change_operators) AND match(d_ref_aaa_change_operators, "(?i)^false$")))))
+| table _time d_source d_body

@@ -1,11 +1,3 @@
--- Source YARA-L: google-secops-yaral/network-firewall/fw_inbound_rdp_smb_exposed_internet.yaral
--- Severity: HIGH | MITRE ATT&CK: T1021 | Placement: SIEM Only
--- Description: Inbound Internet Connection Allowed to RDP/SMB/WinRM
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, destinationip, sourceip, destinationip, username
-FROM flows
-WHERE direction = 'INBOUND'
-  AND "Action" = 'ALLOW'
-  AND sourceip != ''
-  AND INCIDR('10.0.0.0/8', sourceip)
-LAST 15 MINUTES
+SELECT starttime, "d_source", "d_body"
+FROM events
+WHERE ("d_source" = 'firewall.network_connection' AND (((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_CONNECTION$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_network_direction" IS NOT NULL) AND ("d_network_direction" IMATCHES '.*(?:^INBOUND$).*')) AND ((("d_target_port" IS NOT NULL) AND "d_target_port" = 445) OR (("d_target_port" IS NOT NULL) AND "d_target_port" = 3389) OR (("d_target_port" IS NOT NULL) AND "d_target_port" = 5985) OR (("d_target_port" IS NOT NULL) AND "d_target_port" = 5986)) AND (("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_target_ip" IS NOT NULL) AND ("d_target_ip" MATCHES '.*(?:.+).*'))) AND NOT (((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:^10\.).*')) OR (("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:^172\.(1[6-9]|2[0-9]|3[01])\.).*')) OR (("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:^192\.168\.).*'))))))

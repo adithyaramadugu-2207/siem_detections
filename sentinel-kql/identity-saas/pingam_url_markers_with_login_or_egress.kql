@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/identity-saas/pingam_url_markers_with_login_or_egress.yaral
-// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
-// Description: PingAM or OpenAM URL markers coincide with login or outbound activity on the same host. Check request encoding and identify any related login or outbound connection within 15 minutes.
-
-CommonSecurityLog
-| where (DeviceProduct matches regex @"(?i)PingAM|OpenAM|Ping Identity")
-| where (RequestURL matches regex @"(?i)(%2e%2e|%252e|;|\\|\.\.)")
-| where CommunicationDirection =~ "OUTBOUND"
-| project TimeGenerated, RemoteComputerName
+// Candidates only. Run events.py finish pingam_url_markers_with_login_or_egress
+// Family: pingam_url_markers_with_login_or_egress
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)PingAM|OpenAM|Ping Identity")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @"(?i)(%2e%2e|%252e|;|\\|\.\.)")))) or (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) or ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^OUTBOUND$")))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

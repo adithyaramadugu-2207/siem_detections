@@ -1,14 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/removable_document_stage.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1025 | Placement: SIEM + EDR
-// Description: PowerShell queries removable volumes and references copying Word documents into temporary storage.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)Get\-CimInstance")
-| where (ProcessCommandLine matches regex @"(?i)Win32_LogicalDisk")
-| where (ProcessCommandLine matches regex @"(?i)DriveType=2")
-| where (ProcessCommandLine matches regex @"(?i)DeviceID")
-| where (ProcessCommandLine matches regex @"(?i)Copy\-Item")
-| where (ProcessCommandLine matches regex @"(?i)\*\.docx")
-| where (ProcessCommandLine matches regex @"(?i)\-Destination \x24env:TEMP")
-| project TimeGenerated, DeviceName
+// Family: removable_document_stage
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\powershell\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Get-CimInstance")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Win32_LogicalDisk")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)DriveType=2")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)DeviceID")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Copy-Item")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\*\.docx")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)-Destination \$env:TEMP")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

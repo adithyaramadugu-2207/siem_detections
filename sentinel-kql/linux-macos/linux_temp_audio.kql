@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/linux_temp_audio.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1123 | Placement: SIEM + EDR
-// Description: Audio recording specifies a duration and temporary WAV file.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])arecord$")
-| where (ProcessCommandLine matches regex @"(?i)\s+-d\s+")
-| where (ProcessCommandLine matches regex @"(?i)\")
-| where (ProcessCommandLine matches regex @"(?i)\.wav")
-| project TimeGenerated, DeviceName
+// Family: linux_temp_audio
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "linux.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)/arecord$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) -d ")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/tmp/")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\.wav")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

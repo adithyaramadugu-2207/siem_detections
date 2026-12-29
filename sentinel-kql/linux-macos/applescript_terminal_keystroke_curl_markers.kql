@@ -1,12 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/applescript_terminal_keystroke_curl_markers.yaral
-// Severity: HIGH | MITRE ATT&CK: T1674 | Placement: SIEM + EDR
-// Description: AppleScript arguments reference System Events keystrokes, Terminal, curl and HTTPS. Confirm whether simulated input or a download occurred.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])osascript$")
-| where (ProcessCommandLine matches regex @"(?i)System\s+Events")
-| where (ProcessCommandLine matches regex @"(?i)keystroke")
-| where (ProcessCommandLine matches regex @"(?i)Terminal")
-| where (ProcessCommandLine matches regex @"(?i)curl\s+")
-| where (ProcessCommandLine matches regex @"(?i)https:\")
-| project TimeGenerated, DeviceName
+// Family: applescript_terminal_keystroke_curl_markers
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])osascript$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)System\s+Events")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)keystroke")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)Terminal")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)curl\s+")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)https://"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

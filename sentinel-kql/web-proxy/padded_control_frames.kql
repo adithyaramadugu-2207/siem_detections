@@ -1,13 +1,5 @@
-// Source YARA-L: google-secops-yaral/web-proxy/padded_control_frames.yaral
-// Severity: HIGH | MITRE ATT&CK: T1001.001 | Placement: SIEM Only
-// Description: Repeated control frames contain mostly nonsemantic padding.
-
-CommonSecurityLog
-| where EventID =~ "ProtocolTrace"
-| where (product_log_id matches regex @"(?i).+")
-| where AdditionalExtensions =~ "confirmed_c2"
-| where AdditionalExtensions =~ "validated"
-| where AdditionalExtensions =~ "nonsemantic"
-| where (AdditionalExtensions matches regex @"(?i)^([6-9][0-9]|100)$")
-| where (AdditionalExtensions matches regex @"(?i)^([5-9]|[1-9][0-9]+)$")
-| project TimeGenerated, product_log_id
+// Family: padded_control_frames
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "evidence_protocoltrace" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^ProtocolTrace$")) and (isnotempty(tostring(evt["EvidenceId"])) and (tostring(evt["EvidenceId"]) matches regex @".+")) and (isnotempty(tostring(evt["PeerVerdict"])) and (tostring(evt["PeerVerdict"]) matches regex @"(?i)^confirmed_c2$")) and (isnotempty(tostring(evt["Decoder"])) and (tostring(evt["Decoder"]) matches regex @"(?i)^validated$")) and (isnotempty(tostring(evt["Padding"])) and (tostring(evt["Padding"]) matches regex @"(?i)^nonsemantic$")) and (isnotempty(tostring(evt["PaddingPercent"])) and (tostring(evt["PaddingPercent"]) matches regex @"^([6-9][0-9]|100)$")) and (isnotempty(tostring(evt["DistinctFrames"])) and (tostring(evt["DistinctFrames"]) matches regex @"^([5-9]|[1-9][0-9]+)$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/linux-macos/zimbra_child_command_markers_or_jsp_creation.yaral
-// Severity: HIGH | MITRE ATT&CK: T1059, T1505.003 | Placement: SIEM + EDR
-// Description: Zimbra service launches an interpreter or transfer tool with command markers or creates a JSP file. Restrict to Zimbra servers. Endpoint queries cover child processes only. SecOps and Sigma also check JSP creation.
-
-// Elastic EQL
-process where (process.parent.executable regex "(?i).*(^|[\\\/])(zmsnmptrap|snmptrapd|snmpd|postfix|java|nginx)$.*") and (process.executable regex "(?i).*(^|[\\\/])(sh|bash|dash|python|python3|perl|curl|wget)$.*") and (process.command_line regex "(?i).*(id|whoami|curl|wget|bash|base64|\/opt\/zimbra).*") and (file.path regex "(?i).*^\/opt\/zimbra\/.*\.jsp$.*")
+FROM dac-normalized-*
+| GROK d_principal_process_file_full_path """(?<hit0>(?i)(^|[\\/])(zmsnmptrap|snmptrapd|snmpd|postfix|java|nginx)$)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])(sh|bash|dash|python|python3|perl|curl|wget)$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)(id|whoami|curl|wget|bash|base64|/opt/zimbra))"""
+| GROK d_metadata_event_type """(?<hit4>(?i)^FILE_CREATION$)"""
+| GROK d_target_file_full_path """(?<hit5>(?i)^/opt/zimbra/.*\.jsp$)"""
+| WHERE (d_source == "udm" AND (((d_principal_process_file_full_path IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL))) OR (((d_metadata_event_type IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_file_full_path IS NOT NULL) AND (hit5 IS NOT NULL))))))
+| KEEP @timestamp, d_source, d_body

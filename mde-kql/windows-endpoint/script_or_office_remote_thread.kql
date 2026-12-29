@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/script_or_office_remote_thread.yaral
-// Severity: HIGH | MITRE ATT&CK: T1055 | Placement: SIEM + EDR
-// Description: Office or a script host creates a thread in a sensitive Windows process.
-
-DeviceProcessEvents
-| where product_event_type =~ "8"
-| where (InitiatingProcessFolderPath matches regex @"(?i)(^|[\\\/])(winword|excel|mshta|wscript|cscript|powershell|pwsh)\.exe$")
-| where (FolderPath matches regex @"(?i)(^|[\\\/])(lsass|winlogon|services|svchost|explorer)\.exe$")
-| project TimeGenerated, DeviceName
+// Family: script_or_office_remote_thread
+// Endpoint evidence only. WINDOWS_SYSMON requires SIEM confirmation.
+DeviceEvents
+| where ActionType in ("CreateRemoteThreadApiCall")
+| where (isnotempty(DeviceName) and (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)(^|[\\/])(winword|excel|mshta|wscript|cscript|powershell|pwsh)\.exe$") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])(lsass|winlogon|services|svchost|explorer)\.exe$"))

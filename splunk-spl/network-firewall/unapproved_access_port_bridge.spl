@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/network-firewall/unapproved_access_port_bridge.yaral
-// Severity: HIGH | MITRE ATT&CK: T1200 | Placement: SIEM Only
-// Description: An unauthorized bridge appears on a single-device access port with a new link and multiple learned addresses.
-
-index=* (sourcetype="pan:traffic" OR sourcetype="cisco:*" OR sourcetype="netflow")
-| where signature_id="AccessPortObservation" AND search("single_device") AND search("up") AND search("true") AND search("bridge") AND search("unauthorized") AND match(dest, "(?i).+") AND match(object, "(?i).+") AND match(_raw, "(?i)^([2-9]|[1-9][0-9]+)$")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="network.switch_inventory" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^AccessPortObservation$")) AND (isnotnull(d_portpolicy) AND match(d_portpolicy, "(?i)^single_device$")) AND (isnotnull(d_linktransition) AND match(d_linktransition, "(?i)^up$")) AND (isnotnull(d_newneighbor) AND match(d_newneighbor, "(?i)^true$")) AND (isnotnull(d_enabledcapability) AND match(d_enabledcapability, "(?i)^bridge$")) AND (isnotnull(d_deviceapproval) AND match(d_deviceapproval, "(?i)^unauthorized$")) AND (isnotnull(d_devicename) AND match(d_devicename, ".+")) AND (isnotnull(d_portid) AND match(d_portid, ".+")) AND (isnotnull(d_learnedmaccount) AND match(d_learnedmaccount, "^([2-9]|[1-9][0-9]+)$"))))
+| table _time d_source d_body

@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_impossible_travel_concurrent_sessions.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1078 | Placement: SIEM Only
-// Description: Concurrent VPN Sessions From Distinct Countries
-
-CommonSecurityLog
-| where (DeviceProduct matches regex @"(?i)GlobalProtect|NetScaler|AnyConnect|FortiGate|Ivanti")
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, AccountName
+// Candidates only. Run events.py finish vpn_impossible_travel_concurrent_sessions
+// Family: vpn_impossible_travel_concurrent_sessions
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "vpn.authentication" and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)GlobalProtect|NetScaler|AnyConnect|FortiGate|Ivanti")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.location.country_or_region"])) and (tostring(evt["principal.location.country_or_region"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

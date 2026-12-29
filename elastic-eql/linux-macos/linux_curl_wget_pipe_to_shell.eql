@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/linux-macos/linux_curl_wget_pipe_to_shell.yaral
-// Severity: HIGH | MITRE ATT&CK: T1059.004, T1105 | Placement: SIEM + EDR
-// Description: Remote Script Downloaded and Piped to Shell (curl/wget | sh)
-
-// Elastic EQL
-process where (process.command_line regex "(?i).*(curl|wget).*\|\s*(sh|bash|python|perl).*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_command_line """(?<hit2>(?i)(curl|wget).*\|\s*(sh|bash|python|perl))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

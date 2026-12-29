@@ -1,12 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/registry_script_load.yaral
--- Severity: HIGH | MITRE ATT&CK: T1027.011 | Placement: SIEM + EDR
--- Description: PowerShell references a user registry read, decoding and expression evaluation.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
-  AND "CommandLine" IMATCHES '.*Get-ItemProperty.*'
-  AND "CommandLine" IMATCHES '.*HKCU:.*'
-  AND "CommandLine" IMATCHES '.*FromBase64String.*'
-  AND "CommandLine" IMATCHES '.*Invoke-Expression.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'windows.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:\\powershell\.exe$).*')) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:Get-ItemProperty).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:HKCU:).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:FromBase64String).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:Invoke-Expression).*')))))

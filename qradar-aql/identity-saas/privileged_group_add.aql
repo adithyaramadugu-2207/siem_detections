@@ -1,9 +1,3 @@
--- Source YARA-L: google-secops-yaral/identity-saas/privileged_group_add.yaral
--- Severity: HIGH | MITRE ATT&CK: T1098.007 | Placement: SIEM Only
--- Description: Windows logs a member addition to a privileged domain group.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" IMATCHES '.*^(4728|4756)$.*'
-  AND group_display_name IMATCHES '.*^(Domain Admins|Enterprise Admins|Schema Admins)$.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_metadata_id" IS NOT NULL) AND ("d_metadata_id" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^WINEVTLOG$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" IMATCHES '.*(?:^(4728|4756)$).*')) AND (("d_target_group_group_display_name" IS NOT NULL) AND ("d_target_group_group_display_name" IMATCHES '.*(?:^(Domain Admins|Enterprise Admins|Schema Admins)$).*'))))

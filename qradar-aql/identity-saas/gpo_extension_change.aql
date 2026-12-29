@@ -1,10 +1,3 @@
--- Source YARA-L: google-secops-yaral/identity-saas/gpo_extension_change.yaral
--- Severity: HIGH | MITRE ATT&CK: T1484.001 | Placement: SIEM Only
--- Description: A Group Policy object has a path or extension attribute modified.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = '5136'
-  AND UTF8(payload) IMATCHES '.*\bgroupPolicyContainer\b.*'
-  AND UTF8(payload) IMATCHES '.*\b(gPCFileSysPath|gPCMachineExtensionNames|gPCUserExtensionNames)\b.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^WINEVTLOG$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^5136$).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:\bgroupPolicyContainer\b).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:\b(gPCFileSysPath|gPCMachineExtensionNames|gPCUserExtensionNames)\b).*'))))

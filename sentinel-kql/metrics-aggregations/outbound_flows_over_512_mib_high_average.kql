@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/outbound_flows_over_512_mib_high_average.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: Outbound traffic for one IP pair exceeds 512 MiB total and averages over 10 MiB per flow in one hour. Check destination ownership and transferred content before attributing exfiltration.
-
-CommonSecurityLog
-| where CommunicationDirection =~ "OUTBOUND"
-| where SentBytes > 0
-| summarize MetricVal = sum(SentBytes) by SrcIpAddr, bin(TimeGenerated, 1h)
-| where MetricVal > 536870912
+// Family: outbound_flows_over_512_mib_high_average
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "siem.overlap_windows" and ((isnotempty(tostring(evt["stream"])) and (tostring(evt["stream"]) matches regex @"(?i)^outbound$")) and (isnotempty(tostring(evt["sent"])) and tolong(tostring(evt["sent"])) > 536870912) and (isnotempty(tostring(evt["average_sent"])) and tolong(tostring(evt["average_sent"])) > 10485760)))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

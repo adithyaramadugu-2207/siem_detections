@@ -1,13 +1,5 @@
-// Source YARA-L: google-secops-yaral/network-firewall/appliance_key_policy_regression.yaral
-// Severity: HIGH | MITRE ATT&CK: T1600.001 | Placement: SIEM Only
-// Description: A network appliance activates an unapproved key strength policy below its baseline.
-
-CommonSecurityLog
-| where EventID =~ "DevicePolicyAudit"
-| where (product_log_id matches regex @"(?i).+")
-| where AdditionalExtensions =~ "key_strength"
-| where AdditionalExtensions =~ "compliant"
-| where AdditionalExtensions =~ "below_policy"
-| where AdditionalExtensions =~ "unapproved"
-| where AdditionalExtensions =~ "verified"
-| project TimeGenerated, product_log_id
+// Family: appliance_key_policy_regression
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "evidence_devicepolicyaudit" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^DevicePolicyAudit$")) and (isnotempty(tostring(evt["EvidenceId"])) and (tostring(evt["EvidenceId"]) matches regex @".+")) and (isnotempty(tostring(evt["Setting"])) and (tostring(evt["Setting"]) matches regex @"(?i)^key_strength$")) and (isnotempty(tostring(evt["Before"])) and (tostring(evt["Before"]) matches regex @"(?i)^compliant$")) and (isnotempty(tostring(evt["After"])) and (tostring(evt["After"]) matches regex @"(?i)^below_policy$")) and (isnotempty(tostring(evt["ChangeApproval"])) and (tostring(evt["ChangeApproval"]) matches regex @"(?i)^unapproved$")) and (isnotempty(tostring(evt["EffectiveState"])) and (tostring(evt["EffectiveState"]) matches regex @"(?i)^verified$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

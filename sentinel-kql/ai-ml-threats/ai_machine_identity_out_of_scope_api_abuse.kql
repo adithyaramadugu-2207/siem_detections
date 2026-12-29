@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_machine_identity_out_of_scope_api_abuse.yaral
-// Severity: HIGH | MITRE ATT&CK: T1555.006 | Placement: SIEM Only
-// Description: A listed agent makes three sensitive API calls from an IP outside the approved egress list.
-
-CommonSecurityLog
-| where (EventID matches regex @"(?i)(^|\.)(GetSecretValue|AccessSecretVersion|AssumeRole|CreateAccessKey|CreateServiceAccountKey)$")
-| summarize MetricVal = count() by AccountName, bin(TimeGenerated, 15m)
-| where MetricVal >= 3
+// Candidates only. Run events.py finish ai_machine_identity_out_of_scope_api_abuse
+// Family: ai_machine_identity_out_of_scope_api_abuse
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.ai_agent_ids"])) and isnotempty(tostring(evt["ref.ai_trusted_egress_ips"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.ai_agent_ids"])) and (tostring(evt["ref.ai_agent_ids"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.ai_trusted_egress_ips"])) and (tostring(evt["ref.ai_trusted_egress_ips"]) matches regex @"(?i)^false$")) and ((isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^AWS_CLOUDTRAIL$")) or (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^GCP_CLOUDAUDIT$"))) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(^|\.)(GetSecretValue|AccessSecretVersion|AssumeRole|CreateAccessKey|CreateServiceAccountKey)$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

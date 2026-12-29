@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/email-security/scripted_outlook_form.yaral
-// Severity: HIGH | MITRE ATT&CK: T1137.003 | Placement: SIEM Only
-// Description: A committed Outlook custom form contains a decoded event handler with a process launch action outside the approved form inventory.
-
-EmailEvents
-| where (SHA256 matches regex @"(?i)^[a-f0-9]{64}$")
-| project TimeGenerated, TargetUserName
+// Family: scripted_outlook_form
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "email.audit" and (isnotempty(tostring(evt["ref.approved_form_hashes"])) and isnotempty(tostring(evt["ref.committed_form_publications"])) and isnotempty(tostring(evt["ref.form_handler_process_actions"])) and isnotempty(tostring(evt["ref.outlook_form_auditors"])) and ((isnotempty(tostring(evt["ref.outlook_form_auditors"])) and (tostring(evt["ref.outlook_form_auditors"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.committed_form_publications"])) and (tostring(evt["ref.committed_form_publications"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.form_handler_process_actions"])) and (tostring(evt["ref.form_handler_process_actions"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.approved_form_hashes"])) and (tostring(evt["ref.approved_form_hashes"]) matches regex @"(?i)^false$")) and (isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["target.resource.name"])) and (tostring(evt["target.resource.name"]) matches regex @".+")) and (isnotempty(tostring(evt["target.file.sha256"])) and (tostring(evt["target.file.sha256"]) matches regex @"^[a-f0-9]{64}$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

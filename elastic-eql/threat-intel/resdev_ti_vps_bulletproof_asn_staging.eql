@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/threat-intel/resdev_ti_vps_bulletproof_asn_staging.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: Outbound connection to infrastructure flagged by threat intelligence.
-
-// Elastic EQL
-network where network.direction == "OUTBOUND" and (threat_name regex "(?i).*(bulletproof|c2_staging|bph|adversary_vps).*")
+FROM dac-normalized-*
+| GROK d_target_ip """(?<hit0>.+)"""
+| GROK d_principal_ip """(?<hit1>.+)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^NETWORK_CONNECTION$)"""
+| GROK d_network_direction """(?<hit3>(?i)^OUTBOUND$)"""
+| GROK d_security_result_threat_name """(?<hit4>(?i)(bulletproof|c2_staging|bph|adversary_vps))"""
+| WHERE (d_source == "udm.normalized" AND (((d_target_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_ip IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_network_direction IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_security_result_threat_name IS NOT NULL) AND (hit4 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/identity-saas/compromised_account_asp.yaral
-// Severity: HIGH | MITRE ATT&CK: T1697 | Placement: SIEM Only
-// Description: A newly created Google Workspace application password shows use after a confirmed account compromise.
-
-// Elastic KQL
-NOT cloud.account.id: ""
+FROM dac-normalized-*
+| GROK d_target_user_userid """(?<hit0>.+)"""
+| GROK d_ref_identity_incident_sources """(?<hit1>(?i)^true$)"""
+| GROK d_ref_confirmed_account_compromises """(?<hit2>(?i)^true$)"""
+| GROK d_ref_workspace_asp_collectors """(?<hit3>(?i)^true$)"""
+| GROK d_ref_new_used_asp_events """(?<hit4>(?i)^true$)"""
+| GROK d_target_resource_name """(?<hit5>.+)"""
+| WHERE ((d_source == "udm.normalized" AND ((d_ref_confirmed_account_compromises IS NOT NULL) AND (d_ref_identity_incident_sources IS NOT NULL) AND (((d_target_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_ref_identity_incident_sources IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_confirmed_account_compromises IS NOT NULL) AND (hit2 IS NOT NULL))))) OR (d_source == "udm.normalized" AND ((d_ref_new_used_asp_events IS NOT NULL) AND (d_ref_workspace_asp_collectors IS NOT NULL) AND (((d_target_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_ref_workspace_asp_collectors IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_ref_new_used_asp_events IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_resource_name IS NOT NULL) AND (hit5 IS NOT NULL))))))
+| KEEP @timestamp, d_source, d_body

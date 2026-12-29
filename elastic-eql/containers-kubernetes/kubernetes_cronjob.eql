@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/containers-kubernetes/kubernetes_cronjob.yaral
-// Severity: HIGH | MITRE ATT&CK: T1053.007 | Placement: SIEM Only
-// Description: A non-deployer creates a scheduled workload in a Kubernetes system namespace.
-
-// Elastic EQL
-network where event.code == "create" and event.outcome == "ALLOW" and (url.full regex "(?i).*^\/apis\/batch\/v1\/namespaces\/kube-system\/cronjobs(\?|$).*") and (url.full regex "(?i).*[?&]dryRun=.*")
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_log_type """(?<hit1>(?i)^KUBERNETES_AUDIT$)"""
+| GROK d_metadata_product_event_type """(?<hit2>^create$)"""
+| GROK d_security_result_action """(?<hit3>(?i)^ALLOW$)"""
+| GROK d_target_url """(?<hit4>^/apis/batch/v1/namespaces/kube-system/cronjobs(\?|$))"""
+| GROK d_target_url """(?<hit5>[?&]dryRun=)"""
+| GROK d_ref_system_workload_deployers """(?<hit6>(?i)^false$)"""
+| WHERE (d_source == "udm.normalized" AND ((d_ref_system_workload_deployers IS NOT NULL) AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_url IS NOT NULL) AND (hit4 IS NOT NULL)) AND NOT (((d_target_url IS NOT NULL) AND (hit5 IS NOT NULL))) AND ((d_ref_system_workload_deployers IS NOT NULL) AND (hit6 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

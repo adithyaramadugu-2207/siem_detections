@@ -1,13 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/tcp_encoded_command_loop.yaral
-// Severity: HIGH | MITRE ATT&CK: T1132.001 | Placement: SIEM + EDR
-// Description: PowerShell combines TCP stream access with Base64 conversion in both directions and dynamic execution.
-
+// Family: tcp_encoded_command_loop
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)TcpClient")
-| where (ProcessCommandLine matches regex @"(?i)GetStream")
-| where (ProcessCommandLine matches regex @"(?i)FromBase64String")
-| where (ProcessCommandLine matches regex @"(?i)Invoke-Expression")
-| where (ProcessCommandLine matches regex @"(?i)ToBase64String")
-| where (ProcessCommandLine matches regex @"(?i)\.Write\(")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\powershell.exe") and ((ProcessCommandLine contains "TcpClient") and (ProcessCommandLine contains "GetStream") and (ProcessCommandLine contains "FromBase64String") and (ProcessCommandLine contains "Invoke-Expression") and (ProcessCommandLine contains "ToBase64String") and (ProcessCommandLine contains ".Write(")))

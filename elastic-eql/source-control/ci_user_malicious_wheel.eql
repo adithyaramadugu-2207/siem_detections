@@ -1,6 +1,14 @@
-// Source YARA-L: google-secops-yaral/source-control/ci_user_malicious_wheel.yaral
-// Severity: HIGH | MITRE ATT&CK: T1204.005 | Placement: SIEM Only
-// Description: A manually dispatched workflow installs a user-selected Python wheel with a known malicious digest.
-
-// Elastic KQL
-event.code: "WorkflowPackageInstall" AND AdditionalExtensions: "workflow_dispatch" AND AdditionalExtensions: "interactive_user" AND AdditionalExtensions: "exact" AND AdditionalExtensions: "wheel" AND AdditionalExtensions: "true" AND AdditionalExtensions: "installed" AND AdditionalExtensions: "malicious" AND product_log_id: /.+/ AND user.name: /.+/ AND AdditionalExtensions: /^[a-f0-9]{64}$/
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^WorkflowPackageInstall$)"""
+| GROK d_trigger """(?<hit1>(?i)^workflow_dispatch$)"""
+| GROK d_initiator """(?<hit2>(?i)^interactive_user$)"""
+| GROK d_inputmatch """(?<hit3>(?i)^exact$)"""
+| GROK d_packagetype """(?<hit4>(?i)^wheel$)"""
+| GROK d_requested """(?<hit5>(?i)^true$)"""
+| GROK d_installresult """(?<hit6>(?i)^installed$)"""
+| GROK d_artifactverdict """(?<hit7>(?i)^malicious$)"""
+| GROK d_runid """(?<hit8>.+)"""
+| GROK d_actorid """(?<hit9>.+)"""
+| GROK d_wheelsha256 """(?<hit10>^[a-f0-9]{64}$)"""
+| WHERE (d_source == "github.actions" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_trigger IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_initiator IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_inputmatch IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_packagetype IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_requested IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_installresult IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_artifactverdict IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_runid IS NOT NULL) AND (hit8 IS NOT NULL)) AND ((d_actorid IS NOT NULL) AND (hit9 IS NOT NULL)) AND ((d_wheelsha256 IS NOT NULL) AND (hit10 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

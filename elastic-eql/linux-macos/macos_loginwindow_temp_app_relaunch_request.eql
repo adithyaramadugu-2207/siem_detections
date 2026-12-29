@@ -1,6 +1,12 @@
-// Source YARA-L: google-secops-yaral/linux-macos/macos_loginwindow_temp_app_relaunch_request.yaral
-// Severity: HIGH | MITRE ATT&CK: T1547.007 | Placement: SIEM + EDR
-// Description: The macOS defaults utility requests a loginwindow relaunch entry referencing a temporary application. Verify the resulting state and review the initiating process and user.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])defaults$.*") and (process.command_line regex "(?i).*-currentHost.*") and (process.command_line regex "(?i).*\s+write\s+.*") and (process.command_line regex "(?i).*com\.apple\.loginwindow.*") and (process.command_line regex "(?i).*TALAppsToRelaunchAtLogin.*") and (process.command_line regex "(?i).*\.*") and (process.command_line regex "(?i).*\.app.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])defaults$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)-currentHost)"""
+| GROK d_target_process_command_line """(?<hit4>(?i)\s+write\s+)"""
+| GROK d_target_process_command_line """(?<hit5>(?i)com\.apple\.loginwindow)"""
+| GROK d_target_process_command_line """(?<hit6>(?i)TALAppsToRelaunchAtLogin)"""
+| GROK d_target_process_command_line """(?<hit7>(?i)/tmp/)"""
+| GROK d_target_process_command_line """(?<hit8>(?i)\.app)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit8 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

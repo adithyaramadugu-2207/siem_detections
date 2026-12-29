@@ -1,9 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/vault_script_parent.yaral
-// Severity: HIGH | MITRE ATT&CK: T1555.004 | Placement: SIEM + EDR
-// Description: Office or a script host launches the Windows vault utility to enumerate credentials.
-
+// Family: vault_script_parent
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])vaultcmd\.exe$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)(^|[\\\/])(wscript|cscript|mshta|winword|excel)\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\/listcreds:")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])vaultcmd\.exe$") and (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)(^|[\\/])(wscript|cscript|mshta|winword|excel)\.exe$") and (ProcessCommandLine matches regex @"(?i)/listcreds:"))

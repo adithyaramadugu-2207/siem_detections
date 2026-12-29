@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/source-control/cicd_github_actions_oidc_cloud_abuse.yaral
-// Severity: HIGH | MITRE ATT&CK: T1078.004 | Placement: SIEM Only
-// Description: GitHub Actions web identity session followed by sensitive AWS operations.
-
-CommonSecurityLog
-| where EventID =~ "AssumeRoleWithWebIdentity"
-| where (AdditionalExtensions matches regex @"(?i)token\.actions\.githubusercontent\.com")
-| where (EventID matches regex @"(?i)(CreateAccessKey|GetSecretValue|PutBucketPolicy|AttachRolePolicy)")
-| project TimeGenerated, AccountName
+// Candidates only. Run events.py finish cicd_github_actions_oidc_cloud_abuse
+// Family: cicd_github_actions_oidc_cloud_abuse
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^AssumeRoleWithWebIdentity$")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)token\.actions\.githubusercontent\.com")))) or (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)(CreateAccessKey|GetSecretValue|PutBucketPolicy|AttachRolePolicy)")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

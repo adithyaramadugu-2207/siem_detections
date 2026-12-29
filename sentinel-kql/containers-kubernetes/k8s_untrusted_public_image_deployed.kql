@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/containers-kubernetes/k8s_untrusted_public_image_deployed.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1496.001 | Placement: SIEM Only
-// Description: Container Deployed From Public/Unapproved Registry
-
-AWSCloudTrail
-| where (DeviceProduct matches regex @"(?i)Kubernetes|Docker|EKS|GKE|AKS")
-| where (AdditionalExtensions matches regex @"(?i)(xmrig|cryptominer|monero.miner)")
-| project TimeGenerated, id
+// Family: k8s_untrusted_public_image_deployed
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Kubernetes|Docker|EKS|GKE|AKS")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)(xmrig|cryptominer|monero.miner)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

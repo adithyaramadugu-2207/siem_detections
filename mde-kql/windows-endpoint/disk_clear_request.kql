@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/disk_clear_request.yaral
-// Severity: HIGH | MITRE ATT&CK: T1561.002 | Placement: SIEM + EDR
-// Description: PowerShell arguments request unattended removal of disk partition information.
-
+// Family: disk_clear_request
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)Clear-Disk")
-| where (ProcessCommandLine matches regex @"(?i)-RemoveData")
-| where (ProcessCommandLine matches regex @"(?i)-Confirm:[$]false")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\powershell.exe") and ((ProcessCommandLine contains "Clear-Disk") and (ProcessCommandLine contains "-RemoveData") and (ProcessCommandLine contains "-Confirm:$false")))

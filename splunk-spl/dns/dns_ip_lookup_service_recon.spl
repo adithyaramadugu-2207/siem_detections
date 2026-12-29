@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/dns/dns_ip_lookup_service_recon.yaral
-// Severity: LOW | MITRE ATT&CK: T1016.001 | Placement: SIEM Only
-// Description: External IP Discovery via DNS/HTTP Check Services
-
-index=* (sourcetype="stream:dns" OR sourcetype="infoblox:dns" OR sourcetype="WinEventLog:Sysmon")
-| where match(query, "(?i)(icanhazip\.com|ifconfig\.me|api\.ipify\.org|checkip\.amazonaws\.com|myip\.opendns\.com)")
-| table _time, src_ip, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_DNS$")) AND (isnotnull(d_network_dns_questions_name) AND match(d_network_dns_questions_name, "(?i)(icanhazip\\.com|ifconfig\\.me|api\\.ipify\\.org|checkip\\.amazonaws\\.com|myip\\.opendns\\.com)"))))
+| table _time d_source d_body

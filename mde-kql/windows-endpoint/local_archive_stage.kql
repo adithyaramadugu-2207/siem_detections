@@ -1,11 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/local_archive_stage.yaral
-// Severity: HIGH | MITRE ATT&CK: T1074.001 | Placement: SIEM + EDR
-// Description: Recursive copy arguments reference user documents and public storage.
-
+// Family: local_archive_stage
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])robocopy\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\\Documents")
-| where (ProcessCommandLine matches regex @"(?i)\\Users\\Public\\")
-| where (ProcessCommandLine matches regex @"(?i)\*\.docx")
-| where (ProcessCommandLine matches regex @"(?i)\/s")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\robocopy.exe") and ((ProcessCommandLine contains "\\Documents") and (ProcessCommandLine contains "\\Users\\Public\\") and (ProcessCommandLine contains "*.docx") and (ProcessCommandLine contains "/s")))

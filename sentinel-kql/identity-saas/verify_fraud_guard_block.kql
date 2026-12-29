@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/identity-saas/verify_fraud_guard_block.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1496.003 | Placement: SIEM Only
-// Description: Twilio Verify reports a Fraud Guard SMS prefix block.
-
-SigninLogs
-| where DeviceVendor =~ "Twilio"
-| where DeviceProduct =~ "Verify"
-| where EventID =~ "60410"
-| project TimeGenerated, ObjectName
+// Family: verify_fraud_guard_block
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "twilio.verify" and ((isnotempty(tostring(evt["code"])) and tolong(tostring(evt["code"])) == 60410) and isnotempty(tostring(evt["ServiceSid"]))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

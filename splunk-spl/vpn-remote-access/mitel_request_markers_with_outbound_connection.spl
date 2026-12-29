@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/mitel_request_markers_with_outbound_connection.yaral
-// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
-// Description: Mitel request markers coincide with an outbound connection from the same IP. Review traversal, upload, SQL or reconciliation markers and the destination within 20 minutes.
-
-index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
-| where vendor="Mitel" AND match(product, "(?i)MiCollab|MiVoice|MiVB") AND match(url, "(?i)(\.\.|%2e%2e|upload|union.*select|reconcile)") AND direction="OUTBOUND"
-| bin _time span=20m
-| stats count as event_count values(_raw) as samples by _time, src_ip
-| where event_count >= 2
+index=detections sourcetype=dac:normalized
+| where ((d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_vendor_name) AND match(d_metadata_vendor_name, "^Mitel$")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)MiCollab|MiVoice|MiVB")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)(\\.\\.|%2e%2e|upload|union.*select|reconcile)")))) OR (d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_CONNECTION$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^OUTBOUND$")) AND NOT ((isnotnull(d_target_port) AND tonumber(d_target_port) = 53)) AND NOT ((isnotnull(d_target_port) AND tonumber(d_target_port) = 123)) AND NOT ((isnotnull(d_target_port) AND tonumber(d_target_port) = 5060)) AND NOT ((isnotnull(d_target_port) AND tonumber(d_target_port) = 5061)))))
+| table _time d_source d_body

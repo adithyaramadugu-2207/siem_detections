@@ -1,10 +1,3 @@
--- Source YARA-L: google-secops-yaral/dns/dns_null_or_mx_record_tunnel_anomaly.yaral
--- Severity: MEDIUM | MITRE ATT&CK: T1071.004 | Placement: SIEM Only
--- Description: Anomalous DNS NULL or MX Record Query Burst
-
-SELECT sourceip, COUNT(*) AS metric_val
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE devicetime > 0
-GROUP BY sourceip
-HAVING metric_val >= 25
-LAST 15 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_DNS$).*')) AND ((("d_network_dns_questions_type" IS NOT NULL) AND "d_network_dns_questions_type" = 10) OR (("d_network_dns_questions_type" IS NOT NULL) AND "d_network_dns_questions_type" = 15))))

@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_mcp_sensitive_tool_unapproved_server.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: An MCP gateway allowed a sensitive tool call to a server outside the approved inventory.
-
-// Elastic KQL
-event.code: "tools/call" AND event.outcome: "ALLOW"
+FROM dac-normalized-*
+| GROK d_ref_ai_mcp_products """(?<hit0>(?i)^true$)"""
+| GROK d_ref_ai_sensitive_tools """(?<hit1>(?i)^true$)"""
+| GROK d_metadata_product_event_type """(?<hit2>(?i)^tools/call$)"""
+| GROK d_security_result_action """(?<hit3>(?i)^ALLOW$)"""
+| GROK d_principal_user_userid """(?<hit4>.+)"""
+| GROK d_target_hostname """(?<hit5>.+)"""
+| GROK d_ref_ai_approved_mcp_hosts """(?<hit6>(?i)^false$)"""
+| WHERE (d_source == "ai_ml.audit" AND ((d_ref_ai_approved_mcp_hosts IS NOT NULL) AND (d_ref_ai_mcp_products IS NOT NULL) AND (d_ref_ai_sensitive_tools IS NOT NULL) AND (((d_ref_ai_mcp_products IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_ref_ai_sensitive_tools IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_principal_user_userid IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_hostname IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_ref_ai_approved_mcp_hosts IS NOT NULL) AND (hit6 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

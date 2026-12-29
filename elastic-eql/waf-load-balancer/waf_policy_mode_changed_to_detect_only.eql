@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/waf_policy_mode_changed_to_detect_only.yaral
-// Severity: HIGH | MITRE ATT&CK: T1685 | Placement: SIEM Only
-// Description: WAF Policy Switched From Block to Detect-Only
-
-// Elastic EQL
-network where (observer.product regex "(?i).*WAF|Cloudflare|Imperva|BIG-IP|FortiWeb.*") and (message regex "(?i).*(DetectionOnly|mode.*simulate|waf.*disabled).*")
+FROM dac-normalized-*
+| GROK d_metadata_id """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)WAF|Cloudflare|Imperva|BIG-IP|FortiWeb)"""
+| GROK d_metadata_description """(?<hit2>(?i)(DetectionOnly|mode.*simulate|waf.*disabled))"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

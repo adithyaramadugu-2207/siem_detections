@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/certutil_transfer.yaral
-// Severity: HIGH | MITRE ATT&CK: T1105 | Placement: SIEM + EDR
-// Description: Certificate utility references URL caching and an HTTPS source.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])certutil\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\-urlcache.*https:\")
-| project TimeGenerated, DeviceName
+// Family: certutil_transfer
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])certutil\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\-urlcache.*https://"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

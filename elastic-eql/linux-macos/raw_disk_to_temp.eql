@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/linux-macos/raw_disk_to_temp.yaral
-// Severity: HIGH | MITRE ATT&CK: T1006 | Placement: SIEM + EDR
-// Description: Disk copying utility reads a whole disk device into temporary storage.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])dd$.*") and (process.command_line regex "(?i).*\sif=\/dev\/(sd[a-z]|nvme[0-9]+n[0-9]+)(\s|$).*") and (process.command_line regex "(?i).*\s+of=\.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])dd$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)\sif=/dev/(sd[a-z]|nvme[0-9]+n[0-9]+)(\s|$))"""
+| GROK d_target_process_command_line """(?<hit4>(?i)\s+of=/tmp/)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit4 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/reg_sethc_debugger_write_request.yaral
-// Severity: HIGH | MITRE ATT&CK: T1546.008 | Placement: SIEM + EDR
-// Description: Reg.exe requests a debugger for the Sticky Keys executable. Verify the resulting state and review the initiating process and user.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])reg\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\s+add\s+")
-| where (ProcessCommandLine matches regex @"(?i)\\Image\s+File\s+Execution\s+Options\\sethc\.exe")
-| where (ProcessCommandLine matches regex @"(?i)\/v\s+Debugger")
-| where (ProcessCommandLine matches regex @"(?i)\s+\/d\s+")
-| project TimeGenerated, DeviceName
+// Family: reg_sethc_debugger_write_request
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])reg\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\s+add\s+")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\\Image\s+File\s+Execution\s+Options\\sethc\.exe")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)/v\s+Debugger")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\s+/d\s+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

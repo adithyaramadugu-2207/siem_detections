@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/movable_type_perl_web_spawning_shell.yaral
-// Severity: HIGH | MITRE ATT&CK: T1059 | Placement: SIEM + EDR
-// Description: Movable Type web process starts a shell or download tool.
-
-DeviceProcessEvents
-| where (InitiatingProcessFolderPath matches regex @"(?i)(perl|httpd|apache2|nginx)(\.exe)?$")
-| where (command_line matches regex @"(?i)(mt\.cgi|movabletype|mt-)")
-| where (FolderPath matches regex @"(?i)(^|[\\\/])(sh|bash|dash|cmd\.exe|powershell\.exe|curl|wget)$")
-| project TimeGenerated, DeviceName
+// Family: movable_type_perl_web_spawning_shell
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)(perl|httpd|apache2|nginx)(\.exe)?$")) and (isnotempty(tostring(evt["principal.process.command_line"])) and (tostring(evt["principal.process.command_line"]) matches regex @"(?i)(mt\.cgi|movabletype|mt-)")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])(sh|bash|dash|cmd\.exe|powershell\.exe|curl|wget)$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

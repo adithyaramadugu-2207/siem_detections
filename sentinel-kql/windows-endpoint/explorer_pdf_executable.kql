@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/explorer_pdf_executable.yaral
-// Severity: HIGH | MITRE ATT&CK: T1204.002 | Placement: SIEM + EDR
-// Description: Explorer launches an executable ending in .pdf.exe from a Downloads path.
-
-DeviceProcessEvents
-| where (InitiatingProcessFolderPath matches regex @"(?i)(^|\\)explorer\.exe$")
-| where (FolderPath matches regex @"(?i)\\Downloads.*\.pdf\.exe$")
-| project TimeGenerated, DeviceName
+// Family: explorer_pdf_executable
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\explorer\.exe$")) and (isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\Downloads")) and (isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\.pdf\.exe$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/identity-saas/saas_salesforce_bulk_report_api_exfil.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1213.004 | Placement: SIEM Only
-// Description: Repeated Salesforce report export or bulk API activity.
-
-SigninLogs
-| where (DeviceProduct matches regex @"(?i)Salesforce")
-| where (EventID matches regex @"(?i)(ReportExport|BulkApi|ApiEvent)")
-| summarize MetricVal = count() by AccountName, bin(TimeGenerated, 30m)
-| where MetricVal >= 10
+// Candidates only. Run events.py finish saas_salesforce_bulk_report_api_exfil
+// Family: saas_salesforce_bulk_report_api_exfil
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Salesforce")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)(ReportExport|BulkApi|ApiEvent)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/rsa_socket_tasking.yaral
-// Severity: HIGH | MITRE ATT&CK: T1573.002 | Placement: SIEM + EDR
-// Description: PowerShell references TCP access and bidirectional RSA transforms alongside dynamic evaluation.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*TcpClient.*") and (process.command_line regex "(?i).*GetStream.*") and (process.command_line regex "(?i).*RSACryptoServiceProvider.*") and (process.command_line regex "(?i).*\.Decrypt\(.*") and (process.command_line regex "(?i).*\.Encrypt\(.*") and (process.command_line regex "(?i).*Invoke-Expression.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\powershell\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i)TcpClient)"""
+| GROK d_commandline """(?<hit2>(?i)GetStream)"""
+| GROK d_commandline """(?<hit3>(?i)RSACryptoServiceProvider)"""
+| GROK d_commandline """(?<hit4>(?i)\.Decrypt\()"""
+| GROK d_commandline """(?<hit5>(?i)\.Encrypt\()"""
+| GROK d_commandline """(?<hit6>(?i)Invoke-Expression)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit6 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/bitmap_channel_decode.yaral
-// Severity: HIGH | MITRE ATT&CK: T1001.002 | Placement: SIEM + EDR
-// Description: PowerShell combines downloaded data with bitmap bit extraction and dynamic execution.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*System\.Drawing\.Bitmap.*") and (process.command_line regex "(?i).*GetPixel.*") and (process.command_line regex "(?i).* -band 1.*") and (process.command_line regex "(?i).*DownloadData.*") and (process.command_line regex "(?i).*Invoke-Expression.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\powershell\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i)System\.Drawing\.Bitmap)"""
+| GROK d_commandline """(?<hit2>(?i)GetPixel)"""
+| GROK d_commandline """(?<hit3>(?i) -band 1)"""
+| GROK d_commandline """(?<hit4>(?i)DownloadData)"""
+| GROK d_commandline """(?<hit5>(?i)Invoke-Expression)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit5 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

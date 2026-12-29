@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/waf_policy_mode_changed_to_detect_only.yaral
-// Severity: HIGH | MITRE ATT&CK: T1685 | Placement: SIEM Only
-// Description: WAF Policy Switched From Block to Detect-Only
-
-CommonSecurityLog
-| where (DeviceProduct matches regex @"(?i)WAF|Cloudflare|Imperva|BIG-IP|FortiWeb")
-| where (AdditionalExtensions matches regex @"(?i)(DetectionOnly|mode.*simulate|waf.*disabled)")
-| project TimeGenerated, id
+// Family: waf_policy_mode_changed_to_detect_only
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)WAF|Cloudflare|Imperva|BIG-IP|FortiWeb")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)(DetectionOnly|mode.*simulate|waf.*disabled)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/cloud_audit_logging_disabled_or_tampered.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1685.002 | Placement: SIEM Only
-// Description: Detects attempts to stop, delete, or disable CloudTrail, Azure Diagnostic Settings, or GCP Audit sinks.
-
-AWSCloudTrail
-| where (DeviceVendor matches regex @"(?i)Amazon|Microsoft|Google")
-| where (EventID matches regex @"(?i)(StopLogging|DeleteTrail|UpdateTrail|DeleteDiagnosticSetting|DeleteSink|UpdateSink)")
-| project TimeGenerated, AccountName
+// Family: cloud_audit_logging_disabled_or_tampered
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.vendor_name"])) and (tostring(evt["metadata.vendor_name"]) matches regex @"(?i)Amazon|Microsoft|Google")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)(StopLogging|DeleteTrail|UpdateTrail|DeleteDiagnosticSetting|DeleteSink|UpdateSink)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

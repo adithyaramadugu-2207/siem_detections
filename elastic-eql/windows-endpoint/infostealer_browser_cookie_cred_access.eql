@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/infostealer_browser_cookie_cred_access.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1555.003, T1539 | Placement: SIEM + EDR
-// Description: Detects non-browser processes accessing Chromium/Edge credential or cookie databases (Lumma, RedLine, StealC, Vidar 2.0, Acreed).
-
-// Elastic EQL
-process where (process.parent.executable regex "(?i).*(chrome|msedge|firefox|brave|opera|Code)\.exe$.*") and (file.path regex "(?i).*\\(Google\\Chrome|Microsoft\\Edge|BraveSoftware)\\User Data\\.*(Login Data|Cookies|Local State|Web Data)$.*") and (process.command_line regex "(?i).*(Login Data|Local State|\\User Data\\.*Cookies).*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^FILE_READ$)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^FILE_OPEN$)"""
+| GROK d_metadata_event_type """(?<hit3>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_principal_process_file_full_path """(?<hit4>(?i)(chrome|msedge|firefox|brave|opera|Code)\.exe$)"""
+| GROK d_target_file_full_path """(?<hit5>(?i)\\(Google\\Chrome|Microsoft\\Edge|BraveSoftware)\\User Data\\.*(Login Data|Cookies|Local State|Web Data)$)"""
+| GROK d_target_process_command_line """(?<hit6>(?i)(Login Data|Local State|\\User Data\\.*Cookies))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit3 IS NOT NULL))) AND NOT (((d_principal_process_file_full_path IS NOT NULL) AND (hit4 IS NOT NULL))) AND (((d_target_file_full_path IS NOT NULL) AND (hit5 IS NOT NULL)) OR ((d_target_process_command_line IS NOT NULL) AND (hit6 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

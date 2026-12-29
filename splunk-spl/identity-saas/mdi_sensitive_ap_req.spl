@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/identity-saas/mdi_sensitive_ap_req.yaral
-// Severity: HIGH | MITRE ATT&CK: T1558.002 | Placement: SIEM Only
-// Description: Defender for Identity flags a suspicious application ticket presentation to a sensitive service host.
-
-index=* (sourcetype="okta:*" OR sourcetype="azure:aad:*" OR sourcetype="WinEventLog:Security")
-| where rule_name="Suspicious Kerberos authentication (AP-REQ)"
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND (isnotnull(d_ref_mdi_alert_products) AND isnotnull(d_ref_mdi_alert_types) AND isnotnull(d_ref_mdi_sensitive_services) AND ((isnotnull(d_metadata_product_log_id) AND match(d_metadata_product_log_id, ".+")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_ref_mdi_alert_products) AND match(d_ref_mdi_alert_products, "(?i)^true$")) AND (isnotnull(d_ref_mdi_alert_types) AND match(d_ref_mdi_alert_types, "(?i)^true$")) AND (isnotnull(d_security_result_rule_name) AND match(d_security_result_rule_name, "(?i)^Suspicious Kerberos authentication \\(AP-REQ\\)$")) AND (isnotnull(d_ref_mdi_sensitive_services) AND match(d_ref_mdi_sensitive_services, "(?i)^true$")))))
+| table _time d_source d_body

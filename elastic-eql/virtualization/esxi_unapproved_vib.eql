@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/virtualization/esxi_unapproved_vib.yaral
-// Severity: HIGH | MITRE ATT&CK: T1505.006 | Placement: SIEM Only
-// Description: A protected ESXi host installs a VIB outside the approved inventory through a verification override.
-
-// Elastic KQL
-event.outcome: "ALLOW" AND file.hash.sha256: /^[a-f0-9]{64}$/
+FROM dac-normalized-*
+| GROK d_security_result_action """(?<hit0>(?i)^ALLOW$)"""
+| GROK d_ref_vsphere_lifecycle_sources """(?<hit1>(?i)^true$)"""
+| GROK d_ref_completed_vib_signature_overrides """(?<hit2>(?i)^true$)"""
+| GROK d_ref_protected_esxi_hosts """(?<hit3>(?i)^true$)"""
+| GROK d_ref_approved_vib_sha256 """(?<hit4>(?i)^false$)"""
+| GROK d_target_file_sha256 """(?<hit5>^[a-f0-9]{64}$)"""
+| WHERE (d_source == "virtualization.audit" AND ((d_ref_approved_vib_sha256 IS NOT NULL) AND (d_ref_completed_vib_signature_overrides IS NOT NULL) AND (d_ref_protected_esxi_hosts IS NOT NULL) AND (d_ref_vsphere_lifecycle_sources IS NOT NULL) AND (((d_security_result_action IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_ref_vsphere_lifecycle_sources IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_completed_vib_signature_overrides IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_protected_esxi_hosts IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_ref_approved_vib_sha256 IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_file_sha256 IS NOT NULL) AND (hit5 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

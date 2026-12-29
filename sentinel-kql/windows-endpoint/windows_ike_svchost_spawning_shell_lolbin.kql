@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/windows_ike_svchost_spawning_shell_lolbin.yaral
-// Severity: HIGH | MITRE ATT&CK: T1059 | Placement: SIEM + EDR
-// Description: Windows IKEEXT service host launches a shell, script host or utility. Investigate as partial evidence. Verify VPN diagnostics and inspect the child arguments and service identity.
-
-DeviceProcessEvents
-| where (InitiatingProcessFolderPath matches regex @"(?i)(^|[\\\/])svchost\.exe$")
-| where (command_line matches regex @"(?i)IKEEXT")
-| where (FolderPath matches regex @"(?i)(^|[\\\/])(cmd|powershell|pwsh|wscript|cscript|rundll32|certutil)\.exe$")
-| project TimeGenerated, DeviceName
+// Family: windows_ike_svchost_spawning_shell_lolbin
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm" and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)(^|[\\/])svchost\.exe$")) and (isnotempty(tostring(evt["principal.process.command_line"])) and (tostring(evt["principal.process.command_line"]) matches regex @"(?i)IKEEXT")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])(cmd|powershell|pwsh|wscript|cscript|rundll32|certutil)\.exe$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

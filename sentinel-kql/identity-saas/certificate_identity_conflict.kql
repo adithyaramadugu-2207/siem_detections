@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/identity-saas/certificate_identity_conflict.yaral
-// Severity: HIGH | MITRE ATT&CK: T1649 | Placement: SIEM Only
-// Description: A CA issues an authentication certificate for a protected identity to a different requester.
-
-SecurityEvent
-| where EventID =~ "4887"
-| project TimeGenerated, AccountName
+// Family: certificate_identity_conflict
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.authentication_templates"])) and isnotempty(tostring(evt["ref.delegated_enrollment_agents"])) and isnotempty(tostring(evt["ref.issuing_ca_hosts"])) and isnotempty(tostring(evt["ref.protected_certificate_subjects"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^WINEVTLOG$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^4887$")) and (isnotempty(tostring(evt["ref.issuing_ca_hosts"])) and (tostring(evt["ref.issuing_ca_hosts"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.authentication_templates"])) and (tostring(evt["ref.authentication_templates"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.protected_certificate_subjects"])) and (tostring(evt["ref.protected_certificate_subjects"]) matches regex @"(?i)^true$")) and not((isnotempty(tostring(evt["principal.user.userid"])) and isnotempty(tostring(evt["target.user.userid"])) and tostring(evt["principal.user.userid"]) == tostring(evt["target.user.userid"]))) and (isnotempty(tostring(evt["ref.delegated_enrollment_agents"])) and (tostring(evt["ref.delegated_enrollment_agents"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

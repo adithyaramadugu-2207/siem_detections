@@ -1,13 +1,5 @@
-// Source YARA-L: google-secops-yaral/network-firewall/wlan_unauthorized_client_access.yaral
-// Severity: HIGH | MITRE ATT&CK: T1669 | Placement: SIEM Only
-// Description: An unauthorized device authenticates to a corporate wireless network and receives a production address.
-
-CommonSecurityLog
-| where EventID =~ "WirelessLease"
-| where AdditionalExtensions =~ "corporate"
-| where AdditionalExtensions =~ "success"
-| where AdditionalExtensions =~ "unauthorized"
-| where AdditionalExtensions =~ "production"
-| where (mac matches regex @"(?i).+")
-| where (SrcIpAddr matches regex @"(?i).+")
-| project TimeGenerated, mac
+// Family: wlan_unauthorized_client_access
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "network.wlan" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^WirelessLease$")) and (isnotempty(tostring(evt["NetworkScope"])) and (tostring(evt["NetworkScope"]) matches regex @"(?i)^corporate$")) and (isnotempty(tostring(evt["Authentication"])) and (tostring(evt["Authentication"]) matches regex @"(?i)^success$")) and (isnotempty(tostring(evt["DeviceApproval"])) and (tostring(evt["DeviceApproval"]) matches regex @"(?i)^unauthorized$")) and (isnotempty(tostring(evt["LeaseScope"])) and (tostring(evt["LeaseScope"]) matches regex @"(?i)^production$")) and (isnotempty(tostring(evt["ClientMac"])) and (tostring(evt["ClientMac"]) matches regex @".+")) and (isnotempty(tostring(evt["LeaseIp"])) and (tostring(evt["LeaseIp"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

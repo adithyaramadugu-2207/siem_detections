@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/linux-macos/linux_ld_preload_hijacking.yaral
-// Severity: HIGH | MITRE ATT&CK: T1574.006 | Placement: SIEM + EDR
-// Description: LD_PRELOAD / /etc/ld.so.preload Hijacking
-
-// Elastic EQL
-process where (process.command_line regex "(?i).*LD_PRELOAD=.*") and (file.path regex "(?i).*^\/etc\/ld\.so\.preload$.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^FILE_MODIFICATION$)"""
+| GROK d_target_process_command_line """(?<hit3>LD_PRELOAD=)"""
+| GROK d_target_file_full_path """(?<hit4>^/etc/ld\.so\.preload$)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL))) AND (((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL)) OR ((d_target_file_full_path IS NOT NULL) AND (hit4 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

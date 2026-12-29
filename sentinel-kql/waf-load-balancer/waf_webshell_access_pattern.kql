@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/waf_webshell_access_pattern.yaral
-// Severity: HIGH | MITRE ATT&CK: T1505.003 | Placement: SIEM Only
-// Description: WAF/Load Balancer Request to Suspicious Webshell URI
-
-CommonSecurityLog
-| where (RequestURL matches regex @"(?i)\.(aspx|php|jsp)\?(cmd|exec|pass|shell)=")
-| project TimeGenerated, SrcIpAddr
+// Family: waf_webshell_access_pattern
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @"(?i)\.(aspx|php|jsp)\?(cmd|exec|pass|shell)="))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/network-firewall/fw_outbound_irc_or_telnet_legacy_c2.yaral
-// Severity: HIGH | MITRE ATT&CK: T1071 | Placement: SIEM Only
-// Description: Outbound Legacy Protocol (Telnet 23 / IRC 6667)
-
-CommonSecurityLog
-| where CommunicationDirection =~ "OUTBOUND"
-| project TimeGenerated, SrcIpAddr
+// Family: fw_outbound_irc_or_telnet_legacy_c2
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^OUTBOUND$")) and ((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 23) or (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 6667) or (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 6697))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

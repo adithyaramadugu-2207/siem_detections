@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/securitycenter_inventory.yaral
-// Severity: LOW | MITRE ATT&CK: T1518.001 | Placement: SIEM + EDR
-// Description: WMIC requests security product display names from Security Center.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])wmic\.exe$.*") and (process.command_line regex "(?i).*\/namespace:.*") and (process.command_line regex "(?i).*SecurityCenter2.*") and (process.command_line regex "(?i).*AntiVirusProduct.*") and (process.command_line regex "(?i).*displayName.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\wmic\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i)/namespace:)"""
+| GROK d_commandline """(?<hit2>(?i)SecurityCenter2)"""
+| GROK d_commandline """(?<hit3>(?i)AntiVirusProduct)"""
+| GROK d_commandline """(?<hit4>(?i)displayName)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

@@ -1,9 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/wmic_remote_stylesheet.yaral
-// Severity: HIGH | MITRE ATT&CK: T1220 | Placement: SIEM + EDR
-// Description: WMIC references a remote HTTPS stylesheet.
-
+// Family: wmic_remote_stylesheet
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])wmic\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\/format:https:\")
-| where (ProcessCommandLine matches regex @"(?i)\.xsl")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\wmic.exe") and ((ProcessCommandLine contains "/format:https://") and (ProcessCommandLine contains ".xsl")))

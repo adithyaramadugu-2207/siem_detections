@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/network-firewall/edge_filter_removal.yaral
-// Severity: HIGH | MITRE ATT&CK: T1686.002 | Placement: SIEM Only
-// Description: A network administrator removes an access control list or detaches a packet filter.
-
-CommonSecurityLog
-| where (DeviceProduct matches regex @"(?i)(Cisco IOS|NX-OS)")
-| where (AdditionalExtensions matches regex @"(?i)\bno (ip|ipv6) (access-list|access-group|traffic-filter)\s+\S+")
-| project TimeGenerated, AccountName
+// Family: edge_filter_removal
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)(Cisco IOS|NX-OS)")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)\bno (ip|ipv6) (access-list|access-group|traffic-filter)\s+\S+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

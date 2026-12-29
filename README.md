@@ -5,11 +5,17 @@ Multi-platform threat detection repository organized by **technology** and **fea
 - **Sigma (`sigma-rules/`):** **830** Sigma YAML rules (1:1 parity across all 19 categories).
 - **Splunk SPL (`splunk-spl/`):** **830** Splunk SPL queries across all 19 categories.
 - **Microsoft Sentinel (`sentinel-kql/`):** **830** Microsoft Sentinel KQL queries across all 19 categories.
-- **Elastic (`elastic-eql/`):** **830** Elastic EQL / ES|QL / KQL queries across all 19 categories.
-- **IBM QRadar (`qradar-aql/`):** **830** IBM QRadar AQL queries (with CRE Building Block notes for multi-event correlations) across all 19 categories.
+- **Elastic (`elastic-eql/`):** **830** Elastic ES|QL queries (legacy .eql filenames) across all 19 categories.
+- **IBM QRadar (`qradar-aql/`):** **830** IBM QRadar AQL queries across all 19 categories.
 - **CrowdStrike Falcon (`crowdstrike-cql/`):** **344** host/endpoint-feasible CQL queries.
 - **Microsoft Defender for Endpoint (`mde-kql/`):** **344** host/endpoint-feasible MDE Advanced Hunting KQL queries.
 - **SentinelOne (`sentinelone-dv/`):** **344** host/endpoint-feasible Deep Visibility queries.
+
+### Nine-platform deployment
+
+The catalog covers **830 families** with 486 SIEM-only families and 344 endpoint pairs. The [cross-platform index](translations/index.csv) adds paths, source keys, shared filters, thresholds and Defender limitations to the [original rule index](#complete-rule-index). Use the [deployment guide](translations/README.md) and [field map](translations/fields.csv) before importing queries.
+
+**Splunk, Sentinel, Elastic and QRadar require normalized inputs.** Each has 646 single selectors and 184 candidate queries requiring the supplied [correlation step](translations/events.py). Two pairs per platform share collection filters and have distinct alert logic. Schedule the 828 unique collectors once per platform. The 344 Defender queries use native Advanced Hunting tables. Eight cover only the endpoint portion of their SIEM rule.
 
 [Deploy your first disabled rule in development](secops/FIRST_DEPLOYMENT.md) with Cloud Shell, GitHub environments and Terraform.
 
@@ -100,7 +106,9 @@ Run `python attack/query_profile.py > query-profile.csv` to inventory the curren
 
 ## Offline validation
 
-Run `python check_rules.py`, `python attack/test_metadata.py`, `python attack/test_tuning.py` and `python attack/build.py --check` from the repository root. Replay positive and negative events in the target console before deployment. See the [AI guide](AI_ML_AUDIT.md) for AI-specific prerequisites.
+For all nine platforms, install `python -m pip install -r translations/requirements.txt`, run `python translations/verify.py`, then run `pwsh -File translations/test_kql.ps1`. CI checks generated files, platform placement, duplicate collectors, correlation behavior, Sigma parsing and KQL against test schemas. These checks do not prove live parser coverage.
+
+For focused checks run `python check_rules.py`, `python attack/test_metadata.py`, `python attack/test_tuning.py` and `python attack/build.py --check` from the repository root. Replay positive and negative events in the target console before deployment. See the [AI guide](AI_ML_AUDIT.md) for AI-specific prerequisites.
 
 ## Directory Structure
 
@@ -109,14 +117,22 @@ detection-rules-repo/
 ├── google-secops-yaral/   # 830 Google SecOps YARA-L 2.0 rules (.yaral)
 ├── sigma-rules/           # 830 Sigma YAML rules (.yml)
 ├── crowdstrike-cql/       # 344 CrowdStrike Falcon CQL queries (.cql)
-└── sentinelone-dv/        # 344 SentinelOne Deep Visibility queries (.s1ql)
+├── sentinelone-dv/        # 344 SentinelOne Deep Visibility queries (.s1ql)
+├── mde-kql/               # 344 Defender Advanced Hunting queries
+├── splunk-spl/            # 830 SPL queries
+├── sentinel-kql/          # 830 Sentinel queries
+├── elastic-eql/           # 830 ES|QL queries
+├── qradar-aql/            # 830 AQL queries
+└── translations/          # compiler, field map, index, reducer and tests
 ```
 
 ## Conventions
-- **Feasibility-First Placement:** Cloud control-plane, firewall/proxy/DNS, WAF, IdP, email-gateway, and aggregation rules live in SIEM + Sigma; host/endpoint-observable behaviors also include CrowdStrike CQL and SentinelOne Deep Visibility queries.
+- **Feasibility-First Placement:** Cloud control-plane, firewall/proxy/DNS, WAF, IdP, email-gateway, and aggregation rules live in SIEM + Sigma; host/endpoint-observable behaviors also include CrowdStrike CQL, Defender Advanced Hunting and SentinelOne Deep Visibility queries.
 - **MITRE ATT&CK & Metrics:** Includes both single-event/correlation rules and `match`/`outcome` aggregation rules (`count`, `count_distinct`, `sum`, `avg`, `min`, `max`, `stddev`).
 
 ## Coverage by Category
+
+The Google SecOps counts also apply to Splunk, Sentinel, Elastic and QRadar. Defender counts match the Falcon and SentinelOne columns.
 
 | Category | Google SecOps (`.yaral`) | Sigma (`.yml`) | CrowdStrike (`.cql`) | SentinelOne (`.s1ql`) |
 | :--- | :---: | :---: | :---: | :---: |

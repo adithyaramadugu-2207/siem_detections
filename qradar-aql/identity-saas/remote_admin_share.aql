@@ -1,12 +1,3 @@
--- Source YARA-L: google-secops-yaral/identity-saas/remote_admin_share.yaral
--- Severity: HIGH | MITRE ATT&CK: T1021.002 | Placement: SIEM Only
--- Description: One actor accesses administrative shares on five systems.
-
-SELECT username, UNIQUECOUNT("DestinationHost") AS metric_val
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = '5140'
-  AND UTF8(payload) IMATCHES '.*\\(ADMIN|C)\$.*'
-  AND "DestinationHost" != ''
-GROUP BY username
-HAVING metric_val >= 5
-LAST 10 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^WINEVTLOG$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^5140$).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:\\(ADMIN|C)\$).*')) AND (("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*'))))

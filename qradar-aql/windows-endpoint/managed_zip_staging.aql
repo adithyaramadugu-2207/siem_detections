@@ -1,11 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/managed_zip_staging.yaral
--- Severity: HIGH | MITRE ATT&CK: T1560.002 | Placement: SIEM + EDR
--- Description: PowerShell references managed library archive creation and public storage.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
-  AND "CommandLine" IMATCHES '.*System\.IO\.Compression\.ZipFile.*'
-  AND "CommandLine" IMATCHES '.*CreateFromDirectory.*'
-  AND "CommandLine" IMATCHES '.*\\Users\\Public.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'windows.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:\\powershell\.exe$).*')) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:System\.IO\.Compression\.ZipFile).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:CreateFromDirectory).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:\\Users\\Public).*')))))

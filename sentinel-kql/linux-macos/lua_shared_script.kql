@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/lua_shared_script.yaral
-// Severity: HIGH | MITRE ATT&CK: T1059.011 | Placement: SIEM + EDR
-// Description: Lua references a script in shared memory.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])lua$")
-| where (ProcessCommandLine matches regex @"(?i)\s+\/dev\")
-| where (ProcessCommandLine matches regex @"(?i)\.lua")
-| project TimeGenerated, DeviceName
+// Family: lua_shared_script
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "linux.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)/lua$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) /dev/shm/")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\.lua")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

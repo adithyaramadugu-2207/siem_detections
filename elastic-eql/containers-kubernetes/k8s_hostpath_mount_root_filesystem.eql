@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/containers-kubernetes/k8s_hostpath_mount_root_filesystem.yaral
-// Severity: HIGH | MITRE ATT&CK: T1611 | Placement: SIEM Only
-// Description: Pod Created Mounting Sensitive HostPath (/etc, /var/run/docker.sock)
-
-// Elastic KQL
-observer.product: /Kubernetes|EKS|GKE|AKS/ AND message: /(hostPath|docker\.sock|containerd\.sock)/
+FROM dac-normalized-*
+| GROK d_metadata_id """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)Kubernetes|EKS|GKE|AKS)"""
+| GROK d_metadata_description """(?<hit2>(?i)(hostPath|docker\.sock|containerd\.sock))"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

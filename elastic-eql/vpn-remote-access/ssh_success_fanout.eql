@@ -1,9 +1,9 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/ssh_success_fanout.yaral
-// Severity: HIGH | MITRE ATT&CK: T1021.004 | Placement: SIEM Only
-// Description: One source and account log in successfully to six SSH servers in five minutes.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-network_traffic.flow*
-| WHERE (service.name RLIKE "(?i).*^(ssh|sshd|openssh)$.*") AND event.outcome == "ALLOW" AND destination.domain != ""
-| STATS metric_val = COUNT_DISTINCT(destination.domain) BY source.ip, bucket = DATE_TRUNC(5 minutes, @timestamp)
-| WHERE metric_val >= 6
+FROM dac-normalized-*
+| GROK d_target_user_userid """(?<hit0>.+)"""
+| GROK d_principal_ip """(?<hit1>.+)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^USER_LOGIN$)"""
+| GROK d_target_application """(?<hit3>(?i)^(ssh|sshd|openssh)$)"""
+| GROK d_security_result_action """(?<hit4>(?i)^ALLOW$)"""
+| GROK d_target_hostname """(?<hit5>.+)"""
+| WHERE (d_source == "udm.normalized" AND (((d_target_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_ip IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_application IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_hostname IS NOT NULL) AND (hit5 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

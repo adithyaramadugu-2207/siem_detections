@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/web-proxy/proxy_one_way_tasking.yaral
-// Severity: HIGH | MITRE ATT&CK: T1102.003 | Placement: SIEM Only
-// Description: A client repeatedly retrieves a confirmed tasking resource on a public service without observed writes to that service.
-
-index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
-| where signature_id="ServiceReadWindow" AND match(_raw, "(?i)^([5-9]|10)$") AND search("confirmed_tasking") AND search("0") AND search("true")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="proxy.proxy_windows" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^ServiceReadWindow$")) AND (isnotnull(d_role) AND match(d_role, "(?i)^confirmed_tasking$")) AND (isnotnull(d_otherrequests) AND match(d_otherrequests, "(?i)^0$")) AND (isnotnull(d_repeatedreads) AND match(d_repeatedreads, "(?i)^true$")) AND (isnotnull(d_activeminutes) AND match(d_activeminutes, "^([5-9]|10)$")) AND (isnotnull(d_client) AND match(d_client, ".+")) AND (isnotnull(d_service) AND match(d_service, ".+"))))
+| table _time d_source d_body

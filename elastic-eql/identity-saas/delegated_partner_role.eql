@@ -1,6 +1,13 @@
-// Source YARA-L: google-secops-yaral/identity-saas/delegated_partner_role.yaral
-// Severity: HIGH | MITRE ATT&CK: T1199 | Placement: SIEM Only
-// Description: A delegated partner identity grants a privileged role in a protected customer tenant.
-
-// Elastic KQL
-event.code: "Add member to role" AND event.outcome: "ALLOW"
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_target_administrative_domain """(?<hit1>.+)"""
+| GROK d_target_user_userid """(?<hit2>.+)"""
+| GROK d_ref_entra_directory_audit """(?<hit3>(?i)^true$)"""
+| GROK d_metadata_product_event_type """(?<hit4>^Add member to role$)"""
+| GROK d_security_result_action """(?<hit5>(?i)^ALLOW$)"""
+| GROK d_ref_delegated_partner_tenants """(?<hit6>(?i)^true$)"""
+| GROK d_ref_managed_customer_tenants """(?<hit7>(?i)^true$)"""
+| GROK d_ref_protected_directory_roles """(?<hit8>(?i)^true$)"""
+| GROK d_ref_authorized_partner_role_managers """(?<hit9>(?i)^false$)"""
+| WHERE (d_source == "udm.normalized" AND ((d_ref_authorized_partner_role_managers IS NOT NULL) AND (d_ref_delegated_partner_tenants IS NOT NULL) AND (d_ref_entra_directory_audit IS NOT NULL) AND (d_ref_managed_customer_tenants IS NOT NULL) AND (d_ref_protected_directory_roles IS NOT NULL) AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_target_administrative_domain IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_user_userid IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_entra_directory_audit IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_ref_delegated_partner_tenants IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_ref_managed_customer_tenants IS NOT NULL) AND (hit7 IS NOT NULL)) AND NOT (((d_principal_administrative_domain IS NOT NULL) AND (d_target_administrative_domain IS NOT NULL) AND d_principal_administrative_domain == d_target_administrative_domain)) AND ((d_ref_protected_directory_roles IS NOT NULL) AND (hit8 IS NOT NULL)) AND ((d_ref_authorized_partner_role_managers IS NOT NULL) AND (hit9 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/mail_sender_twenty_distinct_recipients.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: One mail sender reaches at least 20 distinct recipient addresses in ten minutes. Review recipient domains and message content for phishing. Bulk distribution can be legitimate.
-
-// Elastic KQL
-observer.product: /Office 365|M365|Exchange|Google Workspace/ AND event.code: "Send"
+FROM dac-normalized-*
+| GROK d_target_user_email_addresses """(?<hit0>.+)"""
+| GROK d_principal_user_userid """(?<hit1>.+)"""
+| GROK d_metadata_product_name """(?<hit2>(?i)Office 365|M365|Exchange|Google Workspace)"""
+| GROK d_metadata_product_event_type """(?<hit3>^Send$)"""
+| WHERE (d_source == "udm.normalized" AND (((d_target_user_email_addresses IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_user_userid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

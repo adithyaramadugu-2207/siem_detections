@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/traffic_mirror_session.yaral
-// Severity: HIGH | MITRE ATT&CK: T1020.001 | Placement: SIEM Only
-// Description: An unapproved principal creates an EC2 traffic mirror session.
-
-AWSCloudTrail
-| where Application =~ "ec2.amazonaws.com"
-| where EventID =~ "CreateTrafficMirrorSession"
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, AccountName
+// Family: traffic_mirror_session
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.network_mirror_operators"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["target.resource.name"])) and (tostring(evt["target.resource.name"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^AWS_CLOUDTRAIL$")) and (isnotempty(tostring(evt["target.application"])) and (tostring(evt["target.application"]) matches regex @"^ec2\.amazonaws\.com$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^CreateTrafficMirrorSession$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["ref.network_mirror_operators"])) and (tostring(evt["ref.network_mirror_operators"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

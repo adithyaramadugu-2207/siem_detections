@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/web-proxy/proxy_unauthorized_relay_volume.yaral
-// Severity: HIGH | MITRE ATT&CK: T1496.002 | Placement: SIEM Only
-// Description: A client sustains high bidirectional traffic to a confirmed residential proxy relay without authorization.
-
-// Elastic EQL
-network where event.code == "RelayTrafficWindow" and (AdditionalExtensions regex "(?i).*^([5-9]|10)$.*") and AdditionalExtensions == "residential_relay" and AdditionalExtensions == "unapproved" and AdditionalExtensions == "high"
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^RelayTrafficWindow$)"""
+| GROK d_role """(?<hit1>(?i)^residential_relay$)"""
+| GROK d_approval """(?<hit2>(?i)^unapproved$)"""
+| GROK d_bidirectionalvolume """(?<hit3>(?i)^high$)"""
+| GROK d_activeminutes """(?<hit4>^([5-9]|10)$)"""
+| GROK d_client """(?<hit5>.+)"""
+| GROK d_service """(?<hit6>.+)"""
+| WHERE (d_source == "proxy.proxy_windows" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_role IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_approval IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_bidirectionalvolume IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_activeminutes IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_client IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_service IS NOT NULL) AND (hit6 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

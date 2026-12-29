@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/virtualization/esxi_unapproved_vib.yaral
-// Severity: HIGH | MITRE ATT&CK: T1505.006 | Placement: SIEM Only
-// Description: A protected ESXi host installs a VIB outside the approved inventory through a verification override.
-
-CommonSecurityLog
-| where DeviceAction =~ "ALLOW"
-| where (SHA256 matches regex @"(?i)^[a-f0-9]{64}$")
-| project TimeGenerated, RemoteComputerName
+// Family: esxi_unapproved_vib
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "virtualization.audit" and (isnotempty(tostring(evt["ref.approved_vib_sha256"])) and isnotempty(tostring(evt["ref.completed_vib_signature_overrides"])) and isnotempty(tostring(evt["ref.protected_esxi_hosts"])) and isnotempty(tostring(evt["ref.vsphere_lifecycle_sources"])) and ((isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["ref.vsphere_lifecycle_sources"])) and (tostring(evt["ref.vsphere_lifecycle_sources"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.completed_vib_signature_overrides"])) and (tostring(evt["ref.completed_vib_signature_overrides"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.protected_esxi_hosts"])) and (tostring(evt["ref.protected_esxi_hosts"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.approved_vib_sha256"])) and (tostring(evt["ref.approved_vib_sha256"]) matches regex @"(?i)^false$")) and (isnotempty(tostring(evt["target.file.sha256"])) and (tostring(evt["target.file.sha256"]) matches regex @"^[a-f0-9]{64}$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

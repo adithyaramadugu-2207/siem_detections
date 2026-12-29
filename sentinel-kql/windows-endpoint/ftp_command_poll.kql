@@ -1,12 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/ftp_command_poll.yaral
-// Severity: HIGH | MITRE ATT&CK: T1071.002 | Placement: SIEM + EDR
-// Description: PowerShell references FTP downloads and uploads alongside dynamic execution and a sleep interval.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)ftp:\")
-| where (ProcessCommandLine matches regex @"(?i)DownloadString")
-| where (ProcessCommandLine matches regex @"(?i)Invoke-Expression")
-| where (ProcessCommandLine matches regex @"(?i)UploadString")
-| where (ProcessCommandLine matches regex @"(?i)Start-Sleep")
-| project TimeGenerated, DeviceName
+// Family: ftp_command_poll
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\powershell\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)ftp://")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)DownloadString")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Invoke-Expression")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)UploadString")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Start-Sleep")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

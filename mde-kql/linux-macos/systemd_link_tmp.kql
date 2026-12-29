@@ -1,8 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/systemd_link_tmp.yaral
-// Severity: HIGH | MITRE ATT&CK: T1543.002 | Placement: SIEM + EDR
-// Description: Systemd links a service unit from temporary storage.
-
+// Family: systemd_link_tmp
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])systemctl$")
-| where (ProcessCommandLine matches regex @"(?i)link .*\/tmp\/.*\.service")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])systemctl$") and (ProcessCommandLine matches regex @"(?i)link .*/tmp/.*\.service"))

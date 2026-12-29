@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_output_unsafe_sink_allowed.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: An application permits model output to reach an execution sink despite a failed validation check.
-
-CommonSecurityLog
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, DeviceProduct
+// Family: ai_output_unsafe_sink_allowed
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.ai_gateway_products"])) and isnotempty(tostring(evt["ref.ai_unsafe_sink_rules"])) and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.ai_gateway_products"])) and (tostring(evt["ref.ai_gateway_products"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.ai_unsafe_sink_rules"])) and (tostring(evt["ref.ai_unsafe_sink_rules"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

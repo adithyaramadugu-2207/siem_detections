@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/protected_ptrace_write.yaral
-// Severity: HIGH | MITRE ATT&CK: T1055.008 | Placement: SIEM Only
-// Description: A temporary Linux executable successfully writes into a protected process with ptrace.
-
-DeviceProcessEvents
-| where (InitiatingProcessFolderPath matches regex @"(?i)^\/(tmp|var\/tmp|dev\/shm)\/.+")
-| project TimeGenerated, DeviceName
+// Family: protected_ptrace_write
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.linux_trace_sensors"])) and isnotempty(tostring(evt["ref.protected_linux_service_images"])) and isnotempty(tostring(evt["ref.successful_ptrace_poke_operations"])) and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["target.process.product_specific_process_id"])) and (tostring(evt["target.process.product_specific_process_id"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.linux_trace_sensors"])) and (tostring(evt["ref.linux_trace_sensors"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.successful_ptrace_poke_operations"])) and (tostring(evt["ref.successful_ptrace_poke_operations"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"^/(tmp|var/tmp|dev/shm)/.+")) and (isnotempty(tostring(evt["ref.protected_linux_service_images"])) and (tostring(evt["ref.protected_linux_service_images"]) matches regex @"(?i)^true$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

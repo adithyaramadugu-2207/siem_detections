@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/identity-saas/adcs_esc1_san_impersonation_cert_request.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1649 | Placement: SIEM Only
-// Description: AD CS request or issuance with subject alternative names.
-
-// Elastic KQL
-event.code: /^(4886|4887)$/ AND message: /(SAN:|Subject Alternative Name|szOID_SUBJECT_ALT_NAME2|upn=)/
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_product_event_type """(?<hit1>^(4886|4887)$)"""
+| GROK d_metadata_description """(?<hit2>(?i)(SAN:|Subject Alternative Name|szOID_SUBJECT_ALT_NAME2|upn=))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

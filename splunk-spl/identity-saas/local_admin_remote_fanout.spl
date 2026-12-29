@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/identity-saas/local_admin_remote_fanout.yaral
-// Severity: HIGH | MITRE ATT&CK: T1078.003 | Placement: SIEM Only
-// Description: One client successfully uses local administrator identities on three member computers in five minutes.
-
-index=wineventlog sourcetype="WinEventLog:Security"
-| where signature_id="4624" AND match(_raw, "(?i)^LogonType=(3|10) AccountScope=Local IsAdmin=true$") AND target_user!=""
-| bin _time span=5m
-| stats dc(dest) as metric_val by _time, src_ip
-| where metric_val >= 3
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND (isnotnull(d_ref_admin_management_ips) AND isnotnull(d_ref_windows_member_hosts) AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^WINEVTLOG$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^4624$")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "^LogonType=(3|10) AccountScope=Local IsAdmin=true$")) AND (isnotnull(d_ref_windows_member_hosts) AND match(d_ref_windows_member_hosts, "(?i)^true$")) AND (isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_ref_admin_management_ips) AND match(d_ref_admin_management_ips, "(?i)^false$")))))
+| table _time d_source d_body

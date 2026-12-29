@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/cisco_fmc_auth_bypass_rce.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: cisco fmc auth bypass rce
-
-CommonSecurityLog
-| where DeviceVendor =~ "Cisco"
-| where (DeviceProduct matches regex @"(?i)Firepower|FMC|Secure Firewall Management Center")
-| where CommunicationDirection =~ "OUTBOUND"
-| project TimeGenerated, RemoteComputerName
+// Candidates only. Run events.py finish cisco_fmc_auth_bypass_rce
+// Family: cisco_fmc_auth_bypass_rce
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.vendor_name"])) and (tostring(evt["metadata.vendor_name"]) matches regex @"^Cisco$")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Firepower|FMC|Secure Firewall Management Center")) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$"))))) or (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_CREATION$")) or ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^OUTBOUND$")))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,10 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/domain_manager_override.yaral
--- Severity: HIGH | MITRE ATT&CK: T1574.014 | Placement: SIEM + EDR
--- Description: Environment utility persists a machine-wide .NET domain manager assembly override.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])setx\.exe$.*'
-  AND "CommandLine" IMATCHES '.*APPDOMAIN_MANAGER_ASM.*'
-  AND "CommandLine" IMATCHES '.*\s+\/M.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) AND (("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:(^|[\\/])setx\.exe$).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:APPDOMAIN_MANAGER_ASM).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:\s+/M).*'))))

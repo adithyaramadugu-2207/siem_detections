@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/systemd_link_tmp.yaral
-// Severity: HIGH | MITRE ATT&CK: T1543.002 | Placement: SIEM + EDR
-// Description: Systemd links a service unit from temporary storage.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])systemctl$")
-| where (ProcessCommandLine matches regex @"(?i)link .*\/tmp\/.*\.service")
-| project TimeGenerated, DeviceName
+// Family: systemd_link_tmp
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])systemctl$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)link .*/tmp/.*\.service"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

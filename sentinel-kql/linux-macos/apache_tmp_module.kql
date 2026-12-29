@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/apache_tmp_module.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1505 | Placement: SIEM + EDR
-// Description: Apache startup arguments reference a temporary shared object in a module directive.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|\/)httpd$")
-| where (ProcessCommandLine matches regex @"(?i)LoadModule ")
-| where (ProcessCommandLine matches regex @"(?i) -C")
-| where (ProcessCommandLine matches regex @"(?i) \")
-| where (ProcessCommandLine matches regex @"(?i)\.so")
-| project TimeGenerated, DeviceName
+// Family: apache_tmp_module
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "linux.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)/httpd$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) -C")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)LoadModule ")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) /tmp/")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\.so")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

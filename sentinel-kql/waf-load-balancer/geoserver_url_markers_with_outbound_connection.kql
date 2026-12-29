@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/geoserver_url_markers_with_outbound_connection.yaral
-// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
-// Description: GeoServer request markers coincide with an outbound connection on the same host. Review the request and network destination within 15 minutes to assess possible injection.
-
-CommonSecurityLog
-| where (RequestURL matches regex @"(?i)(\/geoserver\/.*(GetFeatureById|ENTITY|file:\/\/|;\/|\.\.\/))")
-| where CommunicationDirection =~ "OUTBOUND"
-| project TimeGenerated, RemoteComputerName
+// Candidates only. Run events.py finish geoserver_url_markers_with_outbound_connection
+// Family: geoserver_url_markers_with_outbound_connection
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @"(?i)(/geoserver/.*(GetFeatureById|ENTITY|file://|;/|\.\./))")))) or (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^OUTBOUND$")) and not((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 53)) and not((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 123)))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

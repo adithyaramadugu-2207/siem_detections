@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/privileged_applescript_temp.yaral
-// Severity: HIGH | MITRE ATT&CK: T1548.004 | Placement: SIEM + EDR
-// Description: AppleScript requests administrator privileges for a shell action referencing a temporary path.
-
+// Family: privileged_applescript_temp
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])osascript$")
-| where (ProcessCommandLine matches regex @"(?i)do\s+shell\s+script")
-| where (ProcessCommandLine matches regex @"(?i)with\s+administrator\s+privileges")
-| where (ProcessCommandLine matches regex @"(?i)\")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])osascript$") and (ProcessCommandLine matches regex @"(?i)do\s+shell\s+script") and (ProcessCommandLine matches regex @"(?i)with\s+administrator\s+privileges") and (ProcessCommandLine matches regex @"(?i)/tmp/"))

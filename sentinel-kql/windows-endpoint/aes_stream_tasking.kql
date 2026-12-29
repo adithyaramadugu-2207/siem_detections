@@ -1,13 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/aes_stream_tasking.yaral
-// Severity: HIGH | MITRE ATT&CK: T1573.001 | Placement: SIEM + EDR
-// Description: PowerShell references TCP communication and AES transforms alongside dynamic evaluation.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)TcpClient")
-| where (ProcessCommandLine matches regex @"(?i)GetStream")
-| where (ProcessCommandLine matches regex @"(?i)Aes\]::Create")
-| where (ProcessCommandLine matches regex @"(?i)CreateDecryptor")
-| where (ProcessCommandLine matches regex @"(?i)CreateEncryptor")
-| where (ProcessCommandLine matches regex @"(?i)Invoke-Expression")
-| project TimeGenerated, DeviceName
+// Family: aes_stream_tasking
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\powershell\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)TcpClient")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)GetStream")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Aes\]::Create")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)CreateDecryptor")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)CreateEncryptor")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Invoke-Expression")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

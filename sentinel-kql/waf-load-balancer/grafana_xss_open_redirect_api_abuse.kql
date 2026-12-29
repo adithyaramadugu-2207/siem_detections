@@ -1,11 +1,6 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/grafana_xss_open_redirect_api_abuse.yaral
-// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
-// Description: Grafana suspicious URL followed by key or account creation or dashboard access. Investigate as partial evidence. Check shared proxies and dashboard automation. Verify the session and API result.
-
-CommonSecurityLog
-| where (RequestURL matches regex @"(?i)\/(public|render)\/.*(<script|%3cscript|javascript:|redirect=https?(:|%3a))")
-| where RequestMethod =~ "POST"
-| where (RequestURL matches regex @"(?i)^[^?#]*\/api\/(auth\/keys|serviceaccounts(\/[0-9]+\/tokens)?)\/?([?#]|$)")
-| where RequestMethod =~ "GET"
-| where (RequestURL matches regex @"(?i)^[^?#]*\/api\/dashboards\/(uid|db)\/[^\/?#]+")
-| project TimeGenerated, RemoteComputerName
+// Candidates only. Run events.py finish grafana_xss_open_redirect_api_abuse
+// Family: grafana_xss_open_redirect_api_abuse
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm" and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @"(?i)/(public|render)/.*(<script|%3cscript|javascript:|redirect=https?(:|%3a))")))) or (SourceKey == "udm" and (((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and ((isnotempty(tostring(evt["network.http.response_code"])) and tolong(tostring(evt["network.http.response_code"])) == 200) or (isnotempty(tostring(evt["network.http.response_code"])) and tolong(tostring(evt["network.http.response_code"])) == 201))) and (((isnotempty(tostring(evt["network.http.method"])) and (tostring(evt["network.http.method"]) matches regex @"(?i)^POST$")) and (isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @"(?i)^[^?#]*/api/(auth/keys|serviceaccounts(/[0-9]+/tokens)?)/?([?#]|$)"))) or ((isnotempty(tostring(evt["network.http.method"])) and (tostring(evt["network.http.method"]) matches regex @"(?i)^GET$")) and (isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @"(?i)^[^?#]*/api/dashboards/(uid|db)/[^/?#]+")))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

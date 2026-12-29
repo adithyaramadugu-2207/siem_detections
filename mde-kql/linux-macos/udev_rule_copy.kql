@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/udev_rule_copy.yaral
-// Severity: HIGH | MITRE ATT&CK: T1546.017 | Placement: SIEM + EDR
-// Description: Linux copy references a temporary file and a udev rule directory.
-
+// Family: udev_rule_copy
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])cp$")
-| where (ProcessCommandLine matches regex @"(?i)\")
-| where (ProcessCommandLine matches regex @"(?i)\.rules")
-| where (ProcessCommandLine matches regex @"(?i)\/etc\/udev\/rules\.d")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])cp$") and (ProcessCommandLine matches regex @"(?i)/tmp/") and (ProcessCommandLine matches regex @"(?i)\.rules") and (ProcessCommandLine matches regex @"(?i)/etc/udev/rules\.d"))

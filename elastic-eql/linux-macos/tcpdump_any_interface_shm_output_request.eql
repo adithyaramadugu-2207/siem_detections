@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/linux-macos/tcpdump_any_interface_shm_output_request.yaral
-// Severity: HIGH | MITRE ATT&CK: T1040 | Placement: SIEM + EDR
-// Description: tcpdump requests capture on all interfaces with an output path under /dev/shm. Check for an actual capture file and authorized diagnostics.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])tcpdump$.*") and (process.command_line regex "(?i).*\s+-i\s+any\s+.*") and (process.command_line regex "(?i).*\s+-w\s+.*") and (process.command_line regex "(?i).*\/dev\.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)/tcpdump$)"""
+| GROK d_commandline """(?<hit1>(?i) -i any )"""
+| GROK d_commandline """(?<hit2>(?i) -w )"""
+| GROK d_commandline """(?<hit3>(?i)/dev/shm/)"""
+| WHERE (d_source == "linux.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

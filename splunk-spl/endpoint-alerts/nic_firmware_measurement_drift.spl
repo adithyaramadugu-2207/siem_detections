@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/nic_firmware_measurement_drift.yaral
-// Severity: HIGH | MITRE ATT&CK: T1542.002 | Placement: SIEM Only
-// Description: An authenticated NIC firmware measurement differs from the approved reference for its exact hardware and release.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where signature_id="ComponentMeasurement" AND search("NIC") AND search("verified") AND search("firmware") AND search("exact_release") AND search("mismatch") AND search("unapproved") AND match(dest, "(?i).+") AND match(object, "(?i).+")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="hardware.spdm" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^ComponentMeasurement$")) AND (isnotnull(d_componenttype) AND match(d_componenttype, "(?i)^NIC$")) AND (isnotnull(d_evidenceverification) AND match(d_evidenceverification, "(?i)^verified$")) AND (isnotnull(d_measurementtype) AND match(d_measurementtype, "(?i)^firmware$")) AND (isnotnull(d_referencescope) AND match(d_referencescope, "(?i)^exact_release$")) AND (isnotnull(d_digestcomparison) AND match(d_digestcomparison, "(?i)^mismatch$")) AND (isnotnull(d_changeapproval) AND match(d_changeapproval, "(?i)^unapproved$")) AND (isnotnull(d_devicename) AND match(d_devicename, ".+")) AND (isnotnull(d_componentid) AND match(d_componentid, ".+"))))
+| table _time d_source d_body

@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/win_lolbin_certutil_bitsadmin_download.yaral
-// Severity: HIGH | MITRE ATT&CK: T1105, T1140 | Placement: SIEM + EDR
-// Description: LOLBin Remote Download via Certutil or Bitsadmin
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(certutil|bitsadmin)\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)(-urlcache|-decode|\/transfer|http)")
-| project TimeGenerated, DeviceName
+// Family: win_lolbin_certutil_bitsadmin_download
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(certutil|bitsadmin)\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)(-urlcache|-decode|/transfer|http)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

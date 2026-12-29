@@ -1,8 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/downloaded_help_topic.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1218.001 | Placement: SIEM + EDR
-// Description: HTML Help opens an embedded topic in a downloaded archive.
-
+// Family: downloaded_help_topic
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])hh\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\\Downloads\\")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\hh.exe") and ((ProcessCommandLine contains "\\Downloads\\") and (ProcessCommandLine contains ".chm::/")))

@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/win_scheduled_task_or_service_persistence.yaral
-// Severity: HIGH | MITRE ATT&CK: T1053.005, T1543.003 | Placement: SIEM + EDR
-// Description: Scheduled Task or Service Persistence in User Path
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(schtasks|sc)\.exe$.*") and (process.command_line regex "(?i).*(\/create|create\s+).*\\(Users|Temp|ProgramData|AppData)\\.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(schtasks|sc)\.exe$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)(/create|create\s+).*\\(Users|Temp|ProgramData|AppData)\\)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

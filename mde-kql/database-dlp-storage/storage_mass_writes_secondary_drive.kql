@@ -1,8 +1,11 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/storage_mass_writes_secondary_drive.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM + EDR
-// Description: storage mass writes secondary drive
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)^[E-Z]:\\")
-| summarize MetricVal = count() by DeviceName, bin(TimeGenerated, 15m)
-| where MetricVal >= 50
+// Family: storage_mass_writes_secondary_drive
+let hits = materialize(
+DeviceFileEvents
+| where ActionType in ("FileCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)^[E-Z]:\\"))
+| project Timestamp, DeviceId, DeviceName, ReportId);
+hits
+| join kind=inner (hits | project DeviceId, Prior=Timestamp) on DeviceId
+| where Prior <= Timestamp and Prior > Timestamp - 15m
+| summarize Attempts=count() by Timestamp, DeviceId, DeviceName, ReportId
+| where Attempts >= 50

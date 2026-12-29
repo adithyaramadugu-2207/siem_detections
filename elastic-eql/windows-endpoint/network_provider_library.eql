@@ -1,6 +1,13 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/network_provider_library.yaral
-// Severity: HIGH | MITRE ATT&CK: T1556.008 | Placement: SIEM + EDR
-// Description: A network provider library path is set under a user profile.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])reg\.exe$.*") and (process.command_line regex "(?i).*\s+add\s+.*") and (process.command_line regex "(?i).*\\Services\\.*") and (process.command_line regex "(?i).*\\NetworkProvider.*") and (process.command_line regex "(?i).*\/v\s+ProviderPath.*") and (process.command_line regex "(?i).*\s+\/d\s+.*") and (process.command_line regex "(?i).*\\Users\\.*") and (process.command_line regex "(?i).*\.dll\b.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])reg\.exe$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)\s+add\s+)"""
+| GROK d_target_process_command_line """(?<hit4>(?i)\\Services\\)"""
+| GROK d_target_process_command_line """(?<hit5>(?i)\\NetworkProvider)"""
+| GROK d_target_process_command_line """(?<hit6>(?i)/v\s+ProviderPath)"""
+| GROK d_target_process_command_line """(?<hit7>(?i)\s+/d\s+)"""
+| GROK d_target_process_command_line """(?<hit8>(?i)\\Users\\)"""
+| GROK d_target_process_command_line """(?<hit9>(?i)\.dll\b)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit8 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit9 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,10 +1,6 @@
-// Source YARA-L: google-secops-yaral/network-firewall/east_west_scan.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1046 | Placement: SIEM Only
-// Description: A source reaches 25 distinct destinations on management port 5985.
-
-CommonSecurityLog
-| where (DeviceProduct matches regex @"(?i)(Firewall|FortiGate|PAN-OS)")
-| where (AdditionalExtensions matches regex @"(?i)east[- ]west")
-| where DstIpAddr !~ ""
-| summarize MetricVal = dcount(DstIpAddr) by SrcIpAddr, bin(TimeGenerated, 5m)
-| where MetricVal >= 25
+// Candidates only. Run events.py finish east_west_scan
+// Family: east_west_scan
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 5985) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)(Firewall|FortiGate|PAN-OS)")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)east[- ]west")) and (isnotempty(tostring(evt["target.ip"])) and (tostring(evt["target.ip"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

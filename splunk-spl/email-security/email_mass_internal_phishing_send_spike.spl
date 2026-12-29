@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/email-security/email_mass_internal_phishing_send_spike.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1534 | Placement: SIEM Only
-// Description: High-Volume Outbound/Internal Email Spike From Single User
-
-index=* (sourcetype="fortimail:*" OR sourcetype="o365:reporting:messagetrace" OR sourcetype="proofpoint:*")
-| where match(product, "(?i)Office 365|M365|Exchange|Gmail") AND signature_id="Send"
-| bin _time span=15m
-| stats count as metric_val by _time, user
-| where metric_val >= 50
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Office 365|M365|Exchange|Gmail")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^Send$"))))
+| table _time d_source d_body

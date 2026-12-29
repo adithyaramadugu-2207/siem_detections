@@ -1,10 +1,3 @@
--- Source YARA-L: google-secops-yaral/metrics-aggregations/unix_discovery_admin_utility_launch_burst.yaral
--- Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
--- Description: One Unix host launches discovery or administration utilities at least 12 times across four or more paths. Review the ten-minute sequence against system inventory and maintenance jobs.
-
-SELECT LOGSOURCENAME(logsourceid), COUNT(*) AS metric_val
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*\/(id|whoami|uname|sudo|find|ss|netstat|ip|ps|env|cat)$.*'
-GROUP BY LOGSOURCENAME(logsourceid)
-HAVING metric_val >= 12
-LAST 10 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" MATCHES '.*(?:.+).*')) AND (("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) AND (("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" MATCHES '.*(?:/(id|whoami|uname|sudo|find|ss|netstat|ip|ps|env|cat)$).*'))))

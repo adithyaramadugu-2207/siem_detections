@@ -1,6 +1,5 @@
-// Source YARA-L: google-secops-yaral/threat-intel/ioc_proxy_host.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: ioc proxy host
-
-CommonSecurityLog
-| project TimeGenerated, id
+// Family: ioc_proxy_host
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.malicious_domains"])) and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["ref.malicious_domains"])) and (tostring(evt["ref.malicious_domains"]) matches regex @"(?i)^true$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

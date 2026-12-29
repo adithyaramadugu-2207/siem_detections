@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/vnc_jump_fanout.yaral
-// Severity: HIGH | MITRE ATT&CK: T1021.005 | Placement: SIEM Only
-// Description: One account opens VNC sessions to three protected hosts through a remote access gateway in five minutes.
-
-CommonSecurityLog
-| where DeviceAction =~ "ALLOW"
-| summarize MetricVal = dcount(RemoteComputerName) by AccountName, bin(TimeGenerated, 5m)
-| where MetricVal >= 3
+// Candidates only. Run events.py finish vnc_jump_fanout
+// Family: vnc_jump_fanout
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.established_vnc_sessions"])) and isnotempty(tostring(evt["ref.protected_vnc_hosts"])) and isnotempty(tostring(evt["ref.remote_access_brokers"])) and isnotempty(tostring(evt["ref.vnc_support_staff"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.remote_access_brokers"])) and (tostring(evt["ref.remote_access_brokers"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.established_vnc_sessions"])) and (tostring(evt["ref.established_vnc_sessions"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["ref.vnc_support_staff"])) and (tostring(evt["ref.vnc_support_staff"]) matches regex @"(?i)^false$")) and (isnotempty(tostring(evt["ref.protected_vnc_hosts"])) and (tostring(evt["ref.protected_vnc_hosts"]) matches regex @"(?i)^true$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,9 +1,8 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/successful_login_after_multi_ip_blocks.yaral
-// Severity: CRITICAL | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: Successful login follows at least 20 blocked logins from two or more IPs for one account. Check for shared gateways and account recovery within the one-hour window.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-*
-| WHERE event.outcome == "BLOCK" AND event.outcome == "ALLOW"
-| STATS metric_val = COUNT(*) BY user.target.name, bucket = DATE_TRUNC(1 hours, @timestamp)
-| WHERE metric_val >= 20
+FROM dac-normalized-*
+| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_target_user_userid """(?<hit1>.+)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^USER_LOGIN$)"""
+| GROK d_security_result_action """(?<hit3>(?i)^BLOCK$)"""
+| GROK d_security_result_action """(?<hit4>(?i)^ALLOW$)"""
+| WHERE ((d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_target_user_userid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit3 IS NOT NULL)))) OR (d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_target_user_userid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit4 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

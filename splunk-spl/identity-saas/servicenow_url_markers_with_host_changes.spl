@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/identity-saas/servicenow_url_markers_with_host_changes.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: ServiceNow URL markers coincide with user, group or settings changes on the same host. The 15-minute correlation links the host. Check whether the HTTP client caused the change.
-
-index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
-| where match(url, "(?i)(sys\.scripts\.do|\/api\/now\/|Glide|reflection)") AND match(product, "(?i)ServiceNow")
-| bin _time span=15m
-| stats count as event_count values(_raw) as samples by _time, src_ip
-| where event_count >= 2
+index=detections sourcetype=dac:normalized
+| where ((d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)(sys\\.scripts\\.do|/api/now/|Glide|reflection)")))) OR (d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)ServiceNow")) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_RESOURCE_UPDATE_CONTENT$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^GROUP_MODIFICATION$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^SETTING_MODIFICATION$"))))))
+| table _time d_source d_body

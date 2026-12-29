@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/root_access.yaral
-// Severity: HIGH | MITRE ATT&CK: T1078.004 | Placement: SIEM Only
-// Description: CloudTrail records successful root console access.
-
-AWSCloudTrail
-| where EventID =~ "ConsoleLogin"
-| where (AccountName matches regex @"(?i)^arn:[^:]+:iam::[0-9]{12}:root$")
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, AccountName
+// Family: root_access
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^AWS_CLOUDTRAIL$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^ConsoleLogin$")) and (isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @"(?i)^arn:[^:]+:iam::[0-9]{12}:root$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

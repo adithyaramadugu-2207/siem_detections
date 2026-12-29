@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/cloud_guardduty_or_security_center_disabled.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1685 | Placement: SIEM Only
-// Description: Cloud Threat Detection Service (GuardDuty/Defender/SCC) Disabled
-
-// Elastic KQL
-observer.vendor: /Amazon|Microsoft|Google/ AND event.code: /(DeleteDetector|DisableDetector|DisassociateFromMasterAccount|SecurityCenterDisable)/
+FROM dac-normalized-*
+| GROK d_metadata_id """(?<hit0>.+)"""
+| GROK d_metadata_vendor_name """(?<hit1>(?i)Amazon|Microsoft|Google)"""
+| GROK d_metadata_product_event_type """(?<hit2>(?i)(DeleteDetector|DisableDetector|DisassociateFromMasterAccount|SecurityCenterDisable))"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_vendor_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

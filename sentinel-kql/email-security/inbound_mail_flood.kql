@@ -1,11 +1,6 @@
-// Source YARA-L: google-secops-yaral/email-security/inbound_mail_flood.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1667 | Placement: SIEM Only
-// Description: A mailbox receives at least 150 distinct inbound messages from 50 senders in five minutes.
-
-CommonSecurityLog
-| where CommunicationDirection =~ "INBOUND"
-| where DeviceAction =~ "ALLOW"
-| where from !~ ""
-| where mail_id !~ ""
-| summarize MetricVal = dcount(mail_id) by to, bin(TimeGenerated, 5m)
-| where MetricVal >= 150
+// Candidates only. Run events.py finish inbound_mail_flood
+// Family: inbound_mail_flood
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.inbound_delivery_gateways"])) and ((isnotempty(tostring(evt["network.email.to"])) and (tostring(evt["network.email.to"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^EMAIL_TRANSACTION$")) and (isnotempty(tostring(evt["ref.inbound_delivery_gateways"])) and (tostring(evt["ref.inbound_delivery_gateways"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^INBOUND$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["network.email.from"])) and (tostring(evt["network.email.from"]) matches regex @".+")) and (isnotempty(tostring(evt["network.email.mail_id"])) and (tostring(evt["network.email.mail_id"]) matches regex @".+")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

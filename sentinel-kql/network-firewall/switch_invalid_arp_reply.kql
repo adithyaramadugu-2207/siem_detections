@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/network-firewall/switch_invalid_arp_reply.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1557.002 | Placement: SIEM Only
-// Description: Dynamic ARP inspection rejects a reply that conflicts with the switch binding database.
-
-CommonSecurityLog
-| where DeviceVendor =~ "Cisco"
-| where EventID =~ "SW_DAI-4-DHCP_SNOOPING_DENY"
-| where AdditionalExtensions !~ ""
-| where (AdditionalExtensions matches regex @"(?i)Invalid\s+ARPs\s+\(Rep\)")
-| project TimeGenerated, DeviceName
+// Family: switch_invalid_arp_reply
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "cisco.ios" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^SW_DAI-4-DHCP_SNOOPING_DENY$")) and (isnotempty(tostring(evt["Message"])) and (tostring(evt["Message"]) matches regex @"(?i)Invalid ARPs \(Rep\)")) and isnotempty(tostring(evt["Interface"]))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

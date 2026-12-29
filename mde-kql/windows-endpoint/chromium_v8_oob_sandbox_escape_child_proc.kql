@@ -1,8 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/chromium_v8_oob_sandbox_escape_child_proc.yaral
-// Severity: HIGH | MITRE ATT&CK: T1203 | Placement: SIEM + EDR
-// Description: Chromium browser launches a shell, script host or transfer utility. Investigate as partial evidence. Verify browser automation, developer tooling and registered application handlers.
-
+// Family: chromium_v8_oob_sandbox_escape_child_proc
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])(cmd\.exe|powershell\.exe|pwsh\.exe|mshta\.exe|rundll32\.exe|wscript\.exe|sh|bash|curl)$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)(^|[\\\/])(chrome\.exe|msedge\.exe|brave\.exe|chrome|msedge|brave)$")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)(^|[\\/])(chrome\.exe|msedge\.exe|brave\.exe|chrome|msedge|brave)$") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])(cmd\.exe|powershell\.exe|pwsh\.exe|mshta\.exe|rundll32\.exe|wscript\.exe|sh|bash|curl)$"))

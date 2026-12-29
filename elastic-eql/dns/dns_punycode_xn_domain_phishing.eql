@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/dns/dns_punycode_xn_domain_phishing.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: DNS Query to Punycode (xn--) Homograph Domain
-
-// Elastic EQL
-dns where (dns.question.name regex "(?i).*(^|\.)xn--.*")
+FROM dac-normalized-*
+| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^NETWORK_DNS$)"""
+| GROK d_network_dns_questions_name """(?<hit2>(?i)(^|\.)xn--)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_network_dns_questions_name IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

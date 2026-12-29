@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/linux_temp_or_home_parent_root_shell_or_python.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1059 | Placement: SIEM + EDR
-// Description: A process under a temporary or home directory launches a Linux shell or Python as root. Verify parent privileges and how the child obtained root access.
-
-DeviceProcessEvents
-| where (InitiatingProcessFolderPath matches regex @"(?i)^\/(tmp|dev\/shm|var\")
-| where (InitiatingProcessFolderPath matches regex @"(?i)(sudo|su|pkexec)$")
-| where TargetUserName =~ "root"
-| where (FolderPath matches regex @"(?i)\/(sh|bash|dash|zsh|python3?)$")
-| project TimeGenerated, DeviceName
+// Family: linux_temp_or_home_parent_root_shell_or_python
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"^/(tmp|dev/shm|var/tmp|home)/")) and not((isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(sudo|su|pkexec)$"))) and (isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @"^root$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"/(sh|bash|dash|zsh|python3?)$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

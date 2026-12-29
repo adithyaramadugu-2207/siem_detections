@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/secrets-pam/pam_dual_control_disabled.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: pam dual control disabled
-
-// Elastic KQL
-message: /(disable.*dual control|dual control.*disabled)/
+FROM dac-normalized-*
+| GROK d_metadata_id """(?<hit0>.+)"""
+| GROK d_metadata_log_type """(?<hit1>(?i)^CYBERARK_PAM$)"""
+| GROK d_metadata_description """(?<hit2>(?i)(disable.*dual control|dual control.*disabled))"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

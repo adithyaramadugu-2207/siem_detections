@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/identity-saas/domain_federation_change.yaral
-// Severity: HIGH | MITRE ATT&CK: T1556.007 | Placement: SIEM Only
-// Description: An unexpected administrator changes federation settings on a protected domain.
-
-index=* (sourcetype="okta:*" OR sourcetype="azure:aad:*" OR sourcetype="WinEventLog:Security")
-| where signature_id="Set federation settings on domain" AND action="ALLOW"
-| table _time, administrative_domain, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND (isnotnull(d_ref_entra_directory_audit) AND isnotnull(d_ref_federation_change_operators) AND isnotnull(d_ref_protected_federated_domains) AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_target_administrative_domain) AND match(d_target_administrative_domain, ".+")) AND (isnotnull(d_ref_entra_directory_audit) AND match(d_ref_entra_directory_audit, "(?i)^true$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^Set federation settings on domain$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_ref_protected_federated_domains) AND match(d_ref_protected_federated_domains, "(?i)^true$")) AND (isnotnull(d_ref_federation_change_operators) AND match(d_ref_federation_change_operators, "(?i)^false$")))))
+| table _time d_source d_body

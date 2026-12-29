@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_synthetic_identity_rapid_sensitive_access.yaral
-// Severity: HIGH | MITRE ATT&CK: T1136 | Placement: SIEM Only
-// Description: A newly created user receives permission for a key, privilege or secret operation within 15 minutes of creation.
-
-// Elastic KQL
-event.code: /(^|\.)(CreateAccessKey|CreateServiceAccountKey|AttachUserPolicy|GetSecretValue|AccessSecretVersion)$/ AND event.outcome: "ALLOW"
+FROM dac-normalized-*
+| GROK d_target_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^USER_CREATION$)"""
+| GROK d_principal_user_userid """(?<hit2>.+)"""
+| GROK d_metadata_product_event_type """(?<hit3>(^|\.)(CreateAccessKey|CreateServiceAccountKey|AttachUserPolicy|GetSecretValue|AccessSecretVersion)$)"""
+| GROK d_security_result_action """(?<hit4>(?i)^ALLOW$)"""
+| WHERE ((d_source == "udm.normalized" AND (((d_target_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)))) OR (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit4 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

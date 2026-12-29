@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/linux-macos/ssh_private_key_stage.yaral
-// Severity: HIGH | MITRE ATT&CK: T1552.004 | Placement: SIEM + EDR
-// Description: The SSH private key path is copied to temporary storage.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])cp$.*") and (process.command_line regex "(?i).*\/\.ssh\/id_rsa\s.*") and (process.command_line regex "(?i).*\s\.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])cp$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)/\.ssh/id_rsa\s)"""
+| GROK d_target_process_command_line """(?<hit4>(?i)\s/tmp/)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit4 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,13 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/shell_exit_trap.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1546.005 | Placement: SIEM + EDR
-// Description: Bash command text references an HTTPS download, a temporary path and an exit trap.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])bash$")
-| where (ProcessCommandLine matches regex @"(?i)\s+-c\s+")
-| where (ProcessCommandLine matches regex @"(?i)\btrap\s+")
-| where (ProcessCommandLine matches regex @"(?i)\")
-| where (ProcessCommandLine matches regex @"(?i)curl\s+")
-| where (ProcessCommandLine matches regex @"(?i)https:\")
-| where (ProcessCommandLine matches regex @"(?i)\sEXIT\b")
-| project TimeGenerated, DeviceName
+// Family: shell_exit_trap
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])bash$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\s+-c\s+")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\btrap\s+")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)/tmp/")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)curl\s+")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)https://")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\sEXIT\b"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

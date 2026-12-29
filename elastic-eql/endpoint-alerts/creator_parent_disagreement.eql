@@ -1,6 +1,13 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/creator_parent_disagreement.yaral
-// Severity: HIGH | MITRE ATT&CK: T1134.004 | Placement: SIEM Only
-// Description: A script host creates a shell with an independently reported, different trusted parent.
-
-// Elastic KQL
-NOT product_specific_process_id: "" AND process.parent.executable: /\\(wscript|cscript|mshta)\.exe$/ AND process.executable: /\\(powershell|cmd|pwsh)\.exe$/ AND NOT product_specific_process_id: "" AND process.parent.executable: /\\(explorer|services|winlogon)\.exe$/
+FROM dac-normalized-*
+| GROK d_target_process_product_specific_process_id """(?<hit0>.+)"""
+| GROK d_principal_hostname """(?<hit1>.+)"""
+| GROK d_ref_kernel_creator_sensors """(?<hit2>(?i)^true$)"""
+| GROK d_ref_actual_creator_events """(?<hit3>(?i)^true$)"""
+| GROK d_principal_process_product_specific_process_id """(?<hit4>.+)"""
+| GROK d_principal_process_file_full_path """(?<hit5>(?i)\\(wscript|cscript|mshta)\.exe$)"""
+| GROK d_target_process_file_full_path """(?<hit6>(?i)\\(powershell|cmd|pwsh)\.exe$)"""
+| GROK d_ref_assigned_parent_sensors """(?<hit7>(?i)^true$)"""
+| GROK d_ref_assigned_parent_events """(?<hit8>(?i)^true$)"""
+| GROK d_principal_process_file_full_path """(?<hit9>(?i)\\(explorer|services|winlogon)\.exe$)"""
+| WHERE ((d_source == "udm.normalized" AND ((d_ref_actual_creator_events IS NOT NULL) AND (d_ref_kernel_creator_sensors IS NOT NULL) AND (((d_target_process_product_specific_process_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_hostname IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_kernel_creator_sensors IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_actual_creator_events IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_principal_process_product_specific_process_id IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_principal_process_file_full_path IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit6 IS NOT NULL))))) OR (d_source == "udm.normalized" AND ((d_ref_assigned_parent_events IS NOT NULL) AND (d_ref_assigned_parent_sensors IS NOT NULL) AND (((d_target_process_product_specific_process_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_hostname IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_assigned_parent_sensors IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_ref_assigned_parent_events IS NOT NULL) AND (hit8 IS NOT NULL)) AND ((d_principal_process_product_specific_process_id IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_principal_process_file_full_path IS NOT NULL) AND (hit9 IS NOT NULL))))))
+| KEEP @timestamp, d_source, d_body

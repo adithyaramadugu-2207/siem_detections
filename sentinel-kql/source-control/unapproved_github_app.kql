@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/source-control/unapproved_github_app.yaral
-// Severity: HIGH | MITRE ATT&CK: T1671 | Placement: SIEM Only
-// Description: An unexpected actor installs an unapproved GitHub App in a protected organization.
-
-CommonSecurityLog
-| where EventID =~ "integration_installation.create"
-| project TimeGenerated, administrative_domain
+// Family: unapproved_github_app
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.approved_github_app_ids"])) and isnotempty(tostring(evt["ref.github_integration_admins"])) and isnotempty(tostring(evt["ref.github_org_audit_sources"])) and isnotempty(tostring(evt["ref.protected_github_orgs"])) and ((isnotempty(tostring(evt["target.resource.name"])) and (tostring(evt["target.resource.name"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["target.administrative_domain"])) and (tostring(evt["target.administrative_domain"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.github_org_audit_sources"])) and (tostring(evt["ref.github_org_audit_sources"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^integration_installation\.create$")) and (isnotempty(tostring(evt["ref.protected_github_orgs"])) and (tostring(evt["ref.protected_github_orgs"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.approved_github_app_ids"])) and (tostring(evt["ref.approved_github_app_ids"]) matches regex @"(?i)^false$")) and (isnotempty(tostring(evt["ref.github_integration_admins"])) and (tostring(evt["ref.github_integration_admins"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

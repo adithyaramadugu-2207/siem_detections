@@ -1,7 +1,7 @@
-// Source YARA-L: google-secops-yaral/linux-macos/macos_launchagent_launchdaemon_persistence.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1543.001, T1543.004 | Placement: SIEM + EDR
-// Description: macOS LaunchAgent or LaunchDaemon Creation
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)\/Library\/(LaunchAgents|LaunchDaemons)\/.*\.plist$")
-| project TimeGenerated, DeviceName
+// Family: macos_launchagent_launchdaemon_persistence
+union (DeviceFileEvents
+| where ActionType in ("FileCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)/Library/(LaunchAgents|LaunchDaemons)/.*\.plist$"))),
+(DeviceFileEvents
+| where ActionType in ("FileModified")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)/Library/(LaunchAgents|LaunchDaemons)/.*\.plist$")))

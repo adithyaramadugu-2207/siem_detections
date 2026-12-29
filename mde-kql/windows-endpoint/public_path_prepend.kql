@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/public_path_prepend.yaral
-// Severity: HIGH | MITRE ATT&CK: T1574.007 | Placement: SIEM + EDR
-// Description: Environment utility places a public user subdirectory first in the machine search path.
-
+// Family: public_path_prepend
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])setx\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\sPATH\s+\"?C:\\Users\\Public\\[^;\"]+;")
-| where (ProcessCommandLine matches regex @"(?i)C:\\Users\\Public")
-| where (ProcessCommandLine matches regex @"(?i)\s+\/M")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])setx\.exe$") and (ProcessCommandLine matches regex @"(?i)\sPATH\s+""?C:\\Users\\Public\\[^;""]+;") and (ProcessCommandLine matches regex @"(?i)C:\\Users\\Public") and (ProcessCommandLine matches regex @"(?i)\s+/M"))

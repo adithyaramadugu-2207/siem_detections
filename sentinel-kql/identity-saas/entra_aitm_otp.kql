@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/identity-saas/entra_aitm_otp.yaral
-// Severity: HIGH | MITRE ATT&CK: T1111 | Placement: SIEM Only
-// Description: Entra flags an attacker in the middle on a successful sign-in with a fresh one-time code challenge.
-
-SigninLogs
-| where EventID =~ "attackerinTheMiddle"
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, TargetUserName
+// Family: entra_aitm_otp
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.entra_enriched_products"])) and isnotempty(tostring(evt["ref.entra_successful_otp_steps"])) and ((isnotempty(tostring(evt["metadata.product_log_id"])) and (tostring(evt["metadata.product_log_id"]) matches regex @".+")) and (isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.entra_enriched_products"])) and (tostring(evt["ref.entra_enriched_products"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)^attackerinTheMiddle$")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["ref.entra_successful_otp_steps"])) and (tostring(evt["ref.entra_successful_otp_steps"]) matches regex @"(?i)^true$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

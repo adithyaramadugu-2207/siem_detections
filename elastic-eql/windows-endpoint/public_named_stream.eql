@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/public_named_stream.yaral
-// Severity: HIGH | MITRE ATT&CK: T1564.004 | Placement: SIEM + EDR
-// Description: PowerShell references a named file stream in shared storage.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*Set-Content.*") and (process.command_line regex "(?i).*\s+-Stream\s+.*") and (process.command_line regex "(?i).*\\Users\\Public.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\powershell\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i)Set-Content)"""
+| GROK d_commandline """(?<hit2>(?i) -Stream )"""
+| GROK d_commandline """(?<hit3>(?i)\\Users\\Public)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

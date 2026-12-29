@@ -1,9 +1,3 @@
--- Source YARA-L: google-secops-yaral/database-dlp-storage/bluetooth_sensitive_transfer.yaral
--- Severity: HIGH | MITRE ATT&CK: T1011.001 | Placement: SIEM Only
--- Description: DLP records a completed sensitive file transfer to an unmanaged Bluetooth receiver.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Action" = 'ALLOW'
-  AND size > 0
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND (("d_ref_completed_bluetooth_sends" IS NOT NULL) AND ("d_ref_sensitive_unmanaged_bluetooth_policies" IS NOT NULL) AND ("d_ref_transfer_dlp_products" IS NOT NULL) AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_target_asset_id" IS NOT NULL) AND ("d_target_asset_id" MATCHES '.*(?:.+).*')) AND (("d_ref_transfer_dlp_products" IS NOT NULL) AND ("d_ref_transfer_dlp_products" IMATCHES '.*(?:^true$).*')) AND (("d_ref_completed_bluetooth_sends" IS NOT NULL) AND ("d_ref_completed_bluetooth_sends" IMATCHES '.*(?:^true$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_ref_sensitive_unmanaged_bluetooth_policies" IS NOT NULL) AND ("d_ref_sensitive_unmanaged_bluetooth_policies" IMATCHES '.*(?:^true$).*')) AND (("d_target_file_size" IS NOT NULL) AND "d_target_file_size" > 0))))

@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/downloaded_console.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1218.014 | Placement: SIEM + EDR
-// Description: Management console receives a downloaded snap-in document.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])mmc\.exe$") AND match(process, "(?i)\\Downloads\\") AND match(process, "(?i)\.msc")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\mmc\\.exe$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i)\\\\Downloads\\\\")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\.msc")))))
+| table _time d_source d_body

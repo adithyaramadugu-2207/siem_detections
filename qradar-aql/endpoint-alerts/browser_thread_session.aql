@@ -1,12 +1,3 @@
--- Source YARA-L: google-secops-yaral/endpoint-alerts/browser_thread_session.yaral
--- Severity: HIGH | MITRE ATT&CK: T1185 | Placement: SIEM Only
--- Description: A temporary executable creates a remote thread in a browser with a recently active authenticated session.
-
--- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 5 MINUTES.
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE session_id != ''
-  AND "EventID" = '8'
-  AND "Image" IMATCHES '.*\\(chrome|msedge|firefox)\.exe$.*'
-  AND "ParentImage" IMATCHES '.*\\(AppData\\Local\\Temp|Windows\\Temp|Users\\Public)\\.+\.exe$.*'
-LAST 5 MINUTES
+WHERE (("d_source" = 'udm.normalized' AND (("d_ref_authenticated_browser_activity" IS NOT NULL) AND ("d_ref_browser_session_collectors" IS NOT NULL) AND ("d_ref_protected_browser_apps" IS NOT NULL) AND ((("d_principal_process_product_specific_process_id" IS NOT NULL) AND ("d_principal_process_product_specific_process_id" MATCHES '.*(?:.+).*')) AND (("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_ref_browser_session_collectors" IS NOT NULL) AND ("d_ref_browser_session_collectors" IMATCHES '.*(?:^true$).*')) AND (("d_ref_authenticated_browser_activity" IS NOT NULL) AND ("d_ref_authenticated_browser_activity" IMATCHES '.*(?:^true$).*')) AND (("d_ref_protected_browser_apps" IS NOT NULL) AND ("d_ref_protected_browser_apps" IMATCHES '.*(?:^true$).*')) AND (("d_network_session_id" IS NOT NULL) AND ("d_network_session_id" MATCHES '.*(?:.+).*'))))) OR ("d_source" = 'udm.normalized' AND (("d_ref_sysmon_enriched_products" IS NOT NULL) AND ((("d_target_process_product_specific_process_id" IS NOT NULL) AND ("d_target_process_product_specific_process_id" MATCHES '.*(?:.+).*')) AND (("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_ref_sysmon_enriched_products" IS NOT NULL) AND ("d_ref_sysmon_enriched_products" IMATCHES '.*(?:^true$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^8$).*')) AND (("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:\\(chrome|msedge|firefox)\.exe$).*')) AND (("d_principal_process_file_full_path" IS NOT NULL) AND ("d_principal_process_file_full_path" IMATCHES '.*(?:\\(AppData\\Local\\Temp|Windows\\Temp|Users\\Public)\\.+\.exe$).*'))))))

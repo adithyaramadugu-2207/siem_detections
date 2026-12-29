@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/script_or_office_remote_thread.yaral
-// Severity: HIGH | MITRE ATT&CK: T1055 | Placement: SIEM + EDR
-// Description: Office or a script host creates a thread in a sensitive Windows process.
-
-DeviceProcessEvents
-| where EventID =~ "8"
-| where (InitiatingProcessFolderPath matches regex @"(?i)(^|[\\\/])(winword|excel|mshta|wscript|cscript|powershell|pwsh)\.exe$")
-| where (FolderPath matches regex @"(?i)(^|[\\\/])(lsass|winlogon|services|svchost|explorer)\.exe$")
-| project TimeGenerated, DeviceName
+// Family: script_or_office_remote_thread
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^WINDOWS_SYSMON$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^8$")) and (isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)(^|[\\/])(winword|excel|mshta|wscript|cscript|powershell|pwsh)\.exe$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])(lsass|winlogon|services|svchost|explorer)\.exe$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

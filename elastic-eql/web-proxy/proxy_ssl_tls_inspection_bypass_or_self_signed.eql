@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/web-proxy/proxy_ssl_tls_inspection_bypass_or_self_signed.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: Outbound HTTPS to Self-Signed or Unverified Certificate
-
-// Elastic EQL
-network where (description regex "(?i).*(self-signed|untrusted_cert|ssl_error).*")
+FROM dac-normalized-*
+| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^NETWORK_HTTP$)"""
+| GROK d_security_result_description """(?<hit2>(?i)(self-signed|untrusted_cert|ssl_error))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_security_result_description IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

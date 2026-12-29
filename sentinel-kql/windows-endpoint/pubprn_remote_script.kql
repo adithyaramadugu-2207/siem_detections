@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/pubprn_remote_script.yaral
-// Severity: HIGH | MITRE ATT&CK: T1216.001 | Placement: SIEM + EDR
-// Description: Printer publishing script references an HTTP script moniker.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])cscript\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)pubprn\.vbs")
-| where (ProcessCommandLine matches regex @"(?i)script:http")
-| project TimeGenerated, DeviceName
+// Family: pubprn_remote_script
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\cscript\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)pubprn\.vbs")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)script:http")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

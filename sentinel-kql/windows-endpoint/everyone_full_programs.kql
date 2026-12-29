@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/everyone_full_programs.yaral
-// Severity: HIGH | MITRE ATT&CK: T1222.001 | Placement: SIEM + EDR
-// Description: Recursive ACL change under Program Files references Everyone and full access.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])icacls\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\/grant")
-| where (ProcessCommandLine matches regex @"(?i)Everyone:F")
-| where (ProcessCommandLine matches regex @"(?i)\/T")
-| where (ProcessCommandLine matches regex @"(?i)\\Program\s+Files")
-| project TimeGenerated, DeviceName
+// Family: everyone_full_programs
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\icacls\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/grant")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Everyone:F")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/T")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\\Program Files")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

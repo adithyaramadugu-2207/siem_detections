@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/cisco_fmc_auth_bypass_rce.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: cisco fmc auth bypass rce
-
-// Elastic KQL
-observer.vendor: "Cisco" AND observer.product: /Firepower|FMC|Secure Firewall Management Center/ AND network.direction: "OUTBOUND"
+FROM dac-normalized-*
+| GROK d_target_hostname """(?<hit0>.+)"""
+| GROK d_metadata_vendor_name """(?<hit1>^Cisco$)"""
+| GROK d_metadata_product_name """(?<hit2>(?i)Firepower|FMC|Secure Firewall Management Center)"""
+| GROK d_metadata_event_type """(?<hit3>(?i)^NETWORK_HTTP$)"""
+| GROK d_metadata_event_type """(?<hit4>(?i)^USER_LOGIN$)"""
+| GROK d_metadata_event_type """(?<hit5>(?i)^USER_CREATION$)"""
+| GROK d_metadata_event_type """(?<hit6>(?i)^NETWORK_CONNECTION$)"""
+| GROK d_network_direction """(?<hit7>(?i)^OUTBOUND$)"""
+| WHERE ((d_source == "udm.normalized" AND (((d_target_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_vendor_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit2 IS NOT NULL)) AND (((d_metadata_event_type IS NOT NULL) AND (hit3 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit4 IS NOT NULL))))) OR (d_source == "udm.normalized" AND (((d_target_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_metadata_event_type IS NOT NULL) AND (hit5 IS NOT NULL)) OR (((d_metadata_event_type IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_network_direction IS NOT NULL) AND (hit7 IS NOT NULL)))))))
+| KEEP @timestamp, d_source, d_body

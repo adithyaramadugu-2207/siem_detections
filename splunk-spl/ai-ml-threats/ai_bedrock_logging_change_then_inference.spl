@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_bedrock_logging_change_then_inference.yaral
-// Severity: HIGH | MITRE ATT&CK: T1685.002 | Placement: SIEM Only
-// Description: A principal changes or removes Bedrock logging configuration then requests inference.
-
-index=*
-| where app="bedrock.amazonaws.com" AND match(signature_id, "(?i)^(PutModelInvocationLoggingConfiguration|DeleteModelInvocationLoggingConfiguration)$") AND app="bedrock.amazonaws.com" AND match(signature_id, "(?i)^(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream)$")
-| bin _time span=15m
-| stats dc(id) as metric_val by _time, user
-| where metric_val >= 1
+index=detections sourcetype=dac:normalized
+| where ((d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^AWS_CLOUDTRAIL$")) AND (isnotnull(d_target_application) AND match(d_target_application, "^bedrock\\.amazonaws\\.com$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^(PutModelInvocationLoggingConfiguration|DeleteModelInvocationLoggingConfiguration)$")))) OR (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^AWS_CLOUDTRAIL$")) AND (isnotnull(d_target_application) AND match(d_target_application, "^bedrock\\.amazonaws\\.com$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream)$")))))
+| table _time d_source d_body

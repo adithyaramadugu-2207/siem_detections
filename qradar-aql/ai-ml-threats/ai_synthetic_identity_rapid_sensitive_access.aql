@@ -1,10 +1,3 @@
--- Source YARA-L: google-secops-yaral/ai-ml-threats/ai_synthetic_identity_rapid_sensitive_access.yaral
--- Severity: HIGH | MITRE ATT&CK: T1136 | Placement: SIEM Only
--- Description: A newly created user receives permission for a key, privilege or secret operation within 15 minutes of creation.
-
--- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 15 MINUTES.
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" IMATCHES '.*(^|\.)(CreateAccessKey|CreateServiceAccountKey|AttachUserPolicy|GetSecretValue|AccessSecretVersion)$.*'
-  AND "Action" = 'ALLOW'
-LAST 15 MINUTES
+WHERE (("d_source" = 'udm.normalized' AND ((("d_target_user_userid" IS NOT NULL) AND ("d_target_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_CREATION$).*')))) OR ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:(^|\.)(CreateAccessKey|CreateServiceAccountKey|AttachUserPolicy|GetSecretValue|AccessSecretVersion)$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')))))

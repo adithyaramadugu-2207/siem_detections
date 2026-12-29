@@ -1,14 +1,5 @@
-// Source YARA-L: google-secops-yaral/containers-kubernetes/ecs_user_malicious_image.yaral
-// Severity: HIGH | MITRE ATT&CK: T1204.003 | Placement: SIEM Only
-// Description: An interactive ECS RunTask request starts a container whose exact image digest has a malicious verdict.
-
-AWSCloudTrail
-| where EventID =~ "EcsContainerStart"
-| where AdditionalExtensions =~ "RunTask"
-| where AdditionalExtensions =~ "interactive_user"
-| where AdditionalExtensions =~ "RUNNING"
-| where AdditionalExtensions =~ "malicious"
-| where (ObjectName matches regex @"(?i).+")
-| where (AccountName matches regex @"(?i).+")
-| where (AdditionalExtensions matches regex @"(?i)^sha256:[a-f0-9]{64}$")
-| project TimeGenerated, ObjectName
+// Family: ecs_user_malicious_image
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "aws.ecs" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^EcsContainerStart$")) and (isnotempty(tostring(evt["ApiAction"])) and (tostring(evt["ApiAction"]) matches regex @"(?i)^RunTask$")) and (isnotempty(tostring(evt["Initiator"])) and (tostring(evt["Initiator"]) matches regex @"(?i)^interactive_user$")) and (isnotempty(tostring(evt["ContainerStatus"])) and (tostring(evt["ContainerStatus"]) matches regex @"(?i)^RUNNING$")) and (isnotempty(tostring(evt["ImageVerdict"])) and (tostring(evt["ImageVerdict"]) matches regex @"(?i)^malicious$")) and (isnotempty(tostring(evt["TaskArn"])) and (tostring(evt["TaskArn"]) matches regex @".+")) and (isnotempty(tostring(evt["ActorId"])) and (tostring(evt["ActorId"]) matches regex @".+")) and (isnotempty(tostring(evt["ImageDigest"])) and (tostring(evt["ImageDigest"]) matches regex @"^sha256:[a-f0-9]{64}$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

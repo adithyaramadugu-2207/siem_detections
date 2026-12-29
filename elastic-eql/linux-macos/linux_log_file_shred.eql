@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/linux-macos/linux_log_file_shred.yaral
-// Severity: HIGH | MITRE ATT&CK: T1070.004 | Placement: SIEM + EDR
-// Description: Shred requests removal of files under the system log directory.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])shred$.*") and (process.command_line regex "(?i).*\s+-u\s+.*") and (process.command_line regex "(?i).*\/var\.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)/shred$)"""
+| GROK d_commandline """(?<hit1>(?i) -u )"""
+| GROK d_commandline """(?<hit2>(?i)/var/log/)"""
+| WHERE (d_source == "linux.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

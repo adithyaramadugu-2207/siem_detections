@@ -1,12 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/windows_blf_write_and_system_shell.yaral
--- Severity: HIGH | MITRE ATT&CK: T1068 | Placement: SIEM + EDR
--- Description: windows blf write and system shell
-
--- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 5 MINUTES.
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "TargetFilename" IMATCHES '.*\\(Users|Temp|ProgramData)\\.*\.blf$.*'
-  AND username IMATCHES '.*SYSTEM.*'
-  AND username IMATCHES '.*SYSTEM.*'
-  AND "Image" IMATCHES '.*(cmd|powershell|pwsh|rundll32|regsvr32)\.exe$.*'
-LAST 5 MINUTES
+WHERE (("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^FILE_CREATION$).*')) AND (("d_target_file_full_path" IS NOT NULL) AND ("d_target_file_full_path" IMATCHES '.*(?:\\(Users|Temp|ProgramData)\\.*\.blf$).*')) AND NOT ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" IMATCHES '.*(?:SYSTEM).*'))))) OR ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) AND (("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" IMATCHES '.*(?:SYSTEM).*')) AND (("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:(cmd|powershell|pwsh|rundll32|regsvr32)\.exe$).*')))))

@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/apc_memory_markers.yaral
-// Severity: HIGH | MITRE ATT&CK: T1055.004 | Placement: SIEM + EDR
-// Description: PowerShell arguments reference APC queuing together with remote allocation and memory writes.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)QueueUserAPC")
-| where (ProcessCommandLine matches regex @"(?i)VirtualAllocEx")
-| where (ProcessCommandLine matches regex @"(?i)WriteProcessMemory")
-| project TimeGenerated, DeviceName
+// Family: apc_memory_markers
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])powershell\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)QueueUserAPC")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)VirtualAllocEx")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)WriteProcessMemory"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

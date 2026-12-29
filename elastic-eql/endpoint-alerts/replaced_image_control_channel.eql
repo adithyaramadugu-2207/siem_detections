@@ -1,6 +1,14 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/replaced_image_control_channel.yaral
-// Severity: HIGH | MITRE ATT&CK: T1055.012 | Placement: SIEM Only
-// Description: Sysmon reports image replacement before a network sensor identifies a control channel from the same process.
-
-// Elastic KQL
-event.code: "25" AND message: "Image is replaced" AND event.outcome: "ALLOW" AND network.direction: "OUTBOUND" AND source.bytes > 0 AND NOT destination.ip: ""
+FROM dac-normalized-*
+| GROK d_target_process_product_specific_process_id """(?<hit0>.+)"""
+| GROK d_principal_hostname """(?<hit1>.+)"""
+| GROK d_metadata_log_type """(?<hit2>(?i)^WINDOWS_SYSMON$)"""
+| GROK d_metadata_product_event_type """(?<hit3>^25$)"""
+| GROK d_metadata_description """(?<hit4>^Image is replaced$)"""
+| GROK d_principal_process_product_specific_process_id """(?<hit5>.+)"""
+| GROK d_ref_c2_sensor_products """(?<hit6>(?i)^true$)"""
+| GROK d_ref_confirmed_c2_rules """(?<hit7>(?i)^true$)"""
+| GROK d_security_result_action """(?<hit8>(?i)^ALLOW$)"""
+| GROK d_network_direction """(?<hit9>(?i)^OUTBOUND$)"""
+| GROK d_target_ip """(?<hit10>.+)"""
+| WHERE ((d_source == "udm.normalized" AND (((d_target_process_product_specific_process_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_hostname IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit4 IS NOT NULL)))) OR (d_source == "udm.normalized" AND ((d_ref_c2_sensor_products IS NOT NULL) AND (d_ref_confirmed_c2_rules IS NOT NULL) AND (((d_principal_process_product_specific_process_id IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_principal_hostname IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_c2_sensor_products IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_ref_confirmed_c2_rules IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit8 IS NOT NULL)) AND ((d_network_direction IS NOT NULL) AND (hit9 IS NOT NULL)) AND ((d_network_sent_bytes IS NOT NULL) AND TO_LONG(d_network_sent_bytes) > 0) AND ((d_target_ip IS NOT NULL) AND (hit10 IS NOT NULL))))))
+| KEEP @timestamp, d_source, d_body

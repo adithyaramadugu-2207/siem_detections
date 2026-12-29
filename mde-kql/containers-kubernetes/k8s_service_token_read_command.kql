@@ -1,7 +1,4 @@
-// Source YARA-L: google-secops-yaral/containers-kubernetes/k8s_service_token_read_command.yaral
-// Severity: HIGH | MITRE ATT&CK: T1552.001 | Placement: SIEM + EDR
-// Description: k8s service token read command
-
+// Family: k8s_service_token_read_command
 DeviceProcessEvents
-| where (ProcessCommandLine matches regex @"(?i)\b(cat|cp|base64|head|tail)\s+.*\/var\/run\/secrets\/kubernetes\.io\/serviceaccount\/token")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (ProcessCommandLine matches regex @"\b(cat|cp|base64|head|tail)\s+.*/var/run/secrets/kubernetes\.io/serviceaccount/token"))

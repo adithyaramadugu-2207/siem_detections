@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/secrets-pam/vault_retrieval.yaral
-// Severity: HIGH | MITRE ATT&CK: T1555.005 | Placement: SIEM Only
-// Description: One vault user generates ten password retrieval records.
-
-SigninLogs
-| where (AdditionalExtensions matches regex @"(?i)(retrieve|show|view)(d|ed)? (account )?password")
-| summarize MetricVal = dcount(id) by AccountName, bin(TimeGenerated, 5m)
-| where MetricVal >= 10
+// Candidates only. Run events.py finish vault_retrieval
+// Family: vault_retrieval
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^CYBERARK_PAM$")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)(retrieve|show|view)(d|ed)? (account )?password"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

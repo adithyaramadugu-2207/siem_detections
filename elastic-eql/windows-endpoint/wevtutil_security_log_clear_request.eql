@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/wevtutil_security_log_clear_request.yaral
-// Severity: HIGH | MITRE ATT&CK: T1685.005 | Placement: SIEM + EDR
-// Description: Wevtutil arguments request clearing the Windows Security log. Verify the resulting state and review the initiating process and user.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])wevtutil\.exe$.*") and (process.command_line regex "(?i).* cl .*security.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])wevtutil\.exe$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i) cl .*security)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

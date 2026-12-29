@@ -1,13 +1,5 @@
-// Source YARA-L: google-secops-yaral/email-security/mutating_mail_payload.yaral
-// Severity: HIGH | MITRE ATT&CK: T1027.014 | Placement: SIEM Only
-// Description: Delivered variants change executable code while preserving a malicious execution trace.
-
-EmailEvents
-| where EventID =~ "AttachmentCluster"
-| where (product_log_id matches regex @"(?i).+")
-| where AdditionalExtensions =~ "malicious"
-| where AdditionalExtensions =~ "equivalent"
-| where AdditionalExtensions =~ "executable_code"
-| where (AdditionalExtensions matches regex @"(?i)^([3-9]|[1-9][0-9]+)$")
-| where (AdditionalExtensions matches regex @"(?i)^([2-9]|[1-9][0-9]+)$")
-| project TimeGenerated, product_log_id
+// Family: mutating_mail_payload
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "evidence_attachmentcluster" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^AttachmentCluster$")) and (isnotempty(tostring(evt["EvidenceId"])) and (tostring(evt["EvidenceId"]) matches regex @".+")) and (isnotempty(tostring(evt["FamilyVerdict"])) and (tostring(evt["FamilyVerdict"]) matches regex @"(?i)^malicious$")) and (isnotempty(tostring(evt["ExecutionTrace"])) and (tostring(evt["ExecutionTrace"]) matches regex @"(?i)^equivalent$")) and (isnotempty(tostring(evt["ChangedRegion"])) and (tostring(evt["ChangedRegion"]) matches regex @"(?i)^executable_code$")) and (isnotempty(tostring(evt["DistinctBuilds"])) and (tostring(evt["DistinctBuilds"]) matches regex @"^([3-9]|[1-9][0-9]+)$")) and (isnotempty(tostring(evt["DistinctRecipients"])) and (tostring(evt["DistinctRecipients"]) matches regex @"^([2-9]|[1-9][0-9]+)$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

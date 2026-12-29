@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/linux-macos/temporary_resource_fork.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1564.009 | Placement: SIEM + EDR
-// Description: A copy references temporary storage and a macOS resource fork.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])cp$") AND match(process, "(?i)\") AND match(process, "(?i)\/\.\.namedfork\/rsrc")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="macos.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)/cp$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i)/tmp/")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)/\\.\\.namedfork/rsrc")))))
+| table _time d_source d_body

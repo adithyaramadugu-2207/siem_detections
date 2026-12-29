@@ -1,12 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/admin_share_stage.yaral
--- Severity: HIGH | MITRE ATT&CK: T1074.002 | Placement: SIEM + EDR
--- Description: Recursive spreadsheet copy arguments reference documents and a remote public profile.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])robocopy\.exe$.*'
-  AND "CommandLine" IMATCHES '.*\\Documents.*'
-  AND "CommandLine" IMATCHES '.*\\C\$\\Users\\Public.*'
-  AND "CommandLine" IMATCHES '.*\*\.xlsx.*'
-  AND "CommandLine" IMATCHES '.*\s+\/s.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'windows.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:\\robocopy\.exe$).*')) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:\\Documents).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:\\C\$\\Users\\Public).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:\*\.xlsx).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?: /s).*')))))

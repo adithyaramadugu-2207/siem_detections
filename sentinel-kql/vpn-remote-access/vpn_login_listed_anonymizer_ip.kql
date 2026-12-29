@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_login_listed_anonymizer_ip.yaral
-// Severity: HIGH | MITRE ATT&CK: T1133 | Placement: SIEM Only
-// Description: vpn login listed anonymizer ip
-
-CommonSecurityLog
-| where (DeviceProduct matches regex @"(?i)GlobalProtect|NetScaler|AnyConnect|FortiGate|Ivanti")
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, SrcIpAddr
+// Family: vpn_login_listed_anonymizer_ip
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "vpn.authentication" and (isnotempty(tostring(evt["ref.anonymizer_ips"])) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)GlobalProtect|NetScaler|AnyConnect|FortiGate|Ivanti")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["ref.anonymizer_ips"])) and (tostring(evt["ref.anonymizer_ips"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

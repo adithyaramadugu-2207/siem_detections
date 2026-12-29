@@ -1,7 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/defender_preference_or_security_service_commands.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1685 | Placement: SIEM + EDR
-// Description: Command line references Defender preferences or endpoint protection service control. Verify the resulting state and review the initiating process and user.
-
+// Family: defender_preference_or_security_service_commands
 DeviceProcessEvents
-| where (ProcessCommandLine matches regex @"(?i)(Set-MpPreference.*DisableRealtimeMonitoring|Add-MpPreference.*ExclusionPath|sc\s+(stop|delete)\s+(WinDefend|Sense|CSFalconService))")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (ProcessCommandLine matches regex @"(?i)(Set-MpPreference.*DisableRealtimeMonitoring|Add-MpPreference.*ExclusionPath|sc\s+(stop|delete)\s+(WinDefend|Sense|CSFalconService))"))

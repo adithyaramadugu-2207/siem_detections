@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/netsh_helper.yaral
-// Severity: HIGH | MITRE ATT&CK: T1546.007 | Placement: SIEM + EDR
-// Description: Netsh requests registration of a helper library.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])netsh\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)add helper")
-| where (ProcessCommandLine matches regex @"(?i)\.dll")
-| project TimeGenerated, DeviceName
+// Family: netsh_helper
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])netsh\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)add helper")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\.dll"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

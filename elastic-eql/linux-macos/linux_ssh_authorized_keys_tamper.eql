@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/linux-macos/linux_ssh_authorized_keys_tamper.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098.004 | Placement: SIEM + EDR
-// Description: SSH Authorized Keys Modification for Persistence
-
-// Elastic EQL
-process where (file.path regex "(?i).*\.ssh\/authorized_keys$.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^FILE_MODIFICATION$)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^FILE_CREATION$)"""
+| GROK d_target_file_full_path """(?<hit3>(?i)\.ssh/authorized_keys$)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL))) AND ((d_target_file_full_path IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

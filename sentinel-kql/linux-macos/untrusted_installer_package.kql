@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/untrusted_installer_package.yaral
-// Severity: HIGH | MITRE ATT&CK: T1546.016 | Placement: SIEM + EDR
-// Description: Installer utility requests installation of an untrusted temporary package on the macOS system volume.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])installer$")
-| where (ProcessCommandLine matches regex @"(?i)-allowUntrusted")
-| where (ProcessCommandLine matches regex @"(?i)\s-pkg\s+\"?(\/private)?\/tmp\/[^\"]*\.pkg\b")
-| where (ProcessCommandLine matches regex @"(?i)\s-target\s+\/(\s|$)")
-| project TimeGenerated, DeviceName
+// Family: untrusted_installer_package
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])installer$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)-allowUntrusted")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\s-pkg\s+""?(/private)?/tmp/[^""]*\.pkg\b")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)\s-target\s+/(\s|$)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

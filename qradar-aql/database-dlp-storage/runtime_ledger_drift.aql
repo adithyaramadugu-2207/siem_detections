@@ -1,15 +1,3 @@
--- Source YARA-L: google-secops-yaral/database-dlp-storage/runtime_ledger_drift.yaral
--- Severity: HIGH | MITRE ATT&CK: T1565.003 | Placement: SIEM Only
--- Description: A ledger value changes inside a validated transaction before commit without an authorized mutation.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, product_log_id, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'RuntimeInvariant'
-  AND product_log_id IMATCHES '.*.+.*'
-  AND AdditionalExtensions = 'ledger'
-  AND AdditionalExtensions = 'passed'
-  AND AdditionalExtensions = 'false'
-  AND AdditionalExtensions = 'none'
-  AND AdditionalExtensions = 'accepted'
-  AND AdditionalExtensions = 'true'
-LAST 5 MINUTES
+WHERE ("d_source" = 'evidence_runtimeinvariant' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^RuntimeInvariant$).*')) AND (("d_evidenceid" IS NOT NULL) AND ("d_evidenceid" MATCHES '.*(?:.+).*')) AND (("d_objectclass" IS NOT NULL) AND ("d_objectclass" IMATCHES '.*(?:^ledger$).*')) AND (("d_inputvalidation" IS NOT NULL) AND ("d_inputvalidation" IMATCHES '.*(?:^passed$).*')) AND (("d_runtimevaluematch" IS NOT NULL) AND ("d_runtimevaluematch" IMATCHES '.*(?:^false$).*')) AND (("d_authorizedmutation" IS NOT NULL) AND ("d_authorizedmutation" IMATCHES '.*(?:^none$).*')) AND (("d_commitresult" IS NOT NULL) AND ("d_commitresult" IMATCHES '.*(?:^accepted$).*')) AND (("d_revisionmatch" IS NOT NULL) AND ("d_revisionmatch" IMATCHES '.*(?:^true$).*'))))

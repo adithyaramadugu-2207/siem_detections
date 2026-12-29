@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/local_archive_stage.yaral
-// Severity: HIGH | MITRE ATT&CK: T1074.001 | Placement: SIEM + EDR
-// Description: Recursive copy arguments reference user documents and public storage.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])robocopy\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\\Documents")
-| where (ProcessCommandLine matches regex @"(?i)\\Users\\Public\\")
-| where (ProcessCommandLine matches regex @"(?i)\*\.docx")
-| where (ProcessCommandLine matches regex @"(?i)\/s")
-| project TimeGenerated, DeviceName
+// Family: local_archive_stage
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\robocopy\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\\Documents")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\\Users\\Public\\")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\*\.docx")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/s")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

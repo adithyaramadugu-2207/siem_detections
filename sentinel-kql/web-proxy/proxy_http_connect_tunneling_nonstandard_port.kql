@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/web-proxy/proxy_http_connect_tunneling_nonstandard_port.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1572 | Placement: SIEM Only
-// Description: HTTP CONNECT Tunneling to Non-443 Port
-
-CommonSecurityLog
-| where RequestMethod =~ "CONNECT"
-| project TimeGenerated, SrcIpAddr
+// Family: proxy_http_connect_tunneling_nonstandard_port
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["network.http.method"])) and (tostring(evt["network.http.method"]) matches regex @"^CONNECT$")) and not((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 443))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

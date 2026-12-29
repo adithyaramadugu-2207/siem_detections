@@ -1,11 +1,14 @@
-// Description: Detects Office apps or explorer.exe spawning mshta.exe or script interpreters indicative of MSHTML bypass (CVE-2026-21513).
-// CVE: CVE-2026-21513
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-21513
-// MITRE ATT&CK: T1566, T1211, T1204
-// Severity: CRITICAL
+// Description: Office or Explorer launches a script host or utility with URL, HTA or encoded arguments. Investigate as partial evidence. Review login scripts and signed management tools. Check the parent document and child arguments.
+// CVE: No specific CVE mapped
+// Rule name: Office or Explorer launches a script host or utility with URL, HTA or encoded arguments
+// Severity: HIGH
+// MITRE ATT&CK: T1059
+// Enterprise visibility: Partial
+// Prerequisites: Windows process creation with hostname, parent and child images and child command line.
+// Related YARA-L rule: mshtml_office_explorer_spawning_mshta_script
 
 #event_simpleName=ProcessRollup2
 | ParentBaseFileName=/^(winword|excel|powerpnt|outlook|explorer)\.exe$/i
-| ImageFileName=/(mshta|powershell|pwsh|cmd|wscript|cscript|rundll32)\.exe$/i
-| CommandLine=/(http|https|\.hta|javascript:|vbscript:|-enc)/i
-| table([@timestamp, cid, ComputerName, UserName, ParentBaseFileName, ImageFileName, CommandLine])
+| ImageFileName=/(^|[\\\/])(mshta|powershell|pwsh|cmd|wscript|cscript|rundll32)\.exe$/i
+| CommandLine=/https?:\/\/|\.hta\b|javascript:|vbscript:|(^|\s)-(enc|encodedcommand)(\s|:|$)/i
+| table([@timestamp, cid, aid, ComputerName, UserName, ParentBaseFileName, ImageFileName, CommandLine])

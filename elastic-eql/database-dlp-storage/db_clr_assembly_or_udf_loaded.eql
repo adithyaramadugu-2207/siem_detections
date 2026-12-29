@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/db_clr_assembly_or_udf_loaded.yaral
-// Severity: HIGH | MITRE ATT&CK: T1505.001 | Placement: SIEM Only
-// Description: Database Malicious CLR Assembly or Custom UDF Loaded
-
-// Elastic KQL
-observer.product: /SQL Server|MySQL|PostgreSQL/ AND message: /(CREATE ASSEMBLY|CREATE FUNCTION.*SONAME)/
+FROM dac-normalized-*
+| GROK d_metadata_id """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)SQL Server|MySQL|PostgreSQL)"""
+| GROK d_metadata_description """(?<hit2>(?i)(CREATE ASSEMBLY|CREATE FUNCTION.*SONAME))"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

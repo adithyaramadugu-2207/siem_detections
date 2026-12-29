@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/defender_webshell_verdict.yaral
-// Severity: HIGH | MITRE ATT&CK: T1505.003 | Placement: SIEM Only
-// Description: defender webshell verdict
-
-DeviceProcessEvents
-| where (threat_name matches regex @"(?i)webshell")
-| project TimeGenerated, id
+// Family: defender_webshell_verdict
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^MICROSOFT_DEFENDER_ENDPOINT$")) and (isnotempty(tostring(evt["security_result.threat_name"])) and (tostring(evt["security_result.threat_name"]) matches regex @"(?i)webshell"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

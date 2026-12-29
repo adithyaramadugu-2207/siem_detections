@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_local_admin_account_created_on_gateway.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1136.001 | Placement: SIEM Only
-// Description: Local Admin Account Created on VPN/Edge Appliance
-
-CommonSecurityLog
-| where (DeviceProduct matches regex @"(?i)GlobalProtect|NetScaler|ASA|FortiOS|Ivanti|FMC")
-| project TimeGenerated, RemoteComputerName
+// Family: vpn_local_admin_account_created_on_gateway
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)GlobalProtect|NetScaler|ASA|FortiOS|Ivanti|FMC")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_CREATION$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

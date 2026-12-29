@@ -1,12 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/update_task_public.yaral
-// Severity: HIGH | MITRE ATT&CK: T1036.004 | Placement: SIEM + EDR
-// Description: Scheduled task creation references WindowsUpdate and a public profile path.
-
+// Family: update_task_public
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])schtasks\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\/create")
-| where (ProcessCommandLine matches regex @"(?i)\/tn\s+")
-| where (ProcessCommandLine matches regex @"(?i)WindowsUpdate")
-| where (ProcessCommandLine matches regex @"(?i)\/tr\s+")
-| where (ProcessCommandLine matches regex @"(?i)\\Users\\Public")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\schtasks.exe") and ((ProcessCommandLine contains "/create") and (ProcessCommandLine contains "/tn ") and (ProcessCommandLine contains "WindowsUpdate") and (ProcessCommandLine contains "/tr ") and (ProcessCommandLine contains "\\Users\\Public")))

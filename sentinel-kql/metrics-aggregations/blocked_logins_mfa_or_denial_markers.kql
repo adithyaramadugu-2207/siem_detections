@@ -1,10 +1,6 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/blocked_logins_mfa_or_denial_markers.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: One account has eight or more blocked logins with MFA, prompt, denial or timeout text in 15 minutes. Verify the authentication factor before attributing push fatigue.
-
-CommonSecurityLog
-| where (DeviceProduct matches regex @"(?i)Entra|Azure AD|Okta|Duo")
-| where DeviceAction =~ "BLOCK"
-| where (description matches regex @"(?i)(MFA|push|prompt|denied|timeout)")
-| summarize MetricVal = count() by TargetUserName, bin(TimeGenerated, 15m)
-| where MetricVal >= 8
+// Candidates only. Run events.py finish blocked_logins_mfa_or_denial_markers
+// Family: blocked_logins_mfa_or_denial_markers
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Entra|Azure AD|Okta|Duo")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^BLOCK$")) and (isnotempty(tostring(evt["security_result.description"])) and (tostring(evt["security_result.description"]) matches regex @"(?i)(MFA|push|prompt|denied|timeout)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

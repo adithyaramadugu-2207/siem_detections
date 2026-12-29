@@ -1,15 +1,5 @@
-// Source YARA-L: google-secops-yaral/dns/dns_rapid_asn_rotation.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1568.001 | Placement: SIEM Only
-// Description: Short lived DNS answers rotate across many addresses and networks in ten minutes outside known delivery providers.
-
-DnsEvents
-| where EventID =~ "DnsAnswerWindow"
-| where AdditionalExtensions =~ "10m"
-| where AdditionalExtensions =~ "non_cdn"
-| where AdditionalExtensions =~ "A"
-| where (RemoteComputerName matches regex @"(?i).+")
-| where (AdditionalExtensions matches regex @"(?i)^([2-9][0-9]|[1-9][0-9]{2,})$")
-| where (AdditionalExtensions matches regex @"(?i)^([5-9]|[1-9][0-9]+)$")
-| where (AdditionalExtensions matches regex @"(?i)^([1-9]|[1-5][0-9]|60)$")
-| where (AdditionalExtensions matches regex @"(?i)^([4-9]|[1-9][0-9]+)$")
-| project TimeGenerated, RemoteComputerName
+// Family: dns_rapid_asn_rotation
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "dns.resolver_summary" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^DnsAnswerWindow$")) and (isnotempty(tostring(evt["Window"])) and (tostring(evt["Window"]) matches regex @"(?i)^10m$")) and (isnotempty(tostring(evt["ProviderClass"])) and (tostring(evt["ProviderClass"]) matches regex @"(?i)^non_cdn$")) and (isnotempty(tostring(evt["RecordType"])) and (tostring(evt["RecordType"]) matches regex @"(?i)^A$")) and (isnotempty(tostring(evt["QueryName"])) and (tostring(evt["QueryName"]) matches regex @".+")) and (isnotempty(tostring(evt["DistinctIPs"])) and (tostring(evt["DistinctIPs"]) matches regex @"^([2-9][0-9]|[1-9][0-9]{2,})$")) and (isnotempty(tostring(evt["DistinctASNs"])) and (tostring(evt["DistinctASNs"]) matches regex @"^([5-9]|[1-9][0-9]+)$")) and (isnotempty(tostring(evt["MaxTTL"])) and (tostring(evt["MaxTTL"]) matches regex @"^([1-9]|[1-5][0-9]|60)$")) and (isnotempty(tostring(evt["ChangedSets"])) and (tostring(evt["ChangedSets"]) matches regex @"^([4-9]|[1-9][0-9]+)$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

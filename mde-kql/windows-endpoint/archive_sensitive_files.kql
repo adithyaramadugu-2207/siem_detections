@@ -1,11 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/archive_sensitive_files.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1560.001 | Placement: SIEM + EDR
-// Description: 7-Zip requests password protected archive creation involving Documents.
-
+// Family: archive_sensitive_files
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])7z\.exe$")
-| where (ProcessCommandLine matches regex @"(?i) a ")
-| where (ProcessCommandLine matches regex @"(?i) -p")
-| where (ProcessCommandLine matches regex @"(?i)\.7z")
-| where (ProcessCommandLine matches regex @"(?i)Documents")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])7z\.exe$") and (ProcessCommandLine matches regex @"(?i) a ") and (ProcessCommandLine matches regex @"(?i) -p") and (ProcessCommandLine matches regex @"(?i)\.7z") and (ProcessCommandLine matches regex @"(?i)Documents"))

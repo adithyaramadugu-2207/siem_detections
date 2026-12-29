@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/remove_network_profiles.yaral
-// Severity: HIGH | MITRE ATT&CK: T1070.007 | Placement: SIEM + EDR
-// Description: Forced registry deletion targets Windows network profiles.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])reg\.exe$") AND match(process, "(?i)\s+delete\s+") AND match(process, "(?i)NetworkList\\Profiles") AND match(process, "(?i)\s+\/f")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\reg\\.exe$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i) delete ")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)NetworkList\\\\Profiles")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i) /f")))))
+| table _time d_source d_body

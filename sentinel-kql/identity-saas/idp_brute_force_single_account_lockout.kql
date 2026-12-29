@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/identity-saas/idp_brute_force_single_account_lockout.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1110.001 | Placement: SIEM Only
-// Description: Single Account Brute Force / Repeated Lockout
-
-SigninLogs
-| where DeviceAction =~ "BLOCK"
-| summarize MetricVal = count() by TargetUserName, bin(TimeGenerated, 15m)
-| where MetricVal >= 10
+// Candidates only. Run events.py finish idp_brute_force_single_account_lockout
+// Family: idp_brute_force_single_account_lockout
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^BLOCK$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

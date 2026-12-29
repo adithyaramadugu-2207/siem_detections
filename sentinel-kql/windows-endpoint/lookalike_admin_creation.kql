@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/lookalike_admin_creation.yaral
-// Severity: HIGH | MITRE ATT&CK: T1036.010 | Placement: SIEM + EDR
-// Description: PowerShell references creating an administrator lookalike and changing local administrator membership.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)New\-LocalUser")
-| where (ProcessCommandLine matches regex @"(?i)\-Name Administrat0r")
-| where (ProcessCommandLine matches regex @"(?i)Add\-LocalGroupMember")
-| where (ProcessCommandLine matches regex @"(?i)Administrators")
-| project TimeGenerated, DeviceName
+// Family: lookalike_admin_creation
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\powershell\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)New-LocalUser")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)-Name Administrat0r")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Add-LocalGroupMember")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Administrators")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

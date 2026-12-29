@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/byovd_edr_killer_driver_load_user_path.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1543.003 | Placement: SIEM + EDR
-// Description: Detects kernel driver (.sys) loads or service creations from user-writable paths typical of BYOVD EDR-killer kits.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)\\(Users|Temp|ProgramData|AppData)\\.*\.sys$")
-| where (FolderPath matches regex @"(?i)sc\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)(create|config).*type=.*kernel.*\\(Users|Temp|ProgramData)\\")
-| project TimeGenerated, DeviceName
+// Family: byovd_edr_killer_driver_load_user_path
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^FILE_CREATION$")) and (isnotempty(tostring(evt["target.file.full_path"])) and (tostring(evt["target.file.full_path"]) matches regex @"(?i)\\(Users|Temp|ProgramData|AppData)\\.*\.sys$"))) or ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)sc\.exe$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)(create|config).*type=.*kernel.*\\(Users|Temp|ProgramData)\\"))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

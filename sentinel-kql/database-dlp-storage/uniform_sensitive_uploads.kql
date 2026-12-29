@@ -1,11 +1,6 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/uniform_sensitive_uploads.yaral
-// Severity: HIGH | MITRE ATT&CK: T1030 | Placement: SIEM Only
-// Description: One actor delivers at least twelve distinct equal-sized sensitive parts of the same object to an unmanaged site.
-
-CommonSecurityLog
-| where DeviceAction =~ "ALLOW"
-| where SentBytes >= 65536
-| where SentBytes < 1048576
-| where product_log_id !~ ""
-| summarize MetricVal = dcount(product_log_id) by AccountName, bin(TimeGenerated, 10m)
-| where MetricVal >= 12
+// Candidates only. Run events.py finish uniform_sensitive_uploads
+// Family: uniform_sensitive_uploads
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.approved_multipart_hosts"])) and isnotempty(tostring(evt["ref.completed_upload_events"])) and isnotempty(tostring(evt["ref.sensitive_unmanaged_upload_policies"])) and isnotempty(tostring(evt["ref.transfer_dlp_products"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["target.resource.name"])) and (tostring(evt["target.resource.name"]) matches regex @".+")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["network.sent_bytes"])) and tolong(tostring(evt["network.sent_bytes"])) > 0) and (isnotempty(tostring(evt["ref.transfer_dlp_products"])) and (tostring(evt["ref.transfer_dlp_products"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.completed_upload_events"])) and (tostring(evt["ref.completed_upload_events"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.sensitive_unmanaged_upload_policies"])) and (tostring(evt["ref.sensitive_unmanaged_upload_policies"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["ref.approved_multipart_hosts"])) and (tostring(evt["ref.approved_multipart_hosts"]) matches regex @"(?i)^false$")) and (isnotempty(tostring(evt["network.sent_bytes"])) and tolong(tostring(evt["network.sent_bytes"])) >= 65536) and (isnotempty(tostring(evt["network.sent_bytes"])) and tolong(tostring(evt["network.sent_bytes"])) < 1048576) and (isnotempty(tostring(evt["metadata.product_log_id"])) and (tostring(evt["metadata.product_log_id"]) matches regex @".+")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

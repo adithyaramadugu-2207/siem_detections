@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/allowed_injection.yaral
-// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
-// Description: WAF permits an injection pattern on an externally served application.
-
-// Elastic EQL
-network where event.outcome == "ALLOW" and (url.full regex "(?i).*(union(\s|%20|\+)+select|%2e%2e%2f.*etc%2fpasswd).*")
+FROM dac-normalized-*
+| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_target_hostname """(?<hit1>.+)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^NETWORK_HTTP$)"""
+| GROK d_security_result_action """(?<hit3>(?i)^ALLOW$)"""
+| GROK d_target_url """(?<hit4>(?i)(union(\s|%20|\+)+select|%2e%2e%2f.*etc%2fpasswd))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_target_hostname IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_network_http_response_code IS NOT NULL) AND TO_LONG(d_network_http_response_code) == 200) AND ((d_target_url IS NOT NULL) AND (hit4 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

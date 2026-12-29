@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/cloud_discovery_six_api_operations.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1580 | Placement: SIEM Only
-// Description: One cloud identity makes at least 25 discovery calls across six or more API operations in 15 minutes. Review inventory jobs and compare the APIs with the identity's normal scope.
-
-CommonSecurityLog
-| where (DeviceVendor matches regex @"(?i)Amazon|Microsoft|Google")
-| where (EventID matches regex @"(?i)^(List|Describe|Get|Enumerate)")
-| summarize MetricVal = count() by AccountName, bin(TimeGenerated, 15m)
-| where MetricVal >= 25
+// Candidates only. Run events.py finish cloud_discovery_six_api_operations
+// Family: cloud_discovery_six_api_operations
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.vendor_name"])) and (tostring(evt["metadata.vendor_name"]) matches regex @"(?i)Amazon|Microsoft|Google")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)^(List|Describe|Get|Enumerate)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

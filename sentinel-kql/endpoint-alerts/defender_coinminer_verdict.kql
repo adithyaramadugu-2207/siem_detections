@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/defender_coinminer_verdict.yaral
-// Severity: HIGH | MITRE ATT&CK: T1496.001 | Placement: SIEM Only
-// Description: defender coinminer verdict
-
-DeviceProcessEvents
-| where (threat_name matches regex @"(?i)coinminer|cryptominer")
-| project TimeGenerated, id
+// Family: defender_coinminer_verdict
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^MICROSOFT_DEFENDER_ENDPOINT$")) and (isnotempty(tostring(evt["security_result.threat_name"])) and (tostring(evt["security_result.threat_name"]) matches regex @"(?i)coinminer|cryptominer"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/linux-macos/temporary_resource_fork.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1564.009 | Placement: SIEM + EDR
-// Description: A copy references temporary storage and a macOS resource fork.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])cp$.*") and (process.command_line regex "(?i).*\.*") and (process.command_line regex "(?i).*\/\.\.namedfork\/rsrc.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)/cp$)"""
+| GROK d_commandline """(?<hit1>(?i)/tmp/)"""
+| GROK d_commandline """(?<hit2>(?i)/\.\.namedfork/rsrc)"""
+| WHERE (d_source == "macos.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/dlp_mass_file_download_from_sharepoint_gdrive.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1213 | Placement: SIEM Only
-// Description: DLP: Mass File Download From SharePoint / Google Drive
-
-CommonSecurityLog
-| where (DeviceProduct matches regex @"(?i)DLP|Office 365|SharePoint|Google Drive|Netskope")
-| where (EventID matches regex @"(?i)(FileDownloaded|download)")
-| summarize MetricVal = count() by AccountName, bin(TimeGenerated, 15m)
-| where MetricVal >= 50
+// Candidates only. Run events.py finish dlp_mass_file_download_from_sharepoint_gdrive
+// Family: dlp_mass_file_download_from_sharepoint_gdrive
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)DLP|Office 365|SharePoint|Google Drive|Netskope")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)(FileDownloaded|download)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

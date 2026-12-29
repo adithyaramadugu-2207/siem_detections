@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/containers-kubernetes/privileged_restart_container.yaral
-// Severity: HIGH | MITRE ATT&CK: T1543.005 | Placement: SIEM + EDR
-// Description: Container CLI requests a privileged auto-restarting container with the host root mounted.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])docker$") AND match(process, "(?i)\s+run\s+") AND match(process, "(?i)--restart=always") AND match(process, "(?i)--privileged") AND match(process, "(?i)\s(-v\s+|--volume=)\")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(^|[\\\\/])docker$")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)\\s+run\\s+")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)--restart=always")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)--privileged")) AND (isnotnull(d_target_process_command_line) AND match(d_target_process_command_line, "(?i)\\s(-v\\s+|--volume=)/:/"))))
+| table _time d_source d_body

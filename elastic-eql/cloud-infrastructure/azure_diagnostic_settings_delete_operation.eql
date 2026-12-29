@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/azure_diagnostic_settings_delete_operation.yaral
-// Severity: HIGH | MITRE ATT&CK: T1685.002 | Placement: SIEM Only
-// Description: Azure Activity records a diagnostic settings deletion operation. Check the operation result and confirm whether log delivery stopped.
-
-// Elastic KQL
-event.code: /^Microsoft\.Insights\/diagnosticSettings\/delete$/
+FROM dac-normalized-*
+| GROK d_metadata_id """(?<hit0>.+)"""
+| GROK d_metadata_log_type """(?<hit1>(?i)^AZURE_ACTIVITY$)"""
+| GROK d_metadata_product_event_type """(?<hit2>(?i)^Microsoft\.Insights/diagnosticSettings/delete$)"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

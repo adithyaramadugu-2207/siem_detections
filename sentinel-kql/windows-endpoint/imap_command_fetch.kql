@@ -1,12 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/imap_command_fetch.yaral
-// Severity: HIGH | MITRE ATT&CK: T1071.003 | Placement: SIEM + EDR
-// Description: PowerShell combines an IMAP message body fetch with decoding and dynamic execution.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)SslStream")
-| where (ProcessCommandLine matches regex @"(?i) FETCH ")
-| where (ProcessCommandLine matches regex @"(?i)BODY\.PEEK\[")
-| where (ProcessCommandLine matches regex @"(?i)FromBase64String")
-| where (ProcessCommandLine matches regex @"(?i)Invoke-Expression")
-| project TimeGenerated, DeviceName
+// Family: imap_command_fetch
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\powershell\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)SslStream")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) FETCH ")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)BODY\.PEEK\[")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)FromBase64String")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Invoke-Expression")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

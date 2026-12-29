@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/web-proxy/cdn_fronted_request.yaral
-// Severity: HIGH | MITRE ATT&CK: T1090.004 | Placement: SIEM Only
-// Description: A successful CDN request pairs a trusted TLS name with a malicious HTTP authority in a different registered domain.
-
-index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
-| where signature_id="DecryptedCdnRequest" AND search("different_registered_domains") AND search("trusted") AND search("malicious") AND search("false") AND search("2xx") AND match(dest, "(?i)^[a-z0-9.-]+$") AND NOT search("")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="proxy" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^DecryptedCdnRequest$")) AND (isnotnull(d_namerelation) AND match(d_namerelation, "(?i)^different_registered_domains$")) AND (isnotnull(d_snitrust) AND match(d_snitrust, "(?i)^trusted$")) AND (isnotnull(d_authorityverdict) AND match(d_authorityverdict, "(?i)^malicious$")) AND (isnotnull(d_connectionreuse) AND match(d_connectionreuse, "(?i)^false$")) AND (isnotnull(d_statusclass) AND match(d_statusclass, "(?i)^2xx$")) AND (isnotnull(d_authority) AND match(d_authority, "^[a-z0-9.-]+$")) AND (isnotnull(d_clientip) AND match(d_clientip, ".+")) AND (isnotnull(d_sni) AND match(d_sni, ".+"))))
+| table _time d_source d_body

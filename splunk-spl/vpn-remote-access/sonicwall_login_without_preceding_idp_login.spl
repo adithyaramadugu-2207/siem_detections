@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/sonicwall_login_without_preceding_idp_login.yaral
-// Severity: HIGH | MITRE ATT&CK: T1133 | Placement: SIEM Only
-// Description: SonicWall login lacks a matching successful identity provider login in the preceding 15 minutes. Check user identity mapping, local accounts and identity provider log completeness.
-
-index=* (sourcetype="pan:traffic" OR sourcetype="cisco:*" OR sourcetype="netflow")
-| where vendor="SonicWall" AND match(product, "(?i)SonicOS|SSLVPN|Firewall") AND action="ALLOW"
-| bin _time span=15m
-| stats count as event_count values(_raw) as samples by _time, user
-| where event_count >= 2
+index=detections sourcetype=dac:normalized
+| where ((d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_vendor_name) AND match(d_metadata_vendor_name, "^SonicWall$")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)SonicOS|SSLVPN|Firewall")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")))) OR (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Entra|Okta|Azure AD")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")))))
+| table _time d_source d_body

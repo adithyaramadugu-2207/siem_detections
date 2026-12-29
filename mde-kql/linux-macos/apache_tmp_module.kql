@@ -1,11 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/apache_tmp_module.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1505 | Placement: SIEM + EDR
-// Description: Apache startup arguments reference a temporary shared object in a module directive.
-
+// Family: apache_tmp_module
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|\/)httpd$")
-| where (ProcessCommandLine matches regex @"(?i)LoadModule ")
-| where (ProcessCommandLine matches regex @"(?i) -C")
-| where (ProcessCommandLine matches regex @"(?i) \")
-| where (ProcessCommandLine matches regex @"(?i)\.so")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "/httpd") and ((ProcessCommandLine contains " -C") and (ProcessCommandLine contains "LoadModule ") and (ProcessCommandLine contains " /tmp/") and (ProcessCommandLine contains ".so")))

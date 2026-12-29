@@ -1,10 +1,3 @@
--- Source YARA-L: google-secops-yaral/linux-macos/linux_chmod_setid_request_or_sudoers_change.yaral
--- Severity: HIGH | MITRE ATT&CK: T1548.001, T1548.003 | Placement: SIEM + EDR
--- Description: Chmod arguments request set-ID permissions or a sudoers file changes. Verify the resulting state and review the initiating process and user.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*\/chmod$.*'
-  AND "CommandLine" IMATCHES '.*(\+s|u\+s|\s4[0-7]{3}\s).*'
-  AND "TargetFilename" IMATCHES '.*^\/etc\/sudoers.*'
-LAST 15 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^FILE_MODIFICATION$).*'))) AND (((("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:/chmod$).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" MATCHES '.*(?:(\+s|u\+s|\s4[0-7]{3}\s)).*'))) OR (("d_target_file_full_path" IS NOT NULL) AND ("d_target_file_full_path" IMATCHES '.*(?:^/etc/sudoers).*')))))

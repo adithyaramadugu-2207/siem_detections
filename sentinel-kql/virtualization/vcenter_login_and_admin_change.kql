@@ -1,10 +1,6 @@
-// Source YARA-L: google-secops-yaral/virtualization/vcenter_login_and_admin_change.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098 | Placement: SIEM Only
-// Description: vcenter login and admin change
-
-CommonSecurityLog
-| where (DeviceVendor matches regex @"(?i)VMware|Broadcom")
-| where (DeviceProduct matches regex @"(?i)vCenter|vmdir|SSO")
-| where (DeviceVendor matches regex @"(?i)VMware|Broadcom")
-| where (AdditionalExtensions matches regex @"(?i)(Administrators|CAAdmins|vmdir.*add)")
-| project TimeGenerated, RemoteComputerName
+// Candidates only. Run events.py finish vcenter_login_and_admin_change
+// Family: vcenter_login_and_admin_change
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.vendor_name"])) and (tostring(evt["metadata.vendor_name"]) matches regex @"(?i)VMware|Broadcom")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)vCenter|vmdir|SSO")) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^GENERIC_EVENT$"))))) or (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.vendor_name"])) and (tostring(evt["metadata.vendor_name"]) matches regex @"(?i)VMware|Broadcom")) and (((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_CREATION$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^GROUP_MODIFICATION$"))) or (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)(Administrators|CAAdmins|vmdir.*add)"))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

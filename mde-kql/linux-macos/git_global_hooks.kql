@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/git_global_hooks.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1546 | Placement: SIEM + EDR
-// Description: Git references a global hooks directory under /tmp in a configuration command.
-
+// Family: git_global_hooks
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|\/)git$")
-| where (ProcessCommandLine matches regex @"(?i) --global ")
-| where (ProcessCommandLine matches regex @"(?i) config ")
-| where (ProcessCommandLine matches regex @"(?i) core\.hooksPath \")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "/git") and ((ProcessCommandLine contains " config ") and (ProcessCommandLine contains " --global ") and (ProcessCommandLine contains " core.hooksPath /tmp/")))

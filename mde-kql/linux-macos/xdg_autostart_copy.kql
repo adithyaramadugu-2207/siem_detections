@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/xdg_autostart_copy.yaral
-// Severity: HIGH | MITRE ATT&CK: T1547.013 | Placement: SIEM + EDR
-// Description: Linux copy references temporary storage and an XDG autostart entry.
-
+// Family: xdg_autostart_copy
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])cp$")
-| where (ProcessCommandLine matches regex @"(?i)\")
-| where (ProcessCommandLine matches regex @"(?i)\.desktop")
-| where (ProcessCommandLine matches regex @"(?i)\/\.config\/autostart")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])cp$") and (ProcessCommandLine matches regex @"(?i)/tmp/") and (ProcessCommandLine matches regex @"(?i)\.desktop") and (ProcessCommandLine matches regex @"(?i)/\.config/autostart"))

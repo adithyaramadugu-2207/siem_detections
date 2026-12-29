@@ -1,14 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/tcp_symbol_remap.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1132.002 | Placement: SIEM + EDR
-// Description: PowerShell references TCP access and six-bit symbol reconstruction alongside dynamic execution.
-
+// Family: tcp_symbol_remap
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)TcpClient")
-| where (ProcessCommandLine matches regex @"(?i)GetStream")
-| where (ProcessCommandLine matches regex @"(?i)ToCharArray")
-| where (ProcessCommandLine matches regex @"(?i)IndexOf\(")
-| where (ProcessCommandLine matches regex @"(?i) -shl 6")
-| where (ProcessCommandLine matches regex @"(?i) -bor ")
-| where (ProcessCommandLine matches regex @"(?i)Invoke-Expression")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\powershell.exe") and ((ProcessCommandLine contains "TcpClient") and (ProcessCommandLine contains "GetStream") and (ProcessCommandLine contains "ToCharArray") and (ProcessCommandLine contains "IndexOf(") and (ProcessCommandLine contains " -shl 6") and (ProcessCommandLine contains " -bor ") and (ProcessCommandLine contains "Invoke-Expression")))

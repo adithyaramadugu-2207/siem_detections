@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/identity-saas/sid_history_added.yaral
-// Severity: HIGH | MITRE ATT&CK: T1134.005 | Placement: SIEM Only
-// Description: A domain controller reports SID history addition by an actor outside the migration list.
-
-// Elastic KQL
-event.code: "4765"
+FROM dac-normalized-*
+| GROK d_target_user_userid """(?<hit0>.+)"""
+| GROK d_principal_user_userid """(?<hit1>.+)"""
+| GROK d_metadata_log_type """(?<hit2>(?i)^WINEVTLOG$)"""
+| GROK d_metadata_product_event_type """(?<hit3>^4765$)"""
+| GROK d_ref_domain_controllers """(?<hit4>(?i)^true$)"""
+| GROK d_ref_sid_migration_operators """(?<hit5>(?i)^false$)"""
+| WHERE (d_source == "udm.normalized" AND ((d_ref_domain_controllers IS NOT NULL) AND (d_ref_sid_migration_operators IS NOT NULL) AND (((d_target_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_user_userid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_ref_domain_controllers IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_ref_sid_migration_operators IS NOT NULL) AND (hit5 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

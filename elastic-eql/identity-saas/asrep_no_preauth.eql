@@ -1,9 +1,9 @@
-// Source YARA-L: google-secops-yaral/identity-saas/asrep_no_preauth.yaral
-// Severity: HIGH | MITRE ATT&CK: T1558.004 | Placement: SIEM Only
-// Description: One source requests successful Kerberos tickets without preauthentication for three accounts.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-windows.security*
-| WHERE event.code == "4768" AND event.outcome == "ALLOW" AND (message RLIKE "(?i).*\bPreAuthType\s*[:=]\s*(0x)?0+\b.*") AND user.target.name != ""
-| STATS metric_val = COUNT_DISTINCT(user.target.name) BY source.ip, bucket = DATE_TRUNC(10 minutes, @timestamp)
-| WHERE metric_val >= 3
+FROM dac-normalized-*
+| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_metadata_log_type """(?<hit1>(?i)^WINEVTLOG$)"""
+| GROK d_metadata_product_event_type """(?<hit2>^4768$)"""
+| GROK d_security_result_action """(?<hit3>(?i)^ALLOW$)"""
+| GROK d_metadata_description """(?<hit4>(?i)\bPreAuthType\s*[:=]\s*(0x)?0+\b)"""
+| GROK d_target_user_userid """(?<hit5>.+)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_user_userid IS NOT NULL) AND (hit5 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

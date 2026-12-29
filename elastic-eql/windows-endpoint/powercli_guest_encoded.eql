@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/powercli_guest_encoded.yaral
-// Severity: HIGH | MITRE ATT&CK: T1675 | Placement: SIEM + EDR
-// Description: PowerCLI guest execution arguments reference an encoded command.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*Invoke-VMScript.*") and (process.command_line regex "(?i).*-ScriptText.*") and (process.command_line regex "(?i).*-VM\s+.*") and (process.command_line regex "(?i).*EncodedCommand.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\powershell\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i)Invoke-VMScript)"""
+| GROK d_commandline """(?<hit2>(?i)-ScriptText)"""
+| GROK d_commandline """(?<hit3>(?i)-VM )"""
+| GROK d_commandline """(?<hit4>(?i)EncodedCommand)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

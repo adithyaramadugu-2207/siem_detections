@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/linux-macos/temporary_login_item.yaral
-// Severity: HIGH | MITRE ATT&CK: T1547.015 | Placement: SIEM + EDR
-// Description: AppleScript requests a hidden login item referencing temporary storage.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])osascript$.*") and (process.command_line regex "(?i).*make\s+login\s+item.*") and (process.command_line regex "(?i).*\.*") and (process.command_line regex "(?i).*hidden:true.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])osascript$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)make\s+login\s+item)"""
+| GROK d_target_process_command_line """(?<hit4>(?i)/tmp/)"""
+| GROK d_target_process_command_line """(?<hit5>(?i)hidden:true)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit5 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

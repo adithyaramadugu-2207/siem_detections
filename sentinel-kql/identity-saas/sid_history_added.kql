@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/identity-saas/sid_history_added.yaral
-// Severity: HIGH | MITRE ATT&CK: T1134.005 | Placement: SIEM Only
-// Description: A domain controller reports SID history addition by an actor outside the migration list.
-
-SecurityEvent
-| where EventID =~ "4765"
-| project TimeGenerated, AccountName
+// Family: sid_history_added
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.domain_controllers"])) and isnotempty(tostring(evt["ref.sid_migration_operators"])) and ((isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^WINEVTLOG$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^4765$")) and (isnotempty(tostring(evt["ref.domain_controllers"])) and (tostring(evt["ref.domain_controllers"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.sid_migration_operators"])) and (tostring(evt["ref.sid_migration_operators"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

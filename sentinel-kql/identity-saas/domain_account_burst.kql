@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/identity-saas/domain_account_burst.yaral
-// Severity: HIGH | MITRE ATT&CK: T1136.002 | Placement: SIEM Only
-// Description: A single actor creates at least three domain users outside the provisioning workflow.
-
-SecurityEvent
-| where EventID =~ "4720"
-| where TargetUserName !~ ""
-| summarize MetricVal = dcount(TargetUserName) by AccountName, bin(TimeGenerated, 5m)
-| where MetricVal >= 3
+// Candidates only. Run events.py finish domain_account_burst
+// Family: domain_account_burst
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.domain_controllers"])) and isnotempty(tostring(evt["ref.domain_provisioners"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^WINEVTLOG$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^4720$")) and (isnotempty(tostring(evt["ref.domain_controllers"])) and (tostring(evt["ref.domain_controllers"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.domain_provisioners"])) and (tostring(evt["ref.domain_provisioners"]) matches regex @"(?i)^false$")) and (isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

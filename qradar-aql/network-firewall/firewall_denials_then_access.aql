@@ -1,12 +1,3 @@
--- Source YARA-L: google-secops-yaral/network-firewall/firewall_denials_then_access.yaral
--- Severity: MEDIUM | MITRE ATT&CK: T1205.001 | Placement: SIEM Only
--- Description: A previously blocked TCP port is allowed after three other distinct blocked ports in one minute.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
-FROM flows
-WHERE "EventID" = 'FirewallPortSequence'
-  AND AdditionalExtensions = 'ALLOW'
-  AND AdditionalExtensions = 'BLOCK'
-  AND AdditionalExtensions = '3'
-  AND AdditionalExtensions = '60s'
-LAST 5 MINUTES
+SELECT starttime, "d_source", "d_body"
+FROM events
+WHERE ("d_source" = 'firewall.ordered_tcp' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^FirewallPortSequence$).*')) AND (("d_finalaction" IS NOT NULL) AND ("d_finalaction" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_prioraction" IS NOT NULL) AND ("d_prioraction" IMATCHES '.*(?:^BLOCK$).*')) AND (("d_distinctintermediateports" IS NOT NULL) AND ("d_distinctintermediateports" IMATCHES '.*(?:^3$).*')) AND (("d_window" IS NOT NULL) AND ("d_window" IMATCHES '.*(?:^60s$).*')) AND (("d_sourceip" IS NOT NULL) AND ("d_sourceip" MATCHES '.*(?:.+).*')) AND (("d_destinationip" IS NOT NULL) AND ("d_destinationip" MATCHES '.*(?:.+).*')) AND ("d_destinationport" IS NOT NULL)))

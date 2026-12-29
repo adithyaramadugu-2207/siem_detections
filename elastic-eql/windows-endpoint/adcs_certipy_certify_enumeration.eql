@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/adcs_certipy_certify_enumeration.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1649 | Placement: SIEM + EDR
-// Description: Certificate services enumeration or tooling in process arguments.
-
-// Elastic EQL
-process where (process.command_line regex "(?i).*(Certify\.exe|certipy|ForgeCert|certutil.*-template|certutil.*-ca).*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_command_line """(?<hit2>(?i)(Certify\.exe|certipy|ForgeCert|certutil.*-template|certutil.*-ca))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/imap_command_fetch.yaral
-// Severity: HIGH | MITRE ATT&CK: T1071.003 | Placement: SIEM + EDR
-// Description: PowerShell combines an IMAP message body fetch with decoding and dynamic execution.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])powershell\.exe$") AND match(process, "(?i)SslStream") AND match(process, "(?i) FETCH ") AND match(process, "(?i)BODY\.PEEK\[") AND match(process, "(?i)FromBase64String") AND match(process, "(?i)Invoke-Expression")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\powershell\\.exe$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i)SslStream")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i) FETCH ")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)BODY\\.PEEK\\[")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)FromBase64String")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)Invoke-Expression")))))
+| table _time d_source d_body

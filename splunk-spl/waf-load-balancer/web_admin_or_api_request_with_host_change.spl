@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/web_admin_or_api_request_with_host_change.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: HTTP 200 on an admin, API, system or registration path coincides with a change on the same host. Within 15 minutes the host records user creation, group modification or a settings change. Verify Drupal deployment and actor attribution separately.
-
-index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
-| where match(url, "(?i)(\/admin\/|\/jsonapi\/|\/system\/|\/user\/register)")
-| bin _time span=15m
-| stats count as event_count values(_raw) as samples by _time, src_ip
-| where event_count >= 2
+index=detections sourcetype=dac:normalized
+| where ((d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)(/admin/|/jsonapi/|/system/|/user/register)")) AND (isnotnull(d_network_http_response_code) AND tonumber(d_network_http_response_code) = 200))) OR (d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_CREATION$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^GROUP_MODIFICATION$")) OR (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^SETTING_MODIFICATION$"))))))
+| table _time d_source d_body

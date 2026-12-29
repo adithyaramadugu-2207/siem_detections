@@ -1,12 +1,3 @@
--- Source YARA-L: google-secops-yaral/vpn-remote-access/fortinet_account_or_key_event_with_egress.yaral
--- Severity: CRITICAL | MITRE ATT&CK: N/A | Placement: SIEM Only
--- Description: FortiManager or FortiAnalyzer account or key activity coincides with outbound traffic. A login, user creation or matching key or admin log entry shares an IP with an outbound connection within 20 minutes.
-
--- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 20 MINUTES.
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE vendor_name = 'Fortinet'
-  AND product_name IMATCHES '.*FortiManager|FortiAnalyzer.*'
-  AND UTF8(payload) IMATCHES '.*(a_auth_keys\.bak|add admin|authorized_keys).*'
-  AND direction = 'OUTBOUND'
-LAST 20 MINUTES
+WHERE (("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_vendor_name" IS NOT NULL) AND ("d_metadata_vendor_name" MATCHES '.*(?:^Fortinet$).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:FortiManager|FortiAnalyzer).*')) AND (((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_CREATION$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_LOGIN$).*'))) OR (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:(a_auth_keys\.bak|add admin|authorized_keys)).*'))))) OR ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_CONNECTION$).*')) AND (("d_network_direction" IS NOT NULL) AND ("d_network_direction" IMATCHES '.*(?:^OUTBOUND$).*')) AND NOT ((("d_target_port" IS NOT NULL) AND "d_target_port" = 53)) AND NOT ((("d_target_port" IS NOT NULL) AND "d_target_port" = 123)) AND NOT ((("d_target_port" IS NOT NULL) AND "d_target_port" = 514)))))

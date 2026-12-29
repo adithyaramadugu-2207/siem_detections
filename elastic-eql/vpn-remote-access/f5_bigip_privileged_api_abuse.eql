@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/f5_bigip_privileged_api_abuse.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098 | Placement: SIEM Only
-// Description: f5 bigip privileged api abuse
-
-// Elastic KQL
-observer.vendor: "F5" AND observer.product: /BIG-IP|TMOS/ AND url.full: /\/mgmt\/ AND network.direction: "OUTBOUND"
+FROM dac-normalized-*
+| GROK d_target_hostname """(?<hit0>.+)"""
+| GROK d_metadata_vendor_name """(?<hit1>^F5$)"""
+| GROK d_metadata_product_name """(?<hit2>(?i)BIG-IP|TMOS)"""
+| GROK d_target_url """(?<hit3>(?i)/mgmt/tm/)"""
+| GROK d_metadata_event_type """(?<hit4>(?i)^USER_CREATION$)"""
+| GROK d_metadata_event_type """(?<hit5>(?i)^SETTING_MODIFICATION$)"""
+| GROK d_metadata_event_type """(?<hit6>(?i)^NETWORK_CONNECTION$)"""
+| GROK d_network_direction """(?<hit7>(?i)^OUTBOUND$)"""
+| WHERE ((d_source == "udm.normalized" AND (((d_target_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_vendor_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_url IS NOT NULL) AND (hit3 IS NOT NULL)))) OR (d_source == "udm.normalized" AND (((d_target_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((((d_metadata_event_type IS NOT NULL) AND (hit4 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit5 IS NOT NULL))) OR (((d_metadata_event_type IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_network_direction IS NOT NULL) AND (hit7 IS NOT NULL)))))))
+| KEEP @timestamp, d_source, d_body

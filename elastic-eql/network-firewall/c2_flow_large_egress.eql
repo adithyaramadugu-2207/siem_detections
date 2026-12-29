@@ -1,6 +1,12 @@
-// Source YARA-L: google-secops-yaral/network-firewall/c2_flow_large_egress.yaral
-// Severity: HIGH | MITRE ATT&CK: T1041 | Placement: SIEM Only
-// Description: An allowed outbound flow sends at least 10 MiB on a channel independently flagged as C2.
-
-// Elastic EQL
-network where network.direction == "OUTBOUND" and event.outcome == "ALLOW" and source.bytes >= 10485760
+FROM dac-normalized-*
+| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_network_session_id """(?<hit1>.+)"""
+| GROK d_target_ip """(?<hit2>.+)"""
+| GROK d_ref_confirmed_c2_rules """(?<hit3>(?i)^true$)"""
+| GROK d_ref_c2_sensor_products """(?<hit4>(?i)^true$)"""
+| GROK d_metadata_event_type """(?<hit5>(?i)^NETWORK_CONNECTION$)"""
+| GROK d_ref_egress_flow_products """(?<hit6>(?i)^true$)"""
+| GROK d_network_direction """(?<hit7>(?i)^OUTBOUND$)"""
+| GROK d_security_result_action """(?<hit8>(?i)^ALLOW$)"""
+| WHERE ((d_source == "udm.normalized" AND ((d_ref_c2_sensor_products IS NOT NULL) AND (d_ref_confirmed_c2_rules IS NOT NULL) AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_network_session_id IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) > 0) AND ((d_target_ip IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_confirmed_c2_rules IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_ref_c2_sensor_products IS NOT NULL) AND (hit4 IS NOT NULL))))) OR (d_source == "udm.normalized" AND ((d_ref_egress_flow_products IS NOT NULL) AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_network_session_id IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) > 0) AND ((d_target_ip IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_ref_egress_flow_products IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_network_direction IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit8 IS NOT NULL)) AND ((d_network_sent_bytes IS NOT NULL) AND TO_LONG(d_network_sent_bytes) >= 10485760)))))
+| KEEP @timestamp, d_source, d_body

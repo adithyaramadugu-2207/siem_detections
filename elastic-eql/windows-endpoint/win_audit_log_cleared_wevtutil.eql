@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/win_audit_log_cleared_wevtutil.yaral
-// Severity: HIGH | MITRE ATT&CK: T1685.005 | Placement: SIEM + EDR
-// Description: Windows Security/System Event Log Cleared
-
-// Elastic EQL
-process where (process.command_line regex "(?i).*(wevtutil\s+cl|Clear-EventLog|Remove-EventLog).*") and event.code == "1102"
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^SYSTEM_AUDIT_LOG_WIPE$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)(wevtutil\s+cl|Clear-EventLog|Remove-EventLog))"""
+| GROK d_metadata_product_event_type """(?<hit4>^1102$)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL))) AND (((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL)) OR ((d_metadata_product_event_type IS NOT NULL) AND (hit4 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

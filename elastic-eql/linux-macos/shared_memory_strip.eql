@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/linux-macos/shared_memory_strip.yaral
-// Severity: HIGH | MITRE ATT&CK: T1027.008 | Placement: SIEM + EDR
-// Description: Symbol removal targets an artifact under shared memory.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])strip$.*") and (process.command_line regex "(?i).*--strip-all.*") and (process.command_line regex "(?i).*\/dev\.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)/strip$)"""
+| GROK d_commandline """(?<hit1>(?i)--strip-all)"""
+| GROK d_commandline """(?<hit2>(?i)/dev/shm/)"""
+| WHERE (d_source == "linux.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

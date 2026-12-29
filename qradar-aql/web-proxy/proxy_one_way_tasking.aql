@@ -1,12 +1,3 @@
--- Source YARA-L: google-secops-yaral/web-proxy/proxy_one_way_tasking.yaral
--- Severity: HIGH | MITRE ATT&CK: T1102.003 | Placement: SIEM Only
--- Description: A client repeatedly retrieves a confirmed tasking resource on a public service without observed writes to that service.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'ServiceReadWindow'
-  AND AdditionalExtensions IMATCHES '.*^([5-9]|10)$.*'
-  AND AdditionalExtensions = 'confirmed_tasking'
-  AND AdditionalExtensions = '0'
-  AND AdditionalExtensions = 'true'
-LAST 10 MINUTES
+WHERE ("d_source" = 'proxy.proxy_windows' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^ServiceReadWindow$).*')) AND (("d_role" IS NOT NULL) AND ("d_role" IMATCHES '.*(?:^confirmed_tasking$).*')) AND (("d_otherrequests" IS NOT NULL) AND ("d_otherrequests" IMATCHES '.*(?:^0$).*')) AND (("d_repeatedreads" IS NOT NULL) AND ("d_repeatedreads" IMATCHES '.*(?:^true$).*')) AND (("d_activeminutes" IS NOT NULL) AND ("d_activeminutes" MATCHES '.*(?:^([5-9]|10)$).*')) AND (("d_client" IS NOT NULL) AND ("d_client" MATCHES '.*(?:.+).*')) AND (("d_service" IS NOT NULL) AND ("d_service" MATCHES '.*(?:.+).*'))))

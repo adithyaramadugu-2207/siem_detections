@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/appv_script_expression.yaral
-// Severity: HIGH | MITRE ATT&CK: T1216.002 | Placement: SIEM + EDR
-// Description: App-V publishing arguments reference PowerShell and a download method.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])SyncAppvPublishingServer\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)powershell")
-| where (ProcessCommandLine matches regex @"(?i)downloadstring")
-| project TimeGenerated, DeviceName
+// Family: appv_script_expression
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\SyncAppvPublishingServer\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)powershell")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)downloadstring")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

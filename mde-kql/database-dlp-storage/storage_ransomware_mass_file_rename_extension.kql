@@ -1,8 +1,14 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/storage_ransomware_mass_file_rename_extension.yaral
-// Severity: HIGH | MITRE ATT&CK: T1486 | Placement: SIEM + EDR
-// Description: Mass File Modification / Ransomware Extension Append
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)\.(locked|encrypted|enc|ransom|crypt)$")
-| summarize MetricVal = count() by DeviceName, bin(TimeGenerated, 15m)
-| where MetricVal >= 10
+// Family: storage_ransomware_mass_file_rename_extension
+let hits = materialize(
+union (DeviceFileEvents
+| where ActionType in ("FileModified")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)\.(locked|encrypted|enc|ransom|crypt)$"))),
+(DeviceFileEvents
+| where ActionType in ("FileRenamed")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)\.(locked|encrypted|enc|ransom|crypt)$")))
+| project Timestamp, DeviceId, DeviceName, ReportId);
+hits
+| join kind=inner (hits | project DeviceId, Prior=Timestamp) on DeviceId
+| where Prior <= Timestamp and Prior > Timestamp - 15m
+| summarize Attempts=count() by Timestamp, DeviceId, DeviceName, ReportId
+| where Attempts >= 10

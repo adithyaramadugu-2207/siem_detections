@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/remote_clickonce_handler.yaral
-// Severity: HIGH | MITRE ATT&CK: T1127.002 | Placement: SIEM + EDR
-// Description: A ClickOnce handler references a remote application manifest.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])rundll32\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)dfshim")
-| where (ProcessCommandLine matches regex @"(?i)ShOpenVerbApplication")
-| where (ProcessCommandLine matches regex @"(?i)https:\")
-| where (ProcessCommandLine matches regex @"(?i)\.application")
-| project TimeGenerated, DeviceName
+// Family: remote_clickonce_handler
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\rundll32\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)dfshim")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)ShOpenVerbApplication")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)https://")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\.application")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

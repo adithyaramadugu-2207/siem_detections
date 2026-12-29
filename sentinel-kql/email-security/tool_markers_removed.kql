@@ -1,13 +1,5 @@
-// Source YARA-L: google-secops-yaral/email-security/tool_markers_removed.yaral
-// Severity: HIGH | MITRE ATT&CK: T1027.005 | Placement: SIEM Only
-// Description: An inbound program matches a known malicious tool after identifying markers disappeared.
-
-EmailEvents
-| where EventID =~ "AttachmentComparison"
-| where (product_log_id matches regex @"(?i).+")
-| where AdditionalExtensions =~ "known_malicious_tool"
-| where AdditionalExtensions =~ "verified"
-| where AdditionalExtensions =~ "present"
-| where AdditionalExtensions =~ "absent"
-| where AdditionalExtensions =~ "inbound"
-| project TimeGenerated, product_log_id
+// Family: tool_markers_removed
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "evidence_attachmentcomparison" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^AttachmentComparison$")) and (isnotempty(tostring(evt["EvidenceId"])) and (tostring(evt["EvidenceId"]) matches regex @".+")) and (isnotempty(tostring(evt["Reference"])) and (tostring(evt["Reference"]) matches regex @"(?i)^known_malicious_tool$")) and (isnotempty(tostring(evt["CodeEquivalence"])) and (tostring(evt["CodeEquivalence"]) matches regex @"(?i)^verified$")) and (isnotempty(tostring(evt["ReferenceMarkers"])) and (tostring(evt["ReferenceMarkers"]) matches regex @"(?i)^present$")) and (isnotempty(tostring(evt["SampleMarkers"])) and (tostring(evt["SampleMarkers"]) matches regex @"(?i)^absent$")) and (isnotempty(tostring(evt["Delivery"])) and (tostring(evt["Delivery"]) matches regex @"(?i)^inbound$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

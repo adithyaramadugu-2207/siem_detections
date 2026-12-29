@@ -1,12 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/local_document_export.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1005 | Placement: SIEM + EDR
-// Description: A file copy references local profile documents and PDF selection.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])robocopy\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)C:\\Users")
-| where (ProcessCommandLine matches regex @"(?i)Documents")
-| where (ProcessCommandLine matches regex @"(?i)\*\.pdf")
-| where (ProcessCommandLine matches regex @"(?i)\\AppData\\Local\\Temp")
-| where (ProcessCommandLine matches regex @"(?i)\s+\/s")
-| project TimeGenerated, DeviceName
+// Family: local_document_export
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\robocopy\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)C:\\Users")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Documents")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\*\.pdf")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\\AppData\\Local\\Temp")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) /s")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

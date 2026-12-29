@@ -1,10 +1,6 @@
-// Source YARA-L: google-secops-yaral/network-firewall/fw_outbound_nonstandard_port_c2.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1571 | Placement: SIEM Only
-// Description: Outbound Connection on Uncommon High Port From Server
-
-CommonSecurityLog
-| where CommunicationDirection =~ "OUTBOUND"
-| where DeviceAction =~ "ALLOW"
-| where DstPortNumber > 1024
-| summarize MetricVal = count() by SrcIpAddr, bin(TimeGenerated, 15m)
-| where MetricVal >= 50
+// Candidates only. Run events.py finish fw_outbound_nonstandard_port_c2
+// Family: fw_outbound_nonstandard_port_c2
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.ip"])) and (tostring(evt["target.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^OUTBOUND$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) > 1024) and not((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 8080)) and not((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 8443))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

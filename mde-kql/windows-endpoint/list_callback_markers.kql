@@ -1,11 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/list_callback_markers.yaral
-// Severity: HIGH | MITRE ATT&CK: T1055.015 | Placement: SIEM + EDR
-// Description: PowerShell references list view sorting messages alongside remote memory writing.
-
+// Family: list_callback_markers
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)SysListView32")
-| where (ProcessCommandLine matches regex @"(?i)LVM_SORTITEMS")
-| where (ProcessCommandLine matches regex @"(?i)::SendMessage")
-| where (ProcessCommandLine matches regex @"(?i)WriteProcessMemory")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])powershell\.exe$") and (ProcessCommandLine matches regex @"(?i)SysListView32") and (ProcessCommandLine matches regex @"(?i)LVM_SORTITEMS") and (ProcessCommandLine matches regex @"(?i)::SendMessage") and (ProcessCommandLine matches regex @"(?i)WriteProcessMemory"))

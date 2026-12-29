@@ -1,13 +1,5 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/argument_buffer_rewrite.yaral
-// Severity: HIGH | MITRE ATT&CK: T1564.010 | Placement: SIEM Only
-// Description: A sandbox observes a command line buffer changed before a child resumes.
-
-DeviceProcessEvents
-| where EventID =~ "SandboxProcessTrace"
-| where (product_log_id matches regex @"(?i).+")
-| where AdditionalExtensions =~ "malicious"
-| where AdditionalExtensions =~ "PEB.CommandLine"
-| where AdditionalExtensions =~ "observed"
-| where AdditionalExtensions =~ "false"
-| where AdditionalExtensions =~ "true"
-| project TimeGenerated, product_log_id
+// Family: argument_buffer_rewrite
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "evidence_sandboxprocesstrace" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^SandboxProcessTrace$")) and (isnotempty(tostring(evt["EvidenceId"])) and (tostring(evt["EvidenceId"]) matches regex @".+")) and (isnotempty(tostring(evt["SampleVerdict"])) and (tostring(evt["SampleVerdict"]) matches regex @"(?i)^malicious$")) and (isnotempty(tostring(evt["TargetField"])) and (tostring(evt["TargetField"]) matches regex @"(?i)^PEB\.CommandLine$")) and (isnotempty(tostring(evt["RemoteWrite"])) and (tostring(evt["RemoteWrite"]) matches regex @"(?i)^observed$")) and (isnotempty(tostring(evt["InitialArgsMatch"])) and (tostring(evt["InitialArgsMatch"]) matches regex @"(?i)^false$")) and (isnotempty(tostring(evt["ThreadResumed"])) and (tostring(evt["ThreadResumed"]) matches regex @"(?i)^true$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,6 +1,5 @@
-// Source YARA-L: google-secops-yaral/threat-intel/ioc_email_attachment.yaral
-// Severity: HIGH | MITRE ATT&CK: T1566.001 | Placement: SIEM Only
-// Description: ioc email attachment
-
-CommonSecurityLog
-| project TimeGenerated, id
+// Family: ioc_email_attachment
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "network.threat_intel" and (isnotempty(tostring(evt["ref.malicious_sha256"])) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^EMAIL_TRANSACTION$")) and (isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.malicious_sha256"])) and (tostring(evt["ref.malicious_sha256"]) matches regex @"(?i)^true$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

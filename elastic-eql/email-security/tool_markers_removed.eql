@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/email-security/tool_markers_removed.yaral
-// Severity: HIGH | MITRE ATT&CK: T1027.005 | Placement: SIEM Only
-// Description: An inbound program matches a known malicious tool after identifying markers disappeared.
-
-// Elastic KQL
-event.code: "AttachmentComparison" AND product_log_id: /.+/ AND AdditionalExtensions: "known_malicious_tool" AND AdditionalExtensions: "verified" AND AdditionalExtensions: "present" AND AdditionalExtensions: "absent" AND AdditionalExtensions: "inbound"
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^AttachmentComparison$)"""
+| GROK d_evidenceid """(?<hit1>.+)"""
+| GROK d_reference """(?<hit2>(?i)^known_malicious_tool$)"""
+| GROK d_codeequivalence """(?<hit3>(?i)^verified$)"""
+| GROK d_referencemarkers """(?<hit4>(?i)^present$)"""
+| GROK d_samplemarkers """(?<hit5>(?i)^absent$)"""
+| GROK d_delivery """(?<hit6>(?i)^inbound$)"""
+| WHERE (d_source == "evidence_attachmentcomparison" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_evidenceid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_reference IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_codeequivalence IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_referencemarkers IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_samplemarkers IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_delivery IS NOT NULL) AND (hit6 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

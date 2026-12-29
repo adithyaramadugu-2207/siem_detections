@@ -1,10 +1,3 @@
--- Source YARA-L: google-secops-yaral/cloud-infrastructure/external_backup_copy.yaral
--- Severity: HIGH | MITRE ATT&CK: T1537 | Placement: SIEM Only
--- Description: AWS Backup reports a completed vault copy from a managed account to an unapproved external account.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, name, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'Copy Job State Change'
-  AND UTF8(payload) = 'state=COMPLETED'
-  AND "ObjectName" IMATCHES '.*^[0-9]{12}$.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND (("d_ref_approved_backup_partners" IS NOT NULL) AND ("d_ref_aws_backup_event_sources" IS NOT NULL) AND ("d_ref_managed_aws_accounts" IS NOT NULL) AND ("d_ref_verified_external_aws_accounts" IS NOT NULL) AND ((("d_target_resource_name" IS NOT NULL) AND ("d_target_resource_name" MATCHES '.*(?:.+).*')) AND (("d_principal_resource_name" IS NOT NULL) AND ("d_principal_resource_name" MATCHES '.*(?:.+).*')) AND (("d_ref_aws_backup_event_sources" IS NOT NULL) AND ("d_ref_aws_backup_event_sources" IMATCHES '.*(?:^true$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^Copy Job State Change$).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" MATCHES '.*(?:^state=COMPLETED$).*')) AND (("d_ref_managed_aws_accounts" IS NOT NULL) AND ("d_ref_managed_aws_accounts" IMATCHES '.*(?:^true$).*')) AND (("d_target_resource_name" IS NOT NULL) AND ("d_target_resource_name" MATCHES '.*(?:^[0-9]{12}$).*')) AND (("d_ref_verified_external_aws_accounts" IS NOT NULL) AND ("d_ref_verified_external_aws_accounts" IMATCHES '.*(?:^true$).*')) AND (("d_ref_managed_aws_accounts" IS NOT NULL) AND ("d_ref_managed_aws_accounts" IMATCHES '.*(?:^false$).*')) AND (("d_ref_approved_backup_partners" IS NOT NULL) AND ("d_ref_approved_backup_partners" IMATCHES '.*(?:^false$).*')))))

@@ -1,10 +1,10 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/windows_blf_write_and_system_shell.yaral
-// Severity: HIGH | MITRE ATT&CK: T1068 | Placement: SIEM + EDR
-// Description: windows blf write and system shell
-
+// Family: windows_blf_write_and_system_shell
+let writes = DeviceFileEvents
+| where ActionType in ("FileCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)\\(Users|Temp|ProgramData)\\.*\.blf$") and not((InitiatingProcessAccountName matches regex @"(?i)SYSTEM")))
+| project DeviceId, WriteTime=Timestamp, FileName;
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)\\(Users|Temp|ProgramData)\\.*\.blf$")
-| where (AccountName matches regex @"(?i)SYSTEM")
-| where (AccountName matches regex @"(?i)SYSTEM")
-| where (FolderPath matches regex @"(?i)(cmd|powershell|pwsh|rundll32|regsvr32)\.exe$")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (InitiatingProcessAccountName matches regex @"(?i)SYSTEM") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(cmd|powershell|pwsh|rundll32|regsvr32)\.exe$"))
+| join kind=inner (writes) on DeviceId
+| where abs(Timestamp - WriteTime) < 5m

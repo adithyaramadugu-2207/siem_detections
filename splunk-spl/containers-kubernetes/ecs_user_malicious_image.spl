@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/containers-kubernetes/ecs_user_malicious_image.yaral
-// Severity: HIGH | MITRE ATT&CK: T1204.003 | Placement: SIEM Only
-// Description: An interactive ECS RunTask request starts a container whose exact image digest has a malicious verdict.
-
-index=* (sourcetype="aws:cloudtrail" OR sourcetype="azure:aad:audit" OR sourcetype="google:gcp:pubsub:message")
-| where signature_id="EcsContainerStart" AND search("RunTask") AND search("interactive_user") AND search("RUNNING") AND search("malicious") AND match(object, "(?i).+") AND match(user, "(?i).+") AND match(_raw, "(?i)^sha256:[a-f0-9]{64}$")
-| table _time, object, *
+index=detections sourcetype=dac:normalized
+| where (d_source="aws.ecs" AND ((isnotnull(d_eventtype) AND match(d_eventtype, "(?i)^EcsContainerStart$")) AND (isnotnull(d_apiaction) AND match(d_apiaction, "(?i)^RunTask$")) AND (isnotnull(d_initiator) AND match(d_initiator, "(?i)^interactive_user$")) AND (isnotnull(d_containerstatus) AND match(d_containerstatus, "(?i)^RUNNING$")) AND (isnotnull(d_imageverdict) AND match(d_imageverdict, "(?i)^malicious$")) AND (isnotnull(d_taskarn) AND match(d_taskarn, ".+")) AND (isnotnull(d_actorid) AND match(d_actorid, ".+")) AND (isnotnull(d_imagedigest) AND match(d_imagedigest, "^sha256:[a-f0-9]{64}$"))))
+| table _time d_source d_body

@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/identity-saas/crm_bulk_email_export.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1213.004 | Placement: SIEM Only
-// Description: Salesforce records an export with an email column and at least 10000 rows processed.
-
-DeviceProcessEvents
-| where DeviceVendor =~ "Salesforce"
-| where EventID =~ "ReportEvent"
-| where AdditionalExtensions !~ ""
-| where (AdditionalExtensions matches regex @"(?i)Email")
-| where (AdditionalExtensions matches regex @"(?i)^[1-9][0-9]{4,}$")
-| project TimeGenerated, AccountName
+// Family: crm_bulk_email_export
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "salesforce.reportevent" and ((isnotempty(tostring(evt["ExportFileFormat"])) and (tostring(evt["ExportFileFormat"]) matches regex @".+")) and (isnotempty(tostring(evt["ColumnHeaders"])) and (tostring(evt["ColumnHeaders"]) matches regex @"(?i)Email")) and (isnotempty(tostring(evt["RowsProcessed"])) and tolong(tostring(evt["RowsProcessed"])) >= 10000) and isnotempty(tostring(evt["UserId"]))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

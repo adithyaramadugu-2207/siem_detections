@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/web_shell_fetch.yaral
-// Severity: HIGH | MITRE ATT&CK: T1059.004 | Placement: SIEM + EDR
-// Description: A web worker launches a shell that references a remote download.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])sh$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)(^|[\\\/])nginx$")
-| where (ProcessCommandLine matches regex @"(?i)curl.*http")
-| project TimeGenerated, DeviceName
+// Family: web_shell_fetch
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])sh$")) and (isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)(^|[\\/])nginx$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)curl.*http"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

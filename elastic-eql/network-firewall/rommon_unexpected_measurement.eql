@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/network-firewall/rommon_unexpected_measurement.yaral
-// Severity: HIGH | MITRE ATT&CK: T1542.004 | Placement: SIEM Only
-// Description: A verified network boot report shows an unexpected ROMMON measurement outside an approved change.
-
-// Elastic EQL
-network where event.code == "BootIntegrityMeasurement" and AdditionalExtensions == "verified" and AdditionalExtensions == "exact_release" and AdditionalExtensions == "mismatch" and AdditionalExtensions == "unapproved" and AdditionalExtensions == "ROMMON" and (host.name regex "(?i).*.+.*") and (AdditionalExtensions regex "(?i).*^([a-fA-F0-9]{64}|[a-fA-F0-9]{128})$.*")
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^BootIntegrityMeasurement$)"""
+| GROK d_reportverification """(?<hit1>(?i)^verified$)"""
+| GROK d_baselinescope """(?<hit2>(?i)^exact_release$)"""
+| GROK d_measurementstatus """(?<hit3>(?i)^mismatch$)"""
+| GROK d_changeapproval """(?<hit4>(?i)^unapproved$)"""
+| GROK d_bootstage """(?<hit5>(?i)^ROMMON$)"""
+| GROK d_devicename """(?<hit6>.+)"""
+| GROK d_measureddigest """(?<hit7>^([a-fA-F0-9]{64}|[a-fA-F0-9]{128})$)"""
+| WHERE (d_source == "cisco.boot_integrity" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_reportverification IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_baselinescope IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_measurementstatus IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_changeapproval IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_bootstage IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_devicename IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_measureddigest IS NOT NULL) AND (hit7 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

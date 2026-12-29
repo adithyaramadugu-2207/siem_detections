@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/identity-saas/teams_phish_click.yaral
-// Severity: HIGH | MITRE ATT&CK: T1566.003 | Placement: SIEM Only
-// Description: Safe Links records a permitted Teams click on a phishing-classified URL.
-
-index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
-| where product="Microsoft Defender XDR" AND signature_id="UrlClickEvents" AND app="Teams" AND rule_name="Phish" AND action_details="ClickAllowed" AND url!=""
-| table _time, user, *
+index=detections sourcetype=dac:normalized
+| where (d_source="m365.urlclickevents" AND ((isnotnull(d_workload) AND match(d_workload, "(?i)^Teams$")) AND (isnotnull(d_threattypes) AND match(d_threattypes, "(?i)^Phish$")) AND (isnotnull(d_actiontype) AND match(d_actiontype, "(?i)^ClickAllowed$")) AND isnotnull(d_accountupn) AND isnotnull(d_url) AND isnotnull(d_reportid)))
+| table _time d_source d_body

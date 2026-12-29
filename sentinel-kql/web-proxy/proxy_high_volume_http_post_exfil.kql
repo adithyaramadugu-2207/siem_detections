@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/web-proxy/proxy_high_volume_http_post_exfil.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: High-Volume Outbound HTTP POST Requests to External Host
-
-CommonSecurityLog
-| where RequestMethod =~ "POST"
-| summarize MetricVal = sum(SentBytes) by SrcIpAddr, bin(TimeGenerated, 15m)
-| where MetricVal >= 104857600
+// Candidates only. Run events.py finish proxy_high_volume_http_post_exfil
+// Family: proxy_high_volume_http_post_exfil
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "proxy.webserver" and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["network.http.method"])) and (tostring(evt["network.http.method"]) matches regex @"(?i)^POST$")) and (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

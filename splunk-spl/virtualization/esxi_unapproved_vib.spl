@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/virtualization/esxi_unapproved_vib.yaral
-// Severity: HIGH | MITRE ATT&CK: T1505.006 | Placement: SIEM Only
-// Description: A protected ESXi host installs a VIB outside the approved inventory through a verification override.
-
-index=*
-| where action="ALLOW" AND match(file_hash, "(?i)^[a-f0-9]{64}$")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="virtualization.audit" AND (isnotnull(d_ref_approved_vib_sha256) AND isnotnull(d_ref_completed_vib_signature_overrides) AND isnotnull(d_ref_protected_esxi_hosts) AND isnotnull(d_ref_vsphere_lifecycle_sources) AND ((isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_ref_vsphere_lifecycle_sources) AND match(d_ref_vsphere_lifecycle_sources, "(?i)^true$")) AND (isnotnull(d_ref_completed_vib_signature_overrides) AND match(d_ref_completed_vib_signature_overrides, "(?i)^true$")) AND (isnotnull(d_ref_protected_esxi_hosts) AND match(d_ref_protected_esxi_hosts, "(?i)^true$")) AND (isnotnull(d_ref_approved_vib_sha256) AND match(d_ref_approved_vib_sha256, "(?i)^false$")) AND (isnotnull(d_target_file_sha256) AND match(d_target_file_sha256, "^[a-f0-9]{64}$")))))
+| table _time d_source d_body

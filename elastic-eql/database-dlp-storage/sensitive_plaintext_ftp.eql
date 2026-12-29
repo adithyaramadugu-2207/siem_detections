@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/sensitive_plaintext_ftp.yaral
-// Severity: HIGH | MITRE ATT&CK: T1048.003 | Placement: SIEM Only
-// Description: DLP confirms a sensitive file transfer to an unmanaged external host using cleartext FTP.
-
-// Elastic EQL
-network where event.outcome == "ALLOW" and network.direction == "OUTBOUND" and source.bytes > 0
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_target_hostname """(?<hit1>.+)"""
+| GROK d_ref_transfer_dlp_products """(?<hit2>(?i)^true$)"""
+| GROK d_ref_completed_cleartext_ftp_uploads """(?<hit3>(?i)^true$)"""
+| GROK d_ref_external_sensitive_ftp_policies """(?<hit4>(?i)^true$)"""
+| GROK d_security_result_action """(?<hit5>(?i)^ALLOW$)"""
+| GROK d_network_direction """(?<hit6>(?i)^OUTBOUND$)"""
+| GROK d_ref_approved_ftp_partners """(?<hit7>(?i)^false$)"""
+| WHERE (d_source == "udm.normalized" AND ((d_ref_approved_ftp_partners IS NOT NULL) AND (d_ref_completed_cleartext_ftp_uploads IS NOT NULL) AND (d_ref_external_sensitive_ftp_policies IS NOT NULL) AND (d_ref_transfer_dlp_products IS NOT NULL) AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_target_hostname IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_transfer_dlp_products IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_completed_cleartext_ftp_uploads IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_ref_external_sensitive_ftp_policies IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_network_direction IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_network_sent_bytes IS NOT NULL) AND TO_LONG(d_network_sent_bytes) > 0) AND ((d_ref_approved_ftp_partners IS NOT NULL) AND (hit7 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

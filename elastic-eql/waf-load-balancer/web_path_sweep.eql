@@ -1,9 +1,8 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/web_path_sweep.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1595.003 | Placement: SIEM Only
-// Description: One client hits 25 distinct missing administrative paths.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-network_traffic.http*
-| WHERE (url.full RLIKE "(?i).*\/(admin|api|backup|config|debug|internal|manage|private|test|wp-)[^?]*$.*") AND url.full != ""
-| STATS metric_val = COUNT_DISTINCT(url.full) BY source.ip, bucket = DATE_TRUNC(5 minutes, @timestamp)
-| WHERE metric_val >= 25
+FROM dac-normalized-*
+| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_target_hostname """(?<hit1>.+)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^NETWORK_HTTP$)"""
+| GROK d_target_url """(?<hit3>(?i)/(admin|api|backup|config|debug|internal|manage|private|test|wp-)[^?]*$)"""
+| GROK d_target_url """(?<hit4>.+)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_target_hostname IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_network_http_response_code IS NOT NULL) AND TO_LONG(d_network_http_response_code) == 404) AND ((d_target_url IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_url IS NOT NULL) AND (hit4 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

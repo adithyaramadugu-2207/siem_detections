@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/managed_zip_staging.yaral
-// Severity: HIGH | MITRE ATT&CK: T1560.002 | Placement: SIEM + EDR
-// Description: PowerShell references managed library archive creation and public storage.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)System\.IO\.Compression\.ZipFile")
-| where (ProcessCommandLine matches regex @"(?i)CreateFromDirectory")
-| where (ProcessCommandLine matches regex @"(?i)\\Users\\Public")
-| project TimeGenerated, DeviceName
+// Family: managed_zip_staging
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\powershell\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)System\.IO\.Compression\.ZipFile")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)CreateFromDirectory")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\\Users\\Public")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

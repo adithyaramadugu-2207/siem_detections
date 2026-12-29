@@ -1,9 +1,8 @@
-// Source YARA-L: google-secops-yaral/network-firewall/fw_outbound_nonstandard_port_c2.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1571 | Placement: SIEM Only
-// Description: Outbound Connection on Uncommon High Port From Server
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-network_traffic.flow*
-| WHERE network.direction == "OUTBOUND" AND event.outcome == "ALLOW" AND destination.port > 1024
-| STATS metric_val = COUNT(*) BY source.ip, bucket = DATE_TRUNC(15 minutes, @timestamp)
-| WHERE metric_val >= 50
+FROM dac-normalized-*
+| GROK d_target_ip """(?<hit0>.+)"""
+| GROK d_principal_ip """(?<hit1>.+)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^NETWORK_CONNECTION$)"""
+| GROK d_network_direction """(?<hit3>(?i)^OUTBOUND$)"""
+| GROK d_security_result_action """(?<hit4>(?i)^ALLOW$)"""
+| WHERE (d_source == "udm.normalized" AND (((d_target_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_ip IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_network_direction IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) > 1024) AND NOT (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 8080)) AND NOT (((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 8443))))
+| KEEP @timestamp, d_source, d_body

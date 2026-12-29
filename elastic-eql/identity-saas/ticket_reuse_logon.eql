@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/identity-saas/ticket_reuse_logon.yaral
-// Severity: HIGH | MITRE ATT&CK: T1550.003 | Placement: SIEM Only
-// Description: An identity sensor flags pass-the-ticket activity matching a successful Kerberos network logon.
-
-// Elastic KQL
-event.code: "4624" AND message: "LogonType=3 AuthenticationPackage=Kerberos"
+FROM dac-normalized-*
+| GROK d_target_user_userid """(?<hit0>.+)"""
+| GROK d_target_hostname """(?<hit1>.+)"""
+| GROK d_principal_ip """(?<hit2>.+)"""
+| GROK d_ref_reuse_identity_sensors """(?<hit3>(?i)^true$)"""
+| GROK d_ref_confirmed_ticket_reuse """(?<hit4>(?i)^true$)"""
+| GROK d_metadata_log_type """(?<hit5>(?i)^WINEVTLOG$)"""
+| GROK d_metadata_product_event_type """(?<hit6>^4624$)"""
+| GROK d_metadata_description """(?<hit7>^LogonType=3 AuthenticationPackage=Kerberos$)"""
+| WHERE ((d_source == "udm.normalized" AND ((d_ref_confirmed_ticket_reuse IS NOT NULL) AND (d_ref_reuse_identity_sensors IS NOT NULL) AND (((d_target_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_target_hostname IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_principal_ip IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_reuse_identity_sensors IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_ref_confirmed_ticket_reuse IS NOT NULL) AND (hit4 IS NOT NULL))))) OR (d_source == "udm.normalized" AND (((d_target_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_target_hostname IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_principal_ip IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit7 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/hourly_sensitive_transfer.yaral
-// Severity: HIGH | MITRE ATT&CK: T1029 | Placement: SIEM Only
-// Description: One user delivers sensitive data to the same unmanaged host in the same minute of three consecutive UTC hours.
-
-// Elastic KQL
-event.outcome: "ALLOW" AND source.bytes > 0
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_security_result_rule_name """(?<hit1>.+)"""
+| GROK d_target_hostname """(?<hit2>.+)"""
+| GROK d_ref_transfer_dlp_products """(?<hit3>(?i)^true$)"""
+| GROK d_ref_completed_upload_events """(?<hit4>(?i)^true$)"""
+| GROK d_ref_sensitive_unmanaged_upload_policies """(?<hit5>(?i)^true$)"""
+| GROK d_security_result_action """(?<hit6>(?i)^ALLOW$)"""
+| GROK d_ref_approved_scheduled_destinations """(?<hit7>(?i)^false$)"""
+| WHERE (d_source == "udm.normalized" AND ((d_ref_approved_scheduled_destinations IS NOT NULL) AND (d_ref_completed_upload_events IS NOT NULL) AND (d_ref_sensitive_unmanaged_upload_policies IS NOT NULL) AND (d_ref_transfer_dlp_products IS NOT NULL) AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_security_result_rule_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_hostname IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_transfer_dlp_products IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_ref_completed_upload_events IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_ref_sensitive_unmanaged_upload_policies IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_network_sent_bytes IS NOT NULL) AND TO_LONG(d_network_sent_bytes) > 0) AND ((d_ref_approved_scheduled_destinations IS NOT NULL) AND (hit7 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

@@ -1,14 +1,5 @@
-// Source YARA-L: google-secops-yaral/network-firewall/unexpected_nat_exposure.yaral
-// Severity: HIGH | MITRE ATT&CK: T1599.001 | Placement: SIEM Only
-// Description: A new unapproved translation rule admits an external session to a restricted zone.
-
-CommonSecurityLog
-| where EventID =~ "NatChangeUse"
-| where (product_log_id matches regex @"(?i).+")
-| where AdditionalExtensions =~ "created"
-| where AdditionalExtensions =~ "internet"
-| where AdditionalExtensions =~ "restricted"
-| where AdditionalExtensions =~ "unapproved"
-| where AdditionalExtensions =~ "allowed"
-| where AdditionalExtensions =~ "established"
-| project TimeGenerated, product_log_id
+// Family: unexpected_nat_exposure
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "evidence_natchangeuse" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^NatChangeUse$")) and (isnotempty(tostring(evt["EvidenceId"])) and (tostring(evt["EvidenceId"]) matches regex @".+")) and (isnotempty(tostring(evt["RuleChange"])) and (tostring(evt["RuleChange"]) matches regex @"(?i)^created$")) and (isnotempty(tostring(evt["SourceZone"])) and (tostring(evt["SourceZone"]) matches regex @"(?i)^internet$")) and (isnotempty(tostring(evt["DestinationZone"])) and (tostring(evt["DestinationZone"]) matches regex @"(?i)^restricted$")) and (isnotempty(tostring(evt["ChangeApproval"])) and (tostring(evt["ChangeApproval"]) matches regex @"(?i)^unapproved$")) and (isnotempty(tostring(evt["RuleHit"])) and (tostring(evt["RuleHit"]) matches regex @"(?i)^allowed$")) and (isnotempty(tostring(evt["Session"])) and (tostring(evt["Session"]) matches regex @"(?i)^established$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,9 +1,9 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/cloud_nhi_anomalous_auth_discovery.yaral
-// Severity: HIGH | MITRE ATT&CK: T1580 | Placement: SIEM Only
-// Description: Detects Non-Human Identity (service principal/service account/IAM role) auth followed by cloud discovery or IAM modification.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-aws.cloudtrail*,logs-gcp.audit*,logs-azure.activitylogs*
-| WHERE (observer.vendor RLIKE "(?i).*Amazon|Microsoft|Google.*") AND (user.name RLIKE "(?i).*(svc|service|sp|app|terraform|ci|cd|role|iam).*") AND (event.code RLIKE "(?i).*(AssumeRole|PassRole|ListBuckets|DescribeInstances|CreatePolicy|AddRole|SetIamPolicy).*")
-| STATS metric_val = COUNT(*) BY user.name, bucket = DATE_TRUNC(15 minutes, @timestamp)
-| WHERE metric_val >= 3
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_principal_ip """(?<hit1>.+)"""
+| GROK d_metadata_vendor_name """(?<hit2>(?i)Amazon|Microsoft|Google)"""
+| GROK d_metadata_event_type """(?<hit3>(?i)^USER_LOGIN$)"""
+| GROK d_principal_user_userid """(?<hit4>(?i)(svc|service|sp|app|terraform|ci|cd|role|iam))"""
+| GROK d_metadata_product_event_type """(?<hit5>(?i)(AssumeRole|PassRole|ListBuckets|DescribeInstances|CreatePolicy|AddRole|SetIamPolicy))"""
+| WHERE ((d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_ip IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_vendor_name IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_principal_user_userid IS NOT NULL) AND (hit4 IS NOT NULL)))) OR (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_ip IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit5 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

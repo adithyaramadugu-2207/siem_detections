@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/linux-macos/plist_login_rewrite.yaral
-// Severity: HIGH | MITRE ATT&CK: T1647 | Placement: SIEM + EDR
-// Description: PlistBuddy changes program arguments in a launch agent definition.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])PlistBuddy$.*") and (process.command_line regex "(?i).*\s+-c\s+.*") and (process.command_line regex "(?i).*Set\s+:ProgramArguments.*") and (process.command_line regex "(?i).*\.plist.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)/PlistBuddy$)"""
+| GROK d_commandline """(?<hit1>(?i) -c )"""
+| GROK d_commandline """(?<hit2>(?i)Set :ProgramArguments)"""
+| GROK d_commandline """(?<hit3>(?i)LaunchAgents/)"""
+| GROK d_commandline """(?<hit4>(?i)\.plist)"""
+| WHERE (d_source == "macos.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/portproxy_rdp.yaral
-// Severity: HIGH | MITRE ATT&CK: T1090.001 | Placement: SIEM + EDR
-// Description: A Windows port forwarding rule targets remote desktop traffic.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])netsh\.exe$") AND match(process, "(?i)portproxy\s+add") AND match(process, "(?i)connectport=3389") AND match(process, "(?i)connectaddress=")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\netsh\\.exe$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i)portproxy add")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)connectport=3389")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)connectaddress=")))))
+| table _time d_source d_body

@@ -1,13 +1,5 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/selective_file_impact.yaral
-// Severity: HIGH | MITRE ATT&CK: T1679 | Placement: SIEM Only
-// Description: A ransomware sample deliberately skips writable system files while modifying documents.
-
-DeviceProcessEvents
-| where EventID =~ "SandboxFileTrace"
-| where (product_log_id matches regex @"(?i).+")
-| where AdditionalExtensions =~ "ransomware"
-| where (AdditionalExtensions matches regex @"(?i)^([2-9][0-9]|[1-9][0-9]{2,})$")
-| where (AdditionalExtensions matches regex @"(?i)^[1-9][0-9]+$")
-| where AdditionalExtensions =~ "observed"
-| where AdditionalExtensions =~ "true"
-| project TimeGenerated, product_log_id
+// Family: selective_file_impact
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "evidence_sandboxfiletrace" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^SandboxFileTrace$")) and (isnotempty(tostring(evt["EvidenceId"])) and (tostring(evt["EvidenceId"]) matches regex @".+")) and (isnotempty(tostring(evt["SampleVerdict"])) and (tostring(evt["SampleVerdict"]) matches regex @"(?i)^ransomware$")) and (isnotempty(tostring(evt["ChangedDocuments"])) and (tostring(evt["ChangedDocuments"]) matches regex @"^([2-9][0-9]|[1-9][0-9]{2,})$")) and (isnotempty(tostring(evt["SkippedSystemFiles"])) and (tostring(evt["SkippedSystemFiles"]) matches regex @"^[1-9][0-9]+$")) and (isnotempty(tostring(evt["ExclusionBranch"])) and (tostring(evt["ExclusionBranch"]) matches regex @"(?i)^observed$")) and (isnotempty(tostring(evt["SkippedFilesWritable"])) and (tostring(evt["SkippedFilesWritable"]) matches regex @"(?i)^true$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

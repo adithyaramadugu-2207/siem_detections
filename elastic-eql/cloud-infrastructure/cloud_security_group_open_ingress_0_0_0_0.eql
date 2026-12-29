@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/cloud_security_group_open_ingress_0_0_0_0.yaral
-// Severity: HIGH | MITRE ATT&CK: T1686.001 | Placement: SIEM Only
-// Description: Cloud Security Group / Firewall Opened to 0.0.0.0/0 on Sensitive Port
-
-// Elastic KQL
-observer.vendor: /Amazon|Microsoft|Google/ AND event.code: /(AuthorizeSecurityGroupIngress|CreateOrUpdateSecurityRules|compute\.firewalls\.insert)/ AND message: /0\.0\.0\.0\/0/
+FROM dac-normalized-*
+| GROK d_metadata_id """(?<hit0>.+)"""
+| GROK d_metadata_vendor_name """(?<hit1>(?i)Amazon|Microsoft|Google)"""
+| GROK d_metadata_product_event_type """(?<hit2>(?i)(AuthorizeSecurityGroupIngress|CreateOrUpdateSecurityRules|compute\.firewalls\.insert))"""
+| GROK d_metadata_description """(?<hit3>0\.0\.0\.0/0)"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_vendor_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

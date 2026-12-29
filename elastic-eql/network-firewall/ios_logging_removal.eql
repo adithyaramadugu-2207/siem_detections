@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/network-firewall/ios_logging_removal.yaral
-// Severity: HIGH | MITRE ATT&CK: T1059.008 | Placement: SIEM Only
-// Description: Cisco configuration audit records a command removing a remote logging destination.
-
-// Elastic EQL
-network where observer.vendor == "Cisco" and event.code == "CFGLOG_LOGGEDCMD" and (message regex "(?i).*logged\s+command:.*") and (message regex "(?i).*no\s+logging\s+host\s+.*")
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^CFGLOG_LOGGEDCMD$)"""
+| GROK d_message """(?<hit1>(?i)logged command:)"""
+| GROK d_message """(?<hit2>(?i)no logging host )"""
+| WHERE (d_source == "cisco.ios" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_message IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_message IS NOT NULL) AND (hit2 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

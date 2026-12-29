@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/login_profile.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098.001 | Placement: SIEM Only
-// Description: An IAM caller creates console credentials for an existing user.
-
-AWSCloudTrail
-| where Application =~ "iam.amazonaws.com"
-| where EventID =~ "CreateLoginProfile"
-| project TimeGenerated, id
+// Family: login_profile
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^AWS_CLOUDTRAIL$")) and (isnotempty(tostring(evt["target.application"])) and (tostring(evt["target.application"]) matches regex @"^iam\.amazonaws\.com$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^CreateLoginProfile$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

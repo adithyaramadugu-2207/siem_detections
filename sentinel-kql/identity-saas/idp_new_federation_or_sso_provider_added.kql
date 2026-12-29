@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/identity-saas/idp_new_federation_or_sso_provider_added.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1484.002 | Placement: SIEM Only
-// Description: Rogue Identity Federation / SAML IdP Added
-
-SigninLogs
-| where (DeviceProduct matches regex @"(?i)Entra|Azure AD|Okta")
-| where (AdditionalExtensions matches regex @"(?i)(Add.*federated domain|Set-MsolDomainAuthentication|Create.*Identity Provider)")
-| project TimeGenerated, AccountName
+// Family: idp_new_federation_or_sso_provider_added
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Entra|Azure AD|Okta")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)(Add.*federated domain|Set-MsolDomainAuthentication|Create.*Identity Provider)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,9 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/raw_disk_to_temp.yaral
-// Severity: HIGH | MITRE ATT&CK: T1006 | Placement: SIEM + EDR
-// Description: Disk copying utility reads a whole disk device into temporary storage.
-
+// Family: raw_disk_to_temp
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])dd$")
-| where (ProcessCommandLine matches regex @"(?i)\sif=\/dev\/(sd[a-z]|nvme[0-9]+n[0-9]+)(\s|$)")
-| where (ProcessCommandLine matches regex @"(?i)\s+of=\")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])dd$") and (ProcessCommandLine matches regex @"(?i)\sif=/dev/(sd[a-z]|nvme[0-9]+n[0-9]+)(\s|$)") and (ProcessCommandLine matches regex @"(?i)\s+of=/tmp/"))

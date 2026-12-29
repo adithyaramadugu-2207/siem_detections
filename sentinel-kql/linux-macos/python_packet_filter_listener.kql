@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/python_packet_filter_listener.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1205.002 | Placement: SIEM + EDR
-// Description: Python references raw packet filtering alongside subprocess control.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])python3$")
-| where (ProcessCommandLine matches regex @"(?i)AF_PACKET")
-| where (ProcessCommandLine matches regex @"(?i)SO_ATTACH_FILTER")
-| where (ProcessCommandLine matches regex @"(?i)recvfrom\(")
-| where (ProcessCommandLine matches regex @"(?i)subprocess")
-| project TimeGenerated, DeviceName
+// Family: python_packet_filter_listener
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "linux.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)/python3$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)AF_PACKET")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)SO_ATTACH_FILTER")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)recvfrom\(")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)subprocess")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

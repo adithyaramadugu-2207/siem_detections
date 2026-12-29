@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/identity-saas/ad_ntlm_coercion_efsrpc_spoolss.yaral
-// Severity: HIGH | MITRE ATT&CK: T1187 | Placement: SIEM Only
-// Description: Access to RPC pipes associated with forced authentication.
-
-SigninLogs
-| where EventID =~ "5145"
-| where (FolderPath matches regex @"(?i)(^|\\)(efsrpc|lsarpc|spoolss|netdfs)$")
-| project TimeGenerated, SrcIpAddr
+// Family: ad_ntlm_coercion_efsrpc_spoolss
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^5145$")) and (isnotempty(tostring(evt["target.file.full_path"])) and (tostring(evt["target.file.full_path"]) matches regex @"(?i)(^|\\)(efsrpc|lsarpc|spoolss|netdfs)$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

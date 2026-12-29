@@ -1,9 +1,3 @@
--- Source YARA-L: google-secops-yaral/linux-macos/sap_service_shell_child.yaral
--- Severity: HIGH | MITRE ATT&CK: T1059 | Placement: SIEM + EDR
--- Description: sap service shell child
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "ParentImage" IMATCHES '.*(sapstartsrv|disp\+work|icman).*'
-  AND "Image" IMATCHES '.*(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe)$.*'
-LAST 10 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) AND (("d_principal_process_file_full_path" IS NOT NULL) AND ("d_principal_process_file_full_path" IMATCHES '.*(?:(sapstartsrv|disp\+work|icman)).*')) AND (("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe)$).*'))))

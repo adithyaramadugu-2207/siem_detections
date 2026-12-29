@@ -1,12 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/temporary_double_fork.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1036.009 | Placement: SIEM + EDR
-// Description: Python references daemonization and subprocess activity in shared memory.
-
+// Family: temporary_double_fork
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])python3$")
-| where (ProcessCommandLine matches regex @"(?i)os\.fork\(")
-| where (ProcessCommandLine matches regex @"(?i)os\.setsid\(")
-| where (ProcessCommandLine matches regex @"(?i)os\._exit\(")
-| where (ProcessCommandLine matches regex @"(?i)\/dev\")
-| where (ProcessCommandLine matches regex @"(?i)subprocess")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "/python3") and ((ProcessCommandLine contains "os.fork(") and (ProcessCommandLine contains "os.setsid(") and (ProcessCommandLine contains "os._exit(") and (ProcessCommandLine contains "/dev/shm/") and (ProcessCommandLine contains "subprocess")))

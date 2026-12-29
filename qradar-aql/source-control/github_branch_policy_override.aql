@@ -1,8 +1,3 @@
--- Source YARA-L: google-secops-yaral/source-control/github_branch_policy_override.yaral
--- Severity: HIGH | MITRE ATT&CK: T1195.002 | Placement: SIEM Only
--- Description: github branch policy override
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" IMATCHES '.*^protected_branch\.policy_override$.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_metadata_id" IS NOT NULL) AND ("d_metadata_id" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^GITHUB$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" IMATCHES '.*(?:^protected_branch\.policy_override$).*'))))

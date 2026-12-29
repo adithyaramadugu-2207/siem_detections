@@ -1,12 +1,3 @@
--- Source YARA-L: google-secops-yaral/linux-macos/launchctl_tmp_bootstrap.yaral
--- Severity: HIGH | MITRE ATT&CK: T1569.001 | Placement: SIEM + EDR
--- Description: Launchctl requests a system bootstrap using a temporary property list.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])launchctl$.*'
-  AND "CommandLine" IMATCHES '.*\s+bootstrap\s+.*'
-  AND "CommandLine" IMATCHES '.*system\s+.*'
-  AND "CommandLine" IMATCHES '.*\.*'
-  AND "CommandLine" IMATCHES '.*\.plist.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'macos.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:/launchctl$).*')) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?: bootstrap ).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:system ).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:/tmp/).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:\.plist).*')))))

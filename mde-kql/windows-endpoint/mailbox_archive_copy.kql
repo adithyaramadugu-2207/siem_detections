@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/mailbox_archive_copy.yaral
-// Severity: HIGH | MITRE ATT&CK: T1114.001 | Placement: SIEM + EDR
-// Description: Robocopy references Outlook archives and public storage.
-
+// Family: mailbox_archive_copy
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])robocopy\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\\Outlook")
-| where (ProcessCommandLine matches regex @"(?i)\\Users\\Public\\")
-| where (ProcessCommandLine matches regex @"(?i)\*\.pst")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\robocopy.exe") and ((ProcessCommandLine contains "\\Outlook") and (ProcessCommandLine contains "\\Users\\Public\\") and (ProcessCommandLine contains "*.pst")))

@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/storage_mass_writes_secondary_drive.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM + EDR
-// Description: storage mass writes secondary drive
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-*
-| WHERE (file.path RLIKE "(?i).*^[E-Z]:\\.*")
-| STATS metric_val = COUNT(*) BY host.name, bucket = DATE_TRUNC(15 minutes, @timestamp)
-| WHERE metric_val >= 50
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^FILE_CREATION$)"""
+| GROK d_target_file_full_path """(?<hit2>(?i)^[E-Z]:\\)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,9 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/winrm_encoded_powershell_child.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1021.006 | Placement: SIEM + EDR
-// Description: The WinRM provider host launches PowerShell with an encoded command.
-
+// Family: winrm_encoded_powershell_child
 DeviceProcessEvents
-| where (InitiatingProcessFolderPath matches regex @"(?i)(^|[\\\/])wsmprovhost\.exe$")
-| where (FolderPath matches regex @"(?i)(^|[\\\/])(powershell|pwsh)\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\s-(enc|encodedcommand)\s+[a-z0-9+\/]{20,}")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)(^|[\\/])wsmprovhost\.exe$") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])(powershell|pwsh)\.exe$") and (ProcessCommandLine matches regex @"(?i)\s-(enc|encodedcommand)\s+[a-z0-9+/]{20,}"))

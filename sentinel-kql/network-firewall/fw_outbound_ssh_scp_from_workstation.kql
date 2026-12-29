@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/network-firewall/fw_outbound_ssh_scp_from_workstation.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1021.004 | Placement: SIEM Only
-// Description: Outbound SSH/SFTP (Port 22) From Non-IT Workstation
-
-CommonSecurityLog
-| where CommunicationDirection =~ "OUTBOUND"
-| summarize MetricVal = count() by SrcIpAddr, bin(TimeGenerated, 15m)
-| where MetricVal >= 15
+// Candidates only. Run events.py finish fw_outbound_ssh_scp_from_workstation
+// Family: fw_outbound_ssh_scp_from_workstation
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.workstation_ips"])) and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^OUTBOUND$")) and (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 22) and (isnotempty(tostring(evt["ref.workstation_ips"])) and (tostring(evt["ref.workstation_ips"]) matches regex @"(?i)^true$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

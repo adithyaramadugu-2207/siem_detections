@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/email-security/outlook_executable_rule.yaral
-// Severity: HIGH | MITRE ATT&CK: T1137.005 | Placement: SIEM Only
-// Description: An enabled Outlook rule has a decoded program-launch or script action.
-
-EmailEvents
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, TargetUserName
+// Family: outlook_executable_rule
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.committed_inbox_rule_changes"])) and isnotempty(tostring(evt["ref.enabled_executable_rule_findings"])) and isnotempty(tostring(evt["ref.mailbox_rule_auditors"])) and ((isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["target.resource.name"])) and (tostring(evt["target.resource.name"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.mailbox_rule_auditors"])) and (tostring(evt["ref.mailbox_rule_auditors"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.committed_inbox_rule_changes"])) and (tostring(evt["ref.committed_inbox_rule_changes"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["ref.enabled_executable_rule_findings"])) and (tostring(evt["ref.enabled_executable_rule_findings"]) matches regex @"(?i)^true$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

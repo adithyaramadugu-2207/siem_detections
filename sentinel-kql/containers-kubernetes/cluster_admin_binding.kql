@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/containers-kubernetes/cluster_admin_binding.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098.006 | Placement: SIEM Only
-// Description: Kubernetes cluster-admin binding created.
-
-CommonSecurityLog
-| where (RequestURL matches regex @"(?i)\/clusterrolebindings(\?|$)")
-| where AdditionalExtensions =~ "ResponseComplete"
-| where group_display_name =~ "cluster-admin"
-| where EventID =~ "create"
-| project TimeGenerated, id
+// Family: cluster_admin_binding
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^KUBERNETES_AUDIT$")) and (isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @"(?i)/clusterrolebindings(\?|$)")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"^ResponseComplete$")) and (isnotempty(tostring(evt["target.group.group_display_name"])) and (tostring(evt["target.group.group_display_name"]) matches regex @"^cluster-admin$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^create$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

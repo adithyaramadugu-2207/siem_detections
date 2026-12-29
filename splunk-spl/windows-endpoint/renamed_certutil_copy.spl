@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/renamed_certutil_copy.yaral
-// Severity: HIGH | MITRE ATT&CK: T1036.003 | Placement: SIEM + EDR
-// Description: PowerShell references copying the certificate utility to a public service host filename.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])powershell\.exe$") AND match(process, "(?i)Copy-Item") AND match(process, "(?i)certutil\.exe") AND match(process, "(?i)-Destination") AND match(process, "(?i)\\Users\\Public\\svchost\.exe")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\powershell\\.exe$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i)Copy-Item")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)certutil\\.exe")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)-Destination")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\\\Users\\\\Public\\\\svchost\\.exe")))))
+| table _time d_source d_body

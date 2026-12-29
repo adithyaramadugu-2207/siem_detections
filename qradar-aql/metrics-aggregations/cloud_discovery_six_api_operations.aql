@@ -1,11 +1,3 @@
--- Source YARA-L: google-secops-yaral/metrics-aggregations/cloud_discovery_six_api_operations.yaral
--- Severity: MEDIUM | MITRE ATT&CK: T1580 | Placement: SIEM Only
--- Description: One cloud identity makes at least 25 discovery calls across six or more API operations in 15 minutes. Review inventory jobs and compare the APIs with the identity's normal scope.
-
-SELECT username, COUNT(*) AS metric_val
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE vendor_name IMATCHES '.*Amazon|Microsoft|Google.*'
-  AND "EventID" IMATCHES '.*^(List|Describe|Get|Enumerate).*'
-GROUP BY username
-HAVING metric_val >= 25
-LAST 15 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:.+).*')) AND (("d_metadata_vendor_name" IS NOT NULL) AND ("d_metadata_vendor_name" IMATCHES '.*(?:Amazon|Microsoft|Google).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" IMATCHES '.*(?:^(List|Describe|Get|Enumerate)).*'))))

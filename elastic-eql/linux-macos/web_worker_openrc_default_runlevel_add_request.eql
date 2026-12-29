@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/linux-macos/web_worker_openrc_default_runlevel_add_request.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1547 | Placement: SIEM + EDR
-// Description: A web worker launches rc-update to request an OpenRC service addition to the default runlevel. Verify the resulting state and review the initiating process and user.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|\/)rc-update$.*") and (process.parent.executable regex "(?i).*(^|\/)(nginx|httpd|apache2|php-fpm)$.*") and (process.command_line regex "(?i).* default.*") and (process.command_line regex "(?i).* add .*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)/rc-update$)"""
+| GROK d_commandline """(?<hit1>(?i) add )"""
+| GROK d_commandline """(?<hit2>(?i) default)"""
+| GROK d_parentimage """(?<hit3>(?i)/nginx$)"""
+| GROK d_parentimage """(?<hit4>(?i)/httpd$)"""
+| GROK d_parentimage """(?<hit5>(?i)/apache2$)"""
+| GROK d_parentimage """(?<hit6>(?i)/php-fpm$)"""
+| WHERE (d_source == "linux.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL))) AND (((d_parentimage IS NOT NULL) AND (hit3 IS NOT NULL)) OR ((d_parentimage IS NOT NULL) AND (hit4 IS NOT NULL)) OR ((d_parentimage IS NOT NULL) AND (hit5 IS NOT NULL)) OR ((d_parentimage IS NOT NULL) AND (hit6 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

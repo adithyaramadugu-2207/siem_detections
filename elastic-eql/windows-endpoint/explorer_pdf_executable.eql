@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/explorer_pdf_executable.yaral
-// Severity: HIGH | MITRE ATT&CK: T1204.002 | Placement: SIEM + EDR
-// Description: Explorer launches an executable ending in .pdf.exe from a Downloads path.
-
-// Elastic EQL
-process where (process.parent.executable regex "(?i).*(^|\\)explorer\.exe$.*") and (process.executable regex "(?i).*\\Downloads.*\.pdf\.exe$.*")
+FROM dac-normalized-*
+| GROK d_parentimage """(?<hit0>(?i)\\explorer\.exe$)"""
+| GROK d_image """(?<hit1>(?i)\\Downloads)"""
+| GROK d_image """(?<hit2>(?i)\.pdf\.exe$)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_parentimage IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_image IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_image IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

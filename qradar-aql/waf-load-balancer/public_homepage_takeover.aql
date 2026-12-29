@@ -1,16 +1,3 @@
--- Source YARA-L: google-secops-yaral/waf-load-balancer/public_homepage_takeover.yaral
--- Severity: HIGH | MITRE ATT&CK: T1491.002 | Placement: SIEM Only
--- Description: Independent public probes observe the same unauthorized homepage replacement with a takeover message.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "DestinationHost", sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'PublicPageComparison'
-  AND AdditionalExtensions = 'homepage'
-  AND AdditionalExtensions = '200'
-  AND AdditionalExtensions = 'false'
-  AND AdditionalExtensions = 'unapproved'
-  AND AdditionalExtensions = 'independent_match'
-  AND "DestinationHost" IMATCHES '.*.+.*'
-  AND AdditionalExtensions IMATCHES '.*^[a-f0-9]{64}$.*'
-  AND AdditionalExtensions IMATCHES '.*^(hacked|defaced|owned) by .+.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'webserver.public_integrity' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^PublicPageComparison$).*')) AND (("d_pagerole" IS NOT NULL) AND ("d_pagerole" IMATCHES '.*(?:^homepage$).*')) AND (("d_responsestatus" IS NOT NULL) AND ("d_responsestatus" IMATCHES '.*(?:^200$).*')) AND (("d_baselinematch" IS NOT NULL) AND ("d_baselinematch" IMATCHES '.*(?:^false$).*')) AND (("d_changeapproval" IS NOT NULL) AND ("d_changeapproval" IMATCHES '.*(?:^unapproved$).*')) AND (("d_probeagreement" IS NOT NULL) AND ("d_probeagreement" IMATCHES '.*(?:^independent_match$).*')) AND (("d_hostname" IS NOT NULL) AND ("d_hostname" MATCHES '.*(?:.+).*')) AND (("d_headline" IS NOT NULL) AND ("d_headline" MATCHES '.*(?:^(hacked|defaced|owned) by .+).*')) AND (("d_visibletexthash" IS NOT NULL) AND ("d_visibletexthash" MATCHES '.*(?:^[a-f0-9]{64}$).*'))))

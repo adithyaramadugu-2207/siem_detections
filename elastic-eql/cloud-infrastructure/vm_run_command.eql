@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/vm_run_command.yaral
-// Severity: HIGH | MITRE ATT&CK: T1651 | Placement: SIEM Only
-// Description: Azure requests execution through VM Run Command.
-
-// Elastic KQL
-event.code: /^Microsoft\.Compute\/virtualMachines\/runCommand\/action$/
+FROM dac-normalized-*
+| GROK d_metadata_id """(?<hit0>.+)"""
+| GROK d_metadata_log_type """(?<hit1>(?i)^AZURE_ACTIVITY$)"""
+| GROK d_metadata_product_event_type """(?<hit2>(?i)^Microsoft\.Compute/virtualMachines/runCommand/action$)"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

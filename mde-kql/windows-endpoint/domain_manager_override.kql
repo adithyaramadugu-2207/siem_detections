@@ -1,9 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/domain_manager_override.yaral
-// Severity: HIGH | MITRE ATT&CK: T1574.014 | Placement: SIEM + EDR
-// Description: Environment utility persists a machine-wide .NET domain manager assembly override.
-
+// Family: domain_manager_override
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])setx\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)APPDOMAIN_MANAGER_ASM")
-| where (ProcessCommandLine matches regex @"(?i)\s+\/M")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])setx\.exe$") and (ProcessCommandLine matches regex @"(?i)APPDOMAIN_MANAGER_ASM") and (ProcessCommandLine matches regex @"(?i)\s+/M"))

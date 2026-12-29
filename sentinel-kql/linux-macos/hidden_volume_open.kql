@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/hidden_volume_open.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1564.005 | Placement: SIEM + EDR
-// Description: A volume utility references a hidden container in temporary storage.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])cryptsetup$")
-| where (ProcessCommandLine matches regex @"(?i)open")
-| where (ProcessCommandLine matches regex @"(?i)--type tcrypt")
-| where (ProcessCommandLine matches regex @"(?i)--tcrypt-hidden")
-| where (ProcessCommandLine matches regex @"(?i)\")
-| project TimeGenerated, DeviceName
+// Family: hidden_volume_open
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "linux.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)/cryptsetup$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)open")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)--type tcrypt")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)--tcrypt-hidden")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/tmp/")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

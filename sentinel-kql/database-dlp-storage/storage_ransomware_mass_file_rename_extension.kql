@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/storage_ransomware_mass_file_rename_extension.yaral
-// Severity: HIGH | MITRE ATT&CK: T1486 | Placement: SIEM + EDR
-// Description: Mass File Modification / Ransomware Extension Append
-
-CommonSecurityLog
-| where (FolderPath matches regex @"(?i)\.(locked|encrypted|enc|ransom|crypt)$")
-| summarize MetricVal = count() by DeviceName, bin(TimeGenerated, 15m)
-| where MetricVal >= 10
+// Candidates only. Run events.py finish storage_ransomware_mass_file_rename_extension
+// Family: storage_ransomware_mass_file_rename_extension
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^FILE_MODIFICATION$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^FILE_MOVE$"))) and (isnotempty(tostring(evt["target.file.full_path"])) and (tostring(evt["target.file.full_path"]) matches regex @"(?i)\.(locked|encrypted|enc|ransom|crypt)$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

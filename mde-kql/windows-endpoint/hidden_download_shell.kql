@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/hidden_download_shell.yaral
-// Severity: HIGH | MITRE ATT&CK: T1564.003 | Placement: SIEM + EDR
-// Description: Hidden PowerShell references HTTP content retrieval.
-
+// Family: hidden_download_shell
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)-WindowStyle\s+Hidden")
-| where (ProcessCommandLine matches regex @"(?i)DownloadString")
-| where (ProcessCommandLine matches regex @"(?i)http")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\powershell.exe") and ((ProcessCommandLine contains "-WindowStyle Hidden") and (ProcessCommandLine contains "DownloadString") and (ProcessCommandLine contains "http")))

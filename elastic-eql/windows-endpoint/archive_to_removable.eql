@@ -1,6 +1,12 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/archive_to_removable.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1052.001 | Placement: SIEM + EDR
-// Description: PowerShell combines USB disk and partition discovery with an archive copy request.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*Get\-Disk.*") and (process.command_line regex "(?i).*BusType.*") and (process.command_line regex "(?i).*USB.*") and (process.command_line regex "(?i).*Get\-Partition.*") and (process.command_line regex "(?i).*DriveLetter.*") and (process.command_line regex "(?i).*Copy\-Item.*") and (process.command_line regex "(?i).*\*\.zip.*") and (process.command_line regex "(?i).*\-Destination.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\powershell\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i)Get-Disk)"""
+| GROK d_commandline """(?<hit2>(?i)BusType)"""
+| GROK d_commandline """(?<hit3>(?i)USB)"""
+| GROK d_commandline """(?<hit4>(?i)Get-Partition)"""
+| GROK d_commandline """(?<hit5>(?i)DriveLetter)"""
+| GROK d_commandline """(?<hit6>(?i)Copy-Item)"""
+| GROK d_commandline """(?<hit7>(?i)\*\.zip)"""
+| GROK d_commandline """(?<hit8>(?i)-Destination)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit8 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

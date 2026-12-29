@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/dns/dns_dynamic_dns_provider_query.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: DNS Queries to Dynamic DNS (DDNS) Providers
-
-DnsEvents
-| where (Name matches regex @"(?i)(duckdns\.org|no-ip\.com|dyndns\.org|ddns\.net|ngrok\.io)")
-| project TimeGenerated, SrcIpAddr
+// Family: dns_dynamic_dns_provider_query
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_DNS$")) and (isnotempty(tostring(evt["network.dns.questions.name"])) and (tostring(evt["network.dns.questions.name"]) matches regex @"(?i)(duckdns\.org|no-ip\.com|dyndns\.org|ddns\.net|ngrok\.io)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

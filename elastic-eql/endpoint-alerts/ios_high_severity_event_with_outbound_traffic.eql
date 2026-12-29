@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/ios_high_severity_event_with_outbound_traffic.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: High or critical iOS or iPadOS security event coincides with outbound DNS or connection activity. Both events share a source IP within 30 minutes. Check device attribution and destination reputation.
-
-// Elastic KQL
-observer.product: /(Intune|Jamf|Workspace ONE|MobileIron|Lookout|Zimperium)/ AND platform: /IOS|IPADOS/ AND severity: "HIGH" AND severity: "CRITICAL" AND network.direction: "OUTBOUND"
+FROM dac-normalized-*
+| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_metadata_product_name """(?<hit1>(?i)(Intune|Jamf|Workspace ONE|MobileIron|Lookout|Zimperium))"""
+| GROK d_principal_platform """(?<hit2>(?i)IOS|IPADOS)"""
+| GROK d_security_result_severity """(?<hit3>(?i)^HIGH$)"""
+| GROK d_security_result_severity """(?<hit4>(?i)^CRITICAL$)"""
+| GROK d_metadata_event_type """(?<hit5>(?i)^NETWORK_CONNECTION$)"""
+| GROK d_metadata_event_type """(?<hit6>(?i)^NETWORK_DNS$)"""
+| GROK d_network_direction """(?<hit7>(?i)^OUTBOUND$)"""
+| WHERE ((d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_principal_platform IS NOT NULL) AND (hit2 IS NOT NULL)) AND (((d_security_result_severity IS NOT NULL) AND (hit3 IS NOT NULL)) OR ((d_security_result_severity IS NOT NULL) AND (hit4 IS NOT NULL))))) OR (d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_metadata_event_type IS NOT NULL) AND (hit5 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit6 IS NOT NULL))) AND ((d_network_direction IS NOT NULL) AND (hit7 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

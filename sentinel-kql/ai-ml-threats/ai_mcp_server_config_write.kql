@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_mcp_server_config_write.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM + EDR
-// Description: A monitored MCP configuration file was created or modified.
-
-CommonSecurityLog
-| where (FolderPath matches regex @"(?i)(^|[\\\/])(\.mcp\.json|\.vscode[\\\/]mcp\.json|\.cursor[\\\/]mcp\.json|claude_desktop_config\.json)$")
-| project TimeGenerated, DeviceName
+// Family: ai_mcp_server_config_write
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["target.file.full_path"])) and (tostring(evt["target.file.full_path"]) matches regex @".+")) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^FILE_CREATION$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^FILE_MODIFICATION$"))) and (isnotempty(tostring(evt["target.file.full_path"])) and (tostring(evt["target.file.full_path"]) matches regex @"(?i)(^|[\\/])(\.mcp\.json|\.vscode[\\/]mcp\.json|\.cursor[\\/]mcp\.json|claude_desktop_config\.json)$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/waf-load-balancer/site_search_sweep.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1594 | Placement: SIEM Only
-// Description: One client requests at least 40 distinct sensitive internal-topic search paths in five minutes with successful GET responses.
-
-index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
-| where http_method="GET" AND match(url, "(?i)^\/search\/(staff|leadership|intranet|vpn|directory|org-chart)\/[a-z0-9_-]+$")
-| bin _time span=5m
-| stats dc(url) as metric_val by _time, src_ip
-| where metric_val >= 40
+index=detections sourcetype=dac:normalized
+| where (d_source="webserver" AND ((isnotnull(d_cs_method) AND match(d_cs_method, "(?i)^GET$")) AND (isnotnull(d_sc_status) AND tonumber(d_sc_status) = 200) AND (isnotnull(d_cs_uri_stem) AND match(d_cs_uri_stem, "^/search/(staff|leadership|intranet|vpn|directory|org-chart)/[a-z0-9_-]+$"))))
+| table _time d_source d_body

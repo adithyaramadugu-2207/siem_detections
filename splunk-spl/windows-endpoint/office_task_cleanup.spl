@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/office_task_cleanup.yaral
-// Severity: HIGH | MITRE ATT&CK: T1070.009 | Placement: SIEM + EDR
-// Description: Office requests forced removal of a named scheduled task.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])schtasks\.exe$") AND match(parent_process, "(?i)\\(winword|excel|powerpnt|outlook)\.exe$") AND match(process, "(?i)\/Delete") AND match(process, "(?i)\/TN\s+") AND match(process, "(?i)\/F")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\schtasks\\.exe$")) AND ((isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\winword\\.exe$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\excel\\.exe$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\powerpnt\\.exe$")) OR (isnotnull(d_parentimage) AND match(d_parentimage, "(?i)\\\\outlook\\.exe$"))) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i)/Delete")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)/TN ")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)/F")))))
+| table _time d_source d_body

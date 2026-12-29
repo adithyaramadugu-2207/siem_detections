@@ -1,14 +1,5 @@
-// Source YARA-L: google-secops-yaral/identity-saas/voice_support_code_request.yaral
-// Severity: HIGH | MITRE ATT&CK: T1598.004 | Placement: SIEM Only
-// Description: An employee reports an inbound caller claiming IT support requested a verification code and the real support team denies the call.
-
-SigninLogs
-| where EventID =~ "VerifiedCallReport"
-| where AdditionalExtensions =~ "inbound"
-| where AdditionalExtensions =~ "answered"
-| where AdditionalExtensions =~ "IT_support"
-| where AdditionalExtensions =~ "verification_code"
-| where AdditionalExtensions =~ "denied"
-| where AdditionalExtensions =~ "false"
-| where (product_log_id matches regex @"(?i).+")
-| project TimeGenerated, product_log_id
+// Family: voice_support_code_request
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "telephony.incident_review" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^VerifiedCallReport$")) and (isnotempty(tostring(evt["Direction"])) and (tostring(evt["Direction"]) matches regex @"(?i)^inbound$")) and (isnotempty(tostring(evt["CallStatus"])) and (tostring(evt["CallStatus"]) matches regex @"(?i)^answered$")) and (isnotempty(tostring(evt["CallerClaim"])) and (tostring(evt["CallerClaim"]) matches regex @"(?i)^IT_support$")) and (isnotempty(tostring(evt["RequestedData"])) and (tostring(evt["RequestedData"]) matches regex @"(?i)^verification_code$")) and (isnotempty(tostring(evt["SupportConfirmation"])) and (tostring(evt["SupportConfirmation"]) matches regex @"(?i)^denied$")) and (isnotempty(tostring(evt["Exercise"])) and (tostring(evt["Exercise"]) matches regex @"(?i)^false$")) and (isnotempty(tostring(evt["CallId"])) and (tostring(evt["CallId"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

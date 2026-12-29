@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/identity-saas/hybrid_cloud_role_change.yaral
-// Severity: HIGH | MITRE ATT&CK: T1021.007 | Placement: SIEM Only
-// Description: A synchronized account enters a cloud administration portal and grants a privileged role in the same session.
-
-SigninLogs
-| where DeviceAction =~ "ALLOW"
-| where EventID =~ "Add member to role"
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, AccountName
+// Candidates only. Run events.py finish hybrid_cloud_role_change
+// Family: hybrid_cloud_role_change
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.cloud_admin_portals"])) and isnotempty(tostring(evt["ref.entra_portal_signins"])) and isnotempty(tostring(evt["ref.synchronized_directory_users"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["network.session_id"])) and (tostring(evt["network.session_id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) and (isnotempty(tostring(evt["ref.entra_portal_signins"])) and (tostring(evt["ref.entra_portal_signins"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.cloud_admin_portals"])) and (tostring(evt["ref.cloud_admin_portals"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["ref.synchronized_directory_users"])) and (tostring(evt["ref.synchronized_directory_users"]) matches regex @"(?i)^true$"))))) or (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.approved_cloud_role_managers"])) and isnotempty(tostring(evt["ref.entra_directory_audit"])) and isnotempty(tostring(evt["ref.protected_directory_roles"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["network.session_id"])) and (tostring(evt["network.session_id"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.entra_directory_audit"])) and (tostring(evt["ref.entra_directory_audit"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^Add member to role$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["ref.protected_directory_roles"])) and (tostring(evt["ref.protected_directory_roles"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.approved_cloud_role_managers"])) and (tostring(evt["ref.approved_cloud_role_managers"]) matches regex @"(?i)^false$"))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

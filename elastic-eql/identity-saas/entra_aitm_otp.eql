@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/identity-saas/entra_aitm_otp.yaral
-// Severity: HIGH | MITRE ATT&CK: T1111 | Placement: SIEM Only
-// Description: Entra flags an attacker in the middle on a successful sign-in with a fresh one-time code challenge.
-
-// Elastic KQL
-event.code: "attackerinTheMiddle" AND event.outcome: "ALLOW"
+FROM dac-normalized-*
+| GROK d_metadata_product_log_id """(?<hit0>.+)"""
+| GROK d_target_user_userid """(?<hit1>.+)"""
+| GROK d_ref_entra_enriched_products """(?<hit2>(?i)^true$)"""
+| GROK d_metadata_product_event_type """(?<hit3>(?i)^attackerinTheMiddle$)"""
+| GROK d_metadata_event_type """(?<hit4>(?i)^USER_LOGIN$)"""
+| GROK d_security_result_action """(?<hit5>(?i)^ALLOW$)"""
+| GROK d_ref_entra_successful_otp_steps """(?<hit6>(?i)^true$)"""
+| WHERE (d_source == "udm.normalized" AND ((d_ref_entra_enriched_products IS NOT NULL) AND (d_ref_entra_successful_otp_steps IS NOT NULL) AND (((d_metadata_product_log_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_target_user_userid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_entra_enriched_products IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_ref_entra_successful_otp_steps IS NOT NULL) AND (hit6 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

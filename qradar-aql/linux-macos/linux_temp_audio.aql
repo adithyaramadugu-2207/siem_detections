@@ -1,11 +1,3 @@
--- Source YARA-L: google-secops-yaral/linux-macos/linux_temp_audio.yaral
--- Severity: MEDIUM | MITRE ATT&CK: T1123 | Placement: SIEM + EDR
--- Description: Audio recording specifies a duration and temporary WAV file.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])arecord$.*'
-  AND "CommandLine" IMATCHES '.*\s+-d\s+.*'
-  AND "CommandLine" IMATCHES '.*\.*'
-  AND "CommandLine" IMATCHES '.*\.wav.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'linux.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:/arecord$).*')) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?: -d ).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:/tmp/).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:\.wav).*')))))

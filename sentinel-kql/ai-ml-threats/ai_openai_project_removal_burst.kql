@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_openai_project_removal_burst.yaral
-// Severity: HIGH | MITRE ATT&CK: T1485 | Placement: SIEM Only
-// Description: An OpenAI actor generates at least three project archive or deletion events.
-
-CommonSecurityLog
-| where (summary matches regex @"(?i)^(project\.(archived|deleted))$")
-| summarize MetricVal = dcount(id) by AccountName, bin(TimeGenerated, 10m)
-| where MetricVal >= 3
+// Candidates only. Run events.py finish ai_openai_project_removal_burst
+// Family: ai_openai_project_removal_burst
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^OPENAI_AUDITLOG$")) and (isnotempty(tostring(evt["security_result.summary"])) and (tostring(evt["security_result.summary"]) matches regex @"^(project\.(archived|deleted))$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

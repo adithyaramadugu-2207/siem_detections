@@ -1,6 +1,12 @@
-// Source YARA-L: google-secops-yaral/web-proxy/cdn_fronted_request.yaral
-// Severity: HIGH | MITRE ATT&CK: T1090.004 | Placement: SIEM Only
-// Description: A successful CDN request pairs a trusted TLS name with a malicious HTTP authority in a different registered domain.
-
-// Elastic EQL
-network where event.code == "DecryptedCdnRequest" and AdditionalExtensions == "different_registered_domains" and AdditionalExtensions == "trusted" and AdditionalExtensions == "malicious" and AdditionalExtensions == "false" and AdditionalExtensions == "2xx" and (destination.domain regex "(?i).*^[a-z0-9.-]+$.*") and AdditionalExtensions != ""
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^DecryptedCdnRequest$)"""
+| GROK d_namerelation """(?<hit1>(?i)^different_registered_domains$)"""
+| GROK d_snitrust """(?<hit2>(?i)^trusted$)"""
+| GROK d_authorityverdict """(?<hit3>(?i)^malicious$)"""
+| GROK d_connectionreuse """(?<hit4>(?i)^false$)"""
+| GROK d_statusclass """(?<hit5>(?i)^2xx$)"""
+| GROK d_authority """(?<hit6>^[a-z0-9.-]+$)"""
+| GROK d_clientip """(?<hit7>.+)"""
+| GROK d_sni """(?<hit8>.+)"""
+| WHERE (d_source == "proxy" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_namerelation IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_snitrust IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_authorityverdict IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_connectionreuse IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_statusclass IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_authority IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_clientip IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_sni IS NOT NULL) AND (hit8 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

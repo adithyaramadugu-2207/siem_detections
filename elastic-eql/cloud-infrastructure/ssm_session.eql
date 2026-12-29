@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/ssm_session.yaral
-// Severity: HIGH | MITRE ATT&CK: T1021.008 | Placement: SIEM Only
-// Description: An unapproved principal opens a Systems Manager session to a protected instance.
-
-// Elastic KQL
-service.name: "ssm.amazonaws.com" AND event.code: "StartSession" AND event.outcome: "ALLOW"
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_log_type """(?<hit1>(?i)^AWS_CLOUDTRAIL$)"""
+| GROK d_target_application """(?<hit2>^ssm\.amazonaws\.com$)"""
+| GROK d_metadata_product_event_type """(?<hit3>^StartSession$)"""
+| GROK d_security_result_action """(?<hit4>(?i)^ALLOW$)"""
+| GROK d_ref_protected_ssm_instances """(?<hit5>(?i)^true$)"""
+| GROK d_ref_authorized_ssm_operators """(?<hit6>(?i)^false$)"""
+| WHERE (d_source == "udm.normalized" AND ((d_ref_authorized_ssm_operators IS NOT NULL) AND (d_ref_protected_ssm_instances IS NOT NULL) AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_application IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_ref_protected_ssm_instances IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_ref_authorized_ssm_operators IS NOT NULL) AND (hit6 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

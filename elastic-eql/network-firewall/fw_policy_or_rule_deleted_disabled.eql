@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/network-firewall/fw_policy_or_rule_deleted_disabled.yaral
-// Severity: HIGH | MITRE ATT&CK: T1686 | Placement: SIEM Only
-// Description: Firewall Security Policy Disabled or Deleted
-
-// Elastic EQL
-network where (message regex "(?i).*(policy.*delete|rule.*disable|any-any.*allow|nat.*modify).*")
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^SETTING_MODIFICATION$)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^SYSTEM_AUDIT_LOG_WIPE$)"""
+| GROK d_metadata_description """(?<hit3>(?i)(policy.*delete|rule.*disable|any-any.*allow|nat.*modify))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL))) AND ((d_metadata_description IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

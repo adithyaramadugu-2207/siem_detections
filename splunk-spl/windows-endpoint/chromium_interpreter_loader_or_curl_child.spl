@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/chromium_interpreter_loader_or_curl_child.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1203 | Placement: SIEM + EDR
-// Description: Chromium browser launches a command interpreter, script host, DLL loader or curl. Check browser extensions and protocol handlers before attributing exploitation.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(parent_process, "(?i)(chrome|msedge|brave)(\.exe)?$") AND match(process_path, "(?i)(cmd\.exe|powershell\.exe|pwsh\.exe|mshta\.exe|rundll32\.exe|wscript\.exe|\/bin\/sh|\/bin\/bash|curl)$")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^PROCESS_LAUNCH$")) AND (isnotnull(d_principal_process_file_full_path) AND match(d_principal_process_file_full_path, "(?i)(chrome|msedge|brave)(\\.exe)?$")) AND (isnotnull(d_target_process_file_full_path) AND match(d_target_process_file_full_path, "(?i)(cmd\\.exe|powershell\\.exe|pwsh\\.exe|mshta\\.exe|rundll32\\.exe|wscript\\.exe|/bin/sh|/bin/bash|curl)$"))))
+| table _time d_source d_body

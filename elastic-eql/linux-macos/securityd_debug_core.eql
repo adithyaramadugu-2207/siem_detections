@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/linux-macos/securityd_debug_core.yaral
-// Severity: HIGH | MITRE ATT&CK: T1555.002 | Placement: SIEM + EDR
-// Description: LLDB targets securityd by name with an explicit core capture request.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])lldb$.*") and (process.command_line regex "(?i).*\s+-n\s+securityd\s+.*") and (process.command_line regex "(?i).*process\s+save-core.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])lldb$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)\s+-n\s+securityd\s+)"""
+| GROK d_target_process_command_line """(?<hit4>(?i)process\s+save-core)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit4 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

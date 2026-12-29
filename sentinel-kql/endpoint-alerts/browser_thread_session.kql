@@ -1,10 +1,6 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/browser_thread_session.yaral
-// Severity: HIGH | MITRE ATT&CK: T1185 | Placement: SIEM Only
-// Description: A temporary executable creates a remote thread in a browser with a recently active authenticated session.
-
-DeviceProcessEvents
-| where session_id !~ ""
-| where EventID =~ "8"
-| where (FolderPath matches regex @"(?i)\\(chrome|msedge|firefox)\.exe$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)\\(AppData\\Local\\Temp|Windows\\Temp|Users\\Public)\\.+\.exe$")
-| project TimeGenerated, DeviceName
+// Candidates only. Run events.py finish browser_thread_session
+// Family: browser_thread_session
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.authenticated_browser_activity"])) and isnotempty(tostring(evt["ref.browser_session_collectors"])) and isnotempty(tostring(evt["ref.protected_browser_apps"])) and ((isnotempty(tostring(evt["principal.process.product_specific_process_id"])) and (tostring(evt["principal.process.product_specific_process_id"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.browser_session_collectors"])) and (tostring(evt["ref.browser_session_collectors"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.authenticated_browser_activity"])) and (tostring(evt["ref.authenticated_browser_activity"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.protected_browser_apps"])) and (tostring(evt["ref.protected_browser_apps"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["network.session_id"])) and (tostring(evt["network.session_id"]) matches regex @".+"))))) or (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.sysmon_enriched_products"])) and ((isnotempty(tostring(evt["target.process.product_specific_process_id"])) and (tostring(evt["target.process.product_specific_process_id"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.sysmon_enriched_products"])) and (tostring(evt["ref.sysmon_enriched_products"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^8$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)\\(chrome|msedge|firefox)\.exe$")) and (isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)\\(AppData\\Local\\Temp|Windows\\Temp|Users\\Public)\\.+\.exe$"))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

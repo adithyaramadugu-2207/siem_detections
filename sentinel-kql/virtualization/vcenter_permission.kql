@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/virtualization/vcenter_permission.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1098 | Placement: SIEM Only
-// Description: vCenter records a permission addition on a managed resource.
-
-CommonSecurityLog
-| where (EventID matches regex @"(?i)(^|[.])PermissionAddedEvent$")
-| project TimeGenerated, id
+// Family: vcenter_permission
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^VMWARE_VCENTER$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)(^|[.])PermissionAddedEvent$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

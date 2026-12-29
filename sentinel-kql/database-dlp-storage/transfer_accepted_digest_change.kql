@@ -1,12 +1,5 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/transfer_accepted_digest_change.yaral
-// Severity: HIGH | MITRE ATT&CK: T1565.002 | Placement: SIEM Only
-// Description: A managed transfer accepts a different digest for the same immutable file revision without an approved transformation.
-
-CommonSecurityLog
-| where EventID =~ "BoundaryComparison"
-| where AdditionalExtensions =~ "none"
-| where AdditionalExtensions =~ "true"
-| where AdditionalExtensions =~ "file"
-| where AdditionalExtensions =~ "accepted"
-| where AdditionalExtensions =~ "true"
-| project TimeGenerated, product_log_id
+// Family: transfer_accepted_digest_change
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "file_event.boundary_pairs" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^BoundaryComparison$")) and (isnotempty(tostring(evt["TransformPolicy"])) and (tostring(evt["TransformPolicy"]) matches regex @"(?i)^none$")) and (isnotempty(tostring(evt["DigestChanged"])) and (tostring(evt["DigestChanged"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["Kind"])) and (tostring(evt["Kind"]) matches regex @"(?i)^file$")) and (isnotempty(tostring(evt["Result"])) and (tostring(evt["Result"]) matches regex @"(?i)^accepted$")) and (isnotempty(tostring(evt["Immutable"])) and (tostring(evt["Immutable"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["TransferId"])) and (tostring(evt["TransferId"]) matches regex @".+")) and (isnotempty(tostring(evt["ObjectId"])) and (tostring(evt["ObjectId"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

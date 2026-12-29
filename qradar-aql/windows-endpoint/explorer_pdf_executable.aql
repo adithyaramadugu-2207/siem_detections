@@ -1,9 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/explorer_pdf_executable.yaral
--- Severity: HIGH | MITRE ATT&CK: T1204.002 | Placement: SIEM + EDR
--- Description: Explorer launches an executable ending in .pdf.exe from a Downloads path.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "ParentImage" IMATCHES '.*(^|\\)explorer\.exe$.*'
-  AND "Image" IMATCHES '.*\\Downloads.*\.pdf\.exe$.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'windows.process_creation' AND ((("d_parentimage" IS NOT NULL) AND ("d_parentimage" IMATCHES '.*(?:\\explorer\.exe$).*')) AND (("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:\\Downloads).*')) AND (("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:\.pdf\.exe$).*'))))

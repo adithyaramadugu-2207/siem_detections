@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/email-security/mail_vba_stomping.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1564.007 | Placement: SIEM Only
-// Description: An inbound Office attachment has an olevba VBA Stomping finding.
-
-// Elastic KQL
-observer.product: "olevba" AND event.code: "InboundAttachment" AND rule_name: "VBA Stomping" AND file.hash.sha256: /^[0-9a-f]{64}$/
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^InboundAttachment$)"""
+| GROK d_keyword """(?<hit1>(?i)^VBA Stomping$)"""
+| GROK d_sha256 """(?<hit2>^[0-9a-fA-F]{64}$)"""
+| WHERE (d_source == "olevba.email" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_keyword IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_sha256 IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

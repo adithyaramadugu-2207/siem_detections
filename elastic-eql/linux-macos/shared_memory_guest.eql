@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/linux-macos/shared_memory_guest.yaral
-// Severity: HIGH | MITRE ATT&CK: T1564.006 | Placement: SIEM + EDR
-// Description: A headless virtual machine command references a drive and shared memory.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])qemu\-system\-x86_64$.*") and (process.command_line regex "(?i).*-nographic.*") and (process.command_line regex "(?i).*-drive.*") and (process.command_line regex "(?i).*\/dev\.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)/qemu-system-x86_64$)"""
+| GROK d_commandline """(?<hit1>(?i)-nographic)"""
+| GROK d_commandline """(?<hit2>(?i)-drive)"""
+| GROK d_commandline """(?<hit3>(?i)/dev/shm/)"""
+| WHERE (d_source == "linux.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

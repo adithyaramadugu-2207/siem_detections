@@ -1,16 +1,3 @@
--- Source YARA-L: google-secops-yaral/identity-saas/stripe_new_bank_manual_payout.yaral
--- Severity: HIGH | MITRE ATT&CK: T1657 | Placement: SIEM Only
--- Description: A live manual Stripe Connect payout is marked paid to a newly added bank destination outside the approved inventory.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, product_log_id, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'payout.paid'
-  AND AdditionalExtensions = 'true'
-  AND AdditionalExtensions = 'false'
-  AND AdditionalExtensions = 'bank_account'
-  AND AdditionalExtensions = 'account.external_account.created'
-  AND AdditionalExtensions = 'unapproved'
-  AND product_log_id IMATCHES '.*.+.*'
-  AND AdditionalExtensions IMATCHES '.*^([1-9]|[1-5][0-9]|60)$.*'
-  AND "ObjectName" IMATCHES '.*.+.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'stripe.connect' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^payout\.paid$).*')) AND (("d_livemode" IS NOT NULL) AND ("d_livemode" IMATCHES '.*(?:^true$).*')) AND (("d_automatic" IS NOT NULL) AND ("d_automatic" IMATCHES '.*(?:^false$).*')) AND (("d_destinationtype" IS NOT NULL) AND ("d_destinationtype" IMATCHES '.*(?:^bank_account$).*')) AND (("d_bankevent" IS NOT NULL) AND ("d_bankevent" IMATCHES '.*(?:^account\.external_account\.created$).*')) AND (("d_beneficiaryapproval" IS NOT NULL) AND ("d_beneficiaryapproval" IMATCHES '.*(?:^unapproved$).*')) AND (("d_payoutid" IS NOT NULL) AND ("d_payoutid" MATCHES '.*(?:.+).*')) AND (("d_bankageminutes" IS NOT NULL) AND ("d_bankageminutes" MATCHES '.*(?:^([1-9]|[1-5][0-9]|60)$).*')) AND (("d_connectedaccountid" IS NOT NULL) AND ("d_connectedaccountid" MATCHES '.*(?:.+).*'))))

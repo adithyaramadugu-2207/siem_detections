@@ -1,11 +1,6 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_model_manipulation_guardrail_probe_burst.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: Repeated blocked requests with explicit guardrail or prompt injection verdicts from one IP at one AI product.
-
-CommonSecurityLog
-| where (DeviceProduct matches regex @"(?i)Bedrock|Vertex|Azure AI|OpenAI|SageMaker")
-| where DeviceAction =~ "BLOCK"
-| where (summary matches regex @"(?i)guardrail|prompt.?injection|jailbreak|content.?filter")
-| where (description matches regex @"(?i)guardrail|prompt.?injection|jailbreak|content.?filter")
-| summarize MetricVal = count() by SrcIpAddr, bin(TimeGenerated, 10m)
-| where MetricVal >= 25
+// Candidates only. Run events.py finish ai_model_manipulation_guardrail_probe_burst
+// Family: ai_model_manipulation_guardrail_probe_burst
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)Bedrock|Vertex|Azure AI|OpenAI|SageMaker")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^BLOCK$")) and ((isnotempty(tostring(evt["security_result.summary"])) and (tostring(evt["security_result.summary"]) matches regex @"(?i)guardrail|prompt.?injection|jailbreak|content.?filter")) or (isnotempty(tostring(evt["security_result.description"])) and (tostring(evt["security_result.description"]) matches regex @"(?i)guardrail|prompt.?injection|jailbreak|content.?filter")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

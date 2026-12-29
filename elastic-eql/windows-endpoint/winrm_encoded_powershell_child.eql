@@ -1,6 +1,8 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/winrm_encoded_powershell_child.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1021.006 | Placement: SIEM + EDR
-// Description: The WinRM provider host launches PowerShell with an encoded command.
-
-// Elastic EQL
-process where (process.parent.executable regex "(?i).*(^|[\\\/])wsmprovhost\.exe$.*") and (process.executable regex "(?i).*(^|[\\\/])(powershell|pwsh)\.exe$.*") and (process.command_line regex "(?i).*\s-(enc|encodedcommand)\s+[a-z0-9+\/]{20,}.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_principal_process_file_full_path """(?<hit2>(?i)(^|[\\/])wsmprovhost\.exe$)"""
+| GROK d_target_process_file_full_path """(?<hit3>(?i)(^|[\\/])(powershell|pwsh)\.exe$)"""
+| GROK d_target_process_command_line """(?<hit4>(?i)\s-(enc|encodedcommand)\s+[a-z0-9+/]{20,})"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_principal_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit4 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

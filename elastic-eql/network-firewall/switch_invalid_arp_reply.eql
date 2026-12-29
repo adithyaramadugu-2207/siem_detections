@@ -1,6 +1,5 @@
-// Source YARA-L: google-secops-yaral/network-firewall/switch_invalid_arp_reply.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1557.002 | Placement: SIEM Only
-// Description: Dynamic ARP inspection rejects a reply that conflicts with the switch binding database.
-
-// Elastic EQL
-network where observer.vendor == "Cisco" and event.code == "SW_DAI-4-DHCP_SNOOPING_DENY" and AdditionalExtensions != "" and (message regex "(?i).*Invalid\s+ARPs\s+\(Rep\).*")
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^SW_DAI-4-DHCP_SNOOPING_DENY$)"""
+| GROK d_message """(?<hit1>(?i)Invalid ARPs \(Rep\))"""
+| WHERE (d_source == "cisco.ios" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_message IS NOT NULL) AND (hit1 IS NOT NULL)) AND (d_interface IS NOT NULL)))
+| KEEP @timestamp, d_source, d_body

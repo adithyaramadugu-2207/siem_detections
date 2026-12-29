@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/cloud_kms_key_scheduled_deletion_or_disable.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1490 | Placement: SIEM Only
-// Description: Cloud KMS Encryption Key Disabled or Scheduled for Deletion
-
-AWSCloudTrail
-| where (DeviceVendor matches regex @"(?i)Amazon|Microsoft|Google")
-| where (EventID matches regex @"(?i)(ScheduleKeyDeletion|DisableKey|KeyDelete|DestroyCryptoKeyVersion)")
-| project TimeGenerated, AccountName
+// Family: cloud_kms_key_scheduled_deletion_or_disable
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.vendor_name"])) and (tostring(evt["metadata.vendor_name"]) matches regex @"(?i)Amazon|Microsoft|Google")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)(ScheduleKeyDeletion|DisableKey|KeyDelete|DestroyCryptoKeyVersion)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

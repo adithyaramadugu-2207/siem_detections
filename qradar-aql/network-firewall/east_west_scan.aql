@@ -1,12 +1,3 @@
--- Source YARA-L: google-secops-yaral/network-firewall/east_west_scan.yaral
--- Severity: MEDIUM | MITRE ATT&CK: T1046 | Placement: SIEM Only
--- Description: A source reaches 25 distinct destinations on management port 5985.
-
-SELECT sourceip, UNIQUECOUNT(destinationip) AS metric_val
-FROM flows
-WHERE product_name IMATCHES '.*(Firewall|FortiGate|PAN-OS).*'
-  AND UTF8(payload) IMATCHES '.*east[- ]west.*'
-  AND destinationip != ''
-GROUP BY sourceip
-HAVING metric_val >= 25
-LAST 5 MINUTES
+SELECT starttime, "d_source", "d_body"
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_CONNECTION$).*')) AND (("d_target_port" IS NOT NULL) AND "d_target_port" = 5985) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:(Firewall|FortiGate|PAN-OS)).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:east[- ]west).*')) AND (("d_target_ip" IS NOT NULL) AND ("d_target_ip" MATCHES '.*(?:.+).*'))))

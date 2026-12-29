@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/containers-kubernetes/exec_shell.yaral
-// Severity: HIGH | MITRE ATT&CK: T1609 | Placement: SIEM Only
-// Description: Kubernetes API receives an interactive shell exec request.
-
-// Elastic EQL
-network where (url.full regex "(?i).*\/pods\/[^\/?]+\/exec\?.*command=(%2f|\/)?(bin(%2f|\/))?(ba|a|z)?sh(&|$).*")
+FROM dac-normalized-*
+| GROK d_metadata_id """(?<hit0>.+)"""
+| GROK d_metadata_log_type """(?<hit1>(?i)^KUBERNETES_AUDIT$)"""
+| GROK d_target_url """(?<hit2>(?i)/pods/[^/?]+/exec\?.*command=(%2f|/)?(bin(%2f|/))?(ba|a|z)?sh(&|$))"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_url IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

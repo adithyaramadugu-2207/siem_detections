@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/regasm_public_assembly.yaral
-// Severity: HIGH | MITRE ATT&CK: T1218.009 | Placement: SIEM + EDR
-// Description: RegAsm registers a public directory assembly with a codebase.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])RegAsm\.exe$") AND match(process, "(?i)\\Users\\Public\\") AND match(process, "(?i)\.dll") AND match(process, "(?i)\/codebase")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="windows.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)\\\\RegAsm\\.exe$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i)\\\\Users\\\\Public\\\\")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\.dll")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)/codebase")))))
+| table _time d_source d_body

@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/disable_powershell_log.yaral
-// Severity: HIGH | MITRE ATT&CK: T1685.001 | Placement: SIEM + EDR
-// Description: Event utility requests disabling the PowerShell Operational channel.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])wevtutil\.exe$.*") and (process.command_line regex "(?i).*\s+sl\s+.*") and (process.command_line regex "(?i).*Microsoft-Windows-PowerShell\/Operational.*") and (process.command_line regex "(?i).*\/e:false.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])wevtutil\.exe$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)\s+sl\s+)"""
+| GROK d_target_process_command_line """(?<hit4>(?i)Microsoft-Windows-PowerShell/Operational)"""
+| GROK d_target_process_command_line """(?<hit5>(?i)/e:false)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit5 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_agent_cloud_key_creation.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098.001 | Placement: SIEM Only
-// Description: An inventoried AI agent requests creation of a persistent cloud access key.
-
-// Elastic KQL
-service.name: "iam.amazonaws.com" AND event.code: "CreateAccessKey" AND event.code: /(^|\.)CreateServiceAccountKey$/
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_ref_ai_agent_ids """(?<hit1>(?i)^true$)"""
+| GROK d_metadata_log_type """(?<hit2>(?i)^AWS_CLOUDTRAIL$)"""
+| GROK d_target_application """(?<hit3>^iam\.amazonaws\.com$)"""
+| GROK d_metadata_product_event_type """(?<hit4>^CreateAccessKey$)"""
+| GROK d_metadata_log_type """(?<hit5>(?i)^GCP_CLOUDAUDIT$)"""
+| GROK d_metadata_product_event_type """(?<hit6>(^|\.)CreateServiceAccountKey$)"""
+| WHERE (d_source == "udm.normalized" AND ((d_ref_ai_agent_ids IS NOT NULL) AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_ref_ai_agent_ids IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((((d_metadata_log_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_application IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit4 IS NOT NULL))) OR (((d_metadata_log_type IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit6 IS NOT NULL)))))))
+| KEEP @timestamp, d_source, d_body

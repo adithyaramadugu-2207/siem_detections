@@ -1,11 +1,6 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/creator_parent_disagreement.yaral
-// Severity: HIGH | MITRE ATT&CK: T1134.004 | Placement: SIEM Only
-// Description: A script host creates a shell with an independently reported, different trusted parent.
-
-DeviceProcessEvents
-| where product_specific_process_id !~ ""
-| where (InitiatingProcessFolderPath matches regex @"(?i)\\(wscript|cscript|mshta)\.exe$")
-| where (FolderPath matches regex @"(?i)\\(powershell|cmd|pwsh)\.exe$")
-| where product_specific_process_id !~ ""
-| where (InitiatingProcessFolderPath matches regex @"(?i)\\(explorer|services|winlogon)\.exe$")
-| project TimeGenerated, DeviceName
+// Candidates only. Run events.py finish creator_parent_disagreement
+// Family: creator_parent_disagreement
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.actual_creator_events"])) and isnotempty(tostring(evt["ref.kernel_creator_sensors"])) and ((isnotempty(tostring(evt["target.process.product_specific_process_id"])) and (tostring(evt["target.process.product_specific_process_id"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.kernel_creator_sensors"])) and (tostring(evt["ref.kernel_creator_sensors"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.actual_creator_events"])) and (tostring(evt["ref.actual_creator_events"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["principal.process.product_specific_process_id"])) and (tostring(evt["principal.process.product_specific_process_id"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)\\(wscript|cscript|mshta)\.exe$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)\\(powershell|cmd|pwsh)\.exe$"))))) or (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.assigned_parent_events"])) and isnotempty(tostring(evt["ref.assigned_parent_sensors"])) and ((isnotempty(tostring(evt["target.process.product_specific_process_id"])) and (tostring(evt["target.process.product_specific_process_id"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.assigned_parent_sensors"])) and (tostring(evt["ref.assigned_parent_sensors"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.assigned_parent_events"])) and (tostring(evt["ref.assigned_parent_events"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["principal.process.product_specific_process_id"])) and (tostring(evt["principal.process.product_specific_process_id"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)\\(explorer|services|winlogon)\.exe$"))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

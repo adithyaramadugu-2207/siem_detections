@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/database-dlp-storage/db_audit_logging_disabled_or_altered.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1685 | Placement: SIEM Only
-// Description: Database Audit Policy Disabled or Dropped
-
-CommonSecurityLog
-| where (DeviceProduct matches regex @"(?i)SQL Server|Oracle|PostgreSQL|Snowflake")
-| where (AdditionalExtensions matches regex @"(?i)(ALTER SERVER AUDIT.*STATE\s*=\s*OFF|DROP SERVER AUDIT|NOAUDIT)")
-| project TimeGenerated, id
+// Family: db_audit_logging_disabled_or_altered
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)SQL Server|Oracle|PostgreSQL|Snowflake")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)(ALTER SERVER AUDIT.*STATE\s*=\s*OFF|DROP SERVER AUDIT|NOAUDIT)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

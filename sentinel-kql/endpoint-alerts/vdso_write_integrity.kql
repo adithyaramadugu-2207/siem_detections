@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/vdso_write_integrity.yaral
-// Severity: HIGH | MITRE ATT&CK: T1055.014 | Placement: SIEM Only
-// Description: A successful ptrace write into a Linux VDSO precedes an unexpected executable mapping digest in the same process.
-
-DeviceProcessEvents
-| where ObjectName =~ "[vdso]"
-| where ObjectName =~ "[vdso]"
-| where (SHA256 matches regex @"(?i)^[a-f0-9]{64}$")
-| project TimeGenerated, DeviceName
+// Candidates only. Run events.py finish vdso_write_integrity
+// Family: vdso_write_integrity
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.linux_trace_sensors"])) and isnotempty(tostring(evt["ref.successful_ptrace_poke_operations"])) and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["target.process.product_specific_process_id"])) and (tostring(evt["target.process.product_specific_process_id"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.linux_trace_sensors"])) and (tostring(evt["ref.linux_trace_sensors"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.successful_ptrace_poke_operations"])) and (tostring(evt["ref.successful_ptrace_poke_operations"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["target.resource.name"])) and (tostring(evt["target.resource.name"]) matches regex @"^\[vdso\]$"))))) or (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.memory_integrity_collectors"])) and isnotempty(tostring(evt["ref.trusted_vdso_hashes"])) and isnotempty(tostring(evt["ref.vdso_executable_snapshots"])) and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["target.process.product_specific_process_id"])) and (tostring(evt["target.process.product_specific_process_id"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.memory_integrity_collectors"])) and (tostring(evt["ref.memory_integrity_collectors"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.vdso_executable_snapshots"])) and (tostring(evt["ref.vdso_executable_snapshots"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["target.resource.name"])) and (tostring(evt["target.resource.name"]) matches regex @"^\[vdso\]$")) and (isnotempty(tostring(evt["target.file.sha256"])) and (tostring(evt["target.file.sha256"]) matches regex @"^[a-f0-9]{64}$")) and (isnotempty(tostring(evt["ref.trusted_vdso_hashes"])) and (tostring(evt["ref.trusted_vdso_hashes"]) matches regex @"(?i)^false$"))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

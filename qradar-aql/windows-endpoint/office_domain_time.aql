@@ -1,11 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/office_domain_time.yaral
--- Severity: MEDIUM | MITRE ATT&CK: T1124 | Placement: SIEM + EDR
--- Description: Office starts a domain time operation.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])net\.exe$.*'
-  AND "ParentImage" IMATCHES '.*\\(winword|excel|powerpnt|outlook)\.exe$.*'
-  AND "CommandLine" IMATCHES '.*\s+time\s+.*'
-  AND "CommandLine" IMATCHES '.*\/domain.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'windows.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:\\net\.exe$).*')) AND ((("d_parentimage" IS NOT NULL) AND ("d_parentimage" IMATCHES '.*(?:\\winword\.exe$).*')) OR (("d_parentimage" IS NOT NULL) AND ("d_parentimage" IMATCHES '.*(?:\\excel\.exe$).*')) OR (("d_parentimage" IS NOT NULL) AND ("d_parentimage" IMATCHES '.*(?:\\powerpnt\.exe$).*')) OR (("d_parentimage" IS NOT NULL) AND ("d_parentimage" IMATCHES '.*(?:\\outlook\.exe$).*'))) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?: time ).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:/domain).*')))))

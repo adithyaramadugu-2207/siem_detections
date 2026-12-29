@@ -1,14 +1,3 @@
--- Source YARA-L: google-secops-yaral/web-proxy/protocol_claim_conflict.yaral
--- Severity: HIGH | MITRE ATT&CK: T1001.003 | Placement: SIEM Only
--- Description: A stream with a TLS preamble carries independently decoded control traffic without a valid handshake.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, product_log_id, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = 'ProtocolTrace'
-  AND product_log_id IMATCHES '.*.+.*'
-  AND AdditionalExtensions = 'confirmed_c2'
-  AND AdditionalExtensions = 'TLS'
-  AND AdditionalExtensions = 'invalid'
-  AND AdditionalExtensions = 'custom_binary'
-  AND AdditionalExtensions = 'true'
-LAST 5 MINUTES
+WHERE ("d_source" = 'evidence_protocoltrace' AND ((("d_eventtype" IS NOT NULL) AND ("d_eventtype" IMATCHES '.*(?:^ProtocolTrace$).*')) AND (("d_evidenceid" IS NOT NULL) AND ("d_evidenceid" MATCHES '.*(?:.+).*')) AND (("d_peerverdict" IS NOT NULL) AND ("d_peerverdict" IMATCHES '.*(?:^confirmed_c2$).*')) AND (("d_claimedprotocol" IS NOT NULL) AND ("d_claimedprotocol" IMATCHES '.*(?:^TLS$).*')) AND (("d_handshake" IS NOT NULL) AND ("d_handshake" IMATCHES '.*(?:^invalid$).*')) AND (("d_decodedprotocol" IS NOT NULL) AND ("d_decodedprotocol" IMATCHES '.*(?:^custom_binary$).*')) AND (("d_bidirectional" IS NOT NULL) AND ("d_bidirectional" IMATCHES '.*(?:^true$).*'))))

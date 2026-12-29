@@ -1,13 +1,3 @@
--- Source YARA-L: google-secops-yaral/email-security/inbound_mail_flood.yaral
--- Severity: MEDIUM | MITRE ATT&CK: T1667 | Placement: SIEM Only
--- Description: A mailbox receives at least 150 distinct inbound messages from 50 senders in five minutes.
-
-SELECT to, UNIQUECOUNT(mail_id) AS metric_val
-FROM flows
-WHERE direction = 'INBOUND'
-  AND "Action" = 'ALLOW'
-  AND from != ''
-  AND mail_id != ''
-GROUP BY to
-HAVING metric_val >= 150
-LAST 5 MINUTES
+SELECT starttime, "d_source", "d_body"
+FROM events
+WHERE ("d_source" = 'udm.normalized' AND (("d_ref_inbound_delivery_gateways" IS NOT NULL) AND ((("d_network_email_to" IS NOT NULL) AND ("d_network_email_to" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^EMAIL_TRANSACTION$).*')) AND (("d_ref_inbound_delivery_gateways" IS NOT NULL) AND ("d_ref_inbound_delivery_gateways" IMATCHES '.*(?:^true$).*')) AND (("d_network_direction" IS NOT NULL) AND ("d_network_direction" IMATCHES '.*(?:^INBOUND$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_network_email_from" IS NOT NULL) AND ("d_network_email_from" MATCHES '.*(?:.+).*')) AND (("d_network_email_mail_id" IS NOT NULL) AND ("d_network_email_mail_id" MATCHES '.*(?:.+).*')))))

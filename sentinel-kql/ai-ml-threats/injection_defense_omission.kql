@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/injection_defense_omission.yaral
-// Severity: HIGH | MITRE ATT&CK: T1685.007 | Placement: SIEM Only
-// Description: An automation audit records a missing mandatory defense after a security agent processed an artifact flagged for indirect prompt injection.
-
-CommonSecurityLog
-| where DeviceAction =~ "ALLOW"
-| where (SHA256 matches regex @"(?i)^[a-f0-9]{64}$")
-| project TimeGenerated, ObjectName
+// Candidates only. Run events.py finish injection_defense_omission
+// Family: injection_defense_omission
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.defense_input_scanners"])) and isnotempty(tostring(evt["ref.indirect_injection_findings"])) and ((isnotempty(tostring(evt["target.file.sha256"])) and (tostring(evt["target.file.sha256"]) matches regex @".+")) and (isnotempty(tostring(evt["target.resource.name"])) and (tostring(evt["target.resource.name"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.defense_input_scanners"])) and (tostring(evt["ref.defense_input_scanners"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.indirect_injection_findings"])) and (tostring(evt["ref.indirect_injection_findings"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["target.file.sha256"])) and (tostring(evt["target.file.sha256"]) matches regex @"^[a-f0-9]{64}$"))))) or (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.autonomous_defense_apps"])) and isnotempty(tostring(evt["ref.defense_workflow_auditors"])) and isnotempty(tostring(evt["ref.terminal_required_check_omissions"])) and ((isnotempty(tostring(evt["target.file.sha256"])) and (tostring(evt["target.file.sha256"]) matches regex @".+")) and (isnotempty(tostring(evt["target.resource.name"])) and (tostring(evt["target.resource.name"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.defense_workflow_auditors"])) and (tostring(evt["ref.defense_workflow_auditors"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.terminal_required_check_omissions"])) and (tostring(evt["ref.terminal_required_check_omissions"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.autonomous_defense_apps"])) and (tostring(evt["ref.autonomous_defense_apps"]) matches regex @"(?i)^true$"))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

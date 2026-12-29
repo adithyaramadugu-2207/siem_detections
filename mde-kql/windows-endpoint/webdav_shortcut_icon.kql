@@ -1,13 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/webdav_shortcut_icon.yaral
-// Severity: HIGH | MITRE ATT&CK: T1187 | Placement: SIEM + EDR
-// Description: PowerShell references saving a shortcut with a WebDAV icon path.
-
+// Family: webdav_shortcut_icon
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)CreateShortcut")
-| where (ProcessCommandLine matches regex @"(?i)\.lnk")
-| where (ProcessCommandLine matches regex @"(?i)IconLocation")
-| where (ProcessCommandLine matches regex @"(?i)@SSL")
-| where (ProcessCommandLine matches regex @"(?i)DavWWWRoot")
-| where (ProcessCommandLine matches regex @"(?i)\.Save\(")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\powershell.exe") and ((ProcessCommandLine contains "CreateShortcut") and (ProcessCommandLine contains ".lnk") and (ProcessCommandLine contains "IconLocation") and (ProcessCommandLine contains "@SSL") and (ProcessCommandLine contains "DavWWWRoot") and (ProcessCommandLine contains ".Save(")))

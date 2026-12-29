@@ -1,10 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/legacy_startup_copy.yaral
-// Severity: HIGH | MITRE ATT&CK: T1037.005 | Placement: SIEM + EDR
-// Description: A temporary directory is recursively copied into legacy macOS StartupItems.
-
+// Family: legacy_startup_copy
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])cp$")
-| where (ProcessCommandLine matches regex @"(?i)\s-R\s")
-| where (ProcessCommandLine matches regex @"(?i)\s\")
-| where (ProcessCommandLine matches regex @"(?i)\s\/Library\/StartupItems(\/|\s|$)")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])cp$") and (ProcessCommandLine matches regex @"(?i)\s-R\s") and (ProcessCommandLine matches regex @"(?i)\s/tmp/") and (ProcessCommandLine matches regex @"(?i)\s/Library/StartupItems(/|\s|$)"))

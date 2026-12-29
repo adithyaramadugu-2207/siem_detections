@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/bios_write_boot_failure.yaral
-// Severity: HIGH | MITRE ATT&CK: T1495 | Placement: SIEM Only
-// Description: An unapproved BIOS write precedes a failed integrity check and halted boot on the same server.
-
-// Elastic EQL
-process where event.code == "FirmwareBootSequence" and AdditionalExtensions == "BIOS" and AdditionalExtensions == "completed" and AdditionalExtensions == "failed" and AdditionalExtensions == "halted" and AdditionalExtensions == "unapproved" and (host.name regex "(?i).*.+.*")
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^FirmwareBootSequence$)"""
+| GROK d_component """(?<hit1>(?i)^BIOS$)"""
+| GROK d_writeresult """(?<hit2>(?i)^completed$)"""
+| GROK d_nextbootintegrity """(?<hit3>(?i)^failed$)"""
+| GROK d_bootoutcome """(?<hit4>(?i)^halted$)"""
+| GROK d_changeapproval """(?<hit5>(?i)^unapproved$)"""
+| GROK d_devicename """(?<hit6>.+)"""
+| WHERE (d_source == "hardware.bmc" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_component IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_writeresult IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_nextbootintegrity IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_bootoutcome IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_changeapproval IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_devicename IS NOT NULL) AND (hit6 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/zimbra_child_command_markers_or_jsp_creation.yaral
-// Severity: HIGH | MITRE ATT&CK: T1059, T1505.003 | Placement: SIEM + EDR
-// Description: Zimbra service launches an interpreter or transfer tool with command markers or creates a JSP file. Restrict to Zimbra servers. Endpoint queries cover child processes only. SecOps and Sigma also check JSP creation.
-
-DeviceProcessEvents
-| where (InitiatingProcessFolderPath matches regex @"(?i)(^|[\\\/])(zmsnmptrap|snmptrapd|snmpd|postfix|java|nginx)$")
-| where (FolderPath matches regex @"(?i)(^|[\\\/])(sh|bash|dash|python|python3|perl|curl|wget)$")
-| where (ProcessCommandLine matches regex @"(?i)(id|whoami|curl|wget|bash|base64|\/opt\/zimbra)")
-| where (FolderPath matches regex @"(?i)^\/opt\/zimbra\/.*\.jsp$")
-| project TimeGenerated, DeviceName
+// Family: zimbra_child_command_markers_or_jsp_creation
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm" and ((isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)(^|[\\/])(zmsnmptrap|snmptrapd|snmpd|postfix|java|nginx)$")) and (((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])(sh|bash|dash|python|python3|perl|curl|wget)$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)(id|whoami|curl|wget|bash|base64|/opt/zimbra)"))) or ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^FILE_CREATION$")) and (isnotempty(tostring(evt["target.file.full_path"])) and (tostring(evt["target.file.full_path"]) matches regex @"(?i)^/opt/zimbra/.*\.jsp$"))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

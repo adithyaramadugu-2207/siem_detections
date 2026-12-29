@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_mcp_sensitive_tool_unapproved_server.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: An MCP gateway allowed a sensitive tool call to a server outside the approved inventory.
-
-index=*
-| where signature_id="tools/call" AND action="ALLOW"
-| table _time, user, *
+index=detections sourcetype=dac:normalized
+| where (d_source="ai_ml.audit" AND (isnotnull(d_ref_ai_approved_mcp_hosts) AND isnotnull(d_ref_ai_mcp_products) AND isnotnull(d_ref_ai_sensitive_tools) AND ((isnotnull(d_ref_ai_mcp_products) AND match(d_ref_ai_mcp_products, "(?i)^true$")) AND (isnotnull(d_ref_ai_sensitive_tools) AND match(d_ref_ai_sensitive_tools, "(?i)^true$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)^tools/call$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")) AND (isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_ref_ai_approved_mcp_hosts) AND match(d_ref_ai_approved_mcp_hosts, "(?i)^false$")))))
+| table _time d_source d_body

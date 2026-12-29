@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/identity-saas/idp_ad_kerberoasting_rc4_tgs_burst.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1558.003 | Placement: SIEM Only
-// Description: Active Directory Kerberoasting RC4 (0x17) TGS Burst
-
-SecurityEvent
-| where EventID =~ "4769"
-| where (AdditionalExtensions matches regex @"(?i)0x17")
-| summarize MetricVal = count() by SrcIpAddr, bin(TimeGenerated, 15m)
-| where MetricVal >= 15
+// Candidates only. Run events.py finish idp_ad_kerberoasting_rc4_tgs_burst
+// Family: idp_ad_kerberoasting_rc4_tgs_burst
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^4769$")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)0x17"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

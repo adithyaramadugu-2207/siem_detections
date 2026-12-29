@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/linux_ssh_authorized_keys_tamper.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098.004 | Placement: SIEM + EDR
-// Description: SSH Authorized Keys Modification for Persistence
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)\.ssh\/authorized_keys$")
-| project TimeGenerated, DeviceName
+// Family: linux_ssh_authorized_keys_tamper
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^FILE_MODIFICATION$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^FILE_CREATION$"))) and (isnotempty(tostring(evt["target.file.full_path"])) and (tostring(evt["target.file.full_path"]) matches regex @"(?i)\.ssh/authorized_keys$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

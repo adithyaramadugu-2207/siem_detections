@@ -1,9 +1,6 @@
-// Source YARA-L: google-secops-yaral/dns/dns_txt_fanout.yaral
-// Severity: HIGH | MITRE ATT&CK: T1071.004 | Placement: SIEM Only
-// Description: A client requests 30 distinct long TXT names.
-
-DnsEvents
-| where (Name matches regex @"(?i)^[a-z0-9_-]{42,63}\.")
-| where Name !~ ""
-| summarize MetricVal = dcount(Name) by SrcIpAddr, bin(TimeGenerated, 5m)
-| where MetricVal >= 30
+// Candidates only. Run events.py finish dns_txt_fanout
+// Family: dns_txt_fanout
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_DNS$")) and (isnotempty(tostring(evt["network.dns.questions.type"])) and tolong(tostring(evt["network.dns.questions.type"])) == 16) and (isnotempty(tostring(evt["network.dns.questions.name"])) and (tostring(evt["network.dns.questions.name"]) matches regex @"(?i)^[a-z0-9_-]{42,63}\.")) and (isnotempty(tostring(evt["network.dns.questions.name"])) and (tostring(evt["network.dns.questions.name"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

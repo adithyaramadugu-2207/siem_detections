@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/win_sam_system_ntds_hive_dump.yaral
-// Severity: CRITICAL | MITRE ATT&CK: T1003.002, T1003.003 | Placement: SIEM + EDR
-// Description: SAM / SYSTEM / NTDS.dit Credential Hive Extraction
-
-// Elastic EQL
-process where (process.command_line regex "(?i).*(reg\s+save\s+hklm\\(sam|system|security)|ntdsutil.*ifm|esentutl.*ntds\.dit).*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_command_line """(?<hit2>(?i)(reg\s+save\s+hklm\\(sam|system|security)|ntdsutil.*ifm|esentutl.*ntds\.dit))"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit2 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

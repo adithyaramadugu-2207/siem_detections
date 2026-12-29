@@ -1,15 +1,5 @@
-// Source YARA-L: google-secops-yaral/network-firewall/unapproved_access_port_bridge.yaral
-// Severity: HIGH | MITRE ATT&CK: T1200 | Placement: SIEM Only
-// Description: An unauthorized bridge appears on a single-device access port with a new link and multiple learned addresses.
-
-CommonSecurityLog
-| where EventID =~ "AccessPortObservation"
-| where AdditionalExtensions =~ "single_device"
-| where AdditionalExtensions =~ "up"
-| where AdditionalExtensions =~ "true"
-| where AdditionalExtensions =~ "bridge"
-| where AdditionalExtensions =~ "unauthorized"
-| where (DeviceName matches regex @"(?i).+")
-| where (ObjectName matches regex @"(?i).+")
-| where (AdditionalExtensions matches regex @"(?i)^([2-9]|[1-9][0-9]+)$")
-| project TimeGenerated, DeviceName
+// Family: unapproved_access_port_bridge
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "network.switch_inventory" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^AccessPortObservation$")) and (isnotempty(tostring(evt["PortPolicy"])) and (tostring(evt["PortPolicy"]) matches regex @"(?i)^single_device$")) and (isnotempty(tostring(evt["LinkTransition"])) and (tostring(evt["LinkTransition"]) matches regex @"(?i)^up$")) and (isnotempty(tostring(evt["NewNeighbor"])) and (tostring(evt["NewNeighbor"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["EnabledCapability"])) and (tostring(evt["EnabledCapability"]) matches regex @"(?i)^bridge$")) and (isnotempty(tostring(evt["DeviceApproval"])) and (tostring(evt["DeviceApproval"]) matches regex @"(?i)^unauthorized$")) and (isnotempty(tostring(evt["DeviceName"])) and (tostring(evt["DeviceName"]) matches regex @".+")) and (isnotempty(tostring(evt["PortId"])) and (tostring(evt["PortId"]) matches regex @".+")) and (isnotempty(tostring(evt["LearnedMacCount"])) and (tostring(evt["LearnedMacCount"]) matches regex @"^([2-9]|[1-9][0-9]+)$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

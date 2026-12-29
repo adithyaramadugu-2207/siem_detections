@@ -1,6 +1,9 @@
-// Source YARA-L: google-secops-yaral/containers-kubernetes/cluster_admin_binding.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098.006 | Placement: SIEM Only
-// Description: Kubernetes cluster-admin binding created.
-
-// Elastic EQL
-network where (url.full regex "(?i).*\/clusterrolebindings(\?|$).*") and message == "ResponseComplete" and group_display_name == "cluster-admin" and event.code == "create"
+FROM dac-normalized-*
+| GROK d_metadata_id """(?<hit0>.+)"""
+| GROK d_metadata_log_type """(?<hit1>(?i)^KUBERNETES_AUDIT$)"""
+| GROK d_target_url """(?<hit2>(?i)/clusterrolebindings(\?|$))"""
+| GROK d_metadata_description """(?<hit3>^ResponseComplete$)"""
+| GROK d_target_group_group_display_name """(?<hit4>^cluster-admin$)"""
+| GROK d_metadata_product_event_type """(?<hit5>^create$)"""
+| WHERE (d_source == "udm.normalized" AND (((d_metadata_id IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_url IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_group_group_display_name IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit5 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

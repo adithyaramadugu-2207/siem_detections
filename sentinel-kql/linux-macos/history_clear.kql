@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/history_clear.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1070.003 | Placement: SIEM + EDR
-// Description: A Bash process explicitly references history clearing.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])bash$")
-| where (ProcessCommandLine matches regex @"(?i)history \-c")
-| project TimeGenerated, DeviceName
+// Family: history_clear
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])bash$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(?i)history \-c"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

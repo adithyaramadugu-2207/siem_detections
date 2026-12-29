@@ -1,8 +1,4 @@
-// Source YARA-L: google-secops-yaral/linux-macos/nohup_shared_exec.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1564.011 | Placement: SIEM + EDR
-// Description: Nohup references an executable in shared memory.
-
+// Family: nohup_shared_exec
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])nohup$")
-| where (ProcessCommandLine matches regex @"(?i)\s+\/dev\")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "/nohup") and (ProcessCommandLine contains " /dev/shm/"))

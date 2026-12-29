@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_synthetic_identity_rapid_sensitive_access.yaral
-// Severity: HIGH | MITRE ATT&CK: T1136 | Placement: SIEM Only
-// Description: A newly created user receives permission for a key, privilege or secret operation within 15 minutes of creation.
-
-CommonSecurityLog
-| where (EventID matches regex @"(?i)(^|\.)(CreateAccessKey|CreateServiceAccountKey|AttachUserPolicy|GetSecretValue|AccessSecretVersion)$")
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, TargetUserName
+// Candidates only. Run events.py finish ai_synthetic_identity_rapid_sensitive_access
+// Family: ai_synthetic_identity_rapid_sensitive_access
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_CREATION$")))) or (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(^|\.)(CreateAccessKey|CreateServiceAccountKey|AttachUserPolicy|GetSecretValue|AccessSecretVersion)$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,13 +1,5 @@
-// Source YARA-L: google-secops-yaral/network-firewall/network_os_unapproved_rollback.yaral
-// Severity: HIGH | MITRE ATT&CK: T1601.002 | Placement: SIEM Only
-// Description: A network device boots an older verified OS image below the approved release floor without a change approval.
-
-CommonSecurityLog
-| where EventID =~ "NetworkDeviceBoot"
-| where AdditionalExtensions =~ "digest_match"
-| where AdditionalExtensions =~ "older"
-| where AdditionalExtensions =~ "below_floor"
-| where AdditionalExtensions =~ "unapproved"
-| where (DeviceName matches regex @"(?i).+")
-| where (SHA256 matches regex @"(?i)^[a-fA-F0-9]{64}$")
-| project TimeGenerated, DeviceName
+// Family: network_os_unapproved_rollback
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "network.image_inventory" and ((isnotempty(tostring(evt["EventType"])) and (tostring(evt["EventType"]) matches regex @"(?i)^NetworkDeviceBoot$")) and (isnotempty(tostring(evt["ActiveImageVerification"])) and (tostring(evt["ActiveImageVerification"]) matches regex @"(?i)^digest_match$")) and (isnotempty(tostring(evt["ReleaseOrder"])) and (tostring(evt["ReleaseOrder"]) matches regex @"(?i)^older$")) and (isnotempty(tostring(evt["MinimumRelease"])) and (tostring(evt["MinimumRelease"]) matches regex @"(?i)^below_floor$")) and (isnotempty(tostring(evt["ChangeApproval"])) and (tostring(evt["ChangeApproval"]) matches regex @"(?i)^unapproved$")) and (isnotempty(tostring(evt["DeviceName"])) and (tostring(evt["DeviceName"]) matches regex @".+")) and (isnotempty(tostring(evt["ActiveImageSHA256"])) and (tostring(evt["ActiveImageSHA256"]) matches regex @"^[a-fA-F0-9]{64}$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,7 +1,5 @@
-// Source YARA-L: google-secops-yaral/identity-saas/mdi_sensitive_ap_req.yaral
-// Severity: HIGH | MITRE ATT&CK: T1558.002 | Placement: SIEM Only
-// Description: Defender for Identity flags a suspicious application ticket presentation to a sensitive service host.
-
-SigninLogs
-| where rule_name =~ "Suspicious Kerberos authentication (AP-REQ)"
-| project TimeGenerated, RemoteComputerName
+// Family: mdi_sensitive_ap_req
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.mdi_alert_products"])) and isnotempty(tostring(evt["ref.mdi_alert_types"])) and isnotempty(tostring(evt["ref.mdi_sensitive_services"])) and ((isnotempty(tostring(evt["metadata.product_log_id"])) and (tostring(evt["metadata.product_log_id"]) matches regex @".+")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.mdi_alert_products"])) and (tostring(evt["ref.mdi_alert_products"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.mdi_alert_types"])) and (tostring(evt["ref.mdi_alert_types"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["security_result.rule_name"])) and (tostring(evt["security_result.rule_name"]) matches regex @"(?i)^Suspicious Kerberos authentication \(AP-REQ\)$")) and (isnotempty(tostring(evt["ref.mdi_sensitive_services"])) and (tostring(evt["ref.mdi_sensitive_services"]) matches regex @"(?i)^true$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

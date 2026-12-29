@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/reg_time_provider_dll_write_request.yaral
-// Severity: HIGH | MITRE ATT&CK: T1547.003 | Placement: SIEM + EDR
-// Description: Reg.exe requests a Windows time provider DLL change. Verify the resulting state and review the initiating process and user.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])reg\.exe$.*") and (process.command_line regex "(?i).*\s+add\s+.*") and (process.command_line regex "(?i).*\s+\/d\s+.*") and (process.command_line regex "(?i).*\\Services\\W32Time\\TimeProviders.*") and (process.command_line regex "(?i).*\/v\s+DllName.*") and (process.command_line regex "(?i).*\.dll\b.*")
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])reg\.exe$)"""
+| GROK d_target_process_command_line """(?<hit3>(?i)\s+add\s+)"""
+| GROK d_target_process_command_line """(?<hit4>(?i)\s+/d\s+)"""
+| GROK d_target_process_command_line """(?<hit5>(?i)\\Services\\W32Time\\TimeProviders)"""
+| GROK d_target_process_command_line """(?<hit6>(?i)/v\s+DllName)"""
+| GROK d_target_process_command_line """(?<hit7>(?i)\.dll\b)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_target_process_command_line IS NOT NULL) AND (hit7 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

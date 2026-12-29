@@ -1,14 +1,5 @@
-// Source YARA-L: google-secops-yaral/web-proxy/webhook_upload.yaral
-// Severity: HIGH | MITRE ATT&CK: T1567.004 | Placement: SIEM Only
-// Description: An allowed outbound Discord webhook POST sends at least one MiB and receives a success status.
-
-CommonSecurityLog
-| where CommunicationDirection =~ "OUTBOUND"
-| where (RemoteComputerName matches regex @"(?i)^(discord|discordapp)\.com$")
-| where (RequestURL matches regex @"(?i)^[^?#]*\/api\/(v[0-9]+\")
-| where RequestMethod =~ "POST"
-| where HttpStatusCode >= 200
-| where HttpStatusCode < 300
-| where DeviceAction =~ "ALLOW"
-| where SentBytes >= 1048576
-| project TimeGenerated, SrcIpAddr
+// Family: webhook_upload
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^OUTBOUND$")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @"(?i)^(discord|discordapp)\.com$")) and (isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @"(?i)^[^?#]*/api/(v[0-9]+/)?webhooks/")) and (isnotempty(tostring(evt["network.http.method"])) and (tostring(evt["network.http.method"]) matches regex @"^POST$")) and (isnotempty(tostring(evt["network.http.response_code"])) and tolong(tostring(evt["network.http.response_code"])) >= 200) and (isnotempty(tostring(evt["network.http.response_code"])) and tolong(tostring(evt["network.http.response_code"])) < 300) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["network.sent_bytes"])) and tolong(tostring(evt["network.sent_bytes"])) >= 1048576)))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

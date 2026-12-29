@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/network-firewall/fw_icmp_tunneling_high_byte_volume.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1095 | Placement: SIEM Only
-// Description: High-Volume Outbound ICMP Traffic (ICMP Tunneling)
-
-CommonSecurityLog
-| where ip_protocol =~ "ICMP"
-| where CommunicationDirection =~ "OUTBOUND"
-| where SentBytes > 1048576
-| project TimeGenerated, SrcIpAddr
+// Family: fw_icmp_tunneling_high_byte_volume
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["network.ip_protocol"])) and (tostring(evt["network.ip_protocol"]) matches regex @"(?i)^ICMP$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^OUTBOUND$")) and (isnotempty(tostring(evt["network.sent_bytes"])) and tolong(tostring(evt["network.sent_bytes"])) > 1048576)))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

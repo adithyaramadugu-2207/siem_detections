@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/linux-macos/hidden_local_account.yaral
-// Severity: HIGH | MITRE ATT&CK: T1564.002 | Placement: SIEM + EDR
-// Description: Directory Service marks a local account as hidden.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])dscl$.*") and (process.command_line regex "(?i).*\s+-create\s+.*") and (process.command_line regex "(?i).*\.*") and (process.command_line regex "(?i).*IsHidden\s+1.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)/dscl$)"""
+| GROK d_commandline """(?<hit1>(?i) -create )"""
+| GROK d_commandline """(?<hit2>(?i)/Users/)"""
+| GROK d_commandline """(?<hit3>(?i)IsHidden 1)"""
+| WHERE (d_source == "macos.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

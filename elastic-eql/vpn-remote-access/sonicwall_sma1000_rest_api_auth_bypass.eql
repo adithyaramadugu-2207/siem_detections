@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/vpn-remote-access/sonicwall_sma1000_rest_api_auth_bypass.yaral
-// Severity: HIGH | MITRE ATT&CK: T1098 | Placement: SIEM Only
-// Description: sonicwall sma1000 rest api auth bypass
-
-// Elastic KQL
-observer.vendor: "SonicWall" AND observer.product: /SMA|1000/ AND url.full: /\/api\/|\/ AND observer.vendor: "SonicWall"
+FROM dac-normalized-*
+| GROK d_target_hostname """(?<hit0>.+)"""
+| GROK d_metadata_vendor_name """(?<hit1>^SonicWall$)"""
+| GROK d_metadata_product_name """(?<hit2>(?i)SMA|1000)"""
+| GROK d_target_url """(?<hit3>(?i)/api/|/rest/)"""
+| GROK d_metadata_event_type """(?<hit4>(?i)^SETTING_MODIFICATION$)"""
+| GROK d_metadata_event_type """(?<hit5>(?i)^USER_CREATION$)"""
+| GROK d_metadata_event_type """(?<hit6>(?i)^USER_RESOURCE_UPDATE_CONTENT$)"""
+| WHERE ((d_source == "udm.normalized" AND (((d_target_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_vendor_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_url IS NOT NULL) AND (hit3 IS NOT NULL)))) OR (d_source == "udm.normalized" AND (((d_target_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_vendor_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND (((d_metadata_event_type IS NOT NULL) AND (hit4 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit5 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit6 IS NOT NULL))))))
+| KEEP @timestamp, d_source, d_body

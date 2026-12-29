@@ -1,9 +1,3 @@
--- Source YARA-L: google-secops-yaral/identity-saas/external_logon_script.yaral
--- Severity: HIGH | MITRE ATT&CK: T1037.003 | Placement: SIEM Only
--- Description: Directory audit records a user logon script assigned to an unapproved network share.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "DestinationHost", sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "EventID" = '5136'
-  AND UTF8(payload) = 'scriptPath:ValueAdded:UNC'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND (("d_ref_approved_logon_script_hosts" IS NOT NULL) AND ("d_ref_domain_controllers" IS NOT NULL) AND ((("d_target_user_userid" IS NOT NULL) AND ("d_target_user_userid" MATCHES '.*(?:.+).*')) AND (("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^WINEVTLOG$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^5136$).*')) AND (("d_ref_domain_controllers" IS NOT NULL) AND ("d_ref_domain_controllers" IMATCHES '.*(?:^true$).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" MATCHES '.*(?:^scriptPath:ValueAdded:UNC$).*')) AND (("d_ref_approved_logon_script_hosts" IS NOT NULL) AND ("d_ref_approved_logon_script_hosts" IMATCHES '.*(?:^false$).*')))))

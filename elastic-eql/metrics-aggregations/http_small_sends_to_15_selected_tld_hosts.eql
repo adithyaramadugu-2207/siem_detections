@@ -1,9 +1,7 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/http_small_sends_to_15_selected_tld_hosts.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: One IP contacts at least 15 hostnames on selected top-level domains with HTTP sends averaging under 4 KiB. Review the 15-minute window for automated traffic and verify domain reputation.
-
-// Elastic ES|QL (aggregation rule)
-FROM logs-network_traffic.http*
-| WHERE (destination.domain RLIKE "(?i).*\.(top|xyz|tk|ml|ga|cf|zip|click|rest)$.*") AND source.bytes > 0
-| STATS metric_val = COUNT(*) BY source.ip, bucket = DATE_TRUNC(15 minutes, @timestamp)
-| WHERE metric_val < 4096
+FROM dac-normalized-*
+| GROK d_target_hostname """(?<hit0>.+)"""
+| GROK d_principal_ip """(?<hit1>.+)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^NETWORK_HTTP$)"""
+| GROK d_target_hostname """(?<hit3>(?i)\.(top|xyz|tk|ml|ga|cf|zip|click|rest)$)"""
+| WHERE (d_source == "udm.normalized" AND (((d_target_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_ip IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_hostname IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_network_sent_bytes IS NOT NULL) AND TO_LONG(d_network_sent_bytes) > 0)))
+| KEEP @timestamp, d_source, d_body

@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/web-proxy/proxy_suspicious_user_agent_curl_python_powershell.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: Anomalous Automated User-Agent (curl/python/PowerShell) Outbound
-
-CommonSecurityLog
-| where (user_agent matches regex @"(?i)(curl\/|python-requests|Go-http-client|WindowsPowerShell)")
-| summarize MetricVal = count() by SrcIpAddr, bin(TimeGenerated, 15m)
-| where MetricVal >= 30
+// Candidates only. Run events.py finish proxy_suspicious_user_agent_curl_python_powershell
+// Family: proxy_suspicious_user_agent_curl_python_powershell
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["network.http.user_agent"])) and (tostring(evt["network.http.user_agent"]) matches regex @"(?i)(curl/|python-requests|Go-http-client|WindowsPowerShell)"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

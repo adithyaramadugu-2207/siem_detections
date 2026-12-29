@@ -1,10 +1,6 @@
-// Source YARA-L: google-secops-yaral/containers-kubernetes/cluster_inventory.yaral
-// Severity: LOW | MITRE ATT&CK: T1613 | Placement: SIEM Only
-// Description: One unexpected principal lists pods, nodes and namespaces across a cluster in five minutes.
-
-CommonSecurityLog
-| where EventID =~ "list"
-| where DeviceAction =~ "ALLOW"
-| where (RequestURL matches regex @"(?i)^\/api\/v1\/(nodes|pods|namespaces)$")
-| summarize MetricVal = dcount(RequestURL) by AccountName, bin(TimeGenerated, 5m)
-| where MetricVal = 3
+// Candidates only. Run events.py finish cluster_inventory
+// Family: cluster_inventory
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.cluster_inventory_readers"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["target.resource.name"])) and (tostring(evt["target.resource.name"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^KUBERNETES_AUDIT$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^list$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @"^/api/v1/(nodes|pods|namespaces)$")) and (isnotempty(tostring(evt["ref.cluster_inventory_readers"])) and (tostring(evt["ref.cluster_inventory_readers"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

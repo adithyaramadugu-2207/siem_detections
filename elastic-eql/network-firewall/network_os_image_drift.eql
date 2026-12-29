@@ -1,6 +1,12 @@
-// Source YARA-L: google-secops-yaral/network-firewall/network_os_image_drift.yaral
-// Severity: HIGH | MITRE ATT&CK: T1601.001 | Placement: SIEM Only
-// Description: A verified network boot report shows an unexpected OS image measurement for the same release while the loader matches.
-
-// Elastic EQL
-network where event.code == "BootIntegrityMeasurement" and AdditionalExtensions == "verified" and AdditionalExtensions == "exact_release" and AdditionalExtensions == "mismatch" and AdditionalExtensions == "unapproved" and AdditionalExtensions == "OS" and AdditionalExtensions == "match" and (host.name regex "(?i).*.+.*") and (AdditionalExtensions regex "(?i).*^([a-fA-F0-9]{64}|[a-fA-F0-9]{128})$.*")
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^BootIntegrityMeasurement$)"""
+| GROK d_reportverification """(?<hit1>(?i)^verified$)"""
+| GROK d_baselinescope """(?<hit2>(?i)^exact_release$)"""
+| GROK d_measurementstatus """(?<hit3>(?i)^mismatch$)"""
+| GROK d_changeapproval """(?<hit4>(?i)^unapproved$)"""
+| GROK d_bootstage """(?<hit5>(?i)^OS$)"""
+| GROK d_loaderstatus """(?<hit6>(?i)^match$)"""
+| GROK d_devicename """(?<hit7>.+)"""
+| GROK d_measureddigest """(?<hit8>^([a-fA-F0-9]{64}|[a-fA-F0-9]{128})$)"""
+| WHERE (d_source == "cisco.boot_integrity" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_reportverification IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_baselinescope IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_measurementstatus IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_changeapproval IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_bootstage IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_loaderstatus IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_devicename IS NOT NULL) AND (hit7 IS NOT NULL)) AND ((d_measureddigest IS NOT NULL) AND (hit8 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/delete_backup.yaral
-// Severity: HIGH | MITRE ATT&CK: T1490 | Placement: SIEM Only
-// Description: Compute audit records a burst of snapshot deletion requests.
-
-index=* (sourcetype="aws:cloudtrail" OR sourcetype="azure:aad:audit" OR sourcetype="google:gcp:pubsub:message")
-| where match(signature_id, "(?i)(^|\.)compute\.snapshots\.delete$") AND object!=""
-| bin _time span=10m
-| stats dc(object) as metric_val by _time, user
-| where metric_val >= 5
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^GCP_CLOUDAUDIT$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)(^|\\.)compute\\.snapshots\\.delete$")) AND (isnotnull(d_target_resource_name) AND match(d_target_resource_name, ".+"))))
+| table _time d_source d_body

@@ -1,12 +1,3 @@
--- Source YARA-L: google-secops-yaral/windows-endpoint/transaction_section_markers.yaral
--- Severity: HIGH | MITRE ATT&CK: T1055.013 | Placement: SIEM + EDR
--- Description: PowerShell references transacted file access, section creation, rollback and native process creation together.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
-  AND "CommandLine" IMATCHES '.*CreateFileTransacted.*'
-  AND "CommandLine" IMATCHES '.*NtCreateSection.*'
-  AND "CommandLine" IMATCHES '.*RollbackTransaction.*'
-  AND "CommandLine" IMATCHES '.*::NtCreateProcessEx\(.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) AND (("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:(^|[\\/])powershell\.exe$).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:CreateFileTransacted).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:NtCreateSection).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:RollbackTransaction).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:::NtCreateProcessEx\().*'))))

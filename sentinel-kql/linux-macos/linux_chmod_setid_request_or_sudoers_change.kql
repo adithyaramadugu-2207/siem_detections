@@ -1,9 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/linux_chmod_setid_request_or_sudoers_change.yaral
-// Severity: HIGH | MITRE ATT&CK: T1548.001, T1548.003 | Placement: SIEM + EDR
-// Description: Chmod arguments request set-ID permissions or a sudoers file changes. Verify the resulting state and review the initiating process and user.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)\/chmod$")
-| where (ProcessCommandLine matches regex @"(?i)(\+s|u\+s|\s4[0-7]{3}\s)")
-| where (FolderPath matches regex @"(?i)^\/etc\/sudoers")
-| project TimeGenerated, DeviceName
+// Family: linux_chmod_setid_request_or_sudoers_change
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^FILE_MODIFICATION$"))) and (((isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)/chmod$")) and (isnotempty(tostring(evt["target.process.command_line"])) and (tostring(evt["target.process.command_line"]) matches regex @"(\+s|u\+s|\s4[0-7]{3}\s)"))) or (isnotempty(tostring(evt["target.file.full_path"])) and (tostring(evt["target.file.full_path"]) matches regex @"(?i)^/etc/sudoers")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

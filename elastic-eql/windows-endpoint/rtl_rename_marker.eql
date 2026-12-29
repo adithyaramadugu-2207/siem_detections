@@ -1,6 +1,7 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/rtl_rename_marker.yaral
-// Severity: HIGH | MITRE ATT&CK: T1036.002 | Placement: SIEM + EDR
-// Description: PowerShell references a right-to-left override in an executable rename operation.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*Rename-Item.*") and (process.command_line regex "(?i).*\[char\]0x202E.*") and (process.command_line regex "(?i).*\.exe.*")
+FROM dac-normalized-*
+| GROK d_image """(?<hit0>(?i)\\powershell\.exe$)"""
+| GROK d_commandline """(?<hit1>(?i)Rename-Item)"""
+| GROK d_commandline """(?<hit2>(?i)\[char\]0x202E)"""
+| GROK d_commandline """(?<hit3>(?i)\.exe)"""
+| WHERE (d_source == "windows.process_creation" AND (((d_image IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_commandline IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_commandline IS NOT NULL) AND (hit3 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

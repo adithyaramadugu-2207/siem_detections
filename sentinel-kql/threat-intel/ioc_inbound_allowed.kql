@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/threat-intel/ioc_inbound_allowed.yaral
-// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: ioc inbound allowed
-
-CommonSecurityLog
-| where DeviceAction =~ "ALLOW"
-| where CommunicationDirection =~ "INBOUND"
-| project TimeGenerated, id
+// Family: ioc_inbound_allowed
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.malicious_ips"])) and ((isnotempty(tostring(evt["metadata.id"])) and (tostring(evt["metadata.id"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["ref.malicious_ips"])) and (tostring(evt["ref.malicious_ips"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^INBOUND$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

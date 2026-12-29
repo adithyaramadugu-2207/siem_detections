@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/identity-saas/ticket_reuse_logon.yaral
-// Severity: HIGH | MITRE ATT&CK: T1550.003 | Placement: SIEM Only
-// Description: An identity sensor flags pass-the-ticket activity matching a successful Kerberos network logon.
-
-SecurityEvent
-| where EventID =~ "4624"
-| where AdditionalExtensions =~ "LogonType=3 AuthenticationPackage=Kerberos"
-| project TimeGenerated, TargetUserName
+// Candidates only. Run events.py finish ticket_reuse_logon
+// Family: ticket_reuse_logon
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.confirmed_ticket_reuse"])) and isnotempty(tostring(evt["ref.reuse_identity_sensors"])) and ((isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.reuse_identity_sensors"])) and (tostring(evt["ref.reuse_identity_sensors"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.confirmed_ticket_reuse"])) and (tostring(evt["ref.confirmed_ticket_reuse"]) matches regex @"(?i)^true$"))))) or (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^WINEVTLOG$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^4624$")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"^LogonType=3 AuthenticationPackage=Kerberos$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/network-firewall/device_aaa_fallback.yaral
-// Severity: HIGH | MITRE ATT&CK: T1556.004 | Placement: SIEM Only
-// Description: An unexpected operator applies a default device login policy with an unauthenticated fallback.
-
-// Elastic EQL
-network where event.outcome == "ALLOW" and (message regex "(?i).*^aaa authentication login default group (radius|tacacs\+) none$.*")
+FROM dac-normalized-*
+| GROK d_principal_user_userid """(?<hit0>.+)"""
+| GROK d_target_hostname """(?<hit1>.+)"""
+| GROK d_ref_device_config_sources """(?<hit2>(?i)^true$)"""
+| GROK d_ref_applied_aaa_changes """(?<hit3>(?i)^true$)"""
+| GROK d_security_result_action """(?<hit4>(?i)^ALLOW$)"""
+| GROK d_metadata_description """(?<hit5>(?i)^aaa authentication login default group (radius|tacacs\+) none$)"""
+| GROK d_ref_production_appliances """(?<hit6>(?i)^true$)"""
+| GROK d_ref_aaa_change_operators """(?<hit7>(?i)^false$)"""
+| WHERE (d_source == "udm.normalized" AND ((d_ref_aaa_change_operators IS NOT NULL) AND (d_ref_applied_aaa_changes IS NOT NULL) AND (d_ref_device_config_sources IS NOT NULL) AND (d_ref_production_appliances IS NOT NULL) AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_target_hostname IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_device_config_sources IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_applied_aaa_changes IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_ref_production_appliances IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_ref_aaa_change_operators IS NOT NULL) AND (hit7 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

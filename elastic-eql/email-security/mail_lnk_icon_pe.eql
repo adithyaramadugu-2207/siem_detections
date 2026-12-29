@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/email-security/mail_lnk_icon_pe.yaral
-// Severity: HIGH | MITRE ATT&CK: T1027.012 | Placement: SIEM Only
-// Description: An inbound shortcut icon fetch returns a portable executable during attachment analysis.
-
-// Elastic EQL
-network where event.code == "InboundAttachmentDetonation" and AdditionalExtensions == "LNK" and AdditionalExtensions == "IconLocation" and AdditionalExtensions == "download" and AdditionalExtensions == "PE" and (file.hash.sha256 regex "(?i).*^[a-fA-F0-9]{64}$.*") and (url.full regex "(?i).*^https?:\/\/[^\/]+.*")
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^InboundAttachmentDetonation$)"""
+| GROK d_parentformat """(?<hit1>(?i)^LNK$)"""
+| GROK d_childorigin """(?<hit2>(?i)^IconLocation$)"""
+| GROK d_childaction """(?<hit3>(?i)^download$)"""
+| GROK d_childformat """(?<hit4>(?i)^PE$)"""
+| GROK d_childsha256 """(?<hit5>^[a-fA-F0-9]{64}$)"""
+| GROK d_iconlocation """(?<hit6>^https?://[^/]+)"""
+| WHERE (d_source == "antivirus.mail_sandbox" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_parentformat IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_childorigin IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_childaction IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_childformat IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_childsha256 IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_iconlocation IS NOT NULL) AND (hit6 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

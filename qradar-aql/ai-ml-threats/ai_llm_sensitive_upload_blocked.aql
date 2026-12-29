@@ -1,9 +1,3 @@
--- Source YARA-L: google-secops-yaral/ai-ml-threats/ai_llm_sensitive_upload_blocked.yaral
--- Severity: MEDIUM | MITRE ATT&CK: T1567 | Placement: SIEM Only
--- Description: A DLP policy blocked a sensitive upload to an LLM host.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "DestinationHost", sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "HTTPMethod" IMATCHES '.*^(POST|PUT|PATCH)$.*'
-  AND "Action" = 'BLOCK'
-LAST 5 MINUTES
+WHERE ("d_source" = 'ai_ml.audit' AND (("d_ref_ai_llm_hosts" IS NOT NULL) AND ("d_ref_ai_sensitive_dlp_rules" IS NOT NULL) AND ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_HTTP$).*')) AND ((("d_network_http_method" IS NOT NULL) AND ("d_network_http_method" IMATCHES '.*(?:^POST$).*')) OR (("d_network_http_method" IS NOT NULL) AND ("d_network_http_method" IMATCHES '.*(?:^PUT$).*')) OR (("d_network_http_method" IS NOT NULL) AND ("d_network_http_method" IMATCHES '.*(?:^PATCH$).*'))) AND (("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*')) AND (("d_ref_ai_llm_hosts" IS NOT NULL) AND ("d_ref_ai_llm_hosts" IMATCHES '.*(?:^true$).*')) AND (("d_ref_ai_sensitive_dlp_rules" IS NOT NULL) AND ("d_ref_ai_sensitive_dlp_rules" IMATCHES '.*(?:^true$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^BLOCK$).*')))))

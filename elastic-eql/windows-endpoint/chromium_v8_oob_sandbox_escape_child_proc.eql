@@ -1,6 +1,6 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/chromium_v8_oob_sandbox_escape_child_proc.yaral
-// Severity: HIGH | MITRE ATT&CK: T1203 | Placement: SIEM + EDR
-// Description: Chromium browser launches a shell, script host or transfer utility. Investigate as partial evidence. Verify browser automation, developer tooling and registered application handlers.
-
-// Elastic EQL
-process where (process.executable regex "(?i).*(^|[\\\/])(cmd\.exe|powershell\.exe|pwsh\.exe|mshta\.exe|rundll32\.exe|wscript\.exe|sh|bash|curl)$.*") and (process.parent.executable regex "(?i).*(^|[\\\/])(chrome\.exe|msedge\.exe|brave\.exe|chrome|msedge|brave)$.*")
+FROM dac-normalized-*
+| GROK d_principal_process_file_full_path """(?<hit0>(?i)(^|[\\/])(chrome\.exe|msedge\.exe|brave\.exe|chrome|msedge|brave)$)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit2>(?i)(^|[\\/])(cmd\.exe|powershell\.exe|pwsh\.exe|mshta\.exe|rundll32\.exe|wscript\.exe|sh|bash|curl)$)"""
+| WHERE (d_source == "udm" AND (((d_principal_process_file_full_path IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/identity-saas/delegated_partner_role.yaral
-// Severity: HIGH | MITRE ATT&CK: T1199 | Placement: SIEM Only
-// Description: A delegated partner identity grants a privileged role in a protected customer tenant.
-
-SigninLogs
-| where EventID =~ "Add member to role"
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, administrative_domain
+// Family: delegated_partner_role
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.authorized_partner_role_managers"])) and isnotempty(tostring(evt["ref.delegated_partner_tenants"])) and isnotempty(tostring(evt["ref.entra_directory_audit"])) and isnotempty(tostring(evt["ref.managed_customer_tenants"])) and isnotempty(tostring(evt["ref.protected_directory_roles"])) and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["target.administrative_domain"])) and (tostring(evt["target.administrative_domain"]) matches regex @".+")) and (isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["ref.entra_directory_audit"])) and (tostring(evt["ref.entra_directory_audit"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"^Add member to role$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["ref.delegated_partner_tenants"])) and (tostring(evt["ref.delegated_partner_tenants"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.managed_customer_tenants"])) and (tostring(evt["ref.managed_customer_tenants"]) matches regex @"(?i)^true$")) and not((isnotempty(tostring(evt["principal.administrative_domain"])) and isnotempty(tostring(evt["target.administrative_domain"])) and tostring(evt["principal.administrative_domain"]) == tostring(evt["target.administrative_domain"]))) and (isnotempty(tostring(evt["ref.protected_directory_roles"])) and (tostring(evt["ref.protected_directory_roles"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.authorized_partner_role_managers"])) and (tostring(evt["ref.authorized_partner_role_managers"]) matches regex @"(?i)^false$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

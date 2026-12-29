@@ -1,13 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/tcp_encoded_command_loop.yaral
-// Severity: HIGH | MITRE ATT&CK: T1132.001 | Placement: SIEM + EDR
-// Description: PowerShell combines TCP stream access with Base64 conversion in both directions and dynamic execution.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)TcpClient")
-| where (ProcessCommandLine matches regex @"(?i)GetStream")
-| where (ProcessCommandLine matches regex @"(?i)FromBase64String")
-| where (ProcessCommandLine matches regex @"(?i)Invoke-Expression")
-| where (ProcessCommandLine matches regex @"(?i)ToBase64String")
-| where (ProcessCommandLine matches regex @"(?i)\.Write\(")
-| project TimeGenerated, DeviceName
+// Family: tcp_encoded_command_loop
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\powershell\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)TcpClient")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)GetStream")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)FromBase64String")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Invoke-Expression")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)ToBase64String")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)\.Write\(")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

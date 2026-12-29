@@ -1,12 +1,4 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/reg_time_provider_dll_write_request.yaral
-// Severity: HIGH | MITRE ATT&CK: T1547.003 | Placement: SIEM + EDR
-// Description: Reg.exe requests a Windows time provider DLL change. Verify the resulting state and review the initiating process and user.
-
+// Family: reg_time_provider_dll_write_request
 DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])reg\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)\s+add\s+")
-| where (ProcessCommandLine matches regex @"(?i)\s+\/d\s+")
-| where (ProcessCommandLine matches regex @"(?i)\\Services\\W32Time\\TimeProviders")
-| where (ProcessCommandLine matches regex @"(?i)\/v\s+DllName")
-| where (ProcessCommandLine matches regex @"(?i)\.dll\b")
-| project TimeGenerated, DeviceName
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])reg\.exe$") and (ProcessCommandLine matches regex @"(?i)\s+add\s+") and (ProcessCommandLine matches regex @"(?i)\s+/d\s+") and (ProcessCommandLine matches regex @"(?i)\\Services\\W32Time\\TimeProviders") and (ProcessCommandLine matches regex @"(?i)/v\s+DllName") and (ProcessCommandLine matches regex @"(?i)\.dll\b"))

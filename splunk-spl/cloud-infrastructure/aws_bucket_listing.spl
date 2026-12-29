@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/cloud-infrastructure/aws_bucket_listing.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1619 | Placement: SIEM Only
-// Description: A caller requests object listings across ten S3 buckets.
-
-index=* (sourcetype="aws:cloudtrail" OR sourcetype="azure:aad:audit" OR sourcetype="google:gcp:pubsub:message")
-| where app="s3.amazonaws.com" AND match(signature_id, "(?i)^(ListObjects|ListObjectsV2)$") AND object!=""
-| bin _time span=5m
-| stats dc(object) as metric_val by _time, user
-| where metric_val >= 10
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^AWS_CLOUDTRAIL$")) AND (isnotnull(d_target_application) AND match(d_target_application, "^s3\\.amazonaws\\.com$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^(ListObjects|ListObjectsV2)$")) AND (isnotnull(d_target_resource_name) AND match(d_target_resource_name, ".+"))))
+| table _time d_source d_body

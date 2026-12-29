@@ -1,7 +1,6 @@
-// Source YARA-L: google-secops-yaral/identity-saas/idp_multi_country_login.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1078 | Placement: SIEM Only
-// Description: idp multi country login
-
-SigninLogs
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, AccountName
+// Candidates only. Run events.py finish idp_multi_country_login
+// Family: idp_multi_country_login
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "identity.authentication" and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$")) and (isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.location.country_or_region"])) and (tostring(evt["principal.location.country_or_region"]) matches regex @".+"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

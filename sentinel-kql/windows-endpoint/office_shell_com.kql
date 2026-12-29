@@ -1,12 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/office_shell_com.yaral
-// Severity: HIGH | MITRE ATT&CK: T1559.001 | Placement: SIEM + EDR
-// Description: Office starts PowerShell referencing COM shell execution.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)New-Object")
-| where (ProcessCommandLine matches regex @"(?i)\s+-ComObject\s+")
-| where (ProcessCommandLine matches regex @"(?i)Shell\.Application")
-| where (ProcessCommandLine matches regex @"(?i)ShellExecute")
-| project TimeGenerated, DeviceName
+// Family: office_shell_com
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\powershell\.exe$")) and ((isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\winword\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\excel\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\powerpnt\.exe$")) or (isnotempty(tostring(evt["ParentImage"])) and (tostring(evt["ParentImage"]) matches regex @"(?i)\\outlook\.exe$"))) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)New-Object")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) -ComObject ")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Shell\.Application")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)ShellExecute")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

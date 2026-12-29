@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/source-control/unapproved_github_app.yaral
-// Severity: HIGH | MITRE ATT&CK: T1671 | Placement: SIEM Only
-// Description: An unexpected actor installs an unapproved GitHub App in a protected organization.
-
-index=*
-| where signature_id="integration_installation.create"
-| table _time, administrative_domain, *
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND (isnotnull(d_ref_approved_github_app_ids) AND isnotnull(d_ref_github_integration_admins) AND isnotnull(d_ref_github_org_audit_sources) AND isnotnull(d_ref_protected_github_orgs) AND ((isnotnull(d_target_resource_name) AND match(d_target_resource_name, ".+")) AND (isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_target_administrative_domain) AND match(d_target_administrative_domain, ".+")) AND (isnotnull(d_ref_github_org_audit_sources) AND match(d_ref_github_org_audit_sources, "(?i)^true$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^integration_installation\\.create$")) AND (isnotnull(d_ref_protected_github_orgs) AND match(d_ref_protected_github_orgs, "(?i)^true$")) AND (isnotnull(d_ref_approved_github_app_ids) AND match(d_ref_approved_github_app_ids, "(?i)^false$")) AND (isnotnull(d_ref_github_integration_admins) AND match(d_ref_github_integration_admins, "(?i)^false$")))))
+| table _time d_source d_body

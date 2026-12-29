@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/web-proxy/proxy_high_volume_http_post_exfil.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: High-Volume Outbound HTTP POST Requests to External Host
-
-index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
-| where http_method="POST"
-| bin _time span=15m
-| stats sum(bytes_out) as metric_val by _time, src_ip
-| where metric_val >= 104857600
+index=detections sourcetype=dac:normalized
+| where (d_source="proxy.webserver" AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_network_http_method) AND match(d_network_http_method, "(?i)^POST$")) AND (isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, ".+"))))
+| table _time d_source d_body

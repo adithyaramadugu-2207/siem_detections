@@ -1,10 +1,5 @@
-// Source YARA-L: google-secops-yaral/linux-macos/reference_time_system_binary.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1070.006 | Placement: SIEM + EDR
-// Description: Touch references a system binary and temporary storage in reference mode.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])touch$")
-| where (ProcessCommandLine matches regex @"(?i)\s+-r\s+")
-| where (ProcessCommandLine matches regex @"(?i)\")
-| where (ProcessCommandLine matches regex @"(?i)\")
-| project TimeGenerated, DeviceName
+// Family: reference_time_system_binary
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "linux.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)/touch$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i) -r ")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/bin/")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)/tmp/")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

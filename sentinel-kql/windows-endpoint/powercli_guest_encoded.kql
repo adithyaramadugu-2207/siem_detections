@@ -1,11 +1,5 @@
-// Source YARA-L: google-secops-yaral/windows-endpoint/powercli_guest_encoded.yaral
-// Severity: HIGH | MITRE ATT&CK: T1675 | Placement: SIEM + EDR
-// Description: PowerCLI guest execution arguments reference an encoded command.
-
-DeviceProcessEvents
-| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
-| where (ProcessCommandLine matches regex @"(?i)Invoke-VMScript")
-| where (ProcessCommandLine matches regex @"(?i)-ScriptText")
-| where (ProcessCommandLine matches regex @"(?i)-VM\s+")
-| where (ProcessCommandLine matches regex @"(?i)EncodedCommand")
-| project TimeGenerated, DeviceName
+// Family: powercli_guest_encoded
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "windows.process_creation" and ((isnotempty(tostring(evt["Image"])) and (tostring(evt["Image"]) matches regex @"(?i)\\powershell\.exe$")) and ((isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)Invoke-VMScript")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)-ScriptText")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)-VM ")) and (isnotempty(tostring(evt["CommandLine"])) and (tostring(evt["CommandLine"]) matches regex @"(?i)EncodedCommand")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

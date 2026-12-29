@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/linux-macos/nohup_shared_exec.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1564.011 | Placement: SIEM + EDR
-// Description: Nohup references an executable in shared memory.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])nohup$") AND match(process, "(?i)\s+\/dev\")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="linux.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)/nohup$")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i) /dev/shm/"))))
+| table _time d_source d_body

@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/hardware_receipt_discrepancy.yaral
-// Severity: HIGH | MITRE ATT&CK: T1195.003 | Placement: SIEM Only
-// Description: Independent intake inspection confirms an undocumented component before deployment.
-
-// Elastic EQL
-process where event.code == "IntakeInspection" and (product_log_id regex "(?i).*.+.*") and AdditionalExtensions == "predeployment" and AdditionalExtensions == "verified" and AdditionalExtensions == "undocumented_component" and AdditionalExtensions == "confirmed" and AdditionalExtensions == "denied"
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^IntakeInspection$)"""
+| GROK d_evidenceid """(?<hit1>.+)"""
+| GROK d_custody """(?<hit2>(?i)^predeployment$)"""
+| GROK d_manifest """(?<hit3>(?i)^verified$)"""
+| GROK d_finding """(?<hit4>(?i)^undocumented_component$)"""
+| GROK d_independentinspection """(?<hit5>(?i)^confirmed$)"""
+| GROK d_substitutionapproval """(?<hit6>(?i)^denied$)"""
+| WHERE (d_source == "evidence_intakeinspection" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_evidenceid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_custody IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_manifest IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_finding IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_independentinspection IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_substitutionapproval IS NOT NULL) AND (hit6 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,7 +1,6 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/successful_logins_eight_hosts_one_ip.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: One IP logs in successfully to at least eight hosts in 15 minutes. Check whether the destinations are internal and whether the source is an authorized management system.
-
-CommonSecurityLog
-| where DeviceAction =~ "ALLOW"
-| project TimeGenerated, SrcIpAddr
+// Candidates only. Run events.py finish successful_logins_eight_hosts_one_ip
+// Family: successful_logins_eight_hosts_one_ip
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) and (isnotempty(tostring(evt["security_result.action"])) and (tostring(evt["security_result.action"]) matches regex @"(?i)^ALLOW$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

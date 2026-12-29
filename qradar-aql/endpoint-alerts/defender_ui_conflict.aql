@@ -1,8 +1,3 @@
--- Source YARA-L: google-secops-yaral/endpoint-alerts/defender_ui_conflict.yaral
--- Severity: HIGH | MITRE ATT&CK: T1685.003 | Placement: SIEM Only
--- Description: An observed Defender healthy display conflicts with independent disabled protection readings before and after it.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE devicetime > 0
-LAST 15 MINUTES
+WHERE (("d_source" = 'udm.normalized' AND (("d_ref_defender_active_required_hosts" IS NOT NULL) AND ("d_ref_defender_inactive_readings" IS NOT NULL) AND ("d_ref_defender_runtime_probes" IS NOT NULL) AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_ref_defender_runtime_probes" IS NOT NULL) AND ("d_ref_defender_runtime_probes" IMATCHES '.*(?:^true$).*')) AND (("d_ref_defender_inactive_readings" IS NOT NULL) AND ("d_ref_defender_inactive_readings" IMATCHES '.*(?:^true$).*')) AND (("d_ref_defender_active_required_hosts" IS NOT NULL) AND ("d_ref_defender_active_required_hosts" IMATCHES '.*(?:^true$).*'))))) OR ("d_source" = 'udm.normalized' AND (("d_ref_defender_ui_protected_readings" IS NOT NULL) AND ("d_ref_desktop_state_collectors" IS NOT NULL) AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_ref_desktop_state_collectors" IS NOT NULL) AND ("d_ref_desktop_state_collectors" IMATCHES '.*(?:^true$).*')) AND (("d_ref_defender_ui_protected_readings" IS NOT NULL) AND ("d_ref_defender_ui_protected_readings" IMATCHES '.*(?:^true$).*'))))) OR ("d_source" = 'udm.normalized' AND (("d_ref_defender_inactive_readings" IS NOT NULL) AND ("d_ref_defender_runtime_probes" IS NOT NULL) AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_ref_defender_runtime_probes" IS NOT NULL) AND ("d_ref_defender_runtime_probes" IMATCHES '.*(?:^true$).*')) AND (("d_ref_defender_inactive_readings" IS NOT NULL) AND ("d_ref_defender_inactive_readings" IMATCHES '.*(?:^true$).*'))))))

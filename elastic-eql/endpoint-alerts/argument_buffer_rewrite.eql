@@ -1,6 +1,10 @@
-// Source YARA-L: google-secops-yaral/endpoint-alerts/argument_buffer_rewrite.yaral
-// Severity: HIGH | MITRE ATT&CK: T1564.010 | Placement: SIEM Only
-// Description: A sandbox observes a command line buffer changed before a child resumes.
-
-// Elastic EQL
-process where event.code == "SandboxProcessTrace" and (product_log_id regex "(?i).*.+.*") and AdditionalExtensions == "malicious" and AdditionalExtensions == "PEB.CommandLine" and AdditionalExtensions == "observed" and AdditionalExtensions == "false" and AdditionalExtensions == "true"
+FROM dac-normalized-*
+| GROK d_eventtype """(?<hit0>(?i)^SandboxProcessTrace$)"""
+| GROK d_evidenceid """(?<hit1>.+)"""
+| GROK d_sampleverdict """(?<hit2>(?i)^malicious$)"""
+| GROK d_targetfield """(?<hit3>(?i)^PEB\.CommandLine$)"""
+| GROK d_remotewrite """(?<hit4>(?i)^observed$)"""
+| GROK d_initialargsmatch """(?<hit5>(?i)^false$)"""
+| GROK d_threadresumed """(?<hit6>(?i)^true$)"""
+| WHERE (d_source == "evidence_sandboxprocesstrace" AND (((d_eventtype IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_evidenceid IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_sampleverdict IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_targetfield IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_remotewrite IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_initialargsmatch IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_threadresumed IS NOT NULL) AND (hit6 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

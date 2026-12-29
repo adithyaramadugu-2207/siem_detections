@@ -1,7 +1,3 @@
-// Source YARA-L: google-secops-yaral/linux-macos/linux_temp_audio.yaral
-// Severity: MEDIUM | MITRE ATT&CK: T1123 | Placement: SIEM + EDR
-// Description: Audio recording specifies a duration and temporary WAV file.
-
-index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
-| where match(process_path, "(?i)(^|[\\\/])arecord$") AND match(process, "(?i)\s+-d\s+") AND match(process, "(?i)\") AND match(process, "(?i)\.wav")
-| table _time, dest, *
+index=detections sourcetype=dac:normalized
+| where (d_source="linux.process_creation" AND ((isnotnull(d_image) AND match(d_image, "(?i)/arecord$")) AND ((isnotnull(d_commandline) AND match(d_commandline, "(?i) -d ")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)/tmp/")) AND (isnotnull(d_commandline) AND match(d_commandline, "(?i)\\.wav")))))
+| table _time d_source d_body

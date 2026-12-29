@@ -1,6 +1,11 @@
-// Source YARA-L: google-secops-yaral/identity-saas/unexpected_saml_signer.yaral
-// Severity: HIGH | MITRE ATT&CK: T1606.002 | Placement: SIEM Only
-// Description: A protected service accepts a privileged SAML login signed by a key outside the verified issuer inventory.
-
-// Elastic KQL
-event.outcome: "ALLOW" AND cloud.account.id: /^[a-f0-9]{64}$/
+FROM dac-normalized-*
+| GROK d_metadata_event_type """(?<hit0>(?i)^USER_LOGIN$)"""
+| GROK d_security_result_action """(?<hit1>(?i)^ALLOW$)"""
+| GROK d_ref_saml_service_providers """(?<hit2>(?i)^true$)"""
+| GROK d_ref_successful_signed_saml_logins """(?<hit3>(?i)^true$)"""
+| GROK d_ref_protected_saml_apps """(?<hit4>(?i)^true$)"""
+| GROK d_ref_privileged_saml_users """(?<hit5>(?i)^true$)"""
+| GROK d_ref_authorized_saml_signers """(?<hit6>(?i)^false$)"""
+| GROK d_target_resource_name """(?<hit7>^[a-f0-9]{64}$)"""
+| WHERE (d_source == "identity.authentication" AND ((d_ref_authorized_saml_signers IS NOT NULL) AND (d_ref_privileged_saml_users IS NOT NULL) AND (d_ref_protected_saml_apps IS NOT NULL) AND (d_ref_saml_service_providers IS NOT NULL) AND (d_ref_successful_signed_saml_logins IS NOT NULL) AND (((d_metadata_event_type IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_security_result_action IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_saml_service_providers IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_ref_successful_signed_saml_logins IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_ref_protected_saml_apps IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_ref_privileged_saml_users IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_ref_authorized_saml_signers IS NOT NULL) AND (hit6 IS NOT NULL)) AND ((d_target_resource_name IS NOT NULL) AND (hit7 IS NOT NULL)))))
+| KEEP @timestamp, d_source, d_body

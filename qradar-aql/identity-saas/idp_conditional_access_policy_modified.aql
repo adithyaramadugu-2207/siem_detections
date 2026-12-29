@@ -1,9 +1,3 @@
--- Source YARA-L: google-secops-yaral/identity-saas/idp_conditional_access_policy_modified.yaral
--- Severity: HIGH | MITRE ATT&CK: T1556.009 | Placement: SIEM Only
--- Description: Conditional Access or IdP Policy Modified/Disabled
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE product_name IMATCHES '.*Entra|Azure AD|Okta.*'
-  AND UTF8(payload) IMATCHES '.*(Conditional Access|Policy.*deactivated|Update policy|Delete policy).*'
-LAST 15 MINUTES
+WHERE ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Entra|Azure AD|Okta).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:(Conditional Access|Policy.*deactivated|Update policy|Delete policy)).*'))))

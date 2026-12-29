@@ -1,9 +1,3 @@
-// Source YARA-L: google-secops-yaral/metrics-aggregations/mailbox_access_send_or_rule_event_burst.yaral
-// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
-// Description: One mailbox user generates at least 30 access, send or inbox rule events in 15 minutes. Review the mix of operations and expected client synchronization.
-
-index=*
-| where match(product, "(?i)Office 365|M365|Exchange|OWA|Google Workspace") AND match(signature_id, "(?i)(MailItemsAccessed|Send|New-InboxRule|Set-InboxRule)")
-| bin _time span=15m
-| stats count as metric_val by _time, user
-| where metric_val >= 30
+index=detections sourcetype=dac:normalized
+| where (d_source="udm.normalized" AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)Office 365|M365|Exchange|OWA|Google Workspace")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "(?i)(MailItemsAccessed|Send|New-InboxRule|Set-InboxRule)"))))
+| table _time d_source d_body

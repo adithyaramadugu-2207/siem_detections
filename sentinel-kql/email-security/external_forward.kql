@@ -1,8 +1,5 @@
-// Source YARA-L: google-secops-yaral/email-security/external_forward.yaral
-// Severity: HIGH | MITRE ATT&CK: T1114.003 | Placement: SIEM Only
-// Description: An Exchange inbox rule forwards mail to a recipient outside the organization.
-
-EmailEvents
-| where (EventID matches regex @"(?i)^(New|Set)-InboxRule$")
-| where rule_name =~ "external_forward_recipient"
-| project TimeGenerated, AccountName
+// Family: external_forward
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.log_type"])) and (tostring(evt["metadata.log_type"]) matches regex @"(?i)^OFFICE_365$")) and (isnotempty(tostring(evt["metadata.product_event_type"])) and (tostring(evt["metadata.product_event_type"]) matches regex @"(?i)^(New|Set)-InboxRule$")) and (isnotempty(tostring(evt["security_result.rule_name"])) and (tostring(evt["security_result.rule_name"]) matches regex @"^external_forward_recipient$"))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

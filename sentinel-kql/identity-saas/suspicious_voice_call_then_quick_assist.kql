@@ -1,8 +1,6 @@
-// Source YARA-L: google-secops-yaral/identity-saas/suspicious_voice_call_then_quick_assist.yaral
-// Severity: HIGH | MITRE ATT&CK: T1566.004 | Placement: SIEM Only
-// Description: An employee launches Quick Assist shortly after answering an external voice call flagged for impersonation.
-
-DeviceProcessEvents
-| where DeviceName !~ ""
-| where (FolderPath matches regex @"(?i)(^|[\\\/])quickassist\.exe$")
-| project TimeGenerated, TargetUserName
+// Candidates only. Run events.py finish suspicious_voice_call_then_quick_assist
+// Family: suspicious_voice_call_then_quick_assist
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and (isnotempty(tostring(evt["ref.answered_external_voice_events"])) and isnotempty(tostring(evt["ref.voice_impersonation_verdicts"])) and isnotempty(tostring(evt["ref.voice_security_products"])) and ((isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_COMMUNICATION$")) and (isnotempty(tostring(evt["ref.voice_security_products"])) and (tostring(evt["ref.voice_security_products"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.answered_external_voice_events"])) and (tostring(evt["ref.answered_external_voice_events"]) matches regex @"(?i)^true$")) and (isnotempty(tostring(evt["ref.voice_impersonation_verdicts"])) and (tostring(evt["ref.voice_impersonation_verdicts"]) matches regex @"(?i)^true$"))))) or (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])quickassist\.exe$")))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

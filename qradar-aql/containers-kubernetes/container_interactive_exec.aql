@@ -1,12 +1,3 @@
--- Source YARA-L: google-secops-yaral/containers-kubernetes/container_interactive_exec.yaral
--- Severity: MEDIUM | MITRE ATT&CK: T1059.013 | Placement: SIEM + EDR
--- Description: Kubectl requests an interactive shell in the system namespace.
-
-SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE "Image" IMATCHES '.*(^|[\\\/])kubectl$.*'
-  AND "CommandLine" IMATCHES '.*\s+exec\s+.*'
-  AND "CommandLine" IMATCHES '.*\s+-it\s+.*'
-  AND "CommandLine" IMATCHES '.*--\s+\/bin\/sh.*'
-  AND "CommandLine" IMATCHES '.*\s+-n\s+kube-system.*'
-LAST 5 MINUTES
+WHERE ("d_source" = 'linux.process_creation' AND ((("d_image" IS NOT NULL) AND ("d_image" IMATCHES '.*(?:/kubectl$).*')) AND ((("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?: exec ).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?: -it ).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?:-- /bin/sh).*')) AND (("d_commandline" IS NOT NULL) AND ("d_commandline" IMATCHES '.*(?: -n kube-system).*')))))

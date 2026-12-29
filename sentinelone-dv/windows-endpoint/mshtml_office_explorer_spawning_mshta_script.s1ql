@@ -1,7 +1,13 @@
-// Description: Detects Office apps or explorer.exe spawning mshta.exe or script interpreters indicative of MSHTML bypass (CVE-2026-21513).
-// CVE: CVE-2026-21513
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-21513
-// MITRE ATT&CK: T1566, T1211, T1204
-// Severity: CRITICAL
+// Description: Office or Explorer launches a script host or utility with URL, HTA or encoded arguments. Investigate as partial evidence. Review login scripts and signed management tools. Check the parent document and child arguments.
+// CVE: No specific CVE mapped
+// Rule name: Office or Explorer launches a script host or utility with URL, HTA or encoded arguments
+// Severity: HIGH
+// MITRE ATT&CK: T1059
+// Enterprise visibility: Partial
+// Prerequisites: Windows process creation with hostname, parent and child images and child command line.
+// Related YARA-L rule: mshtml_office_explorer_spawning_mshta_script
 
-ObjectType = "Process" AND EventType = "Process Creation" AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe", "explorer.exe") AND TgtProcName In ("mshta.exe", "powershell.exe", "pwsh.exe", "cmd.exe", "wscript.exe", "cscript.exe", "rundll32.exe") AND (TgtProcCmdLine ContainsCIS "http" OR TgtProcCmdLine ContainsCIS ".hta" OR TgtProcCmdLine ContainsCIS "javascript:" OR TgtProcCmdLine ContainsCIS "-enc")
+ObjectType = "Process" AND EventType = "Process Creation"
+AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe", "explorer.exe")
+AND TgtProcName In ("mshta.exe", "powershell.exe", "pwsh.exe", "cmd.exe", "wscript.exe", "cscript.exe", "rundll32.exe")
+AND (TgtProcCmdLine ContainsCIS "http://" OR TgtProcCmdLine ContainsCIS "https://" OR TgtProcCmdLine ContainsCIS ".hta" OR TgtProcCmdLine ContainsCIS "javascript:" OR TgtProcCmdLine ContainsCIS "vbscript:" OR TgtProcCmdLine ContainsCIS " -enc " OR TgtProcCmdLine ContainsCIS " -enc:" OR TgtProcCmdLine ContainsCIS " -encodedcommand " OR TgtProcCmdLine ContainsCIS " -encodedcommand:")
