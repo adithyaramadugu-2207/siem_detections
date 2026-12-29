@@ -1,0 +1,41 @@
+family: citrix_netscaler_auth_bypass
+description: Flags successful NetScaler logins without a matching successful identity provider login.
+attack: T1133 External Remote Services (Partial)
+scope: Global
+enabled: false
+mode: confirm
+window: 15m
+condition: For each ns, no idp for the same principal.user.userid in the preceding 15m (both endpoints included). Wait 15m after ns for a complete watermark. Group ns separately by principal.ip.
+properties:
+  d_principal_user_userid:
+    ns: principal.user.userid
+    idp: principal.user.userid
+building_blocks:
+  ns:
+    name: BB:DAC:citrix_netscaler_auth_bypass:ns
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_vendor_name" IS NOT NULL) AND ("d_metadata_vendor_name" MATCHES '.*(?:^Citrix$).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:NetScaler|ADC|Gateway).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_LOGIN$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')))) AND "d_metadata_id" IS NOT NULL AND "d_principal_user_userid" IS NOT NULL
+  idp:
+    name: BB:DAC:citrix_netscaler_auth_bypass:idp
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Entra|Okta|Azure AD).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_LOGIN$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')))) AND "d_metadata_id" IS NOT NULL AND "d_principal_user_userid" IS NOT NULL
+event_rules:
+- name: DAC:citrix_netscaler_auth_bypass:remember_idp
+  test:
+    function: matches
+    match: BB:DAC:citrix_netscaler_auth_bypass:idp
+  response:
+    add_to_reference_set: DAC_citrix_netscaler_auth_bypass_recent_idp
+    property: d_principal_user_userid
+    ttl_minutes: 15
+    expire_from: last_seen
+    scope: domain
+- name: DAC:citrix_netscaler_auth_bypass:login_without_recent_idp
+  test:
+    function: reference_miss
+    match: BB:DAC:citrix_netscaler_auth_bypass:ns
+    property: d_principal_user_userid
+    reference_set: DAC_citrix_netscaler_auth_bypass_recent_idp
+  response: record_match
+replay_reason:
+- Reference expiry uses receipt time. Warm the set and confirm absence at the ingestion watermark.
+collector: qradar-aql/vpn-remote-access/citrix_netscaler_auth_bypass.aql
+finish: python translations/events.py finish citrix_netscaler_auth_bypass --watermark END_EPOCH < results.jsonl

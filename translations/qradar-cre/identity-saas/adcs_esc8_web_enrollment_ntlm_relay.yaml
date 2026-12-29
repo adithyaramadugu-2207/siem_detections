@@ -1,0 +1,46 @@
+family: adcs_esc8_web_enrollment_ntlm_relay
+description: AD CS web enrollment and certificate issuance on the same CA.
+attack: T1649 Steal or Forge Authentication Certificates (Partial)
+scope: Global
+enabled: false
+mode: confirm
+window: 10m
+condition: Within 10m inclusive per web.target.hostname = cert.principal.hostname, require web and cert. Group web separately by principal.ip.
+properties:
+  d_cre_adcs_esc8_web_enrollment_ntlm_relay_0:
+    web: target.hostname
+    cert: principal.hostname
+building_blocks:
+  web:
+    name: BB:DAC:adcs_esc8_web_enrollment_ntlm_relay:web
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*')) AND (("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_HTTP$).*')) AND (("d_target_url" IS NOT NULL) AND ("d_target_url" IMATCHES '.*(?:/certsrv/(certfnsh\.asp|certnew\.cer)).*')))) AND "d_metadata_id" IS NOT NULL AND "d_cre_adcs_esc8_web_enrollment_ntlm_relay_0" IS NOT NULL
+  cert:
+    name: BB:DAC:adcs_esc8_web_enrollment_ntlm_relay:cert
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^4887$).*')))) AND "d_metadata_id" IS NOT NULL AND "d_cre_adcs_esc8_web_enrollment_ntlm_relay_0" IS NOT NULL
+event_rules:
+- name: DAC:adcs_esc8_web_enrollment_ntlm_relay:web_then_cert
+  test:
+    function: sequence
+    after: BB:DAC:adcs_esc8_web_enrollment_ntlm_relay:web
+    match: BB:DAC:adcs_esc8_web_enrollment_ntlm_relay:cert
+    at_least: 1
+    same_properties:
+    - Domain ID
+    - d_cre_adcs_esc8_web_enrollment_ntlm_relay_0
+    minutes: 10
+  response: record_match
+- name: DAC:adcs_esc8_web_enrollment_ntlm_relay:cert_then_web
+  test:
+    function: sequence
+    after: BB:DAC:adcs_esc8_web_enrollment_ntlm_relay:cert
+    match: BB:DAC:adcs_esc8_web_enrollment_ntlm_relay:web
+    at_least: 1
+    same_properties:
+    - Domain ID
+    - d_cre_adcs_esc8_web_enrollment_ntlm_relay_0
+    minutes: 10
+  response: record_match
+replay_reason:
+- Retain the request-side partition when reporting each correlated source.
+collector: qradar-aql/identity-saas/adcs_esc8_web_enrollment_ntlm_relay.aql
+finish: python translations/events.py finish adcs_esc8_web_enrollment_ntlm_relay < results.jsonl

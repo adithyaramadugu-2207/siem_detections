@@ -1,0 +1,46 @@
+family: servicenow_url_markers_with_host_changes
+description: ServiceNow URL markers coincide with user, group or settings changes on the same host. The 15-minute correlation links the host. Check whether the HTTP client caused the change.
+attack: Context only (no Enterprise technique assigned)
+scope: Global
+enabled: false
+mode: confirm
+window: 15m
+condition: Within 15m inclusive per target.hostname, require http and aud. Group http separately by principal.ip.
+properties:
+  d_target_hostname:
+    http: target.hostname
+    aud: target.hostname
+building_blocks:
+  http:
+    name: BB:DAC:servicenow_url_markers_with_host_changes:http
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*')) AND (("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_HTTP$).*')) AND (("d_target_url" IS NOT NULL) AND ("d_target_url" IMATCHES '.*(?:(sys\.scripts\.do|/api/now/|Glide|reflection)).*')))) AND "d_metadata_id" IS NOT NULL AND "d_target_hostname" IS NOT NULL
+  aud:
+    name: BB:DAC:servicenow_url_markers_with_host_changes:aud
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:ServiceNow).*')) AND ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_RESOURCE_UPDATE_CONTENT$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^GROUP_MODIFICATION$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^SETTING_MODIFICATION$).*'))))) AND "d_metadata_id" IS NOT NULL AND "d_target_hostname" IS NOT NULL
+event_rules:
+- name: DAC:servicenow_url_markers_with_host_changes:http_then_aud
+  test:
+    function: sequence
+    after: BB:DAC:servicenow_url_markers_with_host_changes:http
+    match: BB:DAC:servicenow_url_markers_with_host_changes:aud
+    at_least: 1
+    same_properties:
+    - Domain ID
+    - d_target_hostname
+    minutes: 15
+  response: record_match
+- name: DAC:servicenow_url_markers_with_host_changes:aud_then_http
+  test:
+    function: sequence
+    after: BB:DAC:servicenow_url_markers_with_host_changes:aud
+    match: BB:DAC:servicenow_url_markers_with_host_changes:http
+    at_least: 1
+    same_properties:
+    - Domain ID
+    - d_target_hostname
+    minutes: 15
+  response: record_match
+replay_reason:
+- Retain the request-side partition when reporting each correlated source.
+collector: qradar-aql/identity-saas/servicenow_url_markers_with_host_changes.aql
+finish: python translations/events.py finish servicenow_url_markers_with_host_changes < results.jsonl

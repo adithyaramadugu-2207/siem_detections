@@ -1,0 +1,38 @@
+family: remote_com_shell
+description: Remote COM activation precedes a shell launched by the activated MMC process.
+attack: T1021.003 Distributed Component Object Model (Partial)
+scope: Global
+enabled: false
+mode: sequence
+window: 2m
+condition: Within 2m inclusive per rpc.target.hostname = child.principal.hostname and rpc.target.process.pid = child.principal.process.pid, require rpc and child. child must occur strictly after the first rpc.
+properties:
+  d_cre_remote_com_shell_0:
+    rpc: target.hostname
+    child: principal.hostname
+  d_cre_remote_com_shell_1:
+    rpc: target.process.pid
+    child: principal.process.pid
+building_blocks:
+  rpc:
+    name: BB:DAC:remote_com_shell:rpc
+    aql_filter: ("d_source" = 'udm.normalized' AND (("d_ref_approved_com_clients" IS NOT NULL) AND ("d_ref_completed_remote_mmc_activations" IS NOT NULL) AND ("d_ref_remote_com_auditors" IS NOT NULL) AND ((("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*')) AND (("d_target_process_pid" IS NOT NULL) AND ("d_target_process_pid" MATCHES '.*(?:.+).*')) AND (("d_ref_remote_com_auditors" IS NOT NULL) AND ("d_ref_remote_com_auditors" IMATCHES '.*(?:^true$).*')) AND (("d_ref_completed_remote_mmc_activations" IS NOT NULL) AND ("d_ref_completed_remote_mmc_activations" IMATCHES '.*(?:^true$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND NOT ((("d_principal_hostname" IS NOT NULL) AND ("d_target_hostname" IS NOT NULL) AND "d_principal_hostname" = "d_target_hostname")) AND (("d_ref_approved_com_clients" IS NOT NULL) AND ("d_ref_approved_com_clients" IMATCHES '.*(?:^false$).*'))))) AND "d_metadata_id" IS NOT NULL AND "d_cre_remote_com_shell_0" IS NOT NULL AND "d_cre_remote_com_shell_1" IS NOT NULL
+  child:
+    name: BB:DAC:remote_com_shell:child
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_principal_process_pid" IS NOT NULL) AND ("d_principal_process_pid" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) AND (("d_principal_process_file_full_path" IS NOT NULL) AND ("d_principal_process_file_full_path" IMATCHES '.*(?:(^|[\\/])mmc\.exe$).*')) AND (("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:(^|[\\/])(cmd|powershell|pwsh)\.exe$).*')))) AND "d_metadata_id" IS NOT NULL AND "d_cre_remote_com_shell_0" IS NOT NULL AND "d_cre_remote_com_shell_1" IS NOT NULL
+event_rules:
+- name: DAC:remote_com_shell:rpc_then_child
+  test:
+    function: sequence
+    after: BB:DAC:remote_com_shell:rpc
+    match: BB:DAC:remote_com_shell:child
+    at_least: 1
+    same_properties:
+    - Domain ID
+    - d_cre_remote_com_shell_0
+    - d_cre_remote_com_shell_1
+    minutes: 2
+  response: record_match
+replay_reason: []
+collector: qradar-aql/windows-endpoint/remote_com_shell.aql
+finish: python translations/events.py finish remote_com_shell < results.jsonl

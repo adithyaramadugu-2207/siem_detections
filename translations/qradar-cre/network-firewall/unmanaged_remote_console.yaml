@@ -1,0 +1,34 @@
+family: unmanaged_remote_console
+description: An unapproved hardware console identified by NAC establishes an external remote control session.
+attack: T1219.003 Remote Access Hardware (Partial)
+scope: Global
+enabled: false
+mode: sequence
+window: 30m
+condition: Within 30m inclusive per device.target.asset_id = session.principal.asset_id, require device and session. session must occur strictly after the first device.
+properties:
+  d_cre_unmanaged_remote_console_0:
+    device: target.asset_id
+    session: principal.asset_id
+building_blocks:
+  device:
+    name: BB:DAC:unmanaged_remote_console:device
+    aql_filter: ("d_source" = 'udm.normalized' AND (("d_ref_approved_console_devices" IS NOT NULL) AND ("d_ref_nac_inventory_sources" IS NOT NULL) AND ("d_ref_verified_remote_kvm_attachments" IS NOT NULL) AND ((("d_target_asset_id" IS NOT NULL) AND ("d_target_asset_id" MATCHES '.*(?:.+).*')) AND (("d_ref_nac_inventory_sources" IS NOT NULL) AND ("d_ref_nac_inventory_sources" IMATCHES '.*(?:^true$).*')) AND (("d_ref_verified_remote_kvm_attachments" IS NOT NULL) AND ("d_ref_verified_remote_kvm_attachments" IMATCHES '.*(?:^true$).*')) AND (("d_ref_approved_console_devices" IS NOT NULL) AND ("d_ref_approved_console_devices" IMATCHES '.*(?:^false$).*'))))) AND "d_metadata_id" IS NOT NULL AND "d_cre_unmanaged_remote_console_0" IS NOT NULL
+  session:
+    name: BB:DAC:unmanaged_remote_console:session
+    aql_filter: ("d_source" = 'udm.normalized' AND (("d_ref_console_session_sources" IS NOT NULL) AND ("d_ref_established_external_console_sessions" IS NOT NULL) AND ((("d_principal_asset_id" IS NOT NULL) AND ("d_principal_asset_id" MATCHES '.*(?:.+).*')) AND (("d_ref_console_session_sources" IS NOT NULL) AND ("d_ref_console_session_sources" IMATCHES '.*(?:^true$).*')) AND (("d_ref_established_external_console_sessions" IS NOT NULL) AND ("d_ref_established_external_console_sessions" IMATCHES '.*(?:^true$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*'))))) AND "d_metadata_id" IS NOT NULL AND "d_cre_unmanaged_remote_console_0" IS NOT NULL
+event_rules:
+- name: DAC:unmanaged_remote_console:device_then_session
+  test:
+    function: sequence
+    after: BB:DAC:unmanaged_remote_console:device
+    match: BB:DAC:unmanaged_remote_console:session
+    at_least: 1
+    same_properties:
+    - Domain ID
+    - d_cre_unmanaged_remote_console_0
+    minutes: 30
+  response: record_match
+replay_reason: []
+collector: qradar-aql/network-firewall/unmanaged_remote_console.aql
+finish: python translations/events.py finish unmanaged_remote_console < results.jsonl

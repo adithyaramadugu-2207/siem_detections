@@ -8,6 +8,7 @@ from pathlib import Path
 
 from common import ROOT, catalog, column, load, roles, source
 from headers import annotate
+import cre
 from native import Native, needed, plan_for
 from render import Filter
 from mde import render
@@ -43,7 +44,8 @@ def main():
     counts = Counter()
     outputs = {}
     reducers = set()
-    native = [['Family', 'Target', 'Mode', 'Window', 'Native query', 'Fallback collector', 'Reason']]
+    wizard = [['Family', 'Mode', 'Window', 'Recipe', 'Building blocks', 'Event rules', 'Collector', 'Replay reason']]
+    native = [['Family', 'Target', 'Mode', 'Window', 'Native query', 'Fallback collector', 'Reason', 'CRE recipe']]
     for key, row in sorted(families.items()):
         docs = load(row)
         inputs = roles(docs)
@@ -82,12 +84,21 @@ def main():
             path = Path(folder, row['Category'], key + '.' + ext)
             expected[dialect].add(path)
             if plan and dialect != 'mde':
-                out, status = Native(key, docs, dialect).render(row)
+                engine = Native(key, docs, dialect)
+                out, status = engine.render(row)
+                if not out:
+                    assert dialect == 'aql'
+                    target, spec = cre.recipe(row, engine, path.as_posix())
+                    outputs[ROOT / target] = cre.serialize(spec)
+                    wizard.append([key, spec['mode'], spec['window'], target.as_posix(),
+                                   len(spec['building_blocks']), len(spec['event_rules']),
+                                   path.as_posix(), ' '.join(spec['replay_reason'])])
                 extra = Path('translations/native') / path
                 if out:
                     outputs[ROOT / extra] = out
                 native.append([key, dialect, status if out else 'reducer', native_plan['window'],
-                               extra.as_posix() if out else '', path.as_posix(), '' if out else status])
+                               extra.as_posix() if out else '', path.as_posix(), '' if out else status,
+                               '' if out else target.as_posix()])
             if dialect == 'mde':
                 query, gaps = render(key, docs)
                 scope = ', '.join(gaps) or 'native hunt'
@@ -113,6 +124,10 @@ def main():
         files = {p.relative_to(ROOT) for p in (ROOT / folder).rglob('*.' + ext)}
         if files - expected[d]:
             raise ValueError(f'Unregistered files: {files - expected[d]}')
+    outputs[HERE / 'cre.csv'] = table(wizard)
+    for f in (ROOT / cre.BASE).rglob('*.yaml'):
+        if f not in outputs:
+            raise ValueError(f'Unexpected CRE recipe: {f}')
     outputs[HERE / 'native.csv'] = table(native)
     for f in (HERE / 'native').rglob('*'):
         if f.is_file() and f not in outputs:

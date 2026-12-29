@@ -1,0 +1,56 @@
+family: successful_login_after_multi_ip_blocks
+description: Successful login follows at least 20 blocked logins from two or more IPs for one account. Check for shared gateways and account recovery within the one-hour window.
+attack: Context only (no Enterprise technique assigned)
+scope: Global
+enabled: false
+mode: confirm
+window: 1h
+condition: Within 1h inclusive per target.user.userid, require fail and succ. succ must occur strictly after fail. Require fail event count >= 20 and fail distinct count of principal.ip >= 2.
+properties:
+  d_target_user_userid:
+    fail: target.user.userid
+    succ: target.user.userid
+building_blocks:
+  fail:
+    name: BB:DAC:successful_login_after_multi_ip_blocks:fail
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_target_user_userid" IS NOT NULL) AND ("d_target_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_LOGIN$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^BLOCK$).*')))) AND "d_metadata_id" IS NOT NULL AND "d_target_user_userid" IS NOT NULL
+  succ:
+    name: BB:DAC:successful_login_after_multi_ip_blocks:succ
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_target_user_userid" IS NOT NULL) AND ("d_target_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_LOGIN$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')))) AND "d_metadata_id" IS NOT NULL AND "d_target_user_userid" IS NOT NULL
+event_rules:
+- name: DAC:successful_login_after_multi_ip_blocks:fail_threshold
+  test:
+    function: frequency
+    match: BB:DAC:successful_login_after_multi_ip_blocks:fail
+    at_least: 20
+    same_properties:
+    - Domain ID
+    - d_target_user_userid
+    minutes: 60
+  response: record_match
+- name: DAC:successful_login_after_multi_ip_blocks:fail_distinct_d_principal_ip
+  test:
+    function: frequency
+    match: BB:DAC:successful_login_after_multi_ip_blocks:fail
+    at_least: 2
+    same_properties:
+    - Domain ID
+    - d_target_user_userid
+    minutes: 60
+    different_property: d_principal_ip
+  response: record_match
+- name: DAC:successful_login_after_multi_ip_blocks:fail_then_succ
+  test:
+    function: sequence
+    after: BB:DAC:successful_login_after_multi_ip_blocks:fail
+    match: BB:DAC:successful_login_after_multi_ip_blocks:succ
+    at_least: 1
+    same_properties:
+    - Domain ID
+    - d_target_user_userid
+    minutes: 60
+  response: record_match
+replay_reason:
+- Verify simultaneous thresholds on eligible events in one window. Individual tests are independent.
+collector: qradar-aql/metrics-aggregations/successful_login_after_multi_ip_blocks.aql
+finish: python translations/events.py finish successful_login_after_multi_ip_blocks < results.jsonl

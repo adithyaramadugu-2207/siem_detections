@@ -1,0 +1,41 @@
+family: sonicwall_login_without_preceding_idp_login
+description: SonicWall login lacks a matching successful identity provider login in the preceding 15 minutes. Check user identity mapping, local accounts and identity provider log completeness.
+attack: T1133 External Remote Services (Partial)
+scope: Global
+enabled: false
+mode: confirm
+window: 15m
+condition: For each vpn, no idp for the same principal.user.userid in the preceding 15m (both endpoints included). Wait 15m after vpn for a complete watermark. Group vpn separately by principal.ip.
+properties:
+  d_principal_user_userid:
+    vpn: principal.user.userid
+    idp: principal.user.userid
+building_blocks:
+  vpn:
+    name: BB:DAC:sonicwall_login_without_preceding_idp_login:vpn
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_vendor_name" IS NOT NULL) AND ("d_metadata_vendor_name" MATCHES '.*(?:^SonicWall$).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:SonicOS|SSLVPN|Firewall).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_LOGIN$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')))) AND "d_metadata_id" IS NOT NULL AND "d_principal_user_userid" IS NOT NULL
+  idp:
+    name: BB:DAC:sonicwall_login_without_preceding_idp_login:idp
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Entra|Okta|Azure AD).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_LOGIN$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')))) AND "d_metadata_id" IS NOT NULL AND "d_principal_user_userid" IS NOT NULL
+event_rules:
+- name: DAC:sonicwall_login_without_preceding_idp_login:remember_idp
+  test:
+    function: matches
+    match: BB:DAC:sonicwall_login_without_preceding_idp_login:idp
+  response:
+    add_to_reference_set: DAC_sonicwall_login_without_preceding_idp_login_recent_idp
+    property: d_principal_user_userid
+    ttl_minutes: 15
+    expire_from: last_seen
+    scope: domain
+- name: DAC:sonicwall_login_without_preceding_idp_login:login_without_recent_idp
+  test:
+    function: reference_miss
+    match: BB:DAC:sonicwall_login_without_preceding_idp_login:vpn
+    property: d_principal_user_userid
+    reference_set: DAC_sonicwall_login_without_preceding_idp_login_recent_idp
+  response: record_match
+replay_reason:
+- Reference expiry uses receipt time. Warm the set and confirm absence at the ingestion watermark.
+collector: qradar-aql/vpn-remote-access/sonicwall_login_without_preceding_idp_login.aql
+finish: python translations/events.py finish sonicwall_login_without_preceding_idp_login --watermark END_EPOCH < results.jsonl

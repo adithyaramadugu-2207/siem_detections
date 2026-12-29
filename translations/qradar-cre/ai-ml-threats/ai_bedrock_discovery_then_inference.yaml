@@ -1,0 +1,38 @@
+family: ai_bedrock_discovery_then_inference
+description: Bedrock discovery followed by at least 50 inference requests by the same principal and IP.
+attack: T1496.004 Cloud Service Hijacking (Partial)
+scope: Global
+enabled: false
+mode: sequence
+window: 10m
+condition: Within 10m inclusive per principal.user.userid and principal.ip, require start and next. next must occur strictly after the first start. Require next distinct count of metadata.id >= 50.
+properties:
+  d_principal_user_userid:
+    start: principal.user.userid
+    next: principal.user.userid
+  d_principal_ip:
+    start: principal.ip
+    next: principal.ip
+building_blocks:
+  start:
+    name: BB:DAC:ai_bedrock_discovery_then_inference:start
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^AWS_CLOUDTRAIL$).*')) AND (("d_target_application" IS NOT NULL) AND ("d_target_application" MATCHES '.*(?:^bedrock\.amazonaws\.com$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^(ListFoundationModels|ListInferenceProfiles|GetFoundationModelAvailability)$).*')))) AND "d_metadata_id" IS NOT NULL AND "d_principal_user_userid" IS NOT NULL AND "d_principal_ip" IS NOT NULL
+  next:
+    name: BB:DAC:ai_bedrock_discovery_then_inference:next
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^AWS_CLOUDTRAIL$).*')) AND (("d_target_application" IS NOT NULL) AND ("d_target_application" MATCHES '.*(?:^bedrock\.amazonaws\.com$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream)$).*')))) AND "d_metadata_id" IS NOT NULL AND "d_principal_user_userid" IS NOT NULL AND "d_principal_ip" IS NOT NULL
+event_rules:
+- name: DAC:ai_bedrock_discovery_then_inference:start_then_next
+  test:
+    function: sequence
+    after: BB:DAC:ai_bedrock_discovery_then_inference:start
+    match: BB:DAC:ai_bedrock_discovery_then_inference:next
+    at_least: 50
+    same_properties:
+    - Domain ID
+    - d_principal_user_userid
+    - d_principal_ip
+    minutes: 10
+  response: record_match
+replay_reason: []
+collector: qradar-aql/ai-ml-threats/ai_bedrock_discovery_then_inference.aql
+finish: python translations/events.py finish ai_bedrock_discovery_then_inference < results.jsonl

@@ -1,0 +1,50 @@
+family: defender_ui_conflict
+description: An observed Defender healthy display conflicts with independent disabled protection readings before and after it.
+attack: T1685.003 Modify or Spoof Tool UI (Partial)
+scope: Global
+enabled: false
+mode: confirm
+window: 15m
+condition: Within 15m inclusive per principal.hostname, require before_state and ui and after_state. after_state must occur strictly after the first before_state. ui must occur strictly after before_state. after_state must occur strictly after ui.
+properties:
+  d_principal_hostname:
+    before_state: principal.hostname
+    ui: principal.hostname
+    after_state: principal.hostname
+building_blocks:
+  before_state:
+    name: BB:DAC:defender_ui_conflict:before_state
+    aql_filter: ("d_source" = 'udm.normalized' AND (("d_ref_defender_active_required_hosts" IS NOT NULL) AND ("d_ref_defender_inactive_readings" IS NOT NULL) AND ("d_ref_defender_runtime_probes" IS NOT NULL) AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_ref_defender_runtime_probes" IS NOT NULL) AND ("d_ref_defender_runtime_probes" IMATCHES '.*(?:^true$).*')) AND (("d_ref_defender_inactive_readings" IS NOT NULL) AND ("d_ref_defender_inactive_readings" IMATCHES '.*(?:^true$).*')) AND (("d_ref_defender_active_required_hosts" IS NOT NULL) AND ("d_ref_defender_active_required_hosts" IMATCHES '.*(?:^true$).*'))))) AND "d_metadata_id" IS NOT NULL AND "d_principal_hostname" IS NOT NULL
+  ui:
+    name: BB:DAC:defender_ui_conflict:ui
+    aql_filter: ("d_source" = 'udm.normalized' AND (("d_ref_defender_ui_protected_readings" IS NOT NULL) AND ("d_ref_desktop_state_collectors" IS NOT NULL) AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_ref_desktop_state_collectors" IS NOT NULL) AND ("d_ref_desktop_state_collectors" IMATCHES '.*(?:^true$).*')) AND (("d_ref_defender_ui_protected_readings" IS NOT NULL) AND ("d_ref_defender_ui_protected_readings" IMATCHES '.*(?:^true$).*'))))) AND "d_metadata_id" IS NOT NULL AND "d_principal_hostname" IS NOT NULL
+  after_state:
+    name: BB:DAC:defender_ui_conflict:after_state
+    aql_filter: ("d_source" = 'udm.normalized' AND (("d_ref_defender_inactive_readings" IS NOT NULL) AND ("d_ref_defender_runtime_probes" IS NOT NULL) AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_ref_defender_runtime_probes" IS NOT NULL) AND ("d_ref_defender_runtime_probes" IMATCHES '.*(?:^true$).*')) AND (("d_ref_defender_inactive_readings" IS NOT NULL) AND ("d_ref_defender_inactive_readings" IMATCHES '.*(?:^true$).*'))))) AND "d_metadata_id" IS NOT NULL AND "d_principal_hostname" IS NOT NULL
+event_rules:
+- name: DAC:defender_ui_conflict:before_state_then_ui
+  test:
+    function: sequence
+    after: BB:DAC:defender_ui_conflict:before_state
+    match: BB:DAC:defender_ui_conflict:ui
+    at_least: 1
+    same_properties:
+    - Domain ID
+    - d_principal_hostname
+    minutes: 15
+  response: record_match
+- name: DAC:defender_ui_conflict:ui_then_after_state
+  test:
+    function: sequence
+    after: BB:DAC:defender_ui_conflict:ui
+    match: BB:DAC:defender_ui_conflict:after_state
+    at_least: 1
+    same_properties:
+    - Domain ID
+    - d_principal_hostname
+    minutes: 15
+  response: record_match
+replay_reason:
+- Confirm both edges use the same middle event in one window.
+collector: qradar-aql/endpoint-alerts/defender_ui_conflict.aql
+finish: python translations/events.py finish defender_ui_conflict < results.jsonl

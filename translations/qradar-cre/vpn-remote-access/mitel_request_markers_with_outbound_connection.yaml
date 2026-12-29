@@ -1,0 +1,45 @@
+family: mitel_request_markers_with_outbound_connection
+description: Mitel request markers coincide with an outbound connection from the same IP. Review traversal, upload, SQL or reconciliation markers and the destination within 20 minutes.
+attack: T1190 Exploit Public-Facing Application (Partial)
+scope: Global
+enabled: false
+mode: sequence
+window: 20m
+condition: web and net on distinct event IDs, any order, per web.target.ip = net.principal.ip in 20m (start excluded, end included).
+properties:
+  d_cre_mitel_request_markers_with_outbound_connection_0:
+    web: target.ip
+    net: principal.ip
+building_blocks:
+  web:
+    name: BB:DAC:mitel_request_markers_with_outbound_connection:web
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_target_ip" IS NOT NULL) AND ("d_target_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_vendor_name" IS NOT NULL) AND ("d_metadata_vendor_name" MATCHES '.*(?:^Mitel$).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:MiCollab|MiVoice|MiVB).*')) AND (("d_target_url" IS NOT NULL) AND ("d_target_url" IMATCHES '.*(?:(\.\.|%2e%2e|upload|union.*select|reconcile)).*')))) AND "d_metadata_id" IS NOT NULL AND "d_cre_mitel_request_markers_with_outbound_connection_0" IS NOT NULL
+  net:
+    name: BB:DAC:mitel_request_markers_with_outbound_connection:net
+    aql_filter: ("d_source" = 'udm.normalized' AND (((("d_target_port" IS NOT NULL) AND "d_target_port" > 0) AND (("d_target_ip" IS NOT NULL) AND ("d_target_ip" MATCHES '.*(?:.+).*'))) AND (("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_CONNECTION$).*')) AND (("d_network_direction" IS NOT NULL) AND ("d_network_direction" IMATCHES '.*(?:^OUTBOUND$).*')) AND NOT ((("d_target_port" IS NOT NULL) AND "d_target_port" = 53)) AND NOT ((("d_target_port" IS NOT NULL) AND "d_target_port" = 123)) AND NOT ((("d_target_port" IS NOT NULL) AND "d_target_port" = 5060)) AND NOT ((("d_target_port" IS NOT NULL) AND "d_target_port" = 5061)))) AND "d_metadata_id" IS NOT NULL AND "d_cre_mitel_request_markers_with_outbound_connection_0" IS NOT NULL
+event_rules:
+- name: DAC:mitel_request_markers_with_outbound_connection:web_then_net
+  test:
+    function: sequence
+    after: BB:DAC:mitel_request_markers_with_outbound_connection:web
+    match: BB:DAC:mitel_request_markers_with_outbound_connection:net
+    at_least: 1
+    same_properties:
+    - Domain ID
+    - d_cre_mitel_request_markers_with_outbound_connection_0
+    minutes: 20
+  response: record_match
+- name: DAC:mitel_request_markers_with_outbound_connection:net_then_web
+  test:
+    function: sequence
+    after: BB:DAC:mitel_request_markers_with_outbound_connection:net
+    match: BB:DAC:mitel_request_markers_with_outbound_connection:web
+    at_least: 1
+    same_properties:
+    - Domain ID
+    - d_cre_mitel_request_markers_with_outbound_connection_0
+    minutes: 20
+  response: record_match
+replay_reason: []
+collector: qradar-aql/vpn-remote-access/mitel_request_markers_with_outbound_connection.aql
+finish: python translations/events.py finish mitel_request_markers_with_outbound_connection < results.jsonl

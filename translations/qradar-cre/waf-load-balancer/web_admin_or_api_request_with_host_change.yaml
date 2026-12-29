@@ -1,0 +1,46 @@
+family: web_admin_or_api_request_with_host_change
+description: HTTP 200 on an admin, API, system or registration path coincides with a change on the same host. Within 15 minutes the host records user creation, group modification or a settings change. Verify Drupal deployment and actor attribution separately.
+attack: Context only (no Enterprise technique assigned)
+scope: Global
+enabled: false
+mode: confirm
+window: 15m
+condition: Within 15m inclusive per target.hostname, require http and adm. Group http separately by principal.ip.
+properties:
+  d_target_hostname:
+    http: target.hostname
+    adm: target.hostname
+building_blocks:
+  http:
+    name: BB:DAC:web_admin_or_api_request_with_host_change:http
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_HTTP$).*')) AND (("d_target_url" IS NOT NULL) AND ("d_target_url" IMATCHES '.*(?:(/admin/|/jsonapi/|/system/|/user/register)).*')) AND (("d_network_http_response_code" IS NOT NULL) AND "d_network_http_response_code" = 200))) AND "d_metadata_id" IS NOT NULL AND "d_target_hostname" IS NOT NULL
+  adm:
+    name: BB:DAC:web_admin_or_api_request_with_host_change:adm
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*')) AND ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_CREATION$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^GROUP_MODIFICATION$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^SETTING_MODIFICATION$).*'))))) AND "d_metadata_id" IS NOT NULL AND "d_target_hostname" IS NOT NULL
+event_rules:
+- name: DAC:web_admin_or_api_request_with_host_change:http_then_adm
+  test:
+    function: sequence
+    after: BB:DAC:web_admin_or_api_request_with_host_change:http
+    match: BB:DAC:web_admin_or_api_request_with_host_change:adm
+    at_least: 1
+    same_properties:
+    - Domain ID
+    - d_target_hostname
+    minutes: 15
+  response: record_match
+- name: DAC:web_admin_or_api_request_with_host_change:adm_then_http
+  test:
+    function: sequence
+    after: BB:DAC:web_admin_or_api_request_with_host_change:adm
+    match: BB:DAC:web_admin_or_api_request_with_host_change:http
+    at_least: 1
+    same_properties:
+    - Domain ID
+    - d_target_hostname
+    minutes: 15
+  response: record_match
+replay_reason:
+- Retain the request-side partition when reporting each correlated source.
+collector: qradar-aql/waf-load-balancer/web_admin_or_api_request_with_host_change.aql
+finish: python translations/events.py finish web_admin_or_api_request_with_host_change < results.jsonl

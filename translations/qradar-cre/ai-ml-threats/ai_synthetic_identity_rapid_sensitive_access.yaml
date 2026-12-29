@@ -1,0 +1,34 @@
+family: ai_synthetic_identity_rapid_sensitive_access
+description: A newly created user receives permission for a key, privilege or secret operation within 15 minutes of creation.
+attack: T1136 Create Account (Partial)
+scope: Global
+enabled: false
+mode: sequence
+window: 15m
+condition: Within 15m inclusive per created.target.user.userid = use.principal.user.userid, require created and use. use must occur strictly after the first created.
+properties:
+  d_cre_ai_synthetic_identity_rapid_sensitive_access_0:
+    created: target.user.userid
+    use: principal.user.userid
+building_blocks:
+  created:
+    name: BB:DAC:ai_synthetic_identity_rapid_sensitive_access:created
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_target_user_userid" IS NOT NULL) AND ("d_target_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_CREATION$).*')))) AND "d_metadata_id" IS NOT NULL AND "d_cre_ai_synthetic_identity_rapid_sensitive_access_0" IS NOT NULL
+  use:
+    name: BB:DAC:ai_synthetic_identity_rapid_sensitive_access:use
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:(^|\.)(CreateAccessKey|CreateServiceAccountKey|AttachUserPolicy|GetSecretValue|AccessSecretVersion)$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')))) AND "d_metadata_id" IS NOT NULL AND "d_cre_ai_synthetic_identity_rapid_sensitive_access_0" IS NOT NULL
+event_rules:
+- name: DAC:ai_synthetic_identity_rapid_sensitive_access:created_then_use
+  test:
+    function: sequence
+    after: BB:DAC:ai_synthetic_identity_rapid_sensitive_access:created
+    match: BB:DAC:ai_synthetic_identity_rapid_sensitive_access:use
+    at_least: 1
+    same_properties:
+    - Domain ID
+    - d_cre_ai_synthetic_identity_rapid_sensitive_access_0
+    minutes: 15
+  response: record_match
+replay_reason: []
+collector: qradar-aql/ai-ml-threats/ai_synthetic_identity_rapid_sensitive_access.aql
+finish: python translations/events.py finish ai_synthetic_identity_rapid_sensitive_access < results.jsonl

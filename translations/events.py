@@ -161,10 +161,17 @@ def main():
     parser.add_argument('action', choices=['normalize', 'finish'])
     parser.add_argument('family', nargs='?')
     parser.add_argument('--watermark', type=int)
+    parser.add_argument('--cre', action='store_true', help='Project QRadar CRE role aliases during normalization')
     args = parser.parse_args()
+    if args.cre and args.action != 'normalize':
+        parser.error('--cre is for normalize only')
     catalog_rows = catalog()
     lines = (unpack(json.loads(line)) for line in sys.stdin if line.strip())
     if args.action == 'normalize':
+        if args.cre:
+            import cre
+            with (ROOT / 'translations/native.csv').open(encoding='utf8') as stream:
+                definitions = cre.enrichers(catalog_rows, csv.DictReader(stream))
         schema = defaultdict(set)
         from native import needed, plan_for
         for row in catalog_rows.values():
@@ -176,7 +183,8 @@ def main():
         for tag, event in lines:
             if tag not in schema:
                 raise ValueError('Unknown source ' + tag)
-            print(json.dumps(normalize(tag, event, schema[tag])))
+            row = normalize(tag, event, schema[tag])
+            print(json.dumps(cre.enrich(row, definitions) if args.cre else row))
     else:
         if args.family not in catalog_rows:
             parser.error('Specify a family from the catalog')

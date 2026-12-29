@@ -1,0 +1,61 @@
+family: ai_coordinated_multi_plane_orchestration
+description: An identity group change, a cloud IAM change and a shell running IAM commands share an actor.
+attack: T1098.003 Additional Cloud Roles (Partial)
+scope: Global
+enabled: false
+mode: confirm
+window: 5m
+condition: idp and cloud and proc on distinct event IDs, any order, per principal.user.userid in 5m (start excluded, end included).
+properties:
+  d_principal_user_userid:
+    idp: principal.user.userid
+    cloud: principal.user.userid
+    proc: principal.user.userid
+building_blocks:
+  idp:
+    name: BB:DAC:ai_coordinated_multi_plane_orchestration:idp
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Entra|Okta|Ping).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^GROUP_MODIFICATION$).*')))) AND "d_metadata_id" IS NOT NULL AND "d_principal_user_userid" IS NOT NULL
+  cloud:
+    name: BB:DAC:ai_coordinated_multi_plane_orchestration:cloud
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND ((("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^AWS_CLOUDTRAIL$).*')) OR (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^GCP_CLOUDAUDIT$).*'))) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" IMATCHES '.*(?:(^|\.)(AttachRolePolicy|PutRolePolicy|SetIamPolicy)$).*')))) AND "d_metadata_id" IS NOT NULL AND "d_principal_user_userid" IS NOT NULL
+  proc:
+    name: BB:DAC:ai_coordinated_multi_plane_orchestration:proc
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) AND (("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:(^|[\\/])(powershell|pwsh|cmd|bash|sh)(\.exe)?$).*')) AND (("d_target_process_command_line" IS NOT NULL) AND ("d_target_process_command_line" IMATCHES '.*(?:(aws\s+iam|az\s+ad|gcloud\s+iam|Connect-MgGraph)).*')))) AND "d_metadata_id" IS NOT NULL AND "d_principal_user_userid" IS NOT NULL
+event_rules:
+- name: DAC:ai_coordinated_multi_plane_orchestration:idp_then_cloud
+  test:
+    function: sequence
+    after: BB:DAC:ai_coordinated_multi_plane_orchestration:idp
+    match: BB:DAC:ai_coordinated_multi_plane_orchestration:cloud
+    at_least: 1
+    same_properties:
+    - Domain ID
+    - d_principal_user_userid
+    minutes: 5
+  response: record_match
+- name: DAC:ai_coordinated_multi_plane_orchestration:cloud_then_proc
+  test:
+    function: sequence
+    after: BB:DAC:ai_coordinated_multi_plane_orchestration:cloud
+    match: BB:DAC:ai_coordinated_multi_plane_orchestration:proc
+    at_least: 1
+    same_properties:
+    - Domain ID
+    - d_principal_user_userid
+    minutes: 5
+  response: record_match
+- name: DAC:ai_coordinated_multi_plane_orchestration:proc_then_idp
+  test:
+    function: sequence
+    after: BB:DAC:ai_coordinated_multi_plane_orchestration:proc
+    match: BB:DAC:ai_coordinated_multi_plane_orchestration:idp
+    at_least: 1
+    same_properties:
+    - Domain ID
+    - d_principal_user_userid
+    minutes: 5
+  response: record_match
+replay_reason:
+- Pair matches are leads. Require all three distinct event IDs in one window, in any order.
+collector: qradar-aql/ai-ml-threats/ai_coordinated_multi_plane_orchestration.aql
+finish: python translations/events.py finish ai_coordinated_multi_plane_orchestration < results.jsonl

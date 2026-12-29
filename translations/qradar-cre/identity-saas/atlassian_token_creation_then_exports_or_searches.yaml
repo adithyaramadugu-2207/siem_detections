@@ -1,0 +1,34 @@
+family: atlassian_token_creation_then_exports_or_searches
+description: Atlassian token creation event precedes at least ten export or search events for the same user. Check whether the new token was used during the 30-minute window.
+attack: T1213 Data from Information Repositories (Partial)
+scope: Global
+enabled: false
+mode: sequence
+window: 30m
+condition: Within 30m inclusive per principal.user.userid, require tok and exp. exp must occur strictly after the first tok. Require exp distinct count of metadata.id >= 10.
+properties:
+  d_principal_user_userid:
+    tok: principal.user.userid
+    exp: principal.user.userid
+building_blocks:
+  tok:
+    name: BB:DAC:atlassian_token_creation_then_exports_or_searches:tok
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Atlassian|Jira|Confluence).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:(api_token_created|create.*token)).*')))) AND "d_metadata_id" IS NOT NULL AND "d_principal_user_userid" IS NOT NULL
+  exp:
+    name: BB:DAC:atlassian_token_creation_then_exports_or_searches:exp
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Atlassian|Jira|Confluence).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" IMATCHES '.*(?:(space_exported|issue_exported|search_rest_api)).*')))) AND "d_metadata_id" IS NOT NULL AND "d_principal_user_userid" IS NOT NULL
+event_rules:
+- name: DAC:atlassian_token_creation_then_exports_or_searches:tok_then_exp
+  test:
+    function: sequence
+    after: BB:DAC:atlassian_token_creation_then_exports_or_searches:tok
+    match: BB:DAC:atlassian_token_creation_then_exports_or_searches:exp
+    at_least: 10
+    same_properties:
+    - Domain ID
+    - d_principal_user_userid
+    minutes: 30
+  response: record_match
+replay_reason: []
+collector: qradar-aql/identity-saas/atlassian_token_creation_then_exports_or_searches.aql
+finish: python translations/events.py finish atlassian_token_creation_then_exports_or_searches < results.jsonl

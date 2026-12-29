@@ -1,0 +1,38 @@
+family: replaced_image_control_channel
+description: Sysmon reports image replacement before a network sensor identifies a control channel from the same process.
+attack: T1055.012 Process Hollowing (Partial)
+scope: Global
+enabled: false
+mode: sequence
+window: 10m
+condition: Within 10m inclusive per principal.hostname and image.target.process.product_specific_process_id = flow.principal.process.product_specific_process_id, require image and flow. flow must occur strictly after the first image.
+properties:
+  d_principal_hostname:
+    image: principal.hostname
+    flow: principal.hostname
+  d_cre_replaced_image_control_channel_1:
+    image: target.process.product_specific_process_id
+    flow: principal.process.product_specific_process_id
+building_blocks:
+  image:
+    name: BB:DAC:replaced_image_control_channel:image
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_target_process_product_specific_process_id" IS NOT NULL) AND ("d_target_process_product_specific_process_id" MATCHES '.*(?:.+).*')) AND (("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_log_type" IS NOT NULL) AND ("d_metadata_log_type" IMATCHES '.*(?:^WINDOWS_SYSMON$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^25$).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" MATCHES '.*(?:^Image is replaced$).*')))) AND "d_metadata_id" IS NOT NULL AND "d_principal_hostname" IS NOT NULL AND "d_cre_replaced_image_control_channel_1" IS NOT NULL
+  flow:
+    name: BB:DAC:replaced_image_control_channel:flow
+    aql_filter: ("d_source" = 'udm.normalized' AND (("d_ref_c2_sensor_products" IS NOT NULL) AND ("d_ref_confirmed_c2_rules" IS NOT NULL) AND ((("d_principal_process_product_specific_process_id" IS NOT NULL) AND ("d_principal_process_product_specific_process_id" MATCHES '.*(?:.+).*')) AND (("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_ref_c2_sensor_products" IS NOT NULL) AND ("d_ref_c2_sensor_products" IMATCHES '.*(?:^true$).*')) AND (("d_ref_confirmed_c2_rules" IS NOT NULL) AND ("d_ref_confirmed_c2_rules" IMATCHES '.*(?:^true$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_network_direction" IS NOT NULL) AND ("d_network_direction" IMATCHES '.*(?:^OUTBOUND$).*')) AND (("d_network_sent_bytes" IS NOT NULL) AND "d_network_sent_bytes" > 0) AND (("d_target_ip" IS NOT NULL) AND ("d_target_ip" MATCHES '.*(?:.+).*'))))) AND "d_metadata_id" IS NOT NULL AND "d_principal_hostname" IS NOT NULL AND "d_cre_replaced_image_control_channel_1" IS NOT NULL
+event_rules:
+- name: DAC:replaced_image_control_channel:image_then_flow
+  test:
+    function: sequence
+    after: BB:DAC:replaced_image_control_channel:image
+    match: BB:DAC:replaced_image_control_channel:flow
+    at_least: 1
+    same_properties:
+    - Domain ID
+    - d_principal_hostname
+    - d_cre_replaced_image_control_channel_1
+    minutes: 10
+  response: record_match
+replay_reason: []
+collector: qradar-aql/endpoint-alerts/replaced_image_control_channel.aql
+finish: python translations/events.py finish replaced_image_control_channel < results.jsonl

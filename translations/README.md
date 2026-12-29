@@ -6,12 +6,16 @@ The [family index](index.csv) lists all 830 families, input sources, paths, corr
 
 Use [native.csv](native.csv) to choose a query by family and target. Paths are relative to the repository root. Each entry has a fallback collector. No existing collector or reducer was replaced. The 707 additional searches implement existing detections and do not increase ATT&CK coverage counts.
 
-| Target | Rolling | Requires a complete cutoff | Snapshot | Reducer only |
+| Target | Rolling | Requires a complete cutoff | Snapshot | CRE with replay fallback |
 | --- | ---: | ---: | ---: | ---: |
 | [Splunk SPL](native/splunk-spl/) | 179 | 5 | 0 | 0 |
 | [Sentinel KQL](native/sentinel-kql/) | 179 | 5 | 0 | 0 |
 | [Elastic ES\|QL](native/elastic-eql/) | 179 | 5 | 0 | 0 |
 | [QRadar AQL](native/qradar-aql/) | 0 | 0 | 155 | 29 |
+
+### QRadar CRE
+
+Use the [29 Rule Wizard worksheets](qradar-cre/README.md) for the [families without AQL snapshots](cre.csv). The native.csv mode describes the query engine only. Its CRE recipe column links to the corresponding configuration. Twelve families have sequence tests and 17 have preliminary CRE tests requiring independent confirmation. These are manual configuration instructions, not import packages. Keep replay for event-time fidelity.
 
 ### Deployment
 
@@ -19,7 +23,7 @@ Use [native.csv](native.csv) to choose a query by family and target. Paths are r
 2. Select the file under `translations/native/` from the matrix. For example, compare the [Sentinel lockout search](native/sentinel-kql/identity-saas/idp_brute_force_single_account_lockout.kql) to its [input filter](../sentinel-kql/identity-saas/idp_brute_force_single_account_lockout.kql). A native result already applies correlation. Do not feed its grouped output into events.py. For a shared input filter, schedule each native family separately because the thresholds differ.
 3. For rolling searches, bound the search by event time. Include at least the full window before the reporting interval, plus ingestion delay. Alert on newly completed endpoints only. Keys key0, key1 and subsequent keys follow the header order. Metrics m0, m1 and subsequent metrics follow the listed tests. Reference the Sigma aliases for role-specific fields. Deduplicate by family, tenant, group and window_end (epoch seconds), including partition values. Preserve the original notification suppression.
 4. For four missing-IdP searches, retrieve at least two windows before the reporting interval. The first window looks back from the login and the second allows time to confirm absence. The fifth cutoff search checks one to four events for an observed vendor. No events at all require heartbeat monitoring. Use a finite Splunk latest time (exclusive). Sentinel and Elastic use the current second. For delayed or historical batches, set cutoff to the last complete second and restrict inputs accordingly, or use the reducer with `--watermark`.
-5. Run QRadar snapshots as bounded Ariel searches with coalescing disabled. Each evaluates one window ending now. LAST includes a retrieval margin and the starttime predicate enforces the actual boundary. They cannot replay every rolling endpoint between runs. Keep the original collector and reducer for continuous coverage, late events and the 29 rows marked reducer. The matrix explains each unsupported condition. IBM documents [HAVING restrictions](https://www.ibm.com/docs/en/qradar-on-cloud?topic=structure-having-clause) for scheduled reports and time series. Do not promote an aggregate search directly to a CRE offense without testing.
+5. Run QRadar snapshots as bounded Ariel searches with coalescing disabled. Each evaluates one window ending now. LAST includes a retrieval margin and the starttime predicate enforces the actual boundary. They cannot replay every rolling endpoint between runs. Keep the original collector and reducer for continuous coverage, late events and the 29 rows with CRE worksheets. The matrix explains each unsupported condition. IBM documents [HAVING restrictions](https://www.ibm.com/docs/en/qradar-on-cloud?topic=structure-having-clause) for scheduled reports and time series. Do not promote an aggregate search directly to a CRE offense without testing.
 6. Compare results to a replay of the fallback collector for known alerts, negatives, repeated IDs, same-second ties, cross-window traffic and incomplete sources before enabling notifications. Route only one result stream to paging. Native searches evaluate events tied at one second together. Use ordered replay when intermediate counts within that second matter.
 
 ### Capacity and testing
