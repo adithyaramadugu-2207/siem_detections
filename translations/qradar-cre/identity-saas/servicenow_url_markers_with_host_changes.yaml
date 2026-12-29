@@ -17,6 +17,9 @@ building_blocks:
   aud:
     name: BB:DAC:servicenow_url_markers_with_host_changes:aud
     aql_filter: ("d_source" = 'udm.normalized' AND ((("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:ServiceNow).*')) AND ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_RESOURCE_UPDATE_CONTENT$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^GROUP_MODIFICATION$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^SETTING_MODIFICATION$).*'))))) AND "d_metadata_id" IS NOT NULL AND "d_target_hostname" IS NOT NULL
+evidence_by_role:
+  http: &id001
+  - d_principal_ip
 event_rules:
 - name: DAC:servicenow_url_markers_with_host_changes:http_then_aud
   test:
@@ -29,6 +32,7 @@ event_rules:
     - d_target_hostname
     minutes: 15
   response: record_match
+  recover_from_anchor: *id001
 - name: DAC:servicenow_url_markers_with_host_changes:aud_then_http
   test:
     function: sequence
@@ -40,6 +44,7 @@ event_rules:
     - d_target_hostname
     minutes: 15
   response: record_match
+  capture_on_match: *id001
 replay_reason:
 - Retain the request-side partition when reporting each correlated source.
 collector: qradar-aql/identity-saas/servicenow_url_markers_with_host_changes.aql

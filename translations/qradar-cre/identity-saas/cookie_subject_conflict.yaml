@@ -16,11 +16,46 @@ properties:
 building_blocks:
   issue:
     name: BB:DAC:cookie_subject_conflict:issue
-    aql_filter: ("d_source" = 'udm.normalized' AND (("d_ref_cookie_issuers" IS NOT NULL) AND ("d_ref_successful_cookie_issuance" IS NOT NULL) AND ((("d_target_application" IS NOT NULL) AND ("d_target_application" MATCHES '.*(?:.+).*')) AND (("d_network_session_id" IS NOT NULL) AND ("d_network_session_id" MATCHES '.*(?:.+).*')) AND (("d_ref_cookie_issuers" IS NOT NULL) AND ("d_ref_cookie_issuers" IMATCHES '.*(?:^true$).*')) AND (("d_ref_successful_cookie_issuance" IS NOT NULL) AND ("d_ref_successful_cookie_issuance" IMATCHES '.*(?:^true$).*')) AND (("d_target_user_userid" IS NOT NULL) AND ("d_target_user_userid" MATCHES '.*(?:.+).*'))))) AND "d_metadata_id" IS NOT NULL AND "d_target_application" IS NOT NULL AND "d_network_session_id" IS NOT NULL
+    aql_filter: ("d_source" = 'udm.normalized' AND (("d_ref_cookie_issuers" IS NOT NULL) AND ("d_ref_successful_cookie_issuance" IS NOT NULL) AND ((("d_target_application" IS NOT NULL) AND ("d_target_application" MATCHES '.*(?:.+).*')) AND (("d_network_session_id" IS NOT NULL) AND ("d_network_session_id" MATCHES '.*(?:.+).*')) AND (("d_ref_cookie_issuers" IS NOT NULL) AND ("d_ref_cookie_issuers" IMATCHES '.*(?:^true$).*')) AND (("d_ref_successful_cookie_issuance" IS NOT NULL) AND ("d_ref_successful_cookie_issuance" IMATCHES '.*(?:^true$).*')) AND (("d_target_user_userid" IS NOT NULL) AND ("d_target_user_userid" MATCHES '.*(?:.+).*'))))) AND "d_metadata_id" IS NOT NULL AND "d_target_application" IS NOT NULL AND "d_network_session_id" IS NOT NULL AND "d_cre_cookie_subject_conflict_role" IS NOT NULL AND "d_cre_cookie_subject_conflict_value" IS NOT NULL
   use:
     name: BB:DAC:cookie_subject_conflict:use
-    aql_filter: ("d_source" = 'udm.normalized' AND (("d_ref_accepted_signed_cookie_events" IS NOT NULL) AND ("d_ref_cookie_validators" IS NOT NULL) AND ("d_ref_privileged_cookie_subjects" IS NOT NULL) AND ((("d_target_application" IS NOT NULL) AND ("d_target_application" MATCHES '.*(?:.+).*')) AND (("d_network_session_id" IS NOT NULL) AND ("d_network_session_id" MATCHES '.*(?:.+).*')) AND (("d_ref_cookie_validators" IS NOT NULL) AND ("d_ref_cookie_validators" IMATCHES '.*(?:^true$).*')) AND (("d_ref_accepted_signed_cookie_events" IS NOT NULL) AND ("d_ref_accepted_signed_cookie_events" IMATCHES '.*(?:^true$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_ref_privileged_cookie_subjects" IS NOT NULL) AND ("d_ref_privileged_cookie_subjects" IMATCHES '.*(?:^true$).*'))))) AND "d_metadata_id" IS NOT NULL AND "d_target_application" IS NOT NULL AND "d_network_session_id" IS NOT NULL
+    aql_filter: ("d_source" = 'udm.normalized' AND (("d_ref_accepted_signed_cookie_events" IS NOT NULL) AND ("d_ref_cookie_validators" IS NOT NULL) AND ("d_ref_privileged_cookie_subjects" IS NOT NULL) AND ((("d_target_application" IS NOT NULL) AND ("d_target_application" MATCHES '.*(?:.+).*')) AND (("d_network_session_id" IS NOT NULL) AND ("d_network_session_id" MATCHES '.*(?:.+).*')) AND (("d_ref_cookie_validators" IS NOT NULL) AND ("d_ref_cookie_validators" IMATCHES '.*(?:^true$).*')) AND (("d_ref_accepted_signed_cookie_events" IS NOT NULL) AND ("d_ref_accepted_signed_cookie_events" IMATCHES '.*(?:^true$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_ref_privileged_cookie_subjects" IS NOT NULL) AND ("d_ref_privileged_cookie_subjects" IMATCHES '.*(?:^true$).*'))))) AND "d_metadata_id" IS NOT NULL AND "d_target_application" IS NOT NULL AND "d_network_session_id" IS NOT NULL AND "d_cre_cookie_subject_conflict_role" IS NOT NULL AND "d_cre_cookie_subject_conflict_value" IS NOT NULL
+derived_fields:
+  d_cre_cookie_subject_conflict_role:
+    issue: =issue
+    use: =use
+  d_cre_cookie_subject_conflict_value:
+    issue: target.user.userid
+    use: target.user.userid
 event_rules:
+- name: DAC:cookie_subject_conflict:role_counter
+  test:
+    function: frequency_any
+    match_any:
+    - BB:DAC:cookie_subject_conflict:issue
+    - BB:DAC:cookie_subject_conflict:use
+    at_least: 2
+    same_properties:
+    - Domain ID
+    - d_target_application
+    - d_network_session_id
+    different_property: d_cre_cookie_subject_conflict_role
+    minutes: 60
+  response: no_response
+- name: DAC:cookie_subject_conflict:value_counter
+  test:
+    function: frequency_any
+    match_any:
+    - BB:DAC:cookie_subject_conflict:issue
+    - BB:DAC:cookie_subject_conflict:use
+    at_least: 2
+    same_properties:
+    - Domain ID
+    - d_target_application
+    - d_network_session_id
+    different_property: d_cre_cookie_subject_conflict_value
+    minutes: 60
+  response: no_response
 - name: DAC:cookie_subject_conflict:issue_then_use
   test:
     function: sequence
@@ -32,8 +67,18 @@ event_rules:
     - d_target_application
     - d_network_session_id
     minutes: 60
+  response: no_response
+- name: DAC:cookie_subject_conflict:correlated
+  test:
+    function: all_on_event
+    require:
+    - DAC:cookie_subject_conflict:role_counter
+    - DAC:cookie_subject_conflict:value_counter
+    - DAC:cookie_subject_conflict:issue_then_use
+    - BB:DAC:cookie_subject_conflict:use
+    exclude: []
   response: record_match
 replay_reason:
-- Compare the two original role values. Distinct values in a mixed population are insufficient.
+- Check the differing subject belongs to an earlier issue and a later use, not two uses.
 collector: qradar-aql/identity-saas/cookie_subject_conflict.aql
 finish: python translations/events.py finish cookie_subject_conflict < results.jsonl

@@ -32,19 +32,38 @@ event_rules:
     - Domain ID
     - d_principal_hostname
     minutes: 15
-  response: record_match
+  response: no_response
 - name: DAC:defender_ui_conflict:ui_then_after_state
   test:
     function: sequence
-    after: BB:DAC:defender_ui_conflict:ui
+    after: DAC:defender_ui_conflict:before_state_then_ui
     match: BB:DAC:defender_ui_conflict:after_state
     at_least: 1
     same_properties:
     - Domain ID
     - d_principal_hostname
     minutes: 15
+  response: no_response
+- name: DAC:defender_ui_conflict:before_state_then_after_state
+  test:
+    function: sequence
+    after: BB:DAC:defender_ui_conflict:before_state
+    match: BB:DAC:defender_ui_conflict:after_state
+    at_least: 1
+    same_properties:
+    - Domain ID
+    - d_principal_hostname
+    minutes: 15
+  response: no_response
+- name: DAC:defender_ui_conflict:correlated
+  test:
+    function: all_on_event
+    require:
+    - DAC:defender_ui_conflict:ui_then_after_state
+    - DAC:defender_ui_conflict:before_state_then_after_state
+    exclude: []
   response: record_match
 replay_reason:
-- Confirm both edges use the same middle event in one window.
+- Check all three readings share one window. Chained timers may reuse an expired first reading.
 collector: qradar-aql/endpoint-alerts/defender_ui_conflict.aql
 finish: python translations/events.py finish defender_ui_conflict < results.jsonl

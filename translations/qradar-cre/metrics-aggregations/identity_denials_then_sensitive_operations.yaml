@@ -13,32 +13,44 @@ properties:
 building_blocks:
   err:
     name: BB:DAC:identity_denials_then_sensitive_operations:err
-    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^BLOCK$).*')))) AND "d_metadata_id" IS NOT NULL AND "d_principal_user_userid" IS NOT NULL
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^BLOCK$).*')))) AND "d_metadata_id" IS NOT NULL AND "d_principal_user_userid" IS NOT NULL AND "d_cre_identity_denials_then_sensitive_operations_deny_count" IS NOT NULL AND "d_cre_identity_denials_then_sensitive_operations_distinct_ok_ops" IS NOT NULL
   ok:
     name: BB:DAC:identity_denials_then_sensitive_operations:ok
-    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:.+).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" IMATCHES '.*(?:(AssumeRole|GetSecretValue|CreateRole|AttachPolicy|SetIamPolicy|pods/exec)).*')))) AND "d_metadata_id" IS NOT NULL AND "d_principal_user_userid" IS NOT NULL
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:.+).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" IMATCHES '.*(?:(AssumeRole|GetSecretValue|CreateRole|AttachPolicy|SetIamPolicy|pods/exec)).*')))) AND "d_metadata_id" IS NOT NULL AND "d_principal_user_userid" IS NOT NULL AND "d_cre_identity_denials_then_sensitive_operations_deny_count" IS NOT NULL AND "d_cre_identity_denials_then_sensitive_operations_distinct_ok_ops" IS NOT NULL
+derived_fields:
+  d_cre_identity_denials_then_sensitive_operations_deny_count:
+    err: +metadata.id
+    ok: =other
+  d_cre_identity_denials_then_sensitive_operations_distinct_ok_ops:
+    err: =other
+    ok: +metadata.product_event_type
 event_rules:
-- name: DAC:identity_denials_then_sensitive_operations:err_threshold
+- name: DAC:identity_denials_then_sensitive_operations:deny_count_counter
   test:
-    function: frequency
-    match: BB:DAC:identity_denials_then_sensitive_operations:err
-    at_least: 5
+    function: frequency_any
+    match_any:
+    - BB:DAC:identity_denials_then_sensitive_operations:err
+    - BB:DAC:identity_denials_then_sensitive_operations:ok
+    at_least: 6
     same_properties:
     - Domain ID
     - d_principal_user_userid
+    different_property: d_cre_identity_denials_then_sensitive_operations_deny_count
     minutes: 10
-  response: record_match
-- name: DAC:identity_denials_then_sensitive_operations:ok_distinct_d_metadata_product_event_type
+  response: no_response
+- name: DAC:identity_denials_then_sensitive_operations:distinct_ok_ops_counter
   test:
-    function: frequency
-    match: BB:DAC:identity_denials_then_sensitive_operations:ok
-    at_least: 2
+    function: frequency_any
+    match_any:
+    - BB:DAC:identity_denials_then_sensitive_operations:err
+    - BB:DAC:identity_denials_then_sensitive_operations:ok
+    at_least: 3
     same_properties:
     - Domain ID
     - d_principal_user_userid
+    different_property: d_cre_identity_denials_then_sensitive_operations_distinct_ok_ops
     minutes: 10
-    different_property: d_metadata_product_event_type
-  response: record_match
+  response: no_response
 - name: DAC:identity_denials_then_sensitive_operations:err_then_ok
   test:
     function: sequence
@@ -49,8 +61,18 @@ event_rules:
     - Domain ID
     - d_principal_user_userid
     minutes: 10
+  response: no_response
+- name: DAC:identity_denials_then_sensitive_operations:correlated
+  test:
+    function: all_on_event
+    require:
+    - DAC:identity_denials_then_sensitive_operations:deny_count_counter
+    - DAC:identity_denials_then_sensitive_operations:distinct_ok_ops_counter
+    - DAC:identity_denials_then_sensitive_operations:err_then_ok
+    - BB:DAC:identity_denials_then_sensitive_operations:ok
+    exclude: []
   response: record_match
 replay_reason:
-- Verify simultaneous thresholds on eligible events in one window. Individual tests are independent.
+- Count only distinct allowed operations strictly after a denial. Earlier operations can inflate the counter.
 collector: qradar-aql/metrics-aggregations/identity_denials_then_sensitive_operations.aql
 finish: python translations/events.py finish identity_denials_then_sensitive_operations < results.jsonl

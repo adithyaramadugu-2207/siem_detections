@@ -3,7 +3,7 @@ description: A listed IoT device issues 30 command events and contacts three or 
 attack: T1071.005 Publish/Subscribe Protocols (Partial)
 scope: Global
 enabled: false
-mode: confirm
+mode: counter
 window: 5m
 condition: Within 5m inclusive per principal.ip, require cmd and net. Require cmd distinct count of metadata.id >= 30 and net distinct count of target.ip >= 3.
 properties:
@@ -13,33 +13,52 @@ properties:
 building_blocks:
   cmd:
     name: BB:DAC:ai_iot_fleet_command_burst_synthetic_egress:cmd
-    aql_filter: ("d_source" = 'udm.normalized' AND (("d_ref_ai_iot_device_ips" IS NOT NULL) AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_ref_ai_iot_device_ips" IS NOT NULL) AND ("d_ref_ai_iot_device_ips" IMATCHES '.*(?:^true$).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:(mqtt|coap).*(command|execute|ota update)).*'))))) AND "d_metadata_id" IS NOT NULL AND "d_principal_ip" IS NOT NULL
+    aql_filter: ("d_source" = 'udm.normalized' AND (("d_ref_ai_iot_device_ips" IS NOT NULL) AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_ref_ai_iot_device_ips" IS NOT NULL) AND ("d_ref_ai_iot_device_ips" IMATCHES '.*(?:^true$).*')) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:(mqtt|coap).*(command|execute|ota update)).*'))))) AND "d_metadata_id" IS NOT NULL AND "d_principal_ip" IS NOT NULL AND "d_cre_ai_iot_fleet_command_burst_synthetic_egress_commands" IS NOT NULL AND "d_cre_ai_iot_fleet_command_burst_synthetic_egress_destinations" IS NOT NULL
   net:
     name: BB:DAC:ai_iot_fleet_command_burst_synthetic_egress:net
-    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_CONNECTION$).*')) AND (("d_network_direction" IS NOT NULL) AND ("d_network_direction" IMATCHES '.*(?:^OUTBOUND$).*')) AND (("d_target_ip" IS NOT NULL) AND ("d_target_ip" MATCHES '.*(?:.+).*')) AND NOT ((("d_target_port" IS NOT NULL) AND "d_target_port" = 123)) AND NOT ((("d_target_port" IS NOT NULL) AND "d_target_port" = 53)))) AND "d_metadata_id" IS NOT NULL AND "d_principal_ip" IS NOT NULL
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_ip" IS NOT NULL) AND ("d_principal_ip" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_CONNECTION$).*')) AND (("d_network_direction" IS NOT NULL) AND ("d_network_direction" IMATCHES '.*(?:^OUTBOUND$).*')) AND (("d_target_ip" IS NOT NULL) AND ("d_target_ip" MATCHES '.*(?:.+).*')) AND NOT ((("d_target_port" IS NOT NULL) AND "d_target_port" = 123)) AND NOT ((("d_target_port" IS NOT NULL) AND "d_target_port" = 53)))) AND "d_metadata_id" IS NOT NULL AND "d_principal_ip" IS NOT NULL AND "d_cre_ai_iot_fleet_command_burst_synthetic_egress_commands" IS NOT NULL AND "d_cre_ai_iot_fleet_command_burst_synthetic_egress_destinations" IS NOT NULL
+derived_fields:
+  d_cre_ai_iot_fleet_command_burst_synthetic_egress_commands:
+    cmd: +metadata.id
+    net: =other
+  d_cre_ai_iot_fleet_command_burst_synthetic_egress_destinations:
+    cmd: =other
+    net: +target.ip
 event_rules:
-- name: DAC:ai_iot_fleet_command_burst_synthetic_egress:cmd_threshold
+- name: DAC:ai_iot_fleet_command_burst_synthetic_egress:commands_counter
   test:
-    function: frequency
-    match: BB:DAC:ai_iot_fleet_command_burst_synthetic_egress:cmd
-    at_least: 30
+    function: frequency_any
+    match_any:
+    - BB:DAC:ai_iot_fleet_command_burst_synthetic_egress:cmd
+    - BB:DAC:ai_iot_fleet_command_burst_synthetic_egress:net
+    at_least: 31
     same_properties:
     - Domain ID
     - d_principal_ip
+    different_property: d_cre_ai_iot_fleet_command_burst_synthetic_egress_commands
     minutes: 5
-  response: record_match
-- name: DAC:ai_iot_fleet_command_burst_synthetic_egress:net_distinct_d_target_ip
+  response: no_response
+- name: DAC:ai_iot_fleet_command_burst_synthetic_egress:destinations_counter
   test:
-    function: frequency
-    match: BB:DAC:ai_iot_fleet_command_burst_synthetic_egress:net
-    at_least: 3
+    function: frequency_any
+    match_any:
+    - BB:DAC:ai_iot_fleet_command_burst_synthetic_egress:cmd
+    - BB:DAC:ai_iot_fleet_command_burst_synthetic_egress:net
+    at_least: 4
     same_properties:
     - Domain ID
     - d_principal_ip
+    different_property: d_cre_ai_iot_fleet_command_burst_synthetic_egress_destinations
     minutes: 5
-    different_property: d_target_ip
+  response: no_response
+- name: DAC:ai_iot_fleet_command_burst_synthetic_egress:correlated
+  test:
+    function: all_on_event
+    require:
+    - DAC:ai_iot_fleet_command_burst_synthetic_egress:commands_counter
+    - DAC:ai_iot_fleet_command_burst_synthetic_egress:destinations_counter
+    exclude: []
   response: record_match
-replay_reason:
-- Verify simultaneous thresholds on eligible events in one window. Individual tests are independent.
+replay_reason: []
 collector: qradar-aql/ai-ml-threats/ai_iot_fleet_command_burst_synthetic_egress.aql
 finish: python translations/events.py finish ai_iot_fleet_command_burst_synthetic_egress < results.jsonl

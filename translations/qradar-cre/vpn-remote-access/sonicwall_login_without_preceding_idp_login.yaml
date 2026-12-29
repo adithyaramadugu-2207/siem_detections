@@ -17,6 +17,13 @@ building_blocks:
   idp:
     name: BB:DAC:sonicwall_login_without_preceding_idp_login:idp
     aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Entra|Okta|Azure AD).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_LOGIN$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')))) AND "d_metadata_id" IS NOT NULL AND "d_principal_user_userid" IS NOT NULL
+evidence_by_role:
+  vpn: &id001
+  - d_principal_ip
+readiness:
+  minimum_feed_history_minutes: 15
+  grace_minutes: 15
+  suppress_during_feed_gap: true
 event_rules:
 - name: DAC:sonicwall_login_without_preceding_idp_login:remember_idp
   test:
@@ -35,7 +42,8 @@ event_rules:
     property: d_principal_user_userid
     reference_set: DAC_sonicwall_login_without_preceding_idp_login_recent_idp
   response: record_match
+  capture_on_match: *id001
 replay_reason:
-- Reference expiry uses receipt time. Warm the set and confirm absence at the ingestion watermark.
+- Reference expiry follows receipt time. Require a complete feed and confirm at the event-time watermark.
 collector: qradar-aql/vpn-remote-access/sonicwall_login_without_preceding_idp_login.aql
 finish: python translations/events.py finish sonicwall_login_without_preceding_idp_login --watermark END_EPOCH < results.jsonl

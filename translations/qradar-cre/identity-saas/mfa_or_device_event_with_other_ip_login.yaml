@@ -3,7 +3,7 @@ description: MFA or device activity coincides with a successful login from anoth
 attack: T1556.006 Multi-Factor Authentication (Partial)
 scope: Global
 enabled: false
-mode: confirm
+mode: counter
 window: 30m
 condition: Within 30m inclusive per idp_chg.target.user.userid = sess.principal.user.userid, require idp_chg and sess. sess.principal.ip != idp_chg.principal.ip.
 properties:
@@ -13,34 +13,52 @@ properties:
 building_blocks:
   idp_chg:
     name: BB:DAC:mfa_or_device_event_with_other_ip_login:idp_chg
-    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_target_user_userid" IS NOT NULL) AND ("d_target_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Entra|Okta|Azure AD).*')) AND ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_RESOURCE_UPDATE_CONTENT$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_LOGIN$).*'))) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:(MFA|device.?code|Register device|authenticator)).*')))) AND "d_metadata_id" IS NOT NULL AND "d_cre_mfa_or_device_event_with_other_ip_login_0" IS NOT NULL
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_target_user_userid" IS NOT NULL) AND ("d_target_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Entra|Okta|Azure AD).*')) AND ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_RESOURCE_UPDATE_CONTENT$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_LOGIN$).*'))) AND (("d_metadata_description" IS NOT NULL) AND ("d_metadata_description" IMATCHES '.*(?:(MFA|device.?code|Register device|authenticator)).*')))) AND "d_metadata_id" IS NOT NULL AND "d_cre_mfa_or_device_event_with_other_ip_login_0" IS NOT NULL AND "d_cre_mfa_or_device_event_with_other_ip_login_role" IS NOT NULL AND "d_cre_mfa_or_device_event_with_other_ip_login_value" IS NOT NULL
   sess:
     name: BB:DAC:mfa_or_device_event_with_other_ip_login:sess
-    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Entra|Okta|Office 365|M365).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_LOGIN$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')))) AND "d_metadata_id" IS NOT NULL AND "d_cre_mfa_or_device_event_with_other_ip_login_0" IS NOT NULL
+    aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Entra|Okta|Office 365|M365).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_LOGIN$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')))) AND "d_metadata_id" IS NOT NULL AND "d_cre_mfa_or_device_event_with_other_ip_login_0" IS NOT NULL AND "d_cre_mfa_or_device_event_with_other_ip_login_role" IS NOT NULL AND "d_cre_mfa_or_device_event_with_other_ip_login_value" IS NOT NULL
+derived_fields:
+  d_cre_mfa_or_device_event_with_other_ip_login_role:
+    idp_chg: =idp_chg
+    sess: =sess
+  d_cre_mfa_or_device_event_with_other_ip_login_value:
+    sess: principal.ip
+    idp_chg: principal.ip
 event_rules:
-- name: DAC:mfa_or_device_event_with_other_ip_login:idp_chg_then_sess
+- name: DAC:mfa_or_device_event_with_other_ip_login:role_counter
   test:
-    function: sequence
-    after: BB:DAC:mfa_or_device_event_with_other_ip_login:idp_chg
-    match: BB:DAC:mfa_or_device_event_with_other_ip_login:sess
-    at_least: 1
+    function: frequency_any
+    match_any:
+    - BB:DAC:mfa_or_device_event_with_other_ip_login:idp_chg
+    - BB:DAC:mfa_or_device_event_with_other_ip_login:sess
+    at_least: 2
     same_properties:
     - Domain ID
     - d_cre_mfa_or_device_event_with_other_ip_login_0
+    different_property: d_cre_mfa_or_device_event_with_other_ip_login_role
     minutes: 30
-  response: record_match
-- name: DAC:mfa_or_device_event_with_other_ip_login:sess_then_idp_chg
+  response: no_response
+- name: DAC:mfa_or_device_event_with_other_ip_login:value_counter
   test:
-    function: sequence
-    after: BB:DAC:mfa_or_device_event_with_other_ip_login:sess
-    match: BB:DAC:mfa_or_device_event_with_other_ip_login:idp_chg
-    at_least: 1
+    function: frequency_any
+    match_any:
+    - BB:DAC:mfa_or_device_event_with_other_ip_login:idp_chg
+    - BB:DAC:mfa_or_device_event_with_other_ip_login:sess
+    at_least: 2
     same_properties:
     - Domain ID
     - d_cre_mfa_or_device_event_with_other_ip_login_0
+    different_property: d_cre_mfa_or_device_event_with_other_ip_login_value
     minutes: 30
+  response: no_response
+- name: DAC:mfa_or_device_event_with_other_ip_login:correlated
+  test:
+    function: all_on_event
+    require:
+    - DAC:mfa_or_device_event_with_other_ip_login:role_counter
+    - DAC:mfa_or_device_event_with_other_ip_login:value_counter
+    exclude: []
   response: record_match
-replay_reason:
-- Compare the two original role values. Distinct values in a mixed population are insufficient.
+replay_reason: []
 collector: qradar-aql/identity-saas/mfa_or_device_event_with_other_ip_login.aql
 finish: python translations/events.py finish mfa_or_device_event_with_other_ip_login < results.jsonl

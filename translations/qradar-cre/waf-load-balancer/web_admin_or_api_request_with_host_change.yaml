@@ -17,6 +17,9 @@ building_blocks:
   adm:
     name: BB:DAC:web_admin_or_api_request_with_host_change:adm
     aql_filter: ("d_source" = 'udm.normalized' AND ((("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*')) AND ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_CREATION$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^GROUP_MODIFICATION$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^SETTING_MODIFICATION$).*'))))) AND "d_metadata_id" IS NOT NULL AND "d_target_hostname" IS NOT NULL
+evidence_by_role:
+  http: &id001
+  - d_principal_ip
 event_rules:
 - name: DAC:web_admin_or_api_request_with_host_change:http_then_adm
   test:
@@ -29,6 +32,7 @@ event_rules:
     - d_target_hostname
     minutes: 15
   response: record_match
+  recover_from_anchor: *id001
 - name: DAC:web_admin_or_api_request_with_host_change:adm_then_http
   test:
     function: sequence
@@ -40,6 +44,7 @@ event_rules:
     - d_target_hostname
     minutes: 15
   response: record_match
+  capture_on_match: *id001
 replay_reason:
 - Retain the request-side partition when reporting each correlated source.
 collector: qradar-aql/waf-load-balancer/web_admin_or_api_request_with_host_change.aql

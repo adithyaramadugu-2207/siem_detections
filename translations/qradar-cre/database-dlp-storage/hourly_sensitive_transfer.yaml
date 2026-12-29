@@ -16,21 +16,50 @@ properties:
 building_blocks:
   e:
     name: BB:DAC:hourly_sensitive_transfer:e
-    aql_filter: ("d_source" = 'udm.normalized' AND (("d_ref_approved_scheduled_destinations" IS NOT NULL) AND ("d_ref_completed_upload_events" IS NOT NULL) AND ("d_ref_sensitive_unmanaged_upload_policies" IS NOT NULL) AND ("d_ref_transfer_dlp_products" IS NOT NULL) AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_security_result_rule_name" IS NOT NULL) AND ("d_security_result_rule_name" MATCHES '.*(?:.+).*')) AND (("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*')) AND (("d_ref_transfer_dlp_products" IS NOT NULL) AND ("d_ref_transfer_dlp_products" IMATCHES '.*(?:^true$).*')) AND (("d_ref_completed_upload_events" IS NOT NULL) AND ("d_ref_completed_upload_events" IMATCHES '.*(?:^true$).*')) AND (("d_ref_sensitive_unmanaged_upload_policies" IS NOT NULL) AND ("d_ref_sensitive_unmanaged_upload_policies" IMATCHES '.*(?:^true$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_network_sent_bytes" IS NOT NULL) AND "d_network_sent_bytes" > 0) AND (("d_ref_approved_scheduled_destinations" IS NOT NULL) AND ("d_ref_approved_scheduled_destinations" IMATCHES '.*(?:^false$).*'))))) AND "d_metadata_id" IS NOT NULL AND "d_principal_user_userid" IS NOT NULL AND "d_target_hostname" IS NOT NULL AND "d_security_result_rule_name" IS NOT NULL
+    aql_filter: ("d_source" = 'udm.normalized' AND (("d_ref_approved_scheduled_destinations" IS NOT NULL) AND ("d_ref_completed_upload_events" IS NOT NULL) AND ("d_ref_sensitive_unmanaged_upload_policies" IS NOT NULL) AND ("d_ref_transfer_dlp_products" IS NOT NULL) AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_security_result_rule_name" IS NOT NULL) AND ("d_security_result_rule_name" MATCHES '.*(?:.+).*')) AND (("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*')) AND (("d_ref_transfer_dlp_products" IS NOT NULL) AND ("d_ref_transfer_dlp_products" IMATCHES '.*(?:^true$).*')) AND (("d_ref_completed_upload_events" IS NOT NULL) AND ("d_ref_completed_upload_events" IMATCHES '.*(?:^true$).*')) AND (("d_ref_sensitive_unmanaged_upload_policies" IS NOT NULL) AND ("d_ref_sensitive_unmanaged_upload_policies" IMATCHES '.*(?:^true$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_network_sent_bytes" IS NOT NULL) AND "d_network_sent_bytes" > 0) AND (("d_ref_approved_scheduled_destinations" IS NOT NULL) AND ("d_ref_approved_scheduled_destinations" IMATCHES '.*(?:^false$).*'))))) AND "d_metadata_id" IS NOT NULL AND "d_principal_user_userid" IS NOT NULL AND "d_target_hostname" IS NOT NULL AND "d_security_result_rule_name" IS NOT NULL AND "d_cre_hourly_sensitive_transfer_hour" IS NOT NULL AND "d_cre_hourly_sensitive_transfer_minute" IS NOT NULL
+derived_fields:
+  d_cre_hourly_sensitive_transfer_hour:
+    e: '@hour'
+  d_cre_hourly_sensitive_transfer_minute:
+    e: '@minute'
 event_rules:
-- name: DAC:hourly_sensitive_transfer:e_threshold
+- name: DAC:hourly_sensitive_transfer:hour_counter
   test:
-    function: frequency
-    match: BB:DAC:hourly_sensitive_transfer:e
+    function: frequency_any
+    match_any:
+    - BB:DAC:hourly_sensitive_transfer:e
     at_least: 3
     same_properties:
     - Domain ID
     - d_principal_user_userid
     - d_target_hostname
     - d_security_result_rule_name
+    different_property: d_cre_hourly_sensitive_transfer_hour
     minutes: 150
+  response: no_response
+- name: DAC:hourly_sensitive_transfer:minute_counter
+  test:
+    function: frequency_any
+    match_any:
+    - BB:DAC:hourly_sensitive_transfer:e
+    at_least: 2
+    same_properties:
+    - Domain ID
+    - d_principal_user_userid
+    - d_target_hostname
+    - d_security_result_rule_name
+    different_property: d_cre_hourly_sensitive_transfer_minute
+    minutes: 150
+  response: no_response
+- name: DAC:hourly_sensitive_transfer:correlated
+  test:
+    function: all_on_event
+    require:
+    - DAC:hourly_sensitive_transfer:hour_counter
+    exclude:
+    - DAC:hourly_sensitive_transfer:minute_counter
   response: record_match
 replay_reason:
-- Check distinct UTC hours and exactly one minute-of-hour across the complete window.
+- Confirm exactly one UTC minute across the whole window even when the exclusion counter resets.
 collector: qradar-aql/database-dlp-storage/hourly_sensitive_transfer.aql
 finish: python translations/events.py finish hourly_sensitive_transfer < results.jsonl
