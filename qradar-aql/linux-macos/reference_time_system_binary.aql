@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/reference_time_system_binary.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1070.006 | Placement: SIEM + EDR
+-- Description: Touch references a system binary and temporary storage in reference mode.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])touch$.*'
+  AND "CommandLine" IMATCHES '.*\s+-r\s+.*'
+  AND "CommandLine" IMATCHES '.*\.*'
+  AND "CommandLine" IMATCHES '.*\.*'
+LAST 5 MINUTES

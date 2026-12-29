@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/network-firewall/fw_inbound_rdp_smb_exposed_internet.yaral
+// Severity: HIGH | MITRE ATT&CK: T1021 | Placement: SIEM Only
+// Description: Inbound Internet Connection Allowed to RDP/SMB/WinRM
+
+CommonSecurityLog
+| where CommunicationDirection =~ "INBOUND"
+| where DeviceAction =~ "ALLOW"
+| where SrcIpAddr !~ ""
+| where ipv4_is_in_range(SrcIpAddr, "10.0.0.0/8")
+| project TimeGenerated, DstIpAddr

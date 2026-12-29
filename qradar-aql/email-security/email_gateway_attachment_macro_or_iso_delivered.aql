@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/email-security/email_gateway_attachment_macro_or_iso_delivered.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1566.001 | Placement: SIEM Only
+-- Description: Email Gateway Delivered Risky Attachment (.iso/.lnk/.html/.hta)
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE product_name IMATCHES '.*Proofpoint|Mimecast|Barracuda|Defender for Office|Exchange.*'
+  AND "Action" = 'ALLOW'
+  AND "TargetFilename" IMATCHES '.*\.(iso|img|lnk|hta|html|js|vbs|one)$.*'
+LAST 15 MINUTES

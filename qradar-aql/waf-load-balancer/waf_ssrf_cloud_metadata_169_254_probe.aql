@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/waf-load-balancer/waf_ssrf_cloud_metadata_169_254_probe.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1552.005 | Placement: SIEM Only
+-- Description: WAF SSRF Attempt Targeting Cloud Metadata (169.254.169.254)
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+FROM events
+WHERE "URL" IMATCHES '.*169\.254\.169\.254|metadata\.google\.internal.*'
+LAST 15 MINUTES

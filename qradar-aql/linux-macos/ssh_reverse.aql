@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/ssh_reverse.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1572 | Placement: SIEM + EDR
+-- Description: SSH requests reverse forwarding with failure enforcement.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])ssh$.*'
+  AND "CommandLine" IMATCHES '.*ExitOnForwardFailure=yes.* \-R.*'
+LAST 5 MINUTES

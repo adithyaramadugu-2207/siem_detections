@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/zimbra_child_command_markers_or_jsp_creation.yaral
+// Severity: HIGH | MITRE ATT&CK: T1059, T1505.003 | Placement: SIEM + EDR
+// Description: Zimbra service launches an interpreter or transfer tool with command markers or creates a JSP file. Restrict to Zimbra servers. Endpoint queries cover child processes only. SecOps and Sigma also check JSP creation.
+
+// Elastic EQL
+process where (process.parent.executable regex "(?i).*(^|[\\\/])(zmsnmptrap|snmptrapd|snmpd|postfix|java|nginx)$.*") and (process.executable regex "(?i).*(^|[\\\/])(sh|bash|dash|python|python3|perl|curl|wget)$.*") and (process.command_line regex "(?i).*(id|whoami|curl|wget|bash|base64|\/opt\/zimbra).*") and (file.path regex "(?i).*^\/opt\/zimbra\/.*\.jsp$.*")

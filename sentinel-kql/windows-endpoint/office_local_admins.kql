@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_local_admins.yaral
+// Severity: HIGH | MITRE ATT&CK: T1069.001 | Placement: SIEM + EDR
+// Description: Office references local administrator membership through Net.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])net\.exe$")
+| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)\s+localgroup\s+administrators")
+| project TimeGenerated, DeviceName

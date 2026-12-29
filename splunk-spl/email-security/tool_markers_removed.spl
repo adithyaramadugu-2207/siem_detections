@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/email-security/tool_markers_removed.yaral
+// Severity: HIGH | MITRE ATT&CK: T1027.005 | Placement: SIEM Only
+// Description: An inbound program matches a known malicious tool after identifying markers disappeared.
+
+index=* (sourcetype="fortimail:*" OR sourcetype="o365:reporting:messagetrace" OR sourcetype="proofpoint:*")
+| where signature_id="AttachmentComparison" AND match(product_log_id, "(?i).+") AND search("known_malicious_tool") AND search("verified") AND search("present") AND search("absent") AND search("inbound")
+| table _time, product_log_id, *

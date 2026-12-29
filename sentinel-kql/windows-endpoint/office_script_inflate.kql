@@ -1,0 +1,11 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_script_inflate.yaral
+// Severity: HIGH | MITRE ATT&CK: T1027.015 | Placement: SIEM + EDR
+// Description: Office starts PowerShell referencing decoded compressed data and decompression.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
+| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)GZipStream")
+| where (ProcessCommandLine matches regex @"(?i)FromBase64String")
+| where (ProcessCommandLine matches regex @"(?i)Decompress")
+| project TimeGenerated, DeviceName

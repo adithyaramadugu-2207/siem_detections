@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/win_mshta_rundll32_regsvr32_proxy_exec.yaral
+// Severity: HIGH | MITRE ATT&CK: T1218.005, T1218.010, T1218.011 | Placement: SIEM + EDR
+// Description: Signed Binary Proxy Execution (mshta/rundll32/regsvr32)
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(mshta|rundll32|regsvr32)\.exe$") AND match(process, "(?i)(http|javascript:|vbscript:|scrobj\.dll|\.sct)")
+| table _time, dest, *

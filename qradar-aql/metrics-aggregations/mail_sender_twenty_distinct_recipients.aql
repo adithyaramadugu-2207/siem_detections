@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/metrics-aggregations/mail_sender_twenty_distinct_recipients.yaral
+-- Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: One mail sender reaches at least 20 distinct recipient addresses in ten minutes. Review recipient domains and message content for phishing. Bulk distribution can be legitimate.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE product_name IMATCHES '.*Office 365|M365|Exchange|Google Workspace.*'
+  AND "EventID" = 'Send'
+LAST 10 MINUTES

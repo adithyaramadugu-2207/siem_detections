@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/hidden_volume_open.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1564.005 | Placement: SIEM + EDR
+// Description: A volume utility references a hidden container in temporary storage.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])cryptsetup$.*") and (process.command_line regex "(?i).*open.*") and (process.command_line regex "(?i).*--type tcrypt.*") and (process.command_line regex "(?i).*--tcrypt-hidden.*") and (process.command_line regex "(?i).*\.*")

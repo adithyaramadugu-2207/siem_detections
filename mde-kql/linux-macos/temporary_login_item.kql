@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/linux-macos/temporary_login_item.yaral
+// Severity: HIGH | MITRE ATT&CK: T1547.015 | Placement: SIEM + EDR
+// Description: AppleScript requests a hidden login item referencing temporary storage.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])osascript$")
+| where (ProcessCommandLine matches regex @"(?i)make\s+login\s+item")
+| where (ProcessCommandLine matches regex @"(?i)\")
+| where (ProcessCommandLine matches regex @"(?i)hidden:true")
+| project TimeGenerated, DeviceName

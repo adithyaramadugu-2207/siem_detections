@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/list_callback_markers.yaral
+// Severity: HIGH | MITRE ATT&CK: T1055.015 | Placement: SIEM + EDR
+// Description: PowerShell references list view sorting messages alongside remote memory writing.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])powershell\.exe$") AND match(process, "(?i)SysListView32") AND match(process, "(?i)LVM_SORTITEMS") AND match(process, "(?i)::SendMessage") AND match(process, "(?i)WriteProcessMemory")
+| table _time, dest, *

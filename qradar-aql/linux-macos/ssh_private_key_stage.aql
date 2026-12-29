@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/ssh_private_key_stage.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1552.004 | Placement: SIEM + EDR
+-- Description: The SSH private key path is copied to temporary storage.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])cp$.*'
+  AND "CommandLine" IMATCHES '.*\/\.ssh\/id_rsa\s.*'
+  AND "CommandLine" IMATCHES '.*\s\.*'
+LAST 5 MINUTES

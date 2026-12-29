@@ -1,0 +1,14 @@
+-- Source YARA-L: google-secops-yaral/ai-ml-threats/ai_bedrock_discovery_then_inference.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1496.004 | Placement: SIEM Only
+-- Description: Bedrock discovery followed by at least 50 inference requests by the same principal and IP.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 10 MINUTES.
+SELECT username, UNIQUECOUNT(id) AS metric_val
+FROM events
+WHERE application = 'bedrock.amazonaws.com'
+  AND "EventID" IMATCHES '.*^(ListFoundationModels|ListInferenceProfiles|GetFoundationModelAvailability)$.*'
+  AND application = 'bedrock.amazonaws.com'
+  AND "EventID" IMATCHES '.*^(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream)$.*'
+GROUP BY username
+HAVING metric_val >= 50
+LAST 10 MINUTES

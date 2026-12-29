@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/linux-macos/temp_setuid.yaral
+// Severity: HIGH | MITRE ATT&CK: T1222.002 | Placement: SIEM + EDR
+// Description: Chmod requests a set-user-ID bit on a temporary file.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])chmod$") AND match(process, "(?i)\s+u\+s\s+") AND match(process, "(?i)\")
+| table _time, dest, *

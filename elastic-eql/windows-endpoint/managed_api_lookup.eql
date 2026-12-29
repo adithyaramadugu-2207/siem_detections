@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/managed_api_lookup.yaral
+// Severity: HIGH | MITRE ATT&CK: T1027.007 | Placement: SIEM + EDR
+// Description: PowerShell references native procedure lookup and delegate conversion.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*GetProcAddress.*") and (process.command_line regex "(?i).*GetDelegateForFunctionPointer.*") and (process.command_line regex "(?i).*GetModuleHandle.*")

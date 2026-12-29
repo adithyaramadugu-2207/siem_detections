@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/cloud-infrastructure/cloud_guardduty_or_security_center_disabled.yaral
+-- Severity: CRITICAL | MITRE ATT&CK: T1685 | Placement: SIEM Only
+-- Description: Cloud Threat Detection Service (GuardDuty/Defender/SCC) Disabled
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE vendor_name IMATCHES '.*Amazon|Microsoft|Google.*'
+  AND "EventID" IMATCHES '.*(DeleteDetector|DisableDetector|DisassociateFromMasterAccount|SecurityCenterDisable).*'
+LAST 15 MINUTES

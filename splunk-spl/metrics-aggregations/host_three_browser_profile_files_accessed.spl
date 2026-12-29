@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/metrics-aggregations/host_three_browser_profile_files_accessed.yaral
+// Severity: CRITICAL | MITRE ATT&CK: T1555.003, T1539 | Placement: SIEM Only
+// Description: At least three distinct browser profile files are opened or read on one host in five minutes. Selected browser and editor images are excluded. Different processes can contribute to the host total.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(parent_process, "(?i)(chrome|msedge|firefox|brave|opera|Code)\.exe$") AND match(file_path, "(?i)\\(Google\\Chrome|Microsoft\\Edge|BraveSoftware)\\User Data\\.*(Login Data|Cookies|Local State|Web Data)$")
+| table _time, dest, *

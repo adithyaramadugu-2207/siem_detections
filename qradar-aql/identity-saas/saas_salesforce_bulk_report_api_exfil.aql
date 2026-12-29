@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/identity-saas/saas_salesforce_bulk_report_api_exfil.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1213.004 | Placement: SIEM Only
+-- Description: Repeated Salesforce report export or bulk API activity.
+
+SELECT username, COUNT(*) AS metric_val
+FROM events
+WHERE product_name IMATCHES '.*Salesforce.*'
+  AND "EventID" IMATCHES '.*(ReportExport|BulkApi|ApiEvent).*'
+GROUP BY username
+HAVING metric_val >= 10
+LAST 30 MINUTES

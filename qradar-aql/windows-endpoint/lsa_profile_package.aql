@@ -1,0 +1,15 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/lsa_profile_package.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1547.008 | Placement: SIEM + EDR
+-- Description: Registry utility arguments reference an LSA security package change and a DLL in the public profile.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])reg\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\s+add\s+.*'
+  AND "CommandLine" IMATCHES '.*\\CurrentControlSet\\Control\\Lsa.*'
+  AND "CommandLine" IMATCHES '.*\s+\/v\s+.*'
+  AND "CommandLine" IMATCHES '.*Security\s+Packages.*'
+  AND "CommandLine" IMATCHES '.*\s+\/d\s+.*'
+  AND "CommandLine" IMATCHES '.*\\Users\\Public.*'
+  AND "CommandLine" IMATCHES '.*\.dll.*'
+LAST 5 MINUTES

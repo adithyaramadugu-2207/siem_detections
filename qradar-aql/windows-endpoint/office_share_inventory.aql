@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/office_share_inventory.yaral
+-- Severity: LOW | MITRE ATT&CK: T1135 | Placement: SIEM + EDR
+-- Description: Office requests share information including hidden shares.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])net\.exe$.*'
+  AND "ParentImage" IMATCHES '.*\\(winword|excel|powerpnt|outlook)\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\s+view\s+.*'
+  AND "CommandLine" IMATCHES '.*\/all.*'
+LAST 5 MINUTES

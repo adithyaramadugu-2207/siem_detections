@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/keyboard_polling_markers.yaral
+// Severity: HIGH | MITRE ATT&CK: T1056.001 | Placement: SIEM + EDR
+// Description: PowerShell references keyboard polling, foreground window inspection and file appends.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*GetAsyncKeyState.*") and (process.command_line regex "(?i).*GetForegroundWindow.*") and (process.command_line regex "(?i).*AppendAllText.*")

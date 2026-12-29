@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/embedded_resource_load.yaral
+// Severity: HIGH | MITRE ATT&CK: T1027.009 | Placement: SIEM + EDR
+// Description: PowerShell references reading assembly resource bytes and loading an assembly.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)GetManifestResourceStream")
+| where (ProcessCommandLine matches regex @"(?i)ReadBytes")
+| where (ProcessCommandLine matches regex @"(?i)Assembly\]::Load")
+| project TimeGenerated, DeviceName

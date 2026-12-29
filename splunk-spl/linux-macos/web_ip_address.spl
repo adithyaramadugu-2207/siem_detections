@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/linux-macos/web_ip_address.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1016 | Placement: SIEM + EDR
+// Description: A web worker directly launches ip to list interface addresses.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|\/)ip$") AND match(parent_process, "(?i)(^|\/)(nginx|httpd|apache2|php-fpm)$") AND match(process, "(?i) addr show")
+| table _time, dest, *

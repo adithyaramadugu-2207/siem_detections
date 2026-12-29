@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/linux-macos/web_timezone.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1614 | Placement: SIEM + EDR
+// Description: A web worker directly requests the system time zone using timedatectl.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|\/)timedatectl$")
+| where (InitiatingProcessFolderPath matches regex @"(?i)(^|\/)(nginx|httpd|apache2|php-fpm)$")
+| where (ProcessCommandLine matches regex @"(?i) --property=Timezone")
+| where (ProcessCommandLine matches regex @"(?i) show")
+| project TimeGenerated, DeviceName

@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/archive_sensitive_files.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1560.001 | Placement: SIEM + EDR
+-- Description: 7-Zip requests password protected archive creation involving Documents.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])7z\.exe$.*'
+  AND "CommandLine" IMATCHES '.* a .*'
+  AND "CommandLine" IMATCHES '.* -p.*'
+  AND "CommandLine" IMATCHES '.*\.7z.*'
+  AND "CommandLine" IMATCHES '.*Documents.*'
+LAST 5 MINUTES

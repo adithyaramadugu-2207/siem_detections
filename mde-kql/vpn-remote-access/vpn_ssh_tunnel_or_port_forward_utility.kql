@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_ssh_tunnel_or_port_forward_utility.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1572 | Placement: SIEM + EDR
+// Description: SSH Local/Remote Port Forwarding Tunnel (ssh -L/-R/-D)
+
+DeviceProcessEvents
+| where (ProcessCommandLine matches regex @"(?i)ssh.*\s-[LRD]\s+")
+| project TimeGenerated, DeviceName

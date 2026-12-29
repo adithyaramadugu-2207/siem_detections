@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/metrics-aggregations/blocked_logins_50_events_25_accounts.yaral
+// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: One IP generates at least 50 blocked logins across 25 or more accounts in ten minutes. Investigate credential stuffing and shared authentication gateways.
+
+index=*
+| where action="BLOCK"
+| bin _time span=10m
+| stats count as metric_val by _time, src_ip
+| where metric_val >= 50

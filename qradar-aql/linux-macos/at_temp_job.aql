@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/at_temp_job.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1053.002 | Placement: SIEM + EDR
+-- Description: A one-time scheduler reads a temporary job file for immediate or relative execution.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])at$.*'
+  AND "CommandLine" IMATCHES '.*\s-f\s+\.*'
+  AND "CommandLine" IMATCHES '.*\s+now.*'
+LAST 5 MINUTES

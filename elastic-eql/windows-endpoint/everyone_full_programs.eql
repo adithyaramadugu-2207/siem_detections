@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/everyone_full_programs.yaral
+// Severity: HIGH | MITRE ATT&CK: T1222.001 | Placement: SIEM + EDR
+// Description: Recursive ACL change under Program Files references Everyone and full access.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])icacls\.exe$.*") and (process.command_line regex "(?i).*\/grant.*") and (process.command_line regex "(?i).*Everyone:F.*") and (process.command_line regex "(?i).*\/T.*") and (process.command_line regex "(?i).*\\Program\s+Files.*")

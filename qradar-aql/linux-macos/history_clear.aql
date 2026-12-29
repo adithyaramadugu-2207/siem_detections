@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/history_clear.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1070.003 | Placement: SIEM + EDR
+-- Description: A Bash process explicitly references history clearing.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])bash$.*'
+  AND "CommandLine" IMATCHES '.*history \-c.*'
+LAST 5 MINUTES

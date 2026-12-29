@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/test_signing_enabled.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1553.006 | Placement: SIEM + EDR
+-- Description: Boot configuration utility requests Windows test signing.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])bcdedit\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\s[-\/]set\s.*'
+  AND "CommandLine" IMATCHES '.*\stestSigning\s+on(\s|$).*'
+LAST 5 MINUTES

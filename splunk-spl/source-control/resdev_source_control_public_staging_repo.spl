@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/source-control/resdev_source_control_public_staging_repo.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: Source repository created or made public.
+
+index=*
+| where match(product, "(?i)GitHub|GitLab|Bitbucket|Azure DevOps") AND match(signature_id, "(?i)(repo\.access|repo\.create|project_visibility_changed)") AND match(_raw, "(?i)public")
+| table _time, user, *

@@ -1,0 +1,17 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/usb_shortcut_replication.yaral
+// Severity: HIGH | MITRE ATT&CK: T1091 | Placement: SIEM + EDR
+// Description: PowerShell references USB partitions and executable copying alongside shortcut creation.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)Get-Disk")
+| where (ProcessCommandLine matches regex @"(?i)BusType")
+| where (ProcessCommandLine matches regex @"(?i)USB")
+| where (ProcessCommandLine matches regex @"(?i)Get-Partition")
+| where (ProcessCommandLine matches regex @"(?i)DriveLetter")
+| where (ProcessCommandLine matches regex @"(?i)Copy-Item")
+| where (ProcessCommandLine matches regex @"(?i)\.exe")
+| where (ProcessCommandLine matches regex @"(?i)CreateShortcut")
+| where (ProcessCommandLine matches regex @"(?i)\.lnk")
+| where (ProcessCommandLine matches regex @"(?i)TargetPath")
+| project TimeGenerated, DeviceName

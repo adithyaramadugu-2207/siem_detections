@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/vpn-remote-access/f5_bigip_privileged_api_abuse.yaral
+// Severity: HIGH | MITRE ATT&CK: T1098 | Placement: SIEM Only
+// Description: f5 bigip privileged api abuse
+
+CommonSecurityLog
+| where DeviceVendor =~ "F5"
+| where (DeviceProduct matches regex @"(?i)BIG-IP|TMOS")
+| where (RequestURL matches regex @"(?i)\/mgmt\")
+| where CommunicationDirection =~ "OUTBOUND"
+| project TimeGenerated, RemoteComputerName

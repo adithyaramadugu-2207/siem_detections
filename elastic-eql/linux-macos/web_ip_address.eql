@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/web_ip_address.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1016 | Placement: SIEM + EDR
+// Description: A web worker directly launches ip to list interface addresses.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|\/)ip$.*") and (process.parent.executable regex "(?i).*(^|\/)(nginx|httpd|apache2|php-fpm)$.*") and (process.command_line regex "(?i).* addr show.*")

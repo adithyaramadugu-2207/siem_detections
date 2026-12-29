@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/win_audit_log_cleared_wevtutil.yaral
+// Severity: HIGH | MITRE ATT&CK: T1685.005 | Placement: SIEM + EDR
+// Description: Windows Security/System Event Log Cleared
+
+DeviceProcessEvents
+| where (ProcessCommandLine matches regex @"(?i)(wevtutil\s+cl|Clear-EventLog|Remove-EventLog)")
+| where product_event_type =~ "1102"
+| project TimeGenerated, DeviceName

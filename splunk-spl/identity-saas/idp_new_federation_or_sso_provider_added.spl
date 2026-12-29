@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/identity-saas/idp_new_federation_or_sso_provider_added.yaral
+// Severity: CRITICAL | MITRE ATT&CK: T1484.002 | Placement: SIEM Only
+// Description: Rogue Identity Federation / SAML IdP Added
+
+index=* (sourcetype="okta:*" OR sourcetype="azure:aad:*" OR sourcetype="WinEventLog:Security")
+| where match(product, "(?i)Entra|Azure AD|Okta") AND match(_raw, "(?i)(Add.*federated domain|Set-MsolDomainAuthentication|Create.*Identity Provider)")
+| table _time, user, *

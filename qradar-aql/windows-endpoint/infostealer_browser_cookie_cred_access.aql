@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/infostealer_browser_cookie_cred_access.yaral
+-- Severity: CRITICAL | MITRE ATT&CK: T1555.003, T1539 | Placement: SIEM + EDR
+-- Description: Detects non-browser processes accessing Chromium/Edge credential or cookie databases (Lumma, RedLine, StealC, Vidar 2.0, Acreed).
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "ParentImage" IMATCHES '.*(chrome|msedge|firefox|brave|opera|Code)\.exe$.*'
+  AND "TargetFilename" IMATCHES '.*\\(Google\\Chrome|Microsoft\\Edge|BraveSoftware)\\User Data\\.*(Login Data|Cookies|Local State|Web Data)$.*'
+  AND "CommandLine" IMATCHES '.*(Login Data|Local State|\\User Data\\.*Cookies).*'
+LAST 10 MINUTES

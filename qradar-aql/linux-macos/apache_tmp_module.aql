@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/apache_tmp_module.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1505 | Placement: SIEM + EDR
+-- Description: Apache startup arguments reference a temporary shared object in a module directive.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|\/)httpd$.*'
+  AND "CommandLine" IMATCHES '.*LoadModule .*'
+  AND "CommandLine" IMATCHES '.* -C.*'
+  AND "CommandLine" IMATCHES '.* \.*'
+  AND "CommandLine" IMATCHES '.*\.so.*'
+LAST 5 MINUTES

@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/containers-kubernetes/cluster_admin_binding.yaral
+// Severity: HIGH | MITRE ATT&CK: T1098.006 | Placement: SIEM Only
+// Description: Kubernetes cluster-admin binding created.
+
+index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
+| where match(url, "(?i)\/clusterrolebindings(\?|$)") AND search("ResponseComplete") AND group_display_name="cluster-admin" AND signature_id="create"
+| table _time, id, *

@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/web_shell_fetch.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1059.004 | Placement: SIEM + EDR
+-- Description: A web worker launches a shell that references a remote download.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])sh$.*'
+  AND "ParentImage" IMATCHES '.*(^|[\\\/])nginx$.*'
+  AND "CommandLine" IMATCHES '.*curl.*http.*'
+LAST 5 MINUTES

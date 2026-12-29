@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/python_shm_module.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1129 | Placement: SIEM + EDR
+-- Description: Inline Python references a ctypes library load and a shared object under shared memory.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])python3(\.[0-9]+)?$.*'
+  AND "CommandLine" IMATCHES '.*\s+-c\s+.*'
+  AND "CommandLine" IMATCHES '.*ctypes\.CDLL\(.*'
+  AND "CommandLine" IMATCHES '.*\/dev\.*'
+  AND "CommandLine" IMATCHES '.*\.so.*'
+LAST 5 MINUTES

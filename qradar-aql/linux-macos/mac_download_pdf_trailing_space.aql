@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/mac_download_pdf_trailing_space.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1036.006 | Placement: SIEM + EDR
+-- Description: A process image under a macOS user Downloads directory ends with a PDF extension and one space.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*^\/Users\/.*\/Downloads\/.*\.pdf $.*'
+LAST 5 MINUTES

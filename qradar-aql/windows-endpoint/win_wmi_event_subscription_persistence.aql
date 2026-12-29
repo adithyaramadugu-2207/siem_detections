@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/win_wmi_event_subscription_persistence.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1546.003 | Placement: SIEM + EDR
+-- Description: WMI Event Subscription Persistence
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "CommandLine" IMATCHES '.*(CommandLineEventConsumer|__EventFilter|__FilterToConsumerBinding).*'
+  AND "ParentImage" IMATCHES '.*wmiprvse\.exe$.*'
+  AND "Image" IMATCHES '.*(cmd|powershell|mshta|wscript)\.exe$.*'
+LAST 15 MINUTES

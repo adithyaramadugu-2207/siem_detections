@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/cloud-infrastructure/root_createreplacerootvolumetask.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1578.004 | Placement: SIEM Only
+-- Description: AWS root identity requests ec2 CreateReplaceRootVolumeTask.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE application = 'ec2.amazonaws.com'
+  AND "EventID" = 'CreateReplaceRootVolumeTask'
+  AND username IMATCHES '.*^arn:aws:iam::[0-9]{12}:root$.*'
+LAST 5 MINUTES

@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/vm_run_command.yaral
+// Severity: HIGH | MITRE ATT&CK: T1651 | Placement: SIEM Only
+// Description: Azure requests execution through VM Run Command.
+
+index=* (sourcetype="aws:cloudtrail" OR sourcetype="azure:aad:audit" OR sourcetype="google:gcp:pubsub:message")
+| where match(signature_id, "(?i)^Microsoft\.Compute\/virtualMachines\/runCommand\/action$")
+| table _time, id, *

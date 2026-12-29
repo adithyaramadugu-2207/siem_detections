@@ -1,0 +1,13 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/winlogon_userinit.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1547.004 | Placement: SIEM + EDR
+-- Description: Registry console points Winlogon Userinit at a public user path.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])reg\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\s+add\s+.*'
+  AND "CommandLine" IMATCHES '.*\s+\/d\s+.*'
+  AND "CommandLine" IMATCHES '.*\\Windows\s+NT\\CurrentVersion\\Winlogon.*'
+  AND "CommandLine" IMATCHES '.*\/v\s+Userinit.*'
+  AND "CommandLine" IMATCHES '.*\\Users\\Public.*'
+LAST 5 MINUTES

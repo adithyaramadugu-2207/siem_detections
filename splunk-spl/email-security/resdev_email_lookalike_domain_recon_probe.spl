@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/email-security/resdev_email_lookalike_domain_recon_probe.yaral
+// Severity: LOW | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: Mail from a Punycode or department-themed sender domain.
+
+index=* (sourcetype="fortimail:*" OR sourcetype="o365:reporting:messagetrace" OR sourcetype="proofpoint:*")
+| where match(product, "(?i)Proofpoint|Mimecast|Barracuda|Office 365|Exchange|Gmail") AND match(email_addresses, "(?i)@(xn--|.*-(support|it|hr|payroll|security)\.)")
+| table _time, email_addresses, *

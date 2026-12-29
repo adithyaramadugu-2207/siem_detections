@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/stop_trail.yaral
+// Severity: HIGH | MITRE ATT&CK: T1685.002 | Placement: SIEM Only
+// Description: A caller requests that CloudTrail logging stop.
+
+index=* (sourcetype="aws:cloudtrail" OR sourcetype="azure:aad:audit" OR sourcetype="google:gcp:pubsub:message")
+| where app="cloudtrail.amazonaws.com" AND signature_id="StopLogging"
+| table _time, id, *

@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/ai-ml-threats/ai_shadow_ai_repeated_uploads.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: One user makes ten allowed HTTP submissions to the same unsanctioned AI host.
+
+SELECT "DestinationHost", UNIQUECOUNT(id) AS metric_val
+FROM events
+WHERE "HTTPMethod" IMATCHES '.*^(POST|PUT|PATCH)$.*'
+  AND "Action" = 'ALLOW'
+GROUP BY "DestinationHost"
+HAVING metric_val >= 10
+LAST 10 MINUTES

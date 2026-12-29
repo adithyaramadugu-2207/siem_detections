@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/network-firewall/switch_rogue_offer.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1557.003 | Placement: SIEM Only
+// Description: DHCP snooping drops a server offer on an untrusted switch port.
+
+// Elastic EQL
+network where observer.vendor == "Cisco" and event.code == "DHCP_SNOOPING_UNTRUSTED_PORT" and AdditionalExtensions != "" and (message regex "(?i).*DHCPOFFER.*")

@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/resdev_endpoint_tool_acquisition_public_repo.yaral
+// Severity: HIGH | MITRE ATT&CK: T1105 | Placement: SIEM + EDR
+// Description: Command line references a public repository download.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(git|curl|wget|powershell|pwsh|certutil)(\.exe)?$")
+| where (ProcessCommandLine matches regex @"(?i)(raw\.githubusercontent\.com|gist\.githubusercontent\.com|pastebin\.com\/raw|github\.com\/.*\/releases\/download)")
+| project TimeGenerated, DeviceName

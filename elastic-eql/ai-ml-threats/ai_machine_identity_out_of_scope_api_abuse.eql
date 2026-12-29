@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_machine_identity_out_of_scope_api_abuse.yaral
+// Severity: HIGH | MITRE ATT&CK: T1555.006 | Placement: SIEM Only
+// Description: A listed agent makes three sensitive API calls from an IP outside the approved egress list.
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-*
+| WHERE (event.code RLIKE "(?i).*(^|\.)(GetSecretValue|AccessSecretVersion|AssumeRole|CreateAccessKey|CreateServiceAccountKey)$.*")
+| STATS metric_val = COUNT(*) BY user.name, bucket = DATE_TRUNC(15 minutes, @timestamp)
+| WHERE metric_val >= 3

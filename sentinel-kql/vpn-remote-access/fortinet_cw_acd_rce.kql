@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/vpn-remote-access/fortinet_cw_acd_rce.yaral
+// Severity: CRITICAL | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: fortinet cw acd rce
+
+CommonSecurityLog
+| where DeviceVendor =~ "Fortinet"
+| where (AdditionalExtensions matches regex @"(?i)cw_acd.*(crash|segmentation|signal|restart|terminated)")
+| where CommunicationDirection =~ "OUTBOUND"
+| project TimeGenerated, SrcIpAddr

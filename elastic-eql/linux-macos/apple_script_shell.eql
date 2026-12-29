@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/apple_script_shell.yaral
+// Severity: HIGH | MITRE ATT&CK: T1059.002 | Placement: SIEM + EDR
+// Description: AppleScript runs a shell expression referencing a download utility.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])osascript$.*") and (process.command_line regex "(?i).*do shell script.*curl.*")

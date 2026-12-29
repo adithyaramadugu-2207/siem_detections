@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/office_debug_checks.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1622 | Placement: SIEM + EDR
+-- Description: Office starts PowerShell referencing two debugger checks.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
+  AND "ParentImage" IMATCHES '.*\\(winword|excel|powerpnt|outlook)\.exe$.*'
+  AND "CommandLine" IMATCHES '.*IsDebuggerPresent.*'
+  AND "CommandLine" IMATCHES '.*CheckRemoteDebuggerPresent.*'
+LAST 5 MINUTES

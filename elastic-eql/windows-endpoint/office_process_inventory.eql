@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_process_inventory.yaral
+// Severity: LOW | MITRE ATT&CK: T1057 | Placement: SIEM + EDR
+// Description: Office requests process names and identifiers through WMIC.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])wmic\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*process\s+get.*") and (process.command_line regex "(?i).*processid.*") and (process.command_line regex "(?i).*name.*")

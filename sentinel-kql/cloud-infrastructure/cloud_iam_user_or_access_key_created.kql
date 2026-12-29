@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/cloud_iam_user_or_access_key_created.yaral
+// Severity: HIGH | MITRE ATT&CK: T1136.003, T1098.001 | Placement: SIEM Only
+// Description: New Cloud IAM User or Programmatic Access Key Created
+
+AWSCloudTrail
+| where (DeviceVendor matches regex @"(?i)Amazon|Microsoft|Google")
+| where (EventID matches regex @"(?i)(CreateUser|CreateAccessKey|AddServicePrincipalCredentials|CreateServiceAccountKey)")
+| project TimeGenerated, AccountName

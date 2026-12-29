@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/winrm_encoded_powershell_child.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1021.006 | Placement: SIEM + EDR
+-- Description: The WinRM provider host launches PowerShell with an encoded command.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "ParentImage" IMATCHES '.*(^|[\\\/])wsmprovhost\.exe$.*'
+  AND "Image" IMATCHES '.*(^|[\\\/])(powershell|pwsh)\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\s-(enc|encodedcommand)\s+[a-z0-9+\/]{20,}.*'
+LAST 5 MINUTES

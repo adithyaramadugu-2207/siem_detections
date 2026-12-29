@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_vllm_remote_code_enabled.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM + EDR
+// Description: A vLLM serving process explicitly trusts model repository code.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])(vllm|python([23](\.[0-9]+)?)?)(\.exe)?$.*") and (process.command_line regex "(?i).*\bvllm(\.exe)?[\"\x27]?\s+serve\s+(.+\s)?--trust-remote-code(\s|$).*")

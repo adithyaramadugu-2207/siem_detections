@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/identity-saas/protected_device_registration.yaral
+// Severity: HIGH | MITRE ATT&CK: T1098.005 | Placement: SIEM Only
+// Description: A protected identity receives a device registration outside the provisioning actor list.
+
+SigninLogs
+| where EventID =~ "Register device"
+| where DeviceAction =~ "ALLOW"
+| where AccountName !~ ""
+| project TimeGenerated, TargetUserName

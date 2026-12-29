@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/web_timezone.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1614 | Placement: SIEM + EDR
+-- Description: A web worker directly requests the system time zone using timedatectl.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|\/)timedatectl$.*'
+  AND "ParentImage" IMATCHES '.*(^|\/)(nginx|httpd|apache2|php-fpm)$.*'
+  AND "CommandLine" IMATCHES '.* --property=Timezone.*'
+  AND "CommandLine" IMATCHES '.* show.*'
+LAST 5 MINUTES

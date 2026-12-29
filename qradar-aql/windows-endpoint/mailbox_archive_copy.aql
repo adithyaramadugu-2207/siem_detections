@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/mailbox_archive_copy.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1114.001 | Placement: SIEM + EDR
+-- Description: Robocopy references Outlook archives and public storage.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])robocopy\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\\Outlook.*'
+  AND "CommandLine" IMATCHES '.*\\Users\\Public\\.*'
+  AND "CommandLine" IMATCHES '.*\*\.pst.*'
+LAST 5 MINUTES

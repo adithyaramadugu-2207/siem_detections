@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/metrics-aggregations/blocked_logins_15_events_ten_accounts.yaral
+// Severity: HIGH | MITRE ATT&CK: T1110.003 | Placement: SIEM Only
+// Description: One IP generates at least 15 blocked logins across ten or more accounts in 15 minutes. Investigate password spraying and shared network sources.
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-*
+| WHERE event.outcome == "BLOCK"
+| STATS metric_val = COUNT(*) BY source.ip, bucket = DATE_TRUNC(15 minutes, @timestamp)
+| WHERE metric_val >= 15

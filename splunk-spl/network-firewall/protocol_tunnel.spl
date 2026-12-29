@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/network-firewall/protocol_tunnel.yaral
+// Severity: HIGH | MITRE ATT&CK: T1571 | Placement: SIEM Only
+// Description: Application inspection permits SSH on an outbound TLS port.
+
+index=* (sourcetype="pan:traffic" OR sourcetype="cisco:*" OR sourcetype="netflow")
+| where direction="OUTBOUND" AND action="ALLOW" AND match(app, "(?i)^ssh$")
+| table _time, src_ip, *

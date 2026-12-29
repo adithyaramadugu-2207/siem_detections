@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/containers-kubernetes/k8s_pod_exec_interactive_shell.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1609 | Placement: SIEM Only
+-- Description: Interactive Shell Executed Inside Running Container (kubectl exec)
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE product_name IMATCHES '.*Kubernetes|EKS|GKE|AKS.*'
+  AND "EventID" = 'pods/exec'
+  AND UTF8(payload) IMATCHES '.*(\/bin\/sh|\/bin\/bash).*'
+LAST 15 MINUTES

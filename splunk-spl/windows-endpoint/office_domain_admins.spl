@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_domain_admins.yaral
+// Severity: HIGH | MITRE ATT&CK: T1069.002 | Placement: SIEM + EDR
+// Description: Office invokes Net against the Domain Admins group.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])net\.exe$") AND match(parent_process, "(?i)\\(winword|excel|powerpnt|outlook)\.exe$") AND match(process, "(?i)\s+group\s+") AND match(process, "(?i)Domain\s+Admins") AND match(process, "(?i)\/domain")
+| table _time, dest, *

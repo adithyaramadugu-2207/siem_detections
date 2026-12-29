@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/identity-saas/delegated_partner_role.yaral
+// Severity: HIGH | MITRE ATT&CK: T1199 | Placement: SIEM Only
+// Description: A delegated partner identity grants a privileged role in a protected customer tenant.
+
+index=* (sourcetype="okta:*" OR sourcetype="azure:aad:*" OR sourcetype="WinEventLog:Security")
+| where signature_id="Add member to role" AND action="ALLOW"
+| table _time, administrative_domain, *

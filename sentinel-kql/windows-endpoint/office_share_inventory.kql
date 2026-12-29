@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_share_inventory.yaral
+// Severity: LOW | MITRE ATT&CK: T1135 | Placement: SIEM + EDR
+// Description: Office requests share information including hidden shares.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])net\.exe$")
+| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)\s+view\s+")
+| where (ProcessCommandLine matches regex @"(?i)\/all")
+| project TimeGenerated, DeviceName

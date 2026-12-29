@@ -1,0 +1,11 @@
+// Source YARA-L: google-secops-yaral/endpoint-alerts/privileged_service_replacement.yaral
+// Severity: HIGH | MITRE ATT&CK: T1574.010 | Placement: SIEM Only
+// Description: A low-privilege change to a tracked service executable precedes a matching SYSTEM launch by services.exe.
+
+DeviceProcessEvents
+| where AccountName !~ ""
+| where AccountName !~ "S-1-5-18"
+| where (SHA256 matches regex @"(?i)^[a-f0-9]{64}$")
+| where (InitiatingProcessFolderPath matches regex @"(?i)^[a-z]:\\windows\\(system32|syswow64)\\services\.exe$")
+| where TargetUserName =~ "S-1-5-18"
+| project TimeGenerated, DeviceName

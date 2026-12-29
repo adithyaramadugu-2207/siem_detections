@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/identity-saas/idp_brute_force_single_account_lockout.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1110.001 | Placement: SIEM Only
+// Description: Single Account Brute Force / Repeated Lockout
+
+SigninLogs
+| where DeviceAction =~ "BLOCK"
+| summarize MetricVal = count() by TargetUserName, bin(TimeGenerated, 15m)
+| where MetricVal >= 10

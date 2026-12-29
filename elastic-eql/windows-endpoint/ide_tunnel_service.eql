@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/ide_tunnel_service.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1219.001 | Placement: SIEM + EDR
+// Description: VS Code CLI requests persistent remote tunnel service installation.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])code\.exe$.*") and (process.command_line regex "(?i).*tunnel.*") and (process.command_line regex "(?i).*service.*") and (process.command_line regex "(?i).*install.*")

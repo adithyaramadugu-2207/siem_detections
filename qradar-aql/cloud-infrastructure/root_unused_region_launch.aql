@@ -1,0 +1,13 @@
+-- Source YARA-L: google-secops-yaral/cloud-infrastructure/root_unused_region_launch.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1535 | Placement: SIEM Only
+-- Description: CloudTrail records a root EC2 launch with an instance ID in an account region classified as unused.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "ObjectName", sourceip, destinationip, username
+FROM events
+WHERE product_name = 'AWS CloudTrail'
+  AND "EventID" = 'RunInstances'
+  AND AdditionalExtensions = 'ec2.amazonaws.com'
+  AND AdditionalExtensions = 'Root'
+  AND AdditionalExtensions = 'unused'
+  AND "ObjectName" IMATCHES '.*^i-[0-9a-f]+$.*'
+LAST 5 MINUTES

@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/linux-macos/shared_memory_strip.yaral
+// Severity: HIGH | MITRE ATT&CK: T1027.008 | Placement: SIEM + EDR
+// Description: Symbol removal targets an artifact under shared memory.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])strip$")
+| where (ProcessCommandLine matches regex @"(?i)--strip-all")
+| where (ProcessCommandLine matches regex @"(?i)\/dev\")
+| project TimeGenerated, DeviceName

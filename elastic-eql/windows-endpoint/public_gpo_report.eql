@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/public_gpo_report.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1615 | Placement: SIEM + EDR
+// Description: Group Policy results are exported to public HTML storage.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])gpresult\.exe$.*") and (process.command_line regex "(?i).*\s+\/h\s+.*") and (process.command_line regex "(?i).*\\Users\\Public\\.*") and (process.command_line regex "(?i).*\.html.*")

@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/endpoint-alerts/unexpected_dylib_resolution.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1574.004 | Placement: SIEM Only
+-- Description: A tracked macOS application loads an unapproved libcrypto dylib from shared or temporary storage.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "TargetFilename" IMATCHES '.*^\/(Users\/Shared|tmp|private\/tmp)\/([^\/]+\/)*libcrypto(\.[0-9]+)*\.dylib$.*'
+  AND "SHA256" IMATCHES '.*^[a-f0-9]{64}$.*'
+LAST 5 MINUTES

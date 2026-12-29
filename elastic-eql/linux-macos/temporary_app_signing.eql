@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/temporary_app_signing.yaral
+// Severity: HIGH | MITRE ATT&CK: T1553.002 | Placement: SIEM + EDR
+// Description: Code signing utility requests replacement of an application signature in temporary storage using a Developer ID.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])codesign$.*") and (process.command_line regex "(?i).*--force.*") and (process.command_line regex "(?i).*--sign.*") and (process.command_line regex "(?i).*Developer\s+ID\s+Application:.*") and (process.command_line regex "(?i).*\/tmp\/[^\"]*\.app(\s|\"|$).*")

@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/linux-macos/ssh_key_append.yaral
+// Severity: HIGH | MITRE ATT&CK: T1098.004 | Placement: SIEM + EDR
+// Description: A Bash command appends to an SSH authorized keys file.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])bash$") AND match(process, "(?i)>>.*authorized_keys")
+| table _time, dest, *

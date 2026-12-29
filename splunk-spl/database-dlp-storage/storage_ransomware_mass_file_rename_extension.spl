@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/database-dlp-storage/storage_ransomware_mass_file_rename_extension.yaral
+// Severity: HIGH | MITRE ATT&CK: T1486 | Placement: SIEM + EDR
+// Description: Mass File Modification / Ransomware Extension Append
+
+index=*
+| where match(file_path, "(?i)\.(locked|encrypted|enc|ransom|crypt)$")
+| bin _time span=15m
+| stats count as metric_val by _time, dest
+| where metric_val >= 10

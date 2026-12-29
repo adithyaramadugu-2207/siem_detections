@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/endpoint-alerts/selective_file_impact.yaral
+// Severity: HIGH | MITRE ATT&CK: T1679 | Placement: SIEM Only
+// Description: A ransomware sample deliberately skips writable system files while modifying documents.
+
+// Elastic EQL
+process where event.code == "SandboxFileTrace" and (product_log_id regex "(?i).*.+.*") and AdditionalExtensions == "ransomware" and (AdditionalExtensions regex "(?i).*^([2-9][0-9]|[1-9][0-9]{2,})$.*") and (AdditionalExtensions regex "(?i).*^[1-9][0-9]+$.*") and AdditionalExtensions == "observed" and AdditionalExtensions == "true"

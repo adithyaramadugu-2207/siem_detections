@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/virtualization/vcenter_login_and_admin_change.yaral
+// Severity: HIGH | MITRE ATT&CK: T1098 | Placement: SIEM Only
+// Description: vcenter login and admin change
+
+index=*
+| where match(vendor, "(?i)VMware|Broadcom") AND match(product, "(?i)vCenter|vmdir|SSO") AND match(vendor, "(?i)VMware|Broadcom") AND match(_raw, "(?i)(Administrators|CAAdmins|vmdir.*add)")
+| bin _time span=20m
+| stats count as event_count values(_raw) as samples by _time, dest
+| where event_count >= 2

@@ -1,0 +1,15 @@
+// Source YARA-L: google-secops-yaral/network-firewall/unapproved_access_port_bridge.yaral
+// Severity: HIGH | MITRE ATT&CK: T1200 | Placement: SIEM Only
+// Description: An unauthorized bridge appears on a single-device access port with a new link and multiple learned addresses.
+
+CommonSecurityLog
+| where EventID =~ "AccessPortObservation"
+| where AdditionalExtensions =~ "single_device"
+| where AdditionalExtensions =~ "up"
+| where AdditionalExtensions =~ "true"
+| where AdditionalExtensions =~ "bridge"
+| where AdditionalExtensions =~ "unauthorized"
+| where (DeviceName matches regex @"(?i).+")
+| where (ObjectName matches regex @"(?i).+")
+| where (AdditionalExtensions matches regex @"(?i)^([2-9]|[1-9][0-9]+)$")
+| project TimeGenerated, DeviceName

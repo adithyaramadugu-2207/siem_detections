@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/vpn-remote-access/barracuda_esg_cmd_injection.yaral
+// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: barracuda esg cmd injection
+
+index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
+| where vendor="Barracuda" AND match(product, "(?i)Email Security Gateway|ESG") AND direction="OUTBOUND"
+| bin _time span=20m
+| stats count as event_count values(_raw) as samples by _time, src_ip
+| where event_count >= 2

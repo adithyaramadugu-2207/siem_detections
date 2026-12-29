@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/containers-kubernetes/exec_shell.yaral
+// Severity: HIGH | MITRE ATT&CK: T1609 | Placement: SIEM Only
+// Description: Kubernetes API receives an interactive shell exec request.
+
+CommonSecurityLog
+| where (RequestURL matches regex @"(?i)\/pods\/[^\/?]+\/exec\?.*command=(%2f|\/)?(bin(%2f|\/))?(ba|a|z)?sh(&|$)")
+| project TimeGenerated, id

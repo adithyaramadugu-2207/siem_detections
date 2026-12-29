@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/external_backup_copy.yaral
+// Severity: HIGH | MITRE ATT&CK: T1537 | Placement: SIEM Only
+// Description: AWS Backup reports a completed vault copy from a managed account to an unapproved external account.
+
+AWSCloudTrail
+| where EventID =~ "Copy Job State Change"
+| where AdditionalExtensions =~ "state=COMPLETED"
+| where (ObjectName matches regex @"(?i)^[0-9]{12}$")
+| project TimeGenerated, name

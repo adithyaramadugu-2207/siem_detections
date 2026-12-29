@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/rtl_rename_marker.yaral
+// Severity: HIGH | MITRE ATT&CK: T1036.002 | Placement: SIEM + EDR
+// Description: PowerShell references a right-to-left override in an executable rename operation.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)Rename-Item")
+| where (ProcessCommandLine matches regex @"(?i)\[char\]0x202E")
+| where (ProcessCommandLine matches regex @"(?i)\.exe")
+| project TimeGenerated, DeviceName

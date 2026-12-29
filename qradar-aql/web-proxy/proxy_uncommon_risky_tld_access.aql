@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/web-proxy/proxy_uncommon_risky_tld_access.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1105 | Placement: SIEM Only
+-- Description: Outbound HTTP Access to High-Risk / Uncommon TLDs (.top/.xyz/.tk/.zip)
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+FROM events
+WHERE "DestinationHost" IMATCHES '.*\.(top|xyz|tk|ml|ga|cf|zip|mov)$.*'
+  AND "URL" IMATCHES '.*\.(exe|dll|ps1|vbs|hta|scr|msi)(\?|$).*'
+LAST 15 MINUTES

@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/traffic_mirror_session.yaral
+// Severity: HIGH | MITRE ATT&CK: T1020.001 | Placement: SIEM Only
+// Description: An unapproved principal creates an EC2 traffic mirror session.
+
+index=* (sourcetype="aws:cloudtrail" OR sourcetype="azure:aad:audit" OR sourcetype="google:gcp:pubsub:message")
+| where app="ec2.amazonaws.com" AND signature_id="CreateTrafficMirrorSession" AND action="ALLOW"
+| table _time, user, *

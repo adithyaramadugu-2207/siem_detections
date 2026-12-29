@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/dns/dns_txt_fanout.yaral
+// Severity: HIGH | MITRE ATT&CK: T1071.004 | Placement: SIEM Only
+// Description: A client requests 30 distinct long TXT names.
+
+index=* (sourcetype="stream:dns" OR sourcetype="infoblox:dns" OR sourcetype="WinEventLog:Sysmon")
+| where match(query, "(?i)^[a-z0-9_-]{42,63}\.") AND query!=""
+| bin _time span=5m
+| stats dc(query) as metric_val by _time, src_ip
+| where metric_val >= 30

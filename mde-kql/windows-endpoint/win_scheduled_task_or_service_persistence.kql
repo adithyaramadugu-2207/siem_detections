@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/win_scheduled_task_or_service_persistence.yaral
+// Severity: HIGH | MITRE ATT&CK: T1053.005, T1543.003 | Placement: SIEM + EDR
+// Description: Scheduled Task or Service Persistence in User Path
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(schtasks|sc)\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)(\/create|create\s+).*\\(Users|Temp|ProgramData|AppData)\\")
+| project TimeGenerated, DeviceName

@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/electron_temp_javascript.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1218.015 | Placement: SIEM + EDR
+-- Description: Electron arguments reference JavaScript in temporary application storage.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])electron\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\\AppData\\Local\\Temp.*'
+  AND "CommandLine" IMATCHES '.*\.js.*'
+LAST 5 MINUTES

@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_browser_profiles.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1217 | Placement: SIEM + EDR
+// Description: Office launches PowerShell referencing Chrome profile directory enumeration.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*Get-ChildItem.*") and (process.command_line regex "(?i).*Google\\Chrome\\User\s+Data.*") and (process.command_line regex "(?i).*Profile.*")

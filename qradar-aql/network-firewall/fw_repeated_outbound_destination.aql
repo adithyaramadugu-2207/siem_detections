@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/network-firewall/fw_repeated_outbound_destination.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: fw repeated outbound destination
+
+SELECT sourceip, COUNT(*) AS metric_val
+FROM flows
+WHERE direction = 'OUTBOUND'
+GROUP BY sourceip
+HAVING metric_val >= 40
+LAST 15 MINUTES

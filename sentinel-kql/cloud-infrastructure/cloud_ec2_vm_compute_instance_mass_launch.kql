@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/cloud_ec2_vm_compute_instance_mass_launch.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1578.002 | Placement: SIEM Only
+// Description: Unusual Burst of Cloud Compute / GPU Instances Launched (Cryptojacking)
+
+AWSCloudTrail
+| where (DeviceVendor matches regex @"(?i)Amazon|Microsoft|Google")
+| where (EventID matches regex @"(?i)(RunInstances|CreateOrUpdateVirtualMachine|compute\.instances\.insert)")
+| summarize MetricVal = count() by AccountName, bin(TimeGenerated, 15m)
+| where MetricVal >= 10

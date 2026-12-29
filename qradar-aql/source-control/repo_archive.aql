@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/source-control/repo_archive.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1213.003 | Placement: SIEM Only
+-- Description: One identity downloads archives of eight repositories.
+
+SELECT username, UNIQUECOUNT("ObjectName") AS metric_val
+FROM events
+WHERE "EventID" = 'repo.download_zip'
+  AND "ObjectName" != ''
+GROUP BY username
+HAVING metric_val >= 8
+LAST 15 MINUTES

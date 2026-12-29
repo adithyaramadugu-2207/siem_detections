@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/office_event_log_list.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1654 | Placement: SIEM + EDR
+-- Description: Office starts event log enumeration.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])wevtutil\.exe$.*'
+  AND "ParentImage" IMATCHES '.*\\(winword|excel|powerpnt|outlook)\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\s+el.*'
+LAST 5 MINUTES

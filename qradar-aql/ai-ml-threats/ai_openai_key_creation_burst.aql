@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/ai-ml-threats/ai_openai_key_creation_burst.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1098.001 | Placement: SIEM Only
+-- Description: One OpenAI session identity creates at least five API keys.
+
+SELECT username, UNIQUECOUNT(id) AS metric_val
+FROM events
+WHERE summary IMATCHES '.*^(api_key\.created)$.*'
+GROUP BY username
+HAVING metric_val >= 5
+LAST 10 MINUTES

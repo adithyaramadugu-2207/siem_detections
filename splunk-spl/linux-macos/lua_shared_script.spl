@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/linux-macos/lua_shared_script.yaral
+// Severity: HIGH | MITRE ATT&CK: T1059.011 | Placement: SIEM + EDR
+// Description: Lua references a script in shared memory.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])lua$") AND match(process, "(?i)\s+\/dev\") AND match(process, "(?i)\.lua")
+| table _time, dest, *

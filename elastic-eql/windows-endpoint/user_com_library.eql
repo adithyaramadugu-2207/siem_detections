@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/user_com_library.yaral
+// Severity: HIGH | MITRE ATT&CK: T1546.015 | Placement: SIEM + EDR
+// Description: A user COM registration points to a library in a public user folder.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])reg\.exe$.*") and (process.command_line regex "(?i).*\s+add\s+.*") and (process.command_line regex "(?i).*HKCU\\Software\\Classes\\CLSID.*") and (process.command_line regex "(?i).*\\InprocServer32.*") and (process.command_line regex "(?i).*\s+\/ve\s+.*") and (process.command_line regex "(?i).*\s+\/d\s+.*") and (process.command_line regex "(?i).*\\Users\\Public\\.*") and (process.command_line regex "(?i).*\.dll\b.*")

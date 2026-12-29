@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/network-firewall/c2_flow_large_egress.yaral
+// Severity: HIGH | MITRE ATT&CK: T1041 | Placement: SIEM Only
+// Description: An allowed outbound flow sends at least 10 MiB on a channel independently flagged as C2.
+
+index=* (sourcetype="pan:traffic" OR sourcetype="cisco:*" OR sourcetype="netflow")
+| where direction="OUTBOUND" AND action="ALLOW" AND bytes_out>=10485760
+| table _time, session_id, *

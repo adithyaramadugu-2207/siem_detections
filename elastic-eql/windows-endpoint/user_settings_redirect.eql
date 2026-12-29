@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/user_settings_redirect.yaral
+// Severity: HIGH | MITRE ATT&CK: T1548.002 | Placement: SIEM + EDR
+// Description: A per-user Settings handler points to PowerShell.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])reg\.exe$.*") and (process.command_line regex "(?i).*\s+add\s+.*") and (process.command_line regex "(?i).*HKCU\\Software\\Classes\\ms-settings\\shell\\open\\command.*") and (process.command_line regex "(?i).*\s+\/ve\s+.*") and (process.command_line regex "(?i).*\s+\/d\s+.*") and (process.command_line regex "(?i).*powershell\.exe.*")

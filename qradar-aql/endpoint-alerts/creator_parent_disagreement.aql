@@ -1,0 +1,13 @@
+-- Source YARA-L: google-secops-yaral/endpoint-alerts/creator_parent_disagreement.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1134.004 | Placement: SIEM Only
+-- Description: A script host creates a shell with an independently reported, different trusted parent.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 1 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE product_specific_process_id != ''
+  AND "ParentImage" IMATCHES '.*\\(wscript|cscript|mshta)\.exe$.*'
+  AND "Image" IMATCHES '.*\\(powershell|cmd|pwsh)\.exe$.*'
+  AND product_specific_process_id != ''
+  AND "ParentImage" IMATCHES '.*\\(explorer|services|winlogon)\.exe$.*'
+LAST 1 MINUTES

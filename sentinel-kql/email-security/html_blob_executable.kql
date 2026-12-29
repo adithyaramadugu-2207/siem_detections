@@ -1,0 +1,12 @@
+// Source YARA-L: google-secops-yaral/email-security/html_blob_executable.yaral
+// Severity: HIGH | MITRE ATT&CK: T1027.006 | Placement: SIEM Only
+// Description: An inbound HTML attachment produces a PE download from a locally constructed blob in detonation.
+
+EmailEvents
+| where EventID =~ "InboundAttachmentDetonation"
+| where AdditionalExtensions =~ "text/html"
+| where AdditionalExtensions =~ "blob"
+| where AdditionalExtensions =~ "download"
+| where AdditionalExtensions =~ "PE"
+| where (SHA256 matches regex @"(?i)^[0-9a-f]{64}$")
+| project TimeGenerated, SHA256

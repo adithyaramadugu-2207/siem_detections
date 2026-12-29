@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/ai-ml-threats/ai_human_impossible_speed_interactive_automation.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1059.009 | Placement: SIEM + EDR
+-- Description: At least 20 AI service CLI launches by one user on one host in a minute.
+
+SELECT username, COUNT(*) AS metric_val
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])(aws|gcloud|az)(\.exe|\.cmd)?$.*'
+  AND "CommandLine" IMATCHES '.*\b(bedrock|bedrock-runtime|aiplatform|cognitiveservices)\b.*'
+GROUP BY username
+HAVING metric_val >= 20
+LAST 1 MINUTES

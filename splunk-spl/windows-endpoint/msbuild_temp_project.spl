@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/msbuild_temp_project.yaral
+// Severity: HIGH | MITRE ATT&CK: T1127.001 | Placement: SIEM + EDR
+// Description: MSBuild references a project under a temporary Windows path.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])MSBuild\.exe$") AND match(process, "(?i)\\Temp") AND match(process, "(?i)\.proj")
+| table _time, dest, *

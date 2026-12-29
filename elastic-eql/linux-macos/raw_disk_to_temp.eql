@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/raw_disk_to_temp.yaral
+// Severity: HIGH | MITRE ATT&CK: T1006 | Placement: SIEM + EDR
+// Description: Disk copying utility reads a whole disk device into temporary storage.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])dd$.*") and (process.command_line regex "(?i).*\sif=\/dev\/(sd[a-z]|nvme[0-9]+n[0-9]+)(\s|$).*") and (process.command_line regex "(?i).*\s+of=\.*")

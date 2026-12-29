@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/downloaded_help_topic.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1218.001 | Placement: SIEM + EDR
+// Description: HTML Help opens an embedded topic in a downloaded archive.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])hh\.exe$") AND match(process, "(?i)\\Downloads\\")
+| table _time, dest, *

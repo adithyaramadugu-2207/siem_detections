@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/mavinject_library.yaral
+// Severity: HIGH | MITRE ATT&CK: T1218.013, T1055.001 | Placement: SIEM + EDR
+// Description: Application virtualization injector targets a running process with a DLL.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])mavinject\.exe$.*") and (process.command_line regex "(?i).*\/INJECTRUNNING.*") and (process.command_line regex "(?i).*\.dll\b.*")

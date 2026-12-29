@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/remote_clickonce_handler.yaral
+// Severity: HIGH | MITRE ATT&CK: T1127.002 | Placement: SIEM + EDR
+// Description: A ClickOnce handler references a remote application manifest.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])rundll32\.exe$.*") and (process.command_line regex "(?i).*dfshim.*") and (process.command_line regex "(?i).*ShOpenVerbApplication.*") and (process.command_line regex "(?i).*https:\.*") and (process.command_line regex "(?i).*\.application.*")

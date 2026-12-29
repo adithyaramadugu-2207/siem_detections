@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/temporary_hex_attribute.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1564.014 | Placement: SIEM + EDR
+// Description: A hex attribute write targets Finder metadata in temporary storage.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])xattr$.*") and (process.command_line regex "(?i).*\s+-wx\s+.*") and (process.command_line regex "(?i).*\.*") and (process.command_line regex "(?i).*com\.apple\.FinderInfo.*")

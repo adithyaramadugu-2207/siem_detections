@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/identity-saas/replication_rights.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1003.006 | Placement: SIEM Only
+-- Description: A domain audit records use of the replicate directory changes all right.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE "EventID" = '4662'
+  AND UTF8(payload) IMATCHES '.*1131f6ad-9c07-11d1-f79f-00c04fc2dcd2.*'
+LAST 5 MINUTES

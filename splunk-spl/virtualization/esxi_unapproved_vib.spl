@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/virtualization/esxi_unapproved_vib.yaral
+// Severity: HIGH | MITRE ATT&CK: T1505.006 | Placement: SIEM Only
+// Description: A protected ESXi host installs a VIB outside the approved inventory through a verification override.
+
+index=*
+| where action="ALLOW" AND match(file_hash, "(?i)^[a-f0-9]{64}$")
+| table _time, dest, *

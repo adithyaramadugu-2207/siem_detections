@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/temp_image_size_change.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1027.001 | Placement: SIEM + EDR
+-- Description: The filesystem utility requests a size change for an executable in user temporary storage.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])fsutil\.exe$.*'
+  AND "CommandLine" IMATCHES '.*file\s+seteof.*'
+  AND "CommandLine" IMATCHES '.*\\AppData\\Local\\Temp.*'
+  AND "CommandLine" IMATCHES '.*\.exe\s+.*'
+LAST 5 MINUTES

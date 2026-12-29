@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/source-control/resdev_source_control_public_staging_repo.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: Source repository created or made public.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE product_name IMATCHES '.*GitHub|GitLab|Bitbucket|Azure DevOps.*'
+  AND "EventID" IMATCHES '.*(repo\.access|repo\.create|project_visibility_changed).*'
+  AND UTF8(payload) IMATCHES '.*public.*'
+LAST 15 MINUTES

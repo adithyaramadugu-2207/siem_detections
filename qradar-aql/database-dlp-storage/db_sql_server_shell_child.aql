@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/database-dlp-storage/db_sql_server_shell_child.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1059 | Placement: SIEM + EDR
+-- Description: db sql server shell child
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE "ParentImage" IMATCHES '.*sqlservr\.exe$.*'
+  AND "Image" IMATCHES '.*(cmd|powershell|wscript)\.exe$.*'
+LAST 5 MINUTES

@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/endpoint-alerts/defender_wiper_verdict.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1561.001 | Placement: SIEM Only
+-- Description: defender wiper verdict
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE threat_name IMATCHES '.*disk.?wiper|destructive.?malware.*'
+LAST 5 MINUTES

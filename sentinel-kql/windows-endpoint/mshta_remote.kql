@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/mshta_remote.yaral
+// Severity: HIGH | MITRE ATT&CK: T1218.005 | Placement: SIEM + EDR
+// Description: MSHTA launches with an HTTPS argument.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])mshta\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)https:\")
+| project TimeGenerated, DeviceName

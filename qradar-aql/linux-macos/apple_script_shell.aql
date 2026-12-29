@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/apple_script_shell.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1059.002 | Placement: SIEM + EDR
+-- Description: AppleScript runs a shell expression referencing a download utility.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])osascript$.*'
+  AND "CommandLine" IMATCHES '.*do shell script.*curl.*'
+LAST 5 MINUTES

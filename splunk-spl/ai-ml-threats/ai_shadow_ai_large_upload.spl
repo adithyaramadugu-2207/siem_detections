@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_shadow_ai_large_upload.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: An allowed HTTP submission to an unsanctioned AI host sends at least 5 MiB.
+
+index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
+| where match(http_method, "(?i)^(POST|PUT|PATCH)$") AND action="ALLOW" AND bytes_out>=5242880
+| table _time, dest, *

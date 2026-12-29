@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/udev_rule_copy.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1546.017 | Placement: SIEM + EDR
+-- Description: Linux copy references a temporary file and a udev rule directory.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])cp$.*'
+  AND "CommandLine" IMATCHES '.*\.*'
+  AND "CommandLine" IMATCHES '.*\.rules.*'
+  AND "CommandLine" IMATCHES '.*\/etc\/udev\/rules\.d.*'
+LAST 5 MINUTES

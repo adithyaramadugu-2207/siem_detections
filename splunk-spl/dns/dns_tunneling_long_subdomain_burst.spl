@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/dns/dns_tunneling_long_subdomain_burst.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1071.004 | Placement: SIEM Only
+// Description: High-Volume Long-Subdomain DNS Queries (Tunneling)
+
+index=* (sourcetype="stream:dns" OR sourcetype="infoblox:dns" OR sourcetype="WinEventLog:Sysmon")
+| bin _time span=15m
+| stats count as metric_val by _time, src_ip
+| where metric_val >= 25

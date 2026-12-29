@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/waf-load-balancer/waf_rce_jndi_or_ssti_payload.yaral
+// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
+// Description: WAF JNDI/Log4Shell or Server-Side Template Injection Payload
+
+CommonSecurityLog
+| where (DeviceProduct matches regex @"(?i)WAF|Cloudflare|Imperva|BIG-IP|FortiWeb")
+| where (RequestURL matches regex @"(?i)(\$\{jndi:|\{\{.*7\*7|%24%7Bjndi)")
+| project TimeGenerated, SrcIpAddr

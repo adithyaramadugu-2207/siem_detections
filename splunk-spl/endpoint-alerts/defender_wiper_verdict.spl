@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/endpoint-alerts/defender_wiper_verdict.yaral
+// Severity: HIGH | MITRE ATT&CK: T1561.001 | Placement: SIEM Only
+// Description: defender wiper verdict
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(threat_name, "(?i)disk.?wiper|destructive.?malware")
+| table _time, id, *

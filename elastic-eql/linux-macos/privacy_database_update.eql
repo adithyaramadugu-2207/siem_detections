@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/privacy_database_update.yaral
+// Severity: HIGH | MITRE ATT&CK: T1548.006 | Placement: SIEM + EDR
+// Description: SQLite utility attempts to update an authorization decision in a macOS privacy database.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])sqlite3$.*") and (process.command_line regex "(?i).*com\.apple\.TCC\/TCC\.db.*") and (process.command_line regex "(?i).*update\s+access.*") and (process.command_line regex "(?i).*auth_value.*") and (process.command_line regex "(?i).*kTCCService.*")

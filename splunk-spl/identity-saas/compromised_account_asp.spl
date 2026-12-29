@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/identity-saas/compromised_account_asp.yaral
+// Severity: HIGH | MITRE ATT&CK: T1697 | Placement: SIEM Only
+// Description: A newly created Google Workspace application password shows use after a confirmed account compromise.
+
+index=* (sourcetype="okta:*" OR sourcetype="azure:aad:*" OR sourcetype="WinEventLog:Security")
+| where object!=""
+| table _time, target_user, *

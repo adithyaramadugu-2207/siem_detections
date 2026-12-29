@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/database-dlp-storage/db_unusual_external_ip_db_port_connection.yaral
+-- Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: Direct Connection to Database Port (1433/3306/5432) From External IP
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+FROM flows
+WHERE direction = 'INBOUND'
+  AND "Action" = 'ALLOW'
+  AND sourceip != ''
+  AND INCIDR('10.0.0.0/8', sourceip)
+LAST 15 MINUTES

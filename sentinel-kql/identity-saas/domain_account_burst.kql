@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/identity-saas/domain_account_burst.yaral
+// Severity: HIGH | MITRE ATT&CK: T1136.002 | Placement: SIEM Only
+// Description: A single actor creates at least three domain users outside the provisioning workflow.
+
+SecurityEvent
+| where EventID =~ "4720"
+| where TargetUserName !~ ""
+| summarize MetricVal = dcount(TargetUserName) by AccountName, bin(TimeGenerated, 5m)
+| where MetricVal >= 3

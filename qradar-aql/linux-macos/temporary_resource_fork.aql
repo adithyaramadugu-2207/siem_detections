@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/temporary_resource_fork.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1564.009 | Placement: SIEM + EDR
+-- Description: A copy references temporary storage and a macOS resource fork.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])cp$.*'
+  AND "CommandLine" IMATCHES '.*\.*'
+  AND "CommandLine" IMATCHES '.*\/\.\.namedfork\/rsrc.*'
+LAST 5 MINUTES

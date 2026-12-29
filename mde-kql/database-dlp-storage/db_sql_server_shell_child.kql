@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/database-dlp-storage/db_sql_server_shell_child.yaral
+// Severity: HIGH | MITRE ATT&CK: T1059 | Placement: SIEM + EDR
+// Description: db sql server shell child
+
+DeviceProcessEvents
+| where (InitiatingProcessFolderPath matches regex @"(?i)sqlservr\.exe$")
+| where (FolderPath matches regex @"(?i)(cmd|powershell|wscript)\.exe$")
+| project TimeGenerated, id

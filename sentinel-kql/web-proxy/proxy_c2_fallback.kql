@@ -1,0 +1,18 @@
+// Source YARA-L: google-secops-yaral/web-proxy/proxy_c2_fallback.yaral
+// Severity: HIGH | MITRE ATT&CK: T1008 | Placement: SIEM Only
+// Description: A client reaches a second tasking domain after a blocked tasking request for the same campaign.
+
+CommonSecurityLog
+| where EventID =~ "ProxyCampaignHit"
+| where AdditionalExtensions =~ "high"
+| where AdditionalExtensions =~ "tasking"
+| where DeviceAction =~ "BLOCK"
+| where RemoteComputerName !~ ""
+| where EventID =~ "ProxyCampaignHit"
+| where AdditionalExtensions =~ "high"
+| where AdditionalExtensions =~ "tasking"
+| where DeviceAction =~ "ALLOW"
+| where RemoteComputerName !~ ""
+| where HttpStatusCode >= 200
+| where HttpStatusCode < 300
+| project TimeGenerated, DeviceName

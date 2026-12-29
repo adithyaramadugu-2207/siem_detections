@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/domain_manager_override.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1574.014 | Placement: SIEM + EDR
+-- Description: Environment utility persists a machine-wide .NET domain manager assembly override.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])setx\.exe$.*'
+  AND "CommandLine" IMATCHES '.*APPDOMAIN_MANAGER_ASM.*'
+  AND "CommandLine" IMATCHES '.*\s+\/M.*'
+LAST 5 MINUTES

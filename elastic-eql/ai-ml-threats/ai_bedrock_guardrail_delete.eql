@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_bedrock_guardrail_delete.yaral
+// Severity: HIGH | MITRE ATT&CK: T1685 | Placement: SIEM Only
+// Description: An AWS principal requests deletion of a Bedrock guardrail or version.
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-*
+| WHERE service.name == "bedrock.amazonaws.com" AND (event.code RLIKE "(?i).*^(DeleteGuardrail)$.*")
+| STATS metric_val = COUNT_DISTINCT(id) BY user.name, bucket = DATE_TRUNC(10 minutes, @timestamp)
+| WHERE metric_val >= 1

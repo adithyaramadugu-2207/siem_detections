@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/public_gpo_report.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1615 | Placement: SIEM + EDR
+-- Description: Group Policy results are exported to public HTML storage.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])gpresult\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\s+\/h\s+.*'
+  AND "CommandLine" IMATCHES '.*\\Users\\Public\\.*'
+  AND "CommandLine" IMATCHES '.*\.html.*'
+LAST 5 MINUTES

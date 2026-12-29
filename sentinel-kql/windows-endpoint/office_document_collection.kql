@@ -1,0 +1,13 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_document_collection.yaral
+// Severity: HIGH | MITRE ATT&CK: T1119 | Placement: SIEM + EDR
+// Description: Office references recursive spreadsheet collection and copying with public storage.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
+| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)Get-ChildItem")
+| where (ProcessCommandLine matches regex @"(?i)-Recurse")
+| where (ProcessCommandLine matches regex @"(?i)Copy-Item")
+| where (ProcessCommandLine matches regex @"(?i)\*\.xlsx")
+| where (ProcessCommandLine matches regex @"(?i)\\Users\\Public")
+| project TimeGenerated, DeviceName

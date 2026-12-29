@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/database-dlp-storage/db_clr_assembly_or_udf_loaded.yaral
+// Severity: HIGH | MITRE ATT&CK: T1505.001 | Placement: SIEM Only
+// Description: Database Malicious CLR Assembly or Custom UDF Loaded
+
+CommonSecurityLog
+| where (DeviceProduct matches regex @"(?i)SQL Server|MySQL|PostgreSQL")
+| where (AdditionalExtensions matches regex @"(?i)(CREATE ASSEMBLY|CREATE FUNCTION.*SONAME)")
+| project TimeGenerated, id

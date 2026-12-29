@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/linux-macos/apple_script_shell.yaral
+// Severity: HIGH | MITRE ATT&CK: T1059.002 | Placement: SIEM + EDR
+// Description: AppleScript runs a shell expression referencing a download utility.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])osascript$")
+| where (ProcessCommandLine matches regex @"(?i)do shell script.*curl")
+| project TimeGenerated, DeviceName

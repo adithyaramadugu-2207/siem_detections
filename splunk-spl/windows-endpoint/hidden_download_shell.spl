@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/hidden_download_shell.yaral
+// Severity: HIGH | MITRE ATT&CK: T1564.003 | Placement: SIEM + EDR
+// Description: Hidden PowerShell references HTTP content retrieval.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])powershell\.exe$") AND match(process, "(?i)-WindowStyle\s+Hidden") AND match(process, "(?i)DownloadString") AND match(process, "(?i)http")
+| table _time, dest, *

@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/endpoint-alerts/removable_round_trip.yaral
+// Severity: HIGH | MITRE ATT&CK: T1092 | Placement: SIEM Only
+// Description: A removable device carries a verified malicious task between hosts and returns a matching result.
+
+// Elastic EQL
+process where event.code == "MediaRoundTrip" and (product_log_id regex "(?i).*.+.*") and AdditionalExtensions == "verified" and AdditionalExtensions == "malicious" and AdditionalExtensions == "true" and AdditionalExtensions == "true" and (AdditionalExtensions regex "(?i).*^([2-9]|[1-9][0-9]+)$.*") and AdditionalExtensions == "true"

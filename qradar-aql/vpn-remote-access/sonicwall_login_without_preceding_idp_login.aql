@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/vpn-remote-access/sonicwall_login_without_preceding_idp_login.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1133 | Placement: SIEM Only
+-- Description: SonicWall login lacks a matching successful identity provider login in the preceding 15 minutes. Check user identity mapping, local accounts and identity provider log completeness.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 15 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE vendor_name = 'SonicWall'
+  AND product_name IMATCHES '.*SonicOS|SSLVPN|Firewall.*'
+  AND "Action" = 'ALLOW'
+LAST 15 MINUTES

@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/identity-saas/mdi_exchange_relay.yaral
+// Severity: HIGH | MITRE ATT&CK: T1557.001 | Placement: SIEM Only
+// Description: Defender for Identity reports suspected NTLM relay involving an Exchange account.
+
+index=* (sourcetype="okta:*" OR sourcetype="azure:aad:*" OR sourcetype="WinEventLog:Security")
+| where product="Microsoft Defender for Identity" AND rule_name="Suspected NTLM relay attack (Exchange account)" AND match(product_log_id, "(?i).+")
+| table _time, product_log_id, *

@@ -1,0 +1,11 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/reg_appcertdlls_add_request.yaral
+// Severity: HIGH | MITRE ATT&CK: T1546.009 | Placement: SIEM + EDR
+// Description: Reg.exe requests an AppCertDLLs library addition. Verify the resulting state and review the initiating process and user.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])reg\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)\s+add\s+")
+| where (ProcessCommandLine matches regex @"(?i)\s+\/d\s+")
+| where (ProcessCommandLine matches regex @"(?i)\\Control\\Session\s+Manager\\AppCertDlls")
+| where (ProcessCommandLine matches regex @"(?i)\.dll\b")
+| project TimeGenerated, DeviceName

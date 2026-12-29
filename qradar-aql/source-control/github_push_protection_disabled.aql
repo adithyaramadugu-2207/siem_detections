@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/source-control/github_push_protection_disabled.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1685 | Placement: SIEM Only
+-- Description: github push protection disabled
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE "EventID" IMATCHES '.*^repository_secret_scanning_push_protection\.disable$.*'
+LAST 5 MINUTES

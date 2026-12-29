@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/archive_sensitive_files.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1560.001 | Placement: SIEM + EDR
+// Description: 7-Zip requests password protected archive creation involving Documents.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])7z\.exe$") AND match(process, "(?i) a ") AND match(process, "(?i) -p") AND match(process, "(?i)\.7z") AND match(process, "(?i)Documents")
+| table _time, dest, *

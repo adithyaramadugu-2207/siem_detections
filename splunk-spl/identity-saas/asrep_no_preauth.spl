@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/identity-saas/asrep_no_preauth.yaral
+// Severity: HIGH | MITRE ATT&CK: T1558.004 | Placement: SIEM Only
+// Description: One source requests successful Kerberos tickets without preauthentication for three accounts.
+
+index=wineventlog sourcetype="WinEventLog:Security"
+| where signature_id="4768" AND action="ALLOW" AND match(_raw, "(?i)\bPreAuthType\s*[:=]\s*(0x)?0+\b") AND target_user!=""
+| bin _time span=10m
+| stats dc(target_user) as metric_val by _time, src_ip
+| where metric_val >= 3

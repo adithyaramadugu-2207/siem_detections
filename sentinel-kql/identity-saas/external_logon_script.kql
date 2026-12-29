@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/identity-saas/external_logon_script.yaral
+// Severity: HIGH | MITRE ATT&CK: T1037.003 | Placement: SIEM Only
+// Description: Directory audit records a user logon script assigned to an unapproved network share.
+
+SecurityEvent
+| where EventID =~ "5136"
+| where AdditionalExtensions =~ "scriptPath:ValueAdded:UNC"
+| project TimeGenerated, RemoteComputerName

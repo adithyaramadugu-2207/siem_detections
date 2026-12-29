@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/explicit_proxy_tasking.yaral
+// Severity: HIGH | MITRE ATT&CK: T1090.002 | Placement: SIEM + EDR
+// Description: PowerShell references an explicit HTTP proxy alongside download and upload calls and evaluation.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*Net\.WebProxy.*") and (process.command_line regex "(?i).*http:\.*") and (process.command_line regex "(?i).*\.Proxy.*") and (process.command_line regex "(?i).*DownloadString.*") and (process.command_line regex "(?i).*Invoke-Expression.*") and (process.command_line regex "(?i).*UploadString.*")

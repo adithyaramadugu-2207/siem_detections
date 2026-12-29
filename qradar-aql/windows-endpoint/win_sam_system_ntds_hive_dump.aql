@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/win_sam_system_ntds_hive_dump.yaral
+-- Severity: CRITICAL | MITRE ATT&CK: T1003.002, T1003.003 | Placement: SIEM + EDR
+-- Description: SAM / SYSTEM / NTDS.dit Credential Hive Extraction
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "CommandLine" IMATCHES '.*(reg\s+save\s+hklm\\(sam|system|security)|ntdsutil.*ifm|esentutl.*ntds\.dit).*'
+LAST 15 MINUTES

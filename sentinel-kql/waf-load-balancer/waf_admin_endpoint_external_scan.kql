@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/waf-load-balancer/waf_admin_endpoint_external_scan.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1595.003 | Placement: SIEM Only
+// Description: External Scan Targeting WAF/App Admin Endpoints (/mgmt/tm, /wp-admin)
+
+CommonSecurityLog
+| where (DeviceProduct matches regex @"(?i)WAF|Cloudflare|BIG-IP|FortiWeb")
+| where (RequestURL matches regex @"(?i)(\/mgmt\/tm\/|\/wp-login\.php|\/phpmyadmin|\/actuator)")
+| summarize MetricVal = count() by SrcIpAddr, bin(TimeGenerated, 15m)
+| where MetricVal >= 15

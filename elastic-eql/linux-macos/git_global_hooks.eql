@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/git_global_hooks.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1546 | Placement: SIEM + EDR
+// Description: Git references a global hooks directory under /tmp in a configuration command.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|\/)git$.*") and (process.command_line regex "(?i).* --global .*") and (process.command_line regex "(?i).* config .*") and (process.command_line regex "(?i).* core\.hooksPath \.*")

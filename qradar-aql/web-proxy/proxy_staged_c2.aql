@@ -1,0 +1,22 @@
+-- Source YARA-L: google-secops-yaral/web-proxy/proxy_staged_c2.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1104 | Placement: SIEM Only
+-- Description: A client reaches a tasking domain after a successful bootstrap request for the same campaign.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 5 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "EventID" = 'ProxyCampaignHit'
+  AND AdditionalExtensions = 'high'
+  AND AdditionalExtensions = 'bootstrap'
+  AND "Action" = 'ALLOW'
+  AND "DestinationHost" != ''
+  AND "HTTPStatus" >= 200
+  AND "HTTPStatus" < 300
+  AND "EventID" = 'ProxyCampaignHit'
+  AND AdditionalExtensions = 'high'
+  AND AdditionalExtensions = 'tasking'
+  AND "Action" = 'ALLOW'
+  AND "DestinationHost" != ''
+  AND "HTTPStatus" >= 200
+  AND "HTTPStatus" < 300
+LAST 5 MINUTES

@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/identity-saas/suspicious_voice_call_then_quick_assist.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1566.004 | Placement: SIEM Only
+-- Description: An employee launches Quick Assist shortly after answering an external voice call flagged for impersonation.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 15 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE LOGSOURCENAME(logsourceid) != ''
+  AND "Image" IMATCHES '.*(^|[\\\/])quickassist\.exe$.*'
+LAST 15 MINUTES

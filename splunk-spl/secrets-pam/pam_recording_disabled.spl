@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/secrets-pam/pam_recording_disabled.yaral
+// Severity: HIGH | MITRE ATT&CK: T1685 | Placement: SIEM Only
+// Description: pam recording disabled
+
+index=* (sourcetype="okta:*" OR sourcetype="azure:aad:*" OR sourcetype="WinEventLog:Security")
+| where match(_raw, "(?i)(disable.*session recording|session recording.*disabled)")
+| table _time, id, *

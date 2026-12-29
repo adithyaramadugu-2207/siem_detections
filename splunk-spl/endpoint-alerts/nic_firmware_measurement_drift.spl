@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/endpoint-alerts/nic_firmware_measurement_drift.yaral
+// Severity: HIGH | MITRE ATT&CK: T1542.002 | Placement: SIEM Only
+// Description: An authenticated NIC firmware measurement differs from the approved reference for its exact hardware and release.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where signature_id="ComponentMeasurement" AND search("NIC") AND search("verified") AND search("firmware") AND search("exact_release") AND search("mismatch") AND search("unapproved") AND match(dest, "(?i).+") AND match(object, "(?i).+")
+| table _time, dest, *

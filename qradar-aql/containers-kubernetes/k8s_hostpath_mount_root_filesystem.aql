@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/containers-kubernetes/k8s_hostpath_mount_root_filesystem.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1611 | Placement: SIEM Only
+-- Description: Pod Created Mounting Sensitive HostPath (/etc, /var/run/docker.sock)
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE product_name IMATCHES '.*Kubernetes|EKS|GKE|AKS.*'
+  AND UTF8(payload) IMATCHES '.*(hostPath|docker\.sock|containerd\.sock).*'
+LAST 15 MINUTES

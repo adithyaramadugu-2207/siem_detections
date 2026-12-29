@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/remote_wmi_shell.yaral
+// Severity: HIGH | MITRE ATT&CK: T1047 | Placement: SIEM + EDR
+// Description: Remote WMI process creation references PowerShell.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])wmic\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)\/node:")
+| where (ProcessCommandLine matches regex @"(?i)process\s+call\s+create")
+| where (ProcessCommandLine matches regex @"(?i)powershell")
+| project TimeGenerated, DeviceName

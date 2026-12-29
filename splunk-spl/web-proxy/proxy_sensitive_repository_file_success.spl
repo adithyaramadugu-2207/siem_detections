@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/web-proxy/proxy_sensitive_repository_file_success.yaral
+// Severity: HIGH | MITRE ATT&CK: T1552.001 | Placement: SIEM Only
+// Description: proxy sensitive repository file success
+
+index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
+| where direction="OUTBOUND" AND match(url, "(?i)\/(\.git\/(config|credentials)|\.env\.production)(\?|$)")
+| table _time, id, *

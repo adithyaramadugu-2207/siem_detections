@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/metrics-aggregations/windows_utility_launches_three_image_paths.yaral
+-- Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: One host records at least eight launches across three or more Windows utility paths in ten minutes. Review the process tree for coordinated use of built-in utilities.
+
+SELECT LOGSOURCENAME(logsourceid), COUNT(*) AS metric_val
+FROM events
+WHERE "Image" IMATCHES '.*\\(certutil|bitsadmin|mshta|rundll32|regsvr32|wmic|cmstp|msiexec)\.exe$.*'
+GROUP BY LOGSOURCENAME(logsourceid)
+HAVING metric_val >= 8
+LAST 10 MINUTES

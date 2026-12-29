@@ -1,0 +1,13 @@
+-- Source YARA-L: google-secops-yaral/ai-ml-threats/ai_iot_fleet_command_burst_synthetic_egress.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1071.005 | Placement: SIEM Only
+-- Description: A listed IoT device issues 30 command events and contacts three or more outbound destinations.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 5 MINUTES.
+SELECT sourceip, UNIQUECOUNT(id) AS metric_val
+FROM events
+WHERE UTF8(payload) IMATCHES '.*(mqtt|coap).*(command|execute|ota update).*'
+  AND direction = 'OUTBOUND'
+  AND destinationip != ''
+GROUP BY sourceip
+HAVING metric_val >= 30
+LAST 5 MINUTES

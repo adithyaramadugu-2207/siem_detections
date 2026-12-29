@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/endpoint-alerts/creator_parent_disagreement.yaral
+// Severity: HIGH | MITRE ATT&CK: T1134.004 | Placement: SIEM Only
+// Description: A script host creates a shell with an independently reported, different trusted parent.
+
+// Elastic KQL
+NOT product_specific_process_id: "" AND process.parent.executable: /\\(wscript|cscript|mshta)\.exe$/ AND process.executable: /\\(powershell|cmd|pwsh)\.exe$/ AND NOT product_specific_process_id: "" AND process.parent.executable: /\\(explorer|services|winlogon)\.exe$/

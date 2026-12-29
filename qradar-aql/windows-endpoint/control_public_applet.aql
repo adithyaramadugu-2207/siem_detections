@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/control_public_applet.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1218.002 | Placement: SIEM + EDR
+-- Description: Control Panel opens an applet from a public profile.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])control\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\\Users\\Public\\.*'
+  AND "CommandLine" IMATCHES '.*\.cpl.*'
+LAST 5 MINUTES

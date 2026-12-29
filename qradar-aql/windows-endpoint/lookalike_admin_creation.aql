@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/lookalike_admin_creation.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1036.010 | Placement: SIEM + EDR
+-- Description: PowerShell references creating an administrator lookalike and changing local administrator membership.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
+  AND "CommandLine" IMATCHES '.*New\-LocalUser.*'
+  AND "CommandLine" IMATCHES '.*\-Name Administrat0r.*'
+  AND "CommandLine" IMATCHES '.*Add\-LocalGroupMember.*'
+  AND "CommandLine" IMATCHES '.*Administrators.*'
+LAST 5 MINUTES

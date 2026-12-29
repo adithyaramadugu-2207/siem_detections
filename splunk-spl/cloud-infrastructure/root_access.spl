@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/root_access.yaral
+// Severity: HIGH | MITRE ATT&CK: T1078.004 | Placement: SIEM Only
+// Description: CloudTrail records successful root console access.
+
+index=* (sourcetype="aws:cloudtrail" OR sourcetype="azure:aad:audit" OR sourcetype="google:gcp:pubsub:message")
+| where signature_id="ConsoleLogin" AND match(user, "(?i)^arn:[^:]+:iam::[0-9]{12}:root$") AND action="ALLOW"
+| table _time, user, *

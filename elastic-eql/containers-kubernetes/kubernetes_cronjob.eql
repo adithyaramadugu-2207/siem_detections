@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/containers-kubernetes/kubernetes_cronjob.yaral
+// Severity: HIGH | MITRE ATT&CK: T1053.007 | Placement: SIEM Only
+// Description: A non-deployer creates a scheduled workload in a Kubernetes system namespace.
+
+// Elastic EQL
+network where event.code == "create" and event.outcome == "ALLOW" and (url.full regex "(?i).*^\/apis\/batch\/v1\/namespaces\/kube-system\/cronjobs(\?|$).*") and (url.full regex "(?i).*[?&]dryRun=.*")

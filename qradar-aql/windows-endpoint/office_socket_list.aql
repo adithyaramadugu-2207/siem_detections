@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/office_socket_list.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1049 | Placement: SIEM + EDR
+-- Description: Office requests network connections with numeric endpoints and process IDs.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])netstat\.exe$.*'
+  AND "ParentImage" IMATCHES '.*\\(winword|excel|powerpnt|outlook)\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\s+-ano.*'
+LAST 5 MINUTES

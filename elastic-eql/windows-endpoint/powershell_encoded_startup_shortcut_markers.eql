@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/powershell_encoded_startup_shortcut_markers.yaral
+// Severity: HIGH | MITRE ATT&CK: T1547.009 | Placement: SIEM + EDR
+// Description: PowerShell references saving a startup shortcut with encoded command arguments. Verify the resulting state and review the initiating process and user.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*CreateShortcut.*") and (process.command_line regex "(?i).*\\Start\s+Menu\\Programs\\Startup.*") and (process.command_line regex "(?i).*\.lnk.*") and (process.command_line regex "(?i).*\.TargetPath.*") and (process.command_line regex "(?i).*\.Arguments.*") and (process.command_line regex "(?i).*-EncodedCommand.*") and (process.command_line regex "(?i).*\.Save\(\).*")

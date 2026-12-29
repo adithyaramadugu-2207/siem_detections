@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/linux-macos/lua_shared_script.yaral
+// Severity: HIGH | MITRE ATT&CK: T1059.011 | Placement: SIEM + EDR
+// Description: Lua references a script in shared memory.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])lua$")
+| where (ProcessCommandLine matches regex @"(?i)\s+\/dev\")
+| where (ProcessCommandLine matches regex @"(?i)\.lua")
+| project TimeGenerated, DeviceName

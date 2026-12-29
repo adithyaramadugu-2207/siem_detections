@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/python_site_hook.yaral
+// Severity: HIGH | MITRE ATT&CK: T1546.018 | Placement: SIEM + EDR
+// Description: A temporary file is copied into the Python site customization module.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])cp$.*") and (process.command_line regex "(?i).*\s\.*") and (process.command_line regex "(?i).*\/site-packages\/sitecustomize\.py.*")

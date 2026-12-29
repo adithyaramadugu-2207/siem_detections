@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/database-dlp-storage/dlp_sensitive_data_upload_to_personal_cloud.yaral
+// Severity: HIGH | MITRE ATT&CK: T1567.002 | Placement: SIEM Only
+// Description: DLP: Sensitive Data Upload to Personal Cloud / AI Tool
+
+index=*
+| where match(product, "(?i)DLP|Netskope|Zscaler|Purview") AND match(_raw, "(?i)(SSN|Credit Card|Confidential|Source Code)") AND match(signature_id, "(?i)(Upload|FileUploaded)")
+| table _time, id, *

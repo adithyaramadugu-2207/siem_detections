@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/app_dependency_rewrite.yaral
+// Severity: HIGH | MITRE ATT&CK: T1554 | Placement: SIEM + EDR
+// Description: An installed macOS application is referenced in a dependency rewrite from an rpath library to temporary storage.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])install_name_tool$.*") and (process.command_line regex "(?i).*\.dylib\s+\.*") and (process.command_line regex "(?i).*\.*") and (process.command_line regex "(?i).*\.app\/Contents\.*")

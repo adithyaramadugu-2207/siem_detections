@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_shadow_ai_repeated_uploads.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: One user makes ten allowed HTTP submissions to the same unsanctioned AI host.
+
+CommonSecurityLog
+| where (RequestMethod matches regex @"(?i)^(POST|PUT|PATCH)$")
+| where DeviceAction =~ "ALLOW"
+| summarize MetricVal = dcount(id) by RemoteComputerName, bin(TimeGenerated, 10m)
+| where MetricVal >= 10

@@ -1,0 +1,14 @@
+-- Source YARA-L: google-secops-yaral/endpoint-alerts/replaced_image_control_channel.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1055.012 | Placement: SIEM Only
+-- Description: Sysmon reports image replacement before a network sensor identifies a control channel from the same process.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 10 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "EventID" = '25'
+  AND UTF8(payload) = 'Image is replaced'
+  AND "Action" = 'ALLOW'
+  AND direction = 'OUTBOUND'
+  AND sourcebytes > 0
+  AND destinationip != ''
+LAST 10 MINUTES

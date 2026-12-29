@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/network-firewall/device_aaa_fallback.yaral
+// Severity: HIGH | MITRE ATT&CK: T1556.004 | Placement: SIEM Only
+// Description: An unexpected operator applies a default device login policy with an unauthenticated fallback.
+
+index=* (sourcetype="pan:traffic" OR sourcetype="cisco:*" OR sourcetype="netflow")
+| where action="ALLOW" AND match(_raw, "(?i)^aaa authentication login default group (radius|tacacs\+) none$")
+| table _time, dest, *

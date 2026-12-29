@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/database-dlp-storage/db_clr_assembly_or_udf_loaded.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1505.001 | Placement: SIEM Only
+-- Description: Database Malicious CLR Assembly or Custom UDF Loaded
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE product_name IMATCHES '.*SQL Server|MySQL|PostgreSQL.*'
+  AND UTF8(payload) IMATCHES '.*(CREATE ASSEMBLY|CREATE FUNCTION.*SONAME).*'
+LAST 15 MINUTES

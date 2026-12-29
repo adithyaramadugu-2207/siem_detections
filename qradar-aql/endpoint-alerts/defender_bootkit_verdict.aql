@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/endpoint-alerts/defender_bootkit_verdict.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1542.003 | Placement: SIEM Only
+-- Description: defender bootkit verdict
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE threat_name IMATCHES '.*bootkit|bootsector.*'
+LAST 5 MINUTES

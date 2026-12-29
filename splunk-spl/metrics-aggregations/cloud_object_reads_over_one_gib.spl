@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/metrics-aggregations/cloud_object_reads_over_one_gib.yaral
+// Severity: HIGH | MITRE ATT&CK: T1530 | Placement: SIEM Only
+// Description: At least 20 object read events report over 1 GiB sent by one cloud identity and source IP in one hour. Confirm the byte direction in the storage parser and investigate the recipient.
+
+index=*
+| where match(vendor, "(?i)Amazon|Microsoft|Google") AND match(signature_id, "(?i)(GetObject|GetBlob|storage\.objects\.get)") AND bytes_out>0
+| bin _time span=1h
+| stats sum(bytes_out) as metric_val by _time, user
+| where metric_val > 1073741824

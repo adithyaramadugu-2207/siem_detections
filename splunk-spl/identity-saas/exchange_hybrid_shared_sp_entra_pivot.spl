@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/identity-saas/exchange_hybrid_shared_sp_entra_pivot.yaral
+// Severity: HIGH | MITRE ATT&CK: T1098.003 | Placement: SIEM Only
+// Description: Exchange hybrid service principal signs in and changes cloud roles or permissions. Investigate as partial evidence. Check approved hybrid provisioning and confirm the affected role, grantee and operation result.
+
+index=* (sourcetype="okta:*" OR sourcetype="azure:aad:*" OR sourcetype="WinEventLog:Security")
+| where match(product, "(?i)Entra|Azure AD") AND match(product, "(?i)Entra|Azure AD|M365") AND match(signature_id, "(?i)^(Add member to role|Add app role assignment to service principal|Add delegated permission grant|Consent to application)$")
+| bin _time span=30m
+| stats count as event_count values(_raw) as samples by _time, user
+| where event_count >= 2

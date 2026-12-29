@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/sql_encoded_ps.yaral
+// Severity: HIGH | MITRE ATT&CK: T1059.001 | Placement: SIEM + EDR
+// Description: SQL Server starts PowerShell with an encoded command option.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
+| where (InitiatingProcessFolderPath matches regex @"(?i)(^|[\\\/])sqlservr\.exe$")
+| where (ProcessCommandLine matches regex @"(?i) \-enc")
+| project TimeGenerated, DeviceName

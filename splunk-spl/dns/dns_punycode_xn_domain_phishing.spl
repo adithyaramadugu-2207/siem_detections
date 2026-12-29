@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/dns/dns_punycode_xn_domain_phishing.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: DNS Query to Punycode (xn--) Homograph Domain
+
+index=* (sourcetype="stream:dns" OR sourcetype="infoblox:dns" OR sourcetype="WinEventLog:Sysmon")
+| where match(query, "(?i)(^|\.)xn--")
+| table _time, src_ip, *

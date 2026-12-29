@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/email-security/admin_mail_purge.yaral
+// Severity: HIGH | MITRE ATT&CK: T1070.008 | Placement: SIEM Only
+// Description: Exchange records a successful administrator hard deletion in a mailbox.
+
+index=* (sourcetype="fortimail:*" OR sourcetype="o365:reporting:messagetrace" OR sourcetype="proofpoint:*")
+| where product="Exchange" AND signature_id="HardDelete" AND search("Admin") AND action="ALLOW"
+| table _time, user, *

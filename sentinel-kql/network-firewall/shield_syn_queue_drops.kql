@@ -1,0 +1,14 @@
+// Source YARA-L: google-secops-yaral/network-firewall/shield_syn_queue_drops.yaral
+// Severity: HIGH | MITRE ATT&CK: T1499.001 | Placement: SIEM Only
+// Description: A Shield SYN flood coincides with TCP request queue drops on the directly addressed Linux server.
+
+CommonSecurityLog
+| where EventID =~ "ShieldAttackVector"
+| where AdditionalExtensions =~ "SYN_FLOOD"
+| where AdditionalExtensions =~ "elastic_ip"
+| where AdditionalExtensions =~ "direct_linux_host"
+| where (product_log_id matches regex @"(?i).+")
+| where DeviceVendor =~ "AWS"
+| where (ObjectName matches regex @"(?i)^arn:.+")
+| where (AdditionalExtensions matches regex @"(?i)^[1-9][0-9]*$")
+| project TimeGenerated, product_log_id

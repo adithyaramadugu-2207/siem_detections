@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/email-security/exchange_transport_install.yaral
+// Severity: HIGH | MITRE ATT&CK: T1505.002 | Placement: SIEM Only
+// Description: An unexpected administrator registers a transport agent on a protected Exchange server.
+
+index=* (sourcetype="fortimail:*" OR sourcetype="o365:reporting:messagetrace" OR sourcetype="proofpoint:*")
+| where signature_id="Install-TransportAgent" AND action="ALLOW"
+| table _time, dest, *

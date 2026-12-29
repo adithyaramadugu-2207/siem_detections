@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_wifi_profiles.yaral
+// Severity: LOW | MITRE ATT&CK: T1016.002 | Placement: SIEM + EDR
+// Description: Office starts saved wireless profile enumeration.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])netsh\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*wlan\s+show\s+profiles.*")

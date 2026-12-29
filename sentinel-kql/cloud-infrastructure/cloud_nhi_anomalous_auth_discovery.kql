@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/cloud_nhi_anomalous_auth_discovery.yaral
+// Severity: HIGH | MITRE ATT&CK: T1580 | Placement: SIEM Only
+// Description: Detects Non-Human Identity (service principal/service account/IAM role) auth followed by cloud discovery or IAM modification.
+
+AWSCloudTrail
+| where (DeviceVendor matches regex @"(?i)Amazon|Microsoft|Google")
+| where (AccountName matches regex @"(?i)(svc|service|sp|app|terraform|ci|cd|role|iam)")
+| where (EventID matches regex @"(?i)(AssumeRole|PassRole|ListBuckets|DescribeInstances|CreatePolicy|AddRole|SetIamPolicy)")
+| summarize MetricVal = count() by AccountName, bin(TimeGenerated, 15m)
+| where MetricVal >= 3

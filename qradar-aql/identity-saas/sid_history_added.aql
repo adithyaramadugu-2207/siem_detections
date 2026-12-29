@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/identity-saas/sid_history_added.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1134.005 | Placement: SIEM Only
+-- Description: A domain controller reports SID history addition by an actor outside the migration list.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE "EventID" = '4765'
+LAST 5 MINUTES

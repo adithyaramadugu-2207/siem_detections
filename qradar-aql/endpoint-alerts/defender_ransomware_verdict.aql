@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/endpoint-alerts/defender_ransomware_verdict.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1486 | Placement: SIEM Only
+-- Description: defender ransomware verdict
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE threat_name IMATCHES '.*ransom(win|ware|:).*'
+LAST 5 MINUTES

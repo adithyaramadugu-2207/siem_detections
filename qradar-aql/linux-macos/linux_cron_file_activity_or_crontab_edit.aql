@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/linux_cron_file_activity_or_crontab_edit.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1053.003 | Placement: SIEM + EDR
+-- Description: Cron file activity or a command requesting crontab editing. Verify the resulting state and review the initiating process and user.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "TargetFilename" IMATCHES '.*^(\/etc\/cron|\/var\/spool\/cron).*'
+  AND "CommandLine" IMATCHES '.*crontab\s+-e.*'
+LAST 15 MINUTES

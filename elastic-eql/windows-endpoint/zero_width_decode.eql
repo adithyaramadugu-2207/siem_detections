@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/zero_width_decode.yaral
+// Severity: HIGH | MITRE ATT&CK: T1027.018 | Placement: SIEM + EDR
+// Description: PowerShell references two zero width characters alongside decoding and dynamic execution.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*\[char\]0x200B.*") and (process.command_line regex "(?i).*\[char\]0x200C.*") and (process.command_line regex "(?i).*FromBase64String.*") and (process.command_line regex "(?i).*Invoke\-Expression.*")

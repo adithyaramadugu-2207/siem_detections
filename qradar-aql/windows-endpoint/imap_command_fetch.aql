@@ -1,0 +1,13 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/imap_command_fetch.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1071.003 | Placement: SIEM + EDR
+-- Description: PowerShell combines an IMAP message body fetch with decoding and dynamic execution.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
+  AND "CommandLine" IMATCHES '.*SslStream.*'
+  AND "CommandLine" IMATCHES '.* FETCH .*'
+  AND "CommandLine" IMATCHES '.*BODY\.PEEK\[.*'
+  AND "CommandLine" IMATCHES '.*FromBase64String.*'
+  AND "CommandLine" IMATCHES '.*Invoke-Expression.*'
+LAST 5 MINUTES

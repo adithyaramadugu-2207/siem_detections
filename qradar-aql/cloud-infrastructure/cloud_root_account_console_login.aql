@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/cloud-infrastructure/cloud_root_account_console_login.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1078.004 | Placement: SIEM Only
+-- Description: Cloud Root / Break-Glass Account Console Login
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE vendor_name IMATCHES '.*Amazon|Microsoft|Google.*'
+  AND username IMATCHES '.*(root|breakglass).*'
+  AND "Action" = 'ALLOW'
+LAST 15 MINUTES

@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/identity-saas/disable_conditional_access.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1556.009 | Placement: SIEM Only
+-- Description: An Entra policy update includes a new disabled state.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE product_name IMATCHES '.*(Entra|Azure AD).*'
+  AND "EventID" IMATCHES '.*update conditional access policy.*'
+  AND UTF8(payload) IMATCHES '.*\bnewState\s*[:=]\s*disabled\b.*'
+LAST 5 MINUTES

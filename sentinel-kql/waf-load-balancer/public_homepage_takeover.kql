@@ -1,0 +1,15 @@
+// Source YARA-L: google-secops-yaral/waf-load-balancer/public_homepage_takeover.yaral
+// Severity: HIGH | MITRE ATT&CK: T1491.002 | Placement: SIEM Only
+// Description: Independent public probes observe the same unauthorized homepage replacement with a takeover message.
+
+CommonSecurityLog
+| where EventID =~ "PublicPageComparison"
+| where AdditionalExtensions =~ "homepage"
+| where AdditionalExtensions =~ "200"
+| where AdditionalExtensions =~ "false"
+| where AdditionalExtensions =~ "unapproved"
+| where AdditionalExtensions =~ "independent_match"
+| where (RemoteComputerName matches regex @"(?i).+")
+| where (AdditionalExtensions matches regex @"(?i)^[a-f0-9]{64}$")
+| where (AdditionalExtensions matches regex @"(?i)^(hacked|defaced|owned) by .+")
+| project TimeGenerated, RemoteComputerName

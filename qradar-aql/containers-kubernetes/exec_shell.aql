@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/containers-kubernetes/exec_shell.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1609 | Placement: SIEM Only
+-- Description: Kubernetes API receives an interactive shell exec request.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE "URL" IMATCHES '.*\/pods\/[^\/?]+\/exec\?.*command=(%2f|\/)?(bin(%2f|\/))?(ba|a|z)?sh(&|$).*'
+LAST 5 MINUTES

@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_shell_com.yaral
+// Severity: HIGH | MITRE ATT&CK: T1559.001 | Placement: SIEM + EDR
+// Description: Office starts PowerShell referencing COM shell execution.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*New-Object.*") and (process.command_line regex "(?i).*\s+-ComObject\s+.*") and (process.command_line regex "(?i).*Shell\.Application.*") and (process.command_line regex "(?i).*ShellExecute.*")

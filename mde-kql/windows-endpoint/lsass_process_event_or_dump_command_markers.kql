@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/lsass_process_event_or_dump_command_markers.yaral
+// Severity: HIGH | MITRE ATT&CK: T1003.001 | Placement: SIEM + EDR
+// Description: LSASS process activity or command lines referencing credential dumping tools. SecOps checks process opens or launches. Endpoint queries cover command-line indicators only. Verify actual memory access.
+
+DeviceProcessEvents
+| where (InitiatingProcessFolderPath matches regex @"(?i)(MsMpEng|csrss|wininit|services|svchost|lsass)\.exe$")
+| where (FolderPath matches regex @"(?i)\\lsass\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)(comsvcs\.dll.*MiniDump|procdump.*lsass|sekurlsa)")
+| project TimeGenerated, DeviceName

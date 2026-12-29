@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/web-proxy/protocol_claim_conflict.yaral
+// Severity: HIGH | MITRE ATT&CK: T1001.003 | Placement: SIEM Only
+// Description: A stream with a TLS preamble carries independently decoded control traffic without a valid handshake.
+
+index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
+| where signature_id="ProtocolTrace" AND match(product_log_id, "(?i).+") AND search("confirmed_c2") AND search("TLS") AND search("invalid") AND search("custom_binary") AND search("true")
+| table _time, product_log_id, *

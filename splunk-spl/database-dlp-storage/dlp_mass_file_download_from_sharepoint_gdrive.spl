@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/database-dlp-storage/dlp_mass_file_download_from_sharepoint_gdrive.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1213 | Placement: SIEM Only
+// Description: DLP: Mass File Download From SharePoint / Google Drive
+
+index=*
+| where match(product, "(?i)DLP|Office 365|SharePoint|Google Drive|Netskope") AND match(signature_id, "(?i)(FileDownloaded|download)")
+| bin _time span=15m
+| stats count as metric_val by _time, user
+| where metric_val >= 50

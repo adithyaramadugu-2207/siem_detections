@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/email-security/email_gateway_attachment_macro_or_iso_delivered.yaral
+// Severity: HIGH | MITRE ATT&CK: T1566.001 | Placement: SIEM Only
+// Description: Email Gateway Delivered Risky Attachment (.iso/.lnk/.html/.hta)
+
+EmailEvents
+| where (DeviceProduct matches regex @"(?i)Proofpoint|Mimecast|Barracuda|Defender for Office|Exchange")
+| where DeviceAction =~ "ALLOW"
+| where (FolderPath matches regex @"(?i)\.(iso|img|lnk|hta|html|js|vbs|one)$")
+| project TimeGenerated, id

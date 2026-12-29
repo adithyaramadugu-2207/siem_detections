@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/python_packet_filter_listener.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1205.002 | Placement: SIEM + EDR
+// Description: Python references raw packet filtering alongside subprocess control.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])python3$.*") and (process.command_line regex "(?i).*AF_PACKET.*") and (process.command_line regex "(?i).*SO_ATTACH_FILTER.*") and (process.command_line regex "(?i).*recvfrom\(.*") and (process.command_line regex "(?i).*subprocess.*")

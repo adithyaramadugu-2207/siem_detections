@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/dns/zone_transfer_sweep.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1590.002 | Placement: SIEM Only
+// Description: One client requests at least 3 distinct authoritative zones in five minutes via AXFR.
+
+DnsEvents
+| where Name !~ ""
+| summarize MetricVal = dcount(Name) by SrcIpAddr, bin(TimeGenerated, 5m)
+| where MetricVal >= 3

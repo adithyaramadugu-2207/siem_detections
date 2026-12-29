@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_share_inventory.yaral
+// Severity: LOW | MITRE ATT&CK: T1135 | Placement: SIEM + EDR
+// Description: Office requests share information including hidden shares.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])net\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*\s+view\s+.*") and (process.command_line regex "(?i).*\/all.*")

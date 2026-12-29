@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/token_shell_markers.yaral
+// Severity: HIGH | MITRE ATT&CK: T1134.002 | Placement: SIEM + EDR
+// Description: PowerShell references token duplication and token-based process creation alongside a command shell.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)DuplicateTokenEx")
+| where (ProcessCommandLine matches regex @"(?i)CreateProcessWithTokenW")
+| where (ProcessCommandLine matches regex @"(?i)cmd\.exe")
+| project TimeGenerated, DeviceName

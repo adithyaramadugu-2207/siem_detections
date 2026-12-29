@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/rmm_tool_user_path_execution.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1219.002 | Placement: SIEM + EDR
+-- Description: Detects RMM utilities executed from user-writable or temporary directories for stealthy persistence.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*\\(Users|Downloads|Temp|AppData|ProgramData)\\.*(anydesk|screenconnect|gotoassist|rustdesk|syncro|client32).*\.exe$.*'
+LAST 10 MINUTES

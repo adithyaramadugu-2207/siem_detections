@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/endpoint-alerts/defender_rootkit_verdict.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1014 | Placement: SIEM Only
+-- Description: defender rootkit verdict
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE threat_name IMATCHES '.*rootkit.*'
+LAST 5 MINUTES

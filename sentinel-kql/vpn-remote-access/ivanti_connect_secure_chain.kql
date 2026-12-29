@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/vpn-remote-access/ivanti_connect_secure_chain.yaral
+// Severity: CRITICAL | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: ivanti connect secure chain
+
+CommonSecurityLog
+| where (DeviceVendor matches regex @"(?i)Ivanti|Pulse Secure")
+| where CommunicationDirection =~ "OUTBOUND"
+| project TimeGenerated, SrcIpAddr

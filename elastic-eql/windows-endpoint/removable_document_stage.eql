@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/removable_document_stage.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1025 | Placement: SIEM + EDR
+// Description: PowerShell queries removable volumes and references copying Word documents into temporary storage.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*Get\-CimInstance.*") and (process.command_line regex "(?i).*Win32_LogicalDisk.*") and (process.command_line regex "(?i).*DriveType=2.*") and (process.command_line regex "(?i).*DeviceID.*") and (process.command_line regex "(?i).*Copy\-Item.*") and (process.command_line regex "(?i).*\*\.docx.*") and (process.command_line regex "(?i).*\-Destination \x24env:TEMP.*")

@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/rdp_console_redirect.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1563.002 | Placement: SIEM + EDR
+// Description: A numbered terminal session is redirected to the console.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])tscon\.exe$") AND match(process, "(?i)\/dest:console") AND match(process, "(?i)\s[0-9]+\s")
+| table _time, dest, *

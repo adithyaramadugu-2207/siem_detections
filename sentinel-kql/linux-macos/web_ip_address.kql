@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/linux-macos/web_ip_address.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1016 | Placement: SIEM + EDR
+// Description: A web worker directly launches ip to list interface addresses.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|\/)ip$")
+| where (InitiatingProcessFolderPath matches regex @"(?i)(^|\/)(nginx|httpd|apache2|php-fpm)$")
+| where (ProcessCommandLine matches regex @"(?i) addr show")
+| project TimeGenerated, DeviceName

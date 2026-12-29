@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/linux-macos/ssh_private_key_stage.yaral
+// Severity: HIGH | MITRE ATT&CK: T1552.004 | Placement: SIEM + EDR
+// Description: The SSH private key path is copied to temporary storage.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])cp$")
+| where (ProcessCommandLine matches regex @"(?i)\/\.ssh\/id_rsa\s")
+| where (ProcessCommandLine matches regex @"(?i)\s\")
+| project TimeGenerated, DeviceName

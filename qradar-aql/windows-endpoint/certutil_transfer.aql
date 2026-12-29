@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/certutil_transfer.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1105 | Placement: SIEM + EDR
+-- Description: Certificate utility references URL caching and an HTTPS source.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])certutil\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\-urlcache.*https:\.*'
+LAST 5 MINUTES

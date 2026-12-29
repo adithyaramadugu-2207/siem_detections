@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/msiexec_remote_quiet.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1218.007 | Placement: SIEM + EDR
+-- Description: Windows Installer requests a remote MSI with reduced UI.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])msiexec\.exe$.*'
+  AND "CommandLine" IMATCHES '.*https:\.*'
+  AND "CommandLine" IMATCHES '.*\.msi.*'
+  AND "CommandLine" IMATCHES '.*\/q.*'
+LAST 5 MINUTES

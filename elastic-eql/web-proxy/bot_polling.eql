@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/web-proxy/bot_polling.yaral
+// Severity: HIGH | MITRE ATT&CK: T1071.001 | Placement: SIEM Only
+// Description: A client repeatedly polls a messaging bot API.
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-network_traffic.http*
+| WHERE (destination.domain RLIKE "(?i).*^api\.telegram\.org$.*") AND (url.full RLIKE "(?i).*\/getUpdates(\?|$).*")
+| STATS metric_val = COUNT_DISTINCT(id) BY source.ip, bucket = DATE_TRUNC(10 minutes, @timestamp)
+| WHERE metric_val >= 12

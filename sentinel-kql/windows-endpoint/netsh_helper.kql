@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/netsh_helper.yaral
+// Severity: HIGH | MITRE ATT&CK: T1546.007 | Placement: SIEM + EDR
+// Description: Netsh requests registration of a helper library.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])netsh\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)add helper")
+| where (ProcessCommandLine matches regex @"(?i)\.dll")
+| project TimeGenerated, DeviceName

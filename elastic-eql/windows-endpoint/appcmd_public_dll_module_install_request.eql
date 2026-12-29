@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/appcmd_public_dll_module_install_request.yaral
+// Severity: HIGH | MITRE ATT&CK: T1505.004 | Placement: SIEM + EDR
+// Description: AppCmd requests IIS module installation with a DLL path under Users Public. Confirm the module was registered and loaded.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])appcmd\.exe$.*") and (process.command_line regex "(?i).*\s+install\s+module\s+.*") and (process.command_line regex "(?i).*\/image:.*") and (process.command_line regex "(?i).*\\Users\\Public\\.*") and (process.command_line regex "(?i).*\.dll\b.*")

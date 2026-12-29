@@ -1,0 +1,14 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/public_screensaver.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1546.002 | Placement: SIEM + EDR
+-- Description: Registry console points the screen saver at a public user directory.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])reg\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\s+add\s+.*'
+  AND "CommandLine" IMATCHES '.*\\Control\s+Panel\\Desktop.*'
+  AND "CommandLine" IMATCHES '.*\/v\s+SCRNSAVE\.EXE.*'
+  AND "CommandLine" IMATCHES '.*\s+\/d\s+.*'
+  AND "CommandLine" IMATCHES '.*\\Users\\Public.*'
+  AND "CommandLine" IMATCHES '.*\.scr\b.*'
+LAST 5 MINUTES

@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/resdev_endpoint_tool_acquisition_public_repo.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1105 | Placement: SIEM + EDR
+-- Description: Command line references a public repository download.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(git|curl|wget|powershell|pwsh|certutil)(\.exe)?$.*'
+  AND "CommandLine" IMATCHES '.*(raw\.githubusercontent\.com|gist\.githubusercontent\.com|pastebin\.com\/raw|github\.com\/.*\/releases\/download).*'
+LAST 10 MINUTES

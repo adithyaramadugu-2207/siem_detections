@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/network-firewall/fw_large_outbound_data_transfer_exfil.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: Large Outbound Data Transfer (>500MB Single Session)
+
+index=* (sourcetype="pan:traffic" OR sourcetype="cisco:*" OR sourcetype="netflow")
+| where direction="OUTBOUND" AND bytes_out>524288000
+| table _time, src_ip, *

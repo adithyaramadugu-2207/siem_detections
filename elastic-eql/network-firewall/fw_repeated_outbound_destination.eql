@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/network-firewall/fw_repeated_outbound_destination.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: fw repeated outbound destination
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-network_traffic.flow*
+| WHERE network.direction == "OUTBOUND"
+| STATS metric_val = COUNT(*) BY source.ip, bucket = DATE_TRUNC(15 minutes, @timestamp)
+| WHERE metric_val >= 40

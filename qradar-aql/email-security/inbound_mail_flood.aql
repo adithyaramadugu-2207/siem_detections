@@ -1,0 +1,13 @@
+-- Source YARA-L: google-secops-yaral/email-security/inbound_mail_flood.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1667 | Placement: SIEM Only
+-- Description: A mailbox receives at least 150 distinct inbound messages from 50 senders in five minutes.
+
+SELECT to, UNIQUECOUNT(mail_id) AS metric_val
+FROM flows
+WHERE direction = 'INBOUND'
+  AND "Action" = 'ALLOW'
+  AND from != ''
+  AND mail_id != ''
+GROUP BY to
+HAVING metric_val >= 150
+LAST 5 MINUTES

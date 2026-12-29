@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/containers-kubernetes/k8s_privileged_pod_created.yaral
+// Severity: HIGH | MITRE ATT&CK: T1611 | Placement: SIEM Only
+// Description: Kubernetes Privileged Container or HostPID Pod Created
+
+index=* (sourcetype="aws:cloudtrail" OR sourcetype="azure:aad:audit" OR sourcetype="google:gcp:pubsub:message")
+| where match(product, "(?i)Kubernetes|EKS|GKE|AKS") AND match(_raw, "(?i)(privileged.*true|hostPID.*true|hostNetwork.*true)")
+| table _time, id, *

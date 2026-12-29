@@ -1,0 +1,15 @@
+-- Source YARA-L: google-secops-yaral/identity-saas/voice_support_code_request.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1598.004 | Placement: SIEM Only
+-- Description: An employee reports an inbound caller claiming IT support requested a verification code and the real support team denies the call.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, product_log_id, sourceip, destinationip, username
+FROM events
+WHERE "EventID" = 'VerifiedCallReport'
+  AND AdditionalExtensions = 'inbound'
+  AND AdditionalExtensions = 'answered'
+  AND AdditionalExtensions = 'IT_support'
+  AND AdditionalExtensions = 'verification_code'
+  AND AdditionalExtensions = 'denied'
+  AND AdditionalExtensions = 'false'
+  AND product_log_id IMATCHES '.*.+.*'
+LAST 5 MINUTES

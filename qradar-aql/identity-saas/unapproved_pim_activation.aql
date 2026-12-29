@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/identity-saas/unapproved_pim_activation.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1548.005 | Placement: SIEM Only
+-- Description: Entra records completed activation of a protected directory role by an unexpected beneficiary.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "ObjectName", sourceip, destinationip, username
+FROM events
+WHERE "EventID" = 'Add member to role completed (PIM activation)'
+  AND "Action" = 'ALLOW'
+LAST 5 MINUTES

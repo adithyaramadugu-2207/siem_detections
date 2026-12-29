@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/linux-macos/ssh_reverse.yaral
+// Severity: HIGH | MITRE ATT&CK: T1572 | Placement: SIEM + EDR
+// Description: SSH requests reverse forwarding with failure enforcement.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])ssh$") AND match(process, "(?i)ExitOnForwardFailure=yes.* \-R")
+| table _time, dest, *

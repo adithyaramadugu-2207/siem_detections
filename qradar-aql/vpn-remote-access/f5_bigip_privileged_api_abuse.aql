@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/vpn-remote-access/f5_bigip_privileged_api_abuse.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1098 | Placement: SIEM Only
+-- Description: f5 bigip privileged api abuse
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 20 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "DestinationHost", sourceip, destinationip, username
+FROM events
+WHERE vendor_name = 'F5'
+  AND product_name IMATCHES '.*BIG-IP|TMOS.*'
+  AND "URL" IMATCHES '.*\/mgmt\.*'
+  AND direction = 'OUTBOUND'
+LAST 20 MINUTES

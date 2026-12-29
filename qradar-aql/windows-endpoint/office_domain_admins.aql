@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/office_domain_admins.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1069.002 | Placement: SIEM + EDR
+-- Description: Office invokes Net against the Domain Admins group.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])net\.exe$.*'
+  AND "ParentImage" IMATCHES '.*\\(winword|excel|powerpnt|outlook)\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\s+group\s+.*'
+  AND "CommandLine" IMATCHES '.*Domain\s+Admins.*'
+  AND "CommandLine" IMATCHES '.*\/domain.*'
+LAST 5 MINUTES

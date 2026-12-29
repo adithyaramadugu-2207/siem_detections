@@ -1,0 +1,13 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/user_text_handler.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1546.001 | Placement: SIEM + EDR
+-- Description: A per-user text file open handler redirects to PowerShell.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])reg\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\s+add\s+.*'
+  AND "CommandLine" IMATCHES '.*HKCU\\Software\\Classes\\txtfile\\shell\\open\\command.*'
+  AND "CommandLine" IMATCHES '.*\s+\/ve\s+.*'
+  AND "CommandLine" IMATCHES '.*\s+\/d\s+.*'
+  AND "CommandLine" IMATCHES '.*powershell\.exe.*'
+LAST 5 MINUTES

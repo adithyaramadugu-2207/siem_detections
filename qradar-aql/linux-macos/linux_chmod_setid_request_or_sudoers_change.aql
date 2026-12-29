@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/linux_chmod_setid_request_or_sudoers_change.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1548.001, T1548.003 | Placement: SIEM + EDR
+-- Description: Chmod arguments request set-ID permissions or a sudoers file changes. Verify the resulting state and review the initiating process and user.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*\/chmod$.*'
+  AND "CommandLine" IMATCHES '.*(\+s|u\+s|\s4[0-7]{3}\s).*'
+  AND "TargetFilename" IMATCHES '.*^\/etc\/sudoers.*'
+LAST 15 MINUTES

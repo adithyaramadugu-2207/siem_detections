@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/secrets-pam/pam_safe_deleted.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1485 | Placement: SIEM Only
+-- Description: pam safe deleted
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE UTF8(payload) IMATCHES '.*(delete[ d]*safe|safe.*deleted).*'
+LAST 5 MINUTES

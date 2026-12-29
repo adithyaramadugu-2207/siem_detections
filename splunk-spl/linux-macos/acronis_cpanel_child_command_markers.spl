@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/linux-macos/acronis_cpanel_child_command_markers.yaral
+// Severity: CRITICAL | MITRE ATT&CK: T1059 | Placement: SIEM + EDR
+// Description: Acronis or cPanel process launches an interpreter or transfer tool with command markers. Check the child arguments for account discovery, shadow file access, permission changes, transfer tools or encoding.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(parent_process, "(?i)(acronis|cpsrvd|whostmgr|cpanel)") AND match(process_path, "(?i)\/(sh|bash|python3?|perl|curl|wget)$") AND match(process, "(?i)(id|whoami|\/etc\/shadow|chmod|curl|wget|base64)")
+| table _time, dest, *

@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/waf-load-balancer/waf_policy_mode_changed_to_detect_only.yaral
+// Severity: HIGH | MITRE ATT&CK: T1685 | Placement: SIEM Only
+// Description: WAF Policy Switched From Block to Detect-Only
+
+index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
+| where match(product, "(?i)WAF|Cloudflare|Imperva|BIG-IP|FortiWeb") AND match(_raw, "(?i)(DetectionOnly|mode.*simulate|waf.*disabled)")
+| table _time, id, *

@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/sharepoint_deserialization_toolpane_shell_or_webshell.yaral
+// Severity: CRITICAL | MITRE ATT&CK: T1505.003 | Placement: SIEM + EDR
+// Description: IIS worker writes or modifies a script or library in a SharePoint path.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(parent_process, "(?i)w3wp\.exe$") AND match(file_path, "(?i)(_layouts|Web ?Server ?Extensions|SharePoint).*\.(aspx|ashx|asmx|dll|ps1|asax)$")
+| table _time, dest, *

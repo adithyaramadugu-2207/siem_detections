@@ -1,0 +1,15 @@
+-- Source YARA-L: google-secops-yaral/web-proxy/cdn_fronted_request.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1090.004 | Placement: SIEM Only
+-- Description: A successful CDN request pairs a trusted TLS name with a malicious HTTP authority in a different registered domain.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "DestinationHost", sourceip, destinationip, username
+FROM events
+WHERE "EventID" = 'DecryptedCdnRequest'
+  AND AdditionalExtensions = 'different_registered_domains'
+  AND AdditionalExtensions = 'trusted'
+  AND AdditionalExtensions = 'malicious'
+  AND AdditionalExtensions = 'false'
+  AND AdditionalExtensions = '2xx'
+  AND "DestinationHost" IMATCHES '.*^[a-z0-9.-]+$.*'
+  AND AdditionalExtensions != ''
+LAST 5 MINUTES

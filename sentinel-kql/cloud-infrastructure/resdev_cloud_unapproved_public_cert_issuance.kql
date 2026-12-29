@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/resdev_cloud_unapproved_public_cert_issuance.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: Cloud certificate request or import.
+
+AWSCloudTrail
+| where (DeviceVendor matches regex @"(?i)Amazon|Microsoft|Google")
+| where (EventID matches regex @"(?i)(RequestCertificate|ImportCertificate|CertificateCreate|CreateCertificate)")
+| project TimeGenerated, AccountName

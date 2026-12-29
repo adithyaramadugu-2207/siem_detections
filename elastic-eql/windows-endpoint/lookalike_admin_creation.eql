@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/lookalike_admin_creation.yaral
+// Severity: HIGH | MITRE ATT&CK: T1036.010 | Placement: SIEM + EDR
+// Description: PowerShell references creating an administrator lookalike and changing local administrator membership.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*New\-LocalUser.*") and (process.command_line regex "(?i).*\-Name Administrat0r.*") and (process.command_line regex "(?i).*Add\-LocalGroupMember.*") and (process.command_line regex "(?i).*Administrators.*")

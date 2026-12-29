@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/cloud-infrastructure/root_ssm_dispatch.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1072 | Placement: SIEM Only
+-- Description: The AWS root identity requests command dispatch through Systems Manager.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE application = 'ssm.amazonaws.com'
+  AND "EventID" = 'SendCommand'
+  AND username IMATCHES '.*^arn:aws:iam::[0-9]{12}:root$.*'
+LAST 5 MINUTES

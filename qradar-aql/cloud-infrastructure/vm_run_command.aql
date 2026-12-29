@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/cloud-infrastructure/vm_run_command.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1651 | Placement: SIEM Only
+-- Description: Azure requests execution through VM Run Command.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE "EventID" IMATCHES '.*^Microsoft\.Compute\/virtualMachines\/runCommand\/action$.*'
+LAST 5 MINUTES

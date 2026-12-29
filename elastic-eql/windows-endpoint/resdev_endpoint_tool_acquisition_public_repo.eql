@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/resdev_endpoint_tool_acquisition_public_repo.yaral
+// Severity: HIGH | MITRE ATT&CK: T1105 | Placement: SIEM + EDR
+// Description: Command line references a public repository download.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(git|curl|wget|powershell|pwsh|certutil)(\.exe)?$.*") and (process.command_line regex "(?i).*(raw\.githubusercontent\.com|gist\.githubusercontent\.com|pastebin\.com\/raw|github\.com\/.*\/releases\/download).*")

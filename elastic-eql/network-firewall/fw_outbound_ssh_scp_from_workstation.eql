@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/network-firewall/fw_outbound_ssh_scp_from_workstation.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1021.004 | Placement: SIEM Only
+// Description: Outbound SSH/SFTP (Port 22) From Non-IT Workstation
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-network_traffic.flow*
+| WHERE network.direction == "OUTBOUND"
+| STATS metric_val = COUNT(*) BY source.ip, bucket = DATE_TRUNC(15 minutes, @timestamp)
+| WHERE metric_val >= 15

@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_window_inventory.yaral
+// Severity: LOW | MITRE ATT&CK: T1010 | Placement: SIEM + EDR
+// Description: Office launches a verbose task listing with window information.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])tasklist\.exe$")
+| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)\s+\/v")
+| project TimeGenerated, DeviceName

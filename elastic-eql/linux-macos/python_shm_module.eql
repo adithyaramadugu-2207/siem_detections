@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/python_shm_module.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1129 | Placement: SIEM + EDR
+// Description: Inline Python references a ctypes library load and a shared object under shared memory.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])python3(\.[0-9]+)?$.*") and (process.command_line regex "(?i).*\s+-c\s+.*") and (process.command_line regex "(?i).*ctypes\.CDLL\(.*") and (process.command_line regex "(?i).*\/dev\.*") and (process.command_line regex "(?i).*\.so.*")

@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/rc_local_replace.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1037.004 | Placement: SIEM + EDR
+-- Description: A temporary file is copied over the system rc.local startup script.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])cp$.*'
+  AND "CommandLine" IMATCHES '.*\s\.*'
+  AND "CommandLine" IMATCHES '.*\s\/etc\/rc\.local\s*$.*'
+LAST 5 MINUTES

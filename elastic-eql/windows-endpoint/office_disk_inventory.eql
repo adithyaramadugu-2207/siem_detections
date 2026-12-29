@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_disk_inventory.yaral
+// Severity: LOW | MITRE ATT&CK: T1680 | Placement: SIEM + EDR
+// Description: Office requests local disk capacity and free space.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])wmic\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*logicaldisk\s+get.*") and (process.command_line regex "(?i).*FreeSpace.*") and (process.command_line regex "(?i).*Size.*")

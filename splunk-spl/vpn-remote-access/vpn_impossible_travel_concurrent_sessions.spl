@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_impossible_travel_concurrent_sessions.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1078 | Placement: SIEM Only
+// Description: Concurrent VPN Sessions From Distinct Countries
+
+index=* (sourcetype="pan:traffic" OR sourcetype="cisco:*" OR sourcetype="netflow")
+| where match(product, "(?i)GlobalProtect|NetScaler|AnyConnect|FortiGate|Ivanti") AND action="ALLOW"
+| table _time, user, *

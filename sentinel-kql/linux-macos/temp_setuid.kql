@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/linux-macos/temp_setuid.yaral
+// Severity: HIGH | MITRE ATT&CK: T1222.002 | Placement: SIEM + EDR
+// Description: Chmod requests a set-user-ID bit on a temporary file.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])chmod$")
+| where (ProcessCommandLine matches regex @"(?i)\s+u\+s\s+")
+| where (ProcessCommandLine matches regex @"(?i)\")
+| project TimeGenerated, DeviceName

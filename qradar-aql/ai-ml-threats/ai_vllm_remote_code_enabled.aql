@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/ai-ml-threats/ai_vllm_remote_code_enabled.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM + EDR
+-- Description: A vLLM serving process explicitly trusts model repository code.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])(vllm|python([23](\.[0-9]+)?)?)(\.exe)?$.*'
+  AND "CommandLine" IMATCHES '.*\bvllm(\.exe)?["\x27]?\s+serve\s+(.+\s)?--trust-remote-code(\s|$).*'
+LAST 5 MINUTES

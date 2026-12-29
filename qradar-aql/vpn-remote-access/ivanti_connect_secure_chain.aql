@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/vpn-remote-access/ivanti_connect_secure_chain.yaral
+-- Severity: CRITICAL | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: ivanti connect secure chain
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 20 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+FROM events
+WHERE vendor_name IMATCHES '.*Ivanti|Pulse Secure.*'
+  AND direction = 'OUTBOUND'
+LAST 20 MINUTES

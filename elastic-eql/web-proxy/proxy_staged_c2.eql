@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/web-proxy/proxy_staged_c2.yaral
+// Severity: HIGH | MITRE ATT&CK: T1104 | Placement: SIEM Only
+// Description: A client reaches a tasking domain after a successful bootstrap request for the same campaign.
+
+// Elastic KQL
+event.code: "ProxyCampaignHit" AND AdditionalExtensions: "high" AND AdditionalExtensions: "bootstrap" AND event.outcome: "ALLOW" AND NOT destination.domain: "" AND http.response.status_code >= 200 AND http.response.status_code < 300 AND event.code: "ProxyCampaignHit" AND AdditionalExtensions: "high" AND AdditionalExtensions: "tasking" AND event.outcome: "ALLOW" AND NOT destination.domain: "" AND http.response.status_code >= 200 AND http.response.status_code < 300

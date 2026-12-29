@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/windows_shell_explorer_external_smb_coercion.yaral
+// Severity: HIGH | MITRE ATT&CK: T1187 | Placement: SIEM + EDR
+// Description: Windows Explorer initiates SMB outside private and local IPv4 ranges. Investigate as partial evidence. Check approved hosted SMB shares and look for NTLM authentication. A connection alone cannot establish credential disclosure.
+
+DeviceProcessEvents
+| where CommunicationDirection =~ "OUTBOUND"
+| where (InitiatingProcessFolderPath matches regex @"(?i)(^|[\\\/])(explorer)\.exe$")
+| where (DstIpAddr matches regex @"(?i)^[0-9]{1,3}(\.[0-9]{1,3}){3}$")
+| where (DstIpAddr matches regex @"(?i)^(10\.|172\.(1[6-9]|2[0-9]|3[01])\.|192\.168\.|127\.|169\.254\.)")
+| project TimeGenerated, DeviceName

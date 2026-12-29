@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/linux-macos/web_shell_fetch.yaral
+// Severity: HIGH | MITRE ATT&CK: T1059.004 | Placement: SIEM + EDR
+// Description: A web worker launches a shell that references a remote download.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])sh$")
+| where (InitiatingProcessFolderPath matches regex @"(?i)(^|[\\\/])nginx$")
+| where (ProcessCommandLine matches regex @"(?i)curl.*http")
+| project TimeGenerated, DeviceName

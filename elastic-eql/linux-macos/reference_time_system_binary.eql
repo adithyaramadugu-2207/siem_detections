@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/reference_time_system_binary.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1070.006 | Placement: SIEM + EDR
+// Description: Touch references a system binary and temporary storage in reference mode.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])touch$.*") and (process.command_line regex "(?i).*\s+-r\s+.*") and (process.command_line regex "(?i).*\.*") and (process.command_line regex "(?i).*\.*")

@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/veeam_or_iis_shell_or_recovery_deletion.yaral
+// Severity: CRITICAL | MITRE ATT&CK: T1490 | Placement: SIEM + EDR
+// Description: veeam or iis shell or recovery deletion
+
+// Elastic EQL
+process where (process.parent.executable regex "(?i).*(w3wp|Veeam).*") and (process.executable regex "(?i).*(cmd|powershell|pwsh|vssadmin|wbadmin)\.exe$.*") and (process.command_line regex "(?i).*(vssadmin.*delete\s+shadows|wbadmin\s+delete\s+catalog|sc\s+stop\s+Veeam).*")

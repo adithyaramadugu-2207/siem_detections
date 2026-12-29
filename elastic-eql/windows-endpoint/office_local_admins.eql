@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_local_admins.yaral
+// Severity: HIGH | MITRE ATT&CK: T1069.001 | Placement: SIEM + EDR
+// Description: Office references local administrator membership through Net.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])net\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*\s+localgroup\s+administrators.*")

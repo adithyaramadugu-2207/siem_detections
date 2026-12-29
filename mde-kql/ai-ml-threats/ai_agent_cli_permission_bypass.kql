@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_agent_cli_permission_bypass.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM + EDR
+// Description: Claude Code CLI launch requests bypass of permission prompts.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])claude(\.exe)?$")
+| where (ProcessCommandLine matches regex @"(?i)\s--dangerously-skip-permissions(\s|$)")
+| project TimeGenerated, DeviceName

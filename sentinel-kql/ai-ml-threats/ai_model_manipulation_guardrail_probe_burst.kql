@@ -1,0 +1,11 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_model_manipulation_guardrail_probe_burst.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: Repeated blocked requests with explicit guardrail or prompt injection verdicts from one IP at one AI product.
+
+CommonSecurityLog
+| where (DeviceProduct matches regex @"(?i)Bedrock|Vertex|Azure AI|OpenAI|SageMaker")
+| where DeviceAction =~ "BLOCK"
+| where (summary matches regex @"(?i)guardrail|prompt.?injection|jailbreak|content.?filter")
+| where (description matches regex @"(?i)guardrail|prompt.?injection|jailbreak|content.?filter")
+| summarize MetricVal = count() by SrcIpAddr, bin(TimeGenerated, 10m)
+| where MetricVal >= 25

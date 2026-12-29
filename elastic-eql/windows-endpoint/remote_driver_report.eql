@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/remote_driver_report.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1652 | Placement: SIEM + EDR
+// Description: Driverquery requests a remote verbose machine-readable driver list.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])driverquery\.exe$.*") and (process.command_line regex "(?i).*\s+\/s\s+.*") and (process.command_line regex "(?i).*\s+\/v\s+.*") and (process.command_line regex "(?i).*\s+\/fo\s+csv.*")

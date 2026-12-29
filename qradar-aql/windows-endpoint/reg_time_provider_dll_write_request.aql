@@ -1,0 +1,13 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/reg_time_provider_dll_write_request.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1547.003 | Placement: SIEM + EDR
+-- Description: Reg.exe requests a Windows time provider DLL change. Verify the resulting state and review the initiating process and user.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])reg\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\s+add\s+.*'
+  AND "CommandLine" IMATCHES '.*\s+\/d\s+.*'
+  AND "CommandLine" IMATCHES '.*\\Services\\W32Time\\TimeProviders.*'
+  AND "CommandLine" IMATCHES '.*\/v\s+DllName.*'
+  AND "CommandLine" IMATCHES '.*\.dll\b.*'
+LAST 5 MINUTES

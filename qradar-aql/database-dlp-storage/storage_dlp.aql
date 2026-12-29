@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/database-dlp-storage/storage_dlp.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1567.002 | Placement: SIEM Only
+-- Description: A sensitive outbound file upload to personal cloud storage is allowed.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE rule_name = 'sensitive_upload_personal_storage'
+  AND "Action" = 'ALLOW'
+LAST 5 MINUTES

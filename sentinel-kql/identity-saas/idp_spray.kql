@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/identity-saas/idp_spray.yaral
+// Severity: HIGH | MITRE ATT&CK: T1110.003 | Placement: SIEM Only
+// Description: One IP generates rejected logins for 15 different users.
+
+SigninLogs
+| where (DeviceProduct matches regex @"(?i)(Entra|Azure AD|Okta)")
+| where DeviceAction =~ "BLOCK"
+| where TargetUserName !~ ""
+| summarize MetricVal = dcount(TargetUserName) by SrcIpAddr, bin(TimeGenerated, 10m)
+| where MetricVal >= 15

@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/linux-macos/rc_local_replace.yaral
+// Severity: HIGH | MITRE ATT&CK: T1037.004 | Placement: SIEM + EDR
+// Description: A temporary file is copied over the system rc.local startup script.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])cp$")
+| where (ProcessCommandLine matches regex @"(?i)\s\")
+| where (ProcessCommandLine matches regex @"(?i)\s\/etc\/rc\.local\s*$")
+| project TimeGenerated, DeviceName

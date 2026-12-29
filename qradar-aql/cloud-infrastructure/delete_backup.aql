@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/cloud-infrastructure/delete_backup.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1490 | Placement: SIEM Only
+-- Description: Compute audit records a burst of snapshot deletion requests.
+
+SELECT username, UNIQUECOUNT("ObjectName") AS metric_val
+FROM events
+WHERE "EventID" IMATCHES '.*(^|\.)compute\.snapshots\.delete$.*'
+  AND "ObjectName" != ''
+GROUP BY username
+HAVING metric_val >= 5
+LAST 10 MINUTES

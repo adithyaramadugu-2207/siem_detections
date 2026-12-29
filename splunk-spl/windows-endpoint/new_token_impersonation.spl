@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/new_token_impersonation.yaral
+// Severity: HIGH | MITRE ATT&CK: T1134.003 | Placement: SIEM + EDR
+// Description: PowerShell combines explicit new credentials logon semantics with impersonation.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])powershell\.exe$") AND match(process, "(?i)::LogonUser") AND match(process, "(?i)LOGON32_LOGON_NEW_CREDENTIALS") AND match(process, "(?i)::ImpersonateLoggedOnUser\(")
+| table _time, dest, *

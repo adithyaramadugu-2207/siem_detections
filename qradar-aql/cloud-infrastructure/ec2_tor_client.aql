@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/cloud-infrastructure/ec2_tor_client.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1090.003 | Placement: SIEM Only
+-- Description: GuardDuty reports EC2 communication with Tor infrastructure.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "ObjectName", sourceip, destinationip, username
+FROM events
+WHERE product_name = 'GuardDuty'
+  AND rule_name = 'UnauthorizedAccess:EC2/TorClient'
+  AND AdditionalExtensions = 'false'
+  AND AdditionalExtensions != ''
+LAST 5 MINUTES

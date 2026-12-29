@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/network_provider_library.yaral
+// Severity: HIGH | MITRE ATT&CK: T1556.008 | Placement: SIEM + EDR
+// Description: A network provider library path is set under a user profile.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])reg\.exe$") AND match(process, "(?i)\s+add\s+") AND match(process, "(?i)\\Services\\") AND match(process, "(?i)\\NetworkProvider") AND match(process, "(?i)\/v\s+ProviderPath") AND match(process, "(?i)\s+\/d\s+") AND match(process, "(?i)\\Users\\") AND match(process, "(?i)\.dll\b")
+| table _time, dest, *

@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_brute_force_auth_failures_burst.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1110 | Placement: SIEM Only
+-- Description: VPN Gateway Password Spray / Brute-Force Burst
+
+SELECT sourceip, COUNT(*) AS metric_val
+FROM flows
+WHERE product_name IMATCHES '.*GlobalProtect|NetScaler|AnyConnect|FortiGate|Ivanti.*'
+  AND "Action" = 'BLOCK'
+GROUP BY sourceip
+HAVING metric_val >= 10
+LAST 15 MINUTES

@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/web-proxy/proxy_staged_c2.yaral
+// Severity: HIGH | MITRE ATT&CK: T1104 | Placement: SIEM Only
+// Description: A client reaches a tasking domain after a successful bootstrap request for the same campaign.
+
+index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
+| where signature_id="ProxyCampaignHit" AND search("high") AND search("bootstrap") AND action="ALLOW" AND dest!="" AND status>=200 AND status<300 AND signature_id="ProxyCampaignHit" AND search("high") AND search("tasking") AND action="ALLOW" AND dest!="" AND status>=200 AND status<300
+| bin _time span=5m
+| stats count as event_count values(_raw) as samples by _time, dest
+| where event_count >= 2

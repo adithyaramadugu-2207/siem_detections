@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_mutex_guard.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1480.002 | Placement: SIEM + EDR
+// Description: Office launches PowerShell referencing an existing mutex and an exit path.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*Threading\.Mutex.*") and (process.command_line regex "(?i).*OpenExisting.*") and (process.command_line regex "(?i).*exit.*")

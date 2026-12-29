@@ -1,0 +1,13 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/rsa_socket_tasking.yaral
+// Severity: HIGH | MITRE ATT&CK: T1573.002 | Placement: SIEM + EDR
+// Description: PowerShell references TCP access and bidirectional RSA transforms alongside dynamic evaluation.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)TcpClient")
+| where (ProcessCommandLine matches regex @"(?i)GetStream")
+| where (ProcessCommandLine matches regex @"(?i)RSACryptoServiceProvider")
+| where (ProcessCommandLine matches regex @"(?i)\.Decrypt\(")
+| where (ProcessCommandLine matches regex @"(?i)\.Encrypt\(")
+| where (ProcessCommandLine matches regex @"(?i)Invoke-Expression")
+| project TimeGenerated, DeviceName

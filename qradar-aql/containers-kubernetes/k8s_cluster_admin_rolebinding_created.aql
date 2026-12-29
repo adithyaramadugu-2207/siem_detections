@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/containers-kubernetes/k8s_cluster_admin_rolebinding_created.yaral
+-- Severity: CRITICAL | MITRE ATT&CK: T1098.006 | Placement: SIEM Only
+-- Description: Kubernetes ClusterRoleBinding to cluster-admin Created
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE product_name IMATCHES '.*Kubernetes|EKS|GKE|AKS.*'
+  AND UTF8(payload) IMATCHES '.*cluster-admin.*'
+  AND "EventID" IMATCHES '.*(create|patch).*rolebindings.*'
+LAST 15 MINUTES

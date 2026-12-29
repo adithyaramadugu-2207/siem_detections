@@ -1,0 +1,14 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/aes_stream_tasking.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1573.001 | Placement: SIEM + EDR
+-- Description: PowerShell references TCP communication and AES transforms alongside dynamic evaluation.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
+  AND "CommandLine" IMATCHES '.*TcpClient.*'
+  AND "CommandLine" IMATCHES '.*GetStream.*'
+  AND "CommandLine" IMATCHES '.*Aes\]::Create.*'
+  AND "CommandLine" IMATCHES '.*CreateDecryptor.*'
+  AND "CommandLine" IMATCHES '.*CreateEncryptor.*'
+  AND "CommandLine" IMATCHES '.*Invoke-Expression.*'
+LAST 5 MINUTES

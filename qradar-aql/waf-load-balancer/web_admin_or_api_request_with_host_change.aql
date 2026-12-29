@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/waf-load-balancer/web_admin_or_api_request_with_host_change.yaral
+-- Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: HTTP 200 on an admin, API, system or registration path coincides with a change on the same host. Within 15 minutes the host records user creation, group modification or a settings change. Verify Drupal deployment and actor attribution separately.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 15 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+FROM events
+WHERE "URL" IMATCHES '.*(\/admin\/|\/jsonapi\/|\/system\/|\/user\/register).*'
+LAST 15 MINUTES

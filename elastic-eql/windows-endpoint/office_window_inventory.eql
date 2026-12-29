@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_window_inventory.yaral
+// Severity: LOW | MITRE ATT&CK: T1010 | Placement: SIEM + EDR
+// Description: Office launches a verbose task listing with window information.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])tasklist\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*\s+\/v.*")

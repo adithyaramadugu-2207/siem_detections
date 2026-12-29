@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/start_temp_unit.yaral
+// Severity: HIGH | MITRE ATT&CK: T1569.003 | Placement: SIEM + EDR
+// Description: Systemctl requests immediate enablement of a temporary service unit.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])systemctl$.*") and (process.command_line regex "(?i).*\s+enable\s+.*") and (process.command_line regex "(?i).*--now.*") and (process.command_line regex "(?i).*\.*") and (process.command_line regex "(?i).*\.service.*")

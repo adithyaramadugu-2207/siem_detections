@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/metrics-aggregations/blocked_logins_50_events_25_accounts.yaral
+// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: One IP generates at least 50 blocked logins across 25 or more accounts in ten minutes. Investigate credential stuffing and shared authentication gateways.
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-*
+| WHERE event.outcome == "BLOCK"
+| STATS metric_val = COUNT(*) BY source.ip, bucket = DATE_TRUNC(10 minutes, @timestamp)
+| WHERE metric_val >= 50

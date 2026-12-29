@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/ransom_wallpaper_change.yaral
+// Severity: HIGH | MITRE ATT&CK: T1491.001 | Placement: SIEM + EDR
+// Description: PowerShell references a decryption themed wallpaper change and desktop refresh.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*Set\-ItemProperty.*") and (process.command_line regex "(?i).*Control Panel\\Desktop.*") and (process.command_line regex "(?i).*WallPaper.*") and (process.command_line regex "(?i).*decrypt.*") and (process.command_line regex "(?i).*UpdatePerUserSystemParameters.*")

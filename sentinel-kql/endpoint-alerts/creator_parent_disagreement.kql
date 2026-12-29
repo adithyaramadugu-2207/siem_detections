@@ -1,0 +1,11 @@
+// Source YARA-L: google-secops-yaral/endpoint-alerts/creator_parent_disagreement.yaral
+// Severity: HIGH | MITRE ATT&CK: T1134.004 | Placement: SIEM Only
+// Description: A script host creates a shell with an independently reported, different trusted parent.
+
+DeviceProcessEvents
+| where product_specific_process_id !~ ""
+| where (InitiatingProcessFolderPath matches regex @"(?i)\\(wscript|cscript|mshta)\.exe$")
+| where (FolderPath matches regex @"(?i)\\(powershell|cmd|pwsh)\.exe$")
+| where product_specific_process_id !~ ""
+| where (InitiatingProcessFolderPath matches regex @"(?i)\\(explorer|services|winlogon)\.exe$")
+| project TimeGenerated, DeviceName

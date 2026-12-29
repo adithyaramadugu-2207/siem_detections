@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/identity-saas/idp_ad_domain_admin_group_addition.yaral
+// Severity: HIGH | MITRE ATT&CK: T1098.007 | Placement: SIEM Only
+// Description: Active Directory Domain/Enterprise Admins Group Addition
+
+index=* (sourcetype="okta:*" OR sourcetype="azure:aad:*" OR sourcetype="WinEventLog:Security")
+| where match(signature_id, "(?i)(4728|4732|4756)") AND match(group_display_name, "(?i)(Domain Admins|Enterprise Admins|Schema Admins|Administrators)")
+| table _time, id, *

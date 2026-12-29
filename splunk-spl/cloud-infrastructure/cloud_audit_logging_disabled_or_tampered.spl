@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/cloud_audit_logging_disabled_or_tampered.yaral
+// Severity: CRITICAL | MITRE ATT&CK: T1685.002 | Placement: SIEM Only
+// Description: Detects attempts to stop, delete, or disable CloudTrail, Azure Diagnostic Settings, or GCP Audit sinks.
+
+index=* (sourcetype="aws:cloudtrail" OR sourcetype="azure:aad:audit" OR sourcetype="google:gcp:pubsub:message")
+| where match(vendor, "(?i)Amazon|Microsoft|Google") AND match(signature_id, "(?i)(StopLogging|DeleteTrail|UpdateTrail|DeleteDiagnosticSetting|DeleteSink|UpdateSink)")
+| table _time, user, *

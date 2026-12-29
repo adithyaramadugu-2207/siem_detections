@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/virtualization/vcenter_login_and_admin_change.yaral
+// Severity: HIGH | MITRE ATT&CK: T1098 | Placement: SIEM Only
+// Description: vcenter login and admin change
+
+CommonSecurityLog
+| where (DeviceVendor matches regex @"(?i)VMware|Broadcom")
+| where (DeviceProduct matches regex @"(?i)vCenter|vmdir|SSO")
+| where (DeviceVendor matches regex @"(?i)VMware|Broadcom")
+| where (AdditionalExtensions matches regex @"(?i)(Administrators|CAAdmins|vmdir.*add)")
+| project TimeGenerated, RemoteComputerName

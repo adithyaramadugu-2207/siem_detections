@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/identity-saas/adcs_esc8_web_enrollment_ntlm_relay.yaral
+// Severity: HIGH | MITRE ATT&CK: T1649 | Placement: SIEM Only
+// Description: AD CS web enrollment and certificate issuance on the same CA.
+
+CommonSecurityLog
+| where (RequestURL matches regex @"(?i)\/certsrv\/(certfnsh\.asp|certnew\.cer)")
+| where EventID =~ "4887"
+| project TimeGenerated, SrcIpAddr

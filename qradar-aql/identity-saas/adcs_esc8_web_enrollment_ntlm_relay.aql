@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/identity-saas/adcs_esc8_web_enrollment_ntlm_relay.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1649 | Placement: SIEM Only
+-- Description: AD CS web enrollment and certificate issuance on the same CA.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 10 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+FROM events
+WHERE "URL" IMATCHES '.*\/certsrv\/(certfnsh\.asp|certnew\.cer).*'
+  AND "EventID" = '4887'
+LAST 10 MINUTES

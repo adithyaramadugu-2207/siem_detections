@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/email-security/email_oauth_mail_read_app_authorized.yaral
+// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: Third-Party OAuth App Granted Mail.Read / Mail.Send
+
+index=* (sourcetype="fortimail:*" OR sourcetype="o365:reporting:messagetrace" OR sourcetype="proofpoint:*")
+| where match(product, "(?i)Entra|Office 365|Google Workspace") AND match(_raw, "(?i)(Mail\.Read|Mail\.Send|https:\/\/mail\.google\.com)")
+| table _time, user, *

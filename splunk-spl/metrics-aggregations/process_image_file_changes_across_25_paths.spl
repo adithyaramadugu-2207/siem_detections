@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/metrics-aggregations/process_image_file_changes_across_25_paths.yaral
+// Severity: CRITICAL | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: One process image on a host changes at least 25 file paths in 30 or more operations in five minutes. Modifications, moves and deletions count together. Multiple instances of the same executable can contribute.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(parent_process, "(?i)(MsMpEng|tiworker|trustedinstaller|svchost|msiexec)\.exe$")
+| bin _time span=5m
+| stats count as metric_val by _time, dest
+| where metric_val >= 30

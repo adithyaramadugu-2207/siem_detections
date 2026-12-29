@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/temp_image_size_change.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1027.001 | Placement: SIEM + EDR
+// Description: The filesystem utility requests a size change for an executable in user temporary storage.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])fsutil\.exe$.*") and (process.command_line regex "(?i).*file\s+seteof.*") and (process.command_line regex "(?i).*\\AppData\\Local\\Temp.*") and (process.command_line regex "(?i).*\.exe\s+.*")

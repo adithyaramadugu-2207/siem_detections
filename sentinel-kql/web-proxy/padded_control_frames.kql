@@ -1,0 +1,13 @@
+// Source YARA-L: google-secops-yaral/web-proxy/padded_control_frames.yaral
+// Severity: HIGH | MITRE ATT&CK: T1001.001 | Placement: SIEM Only
+// Description: Repeated control frames contain mostly nonsemantic padding.
+
+CommonSecurityLog
+| where EventID =~ "ProtocolTrace"
+| where (product_log_id matches regex @"(?i).+")
+| where AdditionalExtensions =~ "confirmed_c2"
+| where AdditionalExtensions =~ "validated"
+| where AdditionalExtensions =~ "nonsemantic"
+| where (AdditionalExtensions matches regex @"(?i)^([6-9][0-9]|100)$")
+| where (AdditionalExtensions matches regex @"(?i)^([5-9]|[1-9][0-9]+)$")
+| project TimeGenerated, product_log_id

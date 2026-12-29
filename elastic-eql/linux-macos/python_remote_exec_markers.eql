@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/python_remote_exec_markers.yaral
+// Severity: HIGH | MITRE ATT&CK: T1059.006 | Placement: SIEM + EDR
+// Description: Inline Python combines network retrieval with dynamic execution markers.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])python3$.*") and (process.command_line regex "(?i).*\s+-c\s+.*") and (process.command_line regex "(?i).*exec\(.*") and (process.command_line regex "(?i).*urlopen\(.*") and (process.command_line regex "(?i).*read\(.*")

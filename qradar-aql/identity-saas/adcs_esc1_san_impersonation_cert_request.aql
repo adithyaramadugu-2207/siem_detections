@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/identity-saas/adcs_esc1_san_impersonation_cert_request.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1649 | Placement: SIEM Only
+-- Description: AD CS request or issuance with subject alternative names.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE "EventID" IMATCHES '.*^(4886|4887)$.*'
+  AND UTF8(payload) IMATCHES '.*(SAN:|Subject Alternative Name|szOID_SUBJECT_ALT_NAME2|upn=).*'
+LAST 15 MINUTES

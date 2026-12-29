@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/profiler_public_library.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1574.012 | Placement: SIEM + EDR
+-- Description: A persistent CLR profiler path references a library in a public directory.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])setx\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\s+COR_PROFILER_PATH\s+.*'
+  AND "CommandLine" IMATCHES '.*\\Users\\Public.*'
+  AND "CommandLine" IMATCHES '.*\.dll\b.*'
+LAST 5 MINUTES

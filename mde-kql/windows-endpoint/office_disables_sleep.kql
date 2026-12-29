@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_disables_sleep.yaral
+// Severity: HIGH | MITRE ATT&CK: T1653 | Placement: SIEM + EDR
+// Description: Office requests disabling the AC standby timeout.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])powercfg\.exe$")
+| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)standby-timeout-ac\s+0")
+| project TimeGenerated, DeviceName

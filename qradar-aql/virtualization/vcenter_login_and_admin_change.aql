@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/virtualization/vcenter_login_and_admin_change.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1098 | Placement: SIEM Only
+-- Description: vcenter login and admin change
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 20 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "DestinationHost", sourceip, destinationip, username
+FROM events
+WHERE vendor_name IMATCHES '.*VMware|Broadcom.*'
+  AND product_name IMATCHES '.*vCenter|vmdir|SSO.*'
+  AND vendor_name IMATCHES '.*VMware|Broadcom.*'
+  AND UTF8(payload) IMATCHES '.*(Administrators|CAAdmins|vmdir.*add).*'
+LAST 20 MINUTES

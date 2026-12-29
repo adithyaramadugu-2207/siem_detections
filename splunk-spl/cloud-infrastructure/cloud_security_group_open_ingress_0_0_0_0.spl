@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/cloud_security_group_open_ingress_0_0_0_0.yaral
+// Severity: HIGH | MITRE ATT&CK: T1686.001 | Placement: SIEM Only
+// Description: Cloud Security Group / Firewall Opened to 0.0.0.0/0 on Sensitive Port
+
+index=* (sourcetype="aws:cloudtrail" OR sourcetype="azure:aad:audit" OR sourcetype="google:gcp:pubsub:message")
+| where match(vendor, "(?i)Amazon|Microsoft|Google") AND match(signature_id, "(?i)(AuthorizeSecurityGroupIngress|CreateOrUpdateSecurityRules|compute\.firewalls\.insert)") AND match(_raw, "(?i)0\.0\.0\.0\/0")
+| table _time, id, *

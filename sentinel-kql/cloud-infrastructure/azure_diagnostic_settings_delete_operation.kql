@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/azure_diagnostic_settings_delete_operation.yaral
+// Severity: HIGH | MITRE ATT&CK: T1685.002 | Placement: SIEM Only
+// Description: Azure Activity records a diagnostic settings deletion operation. Check the operation result and confirm whether log delivery stopped.
+
+AWSCloudTrail
+| where (EventID matches regex @"(?i)^Microsoft\.Insights\/diagnosticSettings\/delete$")
+| project TimeGenerated, id

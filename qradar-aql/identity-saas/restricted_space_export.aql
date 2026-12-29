@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/identity-saas/restricted_space_export.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1213.001 | Placement: SIEM Only
+-- Description: Confluence records a restricted space export by an actor outside the approved exporter inventory.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE "EventID" = 'Space export'
+  AND AdditionalExtensions = 'restricted'
+  AND AdditionalExtensions = 'unapproved'
+  AND username IMATCHES '.*.+.*'
+  AND product_name = 'Confluence'
+LAST 5 MINUTES

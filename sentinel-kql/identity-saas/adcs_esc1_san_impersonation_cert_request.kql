@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/identity-saas/adcs_esc1_san_impersonation_cert_request.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1649 | Placement: SIEM Only
+// Description: AD CS request or issuance with subject alternative names.
+
+SigninLogs
+| where (EventID matches regex @"(?i)^(4886|4887)$")
+| where (AdditionalExtensions matches regex @"(?i)(SAN:|Subject Alternative Name|szOID_SUBJECT_ALT_NAME2|upn=)")
+| project TimeGenerated, AccountName

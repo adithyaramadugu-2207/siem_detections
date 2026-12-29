@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_ml_registry_training_data_bulk_access.yaral
+// Severity: HIGH | MITRE ATT&CK: T1530 | Placement: SIEM Only
+// Description: An actor outside approved ML readers requests at least 15 distinct training or model artifacts.
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-*
+| WHERE (cloud.account.id RLIKE "(?i).*(^|[\/_-])(training|corpus|weights|checkpoints|feature.store|model.registry)([\/_.-]|$).*") AND (event.code RLIKE "(?i).*^(GetObject|storage\.objects\.get|DownloadModel)$.*") AND event.outcome == "BLOCK"
+| STATS metric_val = COUNT_DISTINCT(cloud.account.id) BY user.name, bucket = DATE_TRUNC(10 minutes, @timestamp)
+| WHERE metric_val >= 15

@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/endpoint-alerts/privileged_installer_replacement.yaral
+// Severity: HIGH | MITRE ATT&CK: T1574.005 | Placement: SIEM Only
+// Description: A low-privilege change to a tracked installer executable precedes a matching SYSTEM launch by msiexec.exe.
+
+// Elastic KQL
+NOT user.name: "" AND NOT user.name: "S-1-5-18" AND file.hash.sha256: /^[a-f0-9]{64}$/ AND process.parent.executable: /^[a-z]:\\windows\\(system32|syswow64)\\msiexec\.exe$/ AND user.target.name: "S-1-5-18"

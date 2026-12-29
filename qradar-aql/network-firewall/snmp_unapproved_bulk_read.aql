@@ -1,0 +1,13 @@
+-- Source YARA-L: google-secops-yaral/network-firewall/snmp_unapproved_bulk_read.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1602.001 | Placement: SIEM Only
+-- Description: Zeek observes a large SNMP bulk read from an unapproved manager to a network device.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+FROM flows
+WHERE "EventID" = 'SnmpSession'
+  AND AdditionalExtensions = 'unapproved'
+  AND AdditionalExtensions = 'network_device'
+  AND sourceip IMATCHES '.*.+.*'
+  AND AdditionalExtensions IMATCHES '.*^[1-9][0-9]+$.*'
+  AND AdditionalExtensions IMATCHES '.*^[1-9][0-9]{3,}$.*'
+LAST 5 MINUTES

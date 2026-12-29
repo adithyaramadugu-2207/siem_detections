@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/sap_shell.yaral
+// Severity: HIGH | MITRE ATT&CK: T1059.003 | Placement: SIEM + EDR
+// Description: SAP starts a command interpreter referencing PowerShell.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])cmd\.exe$.*") and (process.parent.executable regex "(?i).*(^|[\\\/])sapstartsrv\.exe$.*") and (process.command_line regex "(?i).*\/c.*powershell.*")

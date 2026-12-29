@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/onlyoffice_shell_or_transfer_tool_child.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM + EDR
+-- Description: ONLYOFFICE or DocumentServer process launches a shell or transfer utility. Review scheduled conversions and document processing jobs.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "ParentImage" IMATCHES '.*(onlyoffice|documentserver|docservice).*'
+  AND "Image" IMATCHES '.*(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe|curl|wget)$.*'
+LAST 10 MINUTES

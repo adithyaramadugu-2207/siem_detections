@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/remove_all_share_connections.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1070.005 | Placement: SIEM + EDR
+-- Description: Net requests unattended removal of all network connections.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])net\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\s+use\s+.*'
+  AND "CommandLine" IMATCHES '.*\s+\*\s+.*'
+  AND "CommandLine" IMATCHES '.*\/delete.*'
+  AND "CommandLine" IMATCHES '.*\/y.*'
+LAST 5 MINUTES

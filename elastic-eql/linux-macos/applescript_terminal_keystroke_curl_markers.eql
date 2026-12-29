@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/applescript_terminal_keystroke_curl_markers.yaral
+// Severity: HIGH | MITRE ATT&CK: T1674 | Placement: SIEM + EDR
+// Description: AppleScript arguments reference System Events keystrokes, Terminal, curl and HTTPS. Confirm whether simulated input or a download occurred.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])osascript$.*") and (process.command_line regex "(?i).*System\s+Events.*") and (process.command_line regex "(?i).*keystroke.*") and (process.command_line regex "(?i).*Terminal.*") and (process.command_line regex "(?i).*curl\s+.*") and (process.command_line regex "(?i).*https:\.*")

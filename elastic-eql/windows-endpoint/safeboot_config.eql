@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/safeboot_config.yaral
+// Severity: HIGH | MITRE ATT&CK: T1688 | Placement: SIEM + EDR
+// Description: Boot configuration requests minimal Safe Mode.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])bcdedit\.exe$.*") and (process.command_line regex "(?i).*\/set.*") and (process.command_line regex "(?i).*safeboot.*") and (process.command_line regex "(?i).*minimal.*")

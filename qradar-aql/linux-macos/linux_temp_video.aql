@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/linux_temp_video.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1125 | Placement: SIEM + EDR
+-- Description: FFmpeg references a video device and temporary storage.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])ffmpeg$.*'
+  AND "CommandLine" IMATCHES '.*\s+-f\s+v4l2\s+.*'
+  AND "CommandLine" IMATCHES '.*\/dev\/video.*'
+  AND "CommandLine" IMATCHES '.*\.*'
+LAST 5 MINUTES

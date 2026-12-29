@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/identity-saas/rc4_service_sweep.yaral
+// Severity: HIGH | MITRE ATT&CK: T1558.003 | Placement: SIEM Only
+// Description: One client requests RC4 tickets for ten distinct service accounts.
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-windows.security*
+| WHERE event.code == "4769" AND (message RLIKE "(?i).*TicketEncryptionType.{0,12}0x17\b.*") AND user.target.name != ""
+| STATS metric_val = COUNT_DISTINCT(user.target.name) BY source.ip, bucket = DATE_TRUNC(5 minutes, @timestamp)
+| WHERE metric_val >= 10

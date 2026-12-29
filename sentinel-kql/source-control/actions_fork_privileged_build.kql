@@ -1,0 +1,15 @@
+// Source YARA-L: google-secops-yaral/source-control/actions_fork_privileged_build.yaral
+// Severity: HIGH | MITRE ATT&CK: T1677 | Placement: SIEM Only
+// Description: A privileged GitHub Actions job executes a build script changed in an untrusted fork before approval.
+
+CommonSecurityLog
+| where EventID =~ "ActionsJobExecution"
+| where AdditionalExtensions =~ "pull_request_target"
+| where AdditionalExtensions =~ "untrusted_fork"
+| where AdditionalExtensions =~ "pr_head"
+| where AdditionalExtensions =~ "modified_in_pr"
+| where AdditionalExtensions =~ "observed"
+| where AdditionalExtensions =~ "write"
+| where AdditionalExtensions =~ "unapproved"
+| where (product_log_id matches regex @"(?i)^[1-9][0-9]*$")
+| project TimeGenerated, product_log_id

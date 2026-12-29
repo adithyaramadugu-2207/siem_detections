@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/temporary_login_item.yaral
+// Severity: HIGH | MITRE ATT&CK: T1547.015 | Placement: SIEM + EDR
+// Description: AppleScript requests a hidden login item referencing temporary storage.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])osascript$.*") and (process.command_line regex "(?i).*make\s+login\s+item.*") and (process.command_line regex "(?i).*\.*") and (process.command_line regex "(?i).*hidden:true.*")

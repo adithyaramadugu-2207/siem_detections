@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/shim_install.yaral
+// Severity: HIGH | MITRE ATT&CK: T1546.011 | Placement: SIEM + EDR
+// Description: Quiet shim database installation references a temporary file.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])sdbinst\.exe$") AND match(process, "(?i)\s+-q\s+") AND match(process, "(?i)\\Temp\\") AND match(process, "(?i)\.sdb\b") AND match(process, "(?i)\s-u\b")
+| table _time, dest, *

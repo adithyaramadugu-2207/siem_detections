@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/identity-saas/entra_aitm_otp.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1111 | Placement: SIEM Only
+-- Description: Entra flags an attacker in the middle on a successful sign-in with a fresh one-time code challenge.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE "EventID" = 'attackerinTheMiddle'
+  AND "Action" = 'ALLOW'
+LAST 5 MINUTES

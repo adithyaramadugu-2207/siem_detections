@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/metrics-aggregations/ot_ics_multi_plc_unscheduled_write_fanout.yaral
+// Severity: CRITICAL | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: Detects coordinated OT/ICS sabotage where a single source IP issues industrial write/setpoint commands to >=3 distinct PLCs/RTUs within 10m.
+
+index=*
+| where application_protocol="MODBUS" AND application_protocol="DNP3" AND match(_raw, "(?i)\b(modbus|dnp3|s7comm|opc.?ua|enip)\b") AND match(_raw, "(?i)(write|setpoint|coil|register|modify)")
+| bin _time span=10m
+| stats count as metric_val by _time, src_ip
+| where metric_val >= 15

@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/endpoint-alerts/defender_ui_conflict.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1685.003 | Placement: SIEM Only
+-- Description: An observed Defender healthy display conflicts with independent disabled protection readings before and after it.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE devicetime > 0
+LAST 15 MINUTES

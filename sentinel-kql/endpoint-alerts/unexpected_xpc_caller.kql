@@ -1,0 +1,13 @@
+// Source YARA-L: google-secops-yaral/endpoint-alerts/unexpected_xpc_caller.yaral
+// Severity: HIGH | MITRE ATT&CK: T1559.003 | Placement: SIEM Only
+// Description: A sandbox observes a malicious caller completing an unexpected operation through a privileged XPC service.
+
+DeviceProcessEvents
+| where EventID =~ "SandboxXpcTrace"
+| where (product_log_id matches regex @"(?i).+")
+| where AdditionalExtensions =~ "malicious"
+| where AdditionalExtensions =~ "XPC"
+| where AdditionalExtensions =~ "root"
+| where AdditionalExtensions =~ "unexpected"
+| where AdditionalExtensions =~ "success"
+| project TimeGenerated, product_log_id

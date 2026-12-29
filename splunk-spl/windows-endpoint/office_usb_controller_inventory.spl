@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_usb_controller_inventory.yaral
+// Severity: LOW | MITRE ATT&CK: T1120 | Placement: SIEM + EDR
+// Description: Office requests USB controller device associations.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])wmic\.exe$") AND match(parent_process, "(?i)\\(winword|excel|powerpnt|outlook)\.exe$") AND match(process, "(?i)Win32_USBControllerDevice") AND match(process, "(?i)\s+get\s+") AND match(process, "(?i)Dependent")
+| table _time, dest, *

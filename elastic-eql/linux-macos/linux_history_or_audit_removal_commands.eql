@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/linux_history_or_audit_removal_commands.yaral
+// Severity: HIGH | MITRE ATT&CK: T1070.003, T1685.004 | Placement: SIEM + EDR
+// Description: Command line requests shell history removal, audit shutdown or audit rule deletion. Verify the change on the host and inspect the initiating session.
+
+// Elastic EQL
+process where (process.command_line regex "(?i).*(history\s+-c|rm.*\.bash_history|systemctl\s+stop\s+auditd|auditctl\s+-D).*")

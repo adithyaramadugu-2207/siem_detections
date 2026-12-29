@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/waf-load-balancer/allowed_injection.yaral
+// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
+// Description: WAF permits an injection pattern on an externally served application.
+
+CommonSecurityLog
+| where DeviceAction =~ "ALLOW"
+| where (RequestURL matches regex @"(?i)(union(\s|%20|\+)+select|%2e%2e%2f.*etc%2fpasswd)")
+| project TimeGenerated, SrcIpAddr

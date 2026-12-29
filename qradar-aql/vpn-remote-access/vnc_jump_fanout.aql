@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/vpn-remote-access/vnc_jump_fanout.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1021.005 | Placement: SIEM Only
+-- Description: One account opens VNC sessions to three protected hosts through a remote access gateway in five minutes.
+
+SELECT username, UNIQUECOUNT("DestinationHost") AS metric_val
+FROM flows
+WHERE "Action" = 'ALLOW'
+GROUP BY username
+HAVING metric_val >= 3
+LAST 5 MINUTES

@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/identity-saas/cookie_subject_conflict.yaral
+// Severity: HIGH | MITRE ATT&CK: T1606.001 | Placement: SIEM Only
+// Description: An application accepts a signed cookie for a privileged identity different from the recorded issuance subject.
+
+index=* (sourcetype="okta:*" OR sourcetype="azure:aad:*" OR sourcetype="WinEventLog:Security")
+| where target_user!="" AND action="ALLOW"
+| bin _time span=1h
+| stats count as event_count values(_raw) as samples by _time, app
+| where event_count >= 2

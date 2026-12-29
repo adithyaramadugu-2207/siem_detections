@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/macos_loginwindow_temp_app_relaunch_request.yaral
+// Severity: HIGH | MITRE ATT&CK: T1547.007 | Placement: SIEM + EDR
+// Description: The macOS defaults utility requests a loginwindow relaunch entry referencing a temporary application. Verify the resulting state and review the initiating process and user.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])defaults$.*") and (process.command_line regex "(?i).*-currentHost.*") and (process.command_line regex "(?i).*\s+write\s+.*") and (process.command_line regex "(?i).*com\.apple\.loginwindow.*") and (process.command_line regex "(?i).*TALAppsToRelaunchAtLogin.*") and (process.command_line regex "(?i).*\.*") and (process.command_line regex "(?i).*\.app.*")

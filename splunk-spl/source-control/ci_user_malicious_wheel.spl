@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/source-control/ci_user_malicious_wheel.yaral
+// Severity: HIGH | MITRE ATT&CK: T1204.005 | Placement: SIEM Only
+// Description: A manually dispatched workflow installs a user-selected Python wheel with a known malicious digest.
+
+index=*
+| where signature_id="WorkflowPackageInstall" AND search("workflow_dispatch") AND search("interactive_user") AND search("exact") AND search("wheel") AND search("true") AND search("installed") AND search("malicious") AND match(product_log_id, "(?i).+") AND match(user, "(?i).+") AND match(_raw, "(?i)^[a-f0-9]{64}$")
+| table _time, product_log_id, *

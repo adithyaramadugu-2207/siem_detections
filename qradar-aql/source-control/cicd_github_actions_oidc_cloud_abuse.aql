@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/source-control/cicd_github_actions_oidc_cloud_abuse.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1078.004 | Placement: SIEM Only
+-- Description: GitHub Actions web identity session followed by sensitive AWS operations.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 15 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE "EventID" = 'AssumeRoleWithWebIdentity'
+  AND UTF8(payload) IMATCHES '.*token\.actions\.githubusercontent\.com.*'
+  AND "EventID" IMATCHES '.*(CreateAccessKey|GetSecretValue|PutBucketPolicy|AttachRolePolicy).*'
+LAST 15 MINUTES

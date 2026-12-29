@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/linux-macos/temp_stego_embed.yaral
+// Severity: HIGH | MITRE ATT&CK: T1027.003 | Placement: SIEM + EDR
+// Description: Steghide requests embedding a file in a carrier with temporary storage involved.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])steghide$") AND match(process, "(?i)\s+embed\s+") AND match(process, "(?i)\s+-cf\s+") AND match(process, "(?i)\s+-ef\s+") AND match(process, "(?i)\")
+| table _time, dest, *

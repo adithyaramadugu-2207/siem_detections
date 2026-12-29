@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/identity-saas/mfa_push_denials.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1621 | Placement: SIEM Only
+-- Description: Five distinct rejected push notifications target one user in five minutes.
+
+SELECT username, UNIQUECOUNT(id) AS metric_val
+FROM events
+WHERE product_name IMATCHES '.*Okta.*'
+  AND "EventID" = 'user.mfa.okta_verify.deny_push'
+GROUP BY username
+HAVING metric_val >= 5
+LAST 5 MINUTES

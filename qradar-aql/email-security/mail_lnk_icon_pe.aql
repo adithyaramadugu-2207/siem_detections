@@ -1,0 +1,14 @@
+-- Source YARA-L: google-secops-yaral/email-security/mail_lnk_icon_pe.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1027.012 | Placement: SIEM Only
+-- Description: An inbound shortcut icon fetch returns a portable executable during attachment analysis.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "SHA256", sourceip, destinationip, username
+FROM events
+WHERE "EventID" = 'InboundAttachmentDetonation'
+  AND AdditionalExtensions = 'LNK'
+  AND AdditionalExtensions = 'IconLocation'
+  AND AdditionalExtensions = 'download'
+  AND AdditionalExtensions = 'PE'
+  AND "SHA256" IMATCHES '.*^[a-fA-F0-9]{64}$.*'
+  AND "URL" IMATCHES '.*^https?:\/\/[^\/]+.*'
+LAST 5 MINUTES

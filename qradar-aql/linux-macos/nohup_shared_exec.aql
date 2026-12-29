@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/nohup_shared_exec.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1564.011 | Placement: SIEM + EDR
+-- Description: Nohup references an executable in shared memory.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])nohup$.*'
+  AND "CommandLine" IMATCHES '.*\s+\/dev\.*'
+LAST 5 MINUTES

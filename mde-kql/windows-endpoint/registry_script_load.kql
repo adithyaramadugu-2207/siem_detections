@@ -1,0 +1,11 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/registry_script_load.yaral
+// Severity: HIGH | MITRE ATT&CK: T1027.011 | Placement: SIEM + EDR
+// Description: PowerShell references a user registry read, decoding and expression evaluation.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)Get-ItemProperty")
+| where (ProcessCommandLine matches regex @"(?i)HKCU:")
+| where (ProcessCommandLine matches regex @"(?i)FromBase64String")
+| where (ProcessCommandLine matches regex @"(?i)Invoke-Expression")
+| project TimeGenerated, DeviceName

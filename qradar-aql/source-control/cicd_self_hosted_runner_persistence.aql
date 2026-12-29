@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/source-control/cicd_self_hosted_runner_persistence.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1098 | Placement: SIEM + EDR
+-- Description: CI runner child references account changes or cloud identity commands.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "ParentImage" IMATCHES '.*(Runner\.Listener|Runner\.Worker|gitlab-runner).*'
+  AND "CommandLine" IMATCHES '.*(authorized_keys|useradd|schtasks|aws\s+sts|az\s+account).*'
+LAST 10 MINUTES

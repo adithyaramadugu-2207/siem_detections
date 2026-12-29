@@ -1,0 +1,15 @@
+// Source YARA-L: google-secops-yaral/identity-saas/stripe_new_bank_manual_payout.yaral
+// Severity: HIGH | MITRE ATT&CK: T1657 | Placement: SIEM Only
+// Description: A live manual Stripe Connect payout is marked paid to a newly added bank destination outside the approved inventory.
+
+SigninLogs
+| where EventID =~ "payout.paid"
+| where AdditionalExtensions =~ "true"
+| where AdditionalExtensions =~ "false"
+| where AdditionalExtensions =~ "bank_account"
+| where AdditionalExtensions =~ "account.external_account.created"
+| where AdditionalExtensions =~ "unapproved"
+| where (product_log_id matches regex @"(?i).+")
+| where (AdditionalExtensions matches regex @"(?i)^([1-9]|[1-5][0-9]|60)$")
+| where (ObjectName matches regex @"(?i).+")
+| project TimeGenerated, product_log_id

@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/linux-macos/web_worker_openrc_default_runlevel_add_request.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1547 | Placement: SIEM + EDR
+// Description: A web worker launches rc-update to request an OpenRC service addition to the default runlevel. Verify the resulting state and review the initiating process and user.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|\/)rc-update$") AND match(parent_process, "(?i)(^|\/)(nginx|httpd|apache2|php-fpm)$") AND match(process, "(?i) default") AND match(process, "(?i) add ")
+| table _time, dest, *

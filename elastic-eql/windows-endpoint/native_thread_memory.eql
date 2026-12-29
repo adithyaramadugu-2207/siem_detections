@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/native_thread_memory.yaral
+// Severity: HIGH | MITRE ATT&CK: T1106 | Placement: SIEM + EDR
+// Description: PowerShell references native memory allocation and writes alongside a native thread creation call.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*NtAllocateVirtualMemory.*") and (process.command_line regex "(?i).*NtWriteVirtualMemory.*") and (process.command_line regex "(?i).*::NtCreateThreadEx\(.*")

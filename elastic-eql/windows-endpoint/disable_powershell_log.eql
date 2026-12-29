@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/disable_powershell_log.yaral
+// Severity: HIGH | MITRE ATT&CK: T1685.001 | Placement: SIEM + EDR
+// Description: Event utility requests disabling the PowerShell Operational channel.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])wevtutil\.exe$.*") and (process.command_line regex "(?i).*\s+sl\s+.*") and (process.command_line regex "(?i).*Microsoft-Windows-PowerShell\/Operational.*") and (process.command_line regex "(?i).*\/e:false.*")

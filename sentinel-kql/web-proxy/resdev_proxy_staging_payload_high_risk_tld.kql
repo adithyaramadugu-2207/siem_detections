@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/web-proxy/resdev_proxy_staging_payload_high_risk_tld.yaral
+// Severity: HIGH | MITRE ATT&CK: T1105 | Placement: SIEM Only
+// Description: Proxy request for an executable or archive on a monitored TLD.
+
+CommonSecurityLog
+| where (RemoteComputerName matches regex @"(?i)\.(top|xyz|tk|ml|ga|cf|zip|click|rest|cfd|sbs)$")
+| where (RequestURL matches regex @"(?i)\.(exe|dll|msi|ps1|hta|iso|zip|sh)([?#]|$)")
+| project TimeGenerated, SrcIpAddr

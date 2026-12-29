@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/secrets-pam/pam_dual_control_disabled.yaral
+// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: pam dual control disabled
+
+index=* (sourcetype="okta:*" OR sourcetype="azure:aad:*" OR sourcetype="WinEventLog:Security")
+| where match(_raw, "(?i)(disable.*dual control|dual control.*disabled)")
+| table _time, id, *

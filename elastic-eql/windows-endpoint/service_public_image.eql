@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/service_public_image.yaral
+// Severity: HIGH | MITRE ATT&CK: T1574.011 | Placement: SIEM + EDR
+// Description: Registry utility arguments reference a service ImagePath update and a public profile executable.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])reg\.exe$.*") and (process.command_line regex "(?i).*\s+add\s+.*") and (process.command_line regex "(?i).*\\CurrentControlSet\\Services.*") and (process.command_line regex "(?i).*\s+\/v\s+ImagePath\s+.*") and (process.command_line regex "(?i).*\s+\/d\s+.*") and (process.command_line regex "(?i).*\\Users\\Public.*") and (process.command_line regex "(?i).*\.exe.*")

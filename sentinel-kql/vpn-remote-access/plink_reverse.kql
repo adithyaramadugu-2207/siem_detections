@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/vpn-remote-access/plink_reverse.yaral
+// Severity: HIGH | MITRE ATT&CK: T1572 | Placement: SIEM + EDR
+// Description: Plink requests a reverse port forward without an interactive shell.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])plink\.exe$")
+| where (ProcessCommandLine matches regex @"(?i) \-N.* \-R")
+| project TimeGenerated, DeviceName

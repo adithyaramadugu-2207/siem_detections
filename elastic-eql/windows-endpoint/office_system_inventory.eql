@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_system_inventory.yaral
+// Severity: LOW | MITRE ATT&CK: T1082 | Placement: SIEM + EDR
+// Description: Office requests system information in CSV format.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])systeminfo\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*\s+\/fo\s+csv.*")

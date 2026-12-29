@@ -1,0 +1,11 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_process_inventory.yaral
+// Severity: LOW | MITRE ATT&CK: T1057 | Placement: SIEM + EDR
+// Description: Office requests process names and identifiers through WMIC.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])wmic\.exe$")
+| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)process\s+get")
+| where (ProcessCommandLine matches regex @"(?i)processid")
+| where (ProcessCommandLine matches regex @"(?i)name")
+| project TimeGenerated, DeviceName

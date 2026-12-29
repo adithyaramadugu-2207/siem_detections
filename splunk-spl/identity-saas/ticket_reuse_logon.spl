@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/identity-saas/ticket_reuse_logon.yaral
+// Severity: HIGH | MITRE ATT&CK: T1550.003 | Placement: SIEM Only
+// Description: An identity sensor flags pass-the-ticket activity matching a successful Kerberos network logon.
+
+index=wineventlog sourcetype="WinEventLog:Security"
+| where signature_id="4624" AND search("LogonType=3 AuthenticationPackage=Kerberos")
+| table _time, target_user, *

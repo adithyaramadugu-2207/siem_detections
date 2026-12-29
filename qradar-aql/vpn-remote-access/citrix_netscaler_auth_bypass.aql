@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/vpn-remote-access/citrix_netscaler_auth_bypass.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1133 | Placement: SIEM Only
+-- Description: citrix netscaler auth bypass
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 15 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE vendor_name = 'Citrix'
+  AND product_name IMATCHES '.*NetScaler|ADC|Gateway.*'
+  AND "Action" = 'ALLOW'
+LAST 15 MINUTES

@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/cloud_public_storage_bucket_or_snapshot_exposure.yaral
+// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: Detects cloud storage bucket policies, ACLs, or VM snapshots modified for public access.
+
+AWSCloudTrail
+| where (DeviceVendor matches regex @"(?i)Amazon|Microsoft|Google")
+| where (EventID matches regex @"(?i)(PutBucketAcl|PutBucketPolicy|DeletePublicAccessBlock|ModifySnapshotAttribute|storage\.setIamPolicy)")
+| where (AdditionalExtensions matches regex @"(?i)(AllUsers|allAuthenticatedUsers|PublicAccess|createVolumePermission.*all)")
+| project TimeGenerated, AccountName

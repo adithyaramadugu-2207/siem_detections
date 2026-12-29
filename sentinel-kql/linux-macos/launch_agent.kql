@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/linux-macos/launch_agent.yaral
+// Severity: HIGH | MITRE ATT&CK: T1543.001 | Placement: SIEM + EDR
+// Description: Launchctl bootstraps a per-user launch agent.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])launchctl$")
+| where (ProcessCommandLine matches regex @"(?i)bootstrap.*\/Library\")
+| project TimeGenerated, DeviceName

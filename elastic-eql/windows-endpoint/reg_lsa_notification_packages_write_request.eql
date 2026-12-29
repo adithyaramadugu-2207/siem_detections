@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/reg_lsa_notification_packages_write_request.yaral
+// Severity: HIGH | MITRE ATT&CK: T1556.002 | Placement: SIEM + EDR
+// Description: Reg.exe requests a write to the LSA Notification Packages value. Confirm the registry change and inspect any referenced authentication modules.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])reg\.exe$.*") and (process.command_line regex "(?i).*\s+add\s+.*") and (process.command_line regex "(?i).*\s+\/d\s+.*") and (process.command_line regex "(?i).*\\Control\\Lsa.*") and (process.command_line regex "(?i).*\/v\s+.*") and (process.command_line regex "(?i).*Notification\s+Packages.*") and (process.command_line regex "(?i).*REG_MULTI_SZ.*")

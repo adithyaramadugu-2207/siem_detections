@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/litellm_proxy_preauth_sqli_key_access.yaral
+// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
+// Description: SQL injection markers in LiteLLM management requests. Investigate as partial evidence. Check authorized scans and inspect the response before inferring key exposure.
+
+// Elastic EQL
+network where (observer.product regex "(?i).*^LiteLLM( Proxy)?$.*") and (url.full regex "(?i).*^[^?#]*\/(key|user|team|config)(\/|[?#]|$).*") and (url.full regex "(?i).*union(\s|%20|\+)+(all(\s|%20|\+)+)?select\b|(pg_)?sleep(\(|%28)|waitfor(\s|%20|\+)+delay|(%27|\x27)(\s|%20|\+)+or(\s|%20|\+)+.*") and (message regex "(?i).*union(\s|%20|\+)+(all(\s|%20|\+)+)?select\b|(pg_)?sleep(\(|%28)|waitfor(\s|%20|\+)+delay|(%27|\x27)(\s|%20|\+)+or(\s|%20|\+)+.*")

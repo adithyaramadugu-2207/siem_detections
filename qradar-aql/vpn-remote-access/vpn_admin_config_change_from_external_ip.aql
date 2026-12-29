@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_admin_config_change_from_external_ip.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1098 | Placement: SIEM Only
+-- Description: VPN Gateway Admin Config Change From External IP
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+FROM flows
+WHERE product_name IMATCHES '.*GlobalProtect|NetScaler|ASA|FortiOS|Ivanti|SMA.*'
+  AND sourceip != ''
+  AND INCIDR('10.0.0.0/8', sourceip)
+LAST 15 MINUTES

@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/gui_callback_markers.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1574.013 | Placement: SIEM + EDR
+-- Description: PowerShell references a kernel callback table, remote memory writing and window messaging together.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
+  AND "CommandLine" IMATCHES '.*KernelCallbackTable.*'
+  AND "CommandLine" IMATCHES '.*::WriteProcessMemory\(.*'
+  AND "CommandLine" IMATCHES '.*WM_COPYDATA.*'
+  AND "CommandLine" IMATCHES '.*SendMessage.*'
+LAST 5 MINUTES

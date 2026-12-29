@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/public_image_relocation.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1070.010 | Placement: SIEM + EDR
+// Description: PowerShell references moving and launching an executable across public and temporary locations.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*Move-Item.*") and (process.command_line regex "(?i).*\\Users\\Public.*") and (process.command_line regex "(?i).*AppData\\Local\\Temp.*") and (process.command_line regex "(?i).*\.exe.*") and (process.command_line regex "(?i).*Start-Process.*")

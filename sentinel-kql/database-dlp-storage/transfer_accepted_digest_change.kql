@@ -1,0 +1,12 @@
+// Source YARA-L: google-secops-yaral/database-dlp-storage/transfer_accepted_digest_change.yaral
+// Severity: HIGH | MITRE ATT&CK: T1565.002 | Placement: SIEM Only
+// Description: A managed transfer accepts a different digest for the same immutable file revision without an approved transformation.
+
+CommonSecurityLog
+| where EventID =~ "BoundaryComparison"
+| where AdditionalExtensions =~ "none"
+| where AdditionalExtensions =~ "true"
+| where AdditionalExtensions =~ "file"
+| where AdditionalExtensions =~ "accepted"
+| where AdditionalExtensions =~ "true"
+| project TimeGenerated, product_log_id

@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/linux-macos/sap_service_shell_child.yaral
+// Severity: HIGH | MITRE ATT&CK: T1059 | Placement: SIEM + EDR
+// Description: sap service shell child
+
+DeviceProcessEvents
+| where (InitiatingProcessFolderPath matches regex @"(?i)(sapstartsrv|disp\+work|icman)")
+| where (FolderPath matches regex @"(?i)(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe)$")
+| project TimeGenerated, DeviceName

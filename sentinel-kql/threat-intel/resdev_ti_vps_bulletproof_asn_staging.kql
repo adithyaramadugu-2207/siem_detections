@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/threat-intel/resdev_ti_vps_bulletproof_asn_staging.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: Outbound connection to infrastructure flagged by threat intelligence.
+
+CommonSecurityLog
+| where CommunicationDirection =~ "OUTBOUND"
+| where (threat_name matches regex @"(?i)(bulletproof|c2_staging|bph|adversary_vps)")
+| project TimeGenerated, SrcIpAddr

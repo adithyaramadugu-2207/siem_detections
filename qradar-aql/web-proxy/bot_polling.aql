@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/web-proxy/bot_polling.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1071.001 | Placement: SIEM Only
+-- Description: A client repeatedly polls a messaging bot API.
+
+SELECT sourceip, UNIQUECOUNT(id) AS metric_val
+FROM events
+WHERE "DestinationHost" IMATCHES '.*^api\.telegram\.org$.*'
+  AND "URL" IMATCHES '.*\/getUpdates(\?|$).*'
+GROUP BY sourceip
+HAVING metric_val >= 12
+LAST 10 MINUTES

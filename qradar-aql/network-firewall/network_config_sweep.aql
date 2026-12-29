@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/network-firewall/network_config_sweep.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1602.002 | Placement: SIEM Only
+-- Description: A network operator requests configurations on five devices in five minutes.
+
+SELECT username, UNIQUECOUNT("DestinationHost") AS metric_val
+FROM flows
+WHERE product_name IMATCHES '.*Cisco IOS|NX-OS.*'
+  AND UTF8(payload) IMATCHES '.*\bshow\s+(running-config|startup-config)\b.*'
+  AND "DestinationHost" != ''
+GROUP BY username
+HAVING metric_val >= 5
+LAST 5 MINUTES

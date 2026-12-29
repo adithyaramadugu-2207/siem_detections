@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/agent_sensitive_delivery.yaral
+// Severity: HIGH | MITRE ATT&CK: T1700 | Placement: SIEM Only
+// Description: An allowed injection verdict precedes a completed sensitive agent upload to an external destination.
+
+index=*
+| where action="ALLOW" AND action="ALLOW" AND dest!="" AND bytes_out>0
+| bin _time span=10m
+| stats count as event_count values(_raw) as samples by _time, user
+| where event_count >= 2

@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/endpoint-alerts/ios_high_severity_event_with_outbound_traffic.yaral
+// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: High or critical iOS or iPadOS security event coincides with outbound DNS or connection activity. Both events share a source IP within 30 minutes. Check device attribution and destination reputation.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(product, "(?i)(Intune|Jamf|Workspace ONE|MobileIron|Lookout|Zimperium)") AND match(platform, "(?i)IOS|IPADOS") AND severity="HIGH" AND severity="CRITICAL" AND direction="OUTBOUND"
+| bin _time span=30m
+| stats count as event_count values(_raw) as samples by _time, src_ip
+| where event_count >= 2

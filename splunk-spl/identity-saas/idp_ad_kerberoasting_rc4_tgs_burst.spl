@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/identity-saas/idp_ad_kerberoasting_rc4_tgs_burst.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1558.003 | Placement: SIEM Only
+// Description: Active Directory Kerberoasting RC4 (0x17) TGS Burst
+
+index=wineventlog sourcetype="WinEventLog:Security"
+| where signature_id="4769" AND match(_raw, "(?i)0x17")
+| bin _time span=15m
+| stats count as metric_val by _time, src_ip
+| where metric_val >= 15

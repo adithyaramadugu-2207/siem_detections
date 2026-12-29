@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/containers-kubernetes/ecs_user_malicious_image.yaral
+// Severity: HIGH | MITRE ATT&CK: T1204.003 | Placement: SIEM Only
+// Description: An interactive ECS RunTask request starts a container whose exact image digest has a malicious verdict.
+
+// Elastic KQL
+event.code: "EcsContainerStart" AND AdditionalExtensions: "RunTask" AND AdditionalExtensions: "interactive_user" AND AdditionalExtensions: "RUNNING" AND AdditionalExtensions: "malicious" AND cloud.account.id: /.+/ AND user.name: /.+/ AND AdditionalExtensions: /^sha256:[a-f0-9]{64}$/

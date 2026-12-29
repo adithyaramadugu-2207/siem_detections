@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/legacy_startup_copy.yaral
+// Severity: HIGH | MITRE ATT&CK: T1037.005 | Placement: SIEM + EDR
+// Description: A temporary directory is recursively copied into legacy macOS StartupItems.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])cp$.*") and (process.command_line regex "(?i).*\s-R\s.*") and (process.command_line regex "(?i).*\s\.*") and (process.command_line regex "(?i).*\s\/Library\/StartupItems(\/|\s|$).*")

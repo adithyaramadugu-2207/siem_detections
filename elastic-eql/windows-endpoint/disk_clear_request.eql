@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/disk_clear_request.yaral
+// Severity: HIGH | MITRE ATT&CK: T1561.002 | Placement: SIEM + EDR
+// Description: PowerShell arguments request unattended removal of disk partition information.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*Clear-Disk.*") and (process.command_line regex "(?i).*-RemoveData.*") and (process.command_line regex "(?i).*-Confirm:[$]false.*")

@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_openai_project_removal_burst.yaral
+// Severity: HIGH | MITRE ATT&CK: T1485 | Placement: SIEM Only
+// Description: An OpenAI actor generates at least three project archive or deletion events.
+
+index=*
+| where match(summary, "(?i)^(project\.(archived|deleted))$")
+| bin _time span=10m
+| stats dc(id) as metric_val by _time, user
+| where metric_val >= 3

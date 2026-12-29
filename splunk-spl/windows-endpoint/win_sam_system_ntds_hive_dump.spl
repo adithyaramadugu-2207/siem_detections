@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/win_sam_system_ntds_hive_dump.yaral
+// Severity: CRITICAL | MITRE ATT&CK: T1003.002, T1003.003 | Placement: SIEM + EDR
+// Description: SAM / SYSTEM / NTDS.dit Credential Hive Extraction
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process, "(?i)(reg\s+save\s+hklm\\(sam|system|security)|ntdsutil.*ifm|esentutl.*ntds\.dit)")
+| table _time, dest, *

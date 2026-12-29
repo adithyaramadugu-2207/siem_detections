@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/aes_stream_tasking.yaral
+// Severity: HIGH | MITRE ATT&CK: T1573.001 | Placement: SIEM + EDR
+// Description: PowerShell references TCP communication and AES transforms alongside dynamic evaluation.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*TcpClient.*") and (process.command_line regex "(?i).*GetStream.*") and (process.command_line regex "(?i).*Aes\]::Create.*") and (process.command_line regex "(?i).*CreateDecryptor.*") and (process.command_line regex "(?i).*CreateEncryptor.*") and (process.command_line regex "(?i).*Invoke-Expression.*")

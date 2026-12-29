@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/profile_append.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1546.013 | Placement: SIEM + EDR
+-- Description: PowerShell appends to a profile in a command referencing Base64 decoding.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
+  AND "CommandLine" IMATCHES '.*Add-Content.*'
+  AND "CommandLine" IMATCHES '.*\\WindowsPowerShell\\.*'
+  AND "CommandLine" IMATCHES '.*profile\.ps1\b.*'
+  AND "CommandLine" IMATCHES '.*FromBase64String.*'
+LAST 5 MINUTES

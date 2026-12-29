@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/identity-saas/idp_ad_domain_admin_group_addition.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1098.007 | Placement: SIEM Only
+-- Description: Active Directory Domain/Enterprise Admins Group Addition
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE "EventID" IMATCHES '.*(4728|4732|4756).*'
+  AND group_display_name IMATCHES '.*(Domain Admins|Enterprise Admins|Schema Admins|Administrators).*'
+LAST 15 MINUTES

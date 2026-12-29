@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_bedrock_invocation_logging_delete.yaral
+// Severity: HIGH | MITRE ATT&CK: T1685.002 | Placement: SIEM Only
+// Description: An AWS principal requests deletion of Bedrock invocation logging.
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-*
+| WHERE service.name == "bedrock.amazonaws.com" AND (event.code RLIKE "(?i).*^(DeleteModelInvocationLoggingConfiguration)$.*")
+| STATS metric_val = COUNT_DISTINCT(id) BY user.name, bucket = DATE_TRUNC(10 minutes, @timestamp)
+| WHERE metric_val >= 1

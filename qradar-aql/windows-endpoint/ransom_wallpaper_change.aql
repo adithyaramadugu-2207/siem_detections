@@ -1,0 +1,13 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/ransom_wallpaper_change.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1491.001 | Placement: SIEM + EDR
+-- Description: PowerShell references a decryption themed wallpaper change and desktop refresh.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
+  AND "CommandLine" IMATCHES '.*Set\-ItemProperty.*'
+  AND "CommandLine" IMATCHES '.*Control Panel\\Desktop.*'
+  AND "CommandLine" IMATCHES '.*WallPaper.*'
+  AND "CommandLine" IMATCHES '.*decrypt.*'
+  AND "CommandLine" IMATCHES '.*UpdatePerUserSystemParameters.*'
+LAST 5 MINUTES

@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/firewall_all_off.yaral
+// Severity: HIGH | MITRE ATT&CK: T1686.003 | Placement: SIEM + EDR
+// Description: Netsh requests disabling all Windows firewall profiles.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])netsh\.exe$.*") and (process.command_line regex "(?i).*advfirewall.*") and (process.command_line regex "(?i).*allprofiles.*") and (process.command_line regex "(?i).*state off.*")

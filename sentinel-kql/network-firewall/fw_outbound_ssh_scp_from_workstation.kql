@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/network-firewall/fw_outbound_ssh_scp_from_workstation.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1021.004 | Placement: SIEM Only
+// Description: Outbound SSH/SFTP (Port 22) From Non-IT Workstation
+
+CommonSecurityLog
+| where CommunicationDirection =~ "OUTBOUND"
+| summarize MetricVal = count() by SrcIpAddr, bin(TimeGenerated, 15m)
+| where MetricVal >= 15

@@ -1,0 +1,15 @@
+-- Source YARA-L: google-secops-yaral/vpn-remote-access/juniper_session_smart_cmd_injection_egress.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
+-- Description: Juniper Session Smart injection indicators followed by outbound traffic. Investigate as partial evidence. Check authorized diagnostics and destination ownership. Confirm command execution in appliance audit logs.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 20 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, destinationip, sourceip, destinationip, username
+FROM events
+WHERE vendor_name IMATCHES '.*Juniper|HPE|128 Technology.*'
+  AND product_name IMATCHES '.*Session Smart|Conductor|\bSSR\b|128T.*'
+  AND UTF8(payload) IMATCHES '.*command[ -]injection|\/bin\/(ba)?sh\b.*'
+  AND "URL" IMATCHES '.*(\||%7c|;|%3b|\$\(|%24%28)(%20|\+|\s)*(curl|wget|(\/|%2f)bin(\/|%2f)(ba)?sh)\b.*'
+  AND direction = 'OUTBOUND'
+  AND destinationport > 0
+  AND destinationip != ''
+LAST 20 MINUTES

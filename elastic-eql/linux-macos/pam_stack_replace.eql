@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/pam_stack_replace.yaral
+// Severity: HIGH | MITRE ATT&CK: T1556.003 | Placement: SIEM + EDR
+// Description: Copy utility replaces a protected PAM service configuration from temporary storage.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])cp$.*") and (process.command_line regex "(?i).*\s\.*") and (process.command_line regex "(?i).*\s\/etc\/pam\.d\/(sshd|login|sudo|common-auth)\s*$.*")

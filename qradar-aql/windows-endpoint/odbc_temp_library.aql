@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/odbc_temp_library.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1218.008 | Placement: SIEM + EDR
+-- Description: ODBC configuration utility requests registration of a DLL from a temporary path.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])odbcconf\.exe$.*'
+  AND "CommandLine" IMATCHES '.*REGSVR.*'
+  AND "CommandLine" IMATCHES '.*\\Temp\\.*'
+  AND "CommandLine" IMATCHES '.*\.dll\b.*'
+LAST 5 MINUTES

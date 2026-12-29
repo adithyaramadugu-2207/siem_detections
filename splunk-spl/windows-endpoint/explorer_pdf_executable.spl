@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/explorer_pdf_executable.yaral
+// Severity: HIGH | MITRE ATT&CK: T1204.002 | Placement: SIEM + EDR
+// Description: Explorer launches an executable ending in .pdf.exe from a Downloads path.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(parent_process, "(?i)(^|\\)explorer\.exe$") AND match(process_path, "(?i)\\Downloads.*\.pdf\.exe$")
+| table _time, dest, *

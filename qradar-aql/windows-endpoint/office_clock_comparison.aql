@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/office_clock_comparison.yaral
+-- Severity: LOW | MITRE ATT&CK: T1497.003 | Placement: SIEM + EDR
+-- Description: Office launches PowerShell referencing measured sleep duration.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
+  AND "ParentImage" IMATCHES '.*\\(winword|excel|powerpnt|outlook)\.exe$.*'
+  AND "CommandLine" IMATCHES '.*Stopwatch.*'
+  AND "CommandLine" IMATCHES '.*Start-Sleep.*'
+  AND "CommandLine" IMATCHES '.*ElapsedMilliseconds.*'
+LAST 5 MINUTES

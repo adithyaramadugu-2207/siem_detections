@@ -1,0 +1,14 @@
+// Source YARA-L: google-secops-yaral/network-firewall/unexpected_nat_exposure.yaral
+// Severity: HIGH | MITRE ATT&CK: T1599.001 | Placement: SIEM Only
+// Description: A new unapproved translation rule admits an external session to a restricted zone.
+
+CommonSecurityLog
+| where EventID =~ "NatChangeUse"
+| where (product_log_id matches regex @"(?i).+")
+| where AdditionalExtensions =~ "created"
+| where AdditionalExtensions =~ "internet"
+| where AdditionalExtensions =~ "restricted"
+| where AdditionalExtensions =~ "unapproved"
+| where AdditionalExtensions =~ "allowed"
+| where AdditionalExtensions =~ "established"
+| project TimeGenerated, product_log_id

@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/ssm_session.yaral
+// Severity: HIGH | MITRE ATT&CK: T1021.008 | Placement: SIEM Only
+// Description: An unapproved principal opens a Systems Manager session to a protected instance.
+
+index=* (sourcetype="aws:cloudtrail" OR sourcetype="azure:aad:audit" OR sourcetype="google:gcp:pubsub:message")
+| where app="ssm.amazonaws.com" AND signature_id="StartSession" AND action="ALLOW"
+| table _time, user, *

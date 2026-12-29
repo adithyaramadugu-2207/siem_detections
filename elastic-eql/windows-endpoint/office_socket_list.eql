@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_socket_list.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1049 | Placement: SIEM + EDR
+// Description: Office requests network connections with numeric endpoints and process IDs.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])netstat\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*\s+-ano.*")

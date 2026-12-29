@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/secrets-pam/pam_recording_disabled.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1685 | Placement: SIEM Only
+-- Description: pam recording disabled
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE UTF8(payload) IMATCHES '.*(disable.*session recording|session recording.*disabled).*'
+LAST 5 MINUTES

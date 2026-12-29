@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/forfiles_script_shell.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1202 | Placement: SIEM + EDR
+-- Description: Forfiles references encoded PowerShell in a command action.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])forfiles\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\s+\/c\s+.*'
+  AND "CommandLine" IMATCHES '.*powershell.*'
+  AND "CommandLine" IMATCHES '.*-enc.*'
+LAST 5 MINUTES

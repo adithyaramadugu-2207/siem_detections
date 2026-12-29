@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/metrics-aggregations/host_interpreter_utility_launches_multiple_parents.yaral
+-- Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: One host launches at least five distinct interpreter or utility paths from three or more parent paths. Review the parent and child paths in the 15-minute window for administrative scripts.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*\\(powershell|pwsh|cmd|wscript|cscript|mshta|rundll32|regsvr32|certutil|bitsadmin|wmic)\.exe$.*'
+LAST 15 MINUTES

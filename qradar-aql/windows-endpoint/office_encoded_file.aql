@@ -1,0 +1,13 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/office_encoded_file.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1027.013 | Placement: SIEM + EDR
+-- Description: Office launches PowerShell referencing text decoding and a binary write in temporary storage.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
+  AND "ParentImage" IMATCHES '.*\\(winword|excel|powerpnt|outlook)\.exe$.*'
+  AND "CommandLine" IMATCHES '.*ReadAllText.*'
+  AND "CommandLine" IMATCHES '.*FromBase64String.*'
+  AND "CommandLine" IMATCHES '.*WriteAllBytes.*'
+  AND "CommandLine" IMATCHES '.*\\Temp.*'
+LAST 5 MINUTES

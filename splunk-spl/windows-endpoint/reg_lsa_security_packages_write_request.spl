@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/reg_lsa_security_packages_write_request.yaral
+// Severity: HIGH | MITRE ATT&CK: T1547.005 | Placement: SIEM + EDR
+// Description: Reg.exe requests a write to the LSA Security Packages value. Confirm the registry change and inspect any referenced security providers.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])reg\.exe$") AND match(process, "(?i)\s+add\s+") AND match(process, "(?i)\s+\/d\s+") AND match(process, "(?i)\\Control\\Lsa") AND match(process, "(?i)\/v\s+") AND match(process, "(?i)Security\s+Packages") AND match(process, "(?i)REG_MULTI_SZ")
+| table _time, dest, *

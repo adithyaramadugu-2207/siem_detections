@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_identity_details.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1033 | Placement: SIEM + EDR
+// Description: Office requests detailed current identity and group information.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])whoami\.exe$") AND match(parent_process, "(?i)\\(winword|excel|powerpnt|outlook)\.exe$") AND match(process, "(?i)\s+\/all")
+| table _time, dest, *

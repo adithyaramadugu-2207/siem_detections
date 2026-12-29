@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_encoded_file.yaral
+// Severity: HIGH | MITRE ATT&CK: T1027.013 | Placement: SIEM + EDR
+// Description: Office launches PowerShell referencing text decoding and a binary write in temporary storage.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*ReadAllText.*") and (process.command_line regex "(?i).*FromBase64String.*") and (process.command_line regex "(?i).*WriteAllBytes.*") and (process.command_line regex "(?i).*\\Temp.*")

@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/source-control/github_org_saml_disabled.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1484.002 | Placement: SIEM Only
+-- Description: github org saml disabled
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE "EventID" IMATCHES '.*^org\.disable_saml$.*'
+LAST 5 MINUTES

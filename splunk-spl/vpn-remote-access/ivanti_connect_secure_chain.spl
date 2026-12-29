@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/vpn-remote-access/ivanti_connect_secure_chain.yaral
+// Severity: CRITICAL | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: ivanti connect secure chain
+
+index=* (sourcetype="pan:traffic" OR sourcetype="cisco:*" OR sourcetype="netflow")
+| where match(vendor, "(?i)Ivanti|Pulse Secure") AND direction="OUTBOUND"
+| bin _time span=20m
+| stats count as event_count values(_raw) as samples by _time, src_ip
+| where event_count >= 2

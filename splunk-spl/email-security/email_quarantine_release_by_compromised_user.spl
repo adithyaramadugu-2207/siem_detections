@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/email-security/email_quarantine_release_by_compromised_user.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: Suspicious Quarantine Message Release or URL Click
+
+index=* (sourcetype="fortimail:*" OR sourcetype="o365:reporting:messagetrace" OR sourcetype="proofpoint:*")
+| where match(product, "(?i)Proofpoint|Mimecast|Defender for Office") AND match(signature_id, "(?i)(ReleaseMessage|QuarantineRelease)")
+| table _time, user, *

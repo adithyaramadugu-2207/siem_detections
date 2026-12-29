@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/identity-saas/mdi_golden_ticket_anomaly.yaral
+// Severity: HIGH | MITRE ATT&CK: T1558.001 | Placement: SIEM Only
+// Description: Defender for Identity reports suspected Golden Ticket use from a ticket or identity anomaly.
+
+index=* (sourcetype="okta:*" OR sourcetype="azure:aad:*" OR sourcetype="WinEventLog:Security")
+| where product="Microsoft Defender Identity" AND match(rule_name, "(?i)^Suspected Golden Ticket usage \((nonexistent account|ticket anomaly|ticket anomaly using RBCD|time anomaly)\)$")
+| table _time, rule_name, *

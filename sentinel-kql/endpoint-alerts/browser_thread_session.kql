@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/endpoint-alerts/browser_thread_session.yaral
+// Severity: HIGH | MITRE ATT&CK: T1185 | Placement: SIEM Only
+// Description: A temporary executable creates a remote thread in a browser with a recently active authenticated session.
+
+DeviceProcessEvents
+| where session_id !~ ""
+| where EventID =~ "8"
+| where (FolderPath matches regex @"(?i)\\(chrome|msedge|firefox)\.exe$")
+| where (InitiatingProcessFolderPath matches regex @"(?i)\\(AppData\\Local\\Temp|Windows\\Temp|Users\\Public)\\.+\.exe$")
+| project TimeGenerated, DeviceName

@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/vpn-remote-access/sonicwall_sma1000_rest_api_auth_bypass.yaral
+// Severity: HIGH | MITRE ATT&CK: T1098 | Placement: SIEM Only
+// Description: sonicwall sma1000 rest api auth bypass
+
+index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
+| where vendor="SonicWall" AND match(product, "(?i)SMA|1000") AND match(url, "(?i)\/api\/|\") AND vendor="SonicWall"
+| bin _time span=20m
+| stats count as event_count values(_raw) as samples by _time, dest
+| where event_count >= 2

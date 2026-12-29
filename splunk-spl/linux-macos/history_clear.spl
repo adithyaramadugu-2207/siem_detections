@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/linux-macos/history_clear.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1070.003 | Placement: SIEM + EDR
+// Description: A Bash process explicitly references history clearing.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])bash$") AND match(process, "(?i)history \-c")
+| table _time, dest, *

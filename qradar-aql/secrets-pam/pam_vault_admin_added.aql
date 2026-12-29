@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/secrets-pam/pam_vault_admin_added.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1098 | Placement: SIEM Only
+-- Description: pam vault admin added
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE UTF8(payload) IMATCHES '.*(add.*member.*vault admins|vault admins.*member added).*'
+LAST 5 MINUTES

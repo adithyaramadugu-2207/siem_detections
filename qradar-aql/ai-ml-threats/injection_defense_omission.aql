@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/ai-ml-threats/injection_defense_omission.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1685.007 | Placement: SIEM Only
+-- Description: An automation audit records a missing mandatory defense after a security agent processed an artifact flagged for indirect prompt injection.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "ObjectName", sourceip, destinationip, username
+FROM events
+WHERE "Action" = 'ALLOW'
+  AND "SHA256" IMATCHES '.*^[a-f0-9]{64}$.*'
+LAST 30 MINUTES

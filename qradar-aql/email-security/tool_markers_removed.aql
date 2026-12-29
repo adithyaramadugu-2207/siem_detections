@@ -1,0 +1,14 @@
+-- Source YARA-L: google-secops-yaral/email-security/tool_markers_removed.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1027.005 | Placement: SIEM Only
+-- Description: An inbound program matches a known malicious tool after identifying markers disappeared.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, product_log_id, sourceip, destinationip, username
+FROM events
+WHERE "EventID" = 'AttachmentComparison'
+  AND product_log_id IMATCHES '.*.+.*'
+  AND AdditionalExtensions = 'known_malicious_tool'
+  AND AdditionalExtensions = 'verified'
+  AND AdditionalExtensions = 'present'
+  AND AdditionalExtensions = 'absent'
+  AND AdditionalExtensions = 'inbound'
+LAST 5 MINUTES

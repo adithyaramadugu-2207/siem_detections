@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/identity-saas/directory_replica_creation.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1207 | Placement: SIEM Only
+-- Description: An unexpected principal creates a directory replication settings object on a domain controller.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "ObjectName", sourceip, destinationip, username
+FROM events
+WHERE "EventID" = '5137'
+  AND UTF8(payload) IMATCHES '.*(^|\s)ObjectClass=nTDSDSA(\s|$).*'
+  AND "ObjectName" IMATCHES '.*^CN=NTDS Settings,CN=.+,CN=Servers,CN=.+,CN=Sites,CN=Configuration,.*'
+LAST 5 MINUTES

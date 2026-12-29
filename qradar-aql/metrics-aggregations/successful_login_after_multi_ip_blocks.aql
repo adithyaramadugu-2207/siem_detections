@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/metrics-aggregations/successful_login_after_multi_ip_blocks.yaral
+-- Severity: CRITICAL | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: Successful login follows at least 20 blocked logins from two or more IPs for one account. Check for shared gateways and account recovery within the one-hour window.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 1 HOURS.
+SELECT username, COUNT(*) AS metric_val
+FROM events
+WHERE "Action" = 'BLOCK'
+  AND "Action" = 'ALLOW'
+GROUP BY username
+HAVING metric_val >= 20
+LAST 1 HOURS

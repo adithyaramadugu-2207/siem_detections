@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/cmstp_temp_profile.yaral
+// Severity: HIGH | MITRE ATT&CK: T1218.003 | Placement: SIEM + EDR
+// Description: CMSTP silently processes a temporary connection profile.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])cmstp\.exe$.*") and (process.command_line regex "(?i).*\s+\/s\s+.*") and (process.command_line regex "(?i).*\\Temp\\.*") and (process.command_line regex "(?i).*\.inf.*")

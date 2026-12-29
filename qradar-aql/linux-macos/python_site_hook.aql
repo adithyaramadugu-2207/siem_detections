@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/python_site_hook.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1546.018 | Placement: SIEM + EDR
+-- Description: A temporary file is copied into the Python site customization module.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])cp$.*'
+  AND "CommandLine" IMATCHES '.*\s\.*'
+  AND "CommandLine" IMATCHES '.*\/site-packages\/sitecustomize\.py.*'
+LAST 5 MINUTES

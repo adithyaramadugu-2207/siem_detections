@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/s3_lifecycle_expiry.yaral
+// Severity: HIGH | MITRE ATT&CK: T1485.001 | Placement: SIEM Only
+// Description: S3 lifecycle configuration references one-day expiration.
+
+AWSCloudTrail
+| where Application =~ "s3.amazonaws.com"
+| where (EventID matches regex @"(?i)^(PutBucketLifecycle|PutBucketLifecycleConfiguration)$")
+| where (AdditionalExtensions matches regex @"(?i)\bExpirationDays\s*[:=]\s*1\b")
+| project TimeGenerated, id

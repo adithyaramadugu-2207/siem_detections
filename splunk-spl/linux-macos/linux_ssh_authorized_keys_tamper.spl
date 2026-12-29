@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/linux-macos/linux_ssh_authorized_keys_tamper.yaral
+// Severity: HIGH | MITRE ATT&CK: T1098.004 | Placement: SIEM + EDR
+// Description: SSH Authorized Keys Modification for Persistence
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(file_path, "(?i)\.ssh\/authorized_keys$")
+| table _time, dest, *

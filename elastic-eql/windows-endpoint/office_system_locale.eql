@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_system_locale.yaral
+// Severity: LOW | MITRE ATT&CK: T1614.001 | Placement: SIEM + EDR
+// Description: Office opens PowerShell with a system locale query.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*Get-WinSystemLocale.*") and (process.command_line regex "(?i).*Name.*")

@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/udev_rule_copy.yaral
+// Severity: HIGH | MITRE ATT&CK: T1546.017 | Placement: SIEM + EDR
+// Description: Linux copy references a temporary file and a udev rule directory.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])cp$.*") and (process.command_line regex "(?i).*\.*") and (process.command_line regex "(?i).*\.rules.*") and (process.command_line regex "(?i).*\/etc\/udev\/rules\.d.*")

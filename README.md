@@ -1,14 +1,19 @@
 # Detection Rules Repository (`siem_detections`)
 
 Multi-platform threat detection repository organized by **technology** and **feasibility**:
-- **Google SecOps SIEM (`google-secops-yaral/`):** **825** YARA-L 2.0 rules across **19** categories (including **32** metrics/aggregation rules in `metrics-aggregations/`).
-- **Sigma (`sigma-rules/`):** **825** Sigma YAML rules (1:1 parity across all 19 categories).
-- **CrowdStrike Falcon (`crowdstrike-cql/`):** **342** host/endpoint-feasible CQL queries.
-- **SentinelOne (`sentinelone-dv/`):** **342** host/endpoint-feasible Deep Visibility queries.
+- **Google SecOps SIEM (`google-secops-yaral/`):** **830** YARA-L 2.0 rules across **19** categories (including **32** metrics/aggregation rules in `metrics-aggregations/`).
+- **Sigma (`sigma-rules/`):** **830** Sigma YAML rules (1:1 parity across all 19 categories).
+- **Splunk SPL (`splunk-spl/`):** **830** Splunk SPL queries across all 19 categories.
+- **Microsoft Sentinel (`sentinel-kql/`):** **830** Microsoft Sentinel KQL queries across all 19 categories.
+- **Elastic (`elastic-eql/`):** **830** Elastic EQL / ES|QL / KQL queries across all 19 categories.
+- **IBM QRadar (`qradar-aql/`):** **830** IBM QRadar AQL queries (with CRE Building Block notes for multi-event correlations) across all 19 categories.
+- **CrowdStrike Falcon (`crowdstrike-cql/`):** **344** host/endpoint-feasible CQL queries.
+- **Microsoft Defender for Endpoint (`mde-kql/`):** **344** host/endpoint-feasible MDE Advanced Hunting KQL queries.
+- **SentinelOne (`sentinelone-dv/`):** **344** host/endpoint-feasible Deep Visibility queries.
 
 [Deploy your first disabled rule in development](secops/FIRST_DEPLOYMENT.md) with Cloud Shell, GitHub environments and Terraform.
 
-[Google SecOps Detection as Code](secops/README.md) covers all 825 families and 214 reference lists. The [GitHub workflow](.github/workflows/secops.yaml) validates pull requests and supports manual promotion through development, staging and production. No tenant is enrolled by default.
+[Google SecOps Detection as Code](secops/README.md) covers all 830 families and 214 reference lists. The [GitHub workflow](.github/workflows/secops.yaml) validates pull requests and supports manual promotion through development, staging and production. No tenant is enrolled by default.
 
 [Platform audit and deployment requirements](attack/platform-audit.md) · [ATT&CK mapping decisions](attack/metadata-review.csv)
 
@@ -16,7 +21,7 @@ The inventory includes the original 790 families, 20 gap-review additions and te
 
 ### False-positive tuning
 
-The [825-family tuning register](attack/tuning.csv) lists benign scenarios and triage checks. The [deployment guide](attack/tuning.md) covers 77 severity changes and 43 escalation thresholds. The five latest families use revised event predicates. Validate routing locally before enabling automated responses.
+The [830-family tuning register](attack/tuning.csv) lists benign scenarios and triage checks. The [deployment guide](attack/tuning.md) covers 84 severity changes and 43 escalation thresholds. The five latest families use revised event predicates. Validate routing locally before enabling automated responses.
 
 ### Consolidated alerts
 
@@ -26,7 +31,7 @@ The [overlap review](attack/overlaps.md) consolidated four narrower alerts into 
 
 ### What each alert means
 
-Use the [name audit](attack/name-audit.csv) to compare all 825 family titles with their SecOps event fields, grouping, time window and alert condition. Filter **Review** to **Revised** for 83 corrected families. **Screened** means the consistency checks did not lead to an edit. The table records the previous titles for migration. Full event predicates and thresholds are in the linked rule paths.
+Use the [name audit](attack/name-audit.csv) to compare all 830 family titles with their SecOps event fields, grouping, time window and alert condition. Filter **Review** to **Revised** for 83 corrected families. **Screened** means the consistency checks did not lead to an edit. The table records the previous titles for migration. Full event predicates and thresholds are in the linked rule paths.
 
 A command requesting a change does not establish success. Events grouped by host may involve different users or processes. Check each endpoint query for its supported branch. For example, the Zimbra endpoint queries cover process launches while SecOps also checks JSP creation. The [83-family migration table](attack/name-migration.csv) maps each previous family ID and SecOps rule name to one new identifier. The new identifier is the filename stem across all available platforms and the name inside the SecOps rule. Categories and Sigma UUIDs are unchanged.
 
@@ -50,7 +55,21 @@ The [85-parent review](attack/parents-85.csv) adds four Linux families across al
 
 The [72-ID P3 review](attack/p3-72.csv) adds seven conditional SIEM-only reconnaissance detections. [Configure collection and route mappings](attack/README.md#p3-reconnaissance) before enabling them.
 
-The [final 29-ID P2 review](attack/p2-29.csv) adds seven Windows and Linux process detections and 22 conditional SIEM selections for specialized evidence. See the [deployment notes](attack/README.md#review-of-29-p2-gaps). The repository now contains **483 SIEM Only** families and **342 SIEM + EDR** families. Each has a Sigma file. Count each family once across translations. The [64-family Kill Chain pack](kill-chain/README.md) is a subset.
+The [final 29-ID P2 review](attack/p2-29.csv) adds seven Windows and Linux process detections and 22 conditional SIEM selections for specialized evidence. See the [deployment notes](attack/README.md#review-of-29-p2-gaps). The repository now contains **486 SIEM Only** families and **344 SIEM + EDR** families. Each has a Sigma file. Count each family once across translations. The [64-family Kill Chain pack](kill-chain/README.md) is a subset.
+
+## LiteLLM, appliance and Windows detections
+
+All five families provide partial ATT&CK evidence. A match warrants investigation of potential access or execution. It does not establish a particular CVE or successful compromise. Sigma uses flattened UDM. See the [regression tests](attack/test_litellm_appliances_windows.py).
+
+| Scope | Evidence and deployment considerations |
+|---|---|
+| LiteLLM · SIEM only | T1190. Normalize the protected application to LiteLLM or LiteLLM Proxy in product_name. Preserve management paths, SQL indicators and the WAF description. |
+| FortiMail · SIEM only | T1190. Join the request target hostname to the originating appliance hostname of a later change or outbound connection. Check routine mail traffic and file creation. |
+| Juniper Session Smart · SIEM only | T1190. Map the managed appliance to target.ip on the audit record and principal.ip on the outbound flow. NAT or shared management addresses can break attribution. |
+| Office and Explorer · SIEM + EDR | T1059. Collect parent and child names plus command lines. Review legitimate script handlers. SentinelOne uses substring matching and can return extra candidates. |
+| Explorer SMB · SIEM + EDR | T1187. Check non-private IPv4 connections on 139 or 445. Falcon needs the initiating ProcessRollup2 record in the search period. Verify hosted shares and actual authentication separately. |
+
+Both appliance correlations require a second event within 20 minutes. Use ordered temporal correlations with field aliases in Sigma. SecOps compares whole seconds, so same-second events are excluded. Scope feeds to the same tenant and normalize device identifiers before correlation.
 
 ## Appliance, web and Windows additions
 
@@ -73,7 +92,7 @@ All five use flattened UDM fields in Sigma and carry partial ATT&CK credit. Thes
 
 ## Query performance
 
-Run `python attack/query_profile.py > query-profile.csv` to inventory the current rule files, including additions awaiting catalog registration. The [profiler](attack/query_profile.py) counts syntax patterns. Blank endpoint columns indicate SIEM-only placement. The validated catalog includes all 825 families.
+Run `python attack/query_profile.py > query-profile.csv` to inventory the current rule files, including additions awaiting catalog registration. The [profiler](attack/query_profile.py) counts syntax patterns. Blank endpoint columns indicate SIEM-only placement. The validated catalog includes all 830 families.
 
 - Start replay tests with `usb_shortcut_replication` for regex filtering, `script_or_office_remote_thread` for joins and `idp_multi_country_login` for distinct counts. Compare matched event IDs, alert groups, elapsed time and bytes scanned on identical input and time ranges.
 - Selected flat AND filters put less common literals or parent image checks earlier. Term frequency in the rule library is a heuristic. Actual selectivity and evaluation order depend on the data and backend.
@@ -87,10 +106,10 @@ Run `python check_rules.py`, `python attack/test_metadata.py`, `python attack/te
 
 ```text
 detection-rules-repo/
-├── google-secops-yaral/   # 825 Google SecOps YARA-L 2.0 rules (.yaral)
-├── sigma-rules/           # 825 Sigma YAML rules (.yml)
-├── crowdstrike-cql/       # 342 CrowdStrike Falcon CQL queries (.cql)
-└── sentinelone-dv/        # 342 SentinelOne Deep Visibility queries (.s1ql)
+├── google-secops-yaral/   # 830 Google SecOps YARA-L 2.0 rules (.yaral)
+├── sigma-rules/           # 830 Sigma YAML rules (.yml)
+├── crowdstrike-cql/       # 344 CrowdStrike Falcon CQL queries (.cql)
+└── sentinelone-dv/        # 344 SentinelOne Deep Visibility queries (.s1ql)
 ```
 
 ## Conventions
@@ -106,7 +125,7 @@ detection-rules-repo/
 | `containers-kubernetes` | 19 | 19 | 6 | 6 |
 | `database-dlp-storage` | 23 | 23 | 4 | 4 |
 | `dns` | 17 | 17 | 0 | 0 |
-| `email-security` | 36 | 36 | 2 | 2 |
+| `email-security` | 37 | 37 | 2 | 2 |
 | `endpoint-alerts` | 35 | 35 | 0 | 0 |
 | `identity-saas` | 68 | 68 | 0 | 0 |
 | `linux-macos` | 92 | 92 | 92 | 92 |
@@ -119,8 +138,8 @@ detection-rules-repo/
 | `vpn-remote-access` | 32 | 32 | 4 | 4 |
 | `waf-load-balancer` | 33 | 33 | 0 | 0 |
 | `web-proxy` | 23 | 23 | 0 | 0 |
-| `windows-endpoint` | 226 | 226 | 225 | 225 |
-| **Total** | **825** | **825** | **342** | **342** |
+| `windows-endpoint` | 228 | 228 | 227 | 227 |
+| **Total** | **830** | **830** | **344** | **344** |
 
 ## Complete Rule Index
 

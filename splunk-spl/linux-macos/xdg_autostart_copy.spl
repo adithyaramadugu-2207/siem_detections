@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/linux-macos/xdg_autostart_copy.yaral
+// Severity: HIGH | MITRE ATT&CK: T1547.013 | Placement: SIEM + EDR
+// Description: Linux copy references temporary storage and an XDG autostart entry.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])cp$") AND match(process, "(?i)\") AND match(process, "(?i)\.desktop") AND match(process, "(?i)\/\.config\/autostart")
+| table _time, dest, *

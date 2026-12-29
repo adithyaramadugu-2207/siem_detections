@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/identity-saas/replication_rights.yaral
+// Severity: HIGH | MITRE ATT&CK: T1003.006 | Placement: SIEM Only
+// Description: A domain audit records use of the replicate directory changes all right.
+
+SecurityEvent
+| where EventID =~ "4662"
+| where (AdditionalExtensions matches regex @"(?i)1131f6ad-9c07-11d1-f79f-00c04fc2dcd2")
+| project TimeGenerated, AccountName

@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/mshtml_office_explorer_spawning_mshta_script.yaral
+// Severity: HIGH | MITRE ATT&CK: T1059 | Placement: SIEM + EDR
+// Description: Office or Explorer launches a script host or utility with URL, HTA or encoded arguments. Investigate as partial evidence. Review login scripts and signed management tools. Check the parent document and child arguments.
+
+// Elastic EQL
+process where (process.parent.executable regex "(?i).*(^|[\\\/])(winword|excel|powerpnt|outlook|explorer)\.exe$.*") and (process.executable regex "(?i).*(^|[\\\/])(mshta|powershell|pwsh|cmd|wscript|cscript|rundll32)\.exe$.*") and (process.command_line regex "(?i).*https?:\/\/|\.hta\b|javascript:|vbscript:|(^|\s)-(enc|encodedcommand)(\s|:|$).*")

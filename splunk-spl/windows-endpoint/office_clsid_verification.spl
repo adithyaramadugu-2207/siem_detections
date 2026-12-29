@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_clsid_verification.yaral
+// Severity: HIGH | MITRE ATT&CK: T1218.012 | Placement: SIEM + EDR
+// Description: Office starts shell extension verification with a class identifier.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])verclsid\.exe$") AND match(parent_process, "(?i)\\(winword|excel|powerpnt|outlook)\.exe$") AND match(process, "(?i)\/S") AND match(process, "(?i)\/C") AND match(process, "(?i)\{")
+| table _time, dest, *

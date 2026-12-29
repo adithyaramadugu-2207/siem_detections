@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/linux-macos/bash_curl_https_bashrc_append_markers.yaral
+// Severity: HIGH | MITRE ATT&CK: T1546.004 | Placement: SIEM + EDR
+// Description: Bash arguments contain curl, HTTPS, append redirection and a .bashrc reference. Check whether the startup file changed and inspect its contents.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])bash$") AND match(process, "(?i)\s+-c\s+") AND match(process, "(?i)curl\s+") AND match(process, "(?i)https:\") AND match(process, "(?i)>>") AND match(process, "(?i)\.bashrc")
+| table _time, dest, *

@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/email-security/mail_pe_signature_mismatch.yaral
+// Severity: HIGH | MITRE ATT&CK: T1036.001 | Placement: SIEM Only
+// Description: A delivered inbound executable claims a trusted publisher but fails the Authenticode digest check.
+
+index=* (sourcetype="fortimail:*" OR sourcetype="o365:reporting:messagetrace" OR sourcetype="proofpoint:*")
+| where signature_id="MailAttachmentAnalysis" AND search("inbound") AND search("delivered") AND search("PE") AND search("embedded") AND search("allowlisted") AND search("HashMismatch") AND match(file_hash, "(?i)^[a-fA-F0-9]{64}$")
+| table _time, file_hash, *

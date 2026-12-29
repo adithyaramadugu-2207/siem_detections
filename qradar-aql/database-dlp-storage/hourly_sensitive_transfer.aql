@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/database-dlp-storage/hourly_sensitive_transfer.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1029 | Placement: SIEM Only
+-- Description: One user delivers sensitive data to the same unmanaged host in the same minute of three consecutive UTC hours.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE "Action" = 'ALLOW'
+  AND sourcebytes > 0
+LAST 150 MINUTES

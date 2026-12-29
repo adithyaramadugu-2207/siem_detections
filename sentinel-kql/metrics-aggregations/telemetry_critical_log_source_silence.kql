@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/metrics-aggregations/telemetry_critical_log_source_silence.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: Critical vendor feed has fewer than five events in an hour.
+
+CommonSecurityLog
+| where (DeviceVendor matches regex @"(?i)(CrowdStrike|SentinelOne|Palo Alto Networks|Amazon)")
+| summarize MetricVal = count() by DeviceVendor, bin(TimeGenerated, 1h)
+| where MetricVal < 5

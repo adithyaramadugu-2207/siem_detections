@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/email-security/mail_pe_signature_mismatch.yaral
+// Severity: HIGH | MITRE ATT&CK: T1036.001 | Placement: SIEM Only
+// Description: A delivered inbound executable claims a trusted publisher but fails the Authenticode digest check.
+
+// Elastic KQL
+event.code: "MailAttachmentAnalysis" AND AdditionalExtensions: "inbound" AND AdditionalExtensions: "delivered" AND AdditionalExtensions: "PE" AND AdditionalExtensions: "embedded" AND AdditionalExtensions: "allowlisted" AND AdditionalExtensions: "HashMismatch" AND file.hash.sha256: /^[a-fA-F0-9]{64}$/

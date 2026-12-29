@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/admin_share_stage.yaral
+// Severity: HIGH | MITRE ATT&CK: T1074.002 | Placement: SIEM + EDR
+// Description: Recursive spreadsheet copy arguments reference documents and a remote public profile.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])robocopy\.exe$") AND match(process, "(?i)\\Documents") AND match(process, "(?i)\\C\$\\Users\\Public") AND match(process, "(?i)\*\.xlsx") AND match(process, "(?i)\s+\/s")
+| table _time, dest, *

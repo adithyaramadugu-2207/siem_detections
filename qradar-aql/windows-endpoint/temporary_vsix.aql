@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/temporary_vsix.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1176.002 | Placement: SIEM + EDR
+-- Description: VS Code requests a forced extension install from a temporary VSIX package.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])code\.exe$.*'
+  AND "CommandLine" IMATCHES '.*--install-extension.*'
+  AND "CommandLine" IMATCHES '.*\\Temp\\.*'
+  AND "CommandLine" IMATCHES '.*\.vsix\b.*'
+  AND "CommandLine" IMATCHES '.*--force.*'
+LAST 5 MINUTES

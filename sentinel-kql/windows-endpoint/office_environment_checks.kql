@@ -1,0 +1,12 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_environment_checks.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1497.001 | Placement: SIEM + EDR
+// Description: Office starts PowerShell with hardware identity and virtualization checks.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
+| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)Win32_ComputerSystem")
+| where (ProcessCommandLine matches regex @"(?i)Model")
+| where (ProcessCommandLine matches regex @"(?i)Manufacturer")
+| where (ProcessCommandLine matches regex @"(?i)Virtual")
+| project TimeGenerated, DeviceName

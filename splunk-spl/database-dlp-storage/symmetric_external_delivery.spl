@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/database-dlp-storage/symmetric_external_delivery.yaral
+// Severity: HIGH | MITRE ATT&CK: T1048.001 | Placement: SIEM Only
+// Description: A transfer sensor confirms sensitive data delivery to an unmanaged receiver using a shared-secret protocol.
+
+index=* (sourcetype="pan:traffic" OR sourcetype="cisco:*" OR sourcetype="netflow")
+| where action="ALLOW" AND direction="OUTBOUND" AND bytes_out>0
+| table _time, user, *

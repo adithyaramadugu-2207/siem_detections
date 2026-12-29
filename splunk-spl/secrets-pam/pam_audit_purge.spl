@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/secrets-pam/pam_audit_purge.yaral
+// Severity: HIGH | MITRE ATT&CK: T1070 | Placement: SIEM Only
+// Description: pam audit purge
+
+index=* (sourcetype="okta:*" OR sourcetype="azure:aad:*" OR sourcetype="WinEventLog:Security")
+| where match(_raw, "(?i)(delete|purge|clear).*audit (log|record)")
+| table _time, id, *

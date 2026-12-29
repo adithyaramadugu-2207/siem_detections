@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/vpn-remote-access/ssh_success_fanout.yaral
+// Severity: HIGH | MITRE ATT&CK: T1021.004 | Placement: SIEM Only
+// Description: One source and account log in successfully to six SSH servers in five minutes.
+
+CommonSecurityLog
+| where (Application matches regex @"(?i)^(ssh|sshd|openssh)$")
+| where DeviceAction =~ "ALLOW"
+| where RemoteComputerName !~ ""
+| summarize MetricVal = dcount(RemoteComputerName) by SrcIpAddr, bin(TimeGenerated, 5m)
+| where MetricVal >= 6

@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/waf-load-balancer/waf_webshell_access_pattern.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1505.003 | Placement: SIEM Only
+-- Description: WAF/Load Balancer Request to Suspicious Webshell URI
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+FROM events
+WHERE "URL" IMATCHES '.*\.(aspx|php|jsp)\?(cmd|exec|pass|shell)=.*'
+LAST 15 MINUTES

@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/temporary_vsix.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1176.002 | Placement: SIEM + EDR
+// Description: VS Code requests a forced extension install from a temporary VSIX package.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])code\.exe$.*") and (process.command_line regex "(?i).*--install-extension.*") and (process.command_line regex "(?i).*\\Temp\\.*") and (process.command_line regex "(?i).*\.vsix\b.*") and (process.command_line regex "(?i).*--force.*")

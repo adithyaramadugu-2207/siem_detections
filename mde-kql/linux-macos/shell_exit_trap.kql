@@ -1,0 +1,13 @@
+// Source YARA-L: google-secops-yaral/linux-macos/shell_exit_trap.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1546.005 | Placement: SIEM + EDR
+// Description: Bash command text references an HTTPS download, a temporary path and an exit trap.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])bash$")
+| where (ProcessCommandLine matches regex @"(?i)\s+-c\s+")
+| where (ProcessCommandLine matches regex @"(?i)\btrap\s+")
+| where (ProcessCommandLine matches regex @"(?i)\")
+| where (ProcessCommandLine matches regex @"(?i)curl\s+")
+| where (ProcessCommandLine matches regex @"(?i)https:\")
+| where (ProcessCommandLine matches regex @"(?i)\sEXIT\b")
+| project TimeGenerated, DeviceName

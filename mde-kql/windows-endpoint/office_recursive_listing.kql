@@ -1,0 +1,12 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_recursive_listing.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1083 | Placement: SIEM + EDR
+// Description: Office references a recursive bare directory listing under the public profile.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])cmd\.exe$")
+| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)dir\s+")
+| where (ProcessCommandLine matches regex @"(?i)\/s")
+| where (ProcessCommandLine matches regex @"(?i)\/b")
+| where (ProcessCommandLine matches regex @"(?i)\\Users\\Public")
+| project TimeGenerated, DeviceName

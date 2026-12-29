@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/containers-kubernetes/k8s_container_escape_nsenter_or_mount.yaral
+// Severity: CRITICAL | MITRE ATT&CK: T1611 | Placement: SIEM + EDR
+// Description: Container Escape Attempt via nsenter or chroot
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)\/(nsenter|chroot)$")
+| where (ProcessCommandLine matches regex @"(?i)(--mount|--pid|--target\s+1)")
+| project TimeGenerated, DeviceName

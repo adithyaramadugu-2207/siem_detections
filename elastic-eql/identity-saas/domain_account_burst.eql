@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/identity-saas/domain_account_burst.yaral
+// Severity: HIGH | MITRE ATT&CK: T1136.002 | Placement: SIEM Only
+// Description: A single actor creates at least three domain users outside the provisioning workflow.
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-windows.security*
+| WHERE event.code == "4720" AND user.target.name != ""
+| STATS metric_val = COUNT_DISTINCT(user.target.name) BY user.name, bucket = DATE_TRUNC(5 minutes, @timestamp)
+| WHERE metric_val >= 3

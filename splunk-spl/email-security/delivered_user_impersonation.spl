@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/email-security/delivered_user_impersonation.yaral
+// Severity: HIGH | MITRE ATT&CK: T1684.001 | Placement: SIEM Only
+// Description: Defender reports an inbound phishing message delivered to the inbox with a user impersonation verdict.
+
+index=* (sourcetype="fortimail:*" OR sourcetype="o365:reporting:messagetrace" OR sourcetype="proofpoint:*")
+| where signature_id="EmailEvents" AND search("Inbound") AND search("Phish") AND search("Impersonation user") AND search("Delivered") AND search("Inbox/folder") AND match(product_log_id, "(?i).+") AND vendor="Microsoft"
+| table _time, product_log_id, *

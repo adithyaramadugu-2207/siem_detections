@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/waf-load-balancer/partner_harvest.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1591.002 | Placement: SIEM Only
+-- Description: One client requests at least 30 distinct partner case studies in five minutes with successful GET responses.
+
+SELECT sourceip, UNIQUECOUNT("URL") AS metric_val
+FROM events
+WHERE "HTTPMethod" = 'GET'
+  AND "URL" IMATCHES '.*^\/partners\/[a-z0-9_-]+\/case-study$.*'
+GROUP BY sourceip
+HAVING metric_val >= 30
+LAST 5 MINUTES

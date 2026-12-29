@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/network-firewall/fw_outbound_nonstandard_port_c2.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1571 | Placement: SIEM Only
+// Description: Outbound Connection on Uncommon High Port From Server
+
+CommonSecurityLog
+| where CommunicationDirection =~ "OUTBOUND"
+| where DeviceAction =~ "ALLOW"
+| where DstPortNumber > 1024
+| summarize MetricVal = count() by SrcIpAddr, bin(TimeGenerated, 15m)
+| where MetricVal >= 50

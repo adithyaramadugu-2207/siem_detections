@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/rundll32_downloads_jpeg_export_argument.yaral
+// Severity: HIGH | MITRE ATT&CK: T1036.008 | Placement: SIEM + EDR
+// Description: Rundll32 arguments reference a Downloads path and a JPEG filename followed by a comma. Check the file type, origin and export invocation.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])rundll32\.exe$") AND match(process, "(?i)\\Downloads") AND match(process, "(?i)\.jpg,")
+| table _time, dest, *

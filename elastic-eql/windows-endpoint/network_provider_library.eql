@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/network_provider_library.yaral
+// Severity: HIGH | MITRE ATT&CK: T1556.008 | Placement: SIEM + EDR
+// Description: A network provider library path is set under a user profile.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])reg\.exe$.*") and (process.command_line regex "(?i).*\s+add\s+.*") and (process.command_line regex "(?i).*\\Services\\.*") and (process.command_line regex "(?i).*\\NetworkProvider.*") and (process.command_line regex "(?i).*\/v\s+ProviderPath.*") and (process.command_line regex "(?i).*\s+\/d\s+.*") and (process.command_line regex "(?i).*\\Users\\.*") and (process.command_line regex "(?i).*\.dll\b.*")

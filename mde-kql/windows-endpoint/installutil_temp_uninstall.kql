@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/installutil_temp_uninstall.yaral
+// Severity: HIGH | MITRE ATT&CK: T1218.004 | Placement: SIEM + EDR
+// Description: InstallUtil requests uninstallation of a temporary assembly.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])InstallUtil\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)\s+\/u\s+")
+| where (ProcessCommandLine matches regex @"(?i)\\Temp\\")
+| where (ProcessCommandLine matches regex @"(?i)\.dll")
+| project TimeGenerated, DeviceName

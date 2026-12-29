@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_event_log_list.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1654 | Placement: SIEM + EDR
+// Description: Office starts event log enumeration.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])wevtutil\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*\s+el.*")

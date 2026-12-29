@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/win_scheduled_task_or_service_persistence.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1053.005, T1543.003 | Placement: SIEM + EDR
+-- Description: Scheduled Task or Service Persistence in User Path
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(schtasks|sc)\.exe$.*'
+  AND "CommandLine" IMATCHES '.*(\/create|create\s+).*\\(Users|Temp|ProgramData|AppData)\\.*'
+LAST 15 MINUTES

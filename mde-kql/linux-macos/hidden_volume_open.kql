@@ -1,0 +1,11 @@
+// Source YARA-L: google-secops-yaral/linux-macos/hidden_volume_open.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1564.005 | Placement: SIEM + EDR
+// Description: A volume utility references a hidden container in temporary storage.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])cryptsetup$")
+| where (ProcessCommandLine matches regex @"(?i)open")
+| where (ProcessCommandLine matches regex @"(?i)--type tcrypt")
+| where (ProcessCommandLine matches regex @"(?i)--tcrypt-hidden")
+| where (ProcessCommandLine matches regex @"(?i)\")
+| project TimeGenerated, DeviceName

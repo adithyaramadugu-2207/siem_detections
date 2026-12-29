@@ -1,0 +1,12 @@
+// Source YARA-L: google-secops-yaral/vpn-remote-access/ivanti_sentry_cmd_injection_outbound_egress.yaral
+// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
+// Description: Ivanti Sentry injection markers followed by outbound traffic. Investigate as partial evidence. Check approved API jobs and verify the destination against gateway integrations.
+
+CommonSecurityLog
+| where (DeviceVendor matches regex @"(?i)Ivanti|MobileIron")
+| where (DeviceProduct matches regex @"(?i)Sentry")
+| where (RequestURL matches regex @"(?i)\/(mics|api)\/[^?]*\?[^#]*(;|%3b|\||%7c|\$\(|%24%28|\x60|%60)")
+| where CommunicationDirection =~ "OUTBOUND"
+| where DstPortNumber > 0
+| where DstIpAddr !~ ""
+| project TimeGenerated, DstIpAddr

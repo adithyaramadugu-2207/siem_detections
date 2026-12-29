@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/endpoint-alerts/unexpected_dylib_resolution.yaral
+// Severity: HIGH | MITRE ATT&CK: T1574.004 | Placement: SIEM Only
+// Description: A tracked macOS application loads an unapproved libcrypto dylib from shared or temporary storage.
+
+// Elastic EQL
+process where (file.path regex "(?i).*^\/(Users\/Shared|tmp|private\/tmp)\/([^\/]+\/)*libcrypto(\.[0-9]+)*\.dylib$.*") and (file.hash.sha256 regex "(?i).*^[a-f0-9]{64}$.*")

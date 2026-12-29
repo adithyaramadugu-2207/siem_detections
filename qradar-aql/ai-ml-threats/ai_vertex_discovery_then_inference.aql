@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/ai-ml-threats/ai_vertex_discovery_then_inference.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1496.004 | Placement: SIEM Only
+-- Description: Vertex discovery followed by 50 inference requests by the same principal and IP.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 10 MINUTES.
+SELECT username, UNIQUECOUNT(id) AS metric_val
+FROM events
+WHERE "EventID" IMATCHES '.*^(google\.cloud\.aiplatform\.v1(beta1)?\.(ModelService\.ListModels|EndpointService\.ListEndpoints|PublisherModelService\.ListPublisherModels))$.*'
+  AND "EventID" IMATCHES '.*^(google\.cloud\.aiplatform\.v1(beta1)?\.PredictionService\.(GenerateContent|StreamGenerateContent|Predict))$.*'
+GROUP BY username
+HAVING metric_val >= 50
+LAST 10 MINUTES

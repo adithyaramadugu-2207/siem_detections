@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/remote_com_shell.yaral
+// Severity: HIGH | MITRE ATT&CK: T1021.003 | Placement: SIEM Only
+// Description: Remote COM activation precedes a shell launched by the activated MMC process.
+
+DeviceProcessEvents
+| where DeviceAction =~ "ALLOW"
+| where DeviceName !~ ""
+| where (InitiatingProcessFolderPath matches regex @"(?i)(^|[\\\/])mmc\.exe$")
+| where (FolderPath matches regex @"(?i)(^|[\\\/])(cmd|powershell|pwsh)\.exe$")
+| project TimeGenerated, RemoteComputerName

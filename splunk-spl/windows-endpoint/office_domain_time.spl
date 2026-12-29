@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_domain_time.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1124 | Placement: SIEM + EDR
+// Description: Office starts a domain time operation.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])net\.exe$") AND match(parent_process, "(?i)\\(winword|excel|powerpnt|outlook)\.exe$") AND match(process, "(?i)\s+time\s+") AND match(process, "(?i)\/domain")
+| table _time, dest, *

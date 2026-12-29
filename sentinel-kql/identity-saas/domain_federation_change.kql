@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/identity-saas/domain_federation_change.yaral
+// Severity: HIGH | MITRE ATT&CK: T1556.007 | Placement: SIEM Only
+// Description: An unexpected administrator changes federation settings on a protected domain.
+
+SigninLogs
+| where EventID =~ "Set federation settings on domain"
+| where DeviceAction =~ "ALLOW"
+| project TimeGenerated, administrative_domain

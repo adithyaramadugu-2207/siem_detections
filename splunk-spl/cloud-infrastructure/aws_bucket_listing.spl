@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/aws_bucket_listing.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1619 | Placement: SIEM Only
+// Description: A caller requests object listings across ten S3 buckets.
+
+index=* (sourcetype="aws:cloudtrail" OR sourcetype="azure:aad:audit" OR sourcetype="google:gcp:pubsub:message")
+| where app="s3.amazonaws.com" AND match(signature_id, "(?i)^(ListObjects|ListObjectsV2)$") AND object!=""
+| bin _time span=5m
+| stats dc(object) as metric_val by _time, user
+| where metric_val >= 10

@@ -1,0 +1,13 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/domain_bound_decryption.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1480.001 | Placement: SIEM + EDR
+-- Description: PowerShell references the user domain alongside key derivation and in-memory assembly loading.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\x24env:USERDOMAIN.*'
+  AND "CommandLine" IMATCHES '.*Rfc2898DeriveBytes.*'
+  AND "CommandLine" IMATCHES '.*CreateDecryptor.*'
+  AND "CommandLine" IMATCHES '.*TransformFinalBlock.*'
+  AND "CommandLine" IMATCHES '.*Assembly\]::Load.*'
+LAST 5 MINUTES

@@ -1,0 +1,15 @@
+// Source YARA-L: google-secops-yaral/network-firewall/network_os_image_drift.yaral
+// Severity: HIGH | MITRE ATT&CK: T1601.001 | Placement: SIEM Only
+// Description: A verified network boot report shows an unexpected OS image measurement for the same release while the loader matches.
+
+CommonSecurityLog
+| where EventID =~ "BootIntegrityMeasurement"
+| where AdditionalExtensions =~ "verified"
+| where AdditionalExtensions =~ "exact_release"
+| where AdditionalExtensions =~ "mismatch"
+| where AdditionalExtensions =~ "unapproved"
+| where AdditionalExtensions =~ "OS"
+| where AdditionalExtensions =~ "match"
+| where (DeviceName matches regex @"(?i).+")
+| where (AdditionalExtensions matches regex @"(?i)^([a-fA-F0-9]{64}|[a-fA-F0-9]{128})$")
+| project TimeGenerated, DeviceName

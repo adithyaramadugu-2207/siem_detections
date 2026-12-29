@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/network-firewall/rommon_unexpected_measurement.yaral
+// Severity: HIGH | MITRE ATT&CK: T1542.004 | Placement: SIEM Only
+// Description: A verified network boot report shows an unexpected ROMMON measurement outside an approved change.
+
+index=* (sourcetype="pan:traffic" OR sourcetype="cisco:*" OR sourcetype="netflow")
+| where signature_id="BootIntegrityMeasurement" AND search("verified") AND search("exact_release") AND search("mismatch") AND search("unapproved") AND search("ROMMON") AND match(dest, "(?i).+") AND match(_raw, "(?i)^([a-fA-F0-9]{64}|[a-fA-F0-9]{128})$")
+| table _time, dest, *

@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/user_text_handler.yaral
+// Severity: HIGH | MITRE ATT&CK: T1546.001 | Placement: SIEM + EDR
+// Description: A per-user text file open handler redirects to PowerShell.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])reg\.exe$.*") and (process.command_line regex "(?i).*\s+add\s+.*") and (process.command_line regex "(?i).*HKCU\\Software\\Classes\\txtfile\\shell\\open\\command.*") and (process.command_line regex "(?i).*\s+\/ve\s+.*") and (process.command_line regex "(?i).*\s+\/d\s+.*") and (process.command_line regex "(?i).*powershell\.exe.*")

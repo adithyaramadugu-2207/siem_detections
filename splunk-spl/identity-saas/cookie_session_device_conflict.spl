@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/identity-saas/cookie_session_device_conflict.yaral
+// Severity: HIGH | MITRE ATT&CK: T1550.004 | Placement: SIEM Only
+// Description: One authenticated web cookie session appears on multiple devices and IP addresses within five minutes.
+
+index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
+| where action="ALLOW" AND asset_id!="" AND src_ip!=""
+| bin _time span=5m
+| stats dc(id) as metric_val by _time, product
+| where metric_val >= 2

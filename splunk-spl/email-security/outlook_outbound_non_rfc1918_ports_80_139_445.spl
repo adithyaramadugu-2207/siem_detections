@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/email-security/outlook_outbound_non_rfc1918_ports_80_139_445.yaral
+// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM + EDR
+// Description: Outlook initiates outbound traffic on port 80, 139 or 445 outside RFC 1918 address ranges. Verify the protocol and authentication exchange before investigating a possible credential leak.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(parent_process, "(?i)outlook\.exe$") AND direction="OUTBOUND" AND NOT cidrmatch("10.0.0.0/8", dest_ip) AND NOT cidrmatch("172.16.0.0/12", dest_ip) AND NOT cidrmatch("192.168.0.0/16", dest_ip)
+| table _time, dest, *

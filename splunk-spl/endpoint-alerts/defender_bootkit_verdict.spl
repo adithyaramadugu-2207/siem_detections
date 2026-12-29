@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/endpoint-alerts/defender_bootkit_verdict.yaral
+// Severity: HIGH | MITRE ATT&CK: T1542.003 | Placement: SIEM Only
+// Description: defender bootkit verdict
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(threat_name, "(?i)bootkit|bootsector")
+| table _time, id, *

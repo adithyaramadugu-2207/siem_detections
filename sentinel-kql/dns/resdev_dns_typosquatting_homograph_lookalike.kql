@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/dns/resdev_dns_typosquatting_homograph_lookalike.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: DNS query for a Punycode label or login-themed domain.
+
+DnsEvents
+| where (Name matches regex @"(?i)(^xn--|\.(xn--)|-(login|sso|auth|vpn|okta|microsoft|portal)\.(top|xyz|tk|click|zip|rest)$)")
+| project TimeGenerated, SrcIpAddr

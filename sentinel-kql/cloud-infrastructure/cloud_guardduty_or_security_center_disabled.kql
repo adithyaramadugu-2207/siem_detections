@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/cloud_guardduty_or_security_center_disabled.yaral
+// Severity: CRITICAL | MITRE ATT&CK: T1685 | Placement: SIEM Only
+// Description: Cloud Threat Detection Service (GuardDuty/Defender/SCC) Disabled
+
+AWSCloudTrail
+| where (DeviceVendor matches regex @"(?i)Amazon|Microsoft|Google")
+| where (EventID matches regex @"(?i)(DeleteDetector|DisableDetector|DisassociateFromMasterAccount|SecurityCenterDisable)")
+| project TimeGenerated, id

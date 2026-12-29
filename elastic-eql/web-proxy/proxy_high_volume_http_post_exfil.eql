@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/web-proxy/proxy_high_volume_http_post_exfil.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: High-Volume Outbound HTTP POST Requests to External Host
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-network_traffic.http*
+| WHERE http.request.method == "POST"
+| STATS metric_val = SUM(source.bytes) BY source.ip, bucket = DATE_TRUNC(15 minutes, @timestamp)
+| WHERE metric_val >= 104857600

@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_agent_cloud_key_creation.yaral
+// Severity: HIGH | MITRE ATT&CK: T1098.001 | Placement: SIEM Only
+// Description: An inventoried AI agent requests creation of a persistent cloud access key.
+
+index=*
+| where app="iam.amazonaws.com" AND signature_id="CreateAccessKey" AND match(signature_id, "(?i)(^|\.)CreateServiceAccountKey$")
+| table _time, user, *

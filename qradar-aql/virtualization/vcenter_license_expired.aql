@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/virtualization/vcenter_license_expired.yaral
+-- Severity: LOW | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: vcenter license expired
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE "EventID" IMATCHES '.*LicenseExpiredEvent.*'
+LAST 5 MINUTES

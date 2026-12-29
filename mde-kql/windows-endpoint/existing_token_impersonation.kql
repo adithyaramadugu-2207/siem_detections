@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/existing_token_impersonation.yaral
+// Severity: HIGH | MITRE ATT&CK: T1134.001 | Placement: SIEM + EDR
+// Description: PowerShell references opening and duplicating a process token alongside impersonation.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)OpenProcessToken")
+| where (ProcessCommandLine matches regex @"(?i)DuplicateTokenEx")
+| where (ProcessCommandLine matches regex @"(?i)::ImpersonateLoggedOnUser\(")
+| project TimeGenerated, DeviceName

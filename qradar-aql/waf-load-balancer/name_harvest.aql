@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/waf-load-balancer/name_harvest.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1589.003 | Placement: SIEM Only
+-- Description: One client requests at least 60 distinct employee name records in five minutes with successful GET responses.
+
+SELECT sourceip, UNIQUECOUNT("URL") AS metric_val
+FROM events
+WHERE "HTTPMethod" = 'GET'
+  AND "URL" IMATCHES '.*^\/staff\/[a-z0-9_-]+\/full-name$.*'
+GROUP BY sourceip
+HAVING metric_val >= 60
+LAST 5 MINUTES

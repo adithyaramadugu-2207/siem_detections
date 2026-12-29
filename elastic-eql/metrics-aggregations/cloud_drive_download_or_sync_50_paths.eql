@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/metrics-aggregations/cloud_drive_download_or_sync_50_paths.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: One user generates at least 75 download or sync events across 50 or more file paths in 30 minutes. Check cloud drive synchronization and the sensitivity of affected files.
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-*
+| WHERE (observer.product RLIKE "(?i).*Office 365|M365|SharePoint|OneDrive|Google Workspace|Google Drive.*") AND (event.code RLIKE "(?i).*(FileDownloaded|FileSyncDownloadedFull|download).*")
+| STATS metric_val = COUNT(*) BY user.name, bucket = DATE_TRUNC(30 minutes, @timestamp)
+| WHERE metric_val >= 75

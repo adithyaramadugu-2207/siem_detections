@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/email-security/email_dmarc_spf_dkim_spoofing_delivered.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1684.002 | Placement: SIEM Only
+// Description: DMARC/SPF Failed External Email Delivered to Inbox
+
+EmailEvents
+| where (DeviceProduct matches regex @"(?i)Proofpoint|Mimecast|Barracuda|Exchange|Gmail")
+| where DeviceAction =~ "ALLOW"
+| where (AdditionalExtensions matches regex @"(?i)(dmarc=fail|spf=fail|dkim=fail)")
+| project TimeGenerated, id

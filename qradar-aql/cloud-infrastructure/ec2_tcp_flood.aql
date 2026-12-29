@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/cloud-infrastructure/ec2_tcp_flood.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1498.001 | Placement: SIEM Only
+-- Description: GuardDuty identifies an EC2 instance as a possible source of an outbound TCP flood.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "ObjectName", sourceip, destinationip, username
+FROM events
+WHERE product_name = 'GuardDuty'
+  AND rule_name = 'Backdoor:EC2/DenialOfService.Tcp'
+  AND AdditionalExtensions = 'false'
+  AND AdditionalExtensions != ''
+LAST 5 MINUTES

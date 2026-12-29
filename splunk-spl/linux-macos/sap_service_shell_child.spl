@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/linux-macos/sap_service_shell_child.yaral
+// Severity: HIGH | MITRE ATT&CK: T1059 | Placement: SIEM + EDR
+// Description: sap service shell child
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(parent_process, "(?i)(sapstartsrv|disp\+work|icman)") AND match(process_path, "(?i)(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe)$")
+| table _time, dest, *

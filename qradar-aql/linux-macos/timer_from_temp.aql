@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/timer_from_temp.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1053.006 | Placement: SIEM + EDR
+-- Description: Systemd enables a timer unit from a temporary location.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])systemctl$.*'
+  AND "CommandLine" IMATCHES '.*\s+enable\s+.*'
+  AND "CommandLine" IMATCHES '.*\.*'
+  AND "CommandLine" IMATCHES '.*\.timer\b.*'
+LAST 5 MINUTES

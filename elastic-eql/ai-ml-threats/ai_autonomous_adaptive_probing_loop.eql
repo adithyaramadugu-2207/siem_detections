@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_autonomous_adaptive_probing_loop.yaral
+// Severity: HIGH | MITRE ATT&CK: T1526 | Placement: SIEM Only
+// Description: Five blocked Bedrock discovery calls and three allowed inference calls by the same identity and IP within two minutes.
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-*
+| WHERE service.name == "bedrock.amazonaws.com" AND (event.code RLIKE "(?i).*^(ListFoundationModels|ListInferenceProfiles|GetFoundationModelAvailability)$.*") AND event.outcome == "BLOCK" AND service.name == "bedrock.amazonaws.com" AND (event.code RLIKE "(?i).*^(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream)$.*") AND event.outcome == "ALLOW"
+| STATS metric_val = COUNT(*) BY user.name, bucket = DATE_TRUNC(2 minutes, @timestamp)
+| WHERE metric_val >= 5

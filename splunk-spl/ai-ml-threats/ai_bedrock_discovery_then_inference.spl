@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_bedrock_discovery_then_inference.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1496.004 | Placement: SIEM Only
+// Description: Bedrock discovery followed by at least 50 inference requests by the same principal and IP.
+
+index=*
+| where app="bedrock.amazonaws.com" AND match(signature_id, "(?i)^(ListFoundationModels|ListInferenceProfiles|GetFoundationModelAvailability)$") AND app="bedrock.amazonaws.com" AND match(signature_id, "(?i)^(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream)$")
+| bin _time span=10m
+| stats dc(id) as metric_val by _time, user
+| where metric_val >= 50

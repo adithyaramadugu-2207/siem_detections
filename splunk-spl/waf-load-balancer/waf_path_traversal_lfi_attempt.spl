@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/waf-load-balancer/waf_path_traversal_lfi_attempt.yaral
+// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
+// Description: WAF Path Traversal / Local File Inclusion Attempt
+
+index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
+| where match(product, "(?i)WAF|Cloudflare|Imperva|BIG-IP|FortiWeb") AND match(url, "(?i)(\.\.|%2e%2e|\/etc\/passwd|web\.config|win\.ini)")
+| table _time, src_ip, *

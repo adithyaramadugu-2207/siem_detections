@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/network-firewall/unmanaged_remote_console.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1219.003 | Placement: SIEM Only
+-- Description: An unapproved hardware console identified by NAC establishes an external remote control session.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, asset_id, sourceip, destinationip, username
+FROM flows
+WHERE "Action" = 'ALLOW'
+  AND "DestinationHost" != ''
+LAST 30 MINUTES

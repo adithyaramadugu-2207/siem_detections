@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/vpn-remote-access/sonicwall_sma1000_rest_api_auth_bypass.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1098 | Placement: SIEM Only
+-- Description: sonicwall sma1000 rest api auth bypass
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 20 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "DestinationHost", sourceip, destinationip, username
+FROM events
+WHERE vendor_name = 'SonicWall'
+  AND product_name IMATCHES '.*SMA|1000.*'
+  AND "URL" IMATCHES '.*\/api\/|\.*'
+  AND vendor_name = 'SonicWall'
+LAST 20 MINUTES

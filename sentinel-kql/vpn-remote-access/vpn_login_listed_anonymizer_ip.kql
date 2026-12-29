@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_login_listed_anonymizer_ip.yaral
+// Severity: HIGH | MITRE ATT&CK: T1133 | Placement: SIEM Only
+// Description: vpn login listed anonymizer ip
+
+CommonSecurityLog
+| where (DeviceProduct matches regex @"(?i)GlobalProtect|NetScaler|AnyConnect|FortiGate|Ivanti")
+| where DeviceAction =~ "ALLOW"
+| project TimeGenerated, SrcIpAddr

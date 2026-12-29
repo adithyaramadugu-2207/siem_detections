@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/truncate_auth_log.yaral
+// Severity: HIGH | MITRE ATT&CK: T1685.006 | Placement: SIEM + EDR
+// Description: File utility requests zero length for the active authentication log.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])truncate$.*") and (process.command_line regex "(?i).*\s-s\s*0\s.*") and (process.command_line regex "(?i).*\/var\/log\/auth\.log(\s|$).*")

@@ -1,0 +1,13 @@
+-- Source YARA-L: google-secops-yaral/database-dlp-storage/uniform_sensitive_uploads.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1030 | Placement: SIEM Only
+-- Description: One actor delivers at least twelve distinct equal-sized sensitive parts of the same object to an unmanaged site.
+
+SELECT username, UNIQUECOUNT(product_log_id) AS metric_val
+FROM events
+WHERE "Action" = 'ALLOW'
+  AND sourcebytes >= 65536
+  AND sourcebytes < 1048576
+  AND product_log_id != ''
+GROUP BY username
+HAVING metric_val >= 12
+LAST 10 MINUTES

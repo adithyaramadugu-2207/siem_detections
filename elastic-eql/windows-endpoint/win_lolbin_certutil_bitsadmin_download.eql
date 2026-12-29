@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/win_lolbin_certutil_bitsadmin_download.yaral
+// Severity: HIGH | MITRE ATT&CK: T1105, T1140 | Placement: SIEM + EDR
+// Description: LOLBin Remote Download via Certutil or Bitsadmin
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(certutil|bitsadmin)\.exe$.*") and (process.command_line regex "(?i).*(-urlcache|-decode|\/transfer|http).*")

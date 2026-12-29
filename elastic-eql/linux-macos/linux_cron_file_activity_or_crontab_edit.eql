@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/linux_cron_file_activity_or_crontab_edit.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1053.003 | Placement: SIEM + EDR
+// Description: Cron file activity or a command requesting crontab editing. Verify the resulting state and review the initiating process and user.
+
+// Elastic EQL
+process where (file.path regex "(?i).*^(\/etc\/cron|\/var\/spool\/cron).*") and (process.command_line regex "(?i).*crontab\s+-e.*")

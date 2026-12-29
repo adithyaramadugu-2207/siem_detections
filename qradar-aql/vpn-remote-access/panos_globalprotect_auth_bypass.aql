@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/vpn-remote-access/panos_globalprotect_auth_bypass.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1133 | Placement: SIEM Only
+-- Description: panos globalprotect auth bypass
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 15 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE vendor_name = 'Palo Alto Networks'
+  AND product_name IMATCHES '.*GlobalProtect|PAN-OS.*'
+  AND "Action" = 'ALLOW'
+LAST 15 MINUTES

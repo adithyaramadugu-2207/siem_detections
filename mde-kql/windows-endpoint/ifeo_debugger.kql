@@ -1,0 +1,11 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/ifeo_debugger.yaral
+// Severity: HIGH | MITRE ATT&CK: T1546.012 | Placement: SIEM + EDR
+// Description: Registry console configures a debugger for an image launch.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])reg\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)\s+add\s+")
+| where (ProcessCommandLine matches regex @"(?i)\\Image\s+File\s+Execution\s+Options\\")
+| where (ProcessCommandLine matches regex @"(?i)\/v\s+Debugger")
+| where (ProcessCommandLine matches regex @"(?i)\s+\/d\s+")
+| project TimeGenerated, DeviceName

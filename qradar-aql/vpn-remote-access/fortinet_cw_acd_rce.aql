@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/vpn-remote-access/fortinet_cw_acd_rce.yaral
+-- Severity: CRITICAL | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: fortinet cw acd rce
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 30 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+FROM events
+WHERE vendor_name = 'Fortinet'
+  AND UTF8(payload) IMATCHES '.*cw_acd.*(crash|segmentation|signal|restart|terminated).*'
+  AND direction = 'OUTBOUND'
+LAST 30 MINUTES

@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/email-security/exchange_transport_install.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1505.002 | Placement: SIEM Only
+-- Description: An unexpected administrator registers a transport agent on a protected Exchange server.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "DestinationHost", sourceip, destinationip, username
+FROM events
+WHERE "EventID" = 'Install-TransportAgent'
+  AND "Action" = 'ALLOW'
+LAST 5 MINUTES

@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/virtualization/mass_vm_shutdown.yaral
+// Severity: HIGH | MITRE ATT&CK: T1529 | Placement: SIEM Only
+// Description: One operator powers off five distinct virtual machines.
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-*
+| WHERE (event.code RLIKE "(?i).*(^|[.])VmPoweredOffEvent$.*") AND cloud.account.id != ""
+| STATS metric_val = COUNT_DISTINCT(cloud.account.id) BY user.name, bucket = DATE_TRUNC(10 minutes, @timestamp)
+| WHERE metric_val >= 5

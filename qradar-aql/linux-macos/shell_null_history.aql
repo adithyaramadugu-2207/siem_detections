@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/shell_null_history.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1690 | Placement: SIEM + EDR
+-- Description: Environment utility starts interactive Bash with history directed to the null device.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])env$.*'
+  AND "CommandLine" IMATCHES '.*HISTFILE=\/dev\/null.*'
+  AND "CommandLine" IMATCHES '.*(\s|\/)bash\s.*'
+  AND "CommandLine" IMATCHES '.*\s-i(\s|$).*'
+LAST 5 MINUTES

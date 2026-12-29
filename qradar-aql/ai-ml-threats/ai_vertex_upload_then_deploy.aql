@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/ai-ml-threats/ai_vertex_upload_then_deploy.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: One principal uploads and deploys models in quick succession, check release approval.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 30 MINUTES.
+SELECT username, UNIQUECOUNT(id) AS metric_val
+FROM events
+WHERE "EventID" IMATCHES '.*^(google\.cloud\.aiplatform\.v1(beta1)?\.ModelService\.UploadModel)$.*'
+  AND "EventID" IMATCHES '.*^(google\.cloud\.aiplatform\.v1(beta1)?\.EndpointService\.DeployModel)$.*'
+GROUP BY username
+HAVING metric_val >= 1
+LAST 30 MINUTES

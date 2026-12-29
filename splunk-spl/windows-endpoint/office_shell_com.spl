@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_shell_com.yaral
+// Severity: HIGH | MITRE ATT&CK: T1559.001 | Placement: SIEM + EDR
+// Description: Office starts PowerShell referencing COM shell execution.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])powershell\.exe$") AND match(parent_process, "(?i)\\(winword|excel|powerpnt|outlook)\.exe$") AND match(process, "(?i)New-Object") AND match(process, "(?i)\s+-ComObject\s+") AND match(process, "(?i)Shell\.Application") AND match(process, "(?i)ShellExecute")
+| table _time, dest, *

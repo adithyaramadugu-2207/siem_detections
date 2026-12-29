@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/msiexec_remote_quiet.yaral
+// Severity: HIGH | MITRE ATT&CK: T1218.007 | Placement: SIEM + EDR
+// Description: Windows Installer requests a remote MSI with reduced UI.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])msiexec\.exe$.*") and (process.command_line regex "(?i).*https:\.*") and (process.command_line regex "(?i).*\.msi.*") and (process.command_line regex "(?i).*\/q.*")

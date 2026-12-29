@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/email-security/svg_blob_executable.yaral
+// Severity: HIGH | MITRE ATT&CK: T1027.017 | Placement: SIEM Only
+// Description: An inbound SVG attachment produces a PE download from a locally constructed blob in detonation.
+
+// Elastic KQL
+event.code: "InboundAttachmentDetonation" AND AdditionalExtensions: "image/svg+xml" AND AdditionalExtensions: "blob" AND AdditionalExtensions: "download" AND AdditionalExtensions: "PE" AND file.hash.sha256: /^[0-9a-f]{64}$/

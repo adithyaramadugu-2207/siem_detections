@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/win_mshta_rundll32_regsvr32_proxy_exec.yaral
+// Severity: HIGH | MITRE ATT&CK: T1218.005, T1218.010, T1218.011 | Placement: SIEM + EDR
+// Description: Signed Binary Proxy Execution (mshta/rundll32/regsvr32)
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(mshta|rundll32|regsvr32)\.exe$.*") and (process.command_line regex "(?i).*(http|javascript:|vbscript:|scrobj\.dll|\.sct).*")

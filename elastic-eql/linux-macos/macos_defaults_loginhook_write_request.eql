@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/macos_defaults_loginhook_write_request.yaral
+// Severity: HIGH | MITRE ATT&CK: T1037.002 | Placement: SIEM + EDR
+// Description: The macOS defaults utility requests a LoginHook write for loginwindow. Verify the preference was saved and inspect the referenced script.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])defaults$.*") and (process.command_line regex "(?i).*\s+write\s+.*") and (process.command_line regex "(?i).*com\.apple\.loginwindow.*") and (process.command_line regex "(?i).*\s+LoginHook\s+.*")

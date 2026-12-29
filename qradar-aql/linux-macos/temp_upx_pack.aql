@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/temp_upx_pack.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1027.002 | Placement: SIEM + EDR
+-- Description: UPX requests high compression on a temporary path.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])upx$.*'
+  AND "CommandLine" IMATCHES '.*--best.*'
+  AND "CommandLine" IMATCHES '.*\.*'
+LAST 5 MINUTES

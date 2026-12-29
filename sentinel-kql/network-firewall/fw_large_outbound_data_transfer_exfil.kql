@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/network-firewall/fw_large_outbound_data_transfer_exfil.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: Large Outbound Data Transfer (>500MB Single Session)
+
+CommonSecurityLog
+| where CommunicationDirection =~ "OUTBOUND"
+| where SentBytes > 524288000
+| project TimeGenerated, SrcIpAddr

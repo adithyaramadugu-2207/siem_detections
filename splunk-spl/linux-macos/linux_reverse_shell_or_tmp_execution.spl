@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/linux-macos/linux_reverse_shell_or_tmp_execution.yaral
+// Severity: HIGH | MITRE ATT&CK: T1059.004 | Placement: SIEM + EDR
+// Description: Linux/macOS Reverse Shell or /tmp Execution
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)^\/(tmp|dev\/shm|var\")
+| table _time, dest, *

@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/endpoint-alerts/unexpected_version_library.yaral
+// Severity: HIGH | MITRE ATT&CK: T1574.001 | Placement: SIEM Only
+// Description: An inventoried loader uses an unapproved version.dll from a public or temporary directory.
+
+DeviceProcessEvents
+| where EventID =~ "7"
+| where (FolderPath matches regex @"(?i)\\(Users\\Public|Windows\\Temp|AppData\\Local\\Temp)\\([^\\]+\\)*version\.dll$")
+| where (SHA256 matches regex @"(?i)^[a-f0-9]{64}$")
+| project TimeGenerated, DeviceName

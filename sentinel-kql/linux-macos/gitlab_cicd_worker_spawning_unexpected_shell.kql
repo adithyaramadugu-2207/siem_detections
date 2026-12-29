@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/linux-macos/gitlab_cicd_worker_spawning_unexpected_shell.yaral
+// Severity: HIGH | MITRE ATT&CK: T1059.004 | Placement: SIEM + EDR
+// Description: GitLab service starts a shell or network utility.
+
+DeviceProcessEvents
+| where (InitiatingProcessFolderPath matches regex @"(?i)(gitlab-workhorse|gitaly|puma|gitlab-rails)")
+| where (FolderPath matches regex @"(?i)\/(sh|bash|dash|python3?|curl|wget|nc)$")
+| project TimeGenerated, DeviceName

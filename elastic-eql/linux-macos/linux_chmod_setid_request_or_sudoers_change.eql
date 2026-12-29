@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/linux_chmod_setid_request_or_sudoers_change.yaral
+// Severity: HIGH | MITRE ATT&CK: T1548.001, T1548.003 | Placement: SIEM + EDR
+// Description: Chmod arguments request set-ID permissions or a sudoers file changes. Verify the resulting state and review the initiating process and user.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*\/chmod$.*") and (process.command_line regex "(?i).*(\+s|u\+s|\s4[0-7]{3}\s).*") and (file.path regex "(?i).*^\/etc\/sudoers.*")

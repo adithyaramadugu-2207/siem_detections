@@ -1,0 +1,20 @@
+-- Source YARA-L: google-secops-yaral/web-proxy/proxy_c2_fallback.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1008 | Placement: SIEM Only
+-- Description: A client reaches a second tasking domain after a blocked tasking request for the same campaign.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 5 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "EventID" = 'ProxyCampaignHit'
+  AND AdditionalExtensions = 'high'
+  AND AdditionalExtensions = 'tasking'
+  AND "Action" = 'BLOCK'
+  AND "DestinationHost" != ''
+  AND "EventID" = 'ProxyCampaignHit'
+  AND AdditionalExtensions = 'high'
+  AND AdditionalExtensions = 'tasking'
+  AND "Action" = 'ALLOW'
+  AND "DestinationHost" != ''
+  AND "HTTPStatus" >= 200
+  AND "HTTPStatus" < 300
+LAST 5 MINUTES

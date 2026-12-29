@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/gcp_compute_delete.yaral
+// Severity: HIGH | MITRE ATT&CK: T1578.003 | Placement: SIEM Only
+// Description: One actor requests deletion of five distinct Compute Engine instances.
+
+index=* (sourcetype="aws:cloudtrail" OR sourcetype="azure:aad:audit" OR sourcetype="google:gcp:pubsub:message")
+| where match(signature_id, "(?i)^(v1|beta)\.compute\.instances\.delete$") AND object!=""
+| bin _time span=5m
+| stats dc(object) as metric_val by _time, user
+| where metric_val >= 5

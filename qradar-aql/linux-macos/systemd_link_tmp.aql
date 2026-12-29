@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/systemd_link_tmp.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1543.002 | Placement: SIEM + EDR
+-- Description: Systemd links a service unit from temporary storage.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])systemctl$.*'
+  AND "CommandLine" IMATCHES '.*link .*\/tmp\/.*\.service.*'
+LAST 5 MINUTES

@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/containers-kubernetes/k8s_pod_exec_interactive_shell.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1609 | Placement: SIEM Only
+// Description: Interactive Shell Executed Inside Running Container (kubectl exec)
+
+index=* (sourcetype="aws:cloudtrail" OR sourcetype="azure:aad:audit" OR sourcetype="google:gcp:pubsub:message")
+| where match(product, "(?i)Kubernetes|EKS|GKE|AKS") AND signature_id="pods/exec" AND match(_raw, "(?i)(\/bin\/sh|\/bin\/bash)")
+| table _time, id, *

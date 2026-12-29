@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/database-dlp-storage/storage_mass_writes_secondary_drive.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM + EDR
+// Description: storage mass writes secondary drive
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)^[E-Z]:\\")
+| summarize MetricVal = count() by DeviceName, bin(TimeGenerated, 15m)
+| where MetricVal >= 50

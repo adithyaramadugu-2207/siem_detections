@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/metrics-aggregations/blocked_logins_15_events_ten_accounts.yaral
+// Severity: HIGH | MITRE ATT&CK: T1110.003 | Placement: SIEM Only
+// Description: One IP generates at least 15 blocked logins across ten or more accounts in 15 minutes. Investigate password spraying and shared network sources.
+
+index=*
+| where action="BLOCK"
+| bin _time span=15m
+| stats count as metric_val by _time, src_ip
+| where metric_val >= 15

@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/network-firewall/east_west_scan.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1046 | Placement: SIEM Only
+// Description: A source reaches 25 distinct destinations on management port 5985.
+
+CommonSecurityLog
+| where (DeviceProduct matches regex @"(?i)(Firewall|FortiGate|PAN-OS)")
+| where (AdditionalExtensions matches regex @"(?i)east[- ]west")
+| where DstIpAddr !~ ""
+| summarize MetricVal = dcount(DstIpAddr) by SrcIpAddr, bin(TimeGenerated, 5m)
+| where MetricVal >= 25

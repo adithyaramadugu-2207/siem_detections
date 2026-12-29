@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/ntlm_coercion_tooling_execution.yaral
+// Severity: CRITICAL | MITRE ATT&CK: T1187, T1557.001 | Placement: SIEM + EDR
+// Description: Process arguments reference forced authentication or relay tooling.
+
+DeviceProcessEvents
+| where (ProcessCommandLine matches regex @"(?i)(PetitPotam|SpoolSample|DFSCoerce|ShadowCoerce|ntlmrelayx|krbrelayx)")
+| project TimeGenerated, DeviceName

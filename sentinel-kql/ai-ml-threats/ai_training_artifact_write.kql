@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_training_artifact_write.yaral
+// Severity: HIGH | MITRE ATT&CK: T1565.001 | Placement: SIEM Only
+// Description: An unapproved writer requests a write or deletion in protected S3 training storage.
+
+CommonSecurityLog
+| where Application =~ "s3.amazonaws.com"
+| where (EventID matches regex @"(?i)^(PutObject|CopyObject|DeleteObject)$")
+| project TimeGenerated, AccountName

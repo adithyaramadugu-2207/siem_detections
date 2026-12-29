@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/endpoint-alerts/protected_ptrace_write.yaral
+// Severity: HIGH | MITRE ATT&CK: T1055.008 | Placement: SIEM Only
+// Description: A temporary Linux executable successfully writes into a protected process with ptrace.
+
+DeviceProcessEvents
+| where (InitiatingProcessFolderPath matches regex @"(?i)^\/(tmp|var\/tmp|dev\/shm)\/.+")
+| project TimeGenerated, DeviceName

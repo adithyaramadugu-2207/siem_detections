@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/identity-saas/mfa_or_device_event_with_other_ip_login.yaral
+// Severity: CRITICAL | MITRE ATT&CK: T1556.006 | Placement: SIEM Only
+// Description: MFA or device activity coincides with a successful login from another IP for the same account. The 30-minute window accepts either event order. Check device registration and session history.
+
+SigninLogs
+| where (DeviceProduct matches regex @"(?i)Entra|Okta|Azure AD")
+| where (AdditionalExtensions matches regex @"(?i)(MFA|device.?code|Register device|authenticator)")
+| where (DeviceProduct matches regex @"(?i)Entra|Okta|Office 365|M365")
+| where DeviceAction =~ "ALLOW"
+| project TimeGenerated, TargetUserName

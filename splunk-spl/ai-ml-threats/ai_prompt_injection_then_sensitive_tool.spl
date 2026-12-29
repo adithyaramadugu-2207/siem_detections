@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_prompt_injection_then_sensitive_tool.yaral
+// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: An allowed injection verdict precedes an allowed sensitive MCP tool call for the same actor and agent session.
+
+index=*
+| where action="ALLOW" AND signature_id="tools/call" AND action="ALLOW"
+| bin _time span=5m
+| stats count as event_count values(_raw) as samples by _time, user
+| where event_count >= 2

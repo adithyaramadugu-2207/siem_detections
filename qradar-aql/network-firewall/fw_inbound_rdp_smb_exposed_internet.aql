@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/network-firewall/fw_inbound_rdp_smb_exposed_internet.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1021 | Placement: SIEM Only
+-- Description: Inbound Internet Connection Allowed to RDP/SMB/WinRM
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, destinationip, sourceip, destinationip, username
+FROM flows
+WHERE direction = 'INBOUND'
+  AND "Action" = 'ALLOW'
+  AND sourceip != ''
+  AND INCIDR('10.0.0.0/8', sourceip)
+LAST 15 MINUTES

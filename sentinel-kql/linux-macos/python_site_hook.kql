@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/linux-macos/python_site_hook.yaral
+// Severity: HIGH | MITRE ATT&CK: T1546.018 | Placement: SIEM + EDR
+// Description: A temporary file is copied into the Python site customization module.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])cp$")
+| where (ProcessCommandLine matches regex @"(?i)\s\")
+| where (ProcessCommandLine matches regex @"(?i)\/site-packages\/sitecustomize\.py")
+| project TimeGenerated, DeviceName

@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/office_browser_profiles.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1217 | Placement: SIEM + EDR
+-- Description: Office launches PowerShell referencing Chrome profile directory enumeration.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
+  AND "ParentImage" IMATCHES '.*\\(winword|excel|powerpnt|outlook)\.exe$.*'
+  AND "CommandLine" IMATCHES '.*Get-ChildItem.*'
+  AND "CommandLine" IMATCHES '.*Google\\Chrome\\User\s+Data.*'
+  AND "CommandLine" IMATCHES '.*Profile.*'
+LAST 5 MINUTES

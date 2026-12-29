@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/linux_ssh_authorized_keys_tamper.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1098.004 | Placement: SIEM + EDR
+-- Description: SSH Authorized Keys Modification for Persistence
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "TargetFilename" IMATCHES '.*\.ssh\/authorized_keys$.*'
+LAST 15 MINUTES

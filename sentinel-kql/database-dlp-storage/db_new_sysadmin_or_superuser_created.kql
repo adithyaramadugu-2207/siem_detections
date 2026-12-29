@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/database-dlp-storage/db_new_sysadmin_or_superuser_created.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1136, T1098 | Placement: SIEM Only
+// Description: Database Sysadmin / Superuser Account Created
+
+CommonSecurityLog
+| where (DeviceProduct matches regex @"(?i)SQL Server|Oracle|PostgreSQL|MySQL")
+| where (AdditionalExtensions matches regex @"(?i)(CREATE LOGIN|ALTER ROLE.*sysadmin|GRANT ALL PRIVILEGES|CREATE ROLE.*SUPERUSER)")
+| project TimeGenerated, id

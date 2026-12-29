@@ -1,0 +1,15 @@
+// Source YARA-L: google-secops-yaral/waf-load-balancer/edge_browser_header_mismatch.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1036.012 | Placement: SIEM Only
+// Description: Cloudflare reports automated login traffic with a header order inconsistent with the claimed browser.
+
+CommonSecurityLog
+| where EventID =~ "EdgeRequest"
+| where AdditionalExtensions =~ "login"
+| where AdditionalExtensions =~ "POST"
+| where AdditionalExtensions =~ "1"
+| where AdditionalExtensions =~ "browser_header_order_mismatch"
+| where AdditionalExtensions =~ "false"
+| where product_log_id !~ ""
+| where (product_log_id matches regex @"(?i).+")
+| where (SrcIpAddr matches regex @"(?i).+")
+| project TimeGenerated, SrcIpAddr

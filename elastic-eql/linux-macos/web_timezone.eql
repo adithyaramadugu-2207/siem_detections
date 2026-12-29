@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/web_timezone.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1614 | Placement: SIEM + EDR
+// Description: A web worker directly requests the system time zone using timedatectl.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|\/)timedatectl$.*") and (process.parent.executable regex "(?i).*(^|\/)(nginx|httpd|apache2|php-fpm)$.*") and (process.command_line regex "(?i).* --property=Timezone.*") and (process.command_line regex "(?i).* show.*")

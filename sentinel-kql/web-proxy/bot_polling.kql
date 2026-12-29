@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/web-proxy/bot_polling.yaral
+// Severity: HIGH | MITRE ATT&CK: T1071.001 | Placement: SIEM Only
+// Description: A client repeatedly polls a messaging bot API.
+
+CommonSecurityLog
+| where (RemoteComputerName matches regex @"(?i)^api\.telegram\.org$")
+| where (RequestURL matches regex @"(?i)\/getUpdates(\?|$)")
+| summarize MetricVal = dcount(id) by SrcIpAddr, bin(TimeGenerated, 10m)
+| where MetricVal >= 12

@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/containers-kubernetes/k8s_daemonset_created_for_persistence.yaral
+// Severity: HIGH | MITRE ATT&CK: T1610 | Placement: SIEM Only
+// Description: Kubernetes DaemonSet Created (Cluster-Wide Persistence)
+
+index=* (sourcetype="aws:cloudtrail" OR sourcetype="azure:aad:audit" OR sourcetype="google:gcp:pubsub:message")
+| where match(product, "(?i)Kubernetes|EKS|GKE|AKS") AND match(signature_id, "(?i)create.*daemonsets")
+| table _time, id, *

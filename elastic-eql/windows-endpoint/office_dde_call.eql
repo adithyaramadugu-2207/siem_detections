@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_dde_call.yaral
+// Severity: HIGH | MITRE ATT&CK: T1559.002 | Placement: SIEM + EDR
+// Description: Office launches PowerShell referencing Excel DDE channel initiation and command execution.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*Excel\.Application.*") and (process.command_line regex "(?i).*DDEInitiate.*") and (process.command_line regex "(?i).*DDEExecute.*")

@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/secrets-pam/vault_retrieval.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1555.005 | Placement: SIEM Only
+-- Description: One vault user generates ten password retrieval records.
+
+SELECT username, UNIQUECOUNT(id) AS metric_val
+FROM events
+WHERE UTF8(payload) IMATCHES '.*(retrieve|show|view)(d|ed)? (account )?password.*'
+GROUP BY username
+HAVING metric_val >= 10
+LAST 5 MINUTES

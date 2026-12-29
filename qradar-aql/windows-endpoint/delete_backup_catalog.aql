@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/delete_backup_catalog.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1490 | Placement: SIEM + EDR
+-- Description: Windows backup utility requests catalog deletion.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])wbadmin\.exe$.*'
+  AND "CommandLine" IMATCHES '.*delete.*catalog.*'
+LAST 5 MINUTES

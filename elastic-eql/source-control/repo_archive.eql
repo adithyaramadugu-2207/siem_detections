@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/source-control/repo_archive.yaral
+// Severity: HIGH | MITRE ATT&CK: T1213.003 | Placement: SIEM Only
+// Description: One identity downloads archives of eight repositories.
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-*
+| WHERE event.code == "repo.download_zip" AND cloud.account.id != ""
+| STATS metric_val = COUNT_DISTINCT(cloud.account.id) BY user.name, bucket = DATE_TRUNC(15 minutes, @timestamp)
+| WHERE metric_val >= 8

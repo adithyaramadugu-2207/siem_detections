@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/domain_manager_override.yaral
+// Severity: HIGH | MITRE ATT&CK: T1574.014 | Placement: SIEM + EDR
+// Description: Environment utility persists a machine-wide .NET domain manager assembly override.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])setx\.exe$.*") and (process.command_line regex "(?i).*APPDOMAIN_MANAGER_ASM.*") and (process.command_line regex "(?i).*\s+\/M.*")

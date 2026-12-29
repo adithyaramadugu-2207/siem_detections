@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/network-firewall/shield_dns_reflection.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1498.002 | Placement: SIEM Only
+-- Description: AWS Shield identifies a DNS reflection vector against a protected resource.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, product_log_id, sourceip, destinationip, username
+FROM events
+WHERE "EventID" = 'ShieldAttackVector'
+  AND AdditionalExtensions = 'DNS_REFLECTION'
+  AND product_log_id IMATCHES '.*.+.*'
+  AND vendor_name = 'AWS'
+  AND "ObjectName" IMATCHES '.*^arn:.+.*'
+LAST 5 MINUTES

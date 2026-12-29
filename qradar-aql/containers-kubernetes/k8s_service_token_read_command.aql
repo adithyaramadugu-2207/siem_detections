@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/containers-kubernetes/k8s_service_token_read_command.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1552.001 | Placement: SIEM + EDR
+-- Description: k8s service token read command
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "CommandLine" IMATCHES '.*\b(cat|cp|base64|head|tail)\s+.*\/var\/run\/secrets\/kubernetes\.io\/serviceaccount\/token.*'
+LAST 15 MINUTES

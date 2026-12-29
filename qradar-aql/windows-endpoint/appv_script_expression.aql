@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/appv_script_expression.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1216.002 | Placement: SIEM + EDR
+-- Description: App-V publishing arguments reference PowerShell and a download method.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])SyncAppvPublishingServer\.exe$.*'
+  AND "CommandLine" IMATCHES '.*powershell.*'
+  AND "CommandLine" IMATCHES '.*downloadstring.*'
+LAST 5 MINUTES

@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/network-firewall/appliance_hardware_policy_loss.yaral
+// Severity: HIGH | MITRE ATT&CK: T1600.002 | Placement: SIEM Only
+// Description: An unapproved configuration change disables healthy cryptographic hardware.
+
+// Elastic EQL
+network where event.code == "DevicePolicyAudit" and (product_log_id regex "(?i).*.+.*") and AdditionalExtensions == "crypto_hardware" and AdditionalExtensions == "enabled" and AdditionalExtensions == "disabled" and AdditionalExtensions == "unapproved" and AdditionalExtensions == "healthy" and AdditionalExtensions == "verified"

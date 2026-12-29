@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/custom_document_container.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1560.003 | Placement: SIEM + EDR
+// Description: PowerShell references collecting documents and transforming bytes into a custom binary stream.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])powershell\.exe$") AND match(process, "(?i)Get-ChildItem") AND match(process, "(?i)\*\.docx") AND match(process, "(?i)ReadAllBytes") AND match(process, "(?i)BinaryWriter") AND match(process, "(?i)-bxor") AND match(process, "(?i)Write\(")
+| table _time, dest, *

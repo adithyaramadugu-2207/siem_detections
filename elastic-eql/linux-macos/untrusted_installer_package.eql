@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/untrusted_installer_package.yaral
+// Severity: HIGH | MITRE ATT&CK: T1546.016 | Placement: SIEM + EDR
+// Description: Installer utility requests installation of an untrusted temporary package on the macOS system volume.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])installer$.*") and (process.command_line regex "(?i).*-allowUntrusted.*") and (process.command_line regex "(?i).*\s-pkg\s+\"?(\/private)?\/tmp\/[^\"]*\.pkg\b.*") and (process.command_line regex "(?i).*\s-target\s+\/(\s|$).*")

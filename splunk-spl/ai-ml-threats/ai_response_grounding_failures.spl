@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_response_grounding_failures.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: One application permits five response events that failed grounding checks in ten minutes.
+
+index=*
+| where action="ALLOW"
+| bin _time span=10m
+| stats dc(id) as metric_val by _time, product
+| where metric_val >= 5

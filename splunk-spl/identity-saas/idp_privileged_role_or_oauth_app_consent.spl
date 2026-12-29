@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/identity-saas/idp_privileged_role_or_oauth_app_consent.yaral
+// Severity: HIGH | MITRE ATT&CK: T1098.003 | Placement: SIEM Only
+// Description: Privileged Role Assignment or OAuth App Consent
+
+index=* (sourcetype="okta:*" OR sourcetype="azure:aad:*" OR sourcetype="WinEventLog:Security")
+| where match(product, "(?i)Entra|Azure AD|Okta|Google Workspace") AND match(_raw, "(?i)(Global Administrator|Privileged Role|Add member to role|Consent to application|OAuth2PermissionGrant)")
+| table _time, user, *

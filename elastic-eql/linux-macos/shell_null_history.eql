@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/shell_null_history.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1690 | Placement: SIEM + EDR
+// Description: Environment utility starts interactive Bash with history directed to the null device.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])env$.*") and (process.command_line regex "(?i).*HISTFILE=\/dev\/null.*") and (process.command_line regex "(?i).*(\s|\/)bash\s.*") and (process.command_line regex "(?i).*\s-i(\s|$).*")

@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/apc_memory_markers.yaral
+// Severity: HIGH | MITRE ATT&CK: T1055.004 | Placement: SIEM + EDR
+// Description: PowerShell arguments reference APC queuing together with remote allocation and memory writes.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*QueueUserAPC.*") and (process.command_line regex "(?i).*VirtualAllocEx.*") and (process.command_line regex "(?i).*WriteProcessMemory.*")

@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/email-security/mail_vba_stomping.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1564.007 | Placement: SIEM Only
+// Description: An inbound Office attachment has an olevba VBA Stomping finding.
+
+index=* (sourcetype="fortimail:*" OR sourcetype="o365:reporting:messagetrace" OR sourcetype="proofpoint:*")
+| where product="olevba" AND signature_id="InboundAttachment" AND rule_name="VBA Stomping" AND match(file_hash, "(?i)^[0-9a-f]{64}$")
+| table _time, file_hash, *

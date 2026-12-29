@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/keychain_dump.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1555.001 | Placement: SIEM + EDR
+-- Description: The macOS security utility requests a decrypted keychain dump.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])security$.*'
+  AND "CommandLine" IMATCHES '.*dump-keychain.*'
+  AND "CommandLine" IMATCHES '.* -d.*'
+LAST 5 MINUTES

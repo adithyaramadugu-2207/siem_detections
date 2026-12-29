@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/privileged_applescript_temp.yaral
+// Severity: HIGH | MITRE ATT&CK: T1548.004 | Placement: SIEM + EDR
+// Description: AppleScript requests administrator privileges for a shell action referencing a temporary path.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])osascript$.*") and (process.command_line regex "(?i).*do\s+shell\s+script.*") and (process.command_line regex "(?i).*with\s+administrator\s+privileges.*") and (process.command_line regex "(?i).*\.*")

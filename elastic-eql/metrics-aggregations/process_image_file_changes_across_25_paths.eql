@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/metrics-aggregations/process_image_file_changes_across_25_paths.yaral
+// Severity: CRITICAL | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: One process image on a host changes at least 25 file paths in 30 or more operations in five minutes. Modifications, moves and deletions count together. Multiple instances of the same executable can contribute.
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-endpoint.events.process-*
+| WHERE (process.parent.executable RLIKE "(?i).*(MsMpEng|tiworker|trustedinstaller|svchost|msiexec)\.exe$.*")
+| STATS metric_val = COUNT(*) BY host.name, bucket = DATE_TRUNC(5 minutes, @timestamp)
+| WHERE metric_val >= 30

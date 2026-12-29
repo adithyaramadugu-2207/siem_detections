@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/web_shell_fetch.yaral
+// Severity: HIGH | MITRE ATT&CK: T1059.004 | Placement: SIEM + EDR
+// Description: A web worker launches a shell that references a remote download.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])sh$.*") and (process.parent.executable regex "(?i).*(^|[\\\/])nginx$.*") and (process.command_line regex "(?i).*curl.*http.*")

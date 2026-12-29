@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/temporary_double_fork.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1036.009 | Placement: SIEM + EDR
+// Description: Python references daemonization and subprocess activity in shared memory.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])python3$.*") and (process.command_line regex "(?i).*os\.fork\(.*") and (process.command_line regex "(?i).*os\.setsid\(.*") and (process.command_line regex "(?i).*os\._exit\(.*") and (process.command_line regex "(?i).*\/dev\.*") and (process.command_line regex "(?i).*subprocess.*")

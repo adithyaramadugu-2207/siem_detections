@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/ai-ml-threats/agent_sensitive_delivery.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1700 | Placement: SIEM Only
+-- Description: An allowed injection verdict precedes a completed sensitive agent upload to an external destination.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 10 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE "Action" = 'ALLOW'
+  AND "Action" = 'ALLOW'
+  AND "DestinationHost" != ''
+  AND sourcebytes > 0
+LAST 10 MINUTES

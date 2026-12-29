@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/waf-load-balancer/email_harvest.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1589.002 | Placement: SIEM Only
+// Description: One client requests at least 60 distinct staff email records in five minutes with successful GET responses.
+
+index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
+| where http_method="GET" AND match(url, "(?i)^\/directory\/[a-z0-9_-]+\/email$")
+| bin _time span=5m
+| stats dc(url) as metric_val by _time, src_ip
+| where metric_val >= 60

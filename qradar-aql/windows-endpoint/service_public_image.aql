@@ -1,0 +1,14 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/service_public_image.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1574.011 | Placement: SIEM + EDR
+-- Description: Registry utility arguments reference a service ImagePath update and a public profile executable.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])reg\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\s+add\s+.*'
+  AND "CommandLine" IMATCHES '.*\\CurrentControlSet\\Services.*'
+  AND "CommandLine" IMATCHES '.*\s+\/v\s+ImagePath\s+.*'
+  AND "CommandLine" IMATCHES '.*\s+\/d\s+.*'
+  AND "CommandLine" IMATCHES '.*\\Users\\Public.*'
+  AND "CommandLine" IMATCHES '.*\.exe.*'
+LAST 5 MINUTES

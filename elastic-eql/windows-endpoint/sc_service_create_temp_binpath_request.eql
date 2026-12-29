@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/sc_service_create_temp_binpath_request.yaral
+// Severity: HIGH | MITRE ATT&CK: T1543.003 | Placement: SIEM + EDR
+// Description: Sc.exe requests service creation with a binary path argument containing temp. Confirm service registration and validate the executable path and permissions.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])sc\.exe$.*") and (process.command_line regex "(?i).*create .*binpath.*temp.*")

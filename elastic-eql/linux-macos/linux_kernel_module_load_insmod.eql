@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/linux_kernel_module_load_insmod.yaral
+// Severity: HIGH | MITRE ATT&CK: T1547.006 | Placement: SIEM + EDR
+// Description: Linux Kernel Module Load via insmod or modprobe
+
+// Elastic EQL
+process where (process.executable regex "(?i).*\/(insmod|modprobe)$.*") and (process.command_line regex "(?i).*\/(tmp|var\/tmp|dev\/shm|home)\/.*\.ko.*")

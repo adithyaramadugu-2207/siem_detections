@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/xdg_autostart_copy.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1547.013 | Placement: SIEM + EDR
+-- Description: Linux copy references temporary storage and an XDG autostart entry.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])cp$.*'
+  AND "CommandLine" IMATCHES '.*\.*'
+  AND "CommandLine" IMATCHES '.*\.desktop.*'
+  AND "CommandLine" IMATCHES '.*\/\.config\/autostart.*'
+LAST 5 MINUTES

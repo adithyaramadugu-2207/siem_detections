@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/email-security/email_oauth_mail_read_app_authorized.yaral
+-- Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: Third-Party OAuth App Granted Mail.Read / Mail.Send
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE product_name IMATCHES '.*Entra|Office 365|Google Workspace.*'
+  AND UTF8(payload) IMATCHES '.*(Mail\.Read|Mail\.Send|https:\/\/mail\.google\.com).*'
+LAST 15 MINUTES

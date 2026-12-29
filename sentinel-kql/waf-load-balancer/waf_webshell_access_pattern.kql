@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/waf-load-balancer/waf_webshell_access_pattern.yaral
+// Severity: HIGH | MITRE ATT&CK: T1505.003 | Placement: SIEM Only
+// Description: WAF/Load Balancer Request to Suspicious Webshell URI
+
+CommonSecurityLog
+| where (RequestURL matches regex @"(?i)\.(aspx|php|jsp)\?(cmd|exec|pass|shell)=")
+| project TimeGenerated, SrcIpAddr

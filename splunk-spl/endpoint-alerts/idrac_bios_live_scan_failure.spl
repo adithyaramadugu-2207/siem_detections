@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/endpoint-alerts/idrac_bios_live_scan_failure.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1542.001 | Placement: SIEM Only
+// Description: An out-of-band BIOS live scan reports an integrity mismatch after a clean scan without an approved update.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where signature_id="BiosLiveScan" AND search("complete") AND search("mismatch") AND search("pass") AND search("unapproved") AND match(dest, "(?i).+")
+| table _time, dest, *

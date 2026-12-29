@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/windows_recovery_or_backup_removal_commands.yaral
+// Severity: CRITICAL | MITRE ATT&CK: T1490 | Placement: SIEM + EDR
+// Description: Command line requests shadow copy or backup catalog deletion or a BCDEdit recovery disable operation. Check command results and whether recovery options changed.
+
+DeviceProcessEvents
+| where (ProcessCommandLine matches regex @"(?i)(vssadmin.*delete.*shadows|wmic.*shadowcopy.*delete|wbadmin.*delete.*catalog|bcdedit.*recoveryenabled.*no)")
+| project TimeGenerated, DeviceName

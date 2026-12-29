@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/resdev_endpoint_tool_acquisition_public_repo.yaral
+// Severity: HIGH | MITRE ATT&CK: T1105 | Placement: SIEM + EDR
+// Description: Command line references a public repository download.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(git|curl|wget|powershell|pwsh|certutil)(\.exe)?$") AND match(process, "(?i)(raw\.githubusercontent\.com|gist\.githubusercontent\.com|pastebin\.com\/raw|github\.com\/.*\/releases\/download)")
+| table _time, dest, *

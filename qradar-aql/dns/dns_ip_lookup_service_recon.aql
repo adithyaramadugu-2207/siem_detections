@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/dns/dns_ip_lookup_service_recon.yaral
+-- Severity: LOW | MITRE ATT&CK: T1016.001 | Placement: SIEM Only
+-- Description: External IP Discovery via DNS/HTTP Check Services
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+FROM events
+WHERE "DNSQuery" IMATCHES '.*(icanhazip\.com|ifconfig\.me|api\.ipify\.org|checkip\.amazonaws\.com|myip\.opendns\.com).*'
+LAST 15 MINUTES

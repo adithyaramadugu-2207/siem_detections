@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_service_start.yaral
+// Severity: HIGH | MITRE ATT&CK: T1569.002 | Placement: SIEM + EDR
+// Description: Office directly starts the service control utility with a start request.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])sc\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*\s+start\s+.*")

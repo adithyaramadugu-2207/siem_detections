@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/identity-saas/idp_mfa_method_removed_or_disabled.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1556.006 | Placement: SIEM Only
+-- Description: MFA Method Removed or Disabled for User Account
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE product_name IMATCHES '.*Entra|Azure AD|Okta|Duo.*'
+  AND UTF8(payload) IMATCHES '.*(Disable.*MFA|Delete.*authentication method|Remove.*factor|MFA disabled).*'
+LAST 15 MINUTES

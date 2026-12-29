@@ -1,0 +1,14 @@
+// Source YARA-L: google-secops-yaral/identity-saas/voice_support_code_request.yaral
+// Severity: HIGH | MITRE ATT&CK: T1598.004 | Placement: SIEM Only
+// Description: An employee reports an inbound caller claiming IT support requested a verification code and the real support team denies the call.
+
+SigninLogs
+| where EventID =~ "VerifiedCallReport"
+| where AdditionalExtensions =~ "inbound"
+| where AdditionalExtensions =~ "answered"
+| where AdditionalExtensions =~ "IT_support"
+| where AdditionalExtensions =~ "verification_code"
+| where AdditionalExtensions =~ "denied"
+| where AdditionalExtensions =~ "false"
+| where (product_log_id matches regex @"(?i).+")
+| project TimeGenerated, product_log_id

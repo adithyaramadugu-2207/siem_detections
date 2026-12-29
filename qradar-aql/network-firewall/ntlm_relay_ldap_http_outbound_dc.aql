@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/network-firewall/ntlm_relay_ldap_http_outbound_dc.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: Repeated domain controller connections to HTTP or SMB ports.
+
+SELECT sourceip, COUNT(*) AS metric_val
+FROM flows
+WHERE LOGSOURCENAME(logsourceid) IMATCHES '.*(^dc|dc0|adfs).*'
+GROUP BY sourceip
+HAVING metric_val >= 3
+LAST 10 MINUTES

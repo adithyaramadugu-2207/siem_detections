@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/ai-ml-threats/ai_bedrock_agent_tool_change.yaral
+-- Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: An actor outside the approved publisher list requests creation or modification of a Bedrock agent action group.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE application = 'bedrock.amazonaws.com'
+  AND "EventID" IMATCHES '.*^(CreateAgentActionGroup|UpdateAgentActionGroup)$.*'
+LAST 10 MINUTES

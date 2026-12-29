@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/dns/dns_external_doh_resolver_bypass.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: DNS-over-HTTPS (DoH) Resolver Query Bypassing Corporate DNS
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+FROM events
+WHERE "DNSQuery" IMATCHES '.*(dns\.google|cloudflare-dns\.com|dns\.quad9\.net|mozilla\.cloudflare-dns\.com).*'
+LAST 15 MINUTES

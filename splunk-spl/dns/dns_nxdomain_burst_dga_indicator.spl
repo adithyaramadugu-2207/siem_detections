@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/dns/dns_nxdomain_burst_dga_indicator.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1568.002 | Placement: SIEM Only
+// Description: High-Volume NXDOMAIN Responses (DGA Beacon)
+
+index=* (sourcetype="stream:dns" OR sourcetype="infoblox:dns" OR sourcetype="WinEventLog:Sysmon")
+| bin _time span=15m
+| stats count as metric_val by _time, src_ip
+| where metric_val >= 25

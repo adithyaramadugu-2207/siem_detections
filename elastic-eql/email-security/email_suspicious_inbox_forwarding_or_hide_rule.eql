@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/email-security/email_suspicious_inbox_forwarding_or_hide_rule.yaral
+// Severity: HIGH | MITRE ATT&CK: T1114.003, T1564.008 | Placement: SIEM Only
+// Description: Detects inbox rule creation that forwards mail externally or hides/deletes messages (M365/Exchange/GWS).
+
+// Elastic KQL
+observer.product: /Office 365|M365|Exchange|Google Workspace|Gmail/ AND event.code: /(New-InboxRule|Set-InboxRule|Set-Mailbox|create_filter|forwarding)/ AND message: /(ForwardTo|RedirectTo|DeleteMessage|MoveToFolder.*RSS|MarkAsRead)/

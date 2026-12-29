@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/identity-saas/servicenow_url_markers_with_host_changes.yaral
+-- Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: ServiceNow URL markers coincide with user, group or settings changes on the same host. The 15-minute correlation links the host. Check whether the HTTP client caused the change.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 15 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+FROM events
+WHERE "URL" IMATCHES '.*(sys\.scripts\.do|\/api\/now\/|Glide|reflection).*'
+  AND product_name IMATCHES '.*ServiceNow.*'
+LAST 15 MINUTES

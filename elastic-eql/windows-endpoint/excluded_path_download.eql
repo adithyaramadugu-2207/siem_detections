@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/excluded_path_download.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1564.012 | Placement: SIEM + EDR
+// Description: PowerShell combines Defender path exclusion discovery with an executable download request.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*Get\-MpPreference.*") and (process.command_line regex "(?i).*ExclusionPath.*") and (process.command_line regex "(?i).*Invoke\-WebRequest.*") and (process.command_line regex "(?i).*\-OutFile.*") and (process.command_line regex "(?i).*\.exe.*")

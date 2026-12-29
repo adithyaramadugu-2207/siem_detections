@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/web_package_list.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1518 | Placement: SIEM + EDR
+// Description: A web worker directly launches dpkg with a package listing argument.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|\/)dpkg$.*") and (process.parent.executable regex "(?i).*(^|\/)(nginx|httpd|apache2|php-fpm)$.*") and (process.command_line regex "(?i).* --list.*")

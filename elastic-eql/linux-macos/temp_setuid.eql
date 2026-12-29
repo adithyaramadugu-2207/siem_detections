@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/temp_setuid.yaral
+// Severity: HIGH | MITRE ATT&CK: T1222.002 | Placement: SIEM + EDR
+// Description: Chmod requests a set-user-ID bit on a temporary file.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])chmod$.*") and (process.command_line regex "(?i).*\s+u\+s\s+.*") and (process.command_line regex "(?i).*\.*")

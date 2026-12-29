@@ -1,0 +1,11 @@
+// Source YARA-L: google-secops-yaral/linux-macos/privacy_database_update.yaral
+// Severity: HIGH | MITRE ATT&CK: T1548.006 | Placement: SIEM + EDR
+// Description: SQLite utility attempts to update an authorization decision in a macOS privacy database.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])sqlite3$")
+| where (ProcessCommandLine matches regex @"(?i)com\.apple\.TCC\/TCC\.db")
+| where (ProcessCommandLine matches regex @"(?i)update\s+access")
+| where (ProcessCommandLine matches regex @"(?i)auth_value")
+| where (ProcessCommandLine matches regex @"(?i)kTCCService")
+| project TimeGenerated, DeviceName

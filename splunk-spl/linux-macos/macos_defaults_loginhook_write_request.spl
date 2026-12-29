@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/linux-macos/macos_defaults_loginhook_write_request.yaral
+// Severity: HIGH | MITRE ATT&CK: T1037.002 | Placement: SIEM + EDR
+// Description: The macOS defaults utility requests a LoginHook write for loginwindow. Verify the preference was saved and inspect the referenced script.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])defaults$") AND match(process, "(?i)\s+write\s+") AND match(process, "(?i)com\.apple\.loginwindow") AND match(process, "(?i)\s+LoginHook\s+")
+| table _time, dest, *

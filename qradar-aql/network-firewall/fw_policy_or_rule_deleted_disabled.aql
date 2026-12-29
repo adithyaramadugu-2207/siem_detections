@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/network-firewall/fw_policy_or_rule_deleted_disabled.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1686 | Placement: SIEM Only
+-- Description: Firewall Security Policy Disabled or Deleted
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM flows
+WHERE UTF8(payload) IMATCHES '.*(policy.*delete|rule.*disable|any-any.*allow|nat.*modify).*'
+LAST 15 MINUTES

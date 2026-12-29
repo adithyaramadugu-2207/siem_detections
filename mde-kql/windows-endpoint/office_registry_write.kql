@@ -1,0 +1,11 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_registry_write.yaral
+// Severity: HIGH | MITRE ATT&CK: T1112 | Placement: SIEM + EDR
+// Description: Office requests a startup registry write with explicit value data.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])reg\.exe$")
+| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)\s+add\s+")
+| where (ProcessCommandLine matches regex @"(?i)\\CurrentVersion\\Run")
+| where (ProcessCommandLine matches regex @"(?i)\s+\/d\s+")
+| project TimeGenerated, DeviceName

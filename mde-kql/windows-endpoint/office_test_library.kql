@@ -1,0 +1,11 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_test_library.yaral
+// Severity: HIGH | MITRE ATT&CK: T1137.002 | Placement: SIEM + EDR
+// Description: Registry console assigns a DLL under the Office test performance key.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])reg\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)\s+add\s+")
+| where (ProcessCommandLine matches regex @"(?i)\s+\/d\s+")
+| where (ProcessCommandLine matches regex @"(?i)\\Microsoft\\Office\s+test\\Special\\Perf")
+| where (ProcessCommandLine matches regex @"(?i)\.dll\b")
+| project TimeGenerated, DeviceName

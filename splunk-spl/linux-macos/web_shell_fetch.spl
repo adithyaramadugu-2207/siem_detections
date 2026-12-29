@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/linux-macos/web_shell_fetch.yaral
+// Severity: HIGH | MITRE ATT&CK: T1059.004 | Placement: SIEM + EDR
+// Description: A web worker launches a shell that references a remote download.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])sh$") AND match(parent_process, "(?i)(^|[\\\/])nginx$") AND match(process, "(?i)curl.*http")
+| table _time, dest, *

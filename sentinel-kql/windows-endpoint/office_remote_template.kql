@@ -1,0 +1,11 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_remote_template.yaral
+// Severity: HIGH | MITRE ATT&CK: T1221 | Placement: SIEM + EDR
+// Description: Office starts PowerShell referencing a remote Word document template.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
+| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)Word\.Application")
+| where (ProcessCommandLine matches regex @"(?i)AttachedTemplate")
+| where (ProcessCommandLine matches regex @"(?i)https:\")
+| project TimeGenerated, DeviceName

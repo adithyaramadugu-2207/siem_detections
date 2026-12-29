@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/public_path_prepend.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1574.007 | Placement: SIEM + EDR
+-- Description: Environment utility places a public user subdirectory first in the machine search path.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])setx\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\sPATH\s+"?C:\\Users\\Public\\[^;"]+;.*'
+  AND "CommandLine" IMATCHES '.*C:\\Users\\Public.*'
+  AND "CommandLine" IMATCHES '.*\s+\/M.*'
+LAST 5 MINUTES

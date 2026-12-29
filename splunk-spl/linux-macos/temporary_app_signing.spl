@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/linux-macos/temporary_app_signing.yaral
+// Severity: HIGH | MITRE ATT&CK: T1553.002 | Placement: SIEM + EDR
+// Description: Code signing utility requests replacement of an application signature in temporary storage using a Developer ID.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])codesign$") AND match(process, "(?i)--force") AND match(process, "(?i)--sign") AND match(process, "(?i)Developer\s+ID\s+Application:") AND match(process, "(?i)\/tmp\/[^\"]*\.app(\s|\"|$)")
+| table _time, dest, *

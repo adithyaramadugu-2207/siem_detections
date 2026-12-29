@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/plist_login_rewrite.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1647 | Placement: SIEM + EDR
+-- Description: PlistBuddy changes program arguments in a launch agent definition.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])PlistBuddy$.*'
+  AND "CommandLine" IMATCHES '.*\s+-c\s+.*'
+  AND "CommandLine" IMATCHES '.*Set\s+:ProgramArguments.*'
+  AND "CommandLine" IMATCHES '.*\.plist.*'
+LAST 5 MINUTES

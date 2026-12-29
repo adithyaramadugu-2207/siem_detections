@@ -1,0 +1,12 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/domain_bound_decryption.yaral
+// Severity: HIGH | MITRE ATT&CK: T1480.001 | Placement: SIEM + EDR
+// Description: PowerShell references the user domain alongside key derivation and in-memory assembly loading.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)\x24env:USERDOMAIN")
+| where (ProcessCommandLine matches regex @"(?i)Rfc2898DeriveBytes")
+| where (ProcessCommandLine matches regex @"(?i)CreateDecryptor")
+| where (ProcessCommandLine matches regex @"(?i)TransformFinalBlock")
+| where (ProcessCommandLine matches regex @"(?i)Assembly\]::Load")
+| project TimeGenerated, DeviceName

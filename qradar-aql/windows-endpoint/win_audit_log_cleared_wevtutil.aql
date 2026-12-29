@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/win_audit_log_cleared_wevtutil.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1685.005 | Placement: SIEM + EDR
+-- Description: Windows Security/System Event Log Cleared
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "CommandLine" IMATCHES '.*(wevtutil\s+cl|Clear-EventLog|Remove-EventLog).*'
+  AND "EventID" = '1102'
+LAST 15 MINUTES

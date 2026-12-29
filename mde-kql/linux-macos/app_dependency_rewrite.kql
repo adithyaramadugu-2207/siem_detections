@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/linux-macos/app_dependency_rewrite.yaral
+// Severity: HIGH | MITRE ATT&CK: T1554 | Placement: SIEM + EDR
+// Description: An installed macOS application is referenced in a dependency rewrite from an rpath library to temporary storage.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])install_name_tool$")
+| where (ProcessCommandLine matches regex @"(?i)\.dylib\s+\")
+| where (ProcessCommandLine matches regex @"(?i)\")
+| where (ProcessCommandLine matches regex @"(?i)\.app\/Contents\")
+| project TimeGenerated, DeviceName

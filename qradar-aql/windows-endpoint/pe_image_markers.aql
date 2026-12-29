@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/pe_image_markers.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1055.002 | Placement: SIEM + EDR
+-- Description: PowerShell references PE header handling alongside remote memory and thread operations.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
+  AND "CommandLine" IMATCHES '.*IMAGE_NT_HEADERS.*'
+  AND "CommandLine" IMATCHES '.*VirtualAllocEx.*'
+  AND "CommandLine" IMATCHES '.*::WriteProcessMemory\(.*'
+  AND "CommandLine" IMATCHES '.*CreateRemoteThread.*'
+LAST 5 MINUTES

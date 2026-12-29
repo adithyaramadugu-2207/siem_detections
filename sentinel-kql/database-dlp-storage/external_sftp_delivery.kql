@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/database-dlp-storage/external_sftp_delivery.yaral
+// Severity: HIGH | MITRE ATT&CK: T1048.002 | Placement: SIEM Only
+// Description: An unmanaged destination receives a sensitive SFTP upload through a verified public-key exchange.
+
+CommonSecurityLog
+| where DeviceAction =~ "ALLOW"
+| where CommunicationDirection =~ "OUTBOUND"
+| where SentBytes >= 1048576
+| project TimeGenerated, RemoteComputerName

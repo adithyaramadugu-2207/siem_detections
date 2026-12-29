@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/network-firewall/appliance_key_policy_regression.yaral
+// Severity: HIGH | MITRE ATT&CK: T1600.001 | Placement: SIEM Only
+// Description: A network appliance activates an unapproved key strength policy below its baseline.
+
+// Elastic EQL
+network where event.code == "DevicePolicyAudit" and (product_log_id regex "(?i).*.+.*") and AdditionalExtensions == "key_strength" and AdditionalExtensions == "compliant" and AdditionalExtensions == "below_policy" and AdditionalExtensions == "unapproved" and AdditionalExtensions == "verified"

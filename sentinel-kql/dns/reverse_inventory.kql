@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/dns/reverse_inventory.yaral
+// Severity: LOW | MITRE ATT&CK: T1590.005 | Placement: SIEM Only
+// Description: One requester probes at least 128 distinct IPv4 reverse names on one authoritative server in five minutes.
+
+DnsEvents
+| where (Name matches regex @"(?i)^([0-9]{1,3}\.){4}in-addr\.arpa\.?$")
+| summarize MetricVal = dcount(Name) by SrcIpAddr, bin(TimeGenerated, 5m)
+| where MetricVal >= 128

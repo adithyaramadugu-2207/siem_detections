@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/identity-saas/exchange_hybrid_shared_sp_entra_pivot.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1098.003 | Placement: SIEM Only
+-- Description: Exchange hybrid service principal signs in and changes cloud roles or permissions. Investigate as partial evidence. Check approved hybrid provisioning and confirm the affected role, grantee and operation result.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 30 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE product_name IMATCHES '.*Entra|Azure AD.*'
+  AND product_name IMATCHES '.*Entra|Azure AD|M365.*'
+  AND "EventID" IMATCHES '.*^(Add member to role|Add app role assignment to service principal|Add delegated permission grant|Consent to application)$.*'
+LAST 30 MINUTES

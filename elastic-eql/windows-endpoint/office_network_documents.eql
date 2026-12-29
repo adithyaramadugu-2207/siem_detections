@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_network_documents.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1039 | Placement: SIEM + EDR
+// Description: Office references recursive text file discovery and reads on an administrative share.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*Get-ChildItem.*") and (process.command_line regex "(?i).*\\C\$\\Users.*") and (process.command_line regex "(?i).*-Recurse.*") and (process.command_line regex "(?i).*\*\.txt.*") and (process.command_line regex "(?i).*Get-Content.*")

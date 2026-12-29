@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/vpn-remote-access/cisco_fmc_auth_bypass_rce.yaral
+// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: cisco fmc auth bypass rce
+
+CommonSecurityLog
+| where DeviceVendor =~ "Cisco"
+| where (DeviceProduct matches regex @"(?i)Firepower|FMC|Secure Firewall Management Center")
+| where CommunicationDirection =~ "OUTBOUND"
+| project TimeGenerated, RemoteComputerName

@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/firewall_all_off.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1686.003 | Placement: SIEM + EDR
+-- Description: Netsh requests disabling all Windows firewall profiles.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])netsh\.exe$.*'
+  AND "CommandLine" IMATCHES '.*advfirewall.*'
+  AND "CommandLine" IMATCHES '.*allprofiles.*'
+  AND "CommandLine" IMATCHES '.*state off.*'
+LAST 5 MINUTES

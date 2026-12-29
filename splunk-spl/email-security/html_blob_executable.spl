@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/email-security/html_blob_executable.yaral
+// Severity: HIGH | MITRE ATT&CK: T1027.006 | Placement: SIEM Only
+// Description: An inbound HTML attachment produces a PE download from a locally constructed blob in detonation.
+
+index=* (sourcetype="fortimail:*" OR sourcetype="o365:reporting:messagetrace" OR sourcetype="proofpoint:*")
+| where signature_id="InboundAttachmentDetonation" AND search("text/html") AND search("blob") AND search("download") AND search("PE") AND match(file_hash, "(?i)^[0-9a-f]{64}$")
+| table _time, file_hash, *

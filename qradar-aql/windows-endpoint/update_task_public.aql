@@ -1,0 +1,13 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/update_task_public.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1036.004 | Placement: SIEM + EDR
+-- Description: Scheduled task creation references WindowsUpdate and a public profile path.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])schtasks\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\/create.*'
+  AND "CommandLine" IMATCHES '.*\/tn\s+.*'
+  AND "CommandLine" IMATCHES '.*WindowsUpdate.*'
+  AND "CommandLine" IMATCHES '.*\/tr\s+.*'
+  AND "CommandLine" IMATCHES '.*\\Users\\Public.*'
+LAST 5 MINUTES

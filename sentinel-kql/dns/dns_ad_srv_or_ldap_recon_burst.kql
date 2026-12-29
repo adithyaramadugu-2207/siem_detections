@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/dns/dns_ad_srv_or_ldap_recon_burst.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1018 | Placement: SIEM Only
+// Description: Internal AD SRV / _ldap / _kerberos DNS Enumeration Burst
+
+DnsEvents
+| where (Name matches regex @"(?i)(_ldap\._tcp|_kerberos\._tcp|_gc\._tcp)")
+| summarize MetricVal = count() by SrcIpAddr, bin(TimeGenerated, 15m)
+| where MetricVal >= 25

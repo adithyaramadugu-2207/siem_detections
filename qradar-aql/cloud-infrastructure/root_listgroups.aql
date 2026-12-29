@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/cloud-infrastructure/root_listgroups.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1069.003 | Placement: SIEM Only
+-- Description: AWS root identity requests IAM ListGroups.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE application = 'iam.amazonaws.com'
+  AND "EventID" = 'ListGroups'
+  AND username IMATCHES '.*^arn:aws:iam::[0-9]{12}:root$.*'
+LAST 5 MINUTES

@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_wifi_profiles.yaral
+// Severity: LOW | MITRE ATT&CK: T1016.002 | Placement: SIEM + EDR
+// Description: Office starts saved wireless profile enumeration.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])netsh\.exe$")
+| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)wlan\s+show\s+profiles")
+| project TimeGenerated, DeviceName

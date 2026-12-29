@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/vpn-remote-access/checkpoint_gateway_markers_with_outbound_traffic.yaral
+-- Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: Check Point gateway or Mobile Access log markers coincide with outbound traffic. A matching description and an outbound connection share an IP within 20 minutes. Verify the destination and administrative context.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 20 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+FROM events
+WHERE vendor_name = 'Check Point'
+  AND product_name IMATCHES '.*Gaia|Mobile Access|Security Gateway.*'
+  AND UTF8(payload) IMATCHES '.*(dynamic_server|dynamic_socket|Mobile Access|TSGA|TSProxy|clish).*'
+  AND direction = 'OUTBOUND'
+LAST 20 MINUTES

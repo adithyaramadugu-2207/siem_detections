@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/downloaded_console.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1218.014 | Placement: SIEM + EDR
+// Description: Management console receives a downloaded snap-in document.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])mmc\.exe$.*") and (process.command_line regex "(?i).*\\Downloads\\.*") and (process.command_line regex "(?i).*\.msc.*")

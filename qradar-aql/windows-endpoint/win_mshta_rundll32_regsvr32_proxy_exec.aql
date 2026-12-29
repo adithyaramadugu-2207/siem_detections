@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/win_mshta_rundll32_regsvr32_proxy_exec.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1218.005, T1218.010, T1218.011 | Placement: SIEM + EDR
+-- Description: Signed Binary Proxy Execution (mshta/rundll32/regsvr32)
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(mshta|rundll32|regsvr32)\.exe$.*'
+  AND "CommandLine" IMATCHES '.*(http|javascript:|vbscript:|scrobj\.dll|\.sct).*'
+LAST 15 MINUTES

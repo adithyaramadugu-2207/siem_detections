@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/windows_blf_write_and_system_shell.yaral
+// Severity: HIGH | MITRE ATT&CK: T1068 | Placement: SIEM + EDR
+// Description: windows blf write and system shell
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)\\(Users|Temp|ProgramData)\\.*\.blf$")
+| where (AccountName matches regex @"(?i)SYSTEM")
+| where (AccountName matches regex @"(?i)SYSTEM")
+| where (FolderPath matches regex @"(?i)(cmd|powershell|pwsh|rundll32|regsvr32)\.exe$")
+| project TimeGenerated, DeviceName

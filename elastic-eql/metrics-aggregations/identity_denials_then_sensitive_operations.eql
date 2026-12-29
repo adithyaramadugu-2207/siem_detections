@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/metrics-aggregations/identity_denials_then_sensitive_operations.yaral
+// Severity: CRITICAL | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: One identity has five or more denials followed by at least two distinct allowed sensitive operations. The window is ten minutes. Confirm agent ownership and review access to secrets, roles, policies or pod execution.
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-*
+| WHERE event.outcome == "BLOCK" AND event.outcome == "ALLOW" AND (event.code RLIKE "(?i).*(AssumeRole|GetSecretValue|CreateRole|AttachPolicy|SetIamPolicy|pods\/exec).*")
+| STATS metric_val = COUNT(*) BY user.name, bucket = DATE_TRUNC(10 minutes, @timestamp)
+| WHERE metric_val >= 5

@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/cloud-infrastructure/resdev_cloud_unapproved_public_cert_issuance.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: Cloud certificate request or import.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE vendor_name IMATCHES '.*Amazon|Microsoft|Google.*'
+  AND "EventID" IMATCHES '.*(RequestCertificate|ImportCertificate|CertificateCreate|CreateCertificate).*'
+LAST 30 MINUTES

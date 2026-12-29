@@ -1,0 +1,15 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/user_com_library.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1546.015 | Placement: SIEM + EDR
+-- Description: A user COM registration points to a library in a public user folder.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])reg\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\s+add\s+.*'
+  AND "CommandLine" IMATCHES '.*HKCU\\Software\\Classes\\CLSID.*'
+  AND "CommandLine" IMATCHES '.*\\InprocServer32.*'
+  AND "CommandLine" IMATCHES '.*\s+\/ve\s+.*'
+  AND "CommandLine" IMATCHES '.*\s+\/d\s+.*'
+  AND "CommandLine" IMATCHES '.*\\Users\\Public\\.*'
+  AND "CommandLine" IMATCHES '.*\.dll\b.*'
+LAST 5 MINUTES

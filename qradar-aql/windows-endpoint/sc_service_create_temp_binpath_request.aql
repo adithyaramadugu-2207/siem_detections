@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/sc_service_create_temp_binpath_request.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1543.003 | Placement: SIEM + EDR
+-- Description: Sc.exe requests service creation with a binary path argument containing temp. Confirm service registration and validate the executable path and permissions.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])sc\.exe$.*'
+  AND "CommandLine" IMATCHES '.*create .*binpath.*temp.*'
+LAST 5 MINUTES

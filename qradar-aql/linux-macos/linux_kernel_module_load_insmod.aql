@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/linux_kernel_module_load_insmod.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1547.006 | Placement: SIEM + EDR
+-- Description: Linux Kernel Module Load via insmod or modprobe
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*\/(insmod|modprobe)$.*'
+  AND "CommandLine" IMATCHES '.*\/(tmp|var\/tmp|dev\/shm|home)\/.*\.ko.*'
+LAST 15 MINUTES

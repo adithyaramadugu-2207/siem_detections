@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/identity-saas/suspicious_voice_call_then_quick_assist.yaral
+// Severity: HIGH | MITRE ATT&CK: T1566.004 | Placement: SIEM Only
+// Description: An employee launches Quick Assist shortly after answering an external voice call flagged for impersonation.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where dest!="" AND match(process_path, "(?i)(^|[\\\/])quickassist\.exe$")
+| bin _time span=15m
+| stats count as event_count values(_raw) as samples by _time, target_user
+| where event_count >= 2

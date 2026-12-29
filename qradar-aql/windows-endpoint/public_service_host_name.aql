@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/public_service_host_name.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1036.005 | Placement: SIEM + EDR
+-- Description: A copy command references a system service host name under the public profile.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])cmd\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\s+copy\s+.*'
+  AND "CommandLine" IMATCHES '.*\\Users\\Public\\svchost\.exe.*'
+LAST 5 MINUTES

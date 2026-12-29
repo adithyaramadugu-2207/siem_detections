@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/identity-saas/atlassian_token_creation_then_exports_or_searches.yaral
+// Severity: HIGH | MITRE ATT&CK: T1213 | Placement: SIEM Only
+// Description: Atlassian token creation event precedes at least ten export or search events for the same user. Check whether the new token was used during the 30-minute window.
+
+index=* (sourcetype="okta:*" OR sourcetype="azure:aad:*" OR sourcetype="WinEventLog:Security")
+| where match(product, "(?i)Atlassian|Jira|Confluence") AND match(_raw, "(?i)(api_token_created|create.*token)") AND match(product, "(?i)Atlassian|Jira|Confluence") AND match(signature_id, "(?i)(space_exported|issue_exported|search_rest_api)")
+| bin _time span=30m
+| stats dc(id) as metric_val by _time, user
+| where metric_val >= 10

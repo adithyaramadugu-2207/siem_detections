@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_appliance_crash_followed_by_egress.yaral
+// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: VPN Appliance Daemon Crash Followed by Outbound Egress
+
+CommonSecurityLog
+| where (DeviceProduct matches regex @"(?i)GlobalProtect|NetScaler|ASA|FTD|FortiOS|Ivanti")
+| where (AdditionalExtensions matches regex @"(?i)(crash|traceback|segmentation|core dump|reload)")
+| where CommunicationDirection =~ "OUTBOUND"
+| project TimeGenerated, SrcIpAddr

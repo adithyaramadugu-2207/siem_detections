@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/profiler_public_library.yaral
+// Severity: HIGH | MITRE ATT&CK: T1574.012 | Placement: SIEM + EDR
+// Description: A persistent CLR profiler path references a library in a public directory.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])setx\.exe$.*") and (process.command_line regex "(?i).*\s+COR_PROFILER_PATH\s+.*") and (process.command_line regex "(?i).*\\Users\\Public.*") and (process.command_line regex "(?i).*\.dll\b.*")

@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/zero_width_decode.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1027.018 | Placement: SIEM + EDR
+-- Description: PowerShell references two zero width characters alongside decoding and dynamic execution.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\[char\]0x200B.*'
+  AND "CommandLine" IMATCHES '.*\[char\]0x200C.*'
+  AND "CommandLine" IMATCHES '.*FromBase64String.*'
+  AND "CommandLine" IMATCHES '.*Invoke\-Expression.*'
+LAST 5 MINUTES

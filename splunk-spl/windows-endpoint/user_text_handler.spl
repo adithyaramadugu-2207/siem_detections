@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/user_text_handler.yaral
+// Severity: HIGH | MITRE ATT&CK: T1546.001 | Placement: SIEM + EDR
+// Description: A per-user text file open handler redirects to PowerShell.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])reg\.exe$") AND match(process, "(?i)\s+add\s+") AND match(process, "(?i)HKCU\\Software\\Classes\\txtfile\\shell\\open\\command") AND match(process, "(?i)\s+\/ve\s+") AND match(process, "(?i)\s+\/d\s+") AND match(process, "(?i)powershell\.exe")
+| table _time, dest, *

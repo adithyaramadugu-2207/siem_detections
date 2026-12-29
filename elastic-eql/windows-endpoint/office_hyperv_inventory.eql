@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_hyperv_inventory.yaral
+// Severity: LOW | MITRE ATT&CK: T1673 | Placement: SIEM + EDR
+// Description: Office references Hyper-V machine state enumeration.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*Get-VM\s+.*") and (process.command_line regex "(?i).*Select-Object.*") and (process.command_line regex "(?i).*State.*")

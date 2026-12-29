@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/git_global_hooks.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1546 | Placement: SIEM + EDR
+-- Description: Git references a global hooks directory under /tmp in a configuration command.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|\/)git$.*'
+  AND "CommandLine" IMATCHES '.* --global .*'
+  AND "CommandLine" IMATCHES '.* config .*'
+  AND "CommandLine" IMATCHES '.* core\.hooksPath \.*'
+LAST 5 MINUTES

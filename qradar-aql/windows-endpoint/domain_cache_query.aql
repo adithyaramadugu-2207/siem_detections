@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/domain_cache_query.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1003.005 | Placement: SIEM + EDR
+-- Description: Registry console requests a numbered cached domain logon value.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])reg\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\s+query\s+.*'
+  AND "CommandLine" IMATCHES '.*\\SECURITY\\Cache"?\s.*'
+  AND "CommandLine" IMATCHES '.*\/v\s+"?NL\$[0-9]+"?(\s|$).*'
+LAST 5 MINUTES

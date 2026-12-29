@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/veeam_or_iis_shell_or_recovery_deletion.yaral
+// Severity: CRITICAL | MITRE ATT&CK: T1490 | Placement: SIEM + EDR
+// Description: veeam or iis shell or recovery deletion
+
+DeviceProcessEvents
+| where (InitiatingProcessFolderPath matches regex @"(?i)(w3wp|Veeam)")
+| where (FolderPath matches regex @"(?i)(cmd|powershell|pwsh|vssadmin|wbadmin)\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)(vssadmin.*delete\s+shadows|wbadmin\s+delete\s+catalog|sc\s+stop\s+Veeam)")
+| project TimeGenerated, DeviceName

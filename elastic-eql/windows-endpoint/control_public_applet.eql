@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/control_public_applet.yaral
+// Severity: HIGH | MITRE ATT&CK: T1218.002 | Placement: SIEM + EDR
+// Description: Control Panel opens an applet from a public profile.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])control\.exe$.*") and (process.command_line regex "(?i).*\\Users\\Public\\.*") and (process.command_line regex "(?i).*\.cpl.*")

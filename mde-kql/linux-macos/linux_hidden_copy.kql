@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/linux-macos/linux_hidden_copy.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1564.001 | Placement: SIEM + EDR
+// Description: Copy arguments reference shared memory and a hidden temporary path.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])cp$")
+| where (ProcessCommandLine matches regex @"(?i)\/dev\")
+| where (ProcessCommandLine matches regex @"(?i)\/tmp\/\.")
+| project TimeGenerated, DeviceName

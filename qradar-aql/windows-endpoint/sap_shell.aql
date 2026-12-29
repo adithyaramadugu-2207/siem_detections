@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/sap_shell.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1059.003 | Placement: SIEM + EDR
+-- Description: SAP starts a command interpreter referencing PowerShell.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])cmd\.exe$.*'
+  AND "ParentImage" IMATCHES '.*(^|[\\\/])sapstartsrv\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\/c.*powershell.*'
+LAST 5 MINUTES

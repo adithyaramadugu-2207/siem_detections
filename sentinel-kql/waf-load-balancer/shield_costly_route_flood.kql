@@ -1,0 +1,14 @@
+// Source YARA-L: google-secops-yaral/waf-load-balancer/shield_costly_route_flood.yaral
+// Severity: HIGH | MITRE ATT&CK: T1499.003 | Placement: SIEM Only
+// Description: A Shield request flood coincides with a surge on a costly route and application worker saturation.
+
+CommonSecurityLog
+| where EventID =~ "ShieldAttackVector"
+| where AdditionalExtensions =~ "REQUEST_FLOOD"
+| where AdditionalExtensions =~ "high"
+| where AdditionalExtensions =~ "surge"
+| where AdditionalExtensions =~ "saturated"
+| where (product_log_id matches regex @"(?i).+")
+| where DeviceVendor =~ "AWS"
+| where (ObjectName matches regex @"(?i)^arn:.+")
+| project TimeGenerated, product_log_id

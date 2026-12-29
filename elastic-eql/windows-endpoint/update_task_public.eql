@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/update_task_public.yaral
+// Severity: HIGH | MITRE ATT&CK: T1036.004 | Placement: SIEM + EDR
+// Description: Scheduled task creation references WindowsUpdate and a public profile path.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])schtasks\.exe$.*") and (process.command_line regex "(?i).*\/create.*") and (process.command_line regex "(?i).*\/tn\s+.*") and (process.command_line regex "(?i).*WindowsUpdate.*") and (process.command_line regex "(?i).*\/tr\s+.*") and (process.command_line regex "(?i).*\\Users\\Public.*")

@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/word_template_replace.yaral
+// Severity: HIGH | MITRE ATT&CK: T1137.001 | Placement: SIEM + EDR
+// Description: PowerShell references Downloads and requests a forced overwrite of the default Word template.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])powershell\.exe$") AND match(process, "(?i)Copy-Item") AND match(process, "(?i)\\Downloads") AND match(process, "(?i)-Destination\s+[^;]*\\Microsoft\\Templates\\Normal\.dotm\b") AND match(process, "(?i)\\Microsoft\\Templates\\Normal\.dotm") AND match(process, "(?i)-Force")
+| table _time, dest, *

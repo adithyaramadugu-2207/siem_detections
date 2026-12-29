@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/linux-macos/timer_from_temp.yaral
+// Severity: HIGH | MITRE ATT&CK: T1053.006 | Placement: SIEM + EDR
+// Description: Systemd enables a timer unit from a temporary location.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])systemctl$") AND match(process, "(?i)\s+enable\s+") AND match(process, "(?i)\") AND match(process, "(?i)\.timer\b")
+| table _time, dest, *

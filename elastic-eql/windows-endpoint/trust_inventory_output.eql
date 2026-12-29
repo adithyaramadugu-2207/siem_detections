@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/trust_inventory_output.yaral
+// Severity: LOW | MITRE ATT&CK: T1482 | Placement: SIEM + EDR
+// Description: NLTest requests a comprehensive domain trust listing.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])nltest\.exe$.*") and (process.command_line regex "(?i).*\/domain_trusts.*") and (process.command_line regex "(?i).*\/all_trusts.*")

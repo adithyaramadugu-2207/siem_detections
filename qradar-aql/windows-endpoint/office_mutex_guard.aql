@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/office_mutex_guard.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1480.002 | Placement: SIEM + EDR
+-- Description: Office launches PowerShell referencing an existing mutex and an exit path.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
+  AND "ParentImage" IMATCHES '.*\\(winword|excel|powerpnt|outlook)\.exe$.*'
+  AND "CommandLine" IMATCHES '.*Threading\.Mutex.*'
+  AND "CommandLine" IMATCHES '.*OpenExisting.*'
+  AND "CommandLine" IMATCHES '.*exit.*'
+LAST 5 MINUTES

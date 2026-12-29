@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/root_listgroups.yaral
+// Severity: HIGH | MITRE ATT&CK: T1069.003 | Placement: SIEM Only
+// Description: AWS root identity requests IAM ListGroups.
+
+AWSCloudTrail
+| where Application =~ "iam.amazonaws.com"
+| where EventID =~ "ListGroups"
+| where (AccountName matches regex @"(?i)^arn:aws:iam::[0-9]{12}:root$")
+| project TimeGenerated, AccountName

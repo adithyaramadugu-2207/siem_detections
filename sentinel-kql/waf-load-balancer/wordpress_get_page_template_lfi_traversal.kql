@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/waf-load-balancer/wordpress_get_page_template_lfi_traversal.yaral
+// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
+// Description: PHP traversal in a WordPress pagename request returns HTTP 200 or 302. Investigate as partial evidence. Check scanner schedules and inspect response content. Redirects and custom error pages can match.
+
+CommonSecurityLog
+| where (RequestURL matches regex @"(?i)(^|[?&])pagename=[^&#]*(%252e%252e|%2e%2e|\.\.)[^&#]*\.php")
+| project TimeGenerated, SrcIpAddr

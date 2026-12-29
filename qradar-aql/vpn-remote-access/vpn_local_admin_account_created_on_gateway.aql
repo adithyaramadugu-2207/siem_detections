@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_local_admin_account_created_on_gateway.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1136.001 | Placement: SIEM Only
+-- Description: Local Admin Account Created on VPN/Edge Appliance
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "DestinationHost", sourceip, destinationip, username
+FROM flows
+WHERE product_name IMATCHES '.*GlobalProtect|NetScaler|ASA|FortiOS|Ivanti|FMC.*'
+LAST 15 MINUTES

@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/bits_shell_notify.yaral
+// Severity: HIGH | MITRE ATT&CK: T1197 | Placement: SIEM + EDR
+// Description: BITS job notification configured to launch PowerShell.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])bitsadmin\.exe$.*") and (process.command_line regex "(?i).*\/setnotifycmdline.*") and (process.command_line regex "(?i).*\bpowershell\.exe\b.*")

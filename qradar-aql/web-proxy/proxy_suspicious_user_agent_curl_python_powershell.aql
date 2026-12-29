@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/web-proxy/proxy_suspicious_user_agent_curl_python_powershell.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: Anomalous Automated User-Agent (curl/python/PowerShell) Outbound
+
+SELECT sourceip, COUNT(*) AS metric_val
+FROM events
+WHERE user_agent IMATCHES '.*(curl\/|python-requests|Go-http-client|WindowsPowerShell).*'
+GROUP BY sourceip
+HAVING metric_val >= 30
+LAST 15 MINUTES

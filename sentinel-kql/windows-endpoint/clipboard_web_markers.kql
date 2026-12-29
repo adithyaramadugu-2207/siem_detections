@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/clipboard_web_markers.yaral
+// Severity: HIGH | MITRE ATT&CK: T1115 | Placement: SIEM + EDR
+// Description: PowerShell references clipboard access and a web request body.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)Get-Clipboard")
+| where (ProcessCommandLine matches regex @"(?i)Invoke-RestMethod")
+| where (ProcessCommandLine matches regex @"(?i)-Body")
+| project TimeGenerated, DeviceName

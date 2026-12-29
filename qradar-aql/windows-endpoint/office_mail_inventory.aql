@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/office_mail_inventory.yaral
+-- Severity: LOW | MITRE ATT&CK: T1087.003 | Placement: SIEM + EDR
+-- Description: Office invokes an unrestricted mailbox enumeration query.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
+  AND "ParentImage" IMATCHES '.*\\(winword|excel|powerpnt|outlook)\.exe$.*'
+  AND "CommandLine" IMATCHES '.*Get-Mailbox.*'
+  AND "CommandLine" IMATCHES '.*ResultSize\s+Unlimited.*'
+LAST 5 MINUTES

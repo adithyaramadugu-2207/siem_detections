@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/ai-ml-threats/ai_coordinated_multi_plane_orchestration.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1098.003 | Placement: SIEM + EDR
+-- Description: An identity group change, a cloud IAM change and a shell running IAM commands share an actor.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 5 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE product_name IMATCHES '.*Entra|Okta|Ping.*'
+  AND "EventID" IMATCHES '.*(^|\.)(AttachRolePolicy|PutRolePolicy|SetIamPolicy)$.*'
+  AND "Image" IMATCHES '.*(^|[\\\/])(powershell|pwsh|cmd|bash|sh)(\.exe)?$.*'
+  AND "CommandLine" IMATCHES '.*(aws\s+iam|az\s+ad|gcloud\s+iam|Connect-MgGraph).*'
+LAST 5 MINUTES

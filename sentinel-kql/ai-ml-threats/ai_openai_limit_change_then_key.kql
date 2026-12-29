@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_openai_limit_change_then_key.yaral
+// Severity: HIGH | MITRE ATT&CK: T1098.001 | Placement: SIEM Only
+// Description: An OpenAI actor changes or removes a rate limit then creates an API key.
+
+CommonSecurityLog
+| where (summary matches regex @"(?i)^(rate_limit\.(updated|deleted))$")
+| where (summary matches regex @"(?i)^(api_key\.created)$")
+| summarize MetricVal = dcount(id) by AccountName, bin(TimeGenerated, 15m)
+| where MetricVal >= 1

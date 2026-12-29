@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/waf-load-balancer/waf_scanner_user_agent_burst.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1595.002 | Placement: SIEM Only
+// Description: Automated Vulnerability Scanner User-Agent Burst (Nuclei/Nikto)
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-network_traffic.http*
+| WHERE (user_agent RLIKE "(?i).*(nuclei|nikto|gobuster|ffuf|dirbuster|masscan).*")
+| STATS metric_val = COUNT(*) BY source.ip, bucket = DATE_TRUNC(15 minutes, @timestamp)
+| WHERE metric_val >= 10

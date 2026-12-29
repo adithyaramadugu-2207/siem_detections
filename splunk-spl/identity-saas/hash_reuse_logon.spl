@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/identity-saas/hash_reuse_logon.yaral
+// Severity: HIGH | MITRE ATT&CK: T1550.002 | Placement: SIEM Only
+// Description: An identity sensor flags pass-the-hash activity matching a successful NTLM network logon.
+
+index=wineventlog sourcetype="WinEventLog:Security"
+| where signature_id="4624" AND search("LogonType=3 AuthenticationPackage=NTLM")
+| table _time, target_user, *

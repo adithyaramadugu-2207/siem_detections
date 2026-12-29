@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/email-security/exchange_multi_mailbox.yaral
+// Severity: HIGH | MITRE ATT&CK: T1114.002 | Placement: SIEM Only
+// Description: One Exchange actor accesses five distinct mailboxes in fifteen minutes.
+
+EmailEvents
+| where EventID =~ "MailItemsAccessed"
+| where TargetUserName !~ ""
+| summarize MetricVal = dcount(TargetUserName) by AccountName, bin(TimeGenerated, 15m)
+| where MetricVal >= 5

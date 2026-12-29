@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/database-dlp-storage/storage_mass_writes_secondary_drive.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM + EDR
+// Description: storage mass writes secondary drive
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-*
+| WHERE (file.path RLIKE "(?i).*^[E-Z]:\\.*")
+| STATS metric_val = COUNT(*) BY host.name, bucket = DATE_TRUNC(15 minutes, @timestamp)
+| WHERE metric_val >= 50

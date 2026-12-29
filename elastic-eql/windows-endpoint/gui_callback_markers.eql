@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/gui_callback_markers.yaral
+// Severity: HIGH | MITRE ATT&CK: T1574.013 | Placement: SIEM + EDR
+// Description: PowerShell references a kernel callback table, remote memory writing and window messaging together.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*KernelCallbackTable.*") and (process.command_line regex "(?i).*::WriteProcessMemory\(.*") and (process.command_line regex "(?i).*WM_COPYDATA.*") and (process.command_line regex "(?i).*SendMessage.*")

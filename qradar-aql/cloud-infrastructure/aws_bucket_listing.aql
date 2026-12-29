@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/cloud-infrastructure/aws_bucket_listing.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1619 | Placement: SIEM Only
+-- Description: A caller requests object listings across ten S3 buckets.
+
+SELECT username, UNIQUECOUNT("ObjectName") AS metric_val
+FROM events
+WHERE application = 's3.amazonaws.com'
+  AND "EventID" IMATCHES '.*^(ListObjects|ListObjectsV2)$.*'
+  AND "ObjectName" != ''
+GROUP BY username
+HAVING metric_val >= 10
+LAST 5 MINUTES

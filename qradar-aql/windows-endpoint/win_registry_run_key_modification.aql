@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/win_registry_run_key_modification.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1547.001 | Placement: SIEM + EDR
+-- Description: Registry Run / RunOnce Persistence Modification
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE registry_key IMATCHES '.*\\Software\\Microsoft\\Windows\\CurrentVersion\\(Run|RunOnce)$.*'
+LAST 15 MINUTES

@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/securitycenter_inventory.yaral
+-- Severity: LOW | MITRE ATT&CK: T1518.001 | Placement: SIEM + EDR
+-- Description: WMIC requests security product display names from Security Center.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])wmic\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\/namespace:.*'
+  AND "CommandLine" IMATCHES '.*SecurityCenter2.*'
+  AND "CommandLine" IMATCHES '.*AntiVirusProduct.*'
+  AND "CommandLine" IMATCHES '.*displayName.*'
+LAST 5 MINUTES

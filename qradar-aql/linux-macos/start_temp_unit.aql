@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/start_temp_unit.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1569.003 | Placement: SIEM + EDR
+-- Description: Systemctl requests immediate enablement of a temporary service unit.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])systemctl$.*'
+  AND "CommandLine" IMATCHES '.*\s+enable\s+.*'
+  AND "CommandLine" IMATCHES '.*--now.*'
+  AND "CommandLine" IMATCHES '.*\.*'
+  AND "CommandLine" IMATCHES '.*\.service.*'
+LAST 5 MINUTES

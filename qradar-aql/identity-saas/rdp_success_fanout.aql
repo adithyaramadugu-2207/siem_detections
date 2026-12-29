@@ -1,0 +1,13 @@
+-- Source YARA-L: google-secops-yaral/identity-saas/rdp_success_fanout.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1021.001 | Placement: SIEM Only
+-- Description: One account and IP establish remote interactive logons to four Windows hosts.
+
+SELECT username, UNIQUECOUNT("DestinationHost") AS metric_val
+FROM events
+WHERE "EventID" = '4624'
+  AND UTF8(payload) IMATCHES '.*\bLogonType\s*[:=]\s*10\b.*'
+  AND sourceip != '-'
+  AND "DestinationHost" != ''
+GROUP BY username
+HAVING metric_val >= 4
+LAST 10 MINUTES

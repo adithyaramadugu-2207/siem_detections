@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/web-proxy/webhook_upload.yaral
+// Severity: HIGH | MITRE ATT&CK: T1567.004 | Placement: SIEM Only
+// Description: An allowed outbound Discord webhook POST sends at least one MiB and receives a success status.
+
+// Elastic EQL
+network where network.direction == "OUTBOUND" and (destination.domain regex "(?i).*^(discord|discordapp)\.com$.*") and (url.full regex "(?i).*^[^?#]*\/api\/(v[0-9]+\.*") and http.request.method == "POST" and http.response.status_code >= 200 and http.response.status_code < 300 and event.outcome == "ALLOW" and source.bytes >= 1048576

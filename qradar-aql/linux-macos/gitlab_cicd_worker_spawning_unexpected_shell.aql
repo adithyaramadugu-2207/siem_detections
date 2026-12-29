@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/gitlab_cicd_worker_spawning_unexpected_shell.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1059.004 | Placement: SIEM + EDR
+-- Description: GitLab service starts a shell or network utility.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "ParentImage" IMATCHES '.*(gitlab-workhorse|gitaly|puma|gitlab-rails).*'
+  AND "Image" IMATCHES '.*\/(sh|bash|dash|python3?|curl|wget|nc)$.*'
+LAST 10 MINUTES

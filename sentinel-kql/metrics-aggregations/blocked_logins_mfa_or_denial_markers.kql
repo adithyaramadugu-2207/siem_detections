@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/metrics-aggregations/blocked_logins_mfa_or_denial_markers.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: One account has eight or more blocked logins with MFA, prompt, denial or timeout text in 15 minutes. Verify the authentication factor before attributing push fatigue.
+
+CommonSecurityLog
+| where (DeviceProduct matches regex @"(?i)Entra|Azure AD|Okta|Duo")
+| where DeviceAction =~ "BLOCK"
+| where (description matches regex @"(?i)(MFA|push|prompt|denied|timeout)")
+| summarize MetricVal = count() by TargetUserName, bin(TimeGenerated, 15m)
+| where MetricVal >= 8

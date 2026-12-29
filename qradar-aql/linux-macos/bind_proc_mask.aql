@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/bind_proc_mask.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1564.013 | Placement: SIEM + EDR
+-- Description: Bind mount references the null device and a procfs path.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])mount$.*'
+  AND "CommandLine" IMATCHES '.*--bind.*'
+  AND "CommandLine" IMATCHES '.*\/dev\/null.*'
+  AND "CommandLine" IMATCHES '.*\.*'
+LAST 5 MINUTES

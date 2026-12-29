@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_identity_details.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1033 | Placement: SIEM + EDR
+// Description: Office requests detailed current identity and group information.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])whoami\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*\s+\/all.*")

@@ -1,0 +1,15 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/archive_to_removable.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1052.001 | Placement: SIEM + EDR
+// Description: PowerShell combines USB disk and partition discovery with an archive copy request.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)Get\-Disk")
+| where (ProcessCommandLine matches regex @"(?i)BusType")
+| where (ProcessCommandLine matches regex @"(?i)USB")
+| where (ProcessCommandLine matches regex @"(?i)Get\-Partition")
+| where (ProcessCommandLine matches regex @"(?i)DriveLetter")
+| where (ProcessCommandLine matches regex @"(?i)Copy\-Item")
+| where (ProcessCommandLine matches regex @"(?i)\*\.zip")
+| where (ProcessCommandLine matches regex @"(?i)\-Destination")
+| project TimeGenerated, DeviceName

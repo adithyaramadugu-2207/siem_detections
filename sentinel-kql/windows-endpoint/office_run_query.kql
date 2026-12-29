@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_run_query.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1012 | Placement: SIEM + EDR
+// Description: Office queries startup registry entries.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])reg\.exe$")
+| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)\s+query\s+")
+| where (ProcessCommandLine matches regex @"(?i)\\CurrentVersion\\Run")
+| project TimeGenerated, DeviceName

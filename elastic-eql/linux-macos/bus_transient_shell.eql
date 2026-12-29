@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/bus_transient_shell.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1559 | Placement: SIEM + EDR
+// Description: A D-Bus transient unit request references a shell.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|\/)busctl$.*") and (process.command_line regex "(?i).* call .*") and (process.command_line regex "(?i).*org\.freedesktop\.systemd1\.Manager.*") and (process.command_line regex "(?i).*StartTransientUnit.*") and (process.command_line regex "(?i).*\/bin\/sh.*")

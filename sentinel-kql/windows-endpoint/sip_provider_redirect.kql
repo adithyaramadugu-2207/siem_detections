@@ -1,0 +1,13 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/sip_provider_redirect.yaral
+// Severity: HIGH | MITRE ATT&CK: T1553.003 | Placement: SIEM + EDR
+// Description: Registry console assigns a signature retrieval provider to a public user path.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])reg\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)\s+add\s+")
+| where (ProcessCommandLine matches regex @"(?i)\\Cryptography\\OID\\EncodingType\s+0\\CryptSIPDllGetSignedDataMsg")
+| where (ProcessCommandLine matches regex @"(?i)\/v\s+Dll")
+| where (ProcessCommandLine matches regex @"(?i)\s+\/d\s+")
+| where (ProcessCommandLine matches regex @"(?i)\\Users\\Public")
+| where (ProcessCommandLine matches regex @"(?i)\.dll\b")
+| project TimeGenerated, DeviceName

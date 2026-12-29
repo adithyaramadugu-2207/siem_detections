@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/containers-kubernetes/cluster_inventory.yaral
+// Severity: LOW | MITRE ATT&CK: T1613 | Placement: SIEM Only
+// Description: One unexpected principal lists pods, nodes and namespaces across a cluster in five minutes.
+
+CommonSecurityLog
+| where EventID =~ "list"
+| where DeviceAction =~ "ALLOW"
+| where (RequestURL matches regex @"(?i)^\/api\/v1\/(nodes|pods|namespaces)$")
+| summarize MetricVal = dcount(RequestURL) by AccountName, bin(TimeGenerated, 5m)
+| where MetricVal = 3

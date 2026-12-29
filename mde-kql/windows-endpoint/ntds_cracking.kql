@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/ntds_cracking.yaral
+// Severity: HIGH | MITRE ATT&CK: T1110.002 | Placement: SIEM + EDR
+// Description: Hashcat requests an NTLM dictionary attack with an NTDS-named input.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])hashcat\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)\s+-m\s+1000\s+")
+| where (ProcessCommandLine matches regex @"(?i)\s+-a\s+0\s+")
+| where (ProcessCommandLine matches regex @"(?i)\.ntds")
+| project TimeGenerated, DeviceName

@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/outlook_remote_homepage.yaral
+// Severity: HIGH | MITRE ATT&CK: T1137.004 | Placement: SIEM + EDR
+// Description: Registry utility assigns an HTTP home page to the Outlook Inbox.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])reg\.exe$.*") and (process.command_line regex "(?i).*\s+add\s+.*") and (process.command_line regex "(?i).*\\Microsoft\\Office.*") and (process.command_line regex "(?i).*\\Outlook\\WebView\\Inbox.*") and (process.command_line regex "(?i).*\/v\s+URL\s.*") and (process.command_line regex "(?i).*\/d\s+\"?http:\/\/[^\/\s\"]+.*")

@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/trust_inventory_output.yaral
+-- Severity: LOW | MITRE ATT&CK: T1482 | Placement: SIEM + EDR
+-- Description: NLTest requests a comprehensive domain trust listing.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])nltest\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\/domain_trusts.*'
+  AND "CommandLine" IMATCHES '.*\/all_trusts.*'
+LAST 5 MINUTES

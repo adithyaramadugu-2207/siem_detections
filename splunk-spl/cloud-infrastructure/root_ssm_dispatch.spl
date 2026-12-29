@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/root_ssm_dispatch.yaral
+// Severity: HIGH | MITRE ATT&CK: T1072 | Placement: SIEM Only
+// Description: The AWS root identity requests command dispatch through Systems Manager.
+
+index=* (sourcetype="aws:cloudtrail" OR sourcetype="azure:aad:audit" OR sourcetype="google:gcp:pubsub:message")
+| where app="ssm.amazonaws.com" AND signature_id="SendCommand" AND match(user, "(?i)^arn:aws:iam::[0-9]{12}:root$")
+| table _time, user, *

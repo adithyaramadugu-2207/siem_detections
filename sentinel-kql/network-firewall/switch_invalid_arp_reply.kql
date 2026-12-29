@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/network-firewall/switch_invalid_arp_reply.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1557.002 | Placement: SIEM Only
+// Description: Dynamic ARP inspection rejects a reply that conflicts with the switch binding database.
+
+CommonSecurityLog
+| where DeviceVendor =~ "Cisco"
+| where EventID =~ "SW_DAI-4-DHCP_SNOOPING_DENY"
+| where AdditionalExtensions !~ ""
+| where (AdditionalExtensions matches regex @"(?i)Invalid\s+ARPs\s+\(Rep\)")
+| project TimeGenerated, DeviceName

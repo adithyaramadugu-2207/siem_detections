@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/legacy_powershell_encoded.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1689 | Placement: SIEM + EDR
+// Description: PowerShell requests version two alongside hidden encoded execution.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*-Version 2.*") and (process.command_line regex "(?i).*-EncodedCommand.*") and (process.command_line regex "(?i).*-WindowStyle Hidden.*")

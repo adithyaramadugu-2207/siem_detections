@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_vertex_upload_then_deploy.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: One principal uploads and deploys models in quick succession, check release approval.
+
+index=*
+| where match(signature_id, "(?i)^(google\.cloud\.aiplatform\.v1(beta1)?\.ModelService\.UploadModel)$") AND match(signature_id, "(?i)^(google\.cloud\.aiplatform\.v1(beta1)?\.EndpointService\.DeployModel)$")
+| bin _time span=30m
+| stats dc(id) as metric_val by _time, user
+| where metric_val >= 1

@@ -1,0 +1,13 @@
+// Source YARA-L: google-secops-yaral/email-security/mutating_mail_payload.yaral
+// Severity: HIGH | MITRE ATT&CK: T1027.014 | Placement: SIEM Only
+// Description: Delivered variants change executable code while preserving a malicious execution trace.
+
+EmailEvents
+| where EventID =~ "AttachmentCluster"
+| where (product_log_id matches regex @"(?i).+")
+| where AdditionalExtensions =~ "malicious"
+| where AdditionalExtensions =~ "equivalent"
+| where AdditionalExtensions =~ "executable_code"
+| where (AdditionalExtensions matches regex @"(?i)^([3-9]|[1-9][0-9]+)$")
+| where (AdditionalExtensions matches regex @"(?i)^([2-9]|[1-9][0-9]+)$")
+| project TimeGenerated, product_log_id

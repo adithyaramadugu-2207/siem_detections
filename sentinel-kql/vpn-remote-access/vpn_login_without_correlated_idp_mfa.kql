@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_login_without_correlated_idp_mfa.yaral
+// Severity: HIGH | MITRE ATT&CK: T1133 | Placement: SIEM Only
+// Description: VPN Session Login Lacking Correlated IdP MFA/SSO
+
+CommonSecurityLog
+| where (DeviceProduct matches regex @"(?i)GlobalProtect|NetScaler|AnyConnect|FortiGate|Ivanti|SMA")
+| where DeviceAction =~ "ALLOW"
+| project TimeGenerated, AccountName

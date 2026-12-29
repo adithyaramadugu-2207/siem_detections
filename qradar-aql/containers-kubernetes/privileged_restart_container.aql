@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/containers-kubernetes/privileged_restart_container.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1543.005 | Placement: SIEM + EDR
+-- Description: Container CLI requests a privileged auto-restarting container with the host root mounted.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])docker$.*'
+  AND "CommandLine" IMATCHES '.*\s+run\s+.*'
+  AND "CommandLine" IMATCHES '.*--restart=always.*'
+  AND "CommandLine" IMATCHES '.*--privileged.*'
+  AND "CommandLine" IMATCHES '.*\s(-v\s+|--volume=)\.*'
+LAST 5 MINUTES

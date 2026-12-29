@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/vpn-remote-access/barracuda_esg_cmd_injection.yaral
+-- Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: barracuda esg cmd injection
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 20 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+FROM events
+WHERE vendor_name = 'Barracuda'
+  AND product_name IMATCHES '.*Email Security Gateway|ESG.*'
+  AND direction = 'OUTBOUND'
+LAST 20 MINUTES

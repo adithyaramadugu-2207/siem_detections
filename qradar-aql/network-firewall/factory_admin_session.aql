@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/network-firewall/factory_admin_session.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1078.001 | Placement: SIEM Only
+-- Description: A verified factory administrator signs in remotely to a production appliance.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "DestinationHost", sourceip, destinationip, username
+FROM flows
+WHERE "Action" = 'ALLOW'
+LAST 5 MINUTES

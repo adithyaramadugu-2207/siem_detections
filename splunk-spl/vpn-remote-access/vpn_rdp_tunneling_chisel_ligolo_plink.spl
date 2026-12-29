@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_rdp_tunneling_chisel_ligolo_plink.yaral
+// Severity: HIGH | MITRE ATT&CK: T1572 | Placement: SIEM + EDR
+// Description: Unauthorized Tunneling Tooling (Chisel/Ligolo/Plink/Ngrok)
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(chisel|ligolo|plink|ngrok|frpc)(\.exe)?$")
+| table _time, dest, *

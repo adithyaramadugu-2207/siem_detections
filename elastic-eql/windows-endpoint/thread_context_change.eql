@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/thread_context_change.yaral
+// Severity: HIGH | MITRE ATT&CK: T1055.003 | Placement: SIEM + EDR
+// Description: PowerShell references a thread context change with suspension, remote memory writing and resumption.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*SuspendThread.*") and (process.command_line regex "(?i).*::SetThreadContext\(.*") and (process.command_line regex "(?i).*ResumeThread.*") and (process.command_line regex "(?i).*WriteProcessMemory.*")

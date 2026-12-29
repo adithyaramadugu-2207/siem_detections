@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/untrusted_installer_package.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1546.016 | Placement: SIEM + EDR
+-- Description: Installer utility requests installation of an untrusted temporary package on the macOS system volume.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])installer$.*'
+  AND "CommandLine" IMATCHES '.*-allowUntrusted.*'
+  AND "CommandLine" IMATCHES '.*\s-pkg\s+"?(\/private)?\/tmp\/[^"]*\.pkg\b.*'
+  AND "CommandLine" IMATCHES '.*\s-target\s+\/(\s|$).*'
+LAST 5 MINUTES

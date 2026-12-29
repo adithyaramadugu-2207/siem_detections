@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/rmm_unattended.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1219.002 | Placement: SIEM + EDR
+-- Description: AnyDesk installation requests automatic startup.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])anydesk\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\-\-install.*\-\-start\-with\-win.*'
+LAST 5 MINUTES

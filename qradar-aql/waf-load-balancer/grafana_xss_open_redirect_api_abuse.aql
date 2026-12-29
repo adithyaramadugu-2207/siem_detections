@@ -1,0 +1,13 @@
+-- Source YARA-L: google-secops-yaral/waf-load-balancer/grafana_xss_open_redirect_api_abuse.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
+-- Description: Grafana suspicious URL followed by key or account creation or dashboard access. Investigate as partial evidence. Check shared proxies and dashboard automation. Verify the session and API result.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 15 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "DestinationHost", sourceip, destinationip, username
+FROM events
+WHERE "URL" IMATCHES '.*\/(public|render)\/.*(<script|%3cscript|javascript:|redirect=https?(:|%3a)).*'
+  AND "HTTPMethod" = 'POST'
+  AND "URL" IMATCHES '.*^[^?#]*\/api\/(auth\/keys|serviceaccounts(\/[0-9]+\/tokens)?)\/?([?#]|$).*'
+  AND "HTTPMethod" = 'GET'
+  AND "URL" IMATCHES '.*^[^?#]*\/api\/dashboards\/(uid|db)\/[^\/?#]+.*'
+LAST 15 MINUTES

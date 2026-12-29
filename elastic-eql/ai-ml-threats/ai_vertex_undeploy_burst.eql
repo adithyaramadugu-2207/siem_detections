@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_vertex_undeploy_burst.yaral
+// Severity: HIGH | MITRE ATT&CK: T1489 | Placement: SIEM Only
+// Description: A principal makes at least five Vertex AI model undeployment requests.
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-*
+| WHERE (event.code RLIKE "(?i).*^(google\.cloud\.aiplatform\.v1(beta1)?\.EndpointService\.UndeployModel)$.*")
+| STATS metric_val = COUNT_DISTINCT(id) BY user.name, bucket = DATE_TRUNC(10 minutes, @timestamp)
+| WHERE metric_val >= 5

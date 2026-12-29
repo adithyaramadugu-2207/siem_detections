@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/ai-ml-threats/ai_openai_limit_change_then_key.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1098.001 | Placement: SIEM Only
+-- Description: An OpenAI actor changes or removes a rate limit then creates an API key.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 15 MINUTES.
+SELECT username, UNIQUECOUNT(id) AS metric_val
+FROM events
+WHERE summary IMATCHES '.*^(rate_limit\.(updated|deleted))$.*'
+  AND summary IMATCHES '.*^(api_key\.created)$.*'
+GROUP BY username
+HAVING metric_val >= 1
+LAST 15 MINUTES

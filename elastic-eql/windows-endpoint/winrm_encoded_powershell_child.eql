@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/winrm_encoded_powershell_child.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1021.006 | Placement: SIEM + EDR
+// Description: The WinRM provider host launches PowerShell with an encoded command.
+
+// Elastic EQL
+process where (process.parent.executable regex "(?i).*(^|[\\\/])wsmprovhost\.exe$.*") and (process.executable regex "(?i).*(^|[\\\/])(powershell|pwsh)\.exe$.*") and (process.command_line regex "(?i).*\s-(enc|encodedcommand)\s+[a-z0-9+\/]{20,}.*")

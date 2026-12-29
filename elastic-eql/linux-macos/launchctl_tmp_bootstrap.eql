@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/launchctl_tmp_bootstrap.yaral
+// Severity: HIGH | MITRE ATT&CK: T1569.001 | Placement: SIEM + EDR
+// Description: Launchctl requests a system bootstrap using a temporary property list.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])launchctl$.*") and (process.command_line regex "(?i).*\s+bootstrap\s+.*") and (process.command_line regex "(?i).*system\s+.*") and (process.command_line regex "(?i).*\.*") and (process.command_line regex "(?i).*\.plist.*")

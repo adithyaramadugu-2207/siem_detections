@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/linux-macos/linux_ld_preload_hijacking.yaral
+// Severity: HIGH | MITRE ATT&CK: T1574.006 | Placement: SIEM + EDR
+// Description: LD_PRELOAD / /etc/ld.so.preload Hijacking
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process, "(?i)LD_PRELOAD=") AND match(file_path, "(?i)^\/etc\/ld\.so\.preload$")
+| table _time, dest, *

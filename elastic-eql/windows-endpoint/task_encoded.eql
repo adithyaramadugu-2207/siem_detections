@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/task_encoded.yaral
+// Severity: HIGH | MITRE ATT&CK: T1053.005 | Placement: SIEM + EDR
+// Description: Task Scheduler receives a task creation command referencing encoded PowerShell.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])schtasks\.exe$.*") and (process.command_line regex "(?i).*\/create.*powershell.* \-enc.*")

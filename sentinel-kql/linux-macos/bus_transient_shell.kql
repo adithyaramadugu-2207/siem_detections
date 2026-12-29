@@ -1,0 +1,11 @@
+// Source YARA-L: google-secops-yaral/linux-macos/bus_transient_shell.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1559 | Placement: SIEM + EDR
+// Description: A D-Bus transient unit request references a shell.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|\/)busctl$")
+| where (ProcessCommandLine matches regex @"(?i) call ")
+| where (ProcessCommandLine matches regex @"(?i)org\.freedesktop\.systemd1\.Manager")
+| where (ProcessCommandLine matches regex @"(?i)StartTransientUnit")
+| where (ProcessCommandLine matches regex @"(?i)\/bin\/sh")
+| project TimeGenerated, DeviceName

@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/network-firewall/appliance_key_policy_regression.yaral
+// Severity: HIGH | MITRE ATT&CK: T1600.001 | Placement: SIEM Only
+// Description: A network appliance activates an unapproved key strength policy below its baseline.
+
+index=* (sourcetype="pan:traffic" OR sourcetype="cisco:*" OR sourcetype="netflow")
+| where signature_id="DevicePolicyAudit" AND match(product_log_id, "(?i).+") AND search("key_strength") AND search("compliant") AND search("below_policy") AND search("unapproved") AND search("verified")
+| table _time, product_log_id, *

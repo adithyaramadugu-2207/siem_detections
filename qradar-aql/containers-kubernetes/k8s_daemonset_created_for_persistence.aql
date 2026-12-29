@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/containers-kubernetes/k8s_daemonset_created_for_persistence.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1610 | Placement: SIEM Only
+-- Description: Kubernetes DaemonSet Created (Cluster-Wide Persistence)
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE product_name IMATCHES '.*Kubernetes|EKS|GKE|AKS.*'
+  AND "EventID" IMATCHES '.*create.*daemonsets.*'
+LAST 15 MINUTES

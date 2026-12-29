@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/email-security/email_mailbox_access_or_send_burst.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1114.002 | Placement: SIEM Only
+-- Description: Anomalous Mailbox Read/Send Burst (BEC / XSS Abuse)
+
+SELECT username, COUNT(*) AS metric_val
+FROM events
+WHERE product_name IMATCHES '.*Exchange|OWA|Office 365|M365.*'
+  AND "EventID" IMATCHES '.*(MailItemsAccessed|Send).*'
+GROUP BY username
+HAVING metric_val >= 100
+LAST 15 MINUTES

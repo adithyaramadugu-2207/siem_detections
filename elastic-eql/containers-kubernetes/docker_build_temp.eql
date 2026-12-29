@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/containers-kubernetes/docker_build_temp.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1612 | Placement: SIEM + EDR
+// Description: Docker build arguments reference a tagged image and shared memory.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])docker$.*") and (process.command_line regex "(?i).*\s+build\s+.*") and (process.command_line regex "(?i).*\s+-t\s+.*") and (process.command_line regex "(?i).*\/dev\.*")

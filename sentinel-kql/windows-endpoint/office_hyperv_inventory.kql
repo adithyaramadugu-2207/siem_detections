@@ -1,0 +1,11 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_hyperv_inventory.yaral
+// Severity: LOW | MITRE ATT&CK: T1673 | Placement: SIEM + EDR
+// Description: Office references Hyper-V machine state enumeration.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
+| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)Get-VM\s+")
+| where (ProcessCommandLine matches regex @"(?i)Select-Object")
+| where (ProcessCommandLine matches regex @"(?i)State")
+| project TimeGenerated, DeviceName

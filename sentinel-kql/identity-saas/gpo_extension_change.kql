@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/identity-saas/gpo_extension_change.yaral
+// Severity: HIGH | MITRE ATT&CK: T1484.001 | Placement: SIEM Only
+// Description: A Group Policy object has a path or extension attribute modified.
+
+SecurityEvent
+| where EventID =~ "5136"
+| where (AdditionalExtensions matches regex @"(?i)\bgroupPolicyContainer\b")
+| where (AdditionalExtensions matches regex @"(?i)\b(gPCFileSysPath|gPCMachineExtensionNames|gPCUserExtensionNames)\b")
+| project TimeGenerated, AccountName

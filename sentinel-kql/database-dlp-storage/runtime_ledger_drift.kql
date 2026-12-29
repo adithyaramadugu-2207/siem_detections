@@ -1,0 +1,14 @@
+// Source YARA-L: google-secops-yaral/database-dlp-storage/runtime_ledger_drift.yaral
+// Severity: HIGH | MITRE ATT&CK: T1565.003 | Placement: SIEM Only
+// Description: A ledger value changes inside a validated transaction before commit without an authorized mutation.
+
+CommonSecurityLog
+| where EventID =~ "RuntimeInvariant"
+| where (product_log_id matches regex @"(?i).+")
+| where AdditionalExtensions =~ "ledger"
+| where AdditionalExtensions =~ "passed"
+| where AdditionalExtensions =~ "false"
+| where AdditionalExtensions =~ "none"
+| where AdditionalExtensions =~ "accepted"
+| where AdditionalExtensions =~ "true"
+| project TimeGenerated, product_log_id

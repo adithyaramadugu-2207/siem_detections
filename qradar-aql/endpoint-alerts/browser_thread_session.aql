@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/endpoint-alerts/browser_thread_session.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1185 | Placement: SIEM Only
+-- Description: A temporary executable creates a remote thread in a browser with a recently active authenticated session.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 5 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE session_id != ''
+  AND "EventID" = '8'
+  AND "Image" IMATCHES '.*\\(chrome|msedge|firefox)\.exe$.*'
+  AND "ParentImage" IMATCHES '.*\\(AppData\\Local\\Temp|Windows\\Temp|Users\\Public)\\.+\.exe$.*'
+LAST 5 MINUTES

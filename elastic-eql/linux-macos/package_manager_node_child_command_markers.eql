@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/package_manager_node_child_command_markers.yaral
+// Severity: HIGH | MITRE ATT&CK: T1195.001 | Placement: SIEM + EDR
+// Description: Package manager or Node launches a shell or transfer tool with network or credential markers. Review the arguments and package lifecycle scripts for exposure of environment data.
+
+// Elastic EQL
+process where (process.parent.executable regex "(?i).*(npm|yarn|pnpm|pip|pip3|node)(\.exe)?$.*") and (process.executable regex "(?i).*(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe|curl|wget)$.*") and (process.command_line regex "(?i).*(http|https|env|token|secret|aws|ssh|base64).*")

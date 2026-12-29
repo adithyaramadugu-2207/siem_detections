@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/database-dlp-storage/db_unusual_external_ip_db_port_connection.yaral
+// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: Direct Connection to Database Port (1433/3306/5432) From External IP
+
+CommonSecurityLog
+| where CommunicationDirection =~ "INBOUND"
+| where DeviceAction =~ "ALLOW"
+| where SrcIpAddr !~ ""
+| where ipv4_is_in_range(SrcIpAddr, "10.0.0.0/8")
+| project TimeGenerated, SrcIpAddr

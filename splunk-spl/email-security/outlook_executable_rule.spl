@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/email-security/outlook_executable_rule.yaral
+// Severity: HIGH | MITRE ATT&CK: T1137.005 | Placement: SIEM Only
+// Description: An enabled Outlook rule has a decoded program-launch or script action.
+
+index=* (sourcetype="fortimail:*" OR sourcetype="o365:reporting:messagetrace" OR sourcetype="proofpoint:*")
+| where action="ALLOW"
+| table _time, target_user, *

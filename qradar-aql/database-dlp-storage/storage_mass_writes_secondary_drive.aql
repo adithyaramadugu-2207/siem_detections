@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/database-dlp-storage/storage_mass_writes_secondary_drive.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM + EDR
+-- Description: storage mass writes secondary drive
+
+SELECT LOGSOURCENAME(logsourceid), COUNT(*) AS metric_val
+FROM events
+WHERE "TargetFilename" IMATCHES '.*^[E-Z]:\\.*'
+GROUP BY LOGSOURCENAME(logsourceid)
+HAVING metric_val >= 50
+LAST 15 MINUTES

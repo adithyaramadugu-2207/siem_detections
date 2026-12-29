@@ -1,0 +1,11 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/securitycenter_inventory.yaral
+// Severity: LOW | MITRE ATT&CK: T1518.001 | Placement: SIEM + EDR
+// Description: WMIC requests security product display names from Security Center.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])wmic\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)\/namespace:")
+| where (ProcessCommandLine matches regex @"(?i)SecurityCenter2")
+| where (ProcessCommandLine matches regex @"(?i)AntiVirusProduct")
+| where (ProcessCommandLine matches regex @"(?i)displayName")
+| project TimeGenerated, DeviceName

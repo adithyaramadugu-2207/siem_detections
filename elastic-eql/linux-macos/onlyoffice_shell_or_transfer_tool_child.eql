@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/onlyoffice_shell_or_transfer_tool_child.yaral
+// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM + EDR
+// Description: ONLYOFFICE or DocumentServer process launches a shell or transfer utility. Review scheduled conversions and document processing jobs.
+
+// Elastic EQL
+process where (process.parent.executable regex "(?i).*(onlyoffice|documentserver|docservice).*") and (process.executable regex "(?i).*(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe|curl|wget)$.*")

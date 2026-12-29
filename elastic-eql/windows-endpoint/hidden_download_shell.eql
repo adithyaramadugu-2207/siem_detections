@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/hidden_download_shell.yaral
+// Severity: HIGH | MITRE ATT&CK: T1564.003 | Placement: SIEM + EDR
+// Description: Hidden PowerShell references HTTP content retrieval.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*-WindowStyle\s+Hidden.*") and (process.command_line regex "(?i).*DownloadString.*") and (process.command_line regex "(?i).*http.*")

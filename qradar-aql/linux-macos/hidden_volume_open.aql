@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/hidden_volume_open.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1564.005 | Placement: SIEM + EDR
+-- Description: A volume utility references a hidden container in temporary storage.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])cryptsetup$.*'
+  AND "CommandLine" IMATCHES '.*open.*'
+  AND "CommandLine" IMATCHES '.*--type tcrypt.*'
+  AND "CommandLine" IMATCHES '.*--tcrypt-hidden.*'
+  AND "CommandLine" IMATCHES '.*\.*'
+LAST 5 MINUTES

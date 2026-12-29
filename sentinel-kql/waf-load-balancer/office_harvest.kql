@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/waf-load-balancer/office_harvest.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1591.001 | Placement: SIEM Only
+// Description: One client requests at least 25 distinct office address records in five minutes with successful GET responses.
+
+CommonSecurityLog
+| where RequestMethod =~ "GET"
+| where (RequestURL matches regex @"(?i)^\/offices\/[a-z0-9_-]+\/address$")
+| summarize MetricVal = dcount(RequestURL) by SrcIpAddr, bin(TimeGenerated, 5m)
+| where MetricVal >= 25

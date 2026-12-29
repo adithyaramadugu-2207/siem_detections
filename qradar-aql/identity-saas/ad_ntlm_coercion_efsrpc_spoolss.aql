@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/identity-saas/ad_ntlm_coercion_efsrpc_spoolss.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1187 | Placement: SIEM Only
+-- Description: Access to RPC pipes associated with forced authentication.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+FROM events
+WHERE "EventID" = '5145'
+  AND "TargetFilename" IMATCHES '.*(^|\\)(efsrpc|lsarpc|spoolss|netdfs)$.*'
+LAST 10 MINUTES

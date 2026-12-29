@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_remote_support_tool_execution.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1219.002 | Placement: SIEM + EDR
+-- Description: vpn remote support tool execution
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(anydesk|teamviewer|screenconnect|rustdesk|syncro)\.exe$.*'
+  AND "Image" IMATCHES '.*\\(Users|Temp|Downloads|AppData)\\.*'
+LAST 15 MINUTES

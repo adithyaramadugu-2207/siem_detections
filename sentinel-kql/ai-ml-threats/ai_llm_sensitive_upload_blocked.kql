@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_llm_sensitive_upload_blocked.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1567 | Placement: SIEM Only
+// Description: A DLP policy blocked a sensitive upload to an LLM host.
+
+CommonSecurityLog
+| where (RequestMethod matches regex @"(?i)^(POST|PUT|PATCH)$")
+| where DeviceAction =~ "BLOCK"
+| project TimeGenerated, RemoteComputerName

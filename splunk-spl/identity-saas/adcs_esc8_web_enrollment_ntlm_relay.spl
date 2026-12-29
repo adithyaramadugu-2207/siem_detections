@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/identity-saas/adcs_esc8_web_enrollment_ntlm_relay.yaral
+// Severity: HIGH | MITRE ATT&CK: T1649 | Placement: SIEM Only
+// Description: AD CS web enrollment and certificate issuance on the same CA.
+
+index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
+| where match(url, "(?i)\/certsrv\/(certfnsh\.asp|certnew\.cer)") AND signature_id="4887"
+| bin _time span=10m
+| stats count as event_count values(_raw) as samples by _time, src_ip
+| where event_count >= 2

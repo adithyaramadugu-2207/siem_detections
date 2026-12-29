@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/public_named_stream.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1564.004 | Placement: SIEM + EDR
+-- Description: PowerShell references a named file stream in shared storage.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
+  AND "CommandLine" IMATCHES '.*Set-Content.*'
+  AND "CommandLine" IMATCHES '.*\s+-Stream\s+.*'
+  AND "CommandLine" IMATCHES '.*\\Users\\Public.*'
+LAST 5 MINUTES

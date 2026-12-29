@@ -1,0 +1,14 @@
+// Source YARA-L: google-secops-yaral/network-firewall/intruder_closes_entry.yaral
+// Severity: HIGH | MITRE ATT&CK: T1668 | Placement: SIEM Only
+// Description: An intruder disables the original entry service while retaining a separate session.
+
+CommonSecurityLog
+| where EventID =~ "IncidentChange"
+| where (product_log_id matches regex @"(?i).+")
+| where AdditionalExtensions =~ "confirmed_intrusion"
+| where AdditionalExtensions =~ "external"
+| where AdditionalExtensions =~ "true"
+| where AdditionalExtensions =~ "disabled"
+| where AdditionalExtensions =~ "active"
+| where AdditionalExtensions =~ "unapproved"
+| project TimeGenerated, product_log_id

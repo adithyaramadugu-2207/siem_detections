@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/script_or_office_remote_thread.yaral
+// Severity: HIGH | MITRE ATT&CK: T1055 | Placement: SIEM + EDR
+// Description: Office or a script host creates a thread in a sensitive Windows process.
+
+// Elastic EQL
+process where event.code == "8" and (process.parent.executable regex "(?i).*(^|[\\\/])(winword|excel|mshta|wscript|cscript|powershell|pwsh)\.exe$.*") and (process.executable regex "(?i).*(^|[\\\/])(lsass|winlogon|services|svchost|explorer)\.exe$.*")

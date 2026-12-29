@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/autoit_downloads_au3_launch.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1059.010 | Placement: SIEM + EDR
+-- Description: AutoIt launches with an AU3 script path under Downloads. Verify the resulting state and review the initiating process and user.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])AutoIt3\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\\Downloads\\.*'
+  AND "CommandLine" IMATCHES '.*\.au3.*'
+LAST 5 MINUTES

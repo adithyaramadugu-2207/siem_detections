@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/email-security/admin_mail_purge.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1070.008 | Placement: SIEM Only
+-- Description: Exchange records a successful administrator hard deletion in a mailbox.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE product_name = 'Exchange'
+  AND "EventID" = 'HardDelete'
+  AND AdditionalExtensions = 'Admin'
+  AND "Action" = 'ALLOW'
+LAST 5 MINUTES

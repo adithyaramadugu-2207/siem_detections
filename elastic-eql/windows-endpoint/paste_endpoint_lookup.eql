@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/paste_endpoint_lookup.yaral
+// Severity: HIGH | MITRE ATT&CK: T1102.001 | Placement: SIEM + EDR
+// Description: PowerShell references a raw paste lookup alongside TCP connection and dynamic execution.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*pastebin\.com\.*") and (process.command_line regex "(?i).*DownloadString.*") and (process.command_line regex "(?i).*TcpClient.*") and (process.command_line regex "(?i).*\.Connect\(.*") and (process.command_line regex "(?i).*Invoke-Expression.*")

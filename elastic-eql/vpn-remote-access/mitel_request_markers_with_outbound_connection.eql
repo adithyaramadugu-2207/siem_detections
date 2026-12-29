@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/vpn-remote-access/mitel_request_markers_with_outbound_connection.yaral
+// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
+// Description: Mitel request markers coincide with an outbound connection from the same IP. Review traversal, upload, SQL or reconciliation markers and the destination within 20 minutes.
+
+// Elastic KQL
+observer.vendor: "Mitel" AND observer.product: /MiCollab|MiVoice|MiVB/ AND url.full: /(\.\.|%2e%2e|upload|union.*select|reconcile)/ AND network.direction: "OUTBOUND"

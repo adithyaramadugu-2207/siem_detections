@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_mail_inventory.yaral
+// Severity: LOW | MITRE ATT&CK: T1087.003 | Placement: SIEM + EDR
+// Description: Office invokes an unrestricted mailbox enumeration query.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*Get-Mailbox.*") and (process.command_line regex "(?i).*ResultSize\s+Unlimited.*")

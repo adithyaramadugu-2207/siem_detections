@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/database-dlp-storage/db_audit_logging_disabled_or_altered.yaral
+-- Severity: CRITICAL | MITRE ATT&CK: T1685 | Placement: SIEM Only
+-- Description: Database Audit Policy Disabled or Dropped
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE product_name IMATCHES '.*SQL Server|Oracle|PostgreSQL|Snowflake.*'
+  AND UTF8(payload) IMATCHES '.*(ALTER SERVER AUDIT.*STATE\s*=\s*OFF|DROP SERVER AUDIT|NOAUDIT).*'
+LAST 15 MINUTES

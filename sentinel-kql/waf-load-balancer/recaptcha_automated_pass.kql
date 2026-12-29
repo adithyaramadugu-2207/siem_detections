@@ -1,0 +1,13 @@
+// Source YARA-L: google-secops-yaral/waf-load-balancer/recaptcha_automated_pass.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1696.001 | Placement: SIEM Only
+// Description: A valid login reCAPTCHA assessment reports a passed challenge and automation with a low score.
+
+CommonSecurityLog
+| where EventID =~ "RecaptchaAssessment"
+| where AdditionalExtensions =~ "true"
+| where AdditionalExtensions =~ "login"
+| where AdditionalExtensions =~ "PASSED"
+| where AdditionalExtensions =~ "AUTOMATION"
+| where (product_log_id matches regex @"(?i).+")
+| where (AdditionalExtensions matches regex @"(?i)^0[.][0-3]$")
+| project TimeGenerated, product_log_id

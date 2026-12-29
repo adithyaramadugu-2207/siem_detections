@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/dns/derived_control_destination.yaral
+// Severity: HIGH | MITRE ATT&CK: T1568.003 | Placement: SIEM Only
+// Description: A sandbox traces a DNS answer into a computed connection destination outside the answer set.
+
+index=* (sourcetype="stream:dns" OR sourcetype="infoblox:dns" OR sourcetype="WinEventLog:Sysmon")
+| where signature_id="ResolverTrace" AND match(product_log_id, "(?i).+") AND search("instrumented_sandbox") AND search("true") AND search("computed") AND search("false") AND search("confirmed_c2") AND search("established")
+| table _time, product_log_id, *

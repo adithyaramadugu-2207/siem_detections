@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/virtualization/vcenter_host_disconnected.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: vcenter host disconnected
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE "EventID" IMATCHES '.*HostDisconnectedEvent.*'
+LAST 5 MINUTES

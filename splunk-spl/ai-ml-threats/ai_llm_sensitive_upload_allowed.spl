@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_llm_sensitive_upload_allowed.yaral
+// Severity: HIGH | MITRE ATT&CK: T1567 | Placement: SIEM Only
+// Description: A DLP policy matched sensitive content in an allowed upload to an LLM host.
+
+index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
+| where match(http_method, "(?i)^(POST|PUT|PATCH)$") AND action="ALLOW"
+| table _time, dest, *

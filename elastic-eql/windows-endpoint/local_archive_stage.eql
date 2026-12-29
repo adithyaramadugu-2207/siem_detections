@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/local_archive_stage.yaral
+// Severity: HIGH | MITRE ATT&CK: T1074.001 | Placement: SIEM + EDR
+// Description: Recursive copy arguments reference user documents and public storage.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])robocopy\.exe$.*") and (process.command_line regex "(?i).*\\Documents.*") and (process.command_line regex "(?i).*\\Users\\Public\\.*") and (process.command_line regex "(?i).*\*\.docx.*") and (process.command_line regex "(?i).*\/s.*")

@@ -1,0 +1,11 @@
+// Source YARA-L: google-secops-yaral/virtualization/esxi_forced_vm_stop.yaral
+// Severity: HIGH | MITRE ATT&CK: T1059.012 | Placement: SIEM Only
+// Description: An ESXi shell audit references forced termination of a virtual machine process.
+
+DeviceProcessEvents
+| where DeviceVendor =~ "VMware"
+| where EventID =~ "shell.log"
+| where (AdditionalExtensions matches regex @"(?i)esxcli\s+vm\s+process\s+kill")
+| where (AdditionalExtensions matches regex @"(?i)--type=force")
+| where (AdditionalExtensions matches regex @"(?i)--world-id")
+| project TimeGenerated, DeviceName

@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/bus_transient_shell.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1559 | Placement: SIEM + EDR
+-- Description: A D-Bus transient unit request references a shell.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|\/)busctl$.*'
+  AND "CommandLine" IMATCHES '.* call .*'
+  AND "CommandLine" IMATCHES '.*org\.freedesktop\.systemd1\.Manager.*'
+  AND "CommandLine" IMATCHES '.*StartTransientUnit.*'
+  AND "CommandLine" IMATCHES '.*\/bin\/sh.*'
+LAST 5 MINUTES

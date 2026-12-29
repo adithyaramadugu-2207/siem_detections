@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/waf-load-balancer/role_harvest.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1591.004 | Placement: SIEM Only
+// Description: One client requests at least 40 distinct organizational role records in five minutes with successful GET responses.
+
+CommonSecurityLog
+| where RequestMethod =~ "GET"
+| where (RequestURL matches regex @"(?i)^\/org-chart\/[a-z0-9_-]+\/role$")
+| summarize MetricVal = dcount(RequestURL) by SrcIpAddr, bin(TimeGenerated, 5m)
+| where MetricVal >= 40

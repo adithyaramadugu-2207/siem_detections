@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_vector_bulk_read.yaral
+// Severity: HIGH | MITRE ATT&CK: T1213.006 | Placement: SIEM Only
+// Description: An actor outside the approved vector readers makes at least 20 direct vector read or list requests in ten minutes.
+
+CommonSecurityLog
+| where Application =~ "s3vectors.amazonaws.com"
+| where (EventID matches regex @"(?i)^(GetVectors|ListVectors)$")
+| summarize MetricVal = dcount(id) by AccountName, bin(TimeGenerated, 10m)
+| where MetricVal >= 20

@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/remote_com_shell.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1021.003 | Placement: SIEM Only
+-- Description: Remote COM activation precedes a shell launched by the activated MMC process.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 2 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "DestinationHost", sourceip, destinationip, username
+FROM events
+WHERE "Action" = 'ALLOW'
+  AND LOGSOURCENAME(logsourceid) != ''
+  AND "ParentImage" IMATCHES '.*(^|[\\\/])mmc\.exe$.*'
+  AND "Image" IMATCHES '.*(^|[\\\/])(cmd|powershell|pwsh)\.exe$.*'
+LAST 2 MINUTES

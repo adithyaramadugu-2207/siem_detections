@@ -1,0 +1,13 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/office_shell_com.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1559.001 | Placement: SIEM + EDR
+-- Description: Office starts PowerShell referencing COM shell execution.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
+  AND "ParentImage" IMATCHES '.*\\(winword|excel|powerpnt|outlook)\.exe$.*'
+  AND "CommandLine" IMATCHES '.*New-Object.*'
+  AND "CommandLine" IMATCHES '.*\s+-ComObject\s+.*'
+  AND "CommandLine" IMATCHES '.*Shell\.Application.*'
+  AND "CommandLine" IMATCHES '.*ShellExecute.*'
+LAST 5 MINUTES

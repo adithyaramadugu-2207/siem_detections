@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/vpn-remote-access/panos_globalprotect_auth_bypass.yaral
+// Severity: HIGH | MITRE ATT&CK: T1133 | Placement: SIEM Only
+// Description: panos globalprotect auth bypass
+
+CommonSecurityLog
+| where DeviceVendor =~ "Palo Alto Networks"
+| where (DeviceProduct matches regex @"(?i)GlobalProtect|PAN-OS")
+| where DeviceAction =~ "ALLOW"
+| project TimeGenerated, AccountName

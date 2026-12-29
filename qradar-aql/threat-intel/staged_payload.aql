@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/threat-intel/staged_payload.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1608.001 | Placement: SIEM Only
+-- Description: External monitoring confirms a malicious payload staged on a brand lure.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "DestinationHost", sourceip, destinationip, username
+FROM events
+WHERE rule_name = 'brand_lure_malware_hosted'
+  AND "DestinationHost" IMATCHES '.*.+.*'
+LAST 5 MINUTES

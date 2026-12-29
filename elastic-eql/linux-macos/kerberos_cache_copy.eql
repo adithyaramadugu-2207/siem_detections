@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/kerberos_cache_copy.yaral
+// Severity: HIGH | MITRE ATT&CK: T1558.005 | Placement: SIEM + EDR
+// Description: A Kerberos file cache is copied from temporary storage to shared memory.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])cp$.*") and (process.command_line regex "(?i).*\s\/tmp\/krb5cc_.*") and (process.command_line regex "(?i).*\s\/dev\.*")

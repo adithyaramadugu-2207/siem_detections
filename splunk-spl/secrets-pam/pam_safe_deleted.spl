@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/secrets-pam/pam_safe_deleted.yaral
+// Severity: HIGH | MITRE ATT&CK: T1485 | Placement: SIEM Only
+// Description: pam safe deleted
+
+index=* (sourcetype="okta:*" OR sourcetype="azure:aad:*" OR sourcetype="WinEventLog:Security")
+| where match(_raw, "(?i)(delete[ d]*safe|safe.*deleted)")
+| table _time, id, *

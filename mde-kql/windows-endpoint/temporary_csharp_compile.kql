@@ -1,0 +1,11 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/temporary_csharp_compile.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1027.004 | Placement: SIEM + EDR
+// Description: C sharp compilation references temporary storage and executable output.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])csc\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)\/out:")
+| where (ProcessCommandLine matches regex @"(?i)\\Temp\\")
+| where (ProcessCommandLine matches regex @"(?i)\.exe")
+| where (ProcessCommandLine matches regex @"(?i)\.cs")
+| project TimeGenerated, DeviceName

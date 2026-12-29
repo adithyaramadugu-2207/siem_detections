@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/wevtutil_security_log_clear_request.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1685.005 | Placement: SIEM + EDR
+-- Description: Wevtutil arguments request clearing the Windows Security log. Verify the resulting state and review the initiating process and user.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])wevtutil\.exe$.*'
+  AND "CommandLine" IMATCHES '.* cl .*security.*'
+LAST 5 MINUTES

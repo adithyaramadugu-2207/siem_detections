@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/transaction_section_markers.yaral
+// Severity: HIGH | MITRE ATT&CK: T1055.013 | Placement: SIEM + EDR
+// Description: PowerShell references transacted file access, section creation, rollback and native process creation together.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*CreateFileTransacted.*") and (process.command_line regex "(?i).*NtCreateSection.*") and (process.command_line regex "(?i).*RollbackTransaction.*") and (process.command_line regex "(?i).*::NtCreateProcessEx\(.*")

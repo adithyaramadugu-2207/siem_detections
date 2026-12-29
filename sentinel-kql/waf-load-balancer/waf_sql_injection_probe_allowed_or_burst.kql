@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/waf-load-balancer/waf_sql_injection_probe_allowed_or_burst.yaral
+// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
+// Description: WAF SQL Injection Probe Burst or Unblocked Payload
+
+CommonSecurityLog
+| where (DeviceProduct matches regex @"(?i)WAF|Cloudflare|Imperva|BIG-IP|FortiWeb|AWS WAF")
+| where (RequestURL matches regex @"(?i)(union.*select|information_schema|sleep\(\d+\)|benchmark\()")
+| summarize MetricVal = count() by SrcIpAddr, bin(TimeGenerated, 15m)
+| where MetricVal >= 5

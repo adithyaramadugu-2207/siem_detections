@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/network-firewall/fw_repeated_outbound_destination.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: fw repeated outbound destination
+
+index=* (sourcetype="pan:traffic" OR sourcetype="cisco:*" OR sourcetype="netflow")
+| where direction="OUTBOUND"
+| bin _time span=15m
+| stats count as metric_val by _time, src_ip
+| where metric_val >= 40

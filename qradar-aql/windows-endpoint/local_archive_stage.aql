@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/local_archive_stage.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1074.001 | Placement: SIEM + EDR
+-- Description: Recursive copy arguments reference user documents and public storage.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])robocopy\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\\Documents.*'
+  AND "CommandLine" IMATCHES '.*\\Users\\Public\\.*'
+  AND "CommandLine" IMATCHES '.*\*\.docx.*'
+  AND "CommandLine" IMATCHES '.*\/s.*'
+LAST 5 MINUTES

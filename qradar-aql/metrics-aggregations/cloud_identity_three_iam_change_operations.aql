@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/metrics-aggregations/cloud_identity_three_iam_change_operations.yaral
+-- Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: One cloud identity invokes at least three distinct IAM change operations in ten minutes. Check whether user, key, policy or role changes succeeded and were approved.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE vendor_name IMATCHES '.*Amazon|Microsoft|Google.*'
+  AND "EventID" IMATCHES '.*(CreateUser|CreateAccessKey|AttachUserPolicy|AttachRolePolicy|PutRolePolicy|AddRoleAssignment|SetIamPolicy|UpdateRole).*'
+LAST 10 MINUTES

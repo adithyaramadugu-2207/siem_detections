@@ -1,0 +1,13 @@
+-- Source YARA-L: google-secops-yaral/cloud-infrastructure/cloud_nhi_anomalous_auth_discovery.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1580 | Placement: SIEM Only
+-- Description: Detects Non-Human Identity (service principal/service account/IAM role) auth followed by cloud discovery or IAM modification.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 15 MINUTES.
+SELECT username, COUNT(*) AS metric_val
+FROM events
+WHERE vendor_name IMATCHES '.*Amazon|Microsoft|Google.*'
+  AND username IMATCHES '.*(svc|service|sp|app|terraform|ci|cd|role|iam).*'
+  AND "EventID" IMATCHES '.*(AssumeRole|PassRole|ListBuckets|DescribeInstances|CreatePolicy|AddRole|SetIamPolicy).*'
+GROUP BY username
+HAVING metric_val >= 3
+LAST 15 MINUTES

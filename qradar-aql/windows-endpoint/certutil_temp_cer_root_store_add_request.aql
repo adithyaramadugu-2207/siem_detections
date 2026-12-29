@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/certutil_temp_cer_root_store_add_request.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1553.004 | Placement: SIEM + EDR
+-- Description: Certutil requests adding a CER file from a temporary path to a root trust store. Verify the resulting state and review the initiating process and user.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])certutil\.exe$.*'
+  AND "CommandLine" IMATCHES '.*-addstore.*'
+  AND "CommandLine" IMATCHES '.*\s"?root"?\s+.*'
+  AND "CommandLine" IMATCHES '.*\\Temp\\.*'
+  AND "CommandLine" IMATCHES '.*\.cer\b.*'
+LAST 5 MINUTES

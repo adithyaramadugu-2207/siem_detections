@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/endpoint-alerts/unexpected_net_resolution.yaral
+// Severity: HIGH | MITRE ATT&CK: T1574.008 | Placement: SIEM Only
+// Description: A tracked Windows parent starts a bare net.exe command resolved to an unapproved public or temporary executable.
+
+// Elastic EQL
+process where (process.command_line regex "(?i).*^\s*(net\.exe|\"net\.exe\")(\s|$).*") and (process.executable regex "(?i).*^[a-z]:\\(Users\\Public|Windows\\Temp|Users\\[^\\]+\\AppData\\Local\\Temp)\\([^\\]+\\)*net\.exe$.*") and (sha256 regex "(?i).*^[a-f0-9]{64}$.*")

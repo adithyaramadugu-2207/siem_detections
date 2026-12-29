@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/email-security/email_quarantine_release_by_compromised_user.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: Suspicious Quarantine Message Release or URL Click
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE product_name IMATCHES '.*Proofpoint|Mimecast|Defender for Office.*'
+  AND "EventID" IMATCHES '.*(ReleaseMessage|QuarantineRelease).*'
+LAST 15 MINUTES

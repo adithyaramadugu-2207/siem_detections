@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/containers-kubernetes/k8s_cluster_admin_rolebinding_created.yaral
+// Severity: CRITICAL | MITRE ATT&CK: T1098.006 | Placement: SIEM Only
+// Description: Kubernetes ClusterRoleBinding to cluster-admin Created
+
+index=* (sourcetype="aws:cloudtrail" OR sourcetype="azure:aad:audit" OR sourcetype="google:gcp:pubsub:message")
+| where match(product, "(?i)Kubernetes|EKS|GKE|AKS") AND match(_raw, "(?i)cluster-admin") AND match(signature_id, "(?i)(create|patch).*rolebindings")
+| table _time, id, *

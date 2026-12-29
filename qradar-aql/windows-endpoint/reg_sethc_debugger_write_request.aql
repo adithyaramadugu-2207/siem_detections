@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/reg_sethc_debugger_write_request.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1546.008 | Placement: SIEM + EDR
+-- Description: Reg.exe requests a debugger for the Sticky Keys executable. Verify the resulting state and review the initiating process and user.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])reg\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\s+add\s+.*'
+  AND "CommandLine" IMATCHES '.*\\Image\s+File\s+Execution\s+Options\\sethc\.exe.*'
+  AND "CommandLine" IMATCHES '.*\/v\s+Debugger.*'
+  AND "CommandLine" IMATCHES '.*\s+\/d\s+.*'
+LAST 5 MINUTES

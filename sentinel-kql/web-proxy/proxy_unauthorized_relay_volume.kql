@@ -1,0 +1,11 @@
+// Source YARA-L: google-secops-yaral/web-proxy/proxy_unauthorized_relay_volume.yaral
+// Severity: HIGH | MITRE ATT&CK: T1496.002 | Placement: SIEM Only
+// Description: A client sustains high bidirectional traffic to a confirmed residential proxy relay without authorization.
+
+CommonSecurityLog
+| where EventID =~ "RelayTrafficWindow"
+| where (AdditionalExtensions matches regex @"(?i)^([5-9]|10)$")
+| where AdditionalExtensions =~ "residential_relay"
+| where AdditionalExtensions =~ "unapproved"
+| where AdditionalExtensions =~ "high"
+| project TimeGenerated, DeviceName

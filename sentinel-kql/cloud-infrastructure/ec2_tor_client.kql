@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/ec2_tor_client.yaral
+// Severity: HIGH | MITRE ATT&CK: T1090.003 | Placement: SIEM Only
+// Description: GuardDuty reports EC2 communication with Tor infrastructure.
+
+AWSCloudTrail
+| where DeviceProduct =~ "GuardDuty"
+| where rule_name =~ "UnauthorizedAccess:EC2/TorClient"
+| where AdditionalExtensions =~ "false"
+| where AdditionalExtensions !~ ""
+| project TimeGenerated, ObjectName

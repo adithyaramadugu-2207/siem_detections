@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/cloud-infrastructure/cloud_kms_key_scheduled_deletion_or_disable.yaral
+-- Severity: CRITICAL | MITRE ATT&CK: T1490 | Placement: SIEM Only
+-- Description: Cloud KMS Encryption Key Disabled or Scheduled for Deletion
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE vendor_name IMATCHES '.*Amazon|Microsoft|Google.*'
+  AND "EventID" IMATCHES '.*(ScheduleKeyDeletion|DisableKey|KeyDelete|DestroyCryptoKeyVersion).*'
+LAST 15 MINUTES

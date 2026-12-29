@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/network-firewall/blocked_ip_sweep.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1595.001 | Placement: SIEM Only
+-- Description: Inbound RDP traffic is blocked across 20 addresses on one port.
+
+SELECT sourceip, UNIQUECOUNT(destinationip) AS metric_val
+FROM flows
+WHERE direction = 'INBOUND'
+  AND "Action" = 'BLOCK'
+  AND destinationip != ''
+GROUP BY sourceip
+HAVING metric_val >= 20
+LAST 5 MINUTES

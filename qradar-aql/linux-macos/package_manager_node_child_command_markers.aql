@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/package_manager_node_child_command_markers.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1195.001 | Placement: SIEM + EDR
+-- Description: Package manager or Node launches a shell or transfer tool with network or credential markers. Review the arguments and package lifecycle scripts for exposure of environment data.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "ParentImage" IMATCHES '.*(npm|yarn|pnpm|pip|pip3|node)(\.exe)?$.*'
+  AND "Image" IMATCHES '.*(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe|curl|wget)$.*'
+  AND "CommandLine" IMATCHES '.*(http|https|env|token|secret|aws|ssh|base64).*'
+LAST 10 MINUTES

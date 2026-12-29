@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/adfs_dkm_container_access_or_enum.yaral
+-- Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM + EDR
+-- Description: Detects Event 4662 access or CLI/PowerShell enumeration of the AD FS DKM container (CVE-2026-56155).
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE username IMATCHES '.*(adfs|gmsa).*'
+  AND "EventID" = '4662'
+  AND UTF8(payload) IMATCHES '.*(CN=ADFS|Program Data|EncryptedPfx).*'
+  AND "CommandLine" IMATCHES '.*(CN=ADFS|EncryptedPfx|ADFSDump|Get-AdfsCertificate).*'
+LAST 10 MINUTES

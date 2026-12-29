@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/script_or_office_remote_thread.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1055 | Placement: SIEM + EDR
+-- Description: Office or a script host creates a thread in a sensitive Windows process.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "EventID" = '8'
+  AND "ParentImage" IMATCHES '.*(^|[\\\/])(winword|excel|mshta|wscript|cscript|powershell|pwsh)\.exe$.*'
+  AND "Image" IMATCHES '.*(^|[\\\/])(lsass|winlogon|services|svchost|explorer)\.exe$.*'
+LAST 5 MINUTES

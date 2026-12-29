@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/identity-saas/idp_mfa_method_removed_or_disabled.yaral
+// Severity: HIGH | MITRE ATT&CK: T1556.006 | Placement: SIEM Only
+// Description: MFA Method Removed or Disabled for User Account
+
+SigninLogs
+| where (DeviceProduct matches regex @"(?i)Entra|Azure AD|Okta|Duo")
+| where (AdditionalExtensions matches regex @"(?i)(Disable.*MFA|Delete.*authentication method|Remove.*factor|MFA disabled)")
+| project TimeGenerated, TargetUserName

@@ -1,0 +1,14 @@
+-- Source YARA-L: google-secops-yaral/network-firewall/wlan_unauthorized_client_access.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1669 | Placement: SIEM Only
+-- Description: An unauthorized device authenticates to a corporate wireless network and receives a production address.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, mac, sourceip, destinationip, username
+FROM flows
+WHERE "EventID" = 'WirelessLease'
+  AND AdditionalExtensions = 'corporate'
+  AND AdditionalExtensions = 'success'
+  AND AdditionalExtensions = 'unauthorized'
+  AND AdditionalExtensions = 'production'
+  AND mac IMATCHES '.*.+.*'
+  AND sourceip IMATCHES '.*.+.*'
+LAST 5 MINUTES

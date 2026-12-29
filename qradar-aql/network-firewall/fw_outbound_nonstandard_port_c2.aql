@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/network-firewall/fw_outbound_nonstandard_port_c2.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1571 | Placement: SIEM Only
+-- Description: Outbound Connection on Uncommon High Port From Server
+
+SELECT sourceip, COUNT(*) AS metric_val
+FROM flows
+WHERE direction = 'OUTBOUND'
+  AND "Action" = 'ALLOW'
+  AND destinationport > 1024
+GROUP BY sourceip
+HAVING metric_val >= 50
+LAST 15 MINUTES

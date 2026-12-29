@@ -1,0 +1,11 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/temporary_vsix.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1176.002 | Placement: SIEM + EDR
+// Description: VS Code requests a forced extension install from a temporary VSIX package.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])code\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)--install-extension")
+| where (ProcessCommandLine matches regex @"(?i)\\Temp\\")
+| where (ProcessCommandLine matches regex @"(?i)\.vsix\b")
+| where (ProcessCommandLine matches regex @"(?i)--force")
+| project TimeGenerated, DeviceName

@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/identity-saas/disable_conditional_access.yaral
+// Severity: HIGH | MITRE ATT&CK: T1556.009 | Placement: SIEM Only
+// Description: An Entra policy update includes a new disabled state.
+
+index=* (sourcetype="okta:*" OR sourcetype="azure:aad:*" OR sourcetype="WinEventLog:Security")
+| where match(product, "(?i)(Entra|Azure AD)") AND match(signature_id, "(?i)update conditional access policy") AND match(_raw, "(?i)\bnewState\s*[:=]\s*disabled\b")
+| table _time, id, *

@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/containers-kubernetes/cluster_inventory.yaral
+-- Severity: LOW | MITRE ATT&CK: T1613 | Placement: SIEM Only
+-- Description: One unexpected principal lists pods, nodes and namespaces across a cluster in five minutes.
+
+SELECT username, UNIQUECOUNT("URL") AS metric_val
+FROM events
+WHERE "EventID" = 'list'
+  AND "Action" = 'ALLOW'
+  AND "URL" IMATCHES '.*^\/api\/v1\/(nodes|pods|namespaces)$.*'
+GROUP BY username
+HAVING metric_val = 3
+LAST 5 MINUTES

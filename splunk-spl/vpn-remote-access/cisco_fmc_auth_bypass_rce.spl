@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/vpn-remote-access/cisco_fmc_auth_bypass_rce.yaral
+// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: cisco fmc auth bypass rce
+
+index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
+| where vendor="Cisco" AND match(product, "(?i)Firepower|FMC|Secure Firewall Management Center") AND direction="OUTBOUND"
+| bin _time span=20m
+| stats count as event_count values(_raw) as samples by _time, dest
+| where event_count >= 2

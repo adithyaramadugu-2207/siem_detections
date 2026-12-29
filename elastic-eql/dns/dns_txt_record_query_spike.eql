@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/dns/dns_txt_record_query_spike.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1071.004 | Placement: SIEM Only
+// Description: High-Volume DNS TXT Record Queries (C2 / Stager)
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-network_traffic.dns*
+| STATS metric_val = COUNT(*) BY source.ip, bucket = DATE_TRUNC(15 minutes, @timestamp)
+| WHERE metric_val >= 25

@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/identity-saas/remote_admin_share.yaral
+// Severity: HIGH | MITRE ATT&CK: T1021.002 | Placement: SIEM Only
+// Description: One actor accesses administrative shares on five systems.
+
+index=wineventlog sourcetype="WinEventLog:Security"
+| where signature_id="5140" AND match(_raw, "(?i)\\(ADMIN|C)\$") AND dest!=""
+| bin _time span=10m
+| stats dc(dest) as metric_val by _time, user
+| where metric_val >= 5

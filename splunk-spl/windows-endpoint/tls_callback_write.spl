@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/tls_callback_write.yaral
+// Severity: HIGH | MITRE ATT&CK: T1055.005 | Placement: SIEM + EDR
+// Description: PowerShell references a TLS callback directory alongside remote memory writes and thread resumption.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])powershell\.exe$") AND match(process, "(?i)IMAGE_TLS_DIRECTORY") AND match(process, "(?i)AddressOfCallBacks") AND match(process, "(?i)::WriteProcessMemory\(") AND match(process, "(?i)ResumeThread")
+| table _time, dest, *

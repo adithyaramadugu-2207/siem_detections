@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/organization_move.yaral
+// Severity: HIGH | MITRE ATT&CK: T1666 | Placement: SIEM Only
+// Description: An unexpected AWS principal moves an account between organizational units.
+
+AWSCloudTrail
+| where Application =~ "organizations.amazonaws.com"
+| where EventID =~ "MoveAccount"
+| where DeviceAction =~ "ALLOW"
+| project TimeGenerated, AccountName

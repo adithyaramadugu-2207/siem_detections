@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/sql_encoded_ps.yaral
+// Severity: HIGH | MITRE ATT&CK: T1059.001 | Placement: SIEM + EDR
+// Description: SQL Server starts PowerShell with an encoded command option.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])powershell\.exe$") AND match(parent_process, "(?i)(^|[\\\/])sqlservr\.exe$") AND match(process, "(?i) \-enc")
+| table _time, dest, *

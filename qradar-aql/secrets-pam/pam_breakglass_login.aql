@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/secrets-pam/pam_breakglass_login.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1078 | Placement: SIEM Only
+-- Description: pam breakglass login
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE UTF8(payload) IMATCHES '.*(logon|login).*break.?glass|break.?glass.*logged on.*'
+LAST 5 MINUTES

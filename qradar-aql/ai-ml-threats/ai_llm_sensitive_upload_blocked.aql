@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/ai-ml-threats/ai_llm_sensitive_upload_blocked.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1567 | Placement: SIEM Only
+-- Description: A DLP policy blocked a sensitive upload to an LLM host.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "DestinationHost", sourceip, destinationip, username
+FROM events
+WHERE "HTTPMethod" IMATCHES '.*^(POST|PUT|PATCH)$.*'
+  AND "Action" = 'BLOCK'
+LAST 5 MINUTES

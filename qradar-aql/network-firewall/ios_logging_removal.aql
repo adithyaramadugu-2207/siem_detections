@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/network-firewall/ios_logging_removal.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1059.008 | Placement: SIEM Only
+-- Description: Cisco configuration audit records a command removing a remote logging destination.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM flows
+WHERE vendor_name = 'Cisco'
+  AND "EventID" = 'CFGLOG_LOGGEDCMD'
+  AND UTF8(payload) IMATCHES '.*logged\s+command:.*'
+  AND UTF8(payload) IMATCHES '.*no\s+logging\s+host\s+.*'
+LAST 5 MINUTES

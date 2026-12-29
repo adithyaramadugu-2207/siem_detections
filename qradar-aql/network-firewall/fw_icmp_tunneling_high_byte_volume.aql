@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/network-firewall/fw_icmp_tunneling_high_byte_volume.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1095 | Placement: SIEM Only
+-- Description: High-Volume Outbound ICMP Traffic (ICMP Tunneling)
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+FROM flows
+WHERE ip_protocol = 'ICMP'
+  AND direction = 'OUTBOUND'
+  AND sourcebytes > 1048576
+LAST 15 MINUTES

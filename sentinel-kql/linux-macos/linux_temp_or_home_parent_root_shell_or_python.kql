@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/linux-macos/linux_temp_or_home_parent_root_shell_or_python.yaral
+// Severity: CRITICAL | MITRE ATT&CK: T1059 | Placement: SIEM + EDR
+// Description: A process under a temporary or home directory launches a Linux shell or Python as root. Verify parent privileges and how the child obtained root access.
+
+DeviceProcessEvents
+| where (InitiatingProcessFolderPath matches regex @"(?i)^\/(tmp|dev\/shm|var\")
+| where (InitiatingProcessFolderPath matches regex @"(?i)(sudo|su|pkexec)$")
+| where TargetUserName =~ "root"
+| where (FolderPath matches regex @"(?i)\/(sh|bash|dash|zsh|python3?)$")
+| project TimeGenerated, DeviceName

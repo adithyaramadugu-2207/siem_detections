@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_synthetic_identity_rapid_sensitive_access.yaral
+// Severity: HIGH | MITRE ATT&CK: T1136 | Placement: SIEM Only
+// Description: A newly created user receives permission for a key, privilege or secret operation within 15 minutes of creation.
+
+CommonSecurityLog
+| where (EventID matches regex @"(?i)(^|\.)(CreateAccessKey|CreateServiceAccountKey|AttachUserPolicy|GetSecretValue|AccessSecretVersion)$")
+| where DeviceAction =~ "ALLOW"
+| project TimeGenerated, TargetUserName

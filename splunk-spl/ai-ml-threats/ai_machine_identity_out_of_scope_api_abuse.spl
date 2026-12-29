@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_machine_identity_out_of_scope_api_abuse.yaral
+// Severity: HIGH | MITRE ATT&CK: T1555.006 | Placement: SIEM Only
+// Description: A listed agent makes three sensitive API calls from an IP outside the approved egress list.
+
+index=*
+| where match(signature_id, "(?i)(^|\.)(GetSecretValue|AccessSecretVersion|AssumeRole|CreateAccessKey|CreateServiceAccountKey)$")
+| bin _time span=15m
+| stats count as metric_val by _time, user
+| where metric_val >= 3

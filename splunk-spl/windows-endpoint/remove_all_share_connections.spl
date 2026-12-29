@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/remove_all_share_connections.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1070.005 | Placement: SIEM + EDR
+// Description: Net requests unattended removal of all network connections.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])net\.exe$") AND match(process, "(?i)\s+use\s+") AND match(process, "(?i)\s+\*\s+") AND match(process, "(?i)\/delete") AND match(process, "(?i)\/y")
+| table _time, dest, *

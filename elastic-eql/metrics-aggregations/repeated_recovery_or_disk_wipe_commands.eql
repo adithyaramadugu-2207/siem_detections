@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/metrics-aggregations/repeated_recovery_or_disk_wipe_commands.yaral
+// Severity: CRITICAL | MITRE ATT&CK: T1490 | Placement: SIEM Only
+// Description: One host runs at least three recovery or disk wipe commands with at least two distinct command lines in ten minutes. Verify shadow copy, backup catalog, recovery setting and free space changes.
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-endpoint.events.process-*
+| WHERE (process.command_line RLIKE "(?i).*(vssadmin.*delete\s+shadows|wmic.*shadowcopy\s+delete|wbadmin\s+delete\s+catalog|bcdedit.*recoveryenabled\s+no|cipher\s+\/w).*")
+| STATS metric_val = COUNT(*) BY host.name, bucket = DATE_TRUNC(10 minutes, @timestamp)
+| WHERE metric_val >= 3

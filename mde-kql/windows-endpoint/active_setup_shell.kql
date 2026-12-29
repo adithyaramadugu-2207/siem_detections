@@ -1,0 +1,12 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/active_setup_shell.yaral
+// Severity: HIGH | MITRE ATT&CK: T1547.014 | Placement: SIEM + EDR
+// Description: An Active Setup component receives a PowerShell startup command.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])reg\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)\s+add\s+")
+| where (ProcessCommandLine matches regex @"(?i)\\Active\s+Setup\\Installed\s+Components")
+| where (ProcessCommandLine matches regex @"(?i)\/v\s+StubPath")
+| where (ProcessCommandLine matches regex @"(?i)\s+\/d\s+")
+| where (ProcessCommandLine matches regex @"(?i)powershell\.exe")
+| project TimeGenerated, DeviceName

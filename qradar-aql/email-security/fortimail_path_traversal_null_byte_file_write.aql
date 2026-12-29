@@ -1,0 +1,14 @@
+-- Source YARA-L: google-secops-yaral/email-security/fortimail_path_traversal_null_byte_file_write.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
+-- Description: FortiMail traversal or null byte request followed by a local change or outbound connection. Investigate as partial evidence. Verify the changed path or destination against scheduled appliance maintenance and routine mail services.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 20 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, "DestinationHost", sourceip, destinationip, username
+FROM events
+WHERE vendor_name = 'Fortinet'
+  AND product_name IMATCHES '.*FortiMail.*'
+  AND "URL" IMATCHES '.*((\.|%2e){2}(\/|%2f|%5c|\\)|%00).*'
+  AND direction = 'OUTBOUND'
+  AND destinationport > 0
+  AND destinationip != ''
+LAST 20 MINUTES

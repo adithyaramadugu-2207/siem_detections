@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_delay_retrieval.yaral
+// Severity: HIGH | MITRE ATT&CK: T1678 | Placement: SIEM + EDR
+// Description: Office starts PowerShell referencing both delay and remote retrieval.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*Start-Sleep.*") and (process.command_line regex "(?i).*DownloadString.*") and (process.command_line regex "(?i).*https:\.*")

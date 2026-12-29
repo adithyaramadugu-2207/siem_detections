@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/python_remote_exec_markers.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1059.006 | Placement: SIEM + EDR
+-- Description: Inline Python combines network retrieval with dynamic execution markers.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])python3$.*'
+  AND "CommandLine" IMATCHES '.*\s+-c\s+.*'
+  AND "CommandLine" IMATCHES '.*exec\(.*'
+  AND "CommandLine" IMATCHES '.*urlopen\(.*'
+  AND "CommandLine" IMATCHES '.*read\(.*'
+LAST 5 MINUTES

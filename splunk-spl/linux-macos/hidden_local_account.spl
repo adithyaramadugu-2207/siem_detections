@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/linux-macos/hidden_local_account.yaral
+// Severity: HIGH | MITRE ATT&CK: T1564.002 | Placement: SIEM + EDR
+// Description: Directory Service marks a local account as hidden.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])dscl$") AND match(process, "(?i)\s+-create\s+") AND match(process, "(?i)\") AND match(process, "(?i)IsHidden\s+1")
+| table _time, dest, *

@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/identity-saas/role_assignment.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1098.003 | Placement: SIEM Only
+-- Description: An identity administrator assigns a privileged Entra role.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE product_name IMATCHES '.*(Entra|Azure AD).*'
+  AND "EventID" IMATCHES '.*^Add member to role.*'
+  AND "ObjectName" IMATCHES '.*^(Global Administrator|Privileged Role Administrator)$.*'
+LAST 5 MINUTES

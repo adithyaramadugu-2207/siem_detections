@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_service_inventory.yaral
+// Severity: LOW | MITRE ATT&CK: T1007 | Placement: SIEM + EDR
+// Description: Office starts a query for all service states.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])sc\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*\s+query\s+.*") and (process.command_line regex "(?i).*state=\s+all.*")

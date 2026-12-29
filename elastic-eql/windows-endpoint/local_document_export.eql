@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/local_document_export.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1005 | Placement: SIEM + EDR
+// Description: A file copy references local profile documents and PDF selection.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])robocopy\.exe$.*") and (process.command_line regex "(?i).*C:\\Users.*") and (process.command_line regex "(?i).*Documents.*") and (process.command_line regex "(?i).*\*\.pdf.*") and (process.command_line regex "(?i).*\\AppData\\Local\\Temp.*") and (process.command_line regex "(?i).*\s+\/s.*")

@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/linux-macos/linux_temp_video.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1125 | Placement: SIEM + EDR
+// Description: FFmpeg references a video device and temporary storage.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])ffmpeg$") AND match(process, "(?i)\s+-f\s+v4l2\s+") AND match(process, "(?i)\/dev\/video") AND match(process, "(?i)\")
+| table _time, dest, *

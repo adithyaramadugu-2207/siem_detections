@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/virtualization/mass_vm_shutdown.yaral
+// Severity: HIGH | MITRE ATT&CK: T1529 | Placement: SIEM Only
+// Description: One operator powers off five distinct virtual machines.
+
+index=*
+| where match(signature_id, "(?i)(^|[.])VmPoweredOffEvent$") AND object!=""
+| bin _time span=10m
+| stats dc(object) as metric_val by _time, user
+| where metric_val >= 5

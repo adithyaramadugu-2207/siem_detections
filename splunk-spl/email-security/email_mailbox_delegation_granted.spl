@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/email-security/email_mailbox_delegation_granted.yaral
+// Severity: HIGH | MITRE ATT&CK: T1098.002 | Placement: SIEM Only
+// Description: Mailbox FullAccess / SendAs Delegation Granted
+
+index=* (sourcetype="fortimail:*" OR sourcetype="o365:reporting:messagetrace" OR sourcetype="proofpoint:*")
+| where match(product, "(?i)Office 365|M365|Exchange") AND match(signature_id, "(?i)(Add-MailboxPermission|Add-RecipientPermission)")
+| table _time, id, *

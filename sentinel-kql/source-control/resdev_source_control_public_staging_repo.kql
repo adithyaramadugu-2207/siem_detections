@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/source-control/resdev_source_control_public_staging_repo.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: Source repository created or made public.
+
+CommonSecurityLog
+| where (DeviceProduct matches regex @"(?i)GitHub|GitLab|Bitbucket|Azure DevOps")
+| where (EventID matches regex @"(?i)(repo\.access|repo\.create|project_visibility_changed)")
+| where (AdditionalExtensions matches regex @"(?i)public")
+| project TimeGenerated, AccountName

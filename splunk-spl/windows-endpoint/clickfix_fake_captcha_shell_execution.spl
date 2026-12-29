@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/clickfix_fake_captcha_shell_execution.yaral
+// Severity: CRITICAL | MITRE ATT&CK: T1204.004 | Placement: SIEM + EDR
+// Description: Detects explorer.exe (Win+R) or browsers spawning shells with remote-fetch or obfuscated arguments typical of ClickFix lures.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(parent_process, "(?i)(explorer|msedge|chrome|firefox|brave)\.exe$") AND match(process_path, "(?i)(powershell|pwsh|cmd|mshta|wscript|cscript)\.exe$") AND match(process, "(?i)(http|https|irm|iex|-enc|-e\s|frombase64|curl|bitsadmin)")
+| table _time, dest, *

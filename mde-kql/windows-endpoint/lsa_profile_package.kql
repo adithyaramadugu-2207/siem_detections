@@ -1,0 +1,14 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/lsa_profile_package.yaral
+// Severity: HIGH | MITRE ATT&CK: T1547.008 | Placement: SIEM + EDR
+// Description: Registry utility arguments reference an LSA security package change and a DLL in the public profile.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])reg\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)\s+add\s+")
+| where (ProcessCommandLine matches regex @"(?i)\\CurrentControlSet\\Control\\Lsa")
+| where (ProcessCommandLine matches regex @"(?i)\s+\/v\s+")
+| where (ProcessCommandLine matches regex @"(?i)Security\s+Packages")
+| where (ProcessCommandLine matches regex @"(?i)\s+\/d\s+")
+| where (ProcessCommandLine matches regex @"(?i)\\Users\\Public")
+| where (ProcessCommandLine matches regex @"(?i)\.dll")
+| project TimeGenerated, DeviceName

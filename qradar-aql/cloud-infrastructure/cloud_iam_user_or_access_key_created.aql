@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/cloud-infrastructure/cloud_iam_user_or_access_key_created.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1136.003, T1098.001 | Placement: SIEM Only
+-- Description: New Cloud IAM User or Programmatic Access Key Created
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE vendor_name IMATCHES '.*Amazon|Microsoft|Google.*'
+  AND "EventID" IMATCHES '.*(CreateUser|CreateAccessKey|AddServicePrincipalCredentials|CreateServiceAccountKey).*'
+LAST 15 MINUTES

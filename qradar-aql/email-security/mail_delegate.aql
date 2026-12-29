@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/email-security/mail_delegate.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1098.002 | Placement: SIEM Only
+-- Description: Exchange adds recipient permissions for another principal.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE "EventID" = 'Add-RecipientPermission'
+LAST 5 MINUTES

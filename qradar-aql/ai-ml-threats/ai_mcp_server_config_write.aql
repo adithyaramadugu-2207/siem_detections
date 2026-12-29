@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/ai-ml-threats/ai_mcp_server_config_write.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM + EDR
+-- Description: A monitored MCP configuration file was created or modified.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "TargetFilename" IMATCHES '.*(^|[\\\/])(\.mcp\.json|\.vscode[\\\/]mcp\.json|\.cursor[\\\/]mcp\.json|claude_desktop_config\.json)$.*'
+LAST 5 MINUTES

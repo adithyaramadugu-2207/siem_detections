@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/containers-kubernetes/cluster_admin_binding.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1098.006 | Placement: SIEM Only
+-- Description: Kubernetes cluster-admin binding created.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE "URL" IMATCHES '.*\/clusterrolebindings(\?|$).*'
+  AND UTF8(payload) = 'ResponseComplete'
+  AND group_display_name = 'cluster-admin'
+  AND "EventID" = 'create'
+LAST 5 MINUTES

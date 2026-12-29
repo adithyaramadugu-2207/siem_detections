@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/rc_local_replace.yaral
+// Severity: HIGH | MITRE ATT&CK: T1037.004 | Placement: SIEM + EDR
+// Description: A temporary file is copied over the system rc.local startup script.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])cp$.*") and (process.command_line regex "(?i).*\s\.*") and (process.command_line regex "(?i).*\s\/etc\/rc\.local\s*$.*")

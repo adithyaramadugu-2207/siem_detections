@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/linux-macos/temporary_dylib_insert.yaral
+// Severity: HIGH | MITRE ATT&CK: T1546.006 | Placement: SIEM + EDR
+// Description: Mach-O editing utility requests adding a temporary dynamic library to an installed application.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])insert_dylib$")
+| where (ProcessCommandLine matches regex @"(?i)\s(\/private)?\/tmp\/\S+\.dylib\s")
+| where (ProcessCommandLine matches regex @"(?i)\")
+| where (ProcessCommandLine matches regex @"(?i)\.app\/Contents\")
+| project TimeGenerated, DeviceName

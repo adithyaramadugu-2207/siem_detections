@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/vpn-remote-access/citrix_netscaler_auth_bypass.yaral
+// Severity: HIGH | MITRE ATT&CK: T1133 | Placement: SIEM Only
+// Description: citrix netscaler auth bypass
+
+CommonSecurityLog
+| where DeviceVendor =~ "Citrix"
+| where (DeviceProduct matches regex @"(?i)NetScaler|ADC|Gateway")
+| where DeviceAction =~ "ALLOW"
+| project TimeGenerated, AccountName

@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_task_cleanup.yaral
+// Severity: HIGH | MITRE ATT&CK: T1070.009 | Placement: SIEM + EDR
+// Description: Office requests forced removal of a named scheduled task.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])schtasks\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*\/Delete.*") and (process.command_line regex "(?i).*\/TN\s+.*") and (process.command_line regex "(?i).*\/F.*")

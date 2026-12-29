@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/bits_shell_notify.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1197 | Placement: SIEM + EDR
+-- Description: BITS job notification configured to launch PowerShell.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])bitsadmin\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\/setnotifycmdline.*'
+  AND "CommandLine" IMATCHES '.*\bpowershell\.exe\b.*'
+LAST 5 MINUTES

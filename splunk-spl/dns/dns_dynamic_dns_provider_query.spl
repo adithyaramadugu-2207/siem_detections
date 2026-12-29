@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/dns/dns_dynamic_dns_provider_query.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: DNS Queries to Dynamic DNS (DDNS) Providers
+
+index=* (sourcetype="stream:dns" OR sourcetype="infoblox:dns" OR sourcetype="WinEventLog:Sysmon")
+| where match(query, "(?i)(duckdns\.org|no-ip\.com|dyndns\.org|ddns\.net|ngrok\.io)")
+| table _time, src_ip, *

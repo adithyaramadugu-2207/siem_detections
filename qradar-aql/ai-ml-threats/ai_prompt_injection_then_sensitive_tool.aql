@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/ai-ml-threats/ai_prompt_injection_then_sensitive_tool.yaral
+-- Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: An allowed injection verdict precedes an allowed sensitive MCP tool call for the same actor and agent session.
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 5 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE "Action" = 'ALLOW'
+  AND "EventID" = 'tools/call'
+  AND "Action" = 'ALLOW'
+LAST 5 MINUTES

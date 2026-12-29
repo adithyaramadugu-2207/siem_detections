@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/python_process_title_mask.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1036.011 | Placement: SIEM + EDR
+// Description: Python references a kernel worker title and shared memory.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])python3$.*") and (process.command_line regex "(?i).*setproctitle\(.*") and (process.command_line regex "(?i).*kworker.*") and (process.command_line regex "(?i).*\/dev\.*")

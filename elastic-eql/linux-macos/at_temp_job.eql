@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/at_temp_job.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1053.002 | Placement: SIEM + EDR
+// Description: A one-time scheduler reads a temporary job file for immediate or relative execution.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])at$.*") and (process.command_line regex "(?i).*\s-f\s+\.*") and (process.command_line regex "(?i).*\s+now.*")

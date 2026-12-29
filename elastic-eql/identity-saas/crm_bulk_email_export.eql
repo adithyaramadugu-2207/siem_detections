@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/identity-saas/crm_bulk_email_export.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1213.004 | Placement: SIEM Only
+// Description: Salesforce records an export with an email column and at least 10000 rows processed.
+
+// Elastic EQL
+process where observer.vendor == "Salesforce" and event.code == "ReportEvent" and AdditionalExtensions != "" and (AdditionalExtensions regex "(?i).*Email.*") and (AdditionalExtensions regex "(?i).*^[1-9][0-9]{4,}$.*")

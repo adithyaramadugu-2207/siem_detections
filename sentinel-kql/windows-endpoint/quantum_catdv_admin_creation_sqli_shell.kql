@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/quantum_catdv_admin_creation_sqli_shell.yaral
+// Severity: HIGH | MITRE ATT&CK: T1059 | Placement: SIEM + EDR
+// Description: CatDV service launches a shell or transfer utility. Investigate as partial evidence. Verify sanctioned media processing scripts and scheduled CatDV worker tasks.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe|curl|wget)$")
+| where (InitiatingProcessFolderPath matches regex @"(?i)(^|[\\\/])(catdv|catdv\.exe)$")
+| where (InitiatingProcessFolderPath matches regex @"(?i)(^|[\\\/])(java|java\.exe)$")
+| where (command_line matches regex @"(?i)catdv")
+| project TimeGenerated, DeviceName

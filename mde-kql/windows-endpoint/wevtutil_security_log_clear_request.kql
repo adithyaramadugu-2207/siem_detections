@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/wevtutil_security_log_clear_request.yaral
+// Severity: HIGH | MITRE ATT&CK: T1685.005 | Placement: SIEM + EDR
+// Description: Wevtutil arguments request clearing the Windows Security log. Verify the resulting state and review the initiating process and user.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])wevtutil\.exe$")
+| where (ProcessCommandLine matches regex @"(?i) cl .*security")
+| project TimeGenerated, DeviceName

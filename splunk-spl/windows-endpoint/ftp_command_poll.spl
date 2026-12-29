@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/ftp_command_poll.yaral
+// Severity: HIGH | MITRE ATT&CK: T1071.002 | Placement: SIEM + EDR
+// Description: PowerShell references FTP downloads and uploads alongside dynamic execution and a sleep interval.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])powershell\.exe$") AND match(process, "(?i)ftp:\") AND match(process, "(?i)DownloadString") AND match(process, "(?i)Invoke-Expression") AND match(process, "(?i)UploadString") AND match(process, "(?i)Start-Sleep")
+| table _time, dest, *

@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/vault_script_parent.yaral
+// Severity: HIGH | MITRE ATT&CK: T1555.004 | Placement: SIEM + EDR
+// Description: Office or a script host launches the Windows vault utility to enumerate credentials.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])vaultcmd\.exe$") AND match(parent_process, "(?i)(^|[\\\/])(wscript|cscript|mshta|winword|excel)\.exe$") AND match(process, "(?i)\/listcreds:")
+| table _time, dest, *

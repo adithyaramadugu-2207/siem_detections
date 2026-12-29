@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/web-proxy/resdev_proxy_staging_payload_high_risk_tld.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1105 | Placement: SIEM Only
+-- Description: Proxy request for an executable or archive on a monitored TLD.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+FROM events
+WHERE "DestinationHost" IMATCHES '.*\.(top|xyz|tk|ml|ga|cf|zip|click|rest|cfd|sbs)$.*'
+  AND "URL" IMATCHES '.*\.(exe|dll|msi|ps1|hta|iso|zip|sh)([?#]|$).*'
+LAST 15 MINUTES

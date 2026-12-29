@@ -1,0 +1,13 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/office_recursive_listing.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1083 | Placement: SIEM + EDR
+-- Description: Office references a recursive bare directory listing under the public profile.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])cmd\.exe$.*'
+  AND "ParentImage" IMATCHES '.*\\(winword|excel|powerpnt|outlook)\.exe$.*'
+  AND "CommandLine" IMATCHES '.*dir\s+.*'
+  AND "CommandLine" IMATCHES '.*\/s.*'
+  AND "CommandLine" IMATCHES '.*\/b.*'
+  AND "CommandLine" IMATCHES '.*\\Users\\Public.*'
+LAST 5 MINUTES

@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/waf-load-balancer/automated_unchallenged_login.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1696.002 | Placement: SIEM Only
+// Description: Automated sign-in succeeds without a challenge required by site policy and with inconsistent browser signals.
+
+// Elastic EQL
+network where event.code == "ChallengeReview" and (product_log_id regex "(?i).*.+.*") and AdditionalExtensions == "challenge" and AdditionalExtensions == "NOCAPTCHA" and AdditionalExtensions == "AUTOMATION" and AdditionalExtensions == "mismatch" and AdditionalExtensions == "none" and AdditionalExtensions == "success"

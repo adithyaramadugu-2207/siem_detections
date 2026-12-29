@@ -1,0 +1,12 @@
+// Source YARA-L: google-secops-yaral/endpoint-alerts/replaced_image_control_channel.yaral
+// Severity: HIGH | MITRE ATT&CK: T1055.012 | Placement: SIEM Only
+// Description: Sysmon reports image replacement before a network sensor identifies a control channel from the same process.
+
+DeviceProcessEvents
+| where EventID =~ "25"
+| where AdditionalExtensions =~ "Image is replaced"
+| where DeviceAction =~ "ALLOW"
+| where CommunicationDirection =~ "OUTBOUND"
+| where SentBytes > 0
+| where DstIpAddr !~ ""
+| project TimeGenerated, DeviceName

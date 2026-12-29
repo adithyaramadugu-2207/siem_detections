@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/ai-ml-threats/ai_inference_throttle_burst.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1496.004 | Placement: SIEM Only
+// Description: One user receives at least 30 HTTP 429 responses to inference requests on one listed AI host in five minutes.
+
+CommonSecurityLog
+| where RequestMethod =~ "POST"
+| where (RequestURL matches regex @"(?i)^[^?#]*\/(v1\/(chat\/completions|responses|messages|completions)|[^\/?#]+:(streamGenerateContent|generateContent))\/?(\?|$)")
+| summarize MetricVal = dcount(id) by AccountName, bin(TimeGenerated, 5m)
+| where MetricVal >= 30

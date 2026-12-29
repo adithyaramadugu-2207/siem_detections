@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/remote_wmi_shell.yaral
+// Severity: HIGH | MITRE ATT&CK: T1047 | Placement: SIEM + EDR
+// Description: Remote WMI process creation references PowerShell.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])wmic\.exe$.*") and (process.command_line regex "(?i).*\/node:.*") and (process.command_line regex "(?i).*process\s+call\s+create.*") and (process.command_line regex "(?i).*powershell.*")

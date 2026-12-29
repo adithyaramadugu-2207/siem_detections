@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/azure_snapshot_fanout.yaral
+// Severity: HIGH | MITRE ATT&CK: T1578.001 | Placement: SIEM Only
+// Description: Azure requests writes to five distinct snapshot resources within ten minutes.
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-aws.cloudtrail*,logs-gcp.audit*,logs-azure.activitylogs*
+| WHERE (event.code RLIKE "(?i).*^Microsoft\.Compute\/snapshots\/write$.*") AND cloud.account.id != ""
+| STATS metric_val = COUNT_DISTINCT(cloud.account.id) BY user.name, bucket = DATE_TRUNC(10 minutes, @timestamp)
+| WHERE metric_val >= 5

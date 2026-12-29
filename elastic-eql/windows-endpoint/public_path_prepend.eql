@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/public_path_prepend.yaral
+// Severity: HIGH | MITRE ATT&CK: T1574.007 | Placement: SIEM + EDR
+// Description: Environment utility places a public user subdirectory first in the machine search path.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])setx\.exe$.*") and (process.command_line regex "(?i).*\sPATH\s+\"?C:\\Users\\Public\\[^;\"]+;.*") and (process.command_line regex "(?i).*C:\\Users\\Public.*") and (process.command_line regex "(?i).*\s+\/M.*")

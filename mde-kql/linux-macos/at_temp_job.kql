@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/linux-macos/at_temp_job.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1053.002 | Placement: SIEM + EDR
+// Description: A one-time scheduler reads a temporary job file for immediate or relative execution.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])at$")
+| where (ProcessCommandLine matches regex @"(?i)\s-f\s+\")
+| where (ProcessCommandLine matches regex @"(?i)\s+now")
+| project TimeGenerated, DeviceName

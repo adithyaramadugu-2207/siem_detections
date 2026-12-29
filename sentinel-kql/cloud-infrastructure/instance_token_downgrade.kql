@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/instance_token_downgrade.yaral
+// Severity: HIGH | MITRE ATT&CK: T1578.005 | Placement: SIEM Only
+// Description: An EC2 instance metadata configuration request permits tokenless access.
+
+AWSCloudTrail
+| where Application =~ "ec2.amazonaws.com"
+| where EventID =~ "ModifyInstanceMetadataOptions"
+| where DeviceAction =~ "ALLOW"
+| where (AdditionalExtensions matches regex @"(?i)(^|\s)HttpTokens=optional(\s|$)")
+| project TimeGenerated, AccountName

@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/identity-saas/hybrid_cloud_role_change.yaral
+// Severity: HIGH | MITRE ATT&CK: T1021.007 | Placement: SIEM Only
+// Description: A synchronized account enters a cloud administration portal and grants a privileged role in the same session.
+
+SigninLogs
+| where DeviceAction =~ "ALLOW"
+| where EventID =~ "Add member to role"
+| where DeviceAction =~ "ALLOW"
+| project TimeGenerated, AccountName

@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/web-proxy/proxy_added_malicious_script.yaral
+// Severity: HIGH | MITRE ATT&CK: T1659 | Placement: SIEM Only
+// Description: A delivered HTML response contains a known malicious script absent at the upstream boundary.
+
+index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
+| where signature_id="BoundaryComparison" AND search("none") AND search("true") AND search("html") AND search("delivered") AND search("true")
+| table _time, product_log_id, *

@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_ssh_tunnel_or_port_forward_utility.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1572 | Placement: SIEM + EDR
+-- Description: SSH Local/Remote Port Forwarding Tunnel (ssh -L/-R/-D)
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "CommandLine" IMATCHES '.*ssh.*\s-[LRD]\s+.*'
+LAST 15 MINUTES

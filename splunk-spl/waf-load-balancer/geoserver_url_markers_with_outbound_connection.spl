@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/waf-load-balancer/geoserver_url_markers_with_outbound_connection.yaral
+// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
+// Description: GeoServer request markers coincide with an outbound connection on the same host. Review the request and network destination within 15 minutes to assess possible injection.
+
+index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
+| where match(url, "(?i)(\/geoserver\/.*(GetFeatureById|ENTITY|file:\/\/|;\/|\.\.\/))") AND direction="OUTBOUND"
+| bin _time span=15m
+| stats count as event_count values(_raw) as samples by _time, dest
+| where event_count >= 2

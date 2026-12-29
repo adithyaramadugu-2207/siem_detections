@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/managed_memory_load.yaral
+// Severity: HIGH | MITRE ATT&CK: T1620 | Placement: SIEM + EDR
+// Description: PowerShell combines Base64 decoding with a managed assembly load and entry point invocation.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*Reflection\.Assembly\]::Load\(.*") and (process.command_line regex "(?i).*FromBase64String\(.*") and (process.command_line regex "(?i).*\.EntryPoint\.Invoke\(.*")

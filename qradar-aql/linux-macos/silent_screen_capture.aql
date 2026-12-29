@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/silent_screen_capture.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1113 | Placement: SIEM + EDR
+-- Description: Silent screen capture targets temporary PNG storage.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])screencapture$.*'
+  AND "CommandLine" IMATCHES '.*\s+-x\s+.*'
+  AND "CommandLine" IMATCHES '.*\.*'
+  AND "CommandLine" IMATCHES '.*\.png.*'
+LAST 5 MINUTES

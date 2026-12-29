@@ -1,0 +1,8 @@
+// Source YARA-L: google-secops-yaral/linux-macos/history_clear.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1070.003 | Placement: SIEM + EDR
+// Description: A Bash process explicitly references history clearing.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])bash$")
+| where (ProcessCommandLine matches regex @"(?i)history \-c")
+| project TimeGenerated, DeviceName

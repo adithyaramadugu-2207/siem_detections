@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/windows_ike_svchost_spawning_shell_lolbin.yaral
+// Severity: HIGH | MITRE ATT&CK: T1059 | Placement: SIEM + EDR
+// Description: Windows IKEEXT service host launches a shell, script host or utility. Investigate as partial evidence. Verify VPN diagnostics and inspect the child arguments and service identity.
+
+// Elastic EQL
+process where (process.parent.executable regex "(?i).*(^|[\\\/])svchost\.exe$.*") and (command_line regex "(?i).*IKEEXT.*") and (process.executable regex "(?i).*(^|[\\\/])(cmd|powershell|pwsh|wscript|cscript|rundll32|certutil)\.exe$.*")

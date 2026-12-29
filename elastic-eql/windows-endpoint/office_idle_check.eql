@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_idle_check.yaral
+// Severity: LOW | MITRE ATT&CK: T1497.002 | Placement: SIEM + EDR
+// Description: Office launches PowerShell with last input and tick count references.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*GetLastInputInfo.*") and (process.command_line regex "(?i).*TickCount.*")

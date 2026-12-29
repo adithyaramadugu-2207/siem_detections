@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/endpoint-alerts/hardware_receipt_discrepancy.yaral
+// Severity: HIGH | MITRE ATT&CK: T1195.003 | Placement: SIEM Only
+// Description: Independent intake inspection confirms an undocumented component before deployment.
+
+// Elastic EQL
+process where event.code == "IntakeInspection" and (product_log_id regex "(?i).*.+.*") and AdditionalExtensions == "predeployment" and AdditionalExtensions == "verified" and AdditionalExtensions == "undocumented_component" and AdditionalExtensions == "confirmed" and AdditionalExtensions == "denied"

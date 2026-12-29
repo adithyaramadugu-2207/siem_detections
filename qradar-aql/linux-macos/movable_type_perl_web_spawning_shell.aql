@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/movable_type_perl_web_spawning_shell.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1059 | Placement: SIEM + EDR
+-- Description: Movable Type web process starts a shell or download tool.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "ParentImage" IMATCHES '.*(perl|httpd|apache2|nginx)(\.exe)?$.*'
+  AND command_line IMATCHES '.*(mt\.cgi|movabletype|mt-).*'
+  AND "Image" IMATCHES '.*(^|[\\\/])(sh|bash|dash|cmd\.exe|powershell\.exe|curl|wget)$.*'
+LAST 10 MINUTES

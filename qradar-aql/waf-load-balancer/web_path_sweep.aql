@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/waf-load-balancer/web_path_sweep.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1595.003 | Placement: SIEM Only
+-- Description: One client hits 25 distinct missing administrative paths.
+
+SELECT sourceip, UNIQUECOUNT("URL") AS metric_val
+FROM events
+WHERE "URL" IMATCHES '.*\/(admin|api|backup|config|debug|internal|manage|private|test|wp-)[^?]*$.*'
+  AND "URL" != ''
+GROUP BY sourceip
+HAVING metric_val >= 25
+LAST 5 MINUTES

@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/linux-macos/web_package_list.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1518 | Placement: SIEM + EDR
+// Description: A web worker directly launches dpkg with a package listing argument.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|\/)dpkg$") AND match(parent_process, "(?i)(^|\/)(nginx|httpd|apache2|php-fpm)$") AND match(process, "(?i) --list")
+| table _time, dest, *

@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/vpn-remote-access/vpn_appliance_crash_followed_by_egress.yaral
+-- Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: VPN Appliance Daemon Crash Followed by Outbound Egress
+
+-- Note: Multi-event correlation; implement as QRadar CRE Rule chaining Building Blocks within 15 MINUTES.
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+FROM events
+WHERE product_name IMATCHES '.*GlobalProtect|NetScaler|ASA|FTD|FortiOS|Ivanti.*'
+  AND UTF8(payload) IMATCHES '.*(crash|traceback|segmentation|core dump|reload).*'
+  AND direction = 'OUTBOUND'
+LAST 15 MINUTES

@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/database-dlp-storage/sql_export.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1213.006 | Placement: SIEM Only
+-- Description: A database statement exports rows to an external storage location.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE product_name IMATCHES '.*(Snowflake|PostgreSQL|Redshift).*'
+  AND UTF8(payload) IMATCHES '.*(copy\s+into|unload\s*\().{0,500}(s3:\/\/|azure:\/\/|gcs:\/\/).*'
+LAST 5 MINUTES

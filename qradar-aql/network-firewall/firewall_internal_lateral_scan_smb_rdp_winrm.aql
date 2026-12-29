@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/network-firewall/firewall_internal_lateral_scan_smb_rdp_winrm.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1046 | Placement: SIEM Only
+-- Description: Detects a single internal host connecting to 10+ distinct internal targets on lateral-movement ports.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+FROM flows
+WHERE INCIDR('10.0.0.0/8', sourceip)
+  AND INCIDR('10.0.0.0/8', destinationip)
+LAST 10 MINUTES

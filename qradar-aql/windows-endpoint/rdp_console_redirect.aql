@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/rdp_console_redirect.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1563.002 | Placement: SIEM + EDR
+-- Description: A numbered terminal session is redirected to the console.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])tscon\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\/dest:console.*'
+  AND "CommandLine" IMATCHES '.*\s[0-9]+\s.*'
+LAST 5 MINUTES

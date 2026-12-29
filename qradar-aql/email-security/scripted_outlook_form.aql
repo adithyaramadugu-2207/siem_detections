@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/email-security/scripted_outlook_form.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1137.003 | Placement: SIEM Only
+-- Description: A committed Outlook custom form contains a decoded event handler with a process launch action outside the approved form inventory.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE "SHA256" IMATCHES '.*^[a-f0-9]{64}$.*'
+LAST 5 MINUTES

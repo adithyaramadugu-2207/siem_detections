@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/mac_quarantine_removal.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1553.001 | Placement: SIEM + EDR
+-- Description: Extended attribute utility removes quarantine from a downloaded application.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])xattr$.*'
+  AND "CommandLine" IMATCHES '.*\s-d\s.*'
+  AND "CommandLine" IMATCHES '.*com\.apple\.quarantine.*'
+  AND "CommandLine" IMATCHES '.*\.*'
+  AND "CommandLine" IMATCHES '.*\.app\b.*'
+LAST 5 MINUTES

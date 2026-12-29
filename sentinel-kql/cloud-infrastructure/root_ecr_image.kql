@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/root_ecr_image.yaral
+// Severity: HIGH | MITRE ATT&CK: T1525 | Placement: SIEM Only
+// Description: A commercial AWS root identity requests ECR image publication.
+
+AWSCloudTrail
+| where Application =~ "ecr.amazonaws.com"
+| where EventID =~ "PutImage"
+| where (AccountName matches regex @"(?i)^arn:aws:iam::[0-9]{12}:root$")
+| project TimeGenerated, AccountName

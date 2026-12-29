@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/powercli_guest_encoded.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1675 | Placement: SIEM + EDR
+-- Description: PowerCLI guest execution arguments reference an encoded command.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
+  AND "CommandLine" IMATCHES '.*Invoke-VMScript.*'
+  AND "CommandLine" IMATCHES '.*-ScriptText.*'
+  AND "CommandLine" IMATCHES '.*-VM\s+.*'
+  AND "CommandLine" IMATCHES '.*EncodedCommand.*'
+LAST 5 MINUTES

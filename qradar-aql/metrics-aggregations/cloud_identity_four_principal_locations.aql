@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/metrics-aggregations/cloud_identity_four_principal_locations.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: One cloud identity generates at least 20 events across four or more principal locations in 30 minutes. The location comes from the principal record. Check VPN use and geographic attribution before investigating account sharing.
+
+SELECT username, COUNT(*) AS metric_val
+FROM events
+WHERE vendor_name IMATCHES '.*Amazon|Microsoft|Google.*'
+GROUP BY username
+HAVING metric_val >= 20
+LAST 30 MINUTES

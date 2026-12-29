@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/managed_api_lookup.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1027.007 | Placement: SIEM + EDR
+-- Description: PowerShell references native procedure lookup and delegate conversion.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
+  AND "CommandLine" IMATCHES '.*GetProcAddress.*'
+  AND "CommandLine" IMATCHES '.*GetDelegateForFunctionPointer.*'
+  AND "CommandLine" IMATCHES '.*GetModuleHandle.*'
+LAST 5 MINUTES

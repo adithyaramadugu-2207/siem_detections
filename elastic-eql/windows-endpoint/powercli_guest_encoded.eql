@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/powercli_guest_encoded.yaral
+// Severity: HIGH | MITRE ATT&CK: T1675 | Placement: SIEM + EDR
+// Description: PowerCLI guest execution arguments reference an encoded command.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*Invoke-VMScript.*") and (process.command_line regex "(?i).*-ScriptText.*") and (process.command_line regex "(?i).*-VM\s+.*") and (process.command_line regex "(?i).*EncodedCommand.*")

@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/containers-kubernetes/k8s_container_escape_nsenter_or_mount.yaral
+-- Severity: CRITICAL | MITRE ATT&CK: T1611 | Placement: SIEM + EDR
+-- Description: Container Escape Attempt via nsenter or chroot
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*\/(nsenter|chroot)$.*'
+  AND "CommandLine" IMATCHES '.*(--mount|--pid|--target\s+1).*'
+LAST 15 MINUTES

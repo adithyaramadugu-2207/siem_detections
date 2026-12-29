@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/network-firewall/network_config_sweep.yaral
+// Severity: HIGH | MITRE ATT&CK: T1602.002 | Placement: SIEM Only
+// Description: A network operator requests configurations on five devices in five minutes.
+
+CommonSecurityLog
+| where (DeviceProduct matches regex @"(?i)Cisco IOS|NX-OS")
+| where (AdditionalExtensions matches regex @"(?i)\bshow\s+(running-config|startup-config)\b")
+| where RemoteComputerName !~ ""
+| summarize MetricVal = dcount(RemoteComputerName) by AccountName, bin(TimeGenerated, 5m)
+| where MetricVal >= 5

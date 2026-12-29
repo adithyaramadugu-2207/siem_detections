@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/downloaded_js_batch.yaral
+// Severity: HIGH | MITRE ATT&CK: T1059.007 | Placement: SIEM + EDR
+// Description: Windows Script Host requests batch mode for downloaded JavaScript.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])wscript\.exe$.*") and (process.command_line regex "(?i).*\/\/b.*") and (process.command_line regex "(?i).*\\Downloads\\.*") and (process.command_line regex "(?i).*\.js.*")

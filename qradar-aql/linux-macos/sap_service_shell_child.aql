@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/sap_service_shell_child.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1059 | Placement: SIEM + EDR
+-- Description: sap service shell child
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "ParentImage" IMATCHES '.*(sapstartsrv|disp\+work|icman).*'
+  AND "Image" IMATCHES '.*(sh|bash|cmd\.exe|powershell\.exe|pwsh\.exe)$.*'
+LAST 10 MINUTES

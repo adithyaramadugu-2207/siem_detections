@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/office_domain_accounts.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1087.002 | Placement: SIEM + EDR
+-- Description: Office invokes a domain account operation using Net.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])net\.exe$.*'
+  AND "ParentImage" IMATCHES '.*\\(winword|excel|powerpnt|outlook)\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\s+user\s+.*'
+  AND "CommandLine" IMATCHES '.*\/domain.*'
+LAST 5 MINUTES

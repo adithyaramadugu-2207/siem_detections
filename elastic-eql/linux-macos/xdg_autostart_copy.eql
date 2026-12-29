@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/xdg_autostart_copy.yaral
+// Severity: HIGH | MITRE ATT&CK: T1547.013 | Placement: SIEM + EDR
+// Description: Linux copy references temporary storage and an XDG autostart entry.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])cp$.*") and (process.command_line regex "(?i).*\.*") and (process.command_line regex "(?i).*\.desktop.*") and (process.command_line regex "(?i).*\/\.config\/autostart.*")

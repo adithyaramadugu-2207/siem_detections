@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/safeboot_config.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1688 | Placement: SIEM + EDR
+-- Description: Boot configuration requests minimal Safe Mode.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])bcdedit\.exe$.*'
+  AND "CommandLine" IMATCHES '.*\/set.*'
+  AND "CommandLine" IMATCHES '.*safeboot.*'
+  AND "CommandLine" IMATCHES '.*minimal.*'
+LAST 5 MINUTES

@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/linux-macos/reference_time_system_binary.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1070.006 | Placement: SIEM + EDR
+// Description: Touch references a system binary and temporary storage in reference mode.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])touch$")
+| where (ProcessCommandLine matches regex @"(?i)\s+-r\s+")
+| where (ProcessCommandLine matches regex @"(?i)\")
+| where (ProcessCommandLine matches regex @"(?i)\")
+| project TimeGenerated, DeviceName

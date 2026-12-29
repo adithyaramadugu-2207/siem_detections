@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/dns/dns_rapid_asn_rotation.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1568.001 | Placement: SIEM Only
+// Description: Short lived DNS answers rotate across many addresses and networks in ten minutes outside known delivery providers.
+
+index=* (sourcetype="stream:dns" OR sourcetype="infoblox:dns" OR sourcetype="WinEventLog:Sysmon")
+| where signature_id="DnsAnswerWindow" AND search("10m") AND search("non_cdn") AND search("A") AND match(dest, "(?i).+") AND match(_raw, "(?i)^([2-9][0-9]|[1-9][0-9]{2,})$") AND match(_raw, "(?i)^([5-9]|[1-9][0-9]+)$") AND match(_raw, "(?i)^([1-9]|[1-5][0-9]|60)$") AND match(_raw, "(?i)^([4-9]|[1-9][0-9]+)$")
+| table _time, dest, *

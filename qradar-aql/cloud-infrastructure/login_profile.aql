@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/cloud-infrastructure/login_profile.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1098.001 | Placement: SIEM Only
+-- Description: An IAM caller creates console credentials for an existing user.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE application = 'iam.amazonaws.com'
+  AND "EventID" = 'CreateLoginProfile'
+LAST 5 MINUTES

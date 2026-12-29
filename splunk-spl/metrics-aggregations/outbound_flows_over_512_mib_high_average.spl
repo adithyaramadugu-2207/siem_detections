@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/metrics-aggregations/outbound_flows_over_512_mib_high_average.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: Outbound traffic for one IP pair exceeds 512 MiB total and averages over 10 MiB per flow in one hour. Check destination ownership and transferred content before attributing exfiltration.
+
+index=* (sourcetype="pan:traffic" OR sourcetype="cisco:*" OR sourcetype="netflow")
+| where direction="OUTBOUND" AND bytes_out>0
+| bin _time span=1h
+| stats sum(bytes_out) as metric_val by _time, src_ip
+| where metric_val > 536870912

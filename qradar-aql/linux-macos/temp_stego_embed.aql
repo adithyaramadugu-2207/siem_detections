@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/temp_stego_embed.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1027.003 | Placement: SIEM + EDR
+-- Description: Steghide requests embedding a file in a carrier with temporary storage involved.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])steghide$.*'
+  AND "CommandLine" IMATCHES '.*\s+embed\s+.*'
+  AND "CommandLine" IMATCHES '.*\s+-cf\s+.*'
+  AND "CommandLine" IMATCHES '.*\s+-ef\s+.*'
+  AND "CommandLine" IMATCHES '.*\.*'
+LAST 5 MINUTES

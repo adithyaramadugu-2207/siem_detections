@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/metrics-aggregations/successful_login_after_multi_ip_blocks.yaral
+// Severity: CRITICAL | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: Successful login follows at least 20 blocked logins from two or more IPs for one account. Check for shared gateways and account recovery within the one-hour window.
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-*
+| WHERE event.outcome == "BLOCK" AND event.outcome == "ALLOW"
+| STATS metric_val = COUNT(*) BY user.target.name, bucket = DATE_TRUNC(1 hours, @timestamp)
+| WHERE metric_val >= 20

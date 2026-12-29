@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/metrics-aggregations/unix_discovery_admin_utility_launch_burst.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: One Unix host launches discovery or administration utilities at least 12 times across four or more paths. Review the ten-minute sequence against system inventory and maintenance jobs.
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-endpoint.events.process-*
+| WHERE (process.executable RLIKE "(?i).*\/(id|whoami|uname|sudo|find|ss|netstat|ip|ps|env|cat)$.*")
+| STATS metric_val = COUNT(*) BY host.name, bucket = DATE_TRUNC(10 minutes, @timestamp)
+| WHERE metric_val >= 12

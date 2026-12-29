@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/admin_share_binary_copy.yaral
+// Severity: HIGH | MITRE ATT&CK: T1570 | Placement: SIEM + EDR
+// Description: Robocopy references recursive executable copying and a Windows administrative share.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])robocopy\.exe$.*") and (process.command_line regex "(?i).*\\ADMIN\$.*") and (process.command_line regex "(?i).*\*\.exe.*") and (process.command_line regex "(?i).*\s+\/s.*")

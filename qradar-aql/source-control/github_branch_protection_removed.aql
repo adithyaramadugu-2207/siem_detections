@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/source-control/github_branch_protection_removed.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1195.002 | Placement: SIEM Only
+-- Description: github branch protection removed
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE "EventID" IMATCHES '.*^protected_branch\.destroy$.*'
+LAST 5 MINUTES

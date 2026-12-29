@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/registry_script_load.yaral
+// Severity: HIGH | MITRE ATT&CK: T1027.011 | Placement: SIEM + EDR
+// Description: PowerShell references a user registry read, decoding and expression evaluation.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*Get-ItemProperty.*") and (process.command_line regex "(?i).*HKCU:.*") and (process.command_line regex "(?i).*FromBase64String.*") and (process.command_line regex "(?i).*Invoke-Expression.*")

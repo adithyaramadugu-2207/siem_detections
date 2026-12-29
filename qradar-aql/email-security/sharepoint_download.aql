@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/email-security/sharepoint_download.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1213.002 | Placement: SIEM Only
+-- Description: One user downloads 60 distinct SharePoint objects.
+
+SELECT username, UNIQUECOUNT("ObjectName") AS metric_val
+FROM events
+WHERE "EventID" = 'FileDownloaded'
+  AND product_name IMATCHES '.*(Office 365|Microsoft 365|SharePoint).*'
+  AND "ObjectName" != ''
+GROUP BY username
+HAVING metric_val >= 60
+LAST 10 MINUTES

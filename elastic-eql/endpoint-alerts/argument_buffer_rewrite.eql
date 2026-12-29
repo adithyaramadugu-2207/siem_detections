@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/endpoint-alerts/argument_buffer_rewrite.yaral
+// Severity: HIGH | MITRE ATT&CK: T1564.010 | Placement: SIEM Only
+// Description: A sandbox observes a command line buffer changed before a child resumes.
+
+// Elastic EQL
+process where event.code == "SandboxProcessTrace" and (product_log_id regex "(?i).*.+.*") and AdditionalExtensions == "malicious" and AdditionalExtensions == "PEB.CommandLine" and AdditionalExtensions == "observed" and AdditionalExtensions == "false" and AdditionalExtensions == "true"

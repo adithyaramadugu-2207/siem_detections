@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_domain_admins.yaral
+// Severity: HIGH | MITRE ATT&CK: T1069.002 | Placement: SIEM + EDR
+// Description: Office invokes Net against the Domain Admins group.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])net\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*\s+group\s+.*") and (process.command_line regex "(?i).*Domain\s+Admins.*") and (process.command_line regex "(?i).*\/domain.*")

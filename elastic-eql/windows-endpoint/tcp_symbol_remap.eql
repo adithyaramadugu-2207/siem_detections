@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/tcp_symbol_remap.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1132.002 | Placement: SIEM + EDR
+// Description: PowerShell references TCP access and six-bit symbol reconstruction alongside dynamic execution.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*TcpClient.*") and (process.command_line regex "(?i).*GetStream.*") and (process.command_line regex "(?i).*ToCharArray.*") and (process.command_line regex "(?i).*IndexOf\(.*") and (process.command_line regex "(?i).* -shl 6.*") and (process.command_line regex "(?i).* -bor .*") and (process.command_line regex "(?i).*Invoke-Expression.*")

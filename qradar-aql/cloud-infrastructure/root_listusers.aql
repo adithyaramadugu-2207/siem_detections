@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/cloud-infrastructure/root_listusers.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1087.004 | Placement: SIEM Only
+-- Description: AWS root identity requests IAM ListUsers.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, username, sourceip, destinationip, username
+FROM events
+WHERE application = 'iam.amazonaws.com'
+  AND "EventID" = 'ListUsers'
+  AND username IMATCHES '.*^arn:aws:iam::[0-9]{12}:root$.*'
+LAST 5 MINUTES

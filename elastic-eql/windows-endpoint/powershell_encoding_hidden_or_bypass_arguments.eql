@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/powershell_encoding_hidden_or_bypass_arguments.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1059.001 | Placement: SIEM + EDR
+// Description: PowerShell arguments include encoding, hidden window or policy bypass markers. Inspect the complete arguments and execution result.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(powershell|pwsh)\.exe$.*") and (process.command_line regex "(?i).*(-enc|-encodedcommand|-w\s+hidden|-ep\s+bypass).*")

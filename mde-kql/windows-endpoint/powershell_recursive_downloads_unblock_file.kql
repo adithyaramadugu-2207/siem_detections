@@ -1,0 +1,11 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/powershell_recursive_downloads_unblock_file.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1553.005 | Placement: SIEM + EDR
+// Description: PowerShell references recursive Downloads enumeration and Unblock-File. Verify the resulting state and review the initiating process and user.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)Get-ChildItem")
+| where (ProcessCommandLine matches regex @"(?i)\\Downloads")
+| where (ProcessCommandLine matches regex @"(?i)-Recurse")
+| where (ProcessCommandLine matches regex @"(?i)Unblock-File")
+| project TimeGenerated, DeviceName

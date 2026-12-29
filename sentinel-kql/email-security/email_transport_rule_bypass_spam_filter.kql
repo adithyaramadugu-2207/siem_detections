@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/email-security/email_transport_rule_bypass_spam_filter.yaral
+// Severity: CRITICAL | MITRE ATT&CK: T1685 | Placement: SIEM Only
+// Description: Exchange Transport Rule Created to Bypass Spam/AV Filtering
+
+EmailEvents
+| where (DeviceProduct matches regex @"(?i)Office 365|M365|Exchange")
+| where (EventID matches regex @"(?i)(New-TransportRule|Set-TransportRule)")
+| where (AdditionalExtensions matches regex @"(?i)(SetSCL.*-1|BypassSpam)")
+| project TimeGenerated, id

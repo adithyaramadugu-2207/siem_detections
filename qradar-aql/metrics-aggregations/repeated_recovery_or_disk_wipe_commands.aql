@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/metrics-aggregations/repeated_recovery_or_disk_wipe_commands.yaral
+-- Severity: CRITICAL | MITRE ATT&CK: T1490 | Placement: SIEM Only
+-- Description: One host runs at least three recovery or disk wipe commands with at least two distinct command lines in ten minutes. Verify shadow copy, backup catalog, recovery setting and free space changes.
+
+SELECT LOGSOURCENAME(logsourceid), COUNT(*) AS metric_val
+FROM events
+WHERE "CommandLine" IMATCHES '.*(vssadmin.*delete\s+shadows|wmic.*shadowcopy\s+delete|wbadmin\s+delete\s+catalog|bcdedit.*recoveryenabled\s+no|cipher\s+\/w).*'
+GROUP BY LOGSOURCENAME(logsourceid)
+HAVING metric_val >= 3
+LAST 10 MINUTES

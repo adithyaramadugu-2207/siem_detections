@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/network-firewall/snmp_unapproved_bulk_read.yaral
+// Severity: HIGH | MITRE ATT&CK: T1602.001 | Placement: SIEM Only
+// Description: Zeek observes a large SNMP bulk read from an unapproved manager to a network device.
+
+// Elastic EQL
+network where event.code == "SnmpSession" and AdditionalExtensions == "unapproved" and AdditionalExtensions == "network_device" and (source.ip regex "(?i).*.+.*") and (AdditionalExtensions regex "(?i).*^[1-9][0-9]+$.*") and (AdditionalExtensions regex "(?i).*^[1-9][0-9]{3,}$.*")

@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/database-dlp-storage/dlp_sensitive_data_upload_to_personal_cloud.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1567.002 | Placement: SIEM Only
+-- Description: DLP: Sensitive Data Upload to Personal Cloud / AI Tool
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE product_name IMATCHES '.*DLP|Netskope|Zscaler|Purview.*'
+  AND UTF8(payload) IMATCHES '.*(SSN|Credit Card|Confidential|Source Code).*'
+  AND "EventID" IMATCHES '.*(Upload|FileUploaded).*'
+LAST 15 MINUTES

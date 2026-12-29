@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/containers-kubernetes/k8s_container_escape_nsenter_or_mount.yaral
+// Severity: CRITICAL | MITRE ATT&CK: T1611 | Placement: SIEM + EDR
+// Description: Container Escape Attempt via nsenter or chroot
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)\/(nsenter|chroot)$") AND match(process, "(?i)(--mount|--pid|--target\s+1)")
+| table _time, dest, *

@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/lua_shared_script.yaral
+// Severity: HIGH | MITRE ATT&CK: T1059.011 | Placement: SIEM + EDR
+// Description: Lua references a script in shared memory.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])lua$.*") and (process.command_line regex "(?i).*\s+\/dev\.*") and (process.command_line regex "(?i).*\.lua.*")

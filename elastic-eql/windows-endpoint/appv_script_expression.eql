@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/appv_script_expression.yaral
+// Severity: HIGH | MITRE ATT&CK: T1216.002 | Placement: SIEM + EDR
+// Description: App-V publishing arguments reference PowerShell and a download method.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])SyncAppvPublishingServer\.exe$.*") and (process.command_line regex "(?i).*powershell.*") and (process.command_line regex "(?i).*downloadstring.*")

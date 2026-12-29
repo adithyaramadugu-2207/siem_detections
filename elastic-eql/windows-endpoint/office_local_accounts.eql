@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_local_accounts.yaral
+// Severity: HIGH | MITRE ATT&CK: T1087.001 | Placement: SIEM + EDR
+// Description: Office uses WMIC to enumerate local user names.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])wmic\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*useraccount.*") and (process.command_line regex "(?i).*localaccount=true.*") and (process.command_line regex "(?i).*\s+get\s+.*") and (process.command_line regex "(?i).*name.*")

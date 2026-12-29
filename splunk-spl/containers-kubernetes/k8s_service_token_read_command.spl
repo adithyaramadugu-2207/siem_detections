@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/containers-kubernetes/k8s_service_token_read_command.yaral
+// Severity: HIGH | MITRE ATT&CK: T1552.001 | Placement: SIEM + EDR
+// Description: k8s service token read command
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process, "(?i)\b(cat|cp|base64|head|tail)\s+.*\/var\/run\/secrets\/kubernetes\.io\/serviceaccount\/token")
+| table _time, dest, *

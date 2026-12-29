@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/containers-kubernetes/k8s_anonymous_api_access_allowed.yaral
+-- Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+-- Description: Kubernetes API Request by system:anonymous Allowed
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE product_name IMATCHES '.*Kubernetes|EKS|GKE|AKS.*'
+  AND username = 'system:anonymous'
+  AND "Action" = 'ALLOW'
+LAST 15 MINUTES

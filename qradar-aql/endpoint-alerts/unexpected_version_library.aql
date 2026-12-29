@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/endpoint-alerts/unexpected_version_library.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1574.001 | Placement: SIEM Only
+-- Description: An inventoried loader uses an unapproved version.dll from a public or temporary directory.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "EventID" = '7'
+  AND "TargetFilename" IMATCHES '.*\\(Users\\Public|Windows\\Temp|AppData\\Local\\Temp)\\([^\\]+\\)*version\.dll$.*'
+  AND "SHA256" IMATCHES '.*^[a-f0-9]{64}$.*'
+LAST 5 MINUTES

@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/root_unused_region_launch.yaral
+// Severity: HIGH | MITRE ATT&CK: T1535 | Placement: SIEM Only
+// Description: CloudTrail records a root EC2 launch with an instance ID in an account region classified as unused.
+
+// Elastic KQL
+observer.product: "AWS CloudTrail" AND event.code: "RunInstances" AND AdditionalExtensions: "ec2.amazonaws.com" AND AdditionalExtensions: "Root" AND AdditionalExtensions: "unused" AND cloud.account.id: /^i-[0-9a-f]+$/

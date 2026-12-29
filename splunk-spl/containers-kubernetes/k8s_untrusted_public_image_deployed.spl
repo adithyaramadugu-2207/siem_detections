@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/containers-kubernetes/k8s_untrusted_public_image_deployed.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1496.001 | Placement: SIEM Only
+// Description: Container Deployed From Public/Unapproved Registry
+
+index=* (sourcetype="aws:cloudtrail" OR sourcetype="azure:aad:audit" OR sourcetype="google:gcp:pubsub:message")
+| where match(product, "(?i)Kubernetes|Docker|EKS|GKE|AKS") AND match(_raw, "(?i)(xmrig|cryptominer|monero.miner)")
+| table _time, id, *

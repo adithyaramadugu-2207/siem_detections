@@ -1,0 +1,13 @@
+// Source YARA-L: google-secops-yaral/waf-load-balancer/shield_alb_connection_limit.yaral
+// Severity: HIGH | MITRE ATT&CK: T1499.002 | Placement: SIEM Only
+// Description: A Shield request flood overlaps connection limit rejections on the same Application Load Balancer.
+
+CommonSecurityLog
+| where EventID =~ "ShieldAttackVector"
+| where AdditionalExtensions =~ "REQUEST_FLOOD"
+| where AdditionalExtensions =~ "application_load_balancer"
+| where (product_log_id matches regex @"(?i).+")
+| where DeviceVendor =~ "AWS"
+| where (ObjectName matches regex @"(?i)^arn:.+")
+| where (AdditionalExtensions matches regex @"(?i)^[1-9][0-9]*$")
+| project TimeGenerated, product_log_id

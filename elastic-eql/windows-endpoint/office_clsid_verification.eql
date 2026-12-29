@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_clsid_verification.yaral
+// Severity: HIGH | MITRE ATT&CK: T1218.012 | Placement: SIEM + EDR
+// Description: Office starts shell extension verification with a class identifier.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])verclsid\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*\/S.*") and (process.command_line regex "(?i).*\/C.*") and (process.command_line regex "(?i).*\{.*")

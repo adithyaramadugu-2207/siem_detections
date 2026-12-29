@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/reg_terminal_services_dll_write_request.yaral
+// Severity: HIGH | MITRE ATT&CK: T1505.005 | Placement: SIEM + EDR
+// Description: Reg.exe requests a Terminal Services ServiceDll change. Verify the resulting state and review the initiating process and user.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])reg\.exe$") AND match(process, "(?i)\s+add\s+") AND match(process, "(?i)\s+\/d\s+") AND match(process, "(?i)\\Services\\TermService\\Parameters") AND match(process, "(?i)\/v\s+ServiceDll") AND match(process, "(?i)\.dll\b")
+| table _time, dest, *

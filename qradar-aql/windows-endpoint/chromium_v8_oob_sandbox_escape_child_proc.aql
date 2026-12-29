@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/chromium_v8_oob_sandbox_escape_child_proc.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1203 | Placement: SIEM + EDR
+-- Description: Chromium browser launches a shell, script host or transfer utility. Investigate as partial evidence. Verify browser automation, developer tooling and registered application handlers.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])(cmd\.exe|powershell\.exe|pwsh\.exe|mshta\.exe|rundll32\.exe|wscript\.exe|sh|bash|curl)$.*'
+  AND "ParentImage" IMATCHES '.*(^|[\\\/])(chrome\.exe|msedge\.exe|brave\.exe|chrome|msedge|brave)$.*'
+LAST 10 MINUTES

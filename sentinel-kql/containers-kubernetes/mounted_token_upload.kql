@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/containers-kubernetes/mounted_token_upload.yaral
+// Severity: HIGH | MITRE ATT&CK: T1528 | Placement: SIEM + EDR
+// Description: Curl arguments reference a mounted Kubernetes service account token as binary request data.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])curl$")
+| where (ProcessCommandLine matches regex @"(?i)--data-binary\s+@\/var\/run\")
+| where (ProcessCommandLine matches regex @"(?i)kubernetes\.io\/serviceaccount\/token")
+| where (ProcessCommandLine matches regex @"(?i):\")
+| project TimeGenerated, DeviceName

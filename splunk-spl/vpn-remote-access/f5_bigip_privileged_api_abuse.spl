@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/vpn-remote-access/f5_bigip_privileged_api_abuse.yaral
+// Severity: HIGH | MITRE ATT&CK: T1098 | Placement: SIEM Only
+// Description: f5 bigip privileged api abuse
+
+index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
+| where vendor="F5" AND match(product, "(?i)BIG-IP|TMOS") AND match(url, "(?i)\/mgmt\") AND direction="OUTBOUND"
+| bin _time span=20m
+| stats count as event_count values(_raw) as samples by _time, dest
+| where event_count >= 2

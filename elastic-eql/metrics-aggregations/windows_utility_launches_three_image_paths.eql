@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/metrics-aggregations/windows_utility_launches_three_image_paths.yaral
+// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: One host records at least eight launches across three or more Windows utility paths in ten minutes. Review the process tree for coordinated use of built-in utilities.
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-endpoint.events.process-*
+| WHERE (process.executable RLIKE "(?i).*\\(certutil|bitsadmin|mshta|rundll32|regsvr32|wmic|cmstp|msiexec)\.exe$.*")
+| STATS metric_val = COUNT(*) BY host.name, bucket = DATE_TRUNC(10 minutes, @timestamp)
+| WHERE metric_val >= 8

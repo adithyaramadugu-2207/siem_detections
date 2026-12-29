@@ -1,0 +1,10 @@
+-- Source YARA-L: google-secops-yaral/waf-load-balancer/waf_api_rate_limit_or_403_spike.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1595 | Placement: SIEM Only
+-- Description: High-Volume HTTP 401/403/429 Spike Against API Gateway
+
+SELECT sourceip, COUNT(*) AS metric_val
+FROM events
+WHERE devicetime > 0
+GROUP BY sourceip
+HAVING metric_val >= 50
+LAST 15 MINUTES

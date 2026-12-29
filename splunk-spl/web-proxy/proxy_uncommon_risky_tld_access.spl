@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/web-proxy/proxy_uncommon_risky_tld_access.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1105 | Placement: SIEM Only
+// Description: Outbound HTTP Access to High-Risk / Uncommon TLDs (.top/.xyz/.tk/.zip)
+
+index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
+| where match(dest, "(?i)\.(top|xyz|tk|ml|ga|cf|zip|mov)$") AND match(url, "(?i)\.(exe|dll|ps1|vbs|hta|scr|msi)(\?|$)")
+| table _time, src_ip, *

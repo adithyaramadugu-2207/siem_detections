@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/bitmap_channel_decode.yaral
+// Severity: HIGH | MITRE ATT&CK: T1001.002 | Placement: SIEM + EDR
+// Description: PowerShell combines downloaded data with bitmap bit extraction and dynamic execution.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])powershell\.exe$") AND match(process, "(?i)System\.Drawing\.Bitmap") AND match(process, "(?i)GetPixel") AND match(process, "(?i) -band 1") AND match(process, "(?i)DownloadData") AND match(process, "(?i)Invoke-Expression")
+| table _time, dest, *

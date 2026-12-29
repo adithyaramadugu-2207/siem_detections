@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/endpoint-alerts/defender_remote_access_trojan.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1219.002 | Placement: SIEM Only
+-- Description: defender remote access trojan
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE threat_name IMATCHES '.*remote.?access.?trojan|rat:(win|linux).*'
+LAST 5 MINUTES

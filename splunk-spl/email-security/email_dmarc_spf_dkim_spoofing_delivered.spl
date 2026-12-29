@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/email-security/email_dmarc_spf_dkim_spoofing_delivered.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1684.002 | Placement: SIEM Only
+// Description: DMARC/SPF Failed External Email Delivered to Inbox
+
+index=* (sourcetype="fortimail:*" OR sourcetype="o365:reporting:messagetrace" OR sourcetype="proofpoint:*")
+| where match(product, "(?i)Proofpoint|Mimecast|Barracuda|Exchange|Gmail") AND action="ALLOW" AND match(_raw, "(?i)(dmarc=fail|spf=fail|dkim=fail)")
+| table _time, id, *

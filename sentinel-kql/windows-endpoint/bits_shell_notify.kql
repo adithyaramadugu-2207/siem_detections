@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/bits_shell_notify.yaral
+// Severity: HIGH | MITRE ATT&CK: T1197 | Placement: SIEM + EDR
+// Description: BITS job notification configured to launch PowerShell.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])bitsadmin\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)\/setnotifycmdline")
+| where (ProcessCommandLine matches regex @"(?i)\bpowershell\.exe\b")
+| project TimeGenerated, DeviceName

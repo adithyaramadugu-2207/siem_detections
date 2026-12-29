@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/cloud_root_account_console_login.yaral
+// Severity: HIGH | MITRE ATT&CK: T1078.004 | Placement: SIEM Only
+// Description: Cloud Root / Break-Glass Account Console Login
+
+AWSCloudTrail
+| where (DeviceVendor matches regex @"(?i)Amazon|Microsoft|Google")
+| where (AccountName matches regex @"(?i)(root|breakglass)")
+| where DeviceAction =~ "ALLOW"
+| project TimeGenerated, id

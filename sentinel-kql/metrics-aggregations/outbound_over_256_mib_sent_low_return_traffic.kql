@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/metrics-aggregations/outbound_over_256_mib_sent_low_return_traffic.yaral
+// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: An outbound IP pair sends over 256 MiB and receives under 10 MiB in one hour. Validate the destination and check for expected one-way transfers.
+
+CommonSecurityLog
+| where CommunicationDirection =~ "OUTBOUND"
+| where SentBytes > 0
+| where received_bytes >= 0
+| summarize MetricVal = sum(SentBytes) by SrcIpAddr, bin(TimeGenerated, 1h)
+| where MetricVal > 268435456

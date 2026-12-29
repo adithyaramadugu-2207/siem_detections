@@ -1,0 +1,13 @@
+// Source YARA-L: google-secops-yaral/endpoint-alerts/argument_buffer_rewrite.yaral
+// Severity: HIGH | MITRE ATT&CK: T1564.010 | Placement: SIEM Only
+// Description: A sandbox observes a command line buffer changed before a child resumes.
+
+DeviceProcessEvents
+| where EventID =~ "SandboxProcessTrace"
+| where (product_log_id matches regex @"(?i).+")
+| where AdditionalExtensions =~ "malicious"
+| where AdditionalExtensions =~ "PEB.CommandLine"
+| where AdditionalExtensions =~ "observed"
+| where AdditionalExtensions =~ "false"
+| where AdditionalExtensions =~ "true"
+| project TimeGenerated, product_log_id

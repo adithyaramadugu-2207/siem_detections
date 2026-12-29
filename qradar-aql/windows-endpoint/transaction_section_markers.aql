@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/windows-endpoint/transaction_section_markers.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1055.013 | Placement: SIEM + EDR
+-- Description: PowerShell references transacted file access, section creation, rollback and native process creation together.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])powershell\.exe$.*'
+  AND "CommandLine" IMATCHES '.*CreateFileTransacted.*'
+  AND "CommandLine" IMATCHES '.*NtCreateSection.*'
+  AND "CommandLine" IMATCHES '.*RollbackTransaction.*'
+  AND "CommandLine" IMATCHES '.*::NtCreateProcessEx\(.*'
+LAST 5 MINUTES

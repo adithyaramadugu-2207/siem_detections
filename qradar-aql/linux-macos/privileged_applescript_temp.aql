@@ -1,0 +1,11 @@
+-- Source YARA-L: google-secops-yaral/linux-macos/privileged_applescript_temp.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1548.004 | Placement: SIEM + EDR
+-- Description: AppleScript requests administrator privileges for a shell action referencing a temporary path.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, LOGSOURCENAME(logsourceid), sourceip, destinationip, username
+FROM events
+WHERE "Image" IMATCHES '.*(^|[\\\/])osascript$.*'
+  AND "CommandLine" IMATCHES '.*do\s+shell\s+script.*'
+  AND "CommandLine" IMATCHES '.*with\s+administrator\s+privileges.*'
+  AND "CommandLine" IMATCHES '.*\.*'
+LAST 5 MINUTES

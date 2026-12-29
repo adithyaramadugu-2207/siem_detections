@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/linux-macos/securityd_debug_core.yaral
+// Severity: HIGH | MITRE ATT&CK: T1555.002 | Placement: SIEM + EDR
+// Description: LLDB targets securityd by name with an explicit core capture request.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])lldb$") AND match(process, "(?i)\s+-n\s+securityd\s+") AND match(process, "(?i)process\s+save-core")
+| table _time, dest, *

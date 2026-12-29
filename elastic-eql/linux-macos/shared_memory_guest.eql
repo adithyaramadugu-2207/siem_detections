@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/linux-macos/shared_memory_guest.yaral
+// Severity: HIGH | MITRE ATT&CK: T1564.006 | Placement: SIEM + EDR
+// Description: A headless virtual machine command references a drive and shared memory.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])qemu\-system\-x86_64$.*") and (process.command_line regex "(?i).*-nographic.*") and (process.command_line regex "(?i).*-drive.*") and (process.command_line regex "(?i).*\/dev\.*")

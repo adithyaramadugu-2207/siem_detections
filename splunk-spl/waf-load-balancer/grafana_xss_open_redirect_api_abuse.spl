@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/waf-load-balancer/grafana_xss_open_redirect_api_abuse.yaral
+// Severity: HIGH | MITRE ATT&CK: T1190 | Placement: SIEM Only
+// Description: Grafana suspicious URL followed by key or account creation or dashboard access. Investigate as partial evidence. Check shared proxies and dashboard automation. Verify the session and API result.
+
+index=* (sourcetype="access_combined" OR sourcetype="pan:traffic" OR sourcetype="waf:*")
+| where match(url, "(?i)\/(public|render)\/.*(<script|%3cscript|javascript:|redirect=https?(:|%3a))") AND http_method="POST" AND match(url, "(?i)^[^?#]*\/api\/(auth\/keys|serviceaccounts(\/[0-9]+\/tokens)?)\/?([?#]|$)") AND http_method="GET" AND match(url, "(?i)^[^?#]*\/api\/dashboards\/(uid|db)\/[^\/?#]+")
+| bin _time span=15m
+| stats count as event_count values(_raw) as samples by _time, dest
+| where event_count >= 2

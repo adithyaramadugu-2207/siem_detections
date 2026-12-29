@@ -1,0 +1,11 @@
+// Source YARA-L: google-secops-yaral/linux-macos/start_temp_unit.yaral
+// Severity: HIGH | MITRE ATT&CK: T1569.003 | Placement: SIEM + EDR
+// Description: Systemctl requests immediate enablement of a temporary service unit.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])systemctl$")
+| where (ProcessCommandLine matches regex @"(?i)\s+enable\s+")
+| where (ProcessCommandLine matches regex @"(?i)--now")
+| where (ProcessCommandLine matches regex @"(?i)\")
+| where (ProcessCommandLine matches regex @"(?i)\.service")
+| project TimeGenerated, DeviceName

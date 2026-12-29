@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/identity-saas/local_admin_remote_fanout.yaral
+// Severity: HIGH | MITRE ATT&CK: T1078.003 | Placement: SIEM Only
+// Description: One client successfully uses local administrator identities on three member computers in five minutes.
+
+index=wineventlog sourcetype="WinEventLog:Security"
+| where signature_id="4624" AND match(_raw, "(?i)^LogonType=(3|10) AccountScope=Local IsAdmin=true$") AND target_user!=""
+| bin _time span=5m
+| stats dc(dest) as metric_val by _time, src_ip
+| where metric_val >= 3

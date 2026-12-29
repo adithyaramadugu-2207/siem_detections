@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_usb_controller_inventory.yaral
+// Severity: LOW | MITRE ATT&CK: T1120 | Placement: SIEM + EDR
+// Description: Office requests USB controller device associations.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])wmic\.exe$.*") and (process.parent.executable regex "(?i).*\\(winword|excel|powerpnt|outlook)\.exe$.*") and (process.command_line regex "(?i).*Win32_USBControllerDevice.*") and (process.command_line regex "(?i).*\s+get\s+.*") and (process.command_line regex "(?i).*Dependent.*")

@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/metrics-aggregations/cloud_vm_creation_or_update_burst.yaral
+// Severity: MEDIUM | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: One cloud identity generates at least ten VM creation or update events in 30 minutes. Verify provisioning results and autoscaling schedules.
+
+index=*
+| where match(vendor, "(?i)Amazon|Microsoft|Google") AND match(signature_id, "(?i)(RunInstances|CreateOrUpdateVirtualMachine|compute\.instances\.insert)")
+| bin _time span=30m
+| stats count as metric_val by _time, user
+| where metric_val >= 10

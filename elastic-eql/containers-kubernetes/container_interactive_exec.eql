@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/containers-kubernetes/container_interactive_exec.yaral
+// Severity: MEDIUM | MITRE ATT&CK: T1059.013 | Placement: SIEM + EDR
+// Description: Kubectl requests an interactive shell in the system namespace.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])kubectl$.*") and (process.command_line regex "(?i).*\s+exec\s+.*") and (process.command_line regex "(?i).*\s+-it\s+.*") and (process.command_line regex "(?i).*--\s+\/bin\/sh.*") and (process.command_line regex "(?i).*\s+-n\s+kube-system.*")

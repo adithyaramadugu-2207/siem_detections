@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_domain_accounts.yaral
+// Severity: HIGH | MITRE ATT&CK: T1087.002 | Placement: SIEM + EDR
+// Description: Office invokes a domain account operation using Net.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])net\.exe$")
+| where (InitiatingProcessFolderPath matches regex @"(?i)\\(winword|excel|powerpnt|outlook)\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)\s+user\s+")
+| where (ProcessCommandLine matches regex @"(?i)\/domain")
+| project TimeGenerated, DeviceName

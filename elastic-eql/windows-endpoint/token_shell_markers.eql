@@ -1,0 +1,6 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/token_shell_markers.yaral
+// Severity: HIGH | MITRE ATT&CK: T1134.002 | Placement: SIEM + EDR
+// Description: PowerShell references token duplication and token-based process creation alongside a command shell.
+
+// Elastic EQL
+process where (process.executable regex "(?i).*(^|[\\\/])powershell\.exe$.*") and (process.command_line regex "(?i).*DuplicateTokenEx.*") and (process.command_line regex "(?i).*CreateProcessWithTokenW.*") and (process.command_line regex "(?i).*cmd\.exe.*")

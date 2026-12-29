@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/endpoint-alerts/protected_ptrace_write.yaral
+// Severity: HIGH | MITRE ATT&CK: T1055.008 | Placement: SIEM Only
+// Description: A temporary Linux executable successfully writes into a protected process with ptrace.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(parent_process, "(?i)^\/(tmp|var\/tmp|dev\/shm)\/.+")
+| table _time, dest, *

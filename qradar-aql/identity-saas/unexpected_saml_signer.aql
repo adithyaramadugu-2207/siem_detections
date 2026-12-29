@@ -1,0 +1,9 @@
+-- Source YARA-L: google-secops-yaral/identity-saas/unexpected_saml_signer.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1606.002 | Placement: SIEM Only
+-- Description: A protected service accepts a privileged SAML login signed by a key outside the verified issuer inventory.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, application, sourceip, destinationip, username
+FROM events
+WHERE "Action" = 'ALLOW'
+  AND "ObjectName" IMATCHES '.*^[a-f0-9]{64}$.*'
+LAST 5 MINUTES

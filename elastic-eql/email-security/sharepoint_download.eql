@@ -1,0 +1,9 @@
+// Source YARA-L: google-secops-yaral/email-security/sharepoint_download.yaral
+// Severity: HIGH | MITRE ATT&CK: T1213.002 | Placement: SIEM Only
+// Description: One user downloads 60 distinct SharePoint objects.
+
+// Elastic ES|QL (aggregation rule)
+FROM logs-*
+| WHERE event.code == "FileDownloaded" AND (observer.product RLIKE "(?i).*(Office 365|Microsoft 365|SharePoint).*") AND cloud.account.id != ""
+| STATS metric_val = COUNT_DISTINCT(cloud.account.id) BY user.name, bucket = DATE_TRUNC(10 minutes, @timestamp)
+| WHERE metric_val >= 60

@@ -1,0 +1,10 @@
+// Source YARA-L: google-secops-yaral/vpn-remote-access/panos_service_failure_or_restart_with_egress.yaral
+// Severity: HIGH | MITRE ATT&CK: N/A | Placement: SIEM Only
+// Description: PAN-OS service failure or restart markers coincide with outbound traffic. Check User-ID, captive portal or appweb logs and the destination within 20 minutes.
+
+CommonSecurityLog
+| where DeviceVendor =~ "Palo Alto Networks"
+| where (DeviceProduct matches regex @"(?i)PAN-OS")
+| where (AdditionalExtensions matches regex @"(?i)(useridd|captive.?portal|appweb).*(crash|restart|signal|coredump|terminated)")
+| where CommunicationDirection =~ "OUTBOUND"
+| project TimeGenerated, SrcIpAddr

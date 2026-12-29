@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/cloud-infrastructure/root_console_dashboard_read.yaral
+// Severity: HIGH | MITRE ATT&CK: T1538 | Placement: SIEM Only
+// Description: CloudTrail records a successful CloudWatch dashboard read using root console session credentials.
+
+index=* (sourcetype="aws:cloudtrail" OR sourcetype="azure:aad:audit" OR sourcetype="google:gcp:pubsub:message")
+| where signature_id="GetDashboard" AND search("monitoring.amazonaws.com") AND search("Root") AND search("true") AND search("success") AND match(user, "(?i)^arn:aws:iam::[0-9]{12}:root$") AND product="AWS CloudTrail"
+| table _time, user, *

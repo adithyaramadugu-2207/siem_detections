@@ -1,0 +1,7 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/office_share_inventory.yaral
+// Severity: LOW | MITRE ATT&CK: T1135 | Placement: SIEM + EDR
+// Description: Office requests share information including hidden shares.
+
+index=* (sourcetype="WinEventLog:Sysmon" OR sourcetype="WinEventLog:Security" OR sourcetype="crowdstrike:*" OR sourcetype="linux:audit")
+| where match(process_path, "(?i)(^|[\\\/])net\.exe$") AND match(parent_process, "(?i)\\(winword|excel|powerpnt|outlook)\.exe$") AND match(process, "(?i)\s+view\s+") AND match(process, "(?i)\/all")
+| table _time, dest, *

@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/identity-saas/access_token_device_conflict.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1550.001 | Placement: SIEM Only
+-- Description: One delegated access token authorizes protected API requests from distinct devices and IP addresses.
+
+SELECT application, UNIQUECOUNT(asset_id) AS metric_val
+FROM events
+WHERE "Action" = 'ALLOW'
+  AND asset_id != ''
+  AND sourceip != ''
+GROUP BY application
+HAVING metric_val >= 2
+LAST 5 MINUTES

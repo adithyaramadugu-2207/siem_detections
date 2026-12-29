@@ -1,0 +1,14 @@
+// Source YARA-L: google-secops-yaral/network-firewall/wireless_cloned_ssid.yaral
+// Severity: HIGH | MITRE ATT&CK: T1557.004 | Placement: SIEM Only
+// Description: A managed client associates with an unauthorized open access point advertising an enterprise protected SSID.
+
+CommonSecurityLog
+| where EventID =~ "WirelessAssociation"
+| where AdditionalExtensions =~ "success"
+| where AdditionalExtensions =~ "managed"
+| where AdditionalExtensions =~ "unauthorized"
+| where AdditionalExtensions =~ "enterprise"
+| where AdditionalExtensions =~ "open"
+| where (mac matches regex @"(?i)^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$")
+| where AdditionalExtensions !~ ""
+| project TimeGenerated, mac

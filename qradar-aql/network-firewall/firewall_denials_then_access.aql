@@ -1,0 +1,12 @@
+-- Source YARA-L: google-secops-yaral/network-firewall/firewall_denials_then_access.yaral
+-- Severity: MEDIUM | MITRE ATT&CK: T1205.001 | Placement: SIEM Only
+-- Description: A previously blocked TCP port is allowed after three other distinct blocked ports in one minute.
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, sourceip, sourceip, destinationip, username
+FROM flows
+WHERE "EventID" = 'FirewallPortSequence'
+  AND AdditionalExtensions = 'ALLOW'
+  AND AdditionalExtensions = 'BLOCK'
+  AND AdditionalExtensions = '3'
+  AND AdditionalExtensions = '60s'
+LAST 5 MINUTES

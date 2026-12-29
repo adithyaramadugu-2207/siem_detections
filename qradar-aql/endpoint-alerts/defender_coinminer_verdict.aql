@@ -1,0 +1,8 @@
+-- Source YARA-L: google-secops-yaral/endpoint-alerts/defender_coinminer_verdict.yaral
+-- Severity: HIGH | MITRE ATT&CK: T1496.001 | Placement: SIEM Only
+-- Description: defender coinminer verdict
+
+SELECT DATEFORMAT(devicetime,'yyyy-MM-dd HH:mm:ss') AS Time, id, sourceip, destinationip, username
+FROM events
+WHERE threat_name IMATCHES '.*coinminer|cryptominer.*'
+LAST 5 MINUTES

@@ -1,0 +1,11 @@
+// Source YARA-L: google-secops-yaral/windows-endpoint/window_extra_markers.yaral
+// Severity: HIGH | MITRE ATT&CK: T1055.011 | Placement: SIEM + EDR
+// Description: PowerShell references taskbar window pointer access together with a remote memory write.
+
+DeviceProcessEvents
+| where (FolderPath matches regex @"(?i)(^|[\\\/])powershell\.exe$")
+| where (ProcessCommandLine matches regex @"(?i)GetWindowLongPtr")
+| where (ProcessCommandLine matches regex @"(?i)::SetWindowLongPtr")
+| where (ProcessCommandLine matches regex @"(?i)Shell_TrayWnd")
+| where (ProcessCommandLine matches regex @"(?i)WriteProcessMemory")
+| project TimeGenerated, DeviceName
