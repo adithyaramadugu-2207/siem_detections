@@ -17,6 +17,9 @@ building_blocks:
   cert:
     name: BB:DAC:adcs_esc8_web_enrollment_ntlm_relay:cert
     aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_event_type" IS NOT NULL) AND ("d_metadata_product_event_type" MATCHES '.*(?:^4887$).*')))) AND "d_metadata_id" IS NOT NULL AND "d_cre_adcs_esc8_web_enrollment_ntlm_relay_0" IS NOT NULL
+ariel_by_terminal_role:
+  web: prior_change
+  cert: request_sources
 evidence_by_role:
   web: &id001
   - d_principal_ip
@@ -44,6 +47,18 @@ event_rules:
     - d_cre_adcs_esc8_web_enrollment_ntlm_relay_0
     minutes: 10
   response: record_match
+  capture_on_match: *id001
+- name: DAC:adcs_esc8_web_enrollment_ntlm_relay:index_request_sources
+  test:
+    function: matches
+    match: BB:DAC:adcs_esc8_web_enrollment_ntlm_relay:web
+  response:
+    add_to_reference_map_of_sets: DAC_adcs_esc8_web_enrollment_ntlm_relay_sources
+    key_property: d_cre_adcs_esc8_web_enrollment_ntlm_relay_0
+    value_property: d_principal_ip
+    ttl_minutes: 10
+    expire_from: last_seen
+    scope: domain
   capture_on_match: *id001
 replay_reason:
 - Retain the request-side partition when reporting each correlated source.

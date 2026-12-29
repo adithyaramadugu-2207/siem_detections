@@ -17,6 +17,12 @@ building_blocks:
   idp:
     name: BB:DAC:panos_globalprotect_auth_bypass:idp
     aql_filter: ("d_source" = 'udm.normalized' AND ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*')) AND (("d_metadata_product_name" IS NOT NULL) AND ("d_metadata_product_name" IMATCHES '.*(?:Entra|Okta|Azure AD).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^USER_LOGIN$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')))) AND "d_metadata_id" IS NOT NULL AND "d_principal_user_userid" IS NOT NULL
+ariel_by_terminal_role:
+  vpn: missing_idp
+derived_fields:
+  d_cre_panos_globalprotect_auth_bypass_feed:
+    vpn: =idp_seen
+    idp: =idp_seen
 evidence_by_role:
   vpn: &id001
   - d_principal_ip
@@ -42,6 +48,24 @@ event_rules:
     property: d_principal_user_userid
     reference_set: DAC_panos_globalprotect_auth_bypass_recent_idp
   response: record_match
+  capture_on_match: *id001
+- name: DAC:panos_globalprotect_auth_bypass:observe_idp
+  test:
+    function: matches
+    match: BB:DAC:panos_globalprotect_auth_bypass:idp
+  response:
+    add_to_reference_set: DAC_panos_globalprotect_auth_bypass_recent_idp_feed
+    property: d_cre_panos_globalprotect_auth_bypass_feed
+    ttl_minutes: 15
+    expire_from: last_seen
+    scope: domain
+- name: DAC:panos_globalprotect_auth_bypass:quiet_idp_on_login
+  test:
+    function: reference_miss
+    match: BB:DAC:panos_globalprotect_auth_bypass:vpn
+    property: d_cre_panos_globalprotect_auth_bypass_feed
+    reference_set: DAC_panos_globalprotect_auth_bypass_recent_idp_feed
+  response: check_feed
   capture_on_match: *id001
 replay_reason:
 - Reference expiry follows receipt time. Require a complete feed and confirm at the event-time watermark.

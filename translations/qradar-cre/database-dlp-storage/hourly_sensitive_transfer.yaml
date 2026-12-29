@@ -3,7 +3,7 @@ description: One user delivers sensitive data to the same unmanaged host in the 
 attack: T1029 Scheduled Transfer (Partial)
 scope: Global
 enabled: false
-mode: confirm
+mode: counter
 window: 150m
 condition: Within 150m inclusive per principal.user.userid and target.hostname and security_result.rule_name, require distinct count of UTC hour of metadata.event_timestamp.seconds >= 3 and distinct count of UTC minute of metadata.event_timestamp.seconds = 1.
 properties:
@@ -34,6 +34,7 @@ event_rules:
     - d_principal_user_userid
     - d_target_hostname
     - d_security_result_rule_name
+    - d_cre_hourly_sensitive_transfer_minute
     different_property: d_cre_hourly_sensitive_transfer_hour
     minutes: 150
   response: no_response
@@ -59,7 +60,6 @@ event_rules:
     exclude:
     - DAC:hourly_sensitive_transfer:minute_counter
   response: record_match
-replay_reason:
-- Confirm exactly one UTC minute across the whole window even when the exclusion counter resets.
+replay_reason: []
 collector: qradar-aql/database-dlp-storage/hourly_sensitive_transfer.aql
 finish: python translations/events.py finish hourly_sensitive_transfer < results.jsonl

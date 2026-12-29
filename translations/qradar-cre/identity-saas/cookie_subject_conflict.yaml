@@ -20,7 +20,12 @@ building_blocks:
   use:
     name: BB:DAC:cookie_subject_conflict:use
     aql_filter: ("d_source" = 'udm.normalized' AND (("d_ref_accepted_signed_cookie_events" IS NOT NULL) AND ("d_ref_cookie_validators" IS NOT NULL) AND ("d_ref_privileged_cookie_subjects" IS NOT NULL) AND ((("d_target_application" IS NOT NULL) AND ("d_target_application" MATCHES '.*(?:.+).*')) AND (("d_network_session_id" IS NOT NULL) AND ("d_network_session_id" MATCHES '.*(?:.+).*')) AND (("d_ref_cookie_validators" IS NOT NULL) AND ("d_ref_cookie_validators" IMATCHES '.*(?:^true$).*')) AND (("d_ref_accepted_signed_cookie_events" IS NOT NULL) AND ("d_ref_accepted_signed_cookie_events" IMATCHES '.*(?:^true$).*')) AND (("d_security_result_action" IS NOT NULL) AND ("d_security_result_action" IMATCHES '.*(?:^ALLOW$).*')) AND (("d_ref_privileged_cookie_subjects" IS NOT NULL) AND ("d_ref_privileged_cookie_subjects" IMATCHES '.*(?:^true$).*'))))) AND "d_metadata_id" IS NOT NULL AND "d_target_application" IS NOT NULL AND "d_network_session_id" IS NOT NULL AND "d_cre_cookie_subject_conflict_role" IS NOT NULL AND "d_cre_cookie_subject_conflict_value" IS NOT NULL
+ariel_by_terminal_role:
+  use: other_issuer
 derived_fields:
+  d_cre_cookie_subject_conflict_session:
+    issue: '@session'
+    use: '@session'
   d_cre_cookie_subject_conflict_role:
     issue: =issue
     use: =use
@@ -68,6 +73,23 @@ event_rules:
     - d_network_session_id
     minutes: 60
   response: no_response
+- name: DAC:cookie_subject_conflict:remember_issuer
+  test:
+    function: matches
+    match: BB:DAC:cookie_subject_conflict:issue
+  response:
+    add_to_reference_map: DAC_cookie_issuer
+    key_property: d_cre_cookie_subject_conflict_session
+    value_property: d_target_user_userid
+    ttl_minutes: 60
+    expire_from: last_seen
+    scope: domain
+- name: DAC:cookie_subject_conflict:issuer_mismatch
+  test:
+    function: matches
+    match: BB:DAC:cookie_subject_conflict:use
+    aql_filter: REFERENCEMAP('DAC_cookie_issuer', "d_cre_cookie_subject_conflict_session", domainid) IS NOT NULL AND REFERENCEMAP('DAC_cookie_issuer', "d_cre_cookie_subject_conflict_session", domainid) <> "d_target_user_userid"
+  response: check_issuer
 - name: DAC:cookie_subject_conflict:correlated
   test:
     function: all_on_event
@@ -79,6 +101,6 @@ event_rules:
     exclude: []
   response: record_match
 replay_reason:
-- Check the differing subject belongs to an earlier issue and a later use, not two uses.
+- Latest-issuer lookup cannot reconstruct repeated issues. Compare all earlier issuers.
 collector: qradar-aql/identity-saas/cookie_subject_conflict.aql
 finish: python translations/events.py finish cookie_subject_conflict < results.jsonl

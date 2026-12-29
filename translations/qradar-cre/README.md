@@ -5,7 +5,7 @@ The [CRE inventory](../cre.csv) contains the 29 families without standalone Arie
 | Mode | Families | Disposition |
 | --- | ---: | --- |
 | sequence | 12 | Ten ordered sequences and two pairs with both arrival directions. Test receipt-time behavior before enabling alerts. |
-| counter | 6 | Independent distinct-value counters evaluated on the same event. Verify your console supports sustained counter matches. |
+| counter | 8 | Independent distinct-value counters evaluated on the same event. Verify your console supports sustained counter matches. |
 | confirm | 11 | CRE produces investigation leads. Replay the original collector independently for final decisions. |
 
 ## Prepare telemetry
@@ -36,7 +36,7 @@ CRE observes arrival order. The source engine uses event timestamps, distinct ID
 
 ## Counter deployment
 
-The six counter worksheets require the distinct-property frequency test and same-event rule dependencies. Validate both on your QRadar version before cutover. Keep every rule disabled until its properties and earlier dependencies exist. The YAML describes Rule Wizard inputs, not a supported import format.
+The eight counter worksheets require the distinct-property frequency test and same-event rule dependencies. Validate both on your QRadar version before cutover. Keep every rule disabled until its properties and earlier dependencies exist. The YAML describes Rule Wizard inputs, not a supported import format.
 
 Run the normalization command above with `--cre` or reproduce the stateless mappings under `derived_fields` in your ingestion pipeline. Create each derived property as an extracted string available at rule evaluation. A bare path copies the normalized value. A leading equals sign denotes a literal without the equals sign. A leading plus sign denotes a field whose value is prefixed with `value:`. The markers `@hour` and `@minute` extract UTC components from integer event seconds. Omit missing values. Do not group conflicting projections under a default key.
 
@@ -48,6 +48,10 @@ Run the normalization command above with `--cre` or reproduce the stateless mapp
 | Multi-IP blocks followed by success | At least 20 blocks and two source IPs for one account. The final event must be a success following a block. |
 | Creator and parent disagreement | Both kernel and process-tree roles plus two different parent identifiers for one host and child process. |
 | MFA or device change and other-IP login | Both roles plus different IP addresses for the same account, in either order. |
+| Hourly sensitive transfer | Within 150 minutes, count three distinct UTC hours for one user, target, rule and minute. Exclude two or more distinct minutes over the broader user, target and rule key. |
+| Identity denials and sensitive operations | For one user within ten minutes, require five denials and a sequence of two different allowed operations after a denial. Both tests must match the same allowed event. |
+
+For identity denials, use the sequence variant with the same account and different product event types **after** the earlier denial. A count of two arbitrary operations anywhere in the window is insufficient. Test with one operation before all denials, repeated identical operations and repeated anchors. For hourly transfers, verify that the minute exclusion stays matched even after a third event returns to the initial minute. Use replay if either condition cannot be enforced on the installed version.
 
 For each mixed-role count, events outside that metric's role contribute the single reserved value `other`. For example, the IoT tests require 31 and four distinct values. A command contributes its prefixed ID and the destination placeholder. A network event contributes its prefixed destination and the command placeholder. Requiring both tests prevents one role alone from qualifying. The two disagreement rules require both distinct roles and differing values over exactly the same population. This works for unordered comparisons. The cookie rule additionally needs a specific earlier issuer, so replay remains necessary.
 
@@ -57,11 +61,31 @@ For acceptance, compare threshold-minus-one, exact threshold, duplicates, one mi
 
 ## Cases requiring independent confirmation
 
-| Families | CRE signal and replay requirement |
-| --- | --- |
-| Four VPN or appliance logins missing IdP evidence | Use the domain-scoped last-seen reference sets. The readiness fields describe operator checks, not automatic CRE health monitoring. Wait for complete history and the grace interval. |
-| AD CS, ServiceNow and web administration | Capture the request IP when the request closes a pair. When the request starts the pair, recover every initiating IP from the original records. The capture and recovery fields guide investigation. |
-| Defender UI | The UI match starts the trailing sequence. Check the outer edge too. Replay ensures all three events fit one window despite separate timers. |
-| Hourly transfer | Require three UTC hours and exclude two distinct UTC minutes. Replay verifies the exclusion across the full window even when counters reset. |
-| Identity denials and sensitive operations | Verify both distinct operations occur after eligible denials. |
-| Cookie subject conflict | Verify an earlier issue and a later use have unequal subjects. A second use alone cannot establish that relationship. |
+The nine remaining families keep their original collector and finish command. New reference data and evidence searches are supplementary. Do not create offenses from preliminary matches alone.
+
+| Families | CRE configuration | Independent check |
+| --- | --- | --- |
+| Four missing-IdP logins | Maintain the per-user set and a second domain-scoped feed marker refreshed only by the IdP block. Treat check_feed as a telemetry warning. | A quiet domain can also have no active users. A populated marker cannot prove completeness. Require the full history and grace period, then check for matching successful IdP events. |
+| AD CS, ServiceNow and web administration | Add each request IP to a domain-specific map of sets keyed by host, with last-seen expiry. Preserve both sequence directions. | A live set can contain stale IPs. Recover the exact request sources from the original window. |
+| Defender UI | The UI match starts the trailing sequence. The outer edge must match on that same final reading. | Check the earliest inactive reading predates the latest protected UI reading, both within 15 minutes and strictly before the final inactive reading. |
+| Cookie subject conflict | Record the issue subject in a domain-specific reference map keyed by application and session. Apply the added AQL filter on use. Route check_issuer to investigation. | A single-value map can overwrite an earlier issuer. Search all earlier issues with a subject different from the accepted use. |
+
+In the Rule Wizard, create the [reference collections and responses](https://www.ibm.com/docs/en/qradar-on-cloud?topic=cr-configuring-rule-response-add-data-reference-data-collection) named in each worksheet. Use string keys and values with exact case, TTL from last sighting and isolated domains. For the cookie worksheet, @session is a compact JSON array of application and session ID, in that order. Do not truncate keys. Treat session identifiers as sensitive. Match the named use block **and** the event rule's aql_filter. The domain-aware REFERENCEMAP lookup requires a console supporting this function in CRE filters. Keep the original sequence and replay if any optional enrichment is unavailable. The readiness and capture fields describe operator checks.
+
+### Render a scoped Ariel search
+
+Use the original normalized terminal record with d_source and d_body, not a CRE notification. Select the role from ariel_by_terminal_role. Supply the trusted QRadar domain and the latest complete ingestion time in integer epoch seconds. This example uses the VPN login role in domain 7.
+
+```sh
+python translations/cre.py vpn_login_without_correlated_idp_mfa vpn --domain 7 --watermark 1700000900 < login.json
+```
+
+The command prints a read-only AQL query for Log Activity. Use a UTC console, whole-second event times mapped to starttime and a deduplicated single-tenant feed. Check that START and STOP cover the requested interval. Do not paste the full query into a CRE filter. If the generator rejects a key, the domain is unknown, results are truncated or data is late, use independent replay. For absence searches, a caller-supplied watermark must cover the login plus the full grace period. The generator cannot measure ingestion health.
+
+- missing_idp requires a successful complete query with evidence_count equal to zero.
+- prior_change requires a positive count. Attribute it to the terminal request IP.
+- request_sources returns one row per matching initiating IP. Retain every row.
+- other_issuer requires a positive count for a different earlier issuer.
+- prior_pair requires non-null earliest_inactive strictly less than latest_ui. The search excludes the terminal second.
+
+Run the original collectors independently, including events that did not trigger CRE. An evidence search explains one candidate and cannot recover a candidate that never fired.

@@ -25,6 +25,10 @@ def projections(engine):
     p = engine.p
     def shared(suffix, mapping):
         return 'd_cre_' + key + '_' + suffix, mapping
+    if engine.absent:
+        yield shared('feed', {r: '=idp_seen' for r in engine.names})
+    if key == 'cookie_subject_conflict':
+        yield shared('session', {r: '@session' for r in engine.names})
     if engine.n == 3 and not engine.compares:
         yield shared('role', {r: '=' + r.removeprefix(key + '_') for r in engine.names})
     if engine.n == 1:
@@ -36,6 +40,8 @@ def projections(engine):
             yield shared('value', {left: lf, right: rf})
     if engine.many and len(p['metrics']) > 1:
         for metric, (role, method, field, _) in p['metrics'].items():
+            if key == 'identity_denials_then_sensitive_operations' and role == 'ok':
+                continue
             # A non-participating role contributes one reserved, non-colliding value.
             value = 'metadata.id' if method == 'count' else field
             yield shared(metric, {r: '+' + value if r == role else '=other' for r in engine.names})
@@ -44,6 +50,12 @@ def projections(engine):
 def project_value(event, field):
     if field.startswith('='):
         return field[1:]
+    if field == '@session':
+        import json
+        parts = [event.get(f) for f in ('target.application', 'network.session_id')]
+        if all(isinstance(x, str) and x for x in parts):
+            return json.dumps(parts, separators=(',', ':'), ensure_ascii=True)
+        return None
     if field in ('@hour', '@minute'):
         stamp = event['metadata.event_timestamp.seconds']
         return str(stamp // 3600 % 24 if field == '@hour' else stamp // 60 % 60)
@@ -137,13 +149,21 @@ def recipe(row, engine, fallback):
                  expire_from='last_seen', scope='domain'))
         add('login_without_recent_idp', dict(function='reference_miss', match=blocks[login]['name'],
             property=same[1], reference_set=ref))
+        # An independent signal for a quiet domain, never a substitute for the user lookup.
+        marker = 'd_cre_' + key + '_feed'
+        add('observe_idp', dict(function='matches', match=blocks[idp]['name']),
+            dict(add_to_reference_set=ref + '_feed', property=marker, ttl_minutes=minutes,
+                 expire_from='last_seen', scope='domain'))
+        add('quiet_idp_on_login', dict(function='reference_miss', match=blocks[login]['name'],
+            property=marker, reference_set=ref + '_feed'), 'check_feed')
         limits.append('Reference expiry follows receipt time. Require a complete feed and confirm at the event-time watermark.')
     elif engine.n == 1:
         assert key == 'hourly_sensitive_transfer'
         distinct('hour', plan['thresholds']['hours'][1])
+        rules[-1]['test']['same_properties'].append('d_cre_' + key + '_minute')
         distinct('minute', plan['thresholds']['minutes'][1] + 1, negate=True)
         combine()
-        limits.append('Confirm exactly one UTC minute across the whole window even when the exclusion counter resets.')
+
     elif engine.n == 3:
         if engine.compares:
             for first, last in ((0, 1), (1, 2), (0, 2)):
@@ -157,6 +177,13 @@ def recipe(row, engine, fallback):
         else:
             distinct('role', 3)
             combine()
+    elif key == 'identity_denials_then_sensitive_operations':
+        distinct('deny_count', plan['thresholds']['deny_count'][1] + 1)
+        sequence(*roles, plan['thresholds']['distinct_ok_ops'][1])
+        rules[-1]['test']['different_property'] = column(plan['metrics']['distinct_ok_ops'][2])
+        rules[-1]['response'] = 'no_response'
+        counters.append((rules[-1]['name'], False))
+        combine(roles[-1])
     elif engine.many and len(plan['metrics']) > 1:
         for metric, (op, count) in plan['thresholds'].items():
             assert op == '>='
@@ -166,8 +193,6 @@ def recipe(row, engine, fallback):
             rules[-1]['response'] = 'no_response'
             counters.append((rules[-1]['name'], False))
         combine(roles[-1] if engine.compares else None)
-        if key == 'identity_denials_then_sensitive_operations':
-            limits.append('Count only distinct allowed operations strictly after a denial. Earlier operations can inflate the counter.')
     elif any(edge[2] == '!=' for edge in engine.compares):
         distinct('role', 2)
         distinct('value', 2)
@@ -175,7 +200,15 @@ def recipe(row, engine, fallback):
             sequence(*roles)
             rules[-1]['response'] = 'no_response'
             counters.append((rules[-1]['name'], False))
-            limits.append('Check the differing subject belongs to an earlier issue and a later use, not two uses.')
+            session = 'd_cre_' + key + '_session'
+            ref = 'DAC_cookie_issuer'
+            add('remember_issuer', dict(function='matches', match=blocks[roles[0]]['name']),
+                dict(add_to_reference_map=ref, key_property=session, value_property='d_target_user_userid',
+                     ttl_minutes=minutes, expire_from='last_seen', scope='domain'))
+            lookup = f'''REFERENCEMAP('{ref}', "{session}", domainid)'''
+            add('issuer_mismatch', dict(function='matches', match=blocks[roles[1]]['name'],
+                aql_filter=f'''{lookup} IS NOT NULL AND {lookup} <> "d_target_user_userid"'''), 'check_issuer')
+            limits.append('Latest-issuer lookup cannot reconstruct repeated issues. Compare all earlier issuers.')
         combine(roles[-1] if 'anchor' in plan else None)
     else:
         ordered = any(c[2] == '>' for c in engine.compares)
@@ -197,11 +230,21 @@ def recipe(row, engine, fallback):
             limits.append('Retain the request-side partition when reporting each correlated source.')
     mode = 'confirm' if limits else ('counter' if counters else 'sequence')
     settings = {}
+    if limits:
+        settings['ariel_by_terminal_role'] = evidence_plan(engine)
+        assert settings['ariel_by_terminal_role']
     if derived:
         settings['derived_fields'] = derived
-        guards = ' AND '.join(f'"{prop}" IS NOT NULL' for prop in derived)
-        for block in blocks.values():
-            block['aql_filter'] += ' AND ' + guards
+        required = [prop for prop in derived if not prop.endswith(('_session', '_feed'))]
+        guards = ' AND '.join(f'"{prop}" IS NOT NULL' for prop in required)
+        if guards:
+            for block in blocks.values():
+                block['aql_filter'] += ' AND ' + guards
+    if engine.extra and not engine.absent:
+        request = roles[0]
+        add('index_request_sources', dict(function='matches', match=blocks[request]['name']),
+            dict(add_to_reference_map_of_sets='DAC_' + key + '_sources', key_property=same[1],
+                 value_property='d_principal_ip', ttl_minutes=minutes, expire_from='last_seen', scope='domain'))
     if engine.extra:
         part = {r: [column(f) for f in fs] for r, fs in plan['partition'].items() if fs}
         settings['evidence_by_role'] = part
@@ -226,3 +269,94 @@ def recipe(row, engine, fallback):
 
 def serialize(recipe):
     return yaml.safe_dump(recipe, sort_keys=False, allow_unicode=True, width=100000)
+
+
+def evidence_plan(engine):
+    """Map the closing CRE role to the earlier evidence, using original role predicates."""
+    a, b = engine.names[:2]
+    if engine.absent:
+        return {a: 'missing_idp'}
+    if engine.extra:
+        return {a: 'prior_change', b: 'request_sources'}
+    if engine.key == 'cookie_subject_conflict':
+        return {b: 'other_issuer'}
+    if engine.key == 'defender_ui_conflict':
+        return {engine.names[2]: 'prior_pair'}
+    return {}
+
+
+def evidence(engine, trigger, tag, event, domain, watermark):
+    """Return a read-only Ariel search for one verified closing event, UTC console."""
+    from datetime import datetime, timezone
+    from events import TIME, ID
+    import re
+
+    def literal(value):
+        # Do not interpolate AQL metacharacters from an event. Use replay on rejection.
+        if not isinstance(value, str) or not re.fullmatch(r'[\w .@/:+=,%-]{1,512}', value):
+            raise ValueError('Unsupported or missing key. Use the replay collector.')
+        return "'" + value + "'"
+
+    def date(second):
+        return datetime.fromtimestamp(second, timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
+
+    action = evidence_plan(engine)[trigger]
+    index = engine.idx(trigger)
+    doc = engine.docs_by_role[index]
+    end = event[TIME]
+    if (type(domain) is not int or domain < 0 or type(end) is not int or not event.get(ID)
+            or tag != source(doc) or not matches(doc, event)):
+        raise ValueError('Expected a matching terminal event with domain and stable ID')
+    if type(watermark) is not int or watermark < end + (engine.span if engine.absent else 0):
+        raise ValueError('Incomplete ingestion watermark')
+    start = end - engine.span
+    strict = action in ('other_issuer', 'prior_pair')
+    upper = end if strict else end + 1
+    lookup = 1 if index == 0 else 0
+    fields = list(engine.p['keys'].values())
+    constraints = [f'domainid = {domain}', f'starttime >= {start*1000}', f'starttime < {upper*1000}']
+    for left, right in zip(fields[lookup], fields[index], strict=True):
+        constraints.append(engine.f.field(left) + ' = ' + literal(event.get(right)))
+    predicate = engine.pred[lookup]
+    select = 'COUNT(*) AS evidence_count'
+    suffix = ''
+    if action == 'request_sources':
+        ip = engine.f.field('principal.ip')
+        select = ip + ', ' + select
+        suffix = '\nGROUP BY ' + ip
+    elif action == 'other_issuer':
+        subject = engine.f.field('target.user.userid')
+        constraints.append(subject + ' <> ' + literal(event.get('target.user.userid')))
+    elif action == 'prior_pair':
+        first, ui = engine.pred[:2]
+        predicate = f'({first} OR {ui})'
+        select = (f'MIN(IF {first} THEN starttime ELSE {end*1000}) AS earliest_inactive, '
+                  f'MAX(IF {ui} THEN starttime ELSE 0) AS latest_ui')
+    constraints.append(predicate)
+    return ('SELECT ' + select + '\nFROM events\nWHERE ' + '\n  AND '.join(constraints) + suffix +
+            f"\nSTART '{date(start-1)}' STOP '{date(upper+1)}'")
+
+
+def main():
+    import argparse
+    import json
+    import sys
+    from common import catalog, load
+    from events import unpack
+    parser = argparse.ArgumentParser(description='Render one QRadar evidence search from a terminal JSON envelope.')
+    parser.add_argument('family')
+    parser.add_argument('role')
+    parser.add_argument('--domain', required=True, type=int)
+    parser.add_argument('--watermark', required=True, type=int)
+    args = parser.parse_args()
+    engine = Native(args.family, load(catalog()[args.family]), 'aql')
+    if args.role not in evidence_plan(engine):
+        parser.error('No evidence search for this family and role')
+    try:
+        print(evidence(engine, args.role, *unpack(json.load(sys.stdin)), args.domain, args.watermark))
+    except (KeyError, TypeError, ValueError, OverflowError, OSError) as error:
+        parser.error(str(error))
+
+
+if __name__ == '__main__':
+    main()
