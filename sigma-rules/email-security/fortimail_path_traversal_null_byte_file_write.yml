@@ -1,0 +1,22 @@
+title: Fortinet FortiMail Path Traversal and Null-Byte File Write Attempt
+status: experimental
+level: high
+description: Detects path-traversal and null-byte URI patterns targeting Fortinet FortiMail (CVE-2026-104286).
+logsource:
+  product: fortinet
+  service: fortimail
+detection:
+  selection:
+    cs-uri-stem|contains:
+      - '..'
+      - '%2e%2e'
+      - '%00'
+  condition: selection
+falsepositives:
+  - Authorized web vulnerability scanners
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - attack.persistence
+  - attack.t1505
+  - cve.2026-104286

@@ -1,0 +1,42 @@
+// Description: Detects HPE Juniper Session Smart Conductor/Router command-injection or admin anomalies with outbound egress (CVE-2026-103406).
+// CVE: CVE-2026-103406
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-103406
+// MITRE ATT&CK: T1190, T1059
+// Severity: CRITICAL
+
+rule juniper_session_smart_cmd_injection_egress {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects HPE Juniper Session Smart Conductor/Router command-injection or admin anomalies with outbound egress (CVE-2026-103406)."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Initial Access, Execution"
+    mitre_attack_technique = "T1190, T1059"
+    reference = "CVE-2026-103406"
+
+  events:
+    $ssr.metadata.vendor_name = /Juniper|HPE|128 Technology/ nocase
+    $ssr.metadata.product_name = /Session Smart|Conductor|SSR|128T/ nocase
+    $ssr.metadata.event_type = /NETWORK_HTTP|USER_LOGIN|GENERIC_EVENT/
+    $ssr.principal.ip = $ssr_ip
+
+    $net.metadata.event_type = "NETWORK_CONNECTION"
+    $net.principal.ip = $ssr_ip
+    $net.network.direction = "OUTBOUND"
+    $net.target.port != 53
+    $net.target.port != 123
+    $net.target.port != 443
+
+  match:
+    $ssr_ip over 20m
+
+  outcome:
+    $risk_score = 94
+    $dest_ips = array_distinct($net.target.ip)
+    $dest_ports = array_distinct($net.target.port)
+
+  condition:
+    $ssr and $net
+
+  options:
+    suppression_window = 1h
+}

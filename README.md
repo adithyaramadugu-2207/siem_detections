@@ -101,7 +101,7 @@ detection-rules-repo/
 
 | Category | Google SecOps (`.yaral`) | Sigma (`.yml`) | CrowdStrike (`.cql`) | SentinelOne (`.s1ql`) |
 | :--- | :---: | :---: | :---: | :---: |
-| `ai-ml-threats` | 55 | 55 | 8 | 8 |
+| `ai-ml-threats` | 56 | 56 | 8 | 8 |
 | `cloud-infrastructure` | 39 | 39 | 0 | 0 |
 | `containers-kubernetes` | 19 | 19 | 6 | 6 |
 | `database-dlp-storage` | 23 | 23 | 4 | 4 |
@@ -116,7 +116,7 @@ detection-rules-repo/
 | `source-control` | 18 | 18 | 1 | 1 |
 | `threat-intel` | 13 | 13 | 0 | 0 |
 | `virtualization` | 15 | 15 | 0 | 0 |
-| `vpn-remote-access` | 31 | 31 | 4 | 4 |
+| `vpn-remote-access` | 32 | 32 | 4 | 4 |
 | `waf-load-balancer` | 33 | 33 | 0 | 0 |
 | `web-proxy` | 23 | 23 | 0 | 0 |
 | `windows-endpoint` | 226 | 226 | 225 | 225 |
@@ -951,3 +951,8 @@ detection-rules-repo/
 | `ivanti_sentry_cmd_injection_outbound_egress` | `vpn-remote-access` | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/ivanti_sentry_cmd_injection_outbound_egress.yaral) | [Sigma](sigma-rules/vpn-remote-access/ivanti_sentry_cmd_injection_outbound_egress.yml) | — | — |
 | `atlassian_dc_external_webroot_file_access` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/atlassian_dc_external_webroot_file_access.yaral) | [Sigma](sigma-rules/waf-load-balancer/atlassian_dc_external_webroot_file_access.yml) | — | — |
 | `grafana_xss_open_redirect_api_abuse` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/grafana_xss_open_redirect_api_abuse.yaral) | [Sigma](sigma-rules/waf-load-balancer/grafana_xss_open_redirect_api_abuse.yml) | — | — |
+| `mshtml_office_explorer_spawning_mshta_script` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/mshtml_office_explorer_spawning_mshta_script.yaral) | [Sigma](sigma-rules/windows-endpoint/mshtml_office_explorer_spawning_mshta_script.yml) | [CQL](crowdstrike-cql/windows-endpoint/mshtml_office_explorer_spawning_mshta_script.cql) | [S1](sentinelone-dv/windows-endpoint/mshtml_office_explorer_spawning_mshta_script.s1ql) |
+| `windows_shell_explorer_external_smb_coercion` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/windows_shell_explorer_external_smb_coercion.yaral) | [Sigma](sigma-rules/windows-endpoint/windows_shell_explorer_external_smb_coercion.yml) | [CQL](crowdstrike-cql/windows-endpoint/windows_shell_explorer_external_smb_coercion.cql) | [S1](sentinelone-dv/windows-endpoint/windows_shell_explorer_external_smb_coercion.s1ql) |
+| `litellm_proxy_preauth_sqli_key_access` | `ai-ml-threats` | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/litellm_proxy_preauth_sqli_key_access.yaral) | [Sigma](sigma-rules/ai-ml-threats/litellm_proxy_preauth_sqli_key_access.yml) | — | — |
+| `juniper_session_smart_cmd_injection_egress` | `vpn-remote-access` | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/juniper_session_smart_cmd_injection_egress.yaral) | [Sigma](sigma-rules/vpn-remote-access/juniper_session_smart_cmd_injection_egress.yml) | — | — |
+| `fortimail_path_traversal_null_byte_file_write` | `email-security` | SIEM Only | [YARA-L](google-secops-yaral/email-security/fortimail_path_traversal_null_byte_file_write.yaral) | [Sigma](sigma-rules/email-security/fortimail_path_traversal_null_byte_file_write.yml) | — | — |

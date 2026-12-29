@@ -1,0 +1,23 @@
+title: HPE Juniper Session Smart Conductor Command Injection Anomaly
+status: experimental
+level: critical
+description: Detects suspicious API/CLI command-injection patterns on HPE Juniper Session Smart Conductor/Router (CVE-2026-103406).
+logsource:
+  product: juniper
+  service: session-smart
+detection:
+  selection:
+    Message|contains:
+      - 'command injection'
+      - 'unauthorized'
+      - '/bin/sh'
+      - 'curl '
+  condition: selection
+falsepositives:
+  - Authorized Juniper management automation scripts
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - attack.execution
+  - attack.t1059
+  - cve.2026-103406

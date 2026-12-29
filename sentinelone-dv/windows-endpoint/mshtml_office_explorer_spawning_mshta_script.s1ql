@@ -1,0 +1,7 @@
+// Description: Detects Office apps or explorer.exe spawning mshta.exe or script interpreters indicative of MSHTML bypass (CVE-2026-21513).
+// CVE: CVE-2026-21513
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-21513
+// MITRE ATT&CK: T1566, T1211, T1204
+// Severity: CRITICAL
+
+ObjectType = "Process" AND EventType = "Process Creation" AND SrcProcName In ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe", "explorer.exe") AND TgtProcName In ("mshta.exe", "powershell.exe", "pwsh.exe", "cmd.exe", "wscript.exe", "cscript.exe", "rundll32.exe") AND (TgtProcCmdLine ContainsCIS "http" OR TgtProcCmdLine ContainsCIS ".hta" OR TgtProcCmdLine ContainsCIS "javascript:" OR TgtProcCmdLine ContainsCIS "-enc")

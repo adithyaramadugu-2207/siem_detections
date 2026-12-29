@@ -1,0 +1,39 @@
+// Description: Detects SQL injection patterns or anomalous admin/key endpoint access targeting BerriAI LiteLLM Proxy (CVE-2026-42208).
+// CVE: CVE-2026-42208
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-42208
+// MITRE ATT&CK: T1190, T1552
+// Severity: CRITICAL
+
+rule litellm_proxy_preauth_sqli_key_access {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects SQL injection patterns or anomalous admin/key endpoint access targeting BerriAI LiteLLM Proxy (CVE-2026-42208)."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Initial Access, Credential Access"
+    mitre_attack_technique = "T1190, T1552"
+    reference = "CVE-2026-42208"
+
+  events:
+    $http.metadata.event_type = "NETWORK_HTTP"
+    $http.target.hostname = $llm_host
+    $http.principal.ip = $src_ip
+    (
+      $http.target.url = /(\/key\/|\/user\/|\/team\/|\/config\/|litellm)/ nocase and
+      ($http.metadata.description = /(union.*select|sleep\(|pg_sleep|'\s+or\s+|waitfor\s+delay)/ nocase or
+       $http.target.url = /(union.*select|sleep\(|pg_sleep)/ nocase)
+    )
+
+  match:
+    $llm_host, $src_ip over 10m
+
+  outcome:
+    $risk_score = 94
+    $urls = array_distinct($http.target.url)
+    $hit_count = count($http.metadata.id)
+
+  condition:
+    $http
+
+  options:
+    suppression_window = 30m
+}

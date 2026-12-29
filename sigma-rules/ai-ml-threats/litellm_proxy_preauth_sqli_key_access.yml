@@ -1,0 +1,28 @@
+title: BerriAI LiteLLM Proxy Pre-Auth SQL Injection Attempt
+status: experimental
+level: critical
+description: Detects SQL injection patterns in requests or headers targeting LiteLLM Proxy endpoints (CVE-2026-42208).
+logsource:
+  category: webserver
+detection:
+  selection_path:
+    cs-uri-stem|contains:
+      - '/key/'
+      - '/user/'
+      - '/team/'
+      - '/config/'
+  selection_sqli:
+    cs-uri-query|contains:
+      - 'UNION SELECT'
+      - 'pg_sleep'
+      - 'sleep('
+      - "' OR "
+  condition: selection_path and selection_sqli
+falsepositives:
+  - Authorized web application vulnerability scanners
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - attack.credential_access
+  - attack.t1552
+  - cve.2026-42208

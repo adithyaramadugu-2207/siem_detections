@@ -1,0 +1,29 @@
+title: Windows Explorer Outbound SMB Connection to External IP
+status: experimental
+level: critical
+description: Detects explorer.exe initiating outbound SMB connections (445/139) to non-RFC1918 IPs (CVE-2026-32202).
+logsource:
+  category: network_connection
+  product: windows
+detection:
+  selection:
+    Initiated: 'true'
+    Image|endswith: '\explorer.exe'
+    DestinationPort:
+      - 445
+      - 139
+  filter_private:
+    DestinationIp|cidr:
+      - '10.0.0.0/8'
+      - '172.16.0.0/12'
+      - '192.168.0.0/16'
+      - '127.0.0.0/8'
+  condition: selection and not filter_private
+falsepositives:
+  - Legitimate cloud file-share mounts (e.g., Azure Files over SMB 445)
+tags:
+  - attack.credential_access
+  - attack.t1187
+  - attack.defense_evasion
+  - attack.t1211
+  - cve.2026-32202

@@ -1,0 +1,42 @@
+title: Office or Explorer Spawning mshta or Script Engine with Remote/HTA Payload
+status: experimental
+level: critical
+description: Detects Office applications or explorer.exe spawning mshta.exe or script interpreters with remote/HTA arguments (CVE-2026-21513).
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_parent:
+    ParentImage|endswith:
+      - '\winword.exe'
+      - '\excel.exe'
+      - '\powerpnt.exe'
+      - '\outlook.exe'
+      - '\explorer.exe'
+  selection_child:
+    Image|endswith:
+      - '\mshta.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\cmd.exe'
+      - '\wscript.exe'
+      - '\cscript.exe'
+      - '\rundll32.exe'
+  selection_cmd:
+    CommandLine|contains:
+      - 'http'
+      - '.hta'
+      - 'javascript:'
+      - 'vbscript:'
+      - '-enc'
+  condition: selection_parent and selection_child and selection_cmd
+falsepositives:
+  - Legitimate signed enterprise login scripts launched by explorer.exe
+tags:
+  - attack.initial_access
+  - attack.t1566
+  - attack.defense_evasion
+  - attack.t1211
+  - attack.execution
+  - attack.t1204
+  - cve.2026-21513
