@@ -1,0 +1,19 @@
+// Description: Detects Rocket RTE Web WebSocket proxy requests correlated with outbound internal admin-port connections (CVE-2026-155261).
+// CVE: CVE-2026-155261
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-155261
+// MITRE ATT&CK: T1190, T1090
+// Severity: HIGH
+
+// Parser Dependency: Reverse Proxy/WAF HTTP logs (W3CIISLog/CommonSecurityLog) + Outbound Firewall/NetFlow [TENANT-DEPENDENT]
+let ws_events = W3CIISLog
+| where scStatus == "101"
+| where csUriStem matches regex @"(?i)(rte|terminal|websocket|proxy)"
+| project WsTime = TimeGenerated, RteHost = sComputerName, SrcIp = cIP;
+let net_events = CommonSecurityLog
+| where CommunicationDirection =~ "Outbound"
+| where DestinationPort in (22, 3389, 445, 5985)
+| project NetTime = TimeGenerated, RteHost = coalesce(SourceHostName, DeviceName), DestIp = DestinationIP, DestPort = DestinationPort;
+ws_events
+| join kind=inner (net_events) on RteHost
+| where abs(datetime_diff('minute', NetTime, WsTime)) <= 15
+| summarize SrcIps = make_set(SrcIp), DestIps = make_set(DestIp) by RteHost, bin(WsTime, 15m)

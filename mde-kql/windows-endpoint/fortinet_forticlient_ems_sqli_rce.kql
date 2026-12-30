@@ -1,0 +1,11 @@
+// Description: Detects PostgreSQL or FortiClient EMS/IIS server processes spawning command/script interpreters (CVE-2026-21643).
+// CVE: CVE-2026-21643
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-21643
+// MITRE ATT&CK: T1190, T1552, T1059
+// Severity: CRITICAL
+
+DeviceProcessEvents
+| where ActionType == "ProcessCreated"
+| where InitiatingProcessFileName matches regex @"(?i)^(postgres|FcmService|FortiClient.*EMS|w3wp)\.exe$"
+| where FileName in~ ("cmd.exe", "powershell.exe", "pwsh.exe", "wscript.exe", "cscript.exe", "rundll32.exe", "certutil.exe")
+| project Timestamp, DeviceId, DeviceName, AccountName, InitiatingProcessFileName, FileName, ProcessCommandLine

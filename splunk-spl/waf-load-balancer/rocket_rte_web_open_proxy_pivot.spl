@@ -1,0 +1,17 @@
+// Description: Detects Rocket RTE Web WebSocket proxy requests correlated with outbound internal admin-port connections (CVE-2026-155261).
+// CVE: CVE-2026-155261
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-155261
+// MITRE ATT&CK: T1190, T1090
+// Severity: HIGH
+
+`comment("Requires Reverse Proxy/WAF HTTP logs + Internal Firewall/NetFlow [TENANT-DEPENDENT]")`
+(index=* (sourcetype="*http*" OR sourcetype="*waf*" OR sourcetype="*iis*" OR sourcetype="*nginx*") status=101)
+OR
+(index=* (sourcetype="*firewall*" OR sourcetype="*netflow*" OR tag="network") direction="outbound" (dest_port IN (22, 3389, 445, 5985)))
+| eval rte_host=coalesce(dest_host, host, src_host, dvc)
+| eval is_ws=if(status=101 AND match(coalesce(uri_path, url, cs_uri_stem, ""), "(?i)(rte|terminal|websocket|proxy)"), 1, 0)
+| eval is_net=if(match(coalesce(direction, action, ""), "(?i)outbound") AND dest_port IN (22, 3389, 445, 5985), 1, 0)
+| where is_ws=1 OR is_net=1
+| bin _time span=15m
+| stats max(is_ws) as has_ws, max(is_net) as has_net, values(src_ip) as src_ips, values(dest_ip) as dest_ips by rte_host, _time
+| where has_ws=1 AND has_net=1

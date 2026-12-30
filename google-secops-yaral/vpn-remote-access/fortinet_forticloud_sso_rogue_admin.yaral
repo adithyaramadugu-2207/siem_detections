@@ -1,0 +1,40 @@
+// Description: Detects FortiCloud SSO login events followed by local admin account creation on Fortinet appliances (CVE-2026-24858).
+// CVE: CVE-2026-24858
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-24858
+// MITRE ATT&CK: T1190, T1078, T1136
+// Severity: CRITICAL
+
+rule fortinet_forticloud_sso_rogue_admin {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects FortiCloud SSO login events followed by local admin account creation on Fortinet appliances (CVE-2026-24858)."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Initial Access, Persistence"
+    mitre_attack_technique = "T1190, T1078, T1136"
+    reference = "CVE-2026-24858"
+
+  events:
+    $sso.metadata.vendor_name = "Fortinet"
+    $sso.metadata.event_type = "USER_LOGIN"
+    $sso.metadata.description = /FortiCloud.*SSO|sso.*forticloud/ nocase
+    $sso.target.hostname = $fw_host
+
+    $adm.metadata.vendor_name = "Fortinet"
+    $adm.target.hostname = $fw_host
+    ($adm.metadata.event_type = "USER_CREATION" or
+     $adm.metadata.description = /(add.*admin|backup|support|itadmin|super_admin)/ nocase)
+
+  match:
+    $fw_host over 20m
+
+  outcome:
+    $risk_score = 95
+    $src_ips = array_distinct($sso.principal.ip)
+    $created_users = array_distinct($adm.target.user.userid)
+
+  condition:
+    $sso and $adm
+
+  options:
+    suppression_window = 1h
+}

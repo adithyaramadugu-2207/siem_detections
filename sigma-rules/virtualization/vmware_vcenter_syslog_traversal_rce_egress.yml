@@ -1,0 +1,25 @@
+title: VMware vCenter Syslog Directory Traversal or Shell Execution Anomaly
+status: experimental
+level: critical
+description: Detects directory traversal or shell execution indicators in VMware vCenter Syslog service logs (CVE-2026-59310).
+logsource:
+  product: vmware
+  service: vcenter
+detection:
+  selection:
+    Message|contains:
+      - '../'
+      - '%2e%2e'
+      - '/bin/sh'
+      - 'python -c'
+  condition: selection
+falsepositives:
+  - Authorized vCenter diagnostic support bundle scripts
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - attack.execution
+  - attack.t1059
+  - attack.impact
+  - attack.t1486
+  - cve.2026-59310

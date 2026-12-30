@@ -1,0 +1,23 @@
+title: Rocket RTE Web WebSocket Open Proxy Upgrade Activity
+status: experimental
+level: high
+description: Detects WebSocket 101 upgrade requests to Rocket RTE Web proxy endpoints (CVE-2026-155261).
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-stem|contains:
+      - '/rte'
+      - '/terminal'
+      - '/websocket'
+      - '/proxy'
+    sc-status: 101
+  condition: selection
+falsepositives:
+  - Legitimate authenticated mainframe terminal sessions over WebSocket
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - attack.command_and_control
+  - attack.t1090
+  - cve.2026-155261

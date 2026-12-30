@@ -1,0 +1,13 @@
+// Description: Detects PostgreSQL or FortiClient EMS/IIS server processes spawning command/script interpreters (CVE-2026-21643).
+// CVE: CVE-2026-21643
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-21643
+// MITRE ATT&CK: T1190, T1552, T1059
+// Severity: CRITICAL
+
+`comment("Requires Sysmon EID 1 / Windows 4688 / EDR ProcessRollup [TENANT-DEPENDENT]")`
+index=* (EventCode=1 OR EventCode=4688 OR sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational")
+| where match(coalesce(ParentImage, ParentProcessName, ""), "(?i)(postgres|FcmService|FortiClient.*EMS|w3wp)\\.exe$")
+  AND match(coalesce(Image, NewProcessName, ""), "(?i)(cmd|powershell|pwsh|wscript|cscript|rundll32|certutil)\\.exe$")
+| eval host_norm=coalesce(host, dest, ComputerName)
+| bin _time span=10m
+| stats values(ParentImage) as parents, values(CommandLine) as cmds, count by host_norm, _time

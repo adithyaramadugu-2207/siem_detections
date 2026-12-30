@@ -1,0 +1,15 @@
+// Description: Detects FortiCloud SSO login events followed by local admin account creation on Fortinet appliances (CVE-2026-24858).
+// CVE: CVE-2026-24858
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-24858
+// MITRE ATT&CK: T1190, T1078, T1136
+// Severity: CRITICAL
+
+// Parser Dependency: Elastic Fortinet integration (ECS) [TENANT-DEPENDENT]
+FROM logs-fortinet_fortios*, logs-syslog*
+| WHERE event.dataset LIKE "fortinet*" OR observer.vendor == "Fortinet"
+| EVAL is_sso = CASE(message RLIKE "(?i).*(FortiCloud.*SSO|sso.*forticloud).*", 1, 0),
+       is_adm = CASE(event.action == "user_creation" OR message RLIKE "(?i).*(add.*admin|backup|support|itadmin|super_admin).*", 1, 0),
+       fw_host = COALESCE(host.name, observer.hostname)
+| WHERE is_sso == 1 OR is_adm == 1
+| STATS has_sso = MAX(is_sso), has_adm = MAX(is_adm), src_ips = VALUES(source.ip), created_users = VALUES(user.target.name) BY fw_host, time_bucket = BUCKET(@timestamp, 20 minutes)
+| WHERE has_sso == 1 AND has_adm == 1

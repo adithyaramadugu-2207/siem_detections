@@ -1,0 +1,17 @@
+// Description: Detects VMware vCenter Syslog directory traversal or shell anomalies followed by unexpected outbound egress (CVE-2026-59310).
+// CVE: CVE-2026-59310
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-59310
+// MITRE ATT&CK: T1190, T1059, T1486
+// Severity: CRITICAL
+
+`comment("Requires VMware vCenter syslog + Management Firewall/NetFlow [TENANT-DEPENDENT]")`
+(index=* (sourcetype="vmware*" OR vendor="VMware" OR vendor="Broadcom") ("..\\" OR "../" OR "%2e%2e" OR "rsyslog" OR "/bin/sh" OR "python"))
+OR
+(index=* (sourcetype="*firewall*" OR sourcetype="*netflow*" OR tag="network") direction="outbound" NOT (dest_port IN (53, 123, 443, 514)))
+| eval vc_ip=coalesce(src_ip, src, host_ip)
+| eval is_vc=if(match(coalesce(sourcetype, vendor, product, ""), "(?i)vmware|broadcom|vcenter") AND match(_raw, "(?i)(syslog.*(\\.\\.|%2e%2e)|rsyslog.*error|/bin/sh|python.*-c)"), 1, 0)
+| eval is_net=if(match(coalesce(direction, action, ""), "(?i)outbound") AND isnotnull(dest_port) AND NOT (dest_port IN (53, 123, 443, 514)), 1, 0)
+| where is_vc=1 OR is_net=1
+| bin _time span=20m
+| stats max(is_vc) as has_vc, max(is_net) as has_net, values(dest_ip) as dest_ips, values(dest_port) as dest_ports by vc_ip, _time
+| where has_vc=1 AND has_net=1

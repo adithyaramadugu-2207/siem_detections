@@ -1,0 +1,17 @@
+// Description: Detects non-SYSTEM file/symlink activity in Windows Defender paths correlated with SYSTEM shell execution (CVE-2026-33825, CVE-2026-41091).
+// CVE: CVE-2026-33825, CVE-2026-41091
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-33825
+// MITRE ATT&CK: T1068, T1562
+// Severity: CRITICAL
+
+`comment("Requires Sysmon EID 11/1 or CIM Endpoint.Filesystem + Endpoint.Processes [TENANT-DEPENDENT]")`
+(index=* (EventCode=11 OR sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational") TargetFilename="*\\ProgramData\\Microsoft\\Windows Defender\\*")
+OR
+(index=* (EventCode=1 OR EventCode=4688) (User="*SYSTEM*" OR SubjectUserName="*SYSTEM*") (Image="*\\cmd.exe" OR Image="*\\powershell.exe" OR Image="*\\pwsh.exe" OR Image="*\\rundll32.exe"))
+| eval host_norm=coalesce(host, dest, ComputerName, dvc)
+| eval is_file=if(match(TargetFilename, "(?i)\\\\ProgramData\\\\Microsoft\\\\Windows Defender\\\\") AND NOT match(coalesce(User, SubjectUserName, ""), "(?i)SYSTEM") AND NOT match(coalesce(Image, ParentImage, ""), "(?i)(MsMpEng|MpCmdRun|TrustedInstaller|TiWorker)\\.exe$"), 1, 0)
+| eval is_sys=if(match(coalesce(User, SubjectUserName, ""), "(?i)SYSTEM") AND match(coalesce(Image, NewProcessName, ""), "(?i)(cmd|powershell|pwsh|rundll32)\\.exe$"), 1, 0)
+| where is_file=1 OR is_sys=1
+| bin _time span=5m
+| stats max(is_file) as has_file, max(is_sys) as has_sys, values(TargetFilename) as file_paths, values(CommandLine) as sys_cmds by host_norm, _time
+| where has_file=1 AND has_sys=1

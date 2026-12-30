@@ -5,21 +5,21 @@
 **Nine-platform audit** covers 6,012 rule files in 830 families. Run `python -B translations/verify.py` for offline checks. See [field mappings and regression tests](translations/README.md#audited-inputs) before updating collectors. Live parser acceptance and alert volume require tenant testing.
 
 Multi-platform threat detection repository organized by **technology** and **feasibility**:
-- **Google SecOps SIEM (`google-secops-yaral/`):** **830** YARA-L 2.0 rules across **19** categories (including **32** metrics/aggregation rules in `metrics-aggregations/`).
-- **Sigma (`sigma-rules/`):** **830** Sigma YAML rules (1:1 parity across all 19 categories).
-- **Splunk SPL (`splunk-spl/`):** **830** Splunk SPL queries across all 19 categories.
-- **Microsoft Sentinel (`sentinel-kql/`):** **830** Microsoft Sentinel KQL queries across all 19 categories.
-- **Elastic (`elastic-eql/`):** **830** Elastic ES|QL queries (legacy .eql filenames) across all 19 categories.
-- **IBM QRadar (`qradar-aql/`):** **830** IBM QRadar AQL queries across all 19 categories.
-- **CrowdStrike Falcon (`crowdstrike-cql/`):** **344** host/endpoint-feasible CQL queries.
-- **Microsoft Defender for Endpoint (`mde-kql/`):** **344** host/endpoint-feasible MDE Advanced Hunting KQL queries.
-- **SentinelOne (`sentinelone-dv/`):** **344** host/endpoint-feasible Deep Visibility queries.
+- **Google SecOps SIEM (`google-secops-yaral/`):** **835** YARA-L 2.0 rules across **19** categories (including **32** metrics/aggregation rules in `metrics-aggregations/`).
+- **Sigma (`sigma-rules/`):** **835** Sigma YAML rules (1:1 parity across all 19 categories).
+- **Splunk SPL (`splunk-spl/`):** **835** Splunk SPL queries across all 19 categories.
+- **Microsoft Sentinel (`sentinel-kql/`):** **835** Microsoft Sentinel KQL queries across all 19 categories.
+- **Elastic (`elastic-eql/`):** **835** Elastic ES|QL queries (legacy .eql filenames) across all 19 categories.
+- **IBM QRadar (`qradar-aql/`):** **835** IBM QRadar AQL queries across all 19 categories.
+- **CrowdStrike Falcon (`crowdstrike-cql/`):** **346** host/endpoint-feasible CQL queries.
+- **Microsoft Defender for Endpoint (`mde-kql/`):** **346** host/endpoint-feasible MDE Advanced Hunting KQL queries.
+- **SentinelOne (`sentinelone-dv/`):** **346** host/endpoint-feasible Deep Visibility queries.
 
 ### Nine-platform deployment
 
-The catalog covers **830 families** with 486 SIEM-only families and 344 endpoint pairs. The [cross-platform index](translations/index.csv) adds paths, source keys, shared filters, thresholds and Defender limitations to the [original rule index](#complete-rule-index). Use the [deployment guide](translations/README.md) and [field map](translations/fields.csv) before importing queries.
+The catalog covers **835 families** with 489 SIEM-only families and 346 endpoint pairs. The [cross-platform index](translations/index.csv) adds paths, source keys, shared filters, thresholds and Defender limitations to the [original rule index](#complete-rule-index). Use the [deployment guide](translations/README.md) and [field map](translations/fields.csv) before importing queries.
 
-**Native correlation** adds 707 optional searches for 184 families alongside the 6,012 existing files. The [deployment matrix](translations/native.csv) lists all 736 platform placements, their windows and fallback paths. Splunk, Sentinel and Elastic each have 179 rolling and five cutoff-based searches. QRadar has 155 snapshot searches and [CRE Rule Wizard worksheets](translations/qradar-cre/README.md) for the remaining 29 families. The [CRE inventory](translations/cre.csv) covers 12 sequence families, [eight native counter designs](translations/qradar-cre/README.md#counter-deployment) and [nine families requiring confirmation](translations/qradar-cre/README.md#cases-requiring-independent-confirmation), with 59 building blocks and 74 event rules. The worksheets require console configuration. Keep the [reducer](translations/events.py) for continuous QRadar coverage between snapshots.
+**Native correlation** adds 707 optional searches for 184 families alongside the 6,012 existing files. The [deployment matrix](translations/native.csv) lists all 736 platform placements, their windows and fallback paths. Splunk, Sentinel and Elastic each have 179 rolling and five cutoff-based searches. QRadar has 155 snapshot searches and [CRE Rule Wizard worksheets](translations/qradar-cre/README.md) for the remaining 29 families. The [CRE inventory](translations/cre.csv) covers 12 sequence families, [eight native counter designs](translations/qradar-cre/README.md#counter-deployment) and [nine hybrid CRE and Ariel families](translations/qradar-cre/README.md#cre-and-ariel-decision-workflow), with 59 building blocks and 86 event rules. The 12 closing-event paths support independent Ariel discovery and scoped decision searches. Keep replay for late data and unsupported consoles. The worksheets require console configuration. Keep the [reducer](translations/events.py) for continuous QRadar coverage between snapshots.
 
 **Splunk, Sentinel, Elastic and QRadar require normalized inputs.** Each has 646 single selectors and 184 original correlation filters. In collector mode, schedule the 828 unique filters once per platform. Two pairs share collection filters and have distinct alert logic. The 344 Defender queries use native Advanced Hunting tables. Eight cover only the endpoint portion of their SIEM rule.
 
@@ -67,7 +67,7 @@ The [85-parent review](attack/parents-85.csv) adds four Linux families across al
 
 The [72-ID P3 review](attack/p3-72.csv) adds seven conditional SIEM-only reconnaissance detections. [Configure collection and route mappings](attack/README.md#p3-reconnaissance) before enabling them.
 
-The [final 29-ID P2 review](attack/p2-29.csv) adds seven Windows and Linux process detections and 22 conditional SIEM selections for specialized evidence. See the [deployment notes](attack/README.md#review-of-29-p2-gaps). The repository now contains **486 SIEM Only** families and **344 SIEM + EDR** families. Each has a Sigma file. Count each family once across translations. The [64-family Kill Chain pack](kill-chain/README.md) is a subset.
+The [final 29-ID P2 review](attack/p2-29.csv) adds seven Windows and Linux process detections and 22 conditional SIEM selections for specialized evidence. See the [deployment notes](attack/README.md#review-of-29-p2-gaps). The repository now contains **489 SIEM Only** families and **346 SIEM + EDR** families. Each has a Sigma file. Count each family once across translations. The [64-family Kill Chain pack](kill-chain/README.md) is a subset.
 
 ## LiteLLM, appliance and Windows detections
 
@@ -120,15 +120,15 @@ For focused checks run `python check_rules.py`, `python attack/test_metadata.py`
 
 ```text
 detection-rules-repo/
-├── google-secops-yaral/   # 830 Google SecOps YARA-L 2.0 rules (.yaral)
-├── sigma-rules/           # 830 Sigma YAML rules (.yml)
-├── crowdstrike-cql/       # 344 CrowdStrike Falcon CQL queries (.cql)
-├── sentinelone-dv/        # 344 SentinelOne Deep Visibility queries (.s1ql)
-├── mde-kql/               # 344 Defender Advanced Hunting queries
-├── splunk-spl/            # 830 SPL queries
-├── sentinel-kql/          # 830 Sentinel queries
-├── elastic-eql/           # 830 ES|QL queries
-├── qradar-aql/            # 830 AQL queries
+├── google-secops-yaral/   # 835 Google SecOps YARA-L 2.0 rules (.yaral)
+├── sigma-rules/           # 835 Sigma YAML rules (.yml)
+├── crowdstrike-cql/       # 346 CrowdStrike Falcon CQL queries (.cql)
+├── sentinelone-dv/        # 346 SentinelOne Deep Visibility queries (.s1ql)
+├── mde-kql/               # 346 Defender Advanced Hunting queries
+├── splunk-spl/            # 835 SPL queries
+├── sentinel-kql/          # 835 Sentinel queries
+├── elastic-eql/           # 835 ES|QL queries
+├── qradar-aql/            # 835 AQL queries
 └── translations/          # compiler, field map, index, reducer and tests
 ```
 
@@ -156,12 +156,12 @@ The Google SecOps counts also apply to Splunk, Sentinel, Elastic and QRadar. Def
 | `secrets-pam` | 11 | 11 | 0 | 0 |
 | `source-control` | 18 | 18 | 1 | 1 |
 | `threat-intel` | 13 | 13 | 0 | 0 |
-| `virtualization` | 15 | 15 | 0 | 0 |
-| `vpn-remote-access` | 32 | 32 | 4 | 4 |
-| `waf-load-balancer` | 33 | 33 | 0 | 0 |
+| `virtualization` | 16 | 16 | 0 | 0 |
+| `vpn-remote-access` | 33 | 33 | 4 | 4 |
+| `waf-load-balancer` | 34 | 34 | 0 | 0 |
 | `web-proxy` | 23 | 23 | 0 | 0 |
-| `windows-endpoint` | 228 | 228 | 227 | 227 |
-| **Total** | **830** | **830** | **344** | **344** |
+| `windows-endpoint` | 230 | 230 | 229 | 229 |
+| **Total** | **835** | **835** | **346** | **346** |
 
 ## Complete Rule Index
 
@@ -997,3 +997,8 @@ The Google SecOps counts also apply to Splunk, Sentinel, Elastic and QRadar. Def
 | `litellm_proxy_preauth_sqli_key_access` | `ai-ml-threats` | SIEM Only | [YARA-L](google-secops-yaral/ai-ml-threats/litellm_proxy_preauth_sqli_key_access.yaral) | [Sigma](sigma-rules/ai-ml-threats/litellm_proxy_preauth_sqli_key_access.yml) | — | — |
 | `juniper_session_smart_cmd_injection_egress` | `vpn-remote-access` | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/juniper_session_smart_cmd_injection_egress.yaral) | [Sigma](sigma-rules/vpn-remote-access/juniper_session_smart_cmd_injection_egress.yml) | — | — |
 | `fortimail_path_traversal_null_byte_file_write` | `email-security` | SIEM Only | [YARA-L](google-secops-yaral/email-security/fortimail_path_traversal_null_byte_file_write.yaral) | [Sigma](sigma-rules/email-security/fortimail_path_traversal_null_byte_file_write.yml) | — | — |
+| `windows_defender_bluehammer_redsun_lpe` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/windows_defender_bluehammer_redsun_lpe.yaral) | [Sigma](sigma-rules/windows-endpoint/windows_defender_bluehammer_redsun_lpe.yml) | [CQL](crowdstrike-cql/windows-endpoint/windows_defender_bluehammer_redsun_lpe.cql) | [S1](sentinelone-dv/windows-endpoint/windows_defender_bluehammer_redsun_lpe.s1ql) |
+| `fortinet_forticloud_sso_rogue_admin` | `vpn-remote-access` | SIEM Only | [YARA-L](google-secops-yaral/vpn-remote-access/fortinet_forticloud_sso_rogue_admin.yaral) | [Sigma](sigma-rules/vpn-remote-access/fortinet_forticloud_sso_rogue_admin.yml) | — | — |
+| `fortinet_forticlient_ems_sqli_rce` | `windows-endpoint` | SIEM + EDR | [YARA-L](google-secops-yaral/windows-endpoint/fortinet_forticlient_ems_sqli_rce.yaral) | [Sigma](sigma-rules/windows-endpoint/fortinet_forticlient_ems_sqli_rce.yml) | [CQL](crowdstrike-cql/windows-endpoint/fortinet_forticlient_ems_sqli_rce.cql) | [S1](sentinelone-dv/windows-endpoint/fortinet_forticlient_ems_sqli_rce.s1ql) |
+| `vmware_vcenter_syslog_traversal_rce_egress` | `virtualization` | SIEM Only | [YARA-L](google-secops-yaral/virtualization/vmware_vcenter_syslog_traversal_rce_egress.yaral) | [Sigma](sigma-rules/virtualization/vmware_vcenter_syslog_traversal_rce_egress.yml) | — | — |
+| `rocket_rte_web_open_proxy_pivot` | `waf-load-balancer` | SIEM Only | [YARA-L](google-secops-yaral/waf-load-balancer/rocket_rte_web_open_proxy_pivot.yaral) | [Sigma](sigma-rules/waf-load-balancer/rocket_rte_web_open_proxy_pivot.yml) | — | — |

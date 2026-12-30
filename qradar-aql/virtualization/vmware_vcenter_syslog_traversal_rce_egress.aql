@@ -1,0 +1,15 @@
+// Description: Detects VMware vCenter Syslog directory traversal or shell anomalies followed by unexpected outbound egress (CVE-2026-59310).
+// CVE: CVE-2026-59310
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-59310
+// MITRE ATT&CK: T1190, T1059, T1486
+// Severity: CRITICAL
+
+-- Parser Dependency: VMware vCenter DSM + Firewall/NetFlow DSM [TENANT-DEPENDENT]
+SELECT
+  sourceip AS vc_ip,
+  MAX(CASE WHEN LOGSOURCETYPENAME(devicetype) ILIKE '%VMware%' AND UTF8(payload) IMATCHES '.*(syslog.*(\.\.|%2e%2e)|rsyslog.*error|/bin/sh|python.*-c).*' THEN 1 ELSE 0 END) AS has_vc,
+  MAX(CASE WHEN direction = 'L2R' AND destinationport NOT IN (53, 123, 443, 514) THEN 1 ELSE 0 END) AS has_net
+FROM events
+GROUP BY sourceip
+HAVING has_vc = 1 AND has_net = 1
+LAST 20 MINUTES

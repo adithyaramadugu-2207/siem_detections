@@ -1,0 +1,33 @@
+title: FortiClient EMS PostgreSQL or IIS Worker Spawning OS Shell
+status: experimental
+level: critical
+description: Detects postgres.exe, FortiClient EMS services, or w3wp.exe spawning command/script interpreters (CVE-2026-21643).
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_parent:
+    ParentImage|endswith:
+      - '\postgres.exe'
+      - '\FcmService.exe'
+      - '\w3wp.exe'
+  selection_child:
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\wscript.exe'
+      - '\cscript.exe'
+      - '\rundll32.exe'
+      - '\certutil.exe'
+  condition: selection_parent and selection_child
+falsepositives:
+  - Scheduled FortiClient EMS upgrade or backup maintenance scripts
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - attack.credential_access
+  - attack.t1552
+  - attack.execution
+  - attack.t1059
+  - cve.2026-21643

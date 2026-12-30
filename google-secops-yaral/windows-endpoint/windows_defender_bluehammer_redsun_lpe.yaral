@@ -1,0 +1,41 @@
+// Description: Detects non-SYSTEM file/symlink activity in Windows Defender paths correlated with SYSTEM shell execution (CVE-2026-33825, CVE-2026-41091).
+// CVE: CVE-2026-33825, CVE-2026-41091
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-33825
+// MITRE ATT&CK: T1068, T1562
+// Severity: CRITICAL
+
+rule windows_defender_bluehammer_redsun_lpe {
+  meta:
+    author = "Detection Engineering (@author)"
+    description = "Detects non-SYSTEM file/symlink activity in Windows Defender paths correlated with SYSTEM shell execution (CVE-2026-33825, CVE-2026-41091)."
+    severity = "CRITICAL"
+    mitre_attack_tactic = "Privilege Escalation, Defense Evasion"
+    mitre_attack_technique = "T1068, T1562"
+    reference = "CVE-2026-33825, CVE-2026-41091"
+
+  events:
+    $file.principal.hostname = $host
+    $file.metadata.event_type = "FILE_CREATION"
+    $file.principal.user.userid != /SYSTEM/ nocase
+    $file.principal.process.file.full_path != /(MsMpEng|MpCmdRun|TrustedInstaller|TiWorker)\.exe$/ nocase
+    $file.target.file.full_path = /\\ProgramData\\Microsoft\\Windows Defender\\/ nocase
+
+    $sys.principal.hostname = $host
+    $sys.metadata.event_type = "PROCESS_LAUNCH"
+    $sys.principal.user.userid = /SYSTEM/ nocase
+    $sys.target.process.file.full_path = /(cmd|powershell|pwsh|rundll32)\.exe$/ nocase
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 94
+    $file_paths = array_distinct($file.target.file.full_path)
+    $sys_cmds = array_distinct($sys.target.process.command_line)
+
+  condition:
+    $file and $sys
+
+  options:
+    suppression_window = 30m
+}

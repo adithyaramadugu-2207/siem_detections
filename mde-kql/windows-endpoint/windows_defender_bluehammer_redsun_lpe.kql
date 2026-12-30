@@ -1,0 +1,21 @@
+// Description: Detects non-SYSTEM file/symlink activity in Windows Defender paths correlated with SYSTEM shell execution (CVE-2026-33825, CVE-2026-41091).
+// CVE: CVE-2026-33825, CVE-2026-41091
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-33825
+// MITRE ATT&CK: T1068, T1562
+// Severity: CRITICAL
+
+let file_events = DeviceFileEvents
+| where ActionType == "FileCreated"
+| where FolderPath contains @"\ProgramData\Microsoft\Windows Defender\"
+| where InitiatingProcessAccountName !~ "SYSTEM" and InitiatingProcessAccountSid != "S-1-5-18"
+| where InitiatingProcessFileName !in~ ("MsMpEng.exe", "MpCmdRun.exe", "TrustedInstaller.exe", "TiWorker.exe")
+| project FileTime = Timestamp, DeviceId, DeviceName, FileUser = InitiatingProcessAccountName, InitiatingProcessFileName, FilePath = strcat(FolderPath, "\\", FileName);
+let sys_procs = DeviceProcessEvents
+| where ActionType == "ProcessCreated"
+| where AccountName =~ "SYSTEM" or AccountSid == "S-1-5-18"
+| where FileName in~ ("cmd.exe", "powershell.exe", "pwsh.exe", "rundll32.exe")
+| project ProcTime = Timestamp, DeviceId, DeviceName, ProcUser = AccountName, ProcName = FileName, ProcessCommandLine;
+file_events
+| join kind=inner (sys_procs) on DeviceId
+| where abs(ProcTime - FileTime) <= 5m
+| project FileTime, ProcTime, DeviceName, FileUser, InitiatingProcessFileName, FilePath, ProcUser, ProcName, ProcessCommandLine

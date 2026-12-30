@@ -1,0 +1,26 @@
+title: Non-SYSTEM Defender Path File Creation Correlated with SYSTEM Shell
+status: experimental
+level: critical
+description: Detects non-SYSTEM file creation in Windows Defender ProgramData paths followed by SYSTEM shell execution (CVE-2026-33825, CVE-2026-41091).
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection:
+    TargetFilename|contains: '\ProgramData\Microsoft\Windows Defender\'
+  filter_system_procs:
+    Image|endswith:
+      - '\MsMpEng.exe'
+      - '\MpCmdRun.exe'
+      - '\TrustedInstaller.exe'
+      - '\TiWorker.exe'
+  condition: selection and not filter_system_procs
+falsepositives:
+  - Authorized Defender troubleshooting or offline signature update scripts
+tags:
+  - attack.privilege_escalation
+  - attack.t1068
+  - attack.defense_evasion
+  - attack.t1562
+  - cve.2026-33825
+  - cve.2026-41091

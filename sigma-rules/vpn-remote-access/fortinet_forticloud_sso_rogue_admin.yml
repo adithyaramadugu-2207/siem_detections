@@ -1,0 +1,29 @@
+title: Fortinet FortiCloud SSO Login Followed by Local Admin Creation
+status: experimental
+level: critical
+description: Detects FortiCloud SSO authentication followed by local administrator creation on Fortinet appliances (CVE-2026-24858).
+logsource:
+  product: fortinet
+  service: fortios
+detection:
+  selection_sso:
+    Message|contains|all:
+      - 'FortiCloud'
+      - 'SSO'
+  selection_admin:
+    Message|contains:
+      - 'add admin'
+      - 'super_admin'
+      - 'itadmin'
+      - 'backup'
+      - 'support'
+  condition: selection_sso and selection_admin
+falsepositives:
+  - Authorized Fortinet administrator onboarding during scheduled change windows
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - attack.t1078
+  - attack.persistence
+  - attack.t1136
+  - cve.2026-24858

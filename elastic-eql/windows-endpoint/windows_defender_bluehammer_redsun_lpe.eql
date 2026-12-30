@@ -1,0 +1,15 @@
+// Description: Detects non-SYSTEM file/symlink activity in Windows Defender paths correlated with SYSTEM shell execution (CVE-2026-33825, CVE-2026-41091).
+// CVE: CVE-2026-33825, CVE-2026-41091
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-33825
+// MITRE ATT&CK: T1068, T1562
+// Severity: CRITICAL
+
+// Parser Dependency: Elastic Defend / Sysmon ECS (file + process events) [TENANT-DEPENDENT]
+sequence by host.name with maxspan=5m
+  [file where host.os.type == "windows" and event.type == "creation"
+    and file.path : "*\\ProgramData\\Microsoft\\Windows Defender\\*"
+    and not user.name : "*SYSTEM*"
+    and not process.name in~ ("MsMpEng.exe", "MpCmdRun.exe", "TrustedInstaller.exe", "TiWorker.exe")]
+  [process where host.os.type == "windows" and event.type == "start"
+    and user.name : "*SYSTEM*"
+    and process.name in~ ("cmd.exe", "powershell.exe", "pwsh.exe", "rundll32.exe")]
