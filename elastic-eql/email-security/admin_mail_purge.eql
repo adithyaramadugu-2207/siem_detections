@@ -4,5 +4,5 @@ FROM dac-normalized-*
 | GROK d_workload """(?<hit0>(?i)^Exchange$)"""
 | GROK d_operation """(?<hit1>(?i)^HardDelete$)"""
 | GROK d_resultstatus """(?<hit2>(?i)^Succeeded$)"""
-| WHERE (d_source == "m365.audit" AND (((d_workload IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_operation IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_logontype IS NOT NULL) AND TO_LONG(d_logontype) == 1) AND ((d_resultstatus IS NOT NULL) AND (hit2 IS NOT NULL)) AND (d_userid IS NOT NULL) AND (d_mailboxownerupn IS NOT NULL)))
+| WHERE (d_source == "m365.audit" AND (((d_workload IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_operation IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_logontype IS NOT NULL) AND TO_LONG(d_logontype) == 1) AND ((d_resultstatus IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_userid IS NOT NULL) AND d_userid != "") AND ((d_mailboxownerupn IS NOT NULL) AND d_mailboxownerupn != "")))
 | KEEP @timestamp, d_source, d_body

@@ -3,4 +3,4 @@
 // Family: safeboot_config
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])bcdedit\.exe$") and (ProcessCommandLine matches regex @"(?i)/set") and (ProcessCommandLine matches regex @"(?i)safeboot") and (ProcessCommandLine matches regex @"(?i)minimal"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])bcdedit\.exe$") and (ProcessCommandLine matches regex @"(?i)/set") and (ProcessCommandLine matches regex @"(?i)safeboot") and (ProcessCommandLine matches regex @"(?i)minimal"))

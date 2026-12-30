@@ -3,4 +3,4 @@
 // Family: temporary_dylib_insert
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])insert_dylib$") and (ProcessCommandLine matches regex @"(?i)\s(/private)?/tmp/\S+\.dylib\s") and (ProcessCommandLine matches regex @"(?i)/Applications/") and (ProcessCommandLine matches regex @"(?i)\.app/Contents/MacOS/"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])insert_dylib$") and (ProcessCommandLine matches regex @"(?i)\s(/private)?/tmp/\S+\.dylib\s") and (ProcessCommandLine matches regex @"(?i)/Applications/") and (ProcessCommandLine matches regex @"(?i)\.app/Contents/MacOS/"))

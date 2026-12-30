@@ -10,10 +10,10 @@ Expand-Archive -LiteralPath $zip -DestinationPath $dir
 Add-Type -Path (Join-Path $dir 'lib/net6.0/Kusto.Language.dll')
 
 # Minimal table contracts for the fields used by the generated KQL.
-$common = 'Timestamp:datetime, DeviceId:string, DeviceName:string, ReportId:long, ActionType:string, InitiatingProcessAccountName:string, InitiatingProcessFolderPath:string, InitiatingProcessFileName:string, InitiatingProcessCommandLine:string'
+$common = 'Timestamp:datetime, DeviceId:string, DeviceName:string, ReportId:long, ActionType:string, InitiatingProcessAccountName:string, InitiatingProcessAccountSid:string, InitiatingProcessFolderPath:string, InitiatingProcessFileName:string, InitiatingProcessCommandLine:string'
 $tables = @{
     DeviceProcessEvents = "$common, AccountSid:string, AccountName:string, ProcessCommandLine:string, FolderPath:string, FileName:string"
-    DeviceFileEvents = "$common, PreviousFolderPath:string, PreviousFileName:string, InitiatingProcessAccountSid:string, FolderPath:string, FileName:string"
+    DeviceFileEvents = "$common, PreviousFolderPath:string, PreviousFileName:string, FolderPath:string, FileName:string"
     DeviceNetworkEvents = "$common, RemoteIP:string, RemotePort:int"
     DeviceRegistryEvents = "$common, RegistryKey:string"
     DeviceEvents = "$common, FolderPath:string, FileName:string"

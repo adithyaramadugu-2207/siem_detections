@@ -3,4 +3,4 @@
 // Family: shared_memory_guest
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "/qemu-system-x86_64") and ((ProcessCommandLine contains "-nographic") and (ProcessCommandLine contains "-drive") and (ProcessCommandLine contains "/dev/shm/")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "/qemu-system-x86_64") and ((ProcessCommandLine contains "-nographic") and (ProcessCommandLine contains "-drive") and (ProcessCommandLine contains "/dev/shm/")))

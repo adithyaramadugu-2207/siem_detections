@@ -3,4 +3,4 @@
 // Family: silent_screen_capture
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "/screencapture") and ((ProcessCommandLine contains " -x ") and (ProcessCommandLine contains "/tmp/") and (ProcessCommandLine contains ".png")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "/screencapture") and ((ProcessCommandLine contains " -x ") and (ProcessCommandLine contains "/tmp/") and (ProcessCommandLine contains ".png")))

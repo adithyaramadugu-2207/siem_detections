@@ -3,4 +3,4 @@
 // Family: downloaded_js_batch
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\wscript.exe") and ((ProcessCommandLine contains "//b") and (ProcessCommandLine contains "\\Downloads\\") and (ProcessCommandLine contains ".js")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\wscript.exe") and ((ProcessCommandLine contains "//b") and (ProcessCommandLine contains "\\Downloads\\") and (ProcessCommandLine contains ".js")))

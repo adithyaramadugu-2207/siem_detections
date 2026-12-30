@@ -3,4 +3,4 @@
 // Family: custom_document_container
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\powershell.exe") and ((ProcessCommandLine contains "Get-ChildItem") and (ProcessCommandLine contains "*.docx") and (ProcessCommandLine contains "ReadAllBytes") and (ProcessCommandLine contains "BinaryWriter") and (ProcessCommandLine contains "-bxor") and (ProcessCommandLine contains "Write(")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\powershell.exe") and ((ProcessCommandLine contains "Get-ChildItem") and (ProcessCommandLine contains "*.docx") and (ProcessCommandLine contains "ReadAllBytes") and (ProcessCommandLine contains "BinaryWriter") and (ProcessCommandLine contains "-bxor") and (ProcessCommandLine contains "Write(")))

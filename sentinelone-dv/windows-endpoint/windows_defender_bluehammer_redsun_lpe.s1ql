@@ -12,11 +12,11 @@
 
 // Correlation required: one non-SYSTEM Defender write and one SYSTEM shell or loader on the same endpoint within 5m (either order).
 (ObjectType = "File" AND EventType = "File Creation"
-AND TgtFilePath ContainsCIS "\ProgramData\Microsoft\Windows Defender"
+AND TgtFilePath RegExp "(?i)[\x5c]ProgramData[\x5c]Microsoft[\x5c]Windows Defender[\x5c]"
 AND SrcProcUser != ""
-AND !(SrcProcUser ContainsCIS "SYSTEM")
+AND !((SrcProcUser = "SYSTEM" OR SrcProcUser EndsWithCIS "\SYSTEM" OR SrcProcUser = "S-1-5-18"))
 AND !(SrcProcName In ("MsMpEng.exe", "MpCmdRun.exe", "TrustedInstaller.exe", "TiWorker.exe")))
 OR
 (ObjectType = "Process" AND EventType = "Process Creation"
-AND TgtProcUser ContainsCIS "SYSTEM"
+AND (TgtProcUser = "SYSTEM" OR TgtProcUser EndsWithCIS "\SYSTEM" OR TgtProcUser = "S-1-5-18")
 AND TgtProcName In ("cmd.exe", "powershell.exe", "pwsh.exe", "rundll32.exe"))

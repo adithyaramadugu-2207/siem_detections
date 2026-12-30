@@ -3,4 +3,4 @@
 // Family: embedded_resource_load
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\powershell.exe") and ((ProcessCommandLine contains "GetManifestResourceStream") and (ProcessCommandLine contains "ReadBytes") and (ProcessCommandLine contains "Assembly]::Load")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\powershell.exe") and ((ProcessCommandLine contains "GetManifestResourceStream") and (ProcessCommandLine contains "ReadBytes") and (ProcessCommandLine contains "Assembly]::Load")))

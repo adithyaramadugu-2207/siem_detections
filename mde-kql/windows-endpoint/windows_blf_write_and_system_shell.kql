@@ -2,11 +2,11 @@
 // MITRE ATT&CK: T1068 Exploitation for Privilege Escalation (Partial)
 // Family: windows_blf_write_and_system_shell
 let writes = DeviceFileEvents
-| where ActionType in ("FileCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)\\(Users|Temp|ProgramData)\\.*\.blf$") and not((InitiatingProcessAccountName matches regex @"(?i)SYSTEM")))
-| project DeviceId, WriteTime=Timestamp, FileName;
+| where ActionType in ("FileCreated") and isnotempty(DeviceId)
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)\\(Users|Temp|ProgramData)\\.*\.blf$") and isnotempty(coalesce(InitiatingProcessAccountSid, InitiatingProcessAccountName)) and not((coalesce(InitiatingProcessAccountSid, InitiatingProcessAccountName) matches regex @"(?i)(^|\\)(SYSTEM|S-1-5-18)$")))
+| project DeviceId, WriteTime=Timestamp, WrittenFile=FileName;
 DeviceProcessEvents
-| where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (InitiatingProcessAccountName matches regex @"(?i)SYSTEM") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])(cmd|powershell|pwsh|rundll32|regsvr32)\.exe$"))
+| where ActionType in ("ProcessCreated") and isnotempty(DeviceId)
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])(cmd|powershell|pwsh|rundll32|regsvr32)\.exe$") and ((coalesce(AccountSid, AccountName) matches regex @"(?i)(^|\\)(SYSTEM|S-1-5-18)$") or (not(isnotempty(coalesce(AccountSid, AccountName))) and (coalesce(InitiatingProcessAccountSid, InitiatingProcessAccountName) matches regex @"(?i)(^|\\)(SYSTEM|S-1-5-18)$"))))
 | join kind=inner (writes) on DeviceId
 | where abs(Timestamp - WriteTime) < 5m

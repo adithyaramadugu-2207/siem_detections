@@ -3,4 +3,4 @@
 // Family: msiexec_remote_quiet
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])msiexec\.exe$") and (ProcessCommandLine matches regex @"(?i)https://") and (ProcessCommandLine matches regex @"(?i)\.msi") and (ProcessCommandLine matches regex @"(?i)/q"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])msiexec\.exe$") and (ProcessCommandLine matches regex @"(?i)https://") and (ProcessCommandLine matches regex @"(?i)\.msi") and (ProcessCommandLine matches regex @"(?i)/q"))

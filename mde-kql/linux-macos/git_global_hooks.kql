@@ -3,4 +3,4 @@
 // Family: git_global_hooks
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "/git") and ((ProcessCommandLine contains " config ") and (ProcessCommandLine contains " --global ") and (ProcessCommandLine contains " core.hooksPath /tmp/")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "/git") and ((ProcessCommandLine contains " config ") and (ProcessCommandLine contains " --global ") and (ProcessCommandLine contains " core.hooksPath /tmp/")))

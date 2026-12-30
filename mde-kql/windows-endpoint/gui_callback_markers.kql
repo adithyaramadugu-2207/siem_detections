@@ -3,4 +3,4 @@
 // Family: gui_callback_markers
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])powershell\.exe$") and (ProcessCommandLine matches regex @"(?i)KernelCallbackTable") and (ProcessCommandLine matches regex @"(?i)::WriteProcessMemory\(") and (ProcessCommandLine matches regex @"(?i)WM_COPYDATA") and (ProcessCommandLine matches regex @"(?i)SendMessage"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])powershell\.exe$") and (ProcessCommandLine matches regex @"(?i)KernelCallbackTable") and (ProcessCommandLine matches regex @"(?i)::WriteProcessMemory\(") and (ProcessCommandLine matches regex @"(?i)WM_COPYDATA") and (ProcessCommandLine matches regex @"(?i)SendMessage"))

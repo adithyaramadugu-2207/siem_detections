@@ -3,4 +3,4 @@
 // Family: user_logon_script
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])reg\.exe$") and (ProcessCommandLine matches regex @"(?i)\s+add\s+") and (ProcessCommandLine matches regex @"(?i)\s+/d\s+") and (ProcessCommandLine matches regex @"(?i)\\Environment") and (ProcessCommandLine matches regex @"(?i)/v\s+UserInitMprLogonScript"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])reg\.exe$") and (ProcessCommandLine matches regex @"(?i)\s+add\s+") and (ProcessCommandLine matches regex @"(?i)\s+/d\s+") and (ProcessCommandLine matches regex @"(?i)\\Environment") and (ProcessCommandLine matches regex @"(?i)/v\s+UserInitMprLogonScript"))

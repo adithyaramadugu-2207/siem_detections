@@ -3,4 +3,4 @@
 // Family: privileged_restart_container
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])docker$") and (ProcessCommandLine matches regex @"(?i)\s+run\s+") and (ProcessCommandLine matches regex @"(?i)--restart=always") and (ProcessCommandLine matches regex @"(?i)--privileged") and (ProcessCommandLine matches regex @"(?i)\s(-v\s+|--volume=)/:/"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])docker$") and (ProcessCommandLine matches regex @"(?i)\s+run\s+") and (ProcessCommandLine matches regex @"(?i)--restart=always") and (ProcessCommandLine matches regex @"(?i)--privileged") and (ProcessCommandLine matches regex @"(?i)\s(-v\s+|--volume=)/:/"))

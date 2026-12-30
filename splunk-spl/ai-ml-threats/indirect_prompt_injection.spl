@@ -1,5 +1,5 @@
 index=detections sourcetype=dac:normalized
 ``` Description: A gateway allows a positive injection finding attributed to retrieved or external content. ```
 ``` MITRE ATT&CK: T1698 Indirect Prompt Injection (Direct) ```
-| where (d_source="udm.normalized" AND (isnotnull(d_ref_ai_gateway_products) AND isnotnull(d_ref_ai_indirect_injection_verdicts) AND ((isnotnull(d_metadata_id) AND match(d_metadata_id, ".+")) AND (isnotnull(d_ref_ai_gateway_products) AND match(d_ref_ai_gateway_products, "(?i)^true$")) AND (isnotnull(d_ref_ai_indirect_injection_verdicts) AND match(d_ref_ai_indirect_injection_verdicts, "(?i)^true$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")))))
+| where (d_source="udm.normalized" AND ((isnotnull(d_ref_ai_gateway_products) AND d_ref_ai_gateway_products != "") AND (isnotnull(d_ref_ai_indirect_injection_verdicts) AND d_ref_ai_indirect_injection_verdicts != "") AND ((isnotnull(d_metadata_id) AND match(d_metadata_id, ".+")) AND (isnotnull(d_ref_ai_gateway_products) AND match(d_ref_ai_gateway_products, "(?i)^true$")) AND (isnotnull(d_ref_ai_indirect_injection_verdicts) AND match(d_ref_ai_indirect_injection_verdicts, "(?i)^true$")) AND (isnotnull(d_security_result_action) AND match(d_security_result_action, "(?i)^ALLOW$")))))
 | table _time d_source d_body

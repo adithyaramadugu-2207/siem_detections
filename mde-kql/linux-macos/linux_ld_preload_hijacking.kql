@@ -6,4 +6,4 @@ union (DeviceProcessEvents
 | where (isnotempty(DeviceName) and (ProcessCommandLine matches regex @"LD_PRELOAD="))),
 (DeviceFileEvents
 | where ActionType in ("FileModified")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"^/etc/ld\.so\.preload$")))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"^/etc/ld\.so\.preload$")))

@@ -3,4 +3,4 @@
 // Family: remote_driver_report
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\driverquery.exe") and ((ProcessCommandLine contains " /s ") and (ProcessCommandLine contains " /v ") and (ProcessCommandLine contains " /fo csv")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\driverquery.exe") and ((ProcessCommandLine contains " /s ") and (ProcessCommandLine contains " /v ") and (ProcessCommandLine contains " /fo csv")))

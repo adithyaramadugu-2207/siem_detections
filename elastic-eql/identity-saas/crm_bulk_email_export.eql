@@ -3,5 +3,5 @@
 FROM dac-normalized-*
 | GROK d_exportfileformat """(?<hit0>.+)"""
 | GROK d_columnheaders """(?<hit1>(?i)Email)"""
-| WHERE (d_source == "salesforce.reportevent" AND (((d_exportfileformat IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_columnheaders IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_rowsprocessed IS NOT NULL) AND TO_LONG(d_rowsprocessed) >= 10000) AND (d_userid IS NOT NULL)))
+| WHERE (d_source == "salesforce.reportevent" AND (((d_exportfileformat IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_columnheaders IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_rowsprocessed IS NOT NULL) AND TO_LONG(d_rowsprocessed) >= 10000) AND ((d_userid IS NOT NULL) AND d_userid != "")))
 | KEEP @timestamp, d_source, d_body

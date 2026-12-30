@@ -3,4 +3,4 @@
 // Family: installutil_temp_uninstall
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\InstallUtil.exe") and ((ProcessCommandLine contains " /u ") and (ProcessCommandLine contains "\\Temp\\") and (ProcessCommandLine contains ".dll")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\InstallUtil.exe") and ((ProcessCommandLine contains " /u ") and (ProcessCommandLine contains "\\Temp\\") and (ProcessCommandLine contains ".dll")))

@@ -4,10 +4,13 @@
 let hits = materialize(
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(InitiatingProcessAccountName) and isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])(aws|gcloud|az)(\.exe|\.cmd)?$") and (ProcessCommandLine matches regex @"(?i)\b(bedrock|bedrock-runtime|aiplatform|cognitiveservices)\b"))
-| project Timestamp, DeviceId, DeviceName, ReportId, InitiatingProcessAccountName);
+| where (isnotempty(InitiatingProcessAccountName) and isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])(aws|gcloud|az)(\.exe|\.cmd)?$") and (ProcessCommandLine matches regex @"(?i)\b(bedrock|bedrock-runtime|aiplatform|cognitiveservices)\b"))
+| extend Actor=coalesce(InitiatingProcessAccountSid, tolower(InitiatingProcessAccountName))
+| where isnotempty(Actor)
+| where isnotempty(DeviceId) and isnotnull(ReportId)
+| distinct Timestamp, DeviceId, DeviceName, ReportId, Actor);
 hits
-| join kind=inner (hits | project DeviceId, InitiatingProcessAccountName, Prior=Timestamp) on DeviceId, InitiatingProcessAccountName
+| join kind=inner (hits | project DeviceId, Actor, Prior=Timestamp) on DeviceId, Actor
 | where Prior <= Timestamp and Prior > Timestamp - 1m
-| summarize Attempts=count() by Timestamp, DeviceId, DeviceName, ReportId, InitiatingProcessAccountName
+| summarize Attempts=count() by Timestamp, DeviceId, DeviceName, ReportId, Actor
 | where Attempts >= 20

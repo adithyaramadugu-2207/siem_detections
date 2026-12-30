@@ -3,4 +3,4 @@
 // Family: applescript_terminal_keystroke_curl_markers
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])osascript$") and (ProcessCommandLine matches regex @"(?i)System\s+Events") and (ProcessCommandLine matches regex @"(?i)keystroke") and (ProcessCommandLine matches regex @"(?i)Terminal") and (ProcessCommandLine matches regex @"(?i)curl\s+") and (ProcessCommandLine matches regex @"(?i)https://"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])osascript$") and (ProcessCommandLine matches regex @"(?i)System\s+Events") and (ProcessCommandLine matches regex @"(?i)keystroke") and (ProcessCommandLine matches regex @"(?i)Terminal") and (ProcessCommandLine matches regex @"(?i)curl\s+") and (ProcessCommandLine matches regex @"(?i)https://"))

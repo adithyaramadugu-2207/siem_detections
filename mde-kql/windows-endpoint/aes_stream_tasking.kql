@@ -3,4 +3,4 @@
 // Family: aes_stream_tasking
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\powershell.exe") and ((ProcessCommandLine contains "TcpClient") and (ProcessCommandLine contains "GetStream") and (ProcessCommandLine contains "Aes]::Create") and (ProcessCommandLine contains "CreateDecryptor") and (ProcessCommandLine contains "CreateEncryptor") and (ProcessCommandLine contains "Invoke-Expression")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\powershell.exe") and ((ProcessCommandLine contains "TcpClient") and (ProcessCommandLine contains "GetStream") and (ProcessCommandLine contains "Aes]::Create") and (ProcessCommandLine contains "CreateDecryptor") and (ProcessCommandLine contains "CreateEncryptor") and (ProcessCommandLine contains "Invoke-Expression")))

@@ -3,4 +3,4 @@
 // Family: python_shm_module
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])python3(\.[0-9]+)?$") and (ProcessCommandLine matches regex @"(?i)\s+-c\s+") and (ProcessCommandLine matches regex @"(?i)ctypes\.CDLL\(") and (ProcessCommandLine matches regex @"(?i)/dev/shm/") and (ProcessCommandLine matches regex @"(?i)\.so"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])python3(\.[0-9]+)?$") and (ProcessCommandLine matches regex @"(?i)\s+-c\s+") and (ProcessCommandLine matches regex @"(?i)ctypes\.CDLL\(") and (ProcessCommandLine matches regex @"(?i)/dev/shm/") and (ProcessCommandLine matches regex @"(?i)\.so"))

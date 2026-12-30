@@ -3,4 +3,4 @@
 // Family: win_lolbin_certutil_bitsadmin_download
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])(certutil|bitsadmin)\.exe$") and (ProcessCommandLine matches regex @"(?i)(-urlcache|-decode|/transfer|http)"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])(certutil|bitsadmin)\.exe$") and (ProcessCommandLine matches regex @"(?i)(-urlcache|-decode|/transfer|http)"))

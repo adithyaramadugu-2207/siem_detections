@@ -3,4 +3,4 @@
 // Family: remote_clickonce_handler
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\rundll32.exe") and ((ProcessCommandLine contains "dfshim") and (ProcessCommandLine contains "ShOpenVerbApplication") and (ProcessCommandLine contains "https://") and (ProcessCommandLine contains ".application")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\rundll32.exe") and ((ProcessCommandLine contains "dfshim") and (ProcessCommandLine contains "ShOpenVerbApplication") and (ProcessCommandLine contains "https://") and (ProcessCommandLine contains ".application")))

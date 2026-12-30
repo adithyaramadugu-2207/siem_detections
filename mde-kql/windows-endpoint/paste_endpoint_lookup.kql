@@ -3,4 +3,4 @@
 // Family: paste_endpoint_lookup
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\powershell.exe") and ((ProcessCommandLine contains "pastebin.com/raw/") and (ProcessCommandLine contains "DownloadString") and (ProcessCommandLine contains "TcpClient") and (ProcessCommandLine contains ".Connect(") and (ProcessCommandLine contains "Invoke-Expression")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\powershell.exe") and ((ProcessCommandLine contains "pastebin.com/raw/") and (ProcessCommandLine contains "DownloadString") and (ProcessCommandLine contains "TcpClient") and (ProcessCommandLine contains ".Connect(") and (ProcessCommandLine contains "Invoke-Expression")))

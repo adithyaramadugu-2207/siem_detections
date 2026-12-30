@@ -3,4 +3,4 @@
 // Family: ransom_wallpaper_change
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\powershell.exe") and ((ProcessCommandLine contains "Set-ItemProperty") and (ProcessCommandLine contains "Control Panel\\Desktop") and (ProcessCommandLine contains "WallPaper") and (ProcessCommandLine contains "decrypt") and (ProcessCommandLine contains "UpdatePerUserSystemParameters")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\powershell.exe") and ((ProcessCommandLine contains "Set-ItemProperty") and (ProcessCommandLine contains "Control Panel\\Desktop") and (ProcessCommandLine contains "WallPaper") and (ProcessCommandLine contains "decrypt") and (ProcessCommandLine contains "UpdatePerUserSystemParameters")))

@@ -12,5 +12,11 @@
 // Scope: Count at least 10 matching changes per host in 15 minutes. Writes are a proxy for renames.
 // Triage: Encryption software may rewrite one file repeatedly. Check signer, path diversity and recovery activity.
 // Escalation: unique_evidence >= 10 in the same window. See attack/tuning.csv for field definitions.
+// Correlation required: at least 10 matching events on one endpoint within 15m.
+// Use bounded searches below the sort limit and overlap batches by the full window.
 
-#event_simpleName=/FileWritten/ | TargetFileName=/\.(locked|encrypted|enc|ransom|crypt)$/i | groupBy([cid, aid, ComputerName], function=count()) | _count >= 10
+#event_simpleName=/FileWritten/ | TargetFileName=/\.(locked|encrypted|enc|ransom|crypt)$/i
+| sort(@timestamp, order=asc, limit=max)
+| groupBy([cid, aid], function=slidingTimeWindow([count(as=hits), max(@timestamp, as=window_end)], span=15m), limit=max)
+| hits >= 10
+| table([window_end, cid, aid, hits])

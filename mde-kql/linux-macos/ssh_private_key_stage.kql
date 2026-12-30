@@ -3,4 +3,4 @@
 // Family: ssh_private_key_stage
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])cp$") and (ProcessCommandLine matches regex @"(?i)/\.ssh/id_rsa\s") and (ProcessCommandLine matches regex @"(?i)\s/tmp/"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])cp$") and (ProcessCommandLine matches regex @"(?i)/\.ssh/id_rsa\s") and (ProcessCommandLine matches regex @"(?i)\s/tmp/"))

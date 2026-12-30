@@ -10,10 +10,14 @@
 // Severity: MEDIUM
 // Enterprise visibility: Partial
 // Scope: Count at least 20 matching launches per host and user in one minute.
+// Correlation required: at least 20 matching events on one endpoint for the same account within 1m.
+// Use bounded searches below the sort limit and overlap batches by the full window.
 
 #event_simpleName=ProcessRollup2
 | ImageFileName=/(^|[\\\/])(aws|gcloud|az)(\.exe|\.cmd)?$/i
 | CommandLine=/\b(bedrock|bedrock-runtime|aiplatform|cognitiveservices)\b/i
-| bucket(span=1m, field=[cid, aid, UserName], function=count(as=burst_count))
-| burst_count >= 20
-| table([_bucket, cid, aid, UserName, burst_count])
+| UserName=/.+/
+| sort(@timestamp, order=asc, limit=max)
+| groupBy([cid, aid, UserName], function=slidingTimeWindow([count(as=hits), max(@timestamp, as=window_end)], span=1m), limit=max)
+| hits >= 20
+| table([window_end, cid, aid, UserName, hits])

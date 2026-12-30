@@ -3,4 +3,4 @@
 // Family: container_interactive_exec
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "/kubectl") and ((ProcessCommandLine contains " exec ") and (ProcessCommandLine contains " -it ") and (ProcessCommandLine contains "-- /bin/sh") and (ProcessCommandLine contains " -n kube-system")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "/kubectl") and ((ProcessCommandLine contains " exec ") and (ProcessCommandLine contains " -it ") and (ProcessCommandLine contains "-- /bin/sh") and (ProcessCommandLine contains " -n kube-system")))

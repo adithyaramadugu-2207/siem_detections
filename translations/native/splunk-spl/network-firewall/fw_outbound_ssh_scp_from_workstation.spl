@@ -2,7 +2,7 @@ index=detections sourcetype=dac:normalized
 ``` Description: Counts at least 15 outbound SSH connections from a listed workstation. ```
 ``` Native correlation (rolling): event count >= 15 per principal.ip in 15m (start excluded, end included). ```
 ``` MITRE ATT&CK: T1021.004 SSH (Partial) ```
-| where (d_source="udm.normalized" AND (isnotnull(d_ref_workstation_ips) AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_CONNECTION$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^OUTBOUND$")) AND (isnotnull(d_target_port) AND tonumber(d_target_port) = 22) AND (isnotnull(d_ref_workstation_ips) AND match(d_ref_workstation_ips, "(?i)^true$")))))
+| where (d_source="udm.normalized" AND ((isnotnull(d_ref_workstation_ips) AND d_ref_workstation_ips != "") AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_CONNECTION$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^OUTBOUND$")) AND (isnotnull(d_target_port) AND tonumber(d_target_port) = 22) AND (isnotnull(d_ref_workstation_ips) AND match(d_ref_workstation_ips, "(?i)^true$")))))
 | eval role="0"
 | eval key0=case(role="0",d_principal_ip)
 | where len(key0)>0 AND len(d_metadata_id)>0

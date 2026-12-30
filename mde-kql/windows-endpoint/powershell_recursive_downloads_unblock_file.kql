@@ -3,4 +3,4 @@
 // Family: powershell_recursive_downloads_unblock_file
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])powershell\.exe$") and (ProcessCommandLine matches regex @"(?i)Get-ChildItem") and (ProcessCommandLine matches regex @"(?i)\\Downloads") and (ProcessCommandLine matches regex @"(?i)-Recurse") and (ProcessCommandLine matches regex @"(?i)Unblock-File"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])powershell\.exe$") and (ProcessCommandLine matches regex @"(?i)Get-ChildItem") and (ProcessCommandLine matches regex @"(?i)\\Downloads") and (ProcessCommandLine matches regex @"(?i)-Recurse") and (ProcessCommandLine matches regex @"(?i)Unblock-File"))

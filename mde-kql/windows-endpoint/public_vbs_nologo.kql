@@ -3,4 +3,4 @@
 // Family: public_vbs_nologo
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\cscript.exe") and ((ProcessCommandLine contains "//nologo") and (ProcessCommandLine contains "\\Users\\Public\\") and (ProcessCommandLine contains ".vbs")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\cscript.exe") and ((ProcessCommandLine contains "//nologo") and (ProcessCommandLine contains "\\Users\\Public\\") and (ProcessCommandLine contains ".vbs")))

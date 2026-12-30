@@ -3,4 +3,4 @@
 // Family: mailbox_archive_copy
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\robocopy.exe") and ((ProcessCommandLine contains "\\Outlook") and (ProcessCommandLine contains "\\Users\\Public\\") and (ProcessCommandLine contains "*.pst")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\robocopy.exe") and ((ProcessCommandLine contains "\\Outlook") and (ProcessCommandLine contains "\\Users\\Public\\") and (ProcessCommandLine contains "*.pst")))

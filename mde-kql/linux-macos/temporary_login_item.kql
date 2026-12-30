@@ -3,4 +3,4 @@
 // Family: temporary_login_item
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])osascript$") and (ProcessCommandLine matches regex @"(?i)make\s+login\s+item") and (ProcessCommandLine matches regex @"(?i)/tmp/") and (ProcessCommandLine matches regex @"(?i)hidden:true"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])osascript$") and (ProcessCommandLine matches regex @"(?i)make\s+login\s+item") and (ProcessCommandLine matches regex @"(?i)/tmp/") and (ProcessCommandLine matches regex @"(?i)hidden:true"))

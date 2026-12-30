@@ -3,4 +3,4 @@
 // Family: privacy_database_update
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])sqlite3$") and (ProcessCommandLine matches regex @"(?i)com\.apple\.TCC/TCC\.db") and (ProcessCommandLine matches regex @"(?i)update\s+access") and (ProcessCommandLine matches regex @"(?i)auth_value") and (ProcessCommandLine matches regex @"(?i)kTCCService"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])sqlite3$") and (ProcessCommandLine matches regex @"(?i)com\.apple\.TCC/TCC\.db") and (ProcessCommandLine matches regex @"(?i)update\s+access") and (ProcessCommandLine matches regex @"(?i)auth_value") and (ProcessCommandLine matches regex @"(?i)kTCCService"))

@@ -3,4 +3,4 @@
 // Family: win_mshta_rundll32_regsvr32_proxy_exec
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])(mshta|rundll32|regsvr32)\.exe$") and (ProcessCommandLine matches regex @"(?i)(http|javascript:|vbscript:|scrobj\.dll|\.sct)"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])(mshta|rundll32|regsvr32)\.exe$") and (ProcessCommandLine matches regex @"(?i)(http|javascript:|vbscript:|scrobj\.dll|\.sct)"))

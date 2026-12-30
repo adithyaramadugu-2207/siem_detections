@@ -4,5 +4,5 @@ FROM dac-normalized-*
 | GROK d_metadata_event_type """(?<hit0>(?i)^EMAIL_TRANSACTION$)"""
 | GROK d_metadata_id """(?<hit1>.+)"""
 | GROK d_ref_malicious_senders """(?<hit2>(?i)^true$)"""
-| WHERE (d_source == "network.threat_intel" AND ((d_ref_malicious_senders IS NOT NULL) AND (((d_metadata_event_type IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_id IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_malicious_senders IS NOT NULL) AND (hit2 IS NOT NULL)))))
+| WHERE (d_source == "network.threat_intel" AND (((d_ref_malicious_senders IS NOT NULL) AND d_ref_malicious_senders != "") AND (((d_metadata_event_type IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_id IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_malicious_senders IS NOT NULL) AND (hit2 IS NOT NULL)))))
 | KEEP @timestamp, d_source, d_body

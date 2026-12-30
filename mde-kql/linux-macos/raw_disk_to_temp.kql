@@ -3,4 +3,4 @@
 // Family: raw_disk_to_temp
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])dd$") and (ProcessCommandLine matches regex @"(?i)\sif=/dev/(sd[a-z]|nvme[0-9]+n[0-9]+)(\s|$)") and (ProcessCommandLine matches regex @"(?i)\s+of=/tmp/"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])dd$") and (ProcessCommandLine matches regex @"(?i)\sif=/dev/(sd[a-z]|nvme[0-9]+n[0-9]+)(\s|$)") and (ProcessCommandLine matches regex @"(?i)\s+of=/tmp/"))

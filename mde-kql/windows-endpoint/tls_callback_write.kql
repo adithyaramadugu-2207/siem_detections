@@ -3,4 +3,4 @@
 // Family: tls_callback_write
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])powershell\.exe$") and (ProcessCommandLine matches regex @"(?i)IMAGE_TLS_DIRECTORY") and (ProcessCommandLine matches regex @"(?i)AddressOfCallBacks") and (ProcessCommandLine matches regex @"(?i)::WriteProcessMemory\(") and (ProcessCommandLine matches regex @"(?i)ResumeThread"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])powershell\.exe$") and (ProcessCommandLine matches regex @"(?i)IMAGE_TLS_DIRECTORY") and (ProcessCommandLine matches regex @"(?i)AddressOfCallBacks") and (ProcessCommandLine matches regex @"(?i)::WriteProcessMemory\(") and (ProcessCommandLine matches regex @"(?i)ResumeThread"))

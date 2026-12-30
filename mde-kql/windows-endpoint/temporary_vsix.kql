@@ -3,4 +3,4 @@
 // Family: temporary_vsix
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])code\.exe$") and (ProcessCommandLine matches regex @"(?i)--install-extension") and (ProcessCommandLine matches regex @"(?i)\\Temp\\") and (ProcessCommandLine matches regex @"(?i)\.vsix\b") and (ProcessCommandLine matches regex @"(?i)--force"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])code\.exe$") and (ProcessCommandLine matches regex @"(?i)--install-extension") and (ProcessCommandLine matches regex @"(?i)\\Temp\\") and (ProcessCommandLine matches regex @"(?i)\.vsix\b") and (ProcessCommandLine matches regex @"(?i)--force"))

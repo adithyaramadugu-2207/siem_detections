@@ -3,4 +3,4 @@
 // Family: everyone_full_programs
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\icacls.exe") and ((ProcessCommandLine contains "/grant") and (ProcessCommandLine contains "Everyone:F") and (ProcessCommandLine contains "/T") and (ProcessCommandLine contains "\\Program Files")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\icacls.exe") and ((ProcessCommandLine contains "/grant") and (ProcessCommandLine contains "Everyone:F") and (ProcessCommandLine contains "/T") and (ProcessCommandLine contains "\\Program Files")))

@@ -3,4 +3,4 @@
 // Family: archive_sensitive_files
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])7z\.exe$") and (ProcessCommandLine matches regex @"(?i) a ") and (ProcessCommandLine matches regex @"(?i) -p") and (ProcessCommandLine matches regex @"(?i)\.7z") and (ProcessCommandLine matches regex @"(?i)Documents"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])7z\.exe$") and (ProcessCommandLine matches regex @"(?i) a ") and (ProcessCommandLine matches regex @"(?i) -p") and (ProcessCommandLine matches regex @"(?i)\.7z") and (ProcessCommandLine matches regex @"(?i)Documents"))

@@ -4,4 +4,4 @@
 // Endpoint evidence only. FILE_OPEN requires SIEM confirmation. FILE_READ requires SIEM confirmation.
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and not((iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)(^|[\\/])(chrome|msedge|firefox|brave|opera|Code)\.exe$")) and (ProcessCommandLine matches regex @"(?i)(Login Data|Local State|\\User Data\\.*Cookies)"))
+| where (isnotempty(DeviceName) and not((iif(isempty(InitiatingProcessFolderPath), InitiatingProcessFileName, iif(isempty(InitiatingProcessFileName), "", strcat(InitiatingProcessFolderPath, case(InitiatingProcessFolderPath endswith "/" or InitiatingProcessFolderPath endswith "\\", "", InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName))) matches regex @"(?i)(^|[\\/])(chrome|msedge|firefox|brave|opera|Code)\.exe$")) and (ProcessCommandLine matches regex @"(?i)(Login Data|Local State|\\User Data\\.*Cookies)"))

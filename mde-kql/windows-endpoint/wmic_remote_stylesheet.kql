@@ -3,4 +3,4 @@
 // Family: wmic_remote_stylesheet
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\wmic.exe") and ((ProcessCommandLine contains "/format:https://") and (ProcessCommandLine contains ".xsl")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\wmic.exe") and ((ProcessCommandLine contains "/format:https://") and (ProcessCommandLine contains ".xsl")))

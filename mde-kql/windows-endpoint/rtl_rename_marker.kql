@@ -3,4 +3,4 @@
 // Family: rtl_rename_marker
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\powershell.exe") and ((ProcessCommandLine contains "Rename-Item") and (ProcessCommandLine contains "[char]0x202E") and (ProcessCommandLine contains ".exe")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\powershell.exe") and ((ProcessCommandLine contains "Rename-Item") and (ProcessCommandLine contains "[char]0x202E") and (ProcessCommandLine contains ".exe")))

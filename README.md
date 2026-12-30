@@ -15,6 +15,10 @@ Multi-platform threat detection repository organized by **technology** and **fea
 - **Microsoft Defender for Endpoint (`mde-kql/`):** **346** host/endpoint-feasible MDE Advanced Hunting KQL queries.
 - **SentinelOne (`sentinelone-dv/`):** **346** host/endpoint-feasible Deep Visibility queries.
 
+### Detection quality checks
+
+The offline audit checks all 6,048 primary files, compares correlation windows with YARA-L, validates field projections and tests missing identities, duplicated reports and cross-host joins. Run <code>python -B translations/verify.py</code> and <code>./translations/test_kql.ps1</code> before promotion. [Replay and deployment limits](translations/README.md#replay-and-deployment-limits) cover high-volume searches and endpoint evidence.
+
 ### Nine-platform deployment
 
 The catalog covers **835 families** with 489 SIEM-only families and 346 endpoint pairs. The [cross-platform index](translations/index.csv) adds paths, source keys, shared filters, thresholds and Defender limitations to the [original rule index](#complete-rule-index). Use the [deployment guide](translations/README.md) and [field map](translations/fields.csv) before importing queries.

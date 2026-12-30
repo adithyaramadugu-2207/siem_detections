@@ -3,4 +3,4 @@
 // Family: remote_wmi_shell
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\wmic.exe") and ((ProcessCommandLine contains "/node:") and (ProcessCommandLine contains "process call create") and (ProcessCommandLine contains "powershell")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\wmic.exe") and ((ProcessCommandLine contains "/node:") and (ProcessCommandLine contains "process call create") and (ProcessCommandLine contains "powershell")))

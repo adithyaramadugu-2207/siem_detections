@@ -3,4 +3,4 @@
 // Family: token_shell_markers
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])powershell\.exe$") and (ProcessCommandLine matches regex @"(?i)DuplicateTokenEx") and (ProcessCommandLine matches regex @"(?i)CreateProcessWithTokenW") and (ProcessCommandLine matches regex @"(?i)cmd\.exe"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])powershell\.exe$") and (ProcessCommandLine matches regex @"(?i)DuplicateTokenEx") and (ProcessCommandLine matches regex @"(?i)CreateProcessWithTokenW") and (ProcessCommandLine matches regex @"(?i)cmd\.exe"))

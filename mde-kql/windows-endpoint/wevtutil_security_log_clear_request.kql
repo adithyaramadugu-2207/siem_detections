@@ -3,4 +3,4 @@
 // Family: wevtutil_security_log_clear_request
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])wevtutil\.exe$") and (ProcessCommandLine matches regex @"(?i) cl .*security"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])wevtutil\.exe$") and (ProcessCommandLine matches regex @"(?i) cl .*security"))

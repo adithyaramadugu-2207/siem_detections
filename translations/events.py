@@ -4,6 +4,8 @@ import csv
 from itertools import tee
 from collections import defaultdict, deque
 import json
+import re
+from functools import lru_cache
 import sys
 
 from common import ROOT, catalog, column, load, matches, roles, source
@@ -25,11 +27,37 @@ def columns(docs):
                         yield value
 
 
+@lru_cache(maxsize=1)
+def numeric_fields():
+    with (ROOT / 'translations/fields.csv').open(encoding='utf8') as stream:
+        return {r['Input field'] for r in csv.DictReader(stream) if r['QRadar type'] == 'numeric'}
+
+
+def canonical(event):
+    """Use identical typed values in projected properties, JSON and offline replay."""
+    result = dict(event)
+    for field in event.keys() & numeric_fields():
+        value = event[field]
+        if value is None or value == '':
+            result.pop(field)
+        elif isinstance(value, str) and re.fullmatch(r'[+-]?[0-9]+', value):
+            result[field] = int(value)
+        elif type(value) not in (int, float):
+            raise ValueError('Invalid numeric field: ' + field)
+    for field, value in event.items():
+        if field.startswith('ref.'):
+            if isinstance(value, str) and value.lower() in ('true', 'false'):
+                result[field] = value.lower() == 'true'
+            elif type(value) is not bool:
+                result.pop(field, None)
+    return result
+
+
 def normalize(tag, event, keys):
     """Return an ingest row. Map event time to the destination's native timestamp."""
     if not event.get(ID) or type(event.get(TIME)) is not int:
         raise ValueError('Event ID and integer epoch seconds are required')
-    event = dict(event)
+    event = canonical(event)
     kind = event.get('metadata.event_type')
     if event.get('principal.platform') == 'IPADOS':
         event['principal.platform'] = 'IOS'
@@ -54,7 +82,7 @@ def normalize(tag, event, keys):
 
 def unpack(row):
     raw = row['d_body']
-    return row['d_source'], json.loads(raw) if isinstance(raw, str) else raw
+    return row['d_source'], canonical(json.loads(raw) if isinstance(raw, str) else raw)
 
 
 def hits(docs, rows):

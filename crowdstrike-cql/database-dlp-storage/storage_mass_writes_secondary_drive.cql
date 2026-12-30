@@ -12,5 +12,11 @@
 // Scope: Count at least 50 writes per host in 15 minutes. Use a 15-minute search or external aggregation.
 // Triage: Mounted network shares and backup volumes can use secondary drive letters. Confirm actual removable media and file spread.
 // Escalation: unique_evidence >= 40 in the same window. See attack/tuning.csv for field definitions.
+// Correlation required: at least 50 matching events on one endpoint within 15m.
+// Use bounded searches below the sort limit and overlap batches by the full window.
 
-#event_simpleName=/FileWritten/ | TargetFileName=/(^|\\)[E-Z]:\\/i | groupBy([cid, aid, ComputerName], function=count()) | _count >= 50
+#event_simpleName=/FileWritten/ | TargetFileName=/(^|\\)[E-Z]:\\/i
+| sort(@timestamp, order=asc, limit=max)
+| groupBy([cid, aid], function=slidingTimeWindow([count(as=hits), max(@timestamp, as=window_end)], span=15m), limit=max)
+| hits >= 50
+| table([window_end, cid, aid, hits])

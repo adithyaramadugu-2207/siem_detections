@@ -3,4 +3,4 @@
 // Family: apache_tmp_module
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "/httpd") and ((ProcessCommandLine contains " -C") and (ProcessCommandLine contains "LoadModule ") and (ProcessCommandLine contains " /tmp/") and (ProcessCommandLine contains ".so")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "/httpd") and ((ProcessCommandLine contains " -C") and (ProcessCommandLine contains "LoadModule ") and (ProcessCommandLine contains " /tmp/") and (ProcessCommandLine contains ".so")))

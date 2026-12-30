@@ -13,17 +13,19 @@
 // Correlation required: one non-SYSTEM Defender write and one SYSTEM shell or loader on the same endpoint within 5m (either order).
 (#event_simpleName=/^(FileWritten|NewExecutableWritten|NewScriptWritten)$/i
   TargetFileName=/\\ProgramData\\Microsoft\\Windows Defender\\/i
-  UserName=* UserName!=/SYSTEM/i
+  UserName=/.+/ UserName!=/(^|\\)(SYSTEM|S-1-5-18)$/i
   ContextBaseFileName!=/^(MsMpEng|MpCmdRun|TrustedInstaller|TiWorker)\.exe$/i)
 OR
 (#event_simpleName=ProcessRollup2
-  UserName=/SYSTEM/i
+  UserName=/(^|\\)(SYSTEM|S-1-5-18)$/i
   ImageFileName=/(^|\\)(cmd|powershell|pwsh|rundll32)\.exe$/i)
-// Run over a rolling 5m search interval. Group on the sensor and customer, even if the hostname changes.
-| isShell := if(#event_simpleName == "ProcessRollup2", then=1, else=0)
-| groupBy([cid, aid], function=[
-    sum(isShell, as=sys_hits),
-    collect([ComputerName, TargetFileName, ContextBaseFileName, ImageFileName, CommandLine, UserName]),
-    count(as=hits)])
+// Bound input below the sort limit and overlap batches by five minutes.
+| sort(@timestamp, order=asc, limit=max)
+| groupBy([cid, aid], function=slidingTimeWindow([
+    {#event_simpleName=ProcessRollup2 | count(as=sys_hits)},
+    {#event_simpleName!=ProcessRollup2 | count(as=file_hits)},
+    max(@timestamp, as=window_end)
+], span=5m), limit=max)
 | sys_hits >= 1
-| test(hits > sys_hits)
+| file_hits >= 1
+| table([window_end, cid, aid, sys_hits, file_hits])

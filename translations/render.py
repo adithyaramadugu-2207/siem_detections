@@ -66,6 +66,9 @@ class Filter:
         f = self.field(field)
         present = self.present(f)
         if mode == 'exists':
+            if self.d != 'sentinel':
+                empty = "''" if self.d == 'aql' else '""'
+                present = self.join('and', [present, f'{f} != {empty}'])
             return present if v else self.negate(present)
         if mode == 'fieldref':
             rhs = self.field(v)

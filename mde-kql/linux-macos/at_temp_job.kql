@@ -3,4 +3,4 @@
 // Family: at_temp_job
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])at$") and (ProcessCommandLine matches regex @"(?i)\s-f\s+/tmp/") and (ProcessCommandLine matches regex @"(?i)\s+now"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])at$") and (ProcessCommandLine matches regex @"(?i)\s-f\s+/tmp/") and (ProcessCommandLine matches regex @"(?i)\s+now"))

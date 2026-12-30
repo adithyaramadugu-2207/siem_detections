@@ -3,4 +3,4 @@
 // Family: securityd_debug_core
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])lldb$") and (ProcessCommandLine matches regex @"(?i)\s+-n\s+securityd\s+") and (ProcessCommandLine matches regex @"(?i)process\s+save-core"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])lldb$") and (ProcessCommandLine matches regex @"(?i)\s+-n\s+securityd\s+") and (ProcessCommandLine matches regex @"(?i)process\s+save-core"))

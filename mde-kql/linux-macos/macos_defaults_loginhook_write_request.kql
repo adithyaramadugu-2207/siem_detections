@@ -3,4 +3,4 @@
 // Family: macos_defaults_loginhook_write_request
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])defaults$") and (ProcessCommandLine matches regex @"(?i)\s+write\s+") and (ProcessCommandLine matches regex @"(?i)com\.apple\.loginwindow") and (ProcessCommandLine matches regex @"(?i)\s+LoginHook\s+"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])defaults$") and (ProcessCommandLine matches regex @"(?i)\s+write\s+") and (ProcessCommandLine matches regex @"(?i)com\.apple\.loginwindow") and (ProcessCommandLine matches regex @"(?i)\s+LoginHook\s+"))

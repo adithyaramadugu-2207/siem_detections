@@ -3,4 +3,4 @@
 // Family: remove_all_share_connections
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\net.exe") and ((ProcessCommandLine contains " use ") and (ProcessCommandLine contains " * ") and (ProcessCommandLine contains "/delete") and (ProcessCommandLine contains "/y")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\net.exe") and ((ProcessCommandLine contains " use ") and (ProcessCommandLine contains " * ") and (ProcessCommandLine contains "/delete") and (ProcessCommandLine contains "/y")))

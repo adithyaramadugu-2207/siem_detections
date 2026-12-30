@@ -3,4 +3,4 @@
 // Family: win_scheduled_task_or_service_persistence
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])(schtasks|sc)\.exe$") and (ProcessCommandLine matches regex @"(?i)(/create|create\s+).*\\(Users|Temp|ProgramData|AppData)\\"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])(schtasks|sc)\.exe$") and (ProcessCommandLine matches regex @"(?i)(/create|create\s+).*\\(Users|Temp|ProgramData|AppData)\\"))

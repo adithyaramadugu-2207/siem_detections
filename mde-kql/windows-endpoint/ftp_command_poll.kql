@@ -3,4 +3,4 @@
 // Family: ftp_command_poll
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\powershell.exe") and ((ProcessCommandLine contains "ftp://") and (ProcessCommandLine contains "DownloadString") and (ProcessCommandLine contains "Invoke-Expression") and (ProcessCommandLine contains "UploadString") and (ProcessCommandLine contains "Start-Sleep")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\powershell.exe") and ((ProcessCommandLine contains "ftp://") and (ProcessCommandLine contains "DownloadString") and (ProcessCommandLine contains "Invoke-Expression") and (ProcessCommandLine contains "UploadString") and (ProcessCommandLine contains "Start-Sleep")))

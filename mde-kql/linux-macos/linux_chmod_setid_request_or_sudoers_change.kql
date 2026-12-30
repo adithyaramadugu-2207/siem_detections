@@ -3,7 +3,7 @@
 // Family: linux_chmod_setid_request_or_sudoers_change
 union (DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)/chmod$") and (ProcessCommandLine matches regex @"(\+s|u\+s|\s4[0-7]{3}\s)")))),
+| where (isnotempty(DeviceName) and ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)/chmod$") and (ProcessCommandLine matches regex @"(\+s|u\+s|\s4[0-7]{3}\s)")))),
 (DeviceFileEvents
 | where ActionType in ("FileModified")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)^/etc/sudoers")))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)^/etc/sudoers")))

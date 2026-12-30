@@ -3,4 +3,4 @@
 // Family: renamed_certutil_copy
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\powershell.exe") and ((ProcessCommandLine contains "Copy-Item") and (ProcessCommandLine contains "certutil.exe") and (ProcessCommandLine contains "-Destination") and (ProcessCommandLine contains "\\Users\\Public\\svchost.exe")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\powershell.exe") and ((ProcessCommandLine contains "Copy-Item") and (ProcessCommandLine contains "certutil.exe") and (ProcessCommandLine contains "-Destination") and (ProcessCommandLine contains "\\Users\\Public\\svchost.exe")))

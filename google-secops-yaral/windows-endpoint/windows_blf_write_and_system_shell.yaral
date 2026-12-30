@@ -5,7 +5,7 @@
 // Rule name: Non-SYSTEM BLF file creation in a user-writable path with a SYSTEM shell or loader on the same host
 // Prerequisites: Google SecOps | Windows | Endpoint process creation with image and command line and BLF file creation
 // UDM events and products: FILE_CREATION, PROCESS_LAUNCH
-// Required UDM fields: metadata.event_type, principal.hostname, target.file.full_path, principal.user.userid, target.process.file.full_path, target.process.command_line
+// Required UDM fields: metadata.event_type, principal.hostname, target.file.full_path, principal.user.userid, target.user.userid, target.process.file.full_path, target.process.command_line
 // Reference: https://www.microsoft.com/en-us/security/blog/2025/04/08/exploitation-of-clfs-zero-day-leads-to-ransomware-activity/
 // Severity: HIGH
 // Match window: 5m
@@ -24,11 +24,13 @@ rule non_system_blf_file_creation_in_a_user_writable_path_with_a_system_shell_or
     $blf.metadata.event_type = "FILE_CREATION"
     $blf.principal.hostname = $host
     $blf.target.file.full_path = /\\(Users|Temp|ProgramData)\\.*\.blf$/ nocase
-    not $blf.principal.user.userid = /SYSTEM/ nocase
+    $blf.principal.user.userid != ""
+    not $blf.principal.user.userid = /(^|\\)(SYSTEM|S-1-5-18)$/ nocase
 
     $sys.metadata.event_type = "PROCESS_LAUNCH"
     $sys.principal.hostname = $host
-    $sys.principal.user.userid = /SYSTEM/ nocase
+    ($sys.target.user.userid = /(^|\\)(SYSTEM|S-1-5-18)$/ nocase or
+      ($sys.target.user.userid = "" and $sys.principal.user.userid = /(^|\\)(SYSTEM|S-1-5-18)$/ nocase))
     $sys.target.process.file.full_path = /(^|[\\\/])(cmd|powershell|pwsh|rundll32|regsvr32)\.exe$/ nocase
 
   match:

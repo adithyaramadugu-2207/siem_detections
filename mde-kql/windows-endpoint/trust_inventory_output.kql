@@ -3,4 +3,4 @@
 // Family: trust_inventory_output
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\nltest.exe") and ((ProcessCommandLine contains "/domain_trusts") and (ProcessCommandLine contains "/all_trusts")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\nltest.exe") and ((ProcessCommandLine contains "/domain_trusts") and (ProcessCommandLine contains "/all_trusts")))

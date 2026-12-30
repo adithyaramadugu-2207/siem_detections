@@ -3,4 +3,4 @@
 // Family: apc_memory_markers
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])powershell\.exe$") and (ProcessCommandLine matches regex @"(?i)QueueUserAPC") and (ProcessCommandLine matches regex @"(?i)VirtualAllocEx") and (ProcessCommandLine matches regex @"(?i)WriteProcessMemory"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])powershell\.exe$") and (ProcessCommandLine matches regex @"(?i)QueueUserAPC") and (ProcessCommandLine matches regex @"(?i)VirtualAllocEx") and (ProcessCommandLine matches regex @"(?i)WriteProcessMemory"))

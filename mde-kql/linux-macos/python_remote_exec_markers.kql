@@ -3,4 +3,4 @@
 // Family: python_remote_exec_markers
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "/python3") and ((ProcessCommandLine contains " -c ") and (ProcessCommandLine contains "exec(") and (ProcessCommandLine contains "urlopen(") and (ProcessCommandLine contains "read(")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "/python3") and ((ProcessCommandLine contains " -c ") and (ProcessCommandLine contains "exec(") and (ProcessCommandLine contains "urlopen(") and (ProcessCommandLine contains "read(")))

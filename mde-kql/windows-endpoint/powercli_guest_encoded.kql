@@ -3,4 +3,4 @@
 // Family: powercli_guest_encoded
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\powershell.exe") and ((ProcessCommandLine contains "Invoke-VMScript") and (ProcessCommandLine contains "-ScriptText") and (ProcessCommandLine contains "-VM ") and (ProcessCommandLine contains "EncodedCommand")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\powershell.exe") and ((ProcessCommandLine contains "Invoke-VMScript") and (ProcessCommandLine contains "-ScriptText") and (ProcessCommandLine contains "-VM ") and (ProcessCommandLine contains "EncodedCommand")))

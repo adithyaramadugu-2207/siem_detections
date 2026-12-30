@@ -4,5 +4,5 @@ FROM dac-normalized-*
 | GROK d_workload """(?<hit0>(?i)^Teams$)"""
 | GROK d_threattypes """(?<hit1>(?i)^Phish$)"""
 | GROK d_actiontype """(?<hit2>(?i)^ClickAllowed$)"""
-| WHERE (d_source == "m365.urlclickevents" AND (((d_workload IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_threattypes IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_actiontype IS NOT NULL) AND (hit2 IS NOT NULL)) AND (d_accountupn IS NOT NULL) AND (d_url IS NOT NULL) AND (d_reportid IS NOT NULL)))
+| WHERE (d_source == "m365.urlclickevents" AND (((d_workload IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_threattypes IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_actiontype IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_accountupn IS NOT NULL) AND d_accountupn != "") AND ((d_url IS NOT NULL) AND d_url != "") AND ((d_reportid IS NOT NULL) AND d_reportid != "")))
 | KEEP @timestamp, d_source, d_body

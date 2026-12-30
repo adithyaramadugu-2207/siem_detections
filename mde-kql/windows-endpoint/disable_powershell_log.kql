@@ -3,4 +3,4 @@
 // Family: disable_powershell_log
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])wevtutil\.exe$") and (ProcessCommandLine matches regex @"(?i)\s+sl\s+") and (ProcessCommandLine matches regex @"(?i)Microsoft-Windows-PowerShell/Operational") and (ProcessCommandLine matches regex @"(?i)/e:false"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])wevtutil\.exe$") and (ProcessCommandLine matches regex @"(?i)\s+sl\s+") and (ProcessCommandLine matches regex @"(?i)Microsoft-Windows-PowerShell/Operational") and (ProcessCommandLine matches regex @"(?i)/e:false"))

@@ -1,5 +1,5 @@
 index=detections sourcetype=dac:normalized
 ``` Description: Matches HTTP destination hostnames against listed malicious domains. ```
 ``` MITRE ATT&CK: Context only (no Enterprise technique assigned) ```
-| where (d_source="udm.normalized" AND (isnotnull(d_ref_malicious_domains) AND ((isnotnull(d_metadata_id) AND match(d_metadata_id, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_ref_malicious_domains) AND match(d_ref_malicious_domains, "(?i)^true$")))))
+| where (d_source="udm.normalized" AND ((isnotnull(d_ref_malicious_domains) AND d_ref_malicious_domains != "") AND ((isnotnull(d_metadata_id) AND match(d_metadata_id, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_ref_malicious_domains) AND match(d_ref_malicious_domains, "(?i)^true$")))))
 | table _time d_source d_body

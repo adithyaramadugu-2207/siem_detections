@@ -3,4 +3,4 @@
 // Family: plist_login_rewrite
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "/PlistBuddy") and ((ProcessCommandLine contains " -c ") and (ProcessCommandLine contains "Set :ProgramArguments") and (ProcessCommandLine contains "LaunchAgents/") and (ProcessCommandLine contains ".plist")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "/PlistBuddy") and ((ProcessCommandLine contains " -c ") and (ProcessCommandLine contains "Set :ProgramArguments") and (ProcessCommandLine contains "LaunchAgents/") and (ProcessCommandLine contains ".plist")))

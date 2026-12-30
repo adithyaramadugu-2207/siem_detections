@@ -3,4 +3,4 @@
 // Family: zero_width_decode
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\powershell.exe") and ((ProcessCommandLine contains "[char]0x200B") and (ProcessCommandLine contains "[char]0x200C") and (ProcessCommandLine contains "FromBase64String") and (ProcessCommandLine contains "Invoke-Expression")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\powershell.exe") and ((ProcessCommandLine contains "[char]0x200B") and (ProcessCommandLine contains "[char]0x200C") and (ProcessCommandLine contains "FromBase64String") and (ProcessCommandLine contains "Invoke-Expression")))

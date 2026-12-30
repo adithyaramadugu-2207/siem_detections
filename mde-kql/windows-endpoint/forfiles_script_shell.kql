@@ -3,4 +3,4 @@
 // Family: forfiles_script_shell
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\forfiles.exe") and ((ProcessCommandLine contains " /c ") and (ProcessCommandLine contains "powershell") and (ProcessCommandLine contains "-enc")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\forfiles.exe") and ((ProcessCommandLine contains " /c ") and (ProcessCommandLine contains "powershell") and (ProcessCommandLine contains "-enc")))

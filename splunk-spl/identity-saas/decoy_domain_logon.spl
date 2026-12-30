@@ -1,5 +1,5 @@
 index=detections sourcetype=dac:normalized
 ``` Description: A domain decoy account successfully authenticates to a Windows host. ```
 ``` MITRE ATT&CK: T1078.002 Domain Accounts (Direct) ```
-| where (d_source="udm.normalized" AND (isnotnull(d_ref_domain_decoy_accounts) AND ((isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^WINEVTLOG$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^4624$")) AND (isnotnull(d_ref_domain_decoy_accounts) AND match(d_ref_domain_decoy_accounts, "(?i)^true$")))))
+| where (d_source="udm.normalized" AND ((isnotnull(d_ref_domain_decoy_accounts) AND d_ref_domain_decoy_accounts != "") AND ((isnotnull(d_target_user_userid) AND match(d_target_user_userid, ".+")) AND (isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^WINEVTLOG$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^4624$")) AND (isnotnull(d_ref_domain_decoy_accounts) AND match(d_ref_domain_decoy_accounts, "(?i)^true$")))))
 | table _time d_source d_body

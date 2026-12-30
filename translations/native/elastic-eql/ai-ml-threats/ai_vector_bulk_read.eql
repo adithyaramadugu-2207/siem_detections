@@ -7,7 +7,7 @@ FROM dac-normalized-*
 | GROK d_target_application """(?<hit2>^s3vectors\.amazonaws\.com$)"""
 | GROK d_metadata_product_event_type """(?<hit3>^(GetVectors|ListVectors)$)"""
 | GROK d_ref_ai_vector_readers """(?<hit4>(?i)^false$)"""
-| WHERE (d_source == "udm.normalized" AND ((d_ref_ai_vector_readers IS NOT NULL) AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_application IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_ref_ai_vector_readers IS NOT NULL) AND (hit4 IS NOT NULL)))))
+| WHERE (d_source == "udm.normalized" AND (((d_ref_ai_vector_readers IS NOT NULL) AND d_ref_ai_vector_readers != "") AND (((d_principal_user_userid IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_target_application IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_ref_ai_vector_readers IS NOT NULL) AND (hit4 IS NOT NULL)))))
 | EVAL stamp = TO_LONG(@timestamp) / 1000, cutoff = TO_LONG(NOW()) / 1000
 | WHERE stamp <= cutoff AND d_metadata_id IS NOT NULL AND d_metadata_id != ""
 | EVAL role = 0

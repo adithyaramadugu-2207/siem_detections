@@ -3,4 +3,4 @@
 // Family: public_image_relocation
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\powershell.exe") and ((ProcessCommandLine contains "Move-Item") and (ProcessCommandLine contains "\\Users\\Public") and (ProcessCommandLine contains "AppData\\Local\\Temp") and (ProcessCommandLine contains ".exe") and (ProcessCommandLine contains "Start-Process")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\powershell.exe") and ((ProcessCommandLine contains "Move-Item") and (ProcessCommandLine contains "\\Users\\Public") and (ProcessCommandLine contains "AppData\\Local\\Temp") and (ProcessCommandLine contains ".exe") and (ProcessCommandLine contains "Start-Process")))

@@ -9,7 +9,7 @@ FROM dac-normalized-*
 | GROK d_ref_windows_member_hosts """(?<hit4>(?i)^true$)"""
 | GROK d_target_user_userid """(?<hit5>.+)"""
 | GROK d_ref_admin_management_ips """(?<hit6>(?i)^false$)"""
-| WHERE (d_source == "udm.normalized" AND ((d_ref_admin_management_ips IS NOT NULL) AND (d_ref_windows_member_hosts IS NOT NULL) AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_ref_windows_member_hosts IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_user_userid IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_ref_admin_management_ips IS NOT NULL) AND (hit6 IS NOT NULL)))))
+| WHERE (d_source == "udm.normalized" AND (((d_ref_admin_management_ips IS NOT NULL) AND d_ref_admin_management_ips != "") AND ((d_ref_windows_member_hosts IS NOT NULL) AND d_ref_windows_member_hosts != "") AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_log_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit3 IS NOT NULL)) AND ((d_ref_windows_member_hosts IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_target_user_userid IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_ref_admin_management_ips IS NOT NULL) AND (hit6 IS NOT NULL)))))
 | EVAL stamp = TO_LONG(@timestamp) / 1000, cutoff = TO_LONG(NOW()) / 1000
 | WHERE stamp <= cutoff AND d_metadata_id IS NOT NULL AND d_metadata_id != ""
 | EVAL role = 0

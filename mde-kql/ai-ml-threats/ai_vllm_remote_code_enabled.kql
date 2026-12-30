@@ -3,4 +3,4 @@
 // Family: ai_vllm_remote_code_enabled
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])(vllm|python([23](\.[0-9]+)?)?)(\.exe)?$") and (ProcessCommandLine matches regex @"(?i)\bvllm(\.exe)?[""\x27]?\s+serve\s+(.+\s)?--trust-remote-code(\s|$)"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])(vllm|python([23](\.[0-9]+)?)?)(\.exe)?$") and (ProcessCommandLine matches regex @"(?i)\bvllm(\.exe)?[""\x27]?\s+serve\s+(.+\s)?--trust-remote-code(\s|$)"))

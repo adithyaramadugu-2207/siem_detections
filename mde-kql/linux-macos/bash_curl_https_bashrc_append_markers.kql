@@ -3,4 +3,4 @@
 // Family: bash_curl_https_bashrc_append_markers
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])bash$") and (ProcessCommandLine matches regex @"(?i)\s+-c\s+") and (ProcessCommandLine matches regex @"(?i)curl\s+") and (ProcessCommandLine matches regex @"(?i)https://") and (ProcessCommandLine matches regex @"(?i)>>") and (ProcessCommandLine matches regex @"(?i)\.bashrc"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])bash$") and (ProcessCommandLine matches regex @"(?i)\s+-c\s+") and (ProcessCommandLine matches regex @"(?i)curl\s+") and (ProcessCommandLine matches regex @"(?i)https://") and (ProcessCommandLine matches regex @"(?i)>>") and (ProcessCommandLine matches regex @"(?i)\.bashrc"))

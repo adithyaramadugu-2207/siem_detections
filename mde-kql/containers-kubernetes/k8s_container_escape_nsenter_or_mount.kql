@@ -3,4 +3,4 @@
 // Family: k8s_container_escape_nsenter_or_mount
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)/(nsenter|chroot)$") and (ProcessCommandLine matches regex @"(--mount|--pid|--target\s+1)"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)/(nsenter|chroot)$") and (ProcessCommandLine matches regex @"(--mount|--pid|--target\s+1)"))

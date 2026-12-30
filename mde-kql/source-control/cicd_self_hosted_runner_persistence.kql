@@ -3,4 +3,4 @@
 // Family: cicd_self_hosted_runner_persistence
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)(Runner\.Listener|Runner\.Worker|gitlab-runner)") and (ProcessCommandLine matches regex @"(?i)(authorized_keys|useradd|schtasks|aws\s+sts|az\s+account)"))
+| where (isnotempty(DeviceName) and (iif(isempty(InitiatingProcessFolderPath), InitiatingProcessFileName, iif(isempty(InitiatingProcessFileName), "", strcat(InitiatingProcessFolderPath, case(InitiatingProcessFolderPath endswith "/" or InitiatingProcessFolderPath endswith "\\", "", InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName))) matches regex @"(?i)(Runner\.Listener|Runner\.Worker|gitlab-runner)") and (ProcessCommandLine matches regex @"(?i)(authorized_keys|useradd|schtasks|aws\s+sts|az\s+account)"))

@@ -2,7 +2,7 @@ index=detections sourcetype=dac:normalized
 ``` Description: An actor outside the approved vector readers makes at least 20 direct vector read or list requests in ten minutes. ```
 ``` Native correlation (rolling): distinct count of metadata.id >= 20 per principal.user.userid in 10m (start excluded, end included). ```
 ``` MITRE ATT&CK: T1213.006 Databases (Partial) ```
-| where (d_source="udm.normalized" AND (isnotnull(d_ref_ai_vector_readers) AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^AWS_CLOUDTRAIL$")) AND (isnotnull(d_target_application) AND match(d_target_application, "^s3vectors\\.amazonaws\\.com$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^(GetVectors|ListVectors)$")) AND (isnotnull(d_ref_ai_vector_readers) AND match(d_ref_ai_vector_readers, "(?i)^false$")))))
+| where (d_source="udm.normalized" AND ((isnotnull(d_ref_ai_vector_readers) AND d_ref_ai_vector_readers != "") AND ((isnotnull(d_principal_user_userid) AND match(d_principal_user_userid, ".+")) AND (isnotnull(d_metadata_log_type) AND match(d_metadata_log_type, "(?i)^AWS_CLOUDTRAIL$")) AND (isnotnull(d_target_application) AND match(d_target_application, "^s3vectors\\.amazonaws\\.com$")) AND (isnotnull(d_metadata_product_event_type) AND match(d_metadata_product_event_type, "^(GetVectors|ListVectors)$")) AND (isnotnull(d_ref_ai_vector_readers) AND match(d_ref_ai_vector_readers, "(?i)^false$")))))
 | eval role="0"
 | eval key0=case(role="0",d_principal_user_userid)
 | where len(key0)>0 AND len(d_metadata_id)>0

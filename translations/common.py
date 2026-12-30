@@ -88,12 +88,14 @@ def matches(doc, event):
     def atom(field, mode, value):
         actual = event.get(field)
         if mode == 'exists':
-            return (actual is not None) == value
+            return (actual not in (None, '')) == value
         if actual is None:
             return False
         if mode == 'fieldref':
             return actual == event.get(value)
         if mode == 'cidr':
+            if not actual:
+                return False
             return ipaddress.ip_address(actual) in ipaddress.ip_network(value)
         if mode in ('gt', 'lt', 'gte'):
             return {'gt': actual > value, 'lt': actual < value, 'gte': actual >= value}[mode]

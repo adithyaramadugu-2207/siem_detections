@@ -3,4 +3,4 @@
 // Family: proc_memory_write
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])dd$") and (ProcessCommandLine matches regex @"(?i)\sof=/proc/[1-9][0-9]*/mem(\s|$)") and (ProcessCommandLine matches regex @"(?i)\sif=/tmp/\S+"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])dd$") and (ProcessCommandLine matches regex @"(?i)\sof=/proc/[1-9][0-9]*/mem(\s|$)") and (ProcessCommandLine matches regex @"(?i)\sif=/tmp/\S+"))

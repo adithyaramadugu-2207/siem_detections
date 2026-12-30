@@ -31,8 +31,10 @@ def negate(x):
 def path(prefix):
     folder = prefix + 'FolderPath'
     name = prefix + 'FileName'
-    return (f'iif({folder} endswith {name}, {folder}, '
-            f'strcat({folder}, iif({folder} startswith "/", "/", "\\\\"), {name}))')
+    # FolderPath is a directory. Never drop the basename on a suffix collision.
+    return (f'iif(isempty({folder}), {name}, iif(isempty({name}), "", '
+            f'strcat({folder}, case({folder} endswith "/" or {folder} endswith "\\\\", "", '
+            f'{folder} startswith "/", "/", "\\\\"), {name})))')
 
 
 def branch(kind, doc):
@@ -55,11 +57,11 @@ def branch(kind, doc):
         'Image': path(''), 'ParentImage': path('InitiatingProcess'), 'CommandLine': 'ProcessCommandLine',
     }
 
-    if doc.get('name', '').startswith('windows_defender_bluehammer_redsun_lpe_'):
+    privileged_pair = doc.get('name', '').startswith(('windows_defender_bluehammer_redsun_lpe_', 'windows_blf_write_and_system_shell_'))
+    if privileged_pair:
+        columns['principal.user.userid'] = 'coalesce(InitiatingProcessAccountSid, InitiatingProcessAccountName)'
         if proc:
-            columns['target.user.userid'] = 'iif(AccountSid == "S-1-5-18", "SYSTEM", AccountName)'
-        else:
-            columns['principal.user.userid'] = 'iif(InitiatingProcessAccountSid == "S-1-5-18", "SYSTEM", InitiatingProcessAccountName)'
+            columns['target.user.userid'] = 'coalesce(AccountSid, AccountName)'
 
     def atom(field, mode, value):
         if field == 'metadata.event_type':
@@ -93,11 +95,14 @@ def branch(kind, doc):
     where = 'ActionType in (' + ', '.join(map(quote, actions)) + ')'
     if kind == 'NETWORK_CONNECTION':
         where += ' and isnotempty(RemoteIP)'
+    if privileged_pair:
+        where += ' and isnotempty(DeviceId)'
     return table + '\n| where ' + where + '\n| where ' + predicate
 
 
 def render(key, docs):
     branches = []
+    by_role = []
     gaps = set()
     for doc in roles(docs):
         text = str(doc['detection'])
@@ -112,28 +117,37 @@ def render(key, docs):
         for flag in ('FILE_READ', 'FILE_OPEN', 'SYSTEM_AUDIT_LOG_WIPE', '4662', 'PROCESS_OPEN', 'WINDOWS_SYSMON'):
             if flag in text:
                 gaps.add(flag + ' requires SIEM confirmation')
+        start = len(branches)
         for kind in kinds:
             result = branch(kind, doc)
             if result:
                 branches.append(result)
+        by_role.append(branches[start:])
     if not branches:
         raise ValueError(key)
     query = branches[0] if len(branches) == 1 else 'union ' + ',\n'.join('(' + x + ')' for x in branches)
     corr = docs[-1].get('correlation')
     if corr and corr['type'] == 'event_count':
-        who = ', InitiatingProcessAccountName' if 'principal.user.userid' in corr['group-by'] else ''
-        query = ('let hits = materialize(\n' + query + '\n| project Timestamp, DeviceId, DeviceName, ReportId' + who +
-                 ');\nhits\n| join kind=inner (hits | project DeviceId' + who +
-                 ', Prior=Timestamp) on DeviceId' + who + '\n| where Prior <= Timestamp and Prior > Timestamp - ' +
-                 corr['timespan'] + '\n| summarize Attempts=count() by Timestamp, DeviceId, DeviceName, ReportId' +
-                 who + '\n| where Attempts >= ' + str(corr['condition']['gte']))
-    elif key == 'windows_defender_bluehammer_redsun_lpe':
-        files = 'union ' + ',\n'.join('(' + x + ')' for x in branches[:-1])
+        keys = ''
+        if 'principal.user.userid' in corr['group-by']:
+            query += ('\n| extend Actor=coalesce(InitiatingProcessAccountSid, tolower(InitiatingProcessAccountName))'
+                      '\n| where isnotempty(Actor)')
+            keys = ', Actor'
+        query = ('let hits = materialize(\n' + query +
+                 '\n| where isnotempty(DeviceId) and isnotnull(ReportId)'
+                 '\n| distinct Timestamp, DeviceId, DeviceName, ReportId' + keys +
+                 ');\nhits\n| join kind=inner (hits | project DeviceId' + keys +
+                 ', Prior=Timestamp) on DeviceId' + keys +
+                 '\n| where Prior <= Timestamp and Prior > Timestamp - ' + corr['timespan'] +
+                 '\n| summarize Attempts=count() by Timestamp, DeviceId, DeviceName, ReportId' +
+                 keys + '\n| where Attempts >= ' + str(corr['condition']['gte']))
+    elif key in ('windows_defender_bluehammer_redsun_lpe', 'windows_blf_write_and_system_shell'):
+        # Join roles, not the last two action types. A rename and a write can both be file evidence.
+        file_events, (process,) = by_role
+        files = file_events[0] if len(file_events) == 1 else 'union ' + ',\n'.join('(' + x + ')' for x in file_events)
         query = ('let writes = ' + files + '\n| project DeviceId, WriteTime=Timestamp, WrittenFile=FileName;\n' +
-                 branches[-1] + '\n| join kind=inner (writes) on DeviceId\n| where abs(Timestamp - WriteTime) < 5m')
-    elif key == 'windows_blf_write_and_system_shell':
-        query = ('let writes = ' + branches[0] + '\n| project DeviceId, WriteTime=Timestamp, FileName;\n' +
-                 branches[1] + '\n| join kind=inner (writes) on DeviceId\n| where abs(Timestamp - WriteTime) < 5m')
+                 process + '\n| join kind=inner (writes) on DeviceId\n| where abs(Timestamp - WriteTime) < ' +
+                 corr['timespan'])
     if gaps:
         query = '// Endpoint evidence only. ' + '. '.join(sorted(gaps)) + '.\n' + query
     return query, sorted(gaps)

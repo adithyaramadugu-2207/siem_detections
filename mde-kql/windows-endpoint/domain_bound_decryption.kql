@@ -3,4 +3,4 @@
 // Family: domain_bound_decryption
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\powershell.exe") and ((ProcessCommandLine contains "$env:USERDOMAIN") and (ProcessCommandLine contains "Rfc2898DeriveBytes") and (ProcessCommandLine contains "CreateDecryptor") and (ProcessCommandLine contains "TransformFinalBlock") and (ProcessCommandLine contains "Assembly]::Load")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\powershell.exe") and ((ProcessCommandLine contains "$env:USERDOMAIN") and (ProcessCommandLine contains "Rfc2898DeriveBytes") and (ProcessCommandLine contains "CreateDecryptor") and (ProcessCommandLine contains "TransformFinalBlock") and (ProcessCommandLine contains "Assembly]::Load")))

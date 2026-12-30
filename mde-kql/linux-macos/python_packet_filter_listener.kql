@@ -3,4 +3,4 @@
 // Family: python_packet_filter_listener
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "/python3") and ((ProcessCommandLine contains "AF_PACKET") and (ProcessCommandLine contains "SO_ATTACH_FILTER") and (ProcessCommandLine contains "recvfrom(") and (ProcessCommandLine contains "subprocess")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "/python3") and ((ProcessCommandLine contains "AF_PACKET") and (ProcessCommandLine contains "SO_ATTACH_FILTER") and (ProcessCommandLine contains "recvfrom(") and (ProcessCommandLine contains "subprocess")))

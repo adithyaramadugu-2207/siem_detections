@@ -3,4 +3,4 @@
 // Family: portproxy_rdp
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\netsh.exe") and ((ProcessCommandLine contains "portproxy add") and (ProcessCommandLine contains "connectport=3389") and (ProcessCommandLine contains "connectaddress=")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\netsh.exe") and ((ProcessCommandLine contains "portproxy add") and (ProcessCommandLine contains "connectport=3389") and (ProcessCommandLine contains "connectaddress=")))

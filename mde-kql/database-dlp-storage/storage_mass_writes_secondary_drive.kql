@@ -4,8 +4,9 @@
 let hits = materialize(
 DeviceFileEvents
 | where ActionType in ("FileCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)^[E-Z]:\\"))
-| project Timestamp, DeviceId, DeviceName, ReportId);
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)^[E-Z]:\\"))
+| where isnotempty(DeviceId) and isnotnull(ReportId)
+| distinct Timestamp, DeviceId, DeviceName, ReportId);
 hits
 | join kind=inner (hits | project DeviceId, Prior=Timestamp) on DeviceId
 | where Prior <= Timestamp and Prior > Timestamp - 15m

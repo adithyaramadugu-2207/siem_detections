@@ -3,4 +3,4 @@
 // Family: ai_cli_bedrock_logging_or_guardrail_delete
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where (isnotempty(DeviceName) and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])aws(\.exe)?$") and (ProcessCommandLine matches regex @"(?i)\bbedrock\s+delete-(model-invocation-logging-configuration|guardrail)\b"))
+| where (isnotempty(DeviceName) and (iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) matches regex @"(?i)(^|[\\/])aws(\.exe)?$") and (ProcessCommandLine matches regex @"(?i)\bbedrock\s+delete-(model-invocation-logging-configuration|guardrail)\b"))

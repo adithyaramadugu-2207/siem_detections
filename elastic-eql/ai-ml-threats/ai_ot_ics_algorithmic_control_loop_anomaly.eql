@@ -6,5 +6,5 @@ FROM dac-normalized-*
 | GROK d_principal_ip """(?<hit1>.+)"""
 | GROK d_ref_ai_ot_controller_ips """(?<hit2>(?i)^true$)"""
 | GROK d_metadata_description """(?<hit3>(?i)(modbus|dnp3|s7comm|opc.?ua|enip).*(write.{0,25}(coil|register|value)|modify.{0,16}setpoint|setpoint.{0,16}write))"""
-| WHERE (d_source == "udm.normalized" AND ((d_ref_ai_ot_controller_ips IS NOT NULL) AND (((d_target_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_ip IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_ai_ot_controller_ips IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit3 IS NOT NULL)))))
+| WHERE (d_source == "udm.normalized" AND (((d_ref_ai_ot_controller_ips IS NOT NULL) AND d_ref_ai_ot_controller_ips != "") AND (((d_target_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_principal_ip IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_ref_ai_ot_controller_ips IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit3 IS NOT NULL)))))
 | KEEP @timestamp, d_source, d_body

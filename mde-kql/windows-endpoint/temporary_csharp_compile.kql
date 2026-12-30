@@ -3,4 +3,4 @@
 // Family: temporary_csharp_compile
 DeviceProcessEvents
 | where ActionType in ("ProcessCreated")
-| where ((iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) endswith "\\csc.exe") and ((ProcessCommandLine contains "/out:") and (ProcessCommandLine contains "\\Temp\\") and (ProcessCommandLine contains ".exe") and (ProcessCommandLine contains ".cs")))
+| where ((iif(isempty(FolderPath), FileName, iif(isempty(FileName), "", strcat(FolderPath, case(FolderPath endswith "/" or FolderPath endswith "\\", "", FolderPath startswith "/", "/", "\\"), FileName))) endswith "\\csc.exe") and ((ProcessCommandLine contains "/out:") and (ProcessCommandLine contains "\\Temp\\") and (ProcessCommandLine contains ".exe") and (ProcessCommandLine contains ".cs")))

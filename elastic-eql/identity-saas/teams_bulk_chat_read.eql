@@ -4,5 +4,5 @@ FROM dac-normalized-*
 | GROK d_requesturi """(?<hit0>^https://graph\.microsoft\.com/v1\.0/users/[^/?]+/chats/getAllMessages(\?|$))"""
 | GROK d_requestmethod """(?<hit1>(?i)^GET$)"""
 | GROK d_exportapproval """(?<hit2>(?i)^unapproved$)"""
-| WHERE (d_source == "azure.microsoftgraphactivitylogs" AND (((d_requesturi IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_requestmethod IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_responsestatuscode IS NOT NULL) AND TO_LONG(d_responsestatuscode) == 200) AND ((d_responsesizebytes IS NOT NULL) AND TO_LONG(d_responsesizebytes) >= 100000) AND ((d_exportapproval IS NOT NULL) AND (hit2 IS NOT NULL)) AND (d_appid IS NOT NULL)))
+| WHERE (d_source == "azure.microsoftgraphactivitylogs" AND (((d_requesturi IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_requestmethod IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_responsestatuscode IS NOT NULL) AND TO_LONG(d_responsestatuscode) == 200) AND ((d_responsesizebytes IS NOT NULL) AND TO_LONG(d_responsesizebytes) >= 100000) AND ((d_exportapproval IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_appid IS NOT NULL) AND d_appid != "")))
 | KEEP @timestamp, d_source, d_body
