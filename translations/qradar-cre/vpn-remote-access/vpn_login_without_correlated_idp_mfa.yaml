@@ -62,6 +62,16 @@ event_rules:
     property: d_cre_vpn_login_without_correlated_idp_mfa_feed
     reference_set: DAC_vpn_login_without_correlated_idp_mfa_recent_idp_feed
   response: check_feed
+- name: DAC:vpn_login_without_correlated_idp_mfa:terminal_vpn
+  test:
+    function: matches
+    match: BB:DAC:vpn_login_without_correlated_idp_mfa:vpn
+  response:
+    forward_original_to: <APPROVED_INTERNAL_DESTINATION>
+    terminal_role: vpn
+    minimum_delay_seconds: 900
+    discovery: python translations/cre.py vpn_login_without_correlated_idp_mfa vpn --since START_EPOCH --domain DOMAIN_ID --watermark END_EPOCH
+    query: python translations/cre.py vpn_login_without_correlated_idp_mfa vpn --decision --domain DOMAIN_ID --watermark END_EPOCH < terminal.json
 replay_reason:
 - Reference expiry follows receipt time. Require a complete feed and confirm at the event-time watermark.
 collector: qradar-aql/vpn-remote-access/vpn_login_without_correlated_idp_mfa.aql

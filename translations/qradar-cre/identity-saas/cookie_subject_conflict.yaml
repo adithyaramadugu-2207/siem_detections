@@ -100,6 +100,16 @@ event_rules:
     - BB:DAC:cookie_subject_conflict:use
     exclude: []
   response: record_match
+- name: DAC:cookie_subject_conflict:terminal_use
+  test:
+    function: matches
+    match: BB:DAC:cookie_subject_conflict:use
+  response:
+    forward_original_to: <APPROVED_INTERNAL_DESTINATION>
+    terminal_role: use
+    minimum_delay_seconds: 0
+    discovery: python translations/cre.py cookie_subject_conflict use --since START_EPOCH --domain DOMAIN_ID --watermark END_EPOCH
+    query: python translations/cre.py cookie_subject_conflict use --decision --domain DOMAIN_ID --watermark END_EPOCH < terminal.json
 replay_reason:
 - Latest-issuer lookup cannot reconstruct repeated issues. Compare all earlier issuers.
 collector: qradar-aql/identity-saas/cookie_subject_conflict.aql

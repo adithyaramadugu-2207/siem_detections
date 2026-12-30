@@ -15,7 +15,7 @@ Use [native.csv](native.csv) to choose a query by family and target. Paths are r
 
 ### QRadar CRE
 
-Use the [29 Rule Wizard worksheets](qradar-cre/README.md) for the [families without AQL snapshots](cre.csv). The native.csv mode describes the query engine only. Its CRE recipe column links to the corresponding configuration. Twelve families use sequences, eight use [native counters](qradar-cre/README.md#counter-deployment) and nine retain replay with [scoped Ariel evidence searches](qradar-cre/README.md#render-a-scoped-ariel-search). Enable the optional --cre projections and verify same-event rule dependencies before using the counter designs. These are manual configuration instructions, not import packages. Keep replay for event-time fidelity.
+Use the [29 Rule Wizard worksheets](qradar-cre/README.md) for the [families without AQL snapshots](cre.csv). The native.csv mode describes the query engine only. Its CRE recipe column links to the corresponding configuration. Twelve families use sequences, eight use [native counters](qradar-cre/README.md#counter-deployment) and nine use [CRE with Ariel discovery and decision searches](qradar-cre/README.md#cre-and-ariel-decision-workflow). The confirm label identifies these hybrid paths. Replay remains available for all 29. Enable the optional --cre projections and verify same-event rule dependencies before using the counter designs. These are manual configuration instructions, not import packages. Keep replay for event-time fidelity.
 
 ### Deployment
 

@@ -67,6 +67,16 @@ event_rules:
     reference_set: DAC_citrix_netscaler_auth_bypass_recent_idp_feed
   response: check_feed
   capture_on_match: *id001
+- name: DAC:citrix_netscaler_auth_bypass:terminal_ns
+  test:
+    function: matches
+    match: BB:DAC:citrix_netscaler_auth_bypass:ns
+  response:
+    forward_original_to: <APPROVED_INTERNAL_DESTINATION>
+    terminal_role: ns
+    minimum_delay_seconds: 900
+    discovery: python translations/cre.py citrix_netscaler_auth_bypass ns --since START_EPOCH --domain DOMAIN_ID --watermark END_EPOCH
+    query: python translations/cre.py citrix_netscaler_auth_bypass ns --decision --domain DOMAIN_ID --watermark END_EPOCH < terminal.json
 replay_reason:
 - Reference expiry follows receipt time. Require a complete feed and confirm at the event-time watermark.
 collector: qradar-aql/vpn-remote-access/citrix_netscaler_auth_bypass.aql

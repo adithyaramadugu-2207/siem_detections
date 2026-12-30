@@ -67,6 +67,16 @@ event_rules:
     reference_set: DAC_sonicwall_login_without_preceding_idp_login_recent_idp_feed
   response: check_feed
   capture_on_match: *id001
+- name: DAC:sonicwall_login_without_preceding_idp_login:terminal_vpn
+  test:
+    function: matches
+    match: BB:DAC:sonicwall_login_without_preceding_idp_login:vpn
+  response:
+    forward_original_to: <APPROVED_INTERNAL_DESTINATION>
+    terminal_role: vpn
+    minimum_delay_seconds: 900
+    discovery: python translations/cre.py sonicwall_login_without_preceding_idp_login vpn --since START_EPOCH --domain DOMAIN_ID --watermark END_EPOCH
+    query: python translations/cre.py sonicwall_login_without_preceding_idp_login vpn --decision --domain DOMAIN_ID --watermark END_EPOCH < terminal.json
 replay_reason:
 - Reference expiry follows receipt time. Require a complete feed and confirm at the event-time watermark.
 collector: qradar-aql/vpn-remote-access/sonicwall_login_without_preceding_idp_login.aql

@@ -145,9 +145,17 @@ for entry in entries:
     if engine.extra:
         assert spec['evidence_by_role'] == {engine.names[0]: ['d_principal_ip']}
     if spec['mode'] == 'confirm':
-        assert spec['ariel_by_terminal_role']
+        terminals = {r['response']['terminal_role']: r for r in spec['event_rules']
+                     if isinstance(r['response'], dict) and 'terminal_role' in r['response']}
+        assert terminals.keys() == spec['ariel_by_terminal_role'].keys()
+        for role, rule in terminals.items():
+            assert rule['test'] == {'function': 'matches', 'match': blocks[role]['name']}
+            assert rule['response']['minimum_delay_seconds'] == (engine.span if engine.absent else 0)
+            assert f"{key} {role} --since" in rule['response']['discovery']
+            assert f"{key} {role} --decision" in rule['response']['query']
         if engine.extra and not engine.absent:
-            assert spec['event_rules'][-1]['response']['value_property'] == 'd_principal_ip'
+            assert any(r['response'].get('value_property') == 'd_principal_ip'
+                       for r in spec['event_rules'] if isinstance(r['response'], dict))
         if key == 'cookie_subject_conflict':
             writer, reader = spec['event_rules'][3:5]
             assert writer['response']['add_to_reference_map'] in reader['test']['aql_filter']
@@ -197,7 +205,7 @@ for entry in entries:
         assert all(rule['test']['at_least'] == count for rule in spec['event_rules'])
     if engine.absent:
         assert spec['readiness']['grace_minutes'] * 60 == engine.span
-        seed, lookup, observe, quiet = spec['event_rules']
+        seed, lookup, observe, quiet = spec['event_rules'][:4]
         assert observe['response']['add_to_reference_set'] == quiet['test']['reference_set']
         assert observe['response']['property'] == quiet['test']['property'] in derived
         assert quiet['response'] == 'check_feed'
@@ -256,8 +264,74 @@ from cre import project_value
 assert project_value({TIME: 86399}, '@hour') == '23'
 assert project_value({TIME: 86399}, '@minute') == '59'
 assert project_value({TIME: 86400}, '@hour') == '0'
+def run_decision(query, events):
+    """Run the emitted aggregates offline. Translate only the AQL-specific syntax."""
+    import sqlite3
+    db = sqlite3.connect(':memory:')
+    db.create_function('regexp', 2, lambda pat, value: value is not None and
+                       int(re.fullmatch(pat, str(value)) is not None))
+    body = re.sub(r"START '[^']+' STOP '[^']+'", '', query)
+    body = body.replace(" IMATCHES '", " REGEXP '(?i)").replace(' MATCHES ', ' REGEXP ')
+    body = re.sub(r'\bIF ', 'CASE WHEN ', body)
+    body = re.sub(r' ELSE (\d+)\)', r' ELSE \1 END)', body)
+    fields = sorted(set(re.findall(r'"(d_\w+)"', query)))
+    numeric = {r['Projected property'] for r in read('fields.csv') if r['QRadar type'] == 'numeric'}
+    types = [name + (' INTEGER' if name in numeric else ' TEXT') for name in fields]
+    db.execute('CREATE TABLE events(domainid INTEGER, starttime INTEGER, ' + ', '.join(types) + ')')
+    try:
+        for domain, event in events:
+            row = normalize('udm.normalized', event, set(event))
+            values = [domain, event[TIME]*1000, *(row.get(f) for f in fields)]
+            db.execute('INSERT INTO events VALUES (' + ','.join('?' for _ in values) + ')', values)
+        return db.execute(body).fetchall()
+    finally:
+        db.close()
+
+
+def decision_cases(engine, action, query, terminal, other):
+    end = terminal[TIME]
+    start = end - engine.span
+    def check(records, expected):
+        result = run_decision(query, [(7, terminal)] + [(7, r) for r in records])
+        assert bool(result) == expected, (engine.key, action, result, expected)
+        assert not run_decision(query, [(8, terminal)] + [(7, r) for r in records])
+        assert not run_decision(query, [(7, {**terminal, ID: 'wrong'})] + [(7, r) for r in records])
+        return result
+
+    if action == 'missing_idp':
+        idp = {**terminal, ID: 'idp', TIME: start, 'metadata.product_name': 'Okta'}
+        check([], True)
+        check([idp], False)
+        check([{**idp, TIME: end}], False)
+        check([{**idp, TIME: start - 1}, {**idp, TIME: end + 1}], True)
+        check([{**idp, 'principal.user.userid': 'bob'}], True)
+        assert run_decision(query, [(7, terminal), (8, idp)])
+    elif action == 'prior_pair':
+        initial = {**terminal, ID: 'before', TIME: start, 'ref.defender_active_required_hosts': True}
+        ui = {ID: 'ui', TIME: start + 1, 'principal.hostname': 'server',
+              'ref.desktop_state_collectors': True, 'ref.defender_ui_protected_readings': True}
+        check([initial, ui], True)
+        for second in (start, end):
+            check([initial, {**ui, TIME: second}], False)
+        check([{**initial, TIME: start-1}, ui], False)
+    elif action == 'other_issuer':
+        issue = {ID: 'issue', TIME: start, 'target.user.userid': 'bob', 'target.application': 'portal',
+                 'network.session_id': 'cookie', 'ref.cookie_issuers': True, 'ref.successful_cookie_issuance': True}
+        check([issue, {**issue, ID: 'second', TIME: end-1, 'target.user.userid': 'alice'}], True)
+        for change in ({TIME: end}, {'target.user.userid': 'alice'}, {'network.session_id': 'other'}):
+            check([{**issue, **change}], False)
+    else:
+        earlier = {**other, ID: 'previous', TIME: start}
+        check([earlier], True)
+        check([{**earlier, TIME: start-1}], False)
+        check([{**earlier, 'target.hostname': 'other', 'principal.hostname': 'other'}], False)
+        if action == 'request_sources':
+            second = {**earlier, ID: 'second', 'principal.ip': '192.0.2.2'}
+            assert set(check([earlier, second], True)) == {('192.0.2.1', 1), ('192.0.2.2', 1)}
+
+
 def check_evidence():
-    from cre import evidence, project_value
+    from cre import evidence, project_value, terminal_search
     assert project_value({'target.application': 'a:b', 'network.session_id': 'c'}, '@session') != (
         project_value({'target.application': 'a', 'network.session_id': 'b:c'}, '@session'))
     end = 1700000000
@@ -268,6 +342,7 @@ def check_evidence():
         name = item['Family']
         engine = Native(name, load(rows[name]), 'aql')
         spec = yaml.safe_load((ROOT / item['Recipe']).read_text(encoding='utf8'))
+        cases = {}
         for role, action in spec['ariel_by_terminal_role'].items():
             actions[action] += 1
             i = engine.idx(role)
@@ -297,6 +372,10 @@ def check_evidence():
                 record.update({'ref.defender_runtime_probes': True, 'ref.defender_inactive_readings': True})
             cutoff = end + (engine.span if engine.absent else 0)
             query = evidence(engine, role, tag, record, 7, cutoff)
+            scan = terminal_search(engine, role, 7, end, cutoff)
+            assert len(run_decision(scan, [(7, record), (8, record), (7, {**record, TIME: end+1})])) == 1
+            decision = evidence(engine, role, tag, record, 7, cutoff, decision=True)
+            cases[action] = decision, record
             upper = end if action in ('other_issuer', 'prior_pair') else end + 1
             assert 'WHERE domainid = 7' in query and 'START ' in query and 'STOP ' in query
             assert f'starttime >= {(end-engine.span)*1000}' in query
@@ -315,6 +394,9 @@ def check_evidence():
                 except ValueError:
                     continue
                 raise AssertionError(name)
+        for action, (decision, terminal) in cases.items():
+            other = next((e for a, (_, e) in cases.items() if a != action), None)
+            decision_cases(engine, action, decision, terminal, other)
     assert actions == {'prior_change': 3, 'request_sources': 3, 'other_issuer': 1,
                        'prior_pair': 1, 'missing_idp': 4}
 

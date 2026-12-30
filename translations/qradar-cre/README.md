@@ -6,7 +6,7 @@ The [CRE inventory](../cre.csv) contains the 29 families without standalone Arie
 | --- | ---: | --- |
 | sequence | 12 | Ten ordered sequences and two pairs with both arrival directions. Test receipt-time behavior before enabling alerts. |
 | counter | 8 | Independent distinct-value counters evaluated on the same event. Verify your console supports sustained counter matches. |
-| confirm | 11 | CRE produces investigation leads. Replay the original collector independently for final decisions. |
+| confirm | 9 | Use 12 CRE closing-event rules and scoped Ariel decision searches. Preserve the independent replay path. |
 
 ## Prepare telemetry
 
@@ -71,6 +71,25 @@ The nine remaining families keep their original collector and finish command. Ne
 | Cookie subject conflict | Record the issue subject in a domain-specific reference map keyed by application and session. Apply the added AQL filter on use. Route check_issuer to investigation. | A single-value map can overwrite an earlier issuer. Search all earlier issues with a subject different from the accepted use. |
 
 In the Rule Wizard, create the [reference collections and responses](https://www.ibm.com/docs/en/qradar-on-cloud?topic=cr-configuring-rule-response-add-data-reference-data-collection) named in each worksheet. Use string keys and values with exact case, TTL from last sighting and isolated domains. For the cookie worksheet, @session is a compact JSON array of application and session ID, in that order. Do not truncate keys. Treat session identifiers as sensitive. Match the named use block **and** the event rule's aql_filter. The domain-aware REFERENCEMAP lookup requires a console supporting this function in CRE filters. Keep the original sequence and replay if any optional enrichment is unavailable. The readiness and capture fields describe operator checks.
+
+### CRE and Ariel decision workflow
+
+The nine families use 12 closing-event paths. AD CS, ServiceNow and web administration have two paths each because either role can arrive last. The four IdP checks, cookie conflict and Defender UI each have one. All 12 are **hybrid** paths. CRE identifies eligible events and Ariel evaluates their history. The console does not run these Python commands automatically.
+
+1. Read ariel_by_terminal_role in the worksheet. For each role, use the discovery command to print an Ariel search. Run it in Log Activity with a UTC console and export each original d_source and d_body pair. This independent scan includes eligible records even when no sequence fired. Check pagination and truncation. Deduplicate retries by trusted domain, family, role and stable ID.
+2. Optional live intake uses the new terminal event rules. They match the named building block without waiting for other rules. Configure [Send to Forwarding Destinations](https://www.ibm.com/docs/en/qsip/7.5.0?topic=systems-using-custom-rules-rule-responses-forward-data) only for an approved internal destination that preserves the original envelope and trusted domain. Otherwise leave forwarding disabled and use local discovery. Never forward alerts back into the source feed.
+3. Run the query command for each terminal record and execute the resulting AQL. Use the original domain from a trusted source and an independently verified completeness watermark. Scan start is inclusive. IdP searches stop one full grace interval before the watermark. Retry with overlap after delayed ingestion. Do not use the local clock as proof of completeness.
+4. A decision row requires the original terminal ID, timestamp, role and grouping values in the same domain. Missing IdP queries require a matching login and zero corresponding IdP successes. A missing login cannot produce a positive. Request-ending queries require a prior change, including the same second. Change-ending queries return each initiating IP, using a [one-column subquery](https://www.ibm.com/docs/en/qradar-on-cloud?topic=language-aql-subquery) for the terminal domain. Cookie checks exclude same-second issues. Defender requires earliest inactive < latest UI < final reading inside one window.
+5. Use [HAVING](https://www.ibm.com/docs/en/qradar-on-cloud?topic=structure-having-clause) queries in interactive Ariel searches, not scheduled time-series reports. Run the original reducer independently until the target console has demonstrated parity. Use replay if input completeness, domain isolation, query execution or result integrity is uncertain. Keep the terminal alongside each decision for attribution. Empty or failed searches must never establish absence.
+
+Example for a login at epoch 1700000000 in domain 7 with a verified 15-minute grace period. The first command discovers eligible logins. Save one original envelope as login.json before the second command.
+
+```sh
+python translations/cre.py vpn_login_without_correlated_idp_mfa vpn --since 1699999400 --domain 7 --watermark 1700000900
+python translations/cre.py vpn_login_without_correlated_idp_mfa vpn --decision --domain 7 --watermark 1700000900 < login.json
+```
+
+The regression suite executes translated query logic against offline SQLite fixtures. It checks boundaries, wrong domains, missing terminals, multiple request IPs and positive and negative records. It does not compile AQL on a QRadar console.
 
 ### Render a scoped Ariel search
 

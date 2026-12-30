@@ -65,6 +65,16 @@ event_rules:
     - DAC:defender_ui_conflict:before_state_then_after_state
     exclude: []
   response: record_match
+- name: DAC:defender_ui_conflict:terminal_after_state
+  test:
+    function: matches
+    match: BB:DAC:defender_ui_conflict:after_state
+  response:
+    forward_original_to: <APPROVED_INTERNAL_DESTINATION>
+    terminal_role: after_state
+    minimum_delay_seconds: 0
+    discovery: python translations/cre.py defender_ui_conflict after_state --since START_EPOCH --domain DOMAIN_ID --watermark END_EPOCH
+    query: python translations/cre.py defender_ui_conflict after_state --decision --domain DOMAIN_ID --watermark END_EPOCH < terminal.json
 replay_reason:
 - Check all three readings share one window. Chained timers may reuse an expired first reading.
 collector: qradar-aql/endpoint-alerts/defender_ui_conflict.aql

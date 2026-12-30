@@ -258,6 +258,15 @@ def recipe(row, engine, fallback):
     if engine.absent:
         settings['readiness'] = dict(minimum_feed_history_minutes=minutes, grace_minutes=minutes,
                                      suppress_during_feed_gap=True)
+    if limits:
+        for role in settings['ariel_by_terminal_role']:
+            add('terminal_' + role, dict(function='matches', match=blocks[role]['name']),
+                dict(forward_original_to='<APPROVED_INTERNAL_DESTINATION>', terminal_role=role,
+                     minimum_delay_seconds=engine.span if engine.absent else 0,
+                     discovery=f'python translations/cre.py {key} {role} --since START_EPOCH '
+                               '--domain DOMAIN_ID --watermark END_EPOCH',
+                     query=f'python translations/cre.py {key} {role} --decision --domain DOMAIN_ID '
+                           '--watermark END_EPOCH < terminal.json'))
     path = BASE / row['Category'] / (key + '.yaml')
     return path, dict(family=key, description=row['Signal'], attack=mapping(row),
                       scope='Global', enabled=False, mode=mode, window=plan['window'],
@@ -285,7 +294,7 @@ def evidence_plan(engine):
     return {}
 
 
-def evidence(engine, trigger, tag, event, domain, watermark):
+def evidence(engine, trigger, tag, event, domain, watermark, *, decision=False):
     """Return a read-only Ariel search for one verified closing event, UTC console."""
     from datetime import datetime, timezone
     from events import TIME, ID
@@ -333,8 +342,63 @@ def evidence(engine, trigger, tag, event, domain, watermark):
         select = (f'MIN(IF {first} THEN starttime ELSE {end*1000}) AS earliest_inactive, '
                   f'MAX(IF {ui} THEN starttime ELSE 0) AS latest_ui')
     constraints.append(predicate)
+    if decision:
+        # Bind the forwarded record to the original Ariel row, including the keys
+        # that determine attribution. Never infer absence from an empty result.
+        anchor = [f'starttime = {end*1000}', engine.pred[index],
+                  engine.f.field(ID) + ' = ' + literal(event[ID])]
+        identity = list(fields[index]) + engine.p.get('partition', {}).get(trigger, [])
+        if action == 'other_issuer':
+            identity.append('target.user.userid')
+        for name in identity:
+            anchor.append(engine.f.field(name) + ' = ' + literal(event.get(name)))
+        terminal = '(' + ' AND '.join(anchor) + ')'
+        period = f"START '{date(start-1)}' STOP '{date(end+2)}'"
+        history = '(' + ' AND '.join(constraints[1:]) + ')'
+        scope = constraints[0]
+        if action == 'request_sources':
+            # The subquery can return only the requested domain. Keep the outer
+            # group on the request IP, not the host-change source address.
+            return (f'SELECT {select}\nFROM events\nWHERE {scope} AND {history}\n'
+                    f'  AND domainid IN (SELECT domainid FROM events WHERE {scope} AND {terminal} '
+                    f'GROUP BY domainid {period}){suffix}\n{period}')
+        metrics = [f'SUM(IF {terminal} THEN 1 ELSE 0) AS terminal_count']
+        tests = ['terminal_count = 1']
+        if action == 'prior_pair':
+            first, ui = engine.pred[:2]
+            metrics.extend([
+                f'MIN(IF (starttime < {end*1000} AND {first}) THEN starttime ELSE {end*1000}) AS earliest_inactive',
+                f'MAX(IF (starttime < {end*1000} AND {ui}) THEN starttime ELSE 0) AS latest_ui'])
+            tests.append('earliest_inactive < latest_ui')
+        else:
+            metrics.append(f'SUM(IF {history} THEN 1 ELSE 0) AS evidence_count')
+            tests.append('evidence_count = 0' if engine.absent else 'evidence_count > 0')
+        group = 'domainid'
+        # An absent IdP record has no login-side IP, so retain the terminal
+        # record externally instead of grouping the IdP rows by that IP.
+        return ('SELECT ' + group + ',\n  ' + ',\n  '.join(metrics) +
+                f'\nFROM events\nWHERE {scope} AND ({terminal} OR {history})' +
+                '\nGROUP BY ' + group + '\nHAVING ' + ' AND '.join(tests) + '\n' + period)
     return ('SELECT ' + select + '\nFROM events\nWHERE ' + '\n  AND '.join(constraints) + suffix +
             f"\nSTART '{date(start-1)}' STOP '{date(upper+1)}'")
+
+
+def terminal_search(engine, role, domain, since, watermark):
+    """Discover all eligible closing records even when no CRE alert fired."""
+    from datetime import datetime, timezone
+    if role not in evidence_plan(engine) or type(domain) is not int or domain < 0:
+        raise ValueError('Invalid terminal role or domain')
+    if type(since) is not int or type(watermark) is not int:
+        raise ValueError('Integer epoch seconds required')
+    through = watermark - (engine.span if engine.absent else 0)
+    if since < 1 or through < since:
+        raise ValueError('No complete interval available')
+    def date(second):
+        return datetime.fromtimestamp(second, timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
+    return ('SELECT starttime, domainid, "d_source", "d_body"\nFROM events\n'
+            f'WHERE domainid = {domain} AND starttime >= {since*1000} AND starttime < {(through+1)*1000}\n'
+            f'  AND {engine.pred[engine.idx(role)]}\n'
+            f"START '{date(since-1)}' STOP '{date(through+2)}'")
 
 
 def main():
@@ -346,6 +410,10 @@ def main():
     parser = argparse.ArgumentParser(description='Render one QRadar evidence search from a terminal JSON envelope.')
     parser.add_argument('family')
     parser.add_argument('role')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--since', type=int, help='Render terminal discovery from this inclusive epoch second')
+    mode.add_argument('--decision', action='store_true',
+                        help='Require the original terminal record and return only qualifying Ariel groups')
     parser.add_argument('--domain', required=True, type=int)
     parser.add_argument('--watermark', required=True, type=int)
     args = parser.parse_args()
@@ -353,7 +421,10 @@ def main():
     if args.role not in evidence_plan(engine):
         parser.error('No evidence search for this family and role')
     try:
-        print(evidence(engine, args.role, *unpack(json.load(sys.stdin)), args.domain, args.watermark))
+        if args.since is not None:
+            print(terminal_search(engine, args.role, args.domain, args.since, args.watermark))
+            return
+        print(evidence(engine, args.role, *unpack(json.load(sys.stdin)), args.domain, args.watermark, decision=args.decision))
     except (KeyError, TypeError, ValueError, OverflowError, OSError) as error:
         parser.error(str(error))
 

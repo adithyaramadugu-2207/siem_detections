@@ -60,6 +60,26 @@ event_rules:
     expire_from: last_seen
     scope: domain
   capture_on_match: *id001
+- name: DAC:web_admin_or_api_request_with_host_change:terminal_http
+  test:
+    function: matches
+    match: BB:DAC:web_admin_or_api_request_with_host_change:http
+  response:
+    forward_original_to: <APPROVED_INTERNAL_DESTINATION>
+    terminal_role: http
+    minimum_delay_seconds: 0
+    discovery: python translations/cre.py web_admin_or_api_request_with_host_change http --since START_EPOCH --domain DOMAIN_ID --watermark END_EPOCH
+    query: python translations/cre.py web_admin_or_api_request_with_host_change http --decision --domain DOMAIN_ID --watermark END_EPOCH < terminal.json
+- name: DAC:web_admin_or_api_request_with_host_change:terminal_adm
+  test:
+    function: matches
+    match: BB:DAC:web_admin_or_api_request_with_host_change:adm
+  response:
+    forward_original_to: <APPROVED_INTERNAL_DESTINATION>
+    terminal_role: adm
+    minimum_delay_seconds: 0
+    discovery: python translations/cre.py web_admin_or_api_request_with_host_change adm --since START_EPOCH --domain DOMAIN_ID --watermark END_EPOCH
+    query: python translations/cre.py web_admin_or_api_request_with_host_change adm --decision --domain DOMAIN_ID --watermark END_EPOCH < terminal.json
 replay_reason:
 - Retain the request-side partition when reporting each correlated source.
 collector: qradar-aql/waf-load-balancer/web_admin_or_api_request_with_host_change.aql
