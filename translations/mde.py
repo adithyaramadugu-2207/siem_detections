@@ -7,6 +7,7 @@ TABLES = {
     'PROCESS_LAUNCH': ('DeviceProcessEvents', 'ProcessCreated'),
     'FILE_CREATION': ('DeviceFileEvents', 'FileCreated'),
     'FILE_MODIFICATION': ('DeviceFileEvents', 'FileModified'),
+    'FILE_DELETION': ('DeviceFileEvents', 'FileDeleted'),
     'FILE_MOVE': ('DeviceFileEvents', 'FileRenamed'),
     'NETWORK_CONNECTION': ('DeviceNetworkEvents', 'ConnectionSuccess', 'ConnectionFailed'),
     'REGISTRY_MODIFICATION': ('DeviceRegistryEvents', 'RegistryValueSet', 'RegistryKeyCreated'),
@@ -46,12 +47,19 @@ def branch(kind, doc):
         'target.process.file.full_path': path('') if target else None,
         'target.process.command_line': 'ProcessCommandLine' if proc else None,
         'target.user.userid': 'AccountName' if proc else None,
+        'src.file.full_path': path('Previous') if kind == 'FILE_MOVE' else None,
         'target.file.full_path': path('') if table == 'DeviceFileEvents' else None,
         'target.registry.registry_key': 'RegistryKey' if table == 'DeviceRegistryEvents' else None,
         'target.ip': 'RemoteIP' if table == 'DeviceNetworkEvents' else None,
         'target.port': 'RemotePort' if table == 'DeviceNetworkEvents' else None,
         'Image': path(''), 'ParentImage': path('InitiatingProcess'), 'CommandLine': 'ProcessCommandLine',
     }
+
+    if doc.get('name', '').startswith('windows_defender_bluehammer_redsun_lpe_'):
+        if proc:
+            columns['target.user.userid'] = 'iif(AccountSid == "S-1-5-18", "SYSTEM", AccountName)'
+        else:
+            columns['principal.user.userid'] = 'iif(InitiatingProcessAccountSid == "S-1-5-18", "SYSTEM", InitiatingProcessAccountName)'
 
     def atom(field, mode, value):
         if field == 'metadata.event_type':
@@ -119,6 +127,10 @@ def render(key, docs):
                  ', Prior=Timestamp) on DeviceId' + who + '\n| where Prior <= Timestamp and Prior > Timestamp - ' +
                  corr['timespan'] + '\n| summarize Attempts=count() by Timestamp, DeviceId, DeviceName, ReportId' +
                  who + '\n| where Attempts >= ' + str(corr['condition']['gte']))
+    elif key == 'windows_defender_bluehammer_redsun_lpe':
+        files = 'union ' + ',\n'.join('(' + x + ')' for x in branches[:-1])
+        query = ('let writes = ' + files + '\n| project DeviceId, WriteTime=Timestamp, WrittenFile=FileName;\n' +
+                 branches[-1] + '\n| join kind=inner (writes) on DeviceId\n| where abs(Timestamp - WriteTime) < 5m')
     elif key == 'windows_blf_write_and_system_shell':
         query = ('let writes = ' + branches[0] + '\n| project DeviceId, WriteTime=Timestamp, FileName;\n' +
                  branches[1] + '\n| join kind=inner (writes) on DeviceId\n| where abs(Timestamp - WriteTime) < 5m')

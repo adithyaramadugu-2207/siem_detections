@@ -1,20 +1,9 @@
-// Description: Detects non-SYSTEM file/symlink activity in Windows Defender paths correlated with SYSTEM shell execution (CVE-2026-33825, CVE-2026-41091).
-// CVE: CVE-2026-33825, CVE-2026-41091
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-33825
-// MITRE ATT&CK: T1068, T1562
-// Severity: CRITICAL
-
-// Parser Dependency: MDE DeviceFileEvents + DeviceProcessEvents (or Sysmon Event table) [TENANT-DEPENDENT]
-let file_events = DeviceFileEvents
-| where FolderPath has @"\ProgramData\Microsoft\Windows Defender\" or PreviousFolderPath has @"\ProgramData\Microsoft\Windows Defender\"
-| where not(InitiatingProcessAccountName =~ "SYSTEM")
-| where not(InitiatingProcessFileName in~ ("MsMpEng.exe", "MpCmdRun.exe", "TrustedInstaller.exe", "TiWorker.exe"))
-| project FileTime = TimeGenerated, DeviceName, FilePath = strcat(FolderPath, @"\", FileName), ActorProc = InitiatingProcessFileName;
-let sys_events = DeviceProcessEvents
-| where AccountName =~ "SYSTEM"
-| where FileName in~ ("cmd.exe", "powershell.exe", "pwsh.exe", "rundll32.exe")
-| project SysTime = TimeGenerated, DeviceName, SysCmd = ProcessCommandLine, SysProc = FileName;
-file_events
-| join kind=inner (sys_events) on DeviceName
-| where abs(datetime_diff('minute', SysTime, FileTime)) <= 5
-| summarize FilePaths = make_set(FilePath), SysCmds = make_set(SysCmd) by DeviceName, bin(FileTime, 5m)
+// Description: Non-SYSTEM file activity under Windows Defender and a SYSTEM shell or loader on one host.
+// Correlation required: file and sys on distinct event IDs, any order, per principal.hostname in 5m (start excluded, end included).
+// MITRE ATT&CK: T1068 Exploitation for Privilege Escalation (Partial)
+// Run events.py finish windows_defender_bluehammer_redsun_lpe
+// Family: windows_defender_bluehammer_redsun_lpe
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and (((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^FILE_CREATION$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^FILE_MOVE$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^FILE_MODIFICATION$")) or (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^FILE_DELETION$"))) and (isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @".+"))) and ((isnotempty(tostring(evt["target.file.full_path"])) and (tostring(evt["target.file.full_path"]) matches regex @"(?i)\\ProgramData\\Microsoft\\Windows Defender\\")) or ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^FILE_MOVE$")) and (isnotempty(tostring(evt["src.file.full_path"])) and (tostring(evt["src.file.full_path"]) matches regex @"(?i)\\ProgramData\\Microsoft\\Windows Defender\\")))) and not((isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @"(?i)(^|\\)(SYSTEM|S-1-5-18)$"))) and not((isnotempty(tostring(evt["principal.process.file.full_path"])) and (tostring(evt["principal.process.file.full_path"]) matches regex @"(?i)(^|[\\/])(MsMpEng|MpCmdRun|TrustedInstaller|TiWorker)\.exe$"))))) or (SourceKey == "udm.normalized" and (((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^PROCESS_LAUNCH$")) and (isnotempty(tostring(evt["target.process.file.full_path"])) and (tostring(evt["target.process.file.full_path"]) matches regex @"(?i)(^|[\\/])(cmd|powershell|pwsh|rundll32)\.exe$"))) and ((isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @"(?i)(^|\\)(SYSTEM|S-1-5-18)$")) or (not((isnotempty(tostring(evt["target.user.userid"])) and (tostring(evt["target.user.userid"]) matches regex @".+"))) and (isnotempty(tostring(evt["principal.user.userid"])) and (tostring(evt["principal.user.userid"]) matches regex @"(?i)(^|\\)(SYSTEM|S-1-5-18)$")))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

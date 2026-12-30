@@ -1,8 +1,14 @@
-// Description: Detects PostgreSQL or FortiClient EMS/IIS server processes spawning command/script interpreters (CVE-2026-21643).
+// Description: PostgreSQL, FortiClient EMS or IIS launches a shell, script host or Windows utility.
 // CVE: CVE-2026-21643
+// MITRE ATT&CK: T1059
+// Technique scope: Command and Scripting Interpreter (Partial)
+// Enterprise visibility: Partial
+// Rule name: PostgreSQL, FortiClient EMS or IIS launches a shell, script host or Windows utility
+// Prerequisites: sentinelone-dv | Windows process creation with parent and child image paths on application servers
+// Related YARA-L rule: fortinet_forticlient_ems_sqli_rce
+// Severity: HIGH
 // Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-21643
-// MITRE ATT&CK: T1190, T1552, T1059
-// Severity: CRITICAL
+// False positives: Compare parent path and child arguments with signed deployment, maintenance and backup jobs.
 
 ObjectType = "Process" AND EventType = "Process Creation"
 AND (SrcProcName In ("postgres.exe", "FcmService.exe", "w3wp.exe") OR SrcProcName RegExp "(?i)^FortiClient.*EMS\.exe$")

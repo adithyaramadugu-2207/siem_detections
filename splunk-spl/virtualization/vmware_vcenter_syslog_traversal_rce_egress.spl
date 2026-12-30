@@ -1,17 +1,6 @@
-// Description: Detects VMware vCenter Syslog directory traversal or shell anomalies followed by unexpected outbound egress (CVE-2026-59310).
-// CVE: CVE-2026-59310
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-59310
-// MITRE ATT&CK: T1190, T1059, T1486
-// Severity: CRITICAL
-
-`comment("Requires VMware vCenter syslog + Management Firewall/NetFlow [TENANT-DEPENDENT]")`
-(index=* (sourcetype="vmware*" OR vendor="VMware" OR vendor="Broadcom") ("..\\" OR "../" OR "%2e%2e" OR "rsyslog" OR "/bin/sh" OR "python"))
-OR
-(index=* (sourcetype="*firewall*" OR sourcetype="*netflow*" OR tag="network") direction="outbound" NOT (dest_port IN (53, 123, 443, 514)))
-| eval vc_ip=coalesce(src_ip, src, host_ip)
-| eval is_vc=if(match(coalesce(sourcetype, vendor, product, ""), "(?i)vmware|broadcom|vcenter") AND match(_raw, "(?i)(syslog.*(\\.\\.|%2e%2e)|rsyslog.*error|/bin/sh|python.*-c)"), 1, 0)
-| eval is_net=if(match(coalesce(direction, action, ""), "(?i)outbound") AND isnotnull(dest_port) AND NOT (dest_port IN (53, 123, 443, 514)), 1, 0)
-| where is_vc=1 OR is_net=1
-| bin _time span=20m
-| stats max(is_vc) as has_vc, max(is_net) as has_net, values(dest_ip) as dest_ips, values(dest_port) as dest_ports by vc_ip, _time
-| where has_vc=1 AND has_net=1
+index=detections sourcetype=dac:normalized
+``` Description: vCenter syslog traversal or shell markers and outbound traffic. ```
+``` Correlation required: vc and net on distinct event IDs, any order, per principal.ip in 20m (start excluded, end included). ```
+``` MITRE ATT&CK: T1190 Exploit Public-Facing Application | T1059 Command and Scripting Interpreter (Partial) ```
+| where ((d_source="udm.normalized" AND ((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_vendor_name) AND match(d_metadata_vendor_name, "(?i)VMware|Broadcom")) AND (isnotnull(d_metadata_product_name) AND match(d_metadata_product_name, "(?i)vCenter")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)(syslog.*(\\.\\.|%2e%2e)|\\.\\./|%2e%2e|rsyslog.*error|/bin/sh|python.*-c)")))) OR (d_source="udm.normalized" AND (((isnotnull(d_principal_ip) AND match(d_principal_ip, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_CONNECTION$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^OUTBOUND$")) AND (isnotnull(d_target_port) AND tonumber(d_target_port) > 0)) AND NOT (((isnotnull(d_target_port) AND tonumber(d_target_port) = 53) OR (isnotnull(d_target_port) AND tonumber(d_target_port) = 123) OR (isnotnull(d_target_port) AND tonumber(d_target_port) = 443) OR (isnotnull(d_target_port) AND tonumber(d_target_port) = 514))))))
+| table _time d_source d_body

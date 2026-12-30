@@ -1,11 +1,6 @@
-// Description: Detects PostgreSQL or FortiClient EMS/IIS server processes spawning command/script interpreters (CVE-2026-21643).
-// CVE: CVE-2026-21643
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-21643
-// MITRE ATT&CK: T1190, T1552, T1059
-// Severity: CRITICAL
-
+// Description: PostgreSQL, FortiClient EMS or IIS launches a shell, script host or Windows utility.
+// MITRE ATT&CK: T1059 Command and Scripting Interpreter (Partial)
+// Family: fortinet_forticlient_ems_sqli_rce
 DeviceProcessEvents
-| where ActionType == "ProcessCreated"
-| where InitiatingProcessFileName matches regex @"(?i)^(postgres|FcmService|FortiClient.*EMS|w3wp)\.exe$"
-| where FileName in~ ("cmd.exe", "powershell.exe", "pwsh.exe", "wscript.exe", "cscript.exe", "rundll32.exe", "certutil.exe")
-| project Timestamp, DeviceId, DeviceName, AccountName, InitiatingProcessFileName, FileName, ProcessCommandLine
+| where ActionType in ("ProcessCreated")
+| where (isnotempty(DeviceName) and (iif(InitiatingProcessFolderPath endswith InitiatingProcessFileName, InitiatingProcessFolderPath, strcat(InitiatingProcessFolderPath, iif(InitiatingProcessFolderPath startswith "/", "/", "\\"), InitiatingProcessFileName)) matches regex @"(?i)(^|[\\/])(postgres|FcmService|FortiClient[^\\/]*EMS|w3wp)\.exe$") and (iif(FolderPath endswith FileName, FolderPath, strcat(FolderPath, iif(FolderPath startswith "/", "/", "\\"), FileName)) matches regex @"(?i)(^|[\\/])(cmd|powershell|pwsh|wscript|cscript|rundll32|certutil)\.exe$"))

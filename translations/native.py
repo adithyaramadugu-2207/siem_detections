@@ -360,7 +360,7 @@ class Native:
         if self.many and keys[0] != keys[1]:
             # These inputs have mutually exclusive UDM event types.
             if self.key not in {
-                'barracuda_esg_cmd_injection', 'cisco_expressway_event_with_outbound_connection',
+                'rocket_rte_web_open_proxy_pivot', 'barracuda_esg_cmd_injection', 'cisco_expressway_event_with_outbound_connection',
                 'cisco_fmc_auth_bypass_rce', 'fortimail_path_traversal_null_byte_file_write',
                 'geoserver_url_markers_with_outbound_connection', 'ivanti_connect_secure_chain',
                 'ivanti_sentry_cmd_injection_outbound_egress', 'juniper_session_smart_cmd_injection_egress',

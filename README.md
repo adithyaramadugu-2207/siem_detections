@@ -2,7 +2,7 @@
 
 **Rule headers** describe the signal and list Enterprise ATT&CK v20.1 techniques above the filters. Direct and partial labels describe visibility. Context-only signals have no assigned technique. The original collectors identify inputs with **Correlation required** comments. Choose a [native correlation query](translations/README.md#native-correlation) or complete the reducer step before alerting. After editing source metadata, refresh the ATT&CK catalog, run `python -B translations/headers.py --write` and `python -B translations/build.py --write`.
 
-**Nine-platform audit** covers 6,012 rule files in 830 families. Run `python -B translations/verify.py` for offline checks. See [field mappings and regression tests](translations/README.md#audited-inputs) before updating collectors. Live parser acceptance and alert volume require tenant testing.
+**Nine-platform audit** covers 6,048 rule files in 835 families. Run `python -B translations/verify.py` for offline checks. See [field mappings and regression tests](translations/README.md#audited-inputs) before updating collectors. Live parser acceptance and alert volume require tenant testing.
 
 Multi-platform threat detection repository organized by **technology** and **feasibility**:
 - **Google SecOps SIEM (`google-secops-yaral/`):** **835** YARA-L 2.0 rules across **19** categories (including **32** metrics/aggregation rules in `metrics-aggregations/`).
@@ -19,21 +19,21 @@ Multi-platform threat detection repository organized by **technology** and **fea
 
 The catalog covers **835 families** with 489 SIEM-only families and 346 endpoint pairs. The [cross-platform index](translations/index.csv) adds paths, source keys, shared filters, thresholds and Defender limitations to the [original rule index](#complete-rule-index). Use the [deployment guide](translations/README.md) and [field map](translations/fields.csv) before importing queries.
 
-**Native correlation** adds 707 optional searches for 184 families alongside the 6,012 existing files. The [deployment matrix](translations/native.csv) lists all 736 platform placements, their windows and fallback paths. Splunk, Sentinel and Elastic each have 179 rolling and five cutoff-based searches. QRadar has 155 snapshot searches and [CRE Rule Wizard worksheets](translations/qradar-cre/README.md) for the remaining 29 families. The [CRE inventory](translations/cre.csv) covers 12 sequence families, [eight native counter designs](translations/qradar-cre/README.md#counter-deployment) and [nine hybrid CRE and Ariel families](translations/qradar-cre/README.md#cre-and-ariel-decision-workflow), with 59 building blocks and 86 event rules. The 12 closing-event paths support independent Ariel discovery and scoped decision searches. Use [the decision workflow](translations/qradar-cre/README.md#cre-and-ariel-decision-workflow) with a trusted domain and ingestion watermark. The worksheets require console configuration. Keep the [reducer](translations/events.py) for continuous QRadar coverage between snapshots.
+**Native correlation** adds 723 optional searches for 188 families alongside the 6,048 existing files. The [deployment matrix](translations/native.csv) lists all 752 platform placements, their windows and fallback paths. Splunk, Sentinel and Elastic each have 183 rolling and five cutoff-based searches. QRadar has 159 snapshot searches and [CRE Rule Wizard worksheets](translations/qradar-cre/README.md) for the remaining 29 families. The [CRE inventory](translations/cre.csv) covers 12 sequence families, [eight native counter designs](translations/qradar-cre/README.md#counter-deployment) and [nine hybrid CRE and Ariel families](translations/qradar-cre/README.md#cre-and-ariel-decision-workflow), with 59 building blocks and 86 event rules. The 12 closing-event paths support independent Ariel discovery and scoped decision searches. Use [the decision workflow](translations/qradar-cre/README.md#cre-and-ariel-decision-workflow) with a trusted domain and ingestion watermark. The worksheets require console configuration. Keep the [reducer](translations/events.py) for continuous QRadar coverage between snapshots.
 
-**Splunk, Sentinel, Elastic and QRadar require normalized inputs.** Each has 646 single selectors and 184 original correlation filters. In collector mode, schedule the 828 unique filters once per platform. Two pairs share collection filters and have distinct alert logic. The 344 Defender queries use native Advanced Hunting tables. Eight cover only the endpoint portion of their SIEM rule.
+**Splunk, Sentinel, Elastic and QRadar require normalized inputs.** Each has 647 single selectors and 188 original correlation filters. In collector mode, schedule the 833 unique filters once per platform. Two pairs share collection filters and have distinct alert logic. The 346 Defender queries use native Advanced Hunting tables. Eight cover only the endpoint portion of their SIEM rule.
 
 [Deploy your first disabled rule in development](secops/FIRST_DEPLOYMENT.md) with Cloud Shell, GitHub environments and Terraform.
 
-[Google SecOps Detection as Code](secops/README.md) covers all 830 families and 214 reference lists. The [GitHub workflow](.github/workflows/secops.yaml) validates pull requests and supports manual promotion through development, staging and production. No tenant is enrolled by default.
+[Google SecOps Detection as Code](secops/README.md) covers all 835 families and 214 reference lists. The [GitHub workflow](.github/workflows/secops.yaml) validates pull requests and supports manual promotion through development, staging and production. No tenant is enrolled by default.
 
 [Platform audit and deployment requirements](attack/platform-audit.md) · [ATT&CK mapping decisions](attack/metadata-review.csv)
 
-The inventory includes the original 790 families, 20 gap-review additions and ten subsequent daily additions. Context rules remain searchable without implying verified technique coverage. The 51 category-level backfills were reviewed individually. The mapping register preserves the proposed IDs and reasons for each decision.
+The inventory includes the original 790 families, 20 gap-review additions and 25 subsequent additions. Context rules remain searchable without implying verified technique coverage. The 51 category-level backfills were reviewed individually. The mapping register preserves the proposed IDs and reasons for each decision.
 
 ### False-positive tuning
 
-The [830-family tuning register](attack/tuning.csv) lists benign scenarios and triage checks. The [deployment guide](attack/tuning.md) covers 86 severity changes and 43 escalation thresholds. The five latest families use revised event predicates. Validate routing locally before enabling automated responses.
+The [835-family tuning register](attack/tuning.csv) lists benign scenarios and triage checks. The [deployment guide](attack/tuning.md) covers 89 severity changes and 43 escalation thresholds. The vCenter, FortiCloud and RTE Web correlations require SIEM telemetry. The EMS process rule and Defender file and process correlation also have endpoint hunts. For the latter, correlate both signals on the same endpoint within five minutes. Treat CVE references as investigation context. Validate routing locally before enabling automated responses.
 
 ### Consolidated alerts
 
@@ -43,7 +43,7 @@ The [overlap review](attack/overlaps.md) consolidated four narrower alerts into 
 
 ### What each alert means
 
-Use the [name audit](attack/name-audit.csv) to compare all 830 family titles with their SecOps event fields, grouping, time window and alert condition. Filter **Review** to **Revised** for 83 corrected families. **Screened** means the consistency checks did not lead to an edit. The table records the previous titles for migration. Full event predicates and thresholds are in the linked rule paths.
+Use the [name audit](attack/name-audit.csv) to compare all 835 family titles with their SecOps event fields, grouping, time window and alert condition. Filter **Review** to **Revised** for 83 corrected families. **Screened** means the consistency checks did not lead to an edit. The table records the previous titles for migration. Full event predicates and thresholds are in the linked rule paths.
 
 A command requesting a change does not establish success. Events grouped by host may involve different users or processes. Check each endpoint query for its supported branch. For example, the Zimbra endpoint queries cover process launches while SecOps also checks JSP creation. The [83-family migration table](attack/name-migration.csv) maps each previous family ID and SecOps rule name to one new identifier. The new identifier is the filename stem across all available platforms and the name inside the SecOps rule. Categories and Sigma UUIDs are unchanged.
 
@@ -93,6 +93,18 @@ These five high-severity signals provide partial evidence. Confirm exploitation 
 
 Run `python attack/test_appliance_web_ike.py` for regression fixtures.
 
+## Appliance and Windows detections
+
+| Family | Signal and required scope | Window | Platforms |
+|---|---|---|---|
+| VMware vCenter | Syslog or shell markers and unusual outbound traffic from the same appliance IP | 20m | SIEM only |
+| FortiCloud | SSO login and account creation or administrator changes on the same firewall | 20m | SIEM only |
+| Rocket RTE Web | HTTP 101 upgrade and outbound administration traffic from the gateway. Match the HTTP target to the connection source. | 15m | SIEM only |
+| FortiClient EMS | PostgreSQL, EMS or IIS starts a shell, script host or utility. Scope to application servers. | Single event | SIEM + EDR |
+| Windows Defender | Non-SYSTEM file activity in the Defender directory and a SYSTEM shell or loader on the same host | 5m | SIEM + EDR |
+
+Correlations accept either order. Use a single tenant per search. The Defender endpoint hunts in Falcon and SentinelOne cover writes or creations. Use a rolling five-minute Falcon search and correlate SentinelOne results by endpoint. Defender Advanced Hunting also checks the previous path on rename. Confirm local parser mappings and investigate the process tree before attributing an exploit.
+
 ## Earlier hybrid, web and process additions
 
 All five use flattened UDM fields in Sigma and carry partial ATT&CK credit. These alerts do not establish a specific vulnerability or successful compromise.
@@ -104,7 +116,7 @@ All five use flattened UDM fields in Sigma and carry partial ATT&CK credit. Thes
 
 ## Query performance
 
-Run `python attack/query_profile.py > query-profile.csv` to inventory the current rule files, including additions awaiting catalog registration. The [profiler](attack/query_profile.py) counts syntax patterns. Blank endpoint columns indicate SIEM-only placement. The validated catalog includes all 830 families.
+Run `python attack/query_profile.py > query-profile.csv` to inventory the current rule files. The [profiler](attack/query_profile.py) counts syntax patterns. Blank endpoint columns indicate SIEM-only placement. The validated catalog includes all 835 families.
 
 - Start replay tests with `usb_shortcut_replication` for regex filtering, `script_or_office_remote_thread` for joins and `idp_multi_country_login` for distinct counts. Compare matched event IDs, alert groups, elapsed time and bytes scanned on identical input and time ranges.
 - Selected flat AND filters put less common literals or parent image checks earlier. Term frequency in the rule library is a heuristic. Actual selectivity and evaluation order depend on the data and backend.

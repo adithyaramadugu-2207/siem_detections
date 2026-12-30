@@ -1,25 +1,69 @@
-title: VMware vCenter Syslog Directory Traversal or Shell Execution Anomaly
-status: experimental
-level: critical
-description: Detects directory traversal or shell execution indicators in VMware vCenter Syslog service logs (CVE-2026-59310).
+# Description: vCenter syslog traversal or shell markers and outbound traffic.
+# MITRE ATT&CK: T1190 Exploit Public-Facing Application | T1059 Command and Scripting Interpreter (Partial)
+# Rule name: vCenter syslog traversal or shell markers and outbound traffic
+# Prerequisites: Sigma backend | VMware vCenter syslog with appliance IP and pre-NAT outbound flow records
+# Log source mapping: flattened UDM fields
+title: "vCenter syslog traversal or shell markers and outbound traffic - vc"
+name: vmware_vcenter_syslog_traversal_rce_egress_vc
 logsource:
-  product: vmware
-  service: vcenter
+  product: udm
+  service: normalized
 detection:
-  selection:
-    Message|contains:
-      - '../'
-      - '%2e%2e'
-      - '/bin/sh'
-      - 'python -c'
-  condition: selection
+  signal:
+    principal.ip|re: .+
+    metadata.vendor_name|re: (?i)VMware|Broadcom
+    metadata.product_name|re: (?i)vCenter
+    metadata.description|re: (?i)(syslog.*(\.\.|%2e%2e)|\.\./|%2e%2e|rsyslog.*error|/bin/sh|python.*-c)
+  condition: signal
+level: informational
+id: ad498fe7-3796-565f-a04a-673697319c12
+status: experimental
+description: vCenter syslog traversal or shell markers and outbound traffic.
+references:
+- https://nvd.nist.gov/vuln/detail/CVE-2026-59310
+---
+title: "vCenter syslog traversal or shell markers and outbound traffic - net"
+name: vmware_vcenter_syslog_traversal_rce_egress_net
+logsource:
+  product: udm
+  service: normalized
+detection:
+  flow:
+    principal.ip|re: .+
+    metadata.event_type: NETWORK_CONNECTION
+    network.direction: OUTBOUND
+    target.port|gt: 0
+  infra:
+    target.port:
+    - 53
+    - 123
+    - 443
+    - 514
+  condition: flow and not infra
+level: informational
+id: 1de59653-c160-5b8f-b4eb-ef6c6c326e3c
+status: experimental
+description: vCenter syslog traversal or shell markers and outbound traffic.
+references:
+- https://nvd.nist.gov/vuln/detail/CVE-2026-59310
+---
+title: "vCenter syslog traversal or shell markers and outbound traffic"
+correlation:
+  type: temporal
+  rules:
+  - vmware_vcenter_syslog_traversal_rce_egress_vc
+  - vmware_vcenter_syslog_traversal_rce_egress_net
+  group-by:
+  - principal.ip
+  timespan: 20m
+level: high
 falsepositives:
-  - Authorized vCenter diagnostic support bundle scripts
+- Support bundles and diagnostic commands can coincide with updates. Verify the command, destination and change ticket.
 tags:
-  - attack.initial_access
-  - attack.t1190
-  - attack.execution
-  - attack.t1059
-  - attack.impact
-  - attack.t1486
-  - cve.2026-59310
+- attack.t1190
+- attack.t1059
+id: 5b6abd5d-376f-5fd7-b4d6-046590b8dc2b
+status: experimental
+description: vCenter syslog traversal or shell markers and outbound traffic.
+references:
+- https://nvd.nist.gov/vuln/detail/CVE-2026-59310

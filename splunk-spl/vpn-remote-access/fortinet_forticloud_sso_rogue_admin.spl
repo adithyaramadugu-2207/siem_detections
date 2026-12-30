@@ -1,15 +1,6 @@
-// Description: Detects FortiCloud SSO login events followed by local admin account creation on Fortinet appliances (CVE-2026-24858).
-// CVE: CVE-2026-24858
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-24858
-// MITRE ATT&CK: T1190, T1078, T1136
-// Severity: CRITICAL
-
-`comment("Requires Fortinet syslog [TENANT-DEPENDENT]")`
-index=* (sourcetype="fortinet*" OR sourcetype="fgt_event" OR vendor="Fortinet")
-| eval fw_host=coalesce(devname, host, dvc)
-| eval is_sso=if(match(_raw, "(?i)(FortiCloud.*SSO|sso.*forticloud)") AND (action="login" OR subtype="system" OR match(_raw, "(?i)USER_LOGIN|login")), 1, 0)
-| eval is_adm=if(match(_raw, "(?i)(add.*admin|backup|support|itadmin|super_admin|USER_CREATION)"), 1, 0)
-| where is_sso=1 OR is_adm=1
-| bin _time span=20m
-| stats max(is_sso) as has_sso, max(is_adm) as has_adm, values(srcip) as src_ips, values(user) as target_users by fw_host, _time
-| where has_sso=1 AND has_adm=1
+index=detections sourcetype=dac:normalized
+``` Description: FortiCloud SSO login and account creation or admin changes on one appliance. ```
+``` Correlation required: sso and adm on distinct event IDs, any order, per target.hostname in 20m (start excluded, end included). ```
+``` MITRE ATT&CK: T1136.001 Local Account (Partial) ```
+| where ((d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_metadata_vendor_name) AND match(d_metadata_vendor_name, "(?i)^Fortinet$")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$")) AND (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)FortiCloud.*SSO|SSO.*FortiCloud")))) OR (d_source="udm.normalized" AND (((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_metadata_vendor_name) AND match(d_metadata_vendor_name, "(?i)^Fortinet$"))) AND ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_CREATION$")) OR (isnotnull(d_metadata_description) AND match(d_metadata_description, "(?i)(add.*admin|super_admin|itadmin|(add|create|edit|modify|set).*(backup|support)|(backup|support).*(admin|privilege))"))) AND NOT ((isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^USER_LOGIN$"))))))
+| table _time d_source d_body

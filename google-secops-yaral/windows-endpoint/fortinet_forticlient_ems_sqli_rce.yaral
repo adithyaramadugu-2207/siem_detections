@@ -1,29 +1,34 @@
-// Description: Detects PostgreSQL or FortiClient EMS/IIS server processes spawning command/script interpreters (CVE-2026-21643).
+// Description: PostgreSQL, FortiClient EMS or IIS launches a shell, script host or Windows utility.
 // CVE: CVE-2026-21643
+// MITRE ATT&CK: T1059
+// Technique scope: Command and Scripting Interpreter (Partial)
+// Enterprise visibility: Partial
+// Rule name: PostgreSQL, FortiClient EMS or IIS launches a shell, script host or Windows utility
+// Prerequisites: Google SecOps | Windows process creation with parent and child image paths on application servers
+// UDM events and products: PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, principal.process.file.full_path, target.process.file.full_path
+// Severity: HIGH
 // Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-21643
-// MITRE ATT&CK: T1190, T1552, T1059
-// Severity: CRITICAL
+// False positives: Compare parent path and child arguments with signed deployment, maintenance and backup jobs.
 
 rule fortinet_forticlient_ems_sqli_rce {
   meta:
     author = "Detection Engineering (@author)"
-    description = "Detects PostgreSQL or FortiClient EMS/IIS server processes spawning command/script interpreters (CVE-2026-21643)."
-    severity = "CRITICAL"
-    mitre_attack_tactic = "Initial Access, Credential Access, Execution"
-    mitre_attack_technique = "T1190, T1552, T1059"
-    reference = "CVE-2026-21643"
+    description = "PostgreSQL, FortiClient EMS or IIS launches a shell, script host or Windows utility."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0002 Execution"
+    mitre_attack_technique = "T1059"
+    reference = "https://nvd.nist.gov/vuln/detail/CVE-2026-21643"
 
   events:
     $e.principal.hostname = $host
-    $e.metadata.event_type = "PROCESS_LAUNCH"
-    $e.principal.process.file.full_path = /(postgres|FcmService|FortiClient.*EMS|w3wp)\.exe$/ nocase
-    $e.target.process.file.full_path = /(cmd|powershell|pwsh|wscript|cscript|rundll32|certutil)\.exe$/ nocase
+    ($e.principal.hostname = /.+/ and $e.metadata.event_type = "PROCESS_LAUNCH" and $e.principal.process.file.full_path = /(^|[\\\/])(postgres|FcmService|FortiClient[^\\\/]*EMS|w3wp)\.exe$/ nocase and $e.target.process.file.full_path = /(^|[\\\/])(cmd|powershell|pwsh|wscript|cscript|rundll32|certutil)\.exe$/ nocase)
 
   match:
     $host over 10m
 
   outcome:
-    $risk_score = 94
+    $risk_score = 85
     $parents = array_distinct($e.principal.process.file.full_path)
     $cmds = array_distinct($e.target.process.command_line)
 

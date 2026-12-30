@@ -1,37 +1,36 @@
-// Description: Detects VMware vCenter Syslog directory traversal or shell anomalies followed by unexpected outbound egress (CVE-2026-59310).
+// Description: vCenter syslog traversal or shell markers and outbound traffic.
 // CVE: CVE-2026-59310
+// MITRE ATT&CK: T1190, T1059
+// Technique scope: Exploit Public-Facing Application | Command and Scripting Interpreter (Partial)
+// Enterprise visibility: Partial
+// Rule name: vCenter syslog traversal or shell markers and outbound traffic
+// Prerequisites: Google SecOps | VMware vCenter syslog with appliance IP and pre-NAT outbound flow records
+// UDM events and products: NETWORK_CONNECTION
+// Required UDM fields: metadata.description, metadata.event_type, metadata.product_name, metadata.vendor_name, network.direction, principal.ip, target.port
+// Severity: HIGH
 // Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-59310
-// MITRE ATT&CK: T1190, T1059, T1486
-// Severity: CRITICAL
+// False positives: Support bundles and diagnostic commands can coincide with updates. Verify the command, destination and change ticket.
 
 rule vmware_vcenter_syslog_traversal_rce_egress {
   meta:
     author = "Detection Engineering (@author)"
-    description = "Detects VMware vCenter Syslog directory traversal or shell anomalies followed by unexpected outbound egress (CVE-2026-59310)."
-    severity = "CRITICAL"
-    mitre_attack_tactic = "Initial Access, Execution, Impact"
-    mitre_attack_technique = "T1190, T1059, T1486"
-    reference = "CVE-2026-59310"
+    description = "vCenter syslog traversal or shell markers and outbound traffic."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0001 Initial Access, TA0002 Execution"
+    mitre_attack_technique = "T1190, T1059"
+    reference = "https://nvd.nist.gov/vuln/detail/CVE-2026-59310"
 
   events:
-    $vc.metadata.vendor_name = /VMware|Broadcom/ nocase
-    $vc.metadata.product_name = /vCenter/ nocase
     $vc.principal.ip = $vc_ip
-    $vc.metadata.description = /(syslog.*(\.\.|%2e%2e)|rsyslog.*error|\/bin\/sh|python.*-c)/ nocase
-
-    $net.metadata.event_type = "NETWORK_CONNECTION"
+    ($vc.principal.ip = /.+/ and $vc.metadata.vendor_name = /VMware|Broadcom/ nocase and $vc.metadata.product_name = /vCenter/ nocase and $vc.metadata.description = /(syslog.*(\.\.|%2e%2e)|\.\.\/|%2e%2e|rsyslog.*error|\/bin\/sh|python.*-c)/ nocase)
     $net.principal.ip = $vc_ip
-    $net.network.direction = "OUTBOUND"
-    $net.target.port != 53
-    $net.target.port != 123
-    $net.target.port != 443
-    $net.target.port != 514
+    ($net.principal.ip = /.+/ and $net.metadata.event_type = "NETWORK_CONNECTION" and $net.network.direction = "OUTBOUND" and $net.target.port > 0) and not (($net.target.port = 53 or $net.target.port = 123 or $net.target.port = 443 or $net.target.port = 514))
 
   match:
     $vc_ip over 20m
 
   outcome:
-    $risk_score = 94
+    $risk_score = 80
     $dest_ips = array_distinct($net.target.ip)
     $dest_ports = array_distinct($net.target.port)
 

@@ -1,18 +1,9 @@
-// Description: Detects VMware vCenter Syslog directory traversal or shell anomalies followed by unexpected outbound egress (CVE-2026-59310).
-// CVE: CVE-2026-59310
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-59310
-// MITRE ATT&CK: T1190, T1059, T1486
-// Severity: CRITICAL
-
-// Parser Dependency: VMware vCenter Syslog + CommonSecurityLog Outbound Firewall/NetFlow [TENANT-DEPENDENT]
-let vc_events = Syslog
-| where SyslogMessage matches regex @"(?i)(syslog.*(\.\.|%2e%2e)|rsyslog.*error|/bin/sh|python.*-c)"
-| project VcTime = TimeGenerated, VcIp = HostIP, VcMsg = SyslogMessage;
-let net_events = CommonSecurityLog
-| where CommunicationDirection =~ "Outbound"
-| where DestinationPort !in (53, 123, 443, 514)
-| project NetTime = TimeGenerated, VcIp = SourceIP, DestIp = DestinationIP, DestPort = DestinationPort;
-vc_events
-| join kind=inner (net_events) on VcIp
-| where abs(datetime_diff('minute', NetTime, VcTime)) <= 20
-| summarize DestIps = make_set(DestIp), DestPorts = make_set(DestPort) by VcIp, bin(VcTime, 20m)
+// Description: vCenter syslog traversal or shell markers and outbound traffic.
+// Correlation required: vc and net on distinct event IDs, any order, per principal.ip in 20m (start excluded, end included).
+// MITRE ATT&CK: T1190 Exploit Public-Facing Application | T1059 Command and Scripting Interpreter (Partial)
+// Run events.py finish vmware_vcenter_syslog_traversal_rce_egress
+// Family: vmware_vcenter_syslog_traversal_rce_egress
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.vendor_name"])) and (tostring(evt["metadata.vendor_name"]) matches regex @"(?i)VMware|Broadcom")) and (isnotempty(tostring(evt["metadata.product_name"])) and (tostring(evt["metadata.product_name"]) matches regex @"(?i)vCenter")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)(syslog.*(\.\.|%2e%2e)|\.\./|%2e%2e|rsyslog.*error|/bin/sh|python.*-c)")))) or (SourceKey == "udm.normalized" and (((isnotempty(tostring(evt["principal.ip"])) and (tostring(evt["principal.ip"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^OUTBOUND$")) and (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) > 0)) and not(((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 53) or (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 123) or (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 443) or (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 514))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

@@ -1,34 +1,36 @@
-// Description: Detects FortiCloud SSO login events followed by local admin account creation on Fortinet appliances (CVE-2026-24858).
+// Description: FortiCloud SSO login and account creation or admin changes on one appliance.
 // CVE: CVE-2026-24858
+// MITRE ATT&CK: T1136.001
+// Technique scope: Local Account (Partial)
+// Enterprise visibility: Partial
+// Rule name: FortiCloud SSO login and account creation or admin changes on one appliance
+// Prerequisites: Google SecOps | Fortinet SSO and administrator audit logs with consistent appliance hostname
+// UDM events and products: USER_CREATION, USER_LOGIN
+// Required UDM fields: metadata.description, metadata.event_type, metadata.vendor_name, target.hostname
+// Severity: HIGH
 // Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-24858
-// MITRE ATT&CK: T1190, T1078, T1136
-// Severity: CRITICAL
+// False positives: Review authorized onboarding and service account changes. Confirm the login result, actor and assigned privileges.
 
 rule fortinet_forticloud_sso_rogue_admin {
   meta:
     author = "Detection Engineering (@author)"
-    description = "Detects FortiCloud SSO login events followed by local admin account creation on Fortinet appliances (CVE-2026-24858)."
-    severity = "CRITICAL"
-    mitre_attack_tactic = "Initial Access, Persistence"
-    mitre_attack_technique = "T1190, T1078, T1136"
-    reference = "CVE-2026-24858"
+    description = "FortiCloud SSO login and account creation or admin changes on one appliance."
+    severity = "HIGH"
+    mitre_attack_tactic = "TA0003 Persistence"
+    mitre_attack_technique = "T1136.001"
+    reference = "https://nvd.nist.gov/vuln/detail/CVE-2026-24858"
 
   events:
-    $sso.metadata.vendor_name = "Fortinet"
-    $sso.metadata.event_type = "USER_LOGIN"
-    $sso.metadata.description = /FortiCloud.*SSO|sso.*forticloud/ nocase
     $sso.target.hostname = $fw_host
-
-    $adm.metadata.vendor_name = "Fortinet"
+    ($sso.target.hostname = /.+/ and $sso.metadata.vendor_name = "Fortinet" and $sso.metadata.event_type = "USER_LOGIN" and $sso.metadata.description = /FortiCloud.*SSO|SSO.*FortiCloud/ nocase)
     $adm.target.hostname = $fw_host
-    ($adm.metadata.event_type = "USER_CREATION" or
-     $adm.metadata.description = /(add.*admin|backup|support|itadmin|super_admin)/ nocase)
+    ($adm.target.hostname = /.+/ and $adm.metadata.vendor_name = "Fortinet") and (($adm.metadata.event_type = "USER_CREATION") or ($adm.metadata.description = /(add.*admin|super_admin|itadmin|(add|create|edit|modify|set).*(backup|support)|(backup|support).*(admin|privilege))/ nocase)) and not ($adm.metadata.event_type = "USER_LOGIN")
 
   match:
     $fw_host over 20m
 
   outcome:
-    $risk_score = 95
+    $risk_score = 85
     $src_ips = array_distinct($sso.principal.ip)
     $created_users = array_distinct($adm.target.user.userid)
 

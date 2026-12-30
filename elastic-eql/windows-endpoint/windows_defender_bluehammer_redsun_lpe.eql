@@ -1,15 +1,20 @@
-// Description: Detects non-SYSTEM file/symlink activity in Windows Defender paths correlated with SYSTEM shell execution (CVE-2026-33825, CVE-2026-41091).
-// CVE: CVE-2026-33825, CVE-2026-41091
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-33825
-// MITRE ATT&CK: T1068, T1562
-// Severity: CRITICAL
-
-// Parser Dependency: Elastic Defend / Sysmon ECS (file + process events) [TENANT-DEPENDENT]
-sequence by host.name with maxspan=5m
-  [file where host.os.type == "windows" and event.type == "creation"
-    and file.path : "*\\ProgramData\\Microsoft\\Windows Defender\\*"
-    and not user.name : "*SYSTEM*"
-    and not process.name in~ ("MsMpEng.exe", "MpCmdRun.exe", "TrustedInstaller.exe", "TiWorker.exe")]
-  [process where host.os.type == "windows" and event.type == "start"
-    and user.name : "*SYSTEM*"
-    and process.name in~ ("cmd.exe", "powershell.exe", "pwsh.exe", "rundll32.exe")]
+// Description: Non-SYSTEM file activity under Windows Defender and a SYSTEM shell or loader on one host.
+// Correlation required: file and sys on distinct event IDs, any order, per principal.hostname in 5m (start excluded, end included).
+// MITRE ATT&CK: T1068 Exploitation for Privilege Escalation (Partial)
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^FILE_CREATION$)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^FILE_MOVE$)"""
+| GROK d_metadata_event_type """(?<hit3>(?i)^FILE_MODIFICATION$)"""
+| GROK d_metadata_event_type """(?<hit4>(?i)^FILE_DELETION$)"""
+| GROK d_principal_user_userid """(?<hit5>.+)"""
+| GROK d_target_file_full_path """(?<hit6>(?i)\\ProgramData\\Microsoft\\Windows Defender\\)"""
+| GROK d_src_file_full_path """(?<hit7>(?i)\\ProgramData\\Microsoft\\Windows Defender\\)"""
+| GROK d_principal_user_userid """(?<hit8>(?i)(^|\\)(SYSTEM|S-1-5-18)$)"""
+| GROK d_principal_process_file_full_path """(?<hit9>(?i)(^|[\\/])(MsMpEng|MpCmdRun|TrustedInstaller|TiWorker)\.exe$)"""
+| GROK d_metadata_event_type """(?<hit10>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_target_process_file_full_path """(?<hit11>(?i)(^|[\\/])(cmd|powershell|pwsh|rundll32)\.exe$)"""
+| GROK d_target_user_userid """(?<hit12>(?i)(^|\\)(SYSTEM|S-1-5-18)$)"""
+| GROK d_target_user_userid """(?<hit13>.+)"""
+| WHERE ((d_source == "udm.normalized" AND ((((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND (((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit3 IS NOT NULL)) OR ((d_metadata_event_type IS NOT NULL) AND (hit4 IS NOT NULL))) AND ((d_principal_user_userid IS NOT NULL) AND (hit5 IS NOT NULL))) AND (((d_target_file_full_path IS NOT NULL) AND (hit6 IS NOT NULL)) OR (((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_src_file_full_path IS NOT NULL) AND (hit7 IS NOT NULL)))) AND NOT (((d_principal_user_userid IS NOT NULL) AND (hit8 IS NOT NULL))) AND NOT (((d_principal_process_file_full_path IS NOT NULL) AND (hit9 IS NOT NULL))))) OR (d_source == "udm.normalized" AND ((((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit10 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit11 IS NOT NULL))) AND (((d_target_user_userid IS NOT NULL) AND (hit12 IS NOT NULL)) OR (NOT (((d_target_user_userid IS NOT NULL) AND (hit13 IS NOT NULL))) AND ((d_principal_user_userid IS NOT NULL) AND (hit8 IS NOT NULL)))))))
+| KEEP @timestamp, d_source, d_body

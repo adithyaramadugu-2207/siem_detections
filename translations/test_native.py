@@ -50,7 +50,7 @@ rows = catalog()
 entries = read('native.csv')
 families = {r['Family']: r for r in read('index.csv') if r['Mode'] != 'single'}
 targets = ('spl', 'sentinel', 'elastic', 'aql')
-assert len(families) == 184
+assert len(families) == 188
 assert Counter((r['Family'], r['Target']) for r in entries) == Counter(product(families, targets))
 modes = Counter()
 for entry in entries:

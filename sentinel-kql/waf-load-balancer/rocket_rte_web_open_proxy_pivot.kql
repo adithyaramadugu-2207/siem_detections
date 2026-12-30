@@ -1,19 +1,9 @@
-// Description: Detects Rocket RTE Web WebSocket proxy requests correlated with outbound internal admin-port connections (CVE-2026-155261).
-// CVE: CVE-2026-155261
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-155261
-// MITRE ATT&CK: T1190, T1090
-// Severity: HIGH
-
-// Parser Dependency: Reverse Proxy/WAF HTTP logs (W3CIISLog/CommonSecurityLog) + Outbound Firewall/NetFlow [TENANT-DEPENDENT]
-let ws_events = W3CIISLog
-| where scStatus == "101"
-| where csUriStem matches regex @"(?i)(rte|terminal|websocket|proxy)"
-| project WsTime = TimeGenerated, RteHost = sComputerName, SrcIp = cIP;
-let net_events = CommonSecurityLog
-| where CommunicationDirection =~ "Outbound"
-| where DestinationPort in (22, 3389, 445, 5985)
-| project NetTime = TimeGenerated, RteHost = coalesce(SourceHostName, DeviceName), DestIp = DestinationIP, DestPort = DestinationPort;
-ws_events
-| join kind=inner (net_events) on RteHost
-| where abs(datetime_diff('minute', NetTime, WsTime)) <= 15
-| summarize SrcIps = make_set(SrcIp), DestIps = make_set(DestIp) by RteHost, bin(WsTime, 15m)
+// Description: WebSocket upgrade on a terminal or proxy URL and outbound administration traffic.
+// Correlation required: ws and net on distinct event IDs, any order, per ws.target.hostname = net.principal.hostname in 15m (start excluded, end included).
+// MITRE ATT&CK: T1090 Proxy (Partial)
+// Run events.py finish rocket_rte_web_open_proxy_pivot
+// Family: rocket_rte_web_open_proxy_pivot
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_HTTP$")) and (isnotempty(tostring(evt["target.url"])) and (tostring(evt["target.url"]) matches regex @"(?i)(rte|terminal|websocket|proxy)")) and (isnotempty(tostring(evt["network.http.response_code"])) and tolong(tostring(evt["network.http.response_code"])) == 101))) or (SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["principal.hostname"])) and (tostring(evt["principal.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^NETWORK_CONNECTION$")) and (isnotempty(tostring(evt["network.direction"])) and (tostring(evt["network.direction"]) matches regex @"(?i)^OUTBOUND$")) and ((isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 22) or (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 3389) or (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 445) or (isnotempty(tostring(evt["target.port"])) and tolong(tostring(evt["target.port"])) == 5985)))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

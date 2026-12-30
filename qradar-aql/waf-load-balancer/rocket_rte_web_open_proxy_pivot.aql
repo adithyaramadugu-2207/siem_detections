@@ -1,15 +1,6 @@
-// Description: Detects Rocket RTE Web WebSocket proxy requests correlated with outbound internal admin-port connections (CVE-2026-155261).
-// CVE: CVE-2026-155261
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-155261
-// MITRE ATT&CK: T1190, T1090
-// Severity: HIGH
-
--- Parser Dependency: Reverse Proxy/Web Server DSM + Internal Firewall/NetFlow DSM [TENANT-DEPENDENT]
-SELECT
-  COALESCE("TargetHost", sourceip) AS rte_host,
-  MAX(CASE WHEN "HTTPStatusCode" = 101 AND LOWER("URL") SIMATCHES '.*(rte|terminal|websocket|proxy).*' THEN 1 ELSE 0 END) AS has_ws,
-  MAX(CASE WHEN direction = 'L2R' AND destinationport IN (22, 3389, 445, 5985) THEN 1 ELSE 0 END) AS has_net
+/* Description: WebSocket upgrade on a terminal or proxy URL and outbound administration traffic. */
+/* Correlation required: ws and net on distinct event IDs, any order, per ws.target.hostname = net.principal.hostname in 15m (start excluded, end included). */
+/* MITRE ATT&CK: T1090 Proxy (Partial) */
+SELECT starttime, "d_source", "d_body"
 FROM events
-GROUP BY COALESCE("TargetHost", sourceip)
-HAVING has_ws = 1 AND has_net = 1
-LAST 15 MINUTES
+WHERE (("d_source" = 'udm.normalized' AND ((("d_target_hostname" IS NOT NULL) AND ("d_target_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_HTTP$).*')) AND (("d_target_url" IS NOT NULL) AND ("d_target_url" IMATCHES '.*(?:(rte|terminal|websocket|proxy)).*')) AND (("d_network_http_response_code" IS NOT NULL) AND "d_network_http_response_code" = 101))) OR ("d_source" = 'udm.normalized' AND ((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^NETWORK_CONNECTION$).*')) AND (("d_network_direction" IS NOT NULL) AND ("d_network_direction" IMATCHES '.*(?:^OUTBOUND$).*')) AND ((("d_target_port" IS NOT NULL) AND "d_target_port" = 22) OR (("d_target_port" IS NOT NULL) AND "d_target_port" = 3389) OR (("d_target_port" IS NOT NULL) AND "d_target_port" = 445) OR (("d_target_port" IS NOT NULL) AND "d_target_port" = 5985)))))

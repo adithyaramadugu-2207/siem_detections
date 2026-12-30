@@ -1,29 +1,66 @@
-title: Fortinet FortiCloud SSO Login Followed by Local Admin Creation
-status: experimental
-level: critical
-description: Detects FortiCloud SSO authentication followed by local administrator creation on Fortinet appliances (CVE-2026-24858).
+# Description: FortiCloud SSO login and account creation or admin changes on one appliance.
+# MITRE ATT&CK: T1136.001 Local Account (Partial)
+# Rule name: FortiCloud SSO login and account creation or admin changes on one appliance
+# Prerequisites: Sigma backend | Fortinet SSO and administrator audit logs with consistent appliance hostname
+# Log source mapping: flattened UDM fields
+title: "FortiCloud SSO login and account creation or admin changes on one appliance - sso"
+name: fortinet_forticloud_sso_rogue_admin_sso
 logsource:
-  product: fortinet
-  service: fortios
+  product: udm
+  service: normalized
 detection:
-  selection_sso:
-    Message|contains|all:
-      - 'FortiCloud'
-      - 'SSO'
-  selection_admin:
-    Message|contains:
-      - 'add admin'
-      - 'super_admin'
-      - 'itadmin'
-      - 'backup'
-      - 'support'
-  condition: selection_sso and selection_admin
+  login:
+    target.hostname|re: .+
+    metadata.vendor_name: Fortinet
+    metadata.event_type: USER_LOGIN
+    metadata.description|re: (?i)FortiCloud.*SSO|SSO.*FortiCloud
+  condition: login
+level: informational
+id: 70a05d80-be49-511e-8c42-74c93df313fd
+status: experimental
+description: FortiCloud SSO login and account creation or admin changes on one appliance.
+references:
+- https://nvd.nist.gov/vuln/detail/CVE-2026-24858
+---
+title: "FortiCloud SSO login and account creation or admin changes on one appliance - adm"
+name: fortinet_forticloud_sso_rogue_admin_adm
+logsource:
+  product: udm
+  service: normalized
+detection:
+  device:
+    target.hostname|re: .+
+    metadata.vendor_name: Fortinet
+  create:
+    metadata.event_type: USER_CREATION
+  change:
+    metadata.description|re: (?i)(add.*admin|super_admin|itadmin|(add|create|edit|modify|set).*(backup|support)|(backup|support).*(admin|privilege))
+  login:
+    metadata.event_type: USER_LOGIN
+  condition: device and (create or change) and not login
+level: informational
+id: c74b0ec0-38b9-503d-9b5e-3ac7dbdadcfa
+status: experimental
+description: FortiCloud SSO login and account creation or admin changes on one appliance.
+references:
+- https://nvd.nist.gov/vuln/detail/CVE-2026-24858
+---
+title: "FortiCloud SSO login and account creation or admin changes on one appliance"
+correlation:
+  type: temporal
+  rules:
+  - fortinet_forticloud_sso_rogue_admin_sso
+  - fortinet_forticloud_sso_rogue_admin_adm
+  group-by:
+  - target.hostname
+  timespan: 20m
+level: high
 falsepositives:
-  - Authorized Fortinet administrator onboarding during scheduled change windows
+- Review authorized onboarding and service account changes. Confirm the login result, actor and assigned privileges.
 tags:
-  - attack.initial_access
-  - attack.t1190
-  - attack.t1078
-  - attack.persistence
-  - attack.t1136
-  - cve.2026-24858
+- attack.t1136.001
+id: f172aa49-794f-51e4-a8e9-10bd5ca41ece
+status: experimental
+description: FortiCloud SSO login and account creation or admin changes on one appliance.
+references:
+- https://nvd.nist.gov/vuln/detail/CVE-2026-24858

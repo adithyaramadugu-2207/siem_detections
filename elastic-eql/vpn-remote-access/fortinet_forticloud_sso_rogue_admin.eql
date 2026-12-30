@@ -1,15 +1,12 @@
-// Description: Detects FortiCloud SSO login events followed by local admin account creation on Fortinet appliances (CVE-2026-24858).
-// CVE: CVE-2026-24858
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-24858
-// MITRE ATT&CK: T1190, T1078, T1136
-// Severity: CRITICAL
-
-// Parser Dependency: Elastic Fortinet integration (ECS) [TENANT-DEPENDENT]
-FROM logs-fortinet_fortios*, logs-syslog*
-| WHERE event.dataset LIKE "fortinet*" OR observer.vendor == "Fortinet"
-| EVAL is_sso = CASE(message RLIKE "(?i).*(FortiCloud.*SSO|sso.*forticloud).*", 1, 0),
-       is_adm = CASE(event.action == "user_creation" OR message RLIKE "(?i).*(add.*admin|backup|support|itadmin|super_admin).*", 1, 0),
-       fw_host = COALESCE(host.name, observer.hostname)
-| WHERE is_sso == 1 OR is_adm == 1
-| STATS has_sso = MAX(is_sso), has_adm = MAX(is_adm), src_ips = VALUES(source.ip), created_users = VALUES(user.target.name) BY fw_host, time_bucket = BUCKET(@timestamp, 20 minutes)
-| WHERE has_sso == 1 AND has_adm == 1
+// Description: FortiCloud SSO login and account creation or admin changes on one appliance.
+// Correlation required: sso and adm on distinct event IDs, any order, per target.hostname in 20m (start excluded, end included).
+// MITRE ATT&CK: T1136.001 Local Account (Partial)
+FROM dac-normalized-*
+| GROK d_target_hostname """(?<hit0>.+)"""
+| GROK d_metadata_vendor_name """(?<hit1>(?i)^Fortinet$)"""
+| GROK d_metadata_event_type """(?<hit2>(?i)^USER_LOGIN$)"""
+| GROK d_metadata_description """(?<hit3>(?i)FortiCloud.*SSO|SSO.*FortiCloud)"""
+| GROK d_metadata_event_type """(?<hit4>(?i)^USER_CREATION$)"""
+| GROK d_metadata_description """(?<hit5>(?i)(add.*admin|super_admin|itadmin|(add|create|edit|modify|set).*(backup|support)|(backup|support).*(admin|privilege)))"""
+| WHERE ((d_source == "udm.normalized" AND (((d_target_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_vendor_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit3 IS NOT NULL)))) OR (d_source == "udm.normalized" AND ((((d_target_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_vendor_name IS NOT NULL) AND (hit1 IS NOT NULL))) AND (((d_metadata_event_type IS NOT NULL) AND (hit4 IS NOT NULL)) OR ((d_metadata_description IS NOT NULL) AND (hit5 IS NOT NULL))) AND NOT (((d_metadata_event_type IS NOT NULL) AND (hit2 IS NOT NULL))))))
+| KEEP @timestamp, d_source, d_body

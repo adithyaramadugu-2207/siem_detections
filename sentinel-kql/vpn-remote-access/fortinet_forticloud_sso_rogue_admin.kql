@@ -1,19 +1,9 @@
-// Description: Detects FortiCloud SSO login events followed by local admin account creation on Fortinet appliances (CVE-2026-24858).
-// CVE: CVE-2026-24858
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-24858
-// MITRE ATT&CK: T1190, T1078, T1136
-// Severity: CRITICAL
-
-// Parser Dependency: Fortinet syslog via CommonSecurityLog or Syslog [TENANT-DEPENDENT]
-let sso_events = CommonSecurityLog
-| where DeviceVendor =~ "Fortinet"
-| where AdditionalExtensions matches regex @"(?i)(FortiCloud.*SSO|sso.*forticloud)" or Message matches regex @"(?i)(FortiCloud.*SSO|sso.*forticloud)"
-| project SsoTime = TimeGenerated, FwHost = coalesce(DeviceName, Computer), SrcIp = SourceIP;
-let adm_events = CommonSecurityLog
-| where DeviceVendor =~ "Fortinet"
-| where DeviceEventClassID =~ "USER_CREATION" or AdditionalExtensions matches regex @"(?i)(add.*admin|backup|support|itadmin|super_admin)" or Message matches regex @"(?i)(add.*admin|backup|support|itadmin|super_admin)"
-| project AdmTime = TimeGenerated, FwHost = coalesce(DeviceName, Computer), CreatedUser = DestinationUserName;
-sso_events
-| join kind=inner (adm_events) on FwHost
-| where abs(datetime_diff('minute', AdmTime, SsoTime)) <= 20
-| summarize SrcIps = make_set(SrcIp), CreatedUsers = make_set(CreatedUser) by FwHost, bin(SsoTime, 20m)
+// Description: FortiCloud SSO login and account creation or admin changes on one appliance.
+// Correlation required: sso and adm on distinct event IDs, any order, per target.hostname in 20m (start excluded, end included).
+// MITRE ATT&CK: T1136.001 Local Account (Partial)
+// Run events.py finish fortinet_forticloud_sso_rogue_admin
+// Family: fortinet_forticloud_sso_rogue_admin
+DetectionEvents_CL
+| extend evt = parse_json(EventJson)
+| where ((SourceKey == "udm.normalized" and ((isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.vendor_name"])) and (tostring(evt["metadata.vendor_name"]) matches regex @"(?i)^Fortinet$")) and (isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$")) and (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)FortiCloud.*SSO|SSO.*FortiCloud")))) or (SourceKey == "udm.normalized" and (((isnotempty(tostring(evt["target.hostname"])) and (tostring(evt["target.hostname"]) matches regex @".+")) and (isnotempty(tostring(evt["metadata.vendor_name"])) and (tostring(evt["metadata.vendor_name"]) matches regex @"(?i)^Fortinet$"))) and ((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_CREATION$")) or (isnotempty(tostring(evt["metadata.description"])) and (tostring(evt["metadata.description"]) matches regex @"(?i)(add.*admin|super_admin|itadmin|(add|create|edit|modify|set).*(backup|support)|(backup|support).*(admin|privilege))"))) and not((isnotempty(tostring(evt["metadata.event_type"])) and (tostring(evt["metadata.event_type"]) matches regex @"(?i)^USER_LOGIN$"))))))
+| project TimeGenerated, d_source=SourceKey, d_body=EventJson

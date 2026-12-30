@@ -1,17 +1,17 @@
 # Deploy the five query translations
 
-The [family index](index.csv) lists all 830 families, input sources, paths, correlation requirements and Defender limitations. The [property map](fields.csv) links flattened source keys to projected properties. The canonical input is the standalone Sigma file in the same category. A source change requires regeneration and review. Existing filenames stay stable. Elastic files under `elastic-eql` use **ES|QL**, including files with the historical `.eql` suffix. Paste them into the ES|QL editor.
+The [family index](index.csv) lists all 835 families, input sources, paths, correlation requirements and Defender limitations. The [property map](fields.csv) links flattened source keys to projected properties. The canonical input is the standalone Sigma file in the same category. A source change requires regeneration and review. Existing filenames stay stable. Elastic files under `elastic-eql` use **ES|QL**, including files with the historical `.eql` suffix. Paste them into the ES|QL editor.
 
 ## Native correlation
 
-Use [native.csv](native.csv) to choose a query by family and target. Paths are relative to the repository root. Each entry has a fallback collector. No existing collector or reducer was replaced. The 707 additional searches implement existing detections and do not increase ATT&CK coverage counts.
+Use [native.csv](native.csv) to choose a query by family and target. Paths are relative to the repository root. Each entry has a fallback collector. No existing collector or reducer was replaced. The 723 additional searches implement existing detections and do not increase ATT&CK coverage counts.
 
 | Target | Rolling | Requires a complete cutoff | Snapshot | CRE with replay fallback |
 | --- | ---: | ---: | ---: | ---: |
-| [Splunk SPL](native/splunk-spl/) | 179 | 5 | 0 | 0 |
-| [Sentinel KQL](native/sentinel-kql/) | 179 | 5 | 0 | 0 |
-| [Elastic ES\|QL](native/elastic-eql/) | 179 | 5 | 0 | 0 |
-| [QRadar AQL](native/qradar-aql/) | 0 | 0 | 155 | 29 |
+| [Splunk SPL](native/splunk-spl/) | 183 | 5 | 0 | 0 |
+| [Sentinel KQL](native/sentinel-kql/) | 183 | 5 | 0 | 0 |
+| [Elastic ES\|QL](native/elastic-eql/) | 183 | 5 | 0 | 0 |
+| [QRadar AQL](native/qradar-aql/) | 0 | 0 | 159 | 29 |
 
 ### QRadar CRE
 
@@ -58,14 +58,14 @@ The eight Defender families marked in the final index column are endpoint eviden
 
 ## Window behavior and shared filters
 
-There are 646 single selectors, 128 standard correlations and 56 [compound plans](../attack/window-plans.json). The standard reducer uses rolling (start, end] windows, exact distinct counts, sums, alias-aware grouping, and distinct records for temporal roles. Ordered roles require increasing seconds. A low-count window needs `--watermark END_EPOCH` and at least one observed event. Negative VPN plans also need completed ingestion and a watermark to flush pending absences. Empty feeds require a separate heartbeat. Keep one full lookback of preceding events across batches. The reference implementation keeps batch state in memory. Replay tests should include missing fields, exact boundaries, repeated IDs, out-of-order arrivals and different tenants. The reducer can emit multiple qualifying windows. Use the original suppression interval and group keys when deduplicating notifications.
+There are 647 single selectors, 132 standard correlations and 56 [compound plans](../attack/window-plans.json). The standard reducer uses rolling (start, end] windows, exact distinct counts, sums, alias-aware grouping, and distinct records for temporal roles. Ordered roles require increasing seconds. A low-count window needs `--watermark END_EPOCH` and at least one observed event. Negative VPN plans also need completed ingestion and a watermark to flush pending absences. Empty feeds require a separate heartbeat. Keep one full lookback of preceding events across batches. The reference implementation keeps batch state in memory. Replay tests should include missing fields, exact boundaries, repeated IDs, out-of-order arrivals and different tenants. The reducer can emit multiple qualifying windows. Use the original suppression interval and group keys when deduplicating notifications.
 
 | Shared collector | Additional result | Difference |
 |---|---|---|
 | `blocked_logins_15_events_ten_accounts` | `blocked_logins_50_events_25_accounts` | Two thresholds for total failures and distinct users |
 | `cloud_ec2_vm_compute_instance_mass_launch` | `cloud_vm_creation_or_update_burst` | Ten matching events over 15 versus 30 minutes |
 
-The four SIEM directories each retain 830 entry points and 828 distinct executable filters. Both members of each pair remain individually selectable. No family is dropped to remove duplication.
+The four SIEM directories each retain 835 entry points and 833 distinct executable filters. Both members of each pair remain individually selectable. No family is dropped to remove duplication.
 
 ## Replay example
 

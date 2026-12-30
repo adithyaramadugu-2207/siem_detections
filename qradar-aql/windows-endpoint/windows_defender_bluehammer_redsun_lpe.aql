@@ -1,17 +1,6 @@
-// Description: Detects non-SYSTEM file/symlink activity in Windows Defender paths correlated with SYSTEM shell execution (CVE-2026-33825, CVE-2026-41091).
-// CVE: CVE-2026-33825, CVE-2026-41091
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-33825
-// MITRE ATT&CK: T1068, T1562
-// Severity: CRITICAL
-
--- Parser Dependency: Windows Sysmon / Security DSM custom properties (TargetFilename, ProcessName, CommandLine) [TENANT-DEPENDENT]
-SELECT
-  "HostName" AS host,
-  MAX(CASE WHEN eventid = '11' AND LOWER("TargetFilename") LIKE '%\programdata\microsoft\windows defender\%' AND LOWER(username) NOT LIKE '%system%' AND LOWER("ProcessName") NOT SIMILAR TO '.*(msmpeng|mpcmdrun|trustedinstaller|tiworker)\.exe' THEN 1 ELSE 0 END) AS has_file,
-  MAX(CASE WHEN eventid IN ('1','4688') AND LOWER(username) LIKE '%system%' AND LOWER("ProcessName") SIMILAR TO '.*(cmd|powershell|pwsh|rundll32)\.exe' THEN 1 ELSE 0 END) AS has_sys,
-  UNIQUECOUNT(qid) AS event_types
+/* Description: Non-SYSTEM file activity under Windows Defender and a SYSTEM shell or loader on one host. */
+/* Correlation required: file and sys on distinct event IDs, any order, per principal.hostname in 5m (start excluded, end included). */
+/* MITRE ATT&CK: T1068 Exploitation for Privilege Escalation (Partial) */
+SELECT starttime, "d_source", "d_body"
 FROM events
-WHERE devicetype = 12
-GROUP BY "HostName"
-HAVING has_file = 1 AND has_sys = 1
-LAST 5 MINUTES
+WHERE (("d_source" = 'udm.normalized' AND (((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^FILE_CREATION$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^FILE_MOVE$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^FILE_MODIFICATION$).*')) OR (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^FILE_DELETION$).*'))) AND (("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" MATCHES '.*(?:.+).*'))) AND ((("d_target_file_full_path" IS NOT NULL) AND ("d_target_file_full_path" IMATCHES '.*(?:\\ProgramData\\Microsoft\\Windows Defender\\).*')) OR ((("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^FILE_MOVE$).*')) AND (("d_src_file_full_path" IS NOT NULL) AND ("d_src_file_full_path" IMATCHES '.*(?:\\ProgramData\\Microsoft\\Windows Defender\\).*')))) AND NOT ((("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" IMATCHES '.*(?:(^|\\)(SYSTEM|S-1-5-18)$).*'))) AND NOT ((("d_principal_process_file_full_path" IS NOT NULL) AND ("d_principal_process_file_full_path" IMATCHES '.*(?:(^|[\\/])(MsMpEng|MpCmdRun|TrustedInstaller|TiWorker)\.exe$).*'))))) OR ("d_source" = 'udm.normalized' AND (((("d_principal_hostname" IS NOT NULL) AND ("d_principal_hostname" MATCHES '.*(?:.+).*')) AND (("d_metadata_event_type" IS NOT NULL) AND ("d_metadata_event_type" IMATCHES '.*(?:^PROCESS_LAUNCH$).*')) AND (("d_target_process_file_full_path" IS NOT NULL) AND ("d_target_process_file_full_path" IMATCHES '.*(?:(^|[\\/])(cmd|powershell|pwsh|rundll32)\.exe$).*'))) AND ((("d_target_user_userid" IS NOT NULL) AND ("d_target_user_userid" IMATCHES '.*(?:(^|\\)(SYSTEM|S-1-5-18)$).*')) OR (NOT ((("d_target_user_userid" IS NOT NULL) AND ("d_target_user_userid" MATCHES '.*(?:.+).*'))) AND (("d_principal_user_userid" IS NOT NULL) AND ("d_principal_user_userid" IMATCHES '.*(?:(^|\\)(SYSTEM|S-1-5-18)$).*')))))))

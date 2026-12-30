@@ -1,14 +1,12 @@
-// Description: Detects VMware vCenter Syslog directory traversal or shell anomalies followed by unexpected outbound egress (CVE-2026-59310).
-// CVE: CVE-2026-59310
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-59310
-// MITRE ATT&CK: T1190, T1059, T1486
-// Severity: CRITICAL
-
-// Parser Dependency: VMware vCenter Syslog + Network/Firewall ECS logs [TENANT-DEPENDENT]
-FROM logs-vmware*, logs-syslog*, logs-network*
-| EVAL is_vc = CASE((observer.vendor IN ("VMware", "Broadcom") OR service.name LIKE "*vcenter*") AND message RLIKE "(?i).*(syslog.*(\\.\\.|%2e%2e)|rsyslog.*error|/bin/sh|python.*-c).*", 1, 0),
-       is_net = CASE(network.direction == "outbound" AND NOT (destination.port IN (53, 123, 443, 514)), 1, 0),
-       vc_ip = COALESCE(source.ip, host.ip)
-| WHERE is_vc == 1 OR is_net == 1
-| STATS has_vc = MAX(is_vc), has_net = MAX(is_net), dest_ips = VALUES(destination.ip), dest_ports = VALUES(destination.port) BY vc_ip, time_bucket = BUCKET(@timestamp, 20 minutes)
-| WHERE has_vc == 1 AND has_net == 1
+// Description: vCenter syslog traversal or shell markers and outbound traffic.
+// Correlation required: vc and net on distinct event IDs, any order, per principal.ip in 20m (start excluded, end included).
+// MITRE ATT&CK: T1190 Exploit Public-Facing Application | T1059 Command and Scripting Interpreter (Partial)
+FROM dac-normalized-*
+| GROK d_principal_ip """(?<hit0>.+)"""
+| GROK d_metadata_vendor_name """(?<hit1>(?i)VMware|Broadcom)"""
+| GROK d_metadata_product_name """(?<hit2>(?i)vCenter)"""
+| GROK d_metadata_description """(?<hit3>(?i)(syslog.*(\.\.|%2e%2e)|\.\./|%2e%2e|rsyslog.*error|/bin/sh|python.*-c))"""
+| GROK d_metadata_event_type """(?<hit4>(?i)^NETWORK_CONNECTION$)"""
+| GROK d_network_direction """(?<hit5>(?i)^OUTBOUND$)"""
+| WHERE ((d_source == "udm.normalized" AND (((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_vendor_name IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_metadata_product_name IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_metadata_description IS NOT NULL) AND (hit3 IS NOT NULL)))) OR (d_source == "udm.normalized" AND ((((d_principal_ip IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit4 IS NOT NULL)) AND ((d_network_direction IS NOT NULL) AND (hit5 IS NOT NULL)) AND ((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) > 0)) AND NOT ((((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 53) OR ((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 123) OR ((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 443) OR ((d_target_port IS NOT NULL) AND TO_LONG(d_target_port) == 514))))))
+| KEEP @timestamp, d_source, d_body

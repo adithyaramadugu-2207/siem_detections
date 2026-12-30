@@ -1,0 +1,30 @@
+index=detections sourcetype=dac:normalized
+``` Description: WebSocket upgrade on a terminal or proxy URL and outbound administration traffic. ```
+``` Native correlation (rolling): ws and net on distinct event IDs, any order, per ws.target.hostname = net.principal.hostname in 15m (start excluded, end included). ```
+``` MITRE ATT&CK: T1090 Proxy (Partial) ```
+| where ((d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)(rte|terminal|websocket|proxy)")) AND (isnotnull(d_network_http_response_code) AND tonumber(d_network_http_response_code) = 101))) OR (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_CONNECTION$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^OUTBOUND$")) AND ((isnotnull(d_target_port) AND tonumber(d_target_port) = 22) OR (isnotnull(d_target_port) AND tonumber(d_target_port) = 3389) OR (isnotnull(d_target_port) AND tonumber(d_target_port) = 445) OR (isnotnull(d_target_port) AND tonumber(d_target_port) = 5985)))))
+| eval role=mvappend(if((d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)(rte|terminal|websocket|proxy)")) AND (isnotnull(d_network_http_response_code) AND tonumber(d_network_http_response_code) = 101))),"0",null()), if((d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_CONNECTION$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^OUTBOUND$")) AND ((isnotnull(d_target_port) AND tonumber(d_target_port) = 22) OR (isnotnull(d_target_port) AND tonumber(d_target_port) = 3389) OR (isnotnull(d_target_port) AND tonumber(d_target_port) = 445) OR (isnotnull(d_target_port) AND tonumber(d_target_port) = 5985)))),"1",null()))
+| mvexpand role
+| eval key0=case(role="0",d_target_hostname, role="1",d_principal_hostname)
+| where len(key0)>0 AND len(d_metadata_id)>0
+| dedup role d_metadata_id
+| eval stamp=floor(_time)
+| eval slot0=floor(stamp/900)
+| eval slot=mvappend(tostring(slot0),tostring(slot0+1))
+| mvexpand slot
+| eval item1=if(role="1",json_object("r1f0",stamp, "r1f1",d_metadata_id),null())
+| eventstats values(item1) AS matches1 BY key0 slot
+| where role="0"
+| eval r0f0=stamp
+| eval r0f1=d_metadata_id
+| mvexpand matches1
+| spath input=matches1 path=r1f0 output=r1f0
+| spath input=matches1 path=r1f1 output=r1f1
+| eval window_end=max(tonumber(r0f0), tonumber(r1f0))
+| where floor(window_end/900)=slot
+| where r0f0<=window_end AND r0f0>=window_end-899
+| where r1f0<=window_end AND r1f0>=window_end-899
+| where r0f1 != r1f1
+| dedup key0 window_end
+| table key0 window_end
+| eval _time=window_end

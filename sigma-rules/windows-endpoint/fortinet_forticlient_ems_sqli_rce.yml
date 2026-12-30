@@ -1,33 +1,26 @@
-title: FortiClient EMS PostgreSQL or IIS Worker Spawning OS Shell
-status: experimental
-level: critical
-description: Detects postgres.exe, FortiClient EMS services, or w3wp.exe spawning command/script interpreters (CVE-2026-21643).
+# Description: PostgreSQL, FortiClient EMS or IIS launches a shell, script host or Windows utility.
+# MITRE ATT&CK: T1059 Command and Scripting Interpreter (Partial)
+# Rule name: PostgreSQL, FortiClient EMS or IIS launches a shell, script host or Windows utility
+# Prerequisites: Sigma backend | Windows process creation with parent and child image paths on application servers
+# Log source mapping: flattened UDM fields
+title: "PostgreSQL, FortiClient EMS or IIS launches a shell, script host or Windows utility"
 logsource:
-  category: process_creation
-  product: windows
+  product: udm
+  service: normalized
 detection:
-  selection_parent:
-    ParentImage|endswith:
-      - '\postgres.exe'
-      - '\FcmService.exe'
-      - '\w3wp.exe'
-  selection_child:
-    Image|endswith:
-      - '\cmd.exe'
-      - '\powershell.exe'
-      - '\pwsh.exe'
-      - '\wscript.exe'
-      - '\cscript.exe'
-      - '\rundll32.exe'
-      - '\certutil.exe'
-  condition: selection_parent and selection_child
+  launch:
+    principal.hostname|re: .+
+    metadata.event_type: PROCESS_LAUNCH
+    principal.process.file.full_path|re: (?i)(^|[\\/])(postgres|FcmService|FortiClient[^\\/]*EMS|w3wp)\.exe$
+    target.process.file.full_path|re: (?i)(^|[\\/])(cmd|powershell|pwsh|wscript|cscript|rundll32|certutil)\.exe$
+  condition: launch
+level: high
 falsepositives:
-  - Scheduled FortiClient EMS upgrade or backup maintenance scripts
+- Compare parent path and child arguments with signed deployment, maintenance and backup jobs.
 tags:
-  - attack.initial_access
-  - attack.t1190
-  - attack.credential_access
-  - attack.t1552
-  - attack.execution
-  - attack.t1059
-  - cve.2026-21643
+- attack.t1059
+id: 57978a1a-4070-53f8-b680-cad9d1a2da2c
+status: experimental
+description: PostgreSQL, FortiClient EMS or IIS launches a shell, script host or Windows utility.
+references:
+- https://nvd.nist.gov/vuln/detail/CVE-2026-21643

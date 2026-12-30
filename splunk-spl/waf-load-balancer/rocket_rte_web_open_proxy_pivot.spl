@@ -1,17 +1,6 @@
-// Description: Detects Rocket RTE Web WebSocket proxy requests correlated with outbound internal admin-port connections (CVE-2026-155261).
-// CVE: CVE-2026-155261
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-155261
-// MITRE ATT&CK: T1190, T1090
-// Severity: HIGH
-
-`comment("Requires Reverse Proxy/WAF HTTP logs + Internal Firewall/NetFlow [TENANT-DEPENDENT]")`
-(index=* (sourcetype="*http*" OR sourcetype="*waf*" OR sourcetype="*iis*" OR sourcetype="*nginx*") status=101)
-OR
-(index=* (sourcetype="*firewall*" OR sourcetype="*netflow*" OR tag="network") direction="outbound" (dest_port IN (22, 3389, 445, 5985)))
-| eval rte_host=coalesce(dest_host, host, src_host, dvc)
-| eval is_ws=if(status=101 AND match(coalesce(uri_path, url, cs_uri_stem, ""), "(?i)(rte|terminal|websocket|proxy)"), 1, 0)
-| eval is_net=if(match(coalesce(direction, action, ""), "(?i)outbound") AND dest_port IN (22, 3389, 445, 5985), 1, 0)
-| where is_ws=1 OR is_net=1
-| bin _time span=15m
-| stats max(is_ws) as has_ws, max(is_net) as has_net, values(src_ip) as src_ips, values(dest_ip) as dest_ips by rte_host, _time
-| where has_ws=1 AND has_net=1
+index=detections sourcetype=dac:normalized
+``` Description: WebSocket upgrade on a terminal or proxy URL and outbound administration traffic. ```
+``` Correlation required: ws and net on distinct event IDs, any order, per ws.target.hostname = net.principal.hostname in 15m (start excluded, end included). ```
+``` MITRE ATT&CK: T1090 Proxy (Partial) ```
+| where ((d_source="udm.normalized" AND ((isnotnull(d_target_hostname) AND match(d_target_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_HTTP$")) AND (isnotnull(d_target_url) AND match(d_target_url, "(?i)(rte|terminal|websocket|proxy)")) AND (isnotnull(d_network_http_response_code) AND tonumber(d_network_http_response_code) = 101))) OR (d_source="udm.normalized" AND ((isnotnull(d_principal_hostname) AND match(d_principal_hostname, ".+")) AND (isnotnull(d_metadata_event_type) AND match(d_metadata_event_type, "(?i)^NETWORK_CONNECTION$")) AND (isnotnull(d_network_direction) AND match(d_network_direction, "(?i)^OUTBOUND$")) AND ((isnotnull(d_target_port) AND tonumber(d_target_port) = 22) OR (isnotnull(d_target_port) AND tonumber(d_target_port) = 3389) OR (isnotnull(d_target_port) AND tonumber(d_target_port) = 445) OR (isnotnull(d_target_port) AND tonumber(d_target_port) = 5985)))))
+| table _time d_source d_body

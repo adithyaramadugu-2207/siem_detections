@@ -1,10 +1,9 @@
-// Description: Detects PostgreSQL or FortiClient EMS/IIS server processes spawning command/script interpreters (CVE-2026-21643).
-// CVE: CVE-2026-21643
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-21643
-// MITRE ATT&CK: T1190, T1552, T1059
-// Severity: CRITICAL
-
-// Parser Dependency: Elastic Defend / Sysmon ECS process events [TENANT-DEPENDENT]
-process where host.os.type == "windows" and event.type == "start"
-  and process.parent.name regex "(?i)(postgres|FcmService|FortiClient.*EMS|w3wp)\\.exe"
-  and process.name in~ ("cmd.exe", "powershell.exe", "pwsh.exe", "wscript.exe", "cscript.exe", "rundll32.exe", "certutil.exe")
+// Description: PostgreSQL, FortiClient EMS or IIS launches a shell, script host or Windows utility.
+// MITRE ATT&CK: T1059 Command and Scripting Interpreter (Partial)
+FROM dac-normalized-*
+| GROK d_principal_hostname """(?<hit0>.+)"""
+| GROK d_metadata_event_type """(?<hit1>(?i)^PROCESS_LAUNCH$)"""
+| GROK d_principal_process_file_full_path """(?<hit2>(?i)(^|[\\/])(postgres|FcmService|FortiClient[^\\/]*EMS|w3wp)\.exe$)"""
+| GROK d_target_process_file_full_path """(?<hit3>(?i)(^|[\\/])(cmd|powershell|pwsh|wscript|cscript|rundll32|certutil)\.exe$)"""
+| WHERE (d_source == "udm.normalized" AND (((d_principal_hostname IS NOT NULL) AND (hit0 IS NOT NULL)) AND ((d_metadata_event_type IS NOT NULL) AND (hit1 IS NOT NULL)) AND ((d_principal_process_file_full_path IS NOT NULL) AND (hit2 IS NOT NULL)) AND ((d_target_process_file_full_path IS NOT NULL) AND (hit3 IS NOT NULL))))
+| KEEP @timestamp, d_source, d_body

@@ -1,35 +1,36 @@
-// Description: Detects non-SYSTEM file/symlink activity in Windows Defender paths correlated with SYSTEM shell execution (CVE-2026-33825, CVE-2026-41091).
+// Description: Non-SYSTEM file activity under Windows Defender and a SYSTEM shell or loader on one host.
 // CVE: CVE-2026-33825, CVE-2026-41091
-// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-33825
-// MITRE ATT&CK: T1068, T1562
+// MITRE ATT&CK: T1068
+// Technique scope: Exploitation for Privilege Escalation (Partial)
+// Enterprise visibility: Partial
+// Rule name: Non-SYSTEM file activity under Windows Defender and a SYSTEM shell or loader on one host
+// Prerequisites: Google SecOps | Windows file creation, rename, modification or deletion and process launches with account identity, image and host
+// UDM events and products: FILE_CREATION, FILE_DELETION, FILE_MODIFICATION, FILE_MOVE, PROCESS_LAUNCH
+// Required UDM fields: metadata.event_type, principal.hostname, principal.process.file.full_path, principal.user.userid, src.file.full_path, target.file.full_path, target.process.file.full_path, target.user.userid
 // Severity: CRITICAL
+// Reference: https://nvd.nist.gov/vuln/detail/CVE-2026-33825
+// False positives: Verify updater identity and the process tree. Routine maintenance can start privileged scripts during file changes.
 
 rule windows_defender_bluehammer_redsun_lpe {
   meta:
     author = "Detection Engineering (@author)"
-    description = "Detects non-SYSTEM file/symlink activity in Windows Defender paths correlated with SYSTEM shell execution (CVE-2026-33825, CVE-2026-41091)."
+    description = "Non-SYSTEM file activity under Windows Defender and a SYSTEM shell or loader on one host."
     severity = "CRITICAL"
-    mitre_attack_tactic = "Privilege Escalation, Defense Evasion"
-    mitre_attack_technique = "T1068, T1562"
-    reference = "CVE-2026-33825, CVE-2026-41091"
+    mitre_attack_tactic = "TA0004 Privilege Escalation"
+    mitre_attack_technique = "T1068"
+    reference = "https://nvd.nist.gov/vuln/detail/CVE-2026-33825"
 
   events:
     $file.principal.hostname = $host
-    $file.metadata.event_type = "FILE_CREATION"
-    $file.principal.user.userid != /SYSTEM/ nocase
-    $file.principal.process.file.full_path != /(MsMpEng|MpCmdRun|TrustedInstaller|TiWorker)\.exe$/ nocase
-    $file.target.file.full_path = /\\ProgramData\\Microsoft\\Windows Defender\\/ nocase
-
+    ($file.principal.hostname = /.+/ and ($file.metadata.event_type = "FILE_CREATION" or $file.metadata.event_type = "FILE_MOVE" or $file.metadata.event_type = "FILE_MODIFICATION" or $file.metadata.event_type = "FILE_DELETION") and $file.principal.user.userid = /.+/) and (($file.target.file.full_path = /\\ProgramData\\Microsoft\\Windows Defender\\/ nocase) or ($file.metadata.event_type = "FILE_MOVE" and $file.src.file.full_path = /\\ProgramData\\Microsoft\\Windows Defender\\/ nocase)) and not ($file.principal.user.userid = /(^|\\)(SYSTEM|S-1-5-18)$/ nocase) and not ($file.principal.process.file.full_path = /(^|[\\\/])(MsMpEng|MpCmdRun|TrustedInstaller|TiWorker)\.exe$/ nocase)
     $sys.principal.hostname = $host
-    $sys.metadata.event_type = "PROCESS_LAUNCH"
-    $sys.principal.user.userid = /SYSTEM/ nocase
-    $sys.target.process.file.full_path = /(cmd|powershell|pwsh|rundll32)\.exe$/ nocase
+    ($sys.principal.hostname = /.+/ and $sys.metadata.event_type = "PROCESS_LAUNCH" and $sys.target.process.file.full_path = /(^|[\\\/])(cmd|powershell|pwsh|rundll32)\.exe$/ nocase) and (($sys.target.user.userid = /(^|\\)(SYSTEM|S-1-5-18)$/ nocase) or (not ($sys.target.user.userid = /.+/) and ($sys.principal.user.userid = /(^|\\)(SYSTEM|S-1-5-18)$/ nocase)))
 
   match:
     $host over 5m
 
   outcome:
-    $risk_score = 94
+    $risk_score = 90
     $file_paths = array_distinct($file.target.file.full_path)
     $sys_cmds = array_distinct($sys.target.process.command_line)
 

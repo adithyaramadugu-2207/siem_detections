@@ -1,23 +1,70 @@
-title: Rocket RTE Web WebSocket Open Proxy Upgrade Activity
-status: experimental
-level: high
-description: Detects WebSocket 101 upgrade requests to Rocket RTE Web proxy endpoints (CVE-2026-155261).
+# Description: WebSocket upgrade on a terminal or proxy URL and outbound administration traffic.
+# MITRE ATT&CK: T1090 Proxy (Partial)
+# Rule name: WebSocket upgrade on a terminal or proxy URL and outbound administration traffic
+# Prerequisites: Sigma backend | RTE Web HTTP upgrade records and outbound flows keyed by the server hostname
+# Log source mapping: flattened UDM fields
+title: "WebSocket upgrade on a terminal or proxy URL and outbound administration traffic - ws"
+name: rocket_rte_web_open_proxy_pivot_ws
 logsource:
-  category: webserver
+  product: udm
+  service: normalized
 detection:
-  selection:
-    cs-uri-stem|contains:
-      - '/rte'
-      - '/terminal'
-      - '/websocket'
-      - '/proxy'
-    sc-status: 101
-  condition: selection
+  upgrade:
+    target.hostname|re: .+
+    metadata.event_type: NETWORK_HTTP
+    target.url|re: (?i)(rte|terminal|websocket|proxy)
+    network.http.response_code: 101
+  condition: upgrade
+level: informational
+id: fb0029ed-b288-5537-867a-00144c6a564c
+status: experimental
+description: WebSocket upgrade on a terminal or proxy URL and outbound administration traffic.
+references:
+- https://nvd.nist.gov/vuln/detail/CVE-2026-155261
+---
+title: "WebSocket upgrade on a terminal or proxy URL and outbound administration traffic - net"
+name: rocket_rte_web_open_proxy_pivot_net
+logsource:
+  product: udm
+  service: normalized
+detection:
+  flow:
+    principal.hostname|re: .+
+    metadata.event_type: NETWORK_CONNECTION
+    network.direction: OUTBOUND
+    target.port:
+    - 22
+    - 3389
+    - 445
+    - 5985
+  condition: flow
+level: informational
+id: 96fe0c25-b7e9-57a8-ac9d-43f59ad620b7
+status: experimental
+description: WebSocket upgrade on a terminal or proxy URL and outbound administration traffic.
+references:
+- https://nvd.nist.gov/vuln/detail/CVE-2026-155261
+---
+title: "WebSocket upgrade on a terminal or proxy URL and outbound administration traffic"
+correlation:
+  type: temporal
+  rules:
+  - rocket_rte_web_open_proxy_pivot_ws
+  - rocket_rte_web_open_proxy_pivot_net
+  group-by:
+  - gateway
+  timespan: 15m
+  aliases:
+    gateway:
+      rocket_rte_web_open_proxy_pivot_ws: target.hostname
+      rocket_rte_web_open_proxy_pivot_net: principal.hostname
+level: high
 falsepositives:
-  - Legitimate authenticated mainframe terminal sessions over WebSocket
+- Scope to terminal gateways. Review approved SSH, RDP, SMB and WinRM destinations before escalation.
 tags:
-  - attack.initial_access
-  - attack.t1190
-  - attack.command_and_control
-  - attack.t1090
-  - cve.2026-155261
+- attack.t1090
+id: b075f067-8b08-53c6-ac81-d79e03c3c841
+status: experimental
+description: WebSocket upgrade on a terminal or proxy URL and outbound administration traffic.
+references:
+- https://nvd.nist.gov/vuln/detail/CVE-2026-155261

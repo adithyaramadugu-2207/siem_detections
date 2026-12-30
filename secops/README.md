@@ -2,7 +2,7 @@
 
 [Deploy your first disabled rule in development](FIRST_DEPLOYMENT.md) with Cloud Shell, GitHub environments and Terraform.
 
-The [rule manifest](secops_rules.yaml) tracks 830 production YARA-L files by family, path, actual rule identifier and list dependencies. The [list manifest](secops_reference_lists.yaml) covers 212 STRING and two CIDR lists used by 109 families. Each selected family creates one rule and one deployment. Lists are shared within a tenant. The separate login example and the Sigma and endpoint translations stay outside this release.
+The [rule manifest](secops_rules.yaml) tracks 835 production YARA-L files by family, path, actual rule identifier and list dependencies. The [list manifest](secops_reference_lists.yaml) covers 212 STRING and two CIDR lists used by 109 families. Each selected family creates one rule and one deployment. Lists are shared within a tenant. The separate login example and the Sigma and endpoint translations stay outside this release.
 
 ## Change and test
 

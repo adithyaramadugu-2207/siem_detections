@@ -153,7 +153,48 @@ def fixtures():
     print('Collector routing, normalization, negation and endpoint fixtures passed')
 
 
+
+def appliance_and_endpoint_fixtures():
+    host, target, kind = 'principal.hostname', 'target.hostname', 'metadata.event_type'
+    ip, port = 'principal.ip', 'target.port'
+    vendor, desc = 'metadata.vendor_name', 'metadata.description'
+    user, actor = 'principal.user.userid', 'target.user.userid'
+    flow = {kind: 'NETWORK_CONNECTION', 'network.direction': 'OUTBOUND', port: 22}
+    shell = {kind: 'PROCESS_LAUNCH', host: 'app', 'target.process.file.full_path': 'cmd.exe'}
+
+    def pair(key, first, second, benign):
+        docs = load(rows[key])
+
+        def hit(a, b):
+            return list(correlate(key, docs, [
+                (source(docs[0]), {TIME: 100, ID: '1', **a}),
+                (source(docs[1]), {TIME: 101, ID: '2', **b})], None))
+
+        assert hit(first, second), key
+        assert not hit(first, {**second, **benign}), key
+        assert not hit(first, {**second, host: 'other', target: 'other', ip: '192.0.2.2'}), key
+
+    pair('vmware_vcenter_syslog_traversal_rce_egress',
+         {vendor: 'VMware', 'metadata.product_name': 'vCenter', desc: 'syslog ../', ip: '192.0.2.1'},
+         {**flow, ip: '192.0.2.1'}, {port: 443})
+    pair('fortinet_forticloud_sso_rogue_admin',
+         {vendor: 'Fortinet', target: 'fw', kind: 'USER_LOGIN', desc: 'FortiCloud SSO'},
+         {vendor: 'Fortinet', target: 'fw', kind: 'USER_CREATION'}, {kind: 'USER_LOGIN'})
+    pair('rocket_rte_web_open_proxy_pivot',
+         {target: 'web', kind: 'NETWORK_HTTP', 'target.url': '/terminal', 'network.http.response_code': 101},
+         {**flow, host: 'web'}, {'network.direction': 'INBOUND'})
+    pair('windows_defender_bluehammer_redsun_lpe',
+         {host: 'app', kind: 'FILE_MOVE', user: 'alice',
+          'src.file.full_path': r'C:\ProgramData\Microsoft\Windows Defender\example'},
+         {**shell, user: 'SYSTEM', actor: 'S-1-5-18'}, {actor: 'alice'})
+    doc = load(rows['fortinet_forticlient_ems_sqli_rce'])[0]
+    parent = 'principal.process.file.full_path'
+    assert matches(doc, {**shell, parent: r'C:\EMS\FcmService.exe'})
+    assert not matches(doc, {**shell, parent: 'notpostgres.exe'})
+
+
 if __name__ == '__main__':
+    appliance_and_endpoint_fixtures()
     verify_inventory()
     check_correlations()
     fixtures()

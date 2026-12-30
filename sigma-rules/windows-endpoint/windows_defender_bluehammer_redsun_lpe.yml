@@ -1,26 +1,79 @@
-title: Non-SYSTEM Defender Path File Creation Correlated with SYSTEM Shell
-status: experimental
-level: critical
-description: Detects non-SYSTEM file creation in Windows Defender ProgramData paths followed by SYSTEM shell execution (CVE-2026-33825, CVE-2026-41091).
+# Description: Non-SYSTEM file activity under Windows Defender and a SYSTEM shell or loader on one host.
+# MITRE ATT&CK: T1068 Exploitation for Privilege Escalation (Partial)
+# Rule name: Non-SYSTEM file activity under Windows Defender and a SYSTEM shell or loader on one host
+# Prerequisites: Sigma backend | Windows file creation, rename, modification or deletion and process launches with account identity, image and host
+# Log source mapping: flattened UDM fields
+title: "Non-SYSTEM file activity under Windows Defender and a SYSTEM shell or loader on one host - file"
+name: windows_defender_bluehammer_redsun_lpe_file
 logsource:
-  category: file_event
-  product: windows
+  product: udm
+  service: normalized
 detection:
-  selection:
-    TargetFilename|contains: '\ProgramData\Microsoft\Windows Defender\'
-  filter_system_procs:
-    Image|endswith:
-      - '\MsMpEng.exe'
-      - '\MpCmdRun.exe'
-      - '\TrustedInstaller.exe'
-      - '\TiWorker.exe'
-  condition: selection and not filter_system_procs
+  activity:
+    principal.hostname|re: .+
+    metadata.event_type:
+    - FILE_CREATION
+    - FILE_MOVE
+    - FILE_MODIFICATION
+    - FILE_DELETION
+    principal.user.userid|re: .+
+  path:
+    target.file.full_path|re: (?i)\\ProgramData\\Microsoft\\Windows Defender\\
+  old:
+    metadata.event_type: FILE_MOVE
+    src.file.full_path|re: (?i)\\ProgramData\\Microsoft\\Windows Defender\\
+  system:
+    principal.user.userid|re: (?i)(^|\\)(SYSTEM|S-1-5-18)$
+  trusted:
+    principal.process.file.full_path|re: (?i)(^|[\\/])(MsMpEng|MpCmdRun|TrustedInstaller|TiWorker)\.exe$
+  condition: activity and (path or old) and not system and not trusted
+level: informational
+id: e21295c0-4122-5e7d-aeae-6d09fd89b279
+status: experimental
+description: Non-SYSTEM file activity under Windows Defender and a SYSTEM shell or loader on one host.
+references:
+- https://nvd.nist.gov/vuln/detail/CVE-2026-33825
+---
+title: "Non-SYSTEM file activity under Windows Defender and a SYSTEM shell or loader on one host - sys"
+name: windows_defender_bluehammer_redsun_lpe_sys
+logsource:
+  product: udm
+  service: normalized
+detection:
+  launch:
+    principal.hostname|re: .+
+    metadata.event_type: PROCESS_LAUNCH
+    target.process.file.full_path|re: (?i)(^|[\\/])(cmd|powershell|pwsh|rundll32)\.exe$
+  account:
+    target.user.userid|re: (?i)(^|\\)(SYSTEM|S-1-5-18)$
+  present:
+    target.user.userid|re: .+
+  fallback:
+    principal.user.userid|re: (?i)(^|\\)(SYSTEM|S-1-5-18)$
+  condition: launch and (account or (not present and fallback))
+level: informational
+id: b843c5f1-b409-5db7-9fdd-e87bf1086d56
+status: experimental
+description: Non-SYSTEM file activity under Windows Defender and a SYSTEM shell or loader on one host.
+references:
+- https://nvd.nist.gov/vuln/detail/CVE-2026-33825
+---
+title: "Non-SYSTEM file activity under Windows Defender and a SYSTEM shell or loader on one host"
+correlation:
+  type: temporal
+  rules:
+  - windows_defender_bluehammer_redsun_lpe_file
+  - windows_defender_bluehammer_redsun_lpe_sys
+  group-by:
+  - principal.hostname
+  timespan: 5m
+level: critical
 falsepositives:
-  - Authorized Defender troubleshooting or offline signature update scripts
+- Verify updater identity and the process tree. Routine maintenance can start privileged scripts during file changes.
 tags:
-  - attack.privilege_escalation
-  - attack.t1068
-  - attack.defense_evasion
-  - attack.t1562
-  - cve.2026-33825
-  - cve.2026-41091
+- attack.t1068
+id: c23c8363-f251-59d8-ac42-6a1917633658
+status: experimental
+description: Non-SYSTEM file activity under Windows Defender and a SYSTEM shell or loader on one host.
+references:
+- https://nvd.nist.gov/vuln/detail/CVE-2026-33825
